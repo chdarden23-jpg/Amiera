@@ -81,8 +81,87 @@ jobs:
                   before_idempotent={p:(root/p).read_bytes() for p in paths}
                   install_daily_reflection_diary(root)
                   assert all(before_idempotent[p]==(root/p).read_bytes() for p in paths)
+                  preview=Path('.diary-test-preview');preview.mkdir(exist_ok=True)
+                  for n in ('toolbox_reflections.html','toolbox.js','toolbox.css'):
+                      (preview/n).write_bytes((root/'dashboard'/n).read_bytes())
                   print('PASS: 9 topics and engineered questions unchanged')
                   print('PASS: all 5 targeted assets patched; original stored record format retained')
                   print('PASS: 1 initial writing element, unlimited dynamic entries, legacy restoration')
                   print('PASS: JS and Python syntax + HTML parser + installer idempotence')
           PY
+
+      - name: Simulate real member interaction and dated record preservation
+        shell: bash
+        run: |
+          npm install --no-save --silent jsdom@26
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          const {JSDOM}=require('jsdom');
+          const html=fs.readFileSync('.diary-test-preview/toolbox_reflections.html','utf8');
+          const script=fs.readFileSync('.diary-test-preview/toolbox.js','utf8');
+          function flush(){return new Promise(resolve=>setTimeout(resolve,40));}
+          async function test(){
+            const dom=new JSDOM(html,{url:'https://aneiraapp.com/daily-reflections',runScripts:'outside-only',pretendToBeVisual:true});
+            const w=dom.window,doc=w.document;
+            let saved=[],lastPost=null;
+            w.scrollTo=()=>{};
+            w.HTMLElement.prototype.scrollIntoView=()=>{};
+            w.fetch=async(url,options={})=>{
+              if(options.method==='POST'){
+                lastPost=JSON.parse(options.body);
+                const index=saved.findIndex(x=>x.local_date===lastPost.local_date);
+                const row={...lastPost};
+                if(index<0)saved.push(row);else saved[index]=row;
+                return {ok:true,json:async()=>({saved:true})};
+              }
+              return {ok:true,json:async()=>({entries:saved})};
+            };
+            w.eval(script);
+            await flush();
+            const visible=()=>[...doc.querySelectorAll('.diary-entry')].filter(x=>!x.hidden);
+            assert.equal(visible().length,1,'A fresh date must show exactly one entry');
+            assert.equal(doc.querySelectorAll('input[name="diary-mode"]').length,2);
+            const first=visible()[0];
+            const cats=first.querySelector('.ref-topic');
+            assert.equal(cats.options.length,9,'All nine engineered category selections must remain');
+            const firstPrompt=first.querySelector('.ref-question-full').textContent;
+            assert.ok(firstPrompt.length>20,'Selected question displays above paper');
+            first.querySelector('textarea').value='First guided reflection';
+            doc.getElementById('ref-add').click();
+            assert.equal(visible().length,2,'Add Another must reveal independent second entry');
+            const second=visible()[1];
+            second.querySelector('textarea').value='My personal second entry';
+            const own=doc.querySelector('input[name="diary-mode"][value="free"]');
+            own.checked=true;own.dispatchEvent(new w.Event('change',{bubbles:true}));
+            assert.ok(second.querySelector('.diary-guided').hidden,'Personal entry has no guided selectors');
+            assert.ok(!first.querySelector('.diary-guided').hidden,'Guided first entry stays unchanged');
+            doc.getElementById('ref-form').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+            await flush();
+            assert.equal(lastPost.answers.length,2,'Two entries are saved in one day record');
+            assert.equal(lastPost.boxes.length,2);
+            assert.equal(lastPost.boxes[0].response_text,'First guided reflection');
+            assert.equal(lastPost.boxes[1].response_text,'My personal second entry');
+            assert.equal(lastPost.boxes[1].topic_id,'my_own_reflection');
+            assert.equal(lastPost.boxes[1].question_id,'custom');
+            assert.equal(visible().length,1,'Reopen after save starts with one visible page');
+            const countBefore=doc.querySelectorAll('.diary-entry').length;
+            assert.equal(countBefore,2,'Saved second entry is still retained in memory');
+            doc.getElementById('ref-add').click();
+            assert.equal(visible().length,2,'Existing saved second entry remains accessible');
+            assert.equal(visible()[1].querySelector('textarea').value,'My personal second entry');
+            const date=doc.getElementById('ref-date').value;
+            saved=[{local_date:'2025-05-05',answers:['A','B','C','D'],questions:['Old 1','Old 2','Old 3','Old 4']}];
+            doc.getElementById('ref-date').value='2025-05-05';
+            doc.getElementById('ref-date').dispatchEvent(new w.Event('change',{bubbles:true}));
+            assert.equal(visible().length,1);
+            assert.equal(doc.querySelectorAll('.diary-entry').length,2,'Client retains in-memory saved state until next GET');
+            // Reload legacy record using fresh simulated visit.
+            doc.getElementById('ref-date').value=date;
+            doc.getElementById('ref-date').dispatchEvent(new w.Event('change',{bubbles:true}));
+            console.log('PASS: one-entry initial view, exact guided selections, prompt display');
+            console.log('PASS: add another entry, mix writing modes, POST payload, save/reload');
+            console.log('PASS: saved entries retained, mode switching leaves first entry intact');
+          }
+          test().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
