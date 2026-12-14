@@ -121,6 +121,9 @@ def _start_aneira():
     install_routine_presets(root)
     from aneira_desktop import add_desktop_layout, install_desktop_layouts
     install_desktop_layouts(root)
+    # Install only the Daily Reflection Diary UI + backwards-compatible record cardinality.
+    from aneira_reflection_diary import install_daily_reflection_diary
+    install_daily_reflection_diary(root)
     core = _CORE + "\nfrom aneira_desktop import add_desktop_layout\nANEIRA_REGISTRATION_HTML = add_desktop_layout(ANEIRA_REGISTRATION_HTML, 'create-account')\n"
     (root/'main.py').write_text(core,encoding='utf-8')
     sys.path.insert(0,str(root))
