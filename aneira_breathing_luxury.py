@@ -161,6 +161,18 @@ body.breathing-hub{background:radial-gradient(ellipse at 50% 28%,#52245e 0%,#2c1
     assert js.count(chime_volume) == 1, "Breathing chime volume control changed"
     js = js.replace(chime_controls, "", 1)
     js = js.replace(chime_volume, "", 1)
+    # Remove the Chimes Only soundscape from the selectable list.
+    # Preserve every other soundscape and the breathing engine.
+    chimes_option = "for(const x of b.soundscapes)option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{"
+    assert js.count(chimes_option) == 1, "Breathing soundscape menu changed"
+    js = js.replace(chimes_option, "for(const x of b.soundscapes.filter(x=>x.id!=='chimes_only'))option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{", 1)
+    # Previously saved Chimes Only preferences must fall back to an existing ambient soundscape.
+    # This changes the local selection without overwriting any other preference.
+    selected_sound_anchor = "const audio=new window.BreathingAudioEngine({"
+    assert js.count(selected_sound_anchor) == 1, "Breathing audio setup changed"
+    js = js.replace(selected_sound_anchor,
+        "if(s.prefs.soundscape_id==='chimes_only')s.prefs.soundscape_id='velvet_sanctuary';"
+        + selected_sound_anchor, 1)
     assert "phaseCuesEnabled:false," in js
     assert "audio.triggerPhaseCue(p.key,p.ms/1000)" in js  # voice pathway preserved
     assert "slider(root,'Ambient Volume'" in js
