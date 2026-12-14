@@ -80,6 +80,15 @@ jobs:
               py_compile.compile(str(root/f),doraise=True)
           print('PASS: only daily affirmation intelligence source mutated; installer is idempotent')
           PY
+      - name: Initialize migration verification marker in disposable PostgreSQL only
+        run: |
+          python - <<'PY'
+          import os, psycopg
+          with psycopg.connect(os.environ['ANEIRA_POSTGRES_DSN']) as conn:
+              conn.execute("CREATE TABLE aneira_migration_control (id INTEGER PRIMARY KEY, status TEXT NOT NULL)")
+              conn.execute("INSERT INTO aneira_migration_control (id,status) VALUES (1,'verified')")
+          print('PASS: synthetic PostgreSQL migration marker ready')
+          PY
       - name: Real synthetic PostgreSQL + Gemini failure + short text + blank tests
         env:
           PYTHONPATH: _ironclad_runtime:.
