@@ -49,6 +49,28 @@ def test_snapshot_and_pg_reconciliation_roundtrip(tmp_path):
     import psycopg
     schema = "aneira_ci_" + uuid.uuid4().hex[:12]
     dsn = os.environ["ANEIRA_CI_POSTGRES_DSN"]
+    # Archive is encrypted off the original disk and separately restored
+    # before any PostgreSQL data import proceeds.
+    import json
+    from cryptography.fernet import Fernet
+    from migration.offservice import store_and_verify, restore
+    os.environ["ANEIRA_ENCRYPTION_KEY"] = Fernet.generate_key().decode()
+    manifest = {"format":"aneira-sqlite-backup-v1","sources":{}}
+    for dbname in ("main","education"):
+        info = report[dbname]
+        manifest["sources"][dbname] = {
+            "sha256":info["sha256"],
+            "tables":{k:{"count":v["count"],"digest":v["digest"]}
+                      for k,v in info["tables"].items()}
+        }
+    manifest_path = tmp_path/"verified_manifest.json"
+    manifest_path.write_text(json.dumps(manifest))
+    archive_id = store_and_verify(dsn,bmain,bedu,manifest_path,"rehearsal")
+    restored = tmp_path/"independently_restored"
+    restored.mkdir()
+    restore(archive_id,dsn,restored)
+    assert (restored/"aneira_main_snapshot.sqlite3").read_bytes() == bmain.read_bytes()
+    assert (restored/"aneira_education_snapshot.sqlite3").read_bytes() == bedu.read_bytes()
     verification = migrate.copy_to_pg(report, bmain, bedu, dsn, schema, create_schema=True)
     assert len(verification) == 3
     assert all(v["digest_match"] for v in verification.values())
