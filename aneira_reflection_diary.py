@@ -319,6 +319,20 @@ def install_daily_reflection_diary(root: Path) -> None:
     new_backend=old_backend.replace(before_answers,"answers:list[str]=Field(min_length=1)",1)
     new_backend=new_backend.replace(before_boxes,"boxes:list[ReflectionBox]|None=Field(default=None,min_length=1)",1)
     new_backend=new_backend.replace("class ReflectionSave(BaseModel):", "# "+MARKER+"\nclass ReflectionSave(BaseModel):",1)
+    # Strict cardinality validation prevents malformed variable-size saves from
+    # corrupting a date record or returning an internal indexing error.
+    size_check="    prior=storage.load(user,'dashboard_daily_reflection',p.local_date) or {}"
+    assert new_backend.count(size_check)==1
+    new_backend=new_backend.replace(size_check,
+        "    if p.boxes is not None and len(p.boxes)!=len(p.answers):\n"
+        "        raise HTTPException(422,'Reflection count mismatch')\n"
+        +size_check,1)
+    legacy_anchor="    elif 'boxes' in prior:\n        # Legacy callers update answers without silently deleting the chosen questions."
+    assert new_backend.count(legacy_anchor)==1
+    new_backend=new_backend.replace(legacy_anchor,
+        "    elif 'boxes' in prior:\n"
+        "        if len(prior['boxes'])!=len(p.answers):raise HTTPException(422,'Reflection count mismatch')\n"
+        "        # Legacy callers update answers without silently deleting the chosen questions.",1)
     assert "topic=topics.get(box.topic_id)" in new_backend
     assert "storage.save(user,'dashboard_daily_reflection',p.local_date,data)" in new_backend
 
