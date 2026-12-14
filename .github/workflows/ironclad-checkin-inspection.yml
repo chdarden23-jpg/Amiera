@@ -1,65 +1,87 @@
-name: IRONCLAD Check-In Affirmation Focused Contract
+name: IRONCLAD Freehand Affirmation PostgreSQL QA
 on:
   push:
     branches: [ironclad-checkin-freehand-affirmation]
-    paths: ['.github/workflows/ironclad-checkin-inspection.yml']
+    paths:
+      - '.github/workflows/ironclad-checkin-inspection.yml'
+      - 'aneira_checkin_freehand.py'
+      - 'main.py'
+      - 'tests/test_ironclad_checkin_freehand.py'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  inspect:
+  narrow-scope-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aneira_ci
+          POSTGRES_PASSWORD: synthetic_ci_password
+          POSTGRES_DB: aneira_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U aneira_ci -d aneira_ci"
+          --health-interval 4s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      ANEIRA_DB_BACKEND: postgres
+      ANEIRA_POSTGRES_DSN: postgresql://aneira_ci:synthetic_ci_password@127.0.0.1:5432/aneira_ci
+      DATABASE_URL: postgresql://aneira_ci:synthetic_ci_password@127.0.0.1:5432/aneira_ci
+      ANEIRA_INSECURE_LOCAL: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - name: Extract exact contracted freehand -> affirmation -> PostgreSQL symbols
+      - name: Install existing ANEIRA dependencies
+        run: pip install --quiet -r requirements.txt
+      - name: Synthetic encryption key
         shell: bash
         run: |
           python - <<'PY'
-          import ast,base64,io,re,zipfile
+          from cryptography.fernet import Fernet
+          import os
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write('ANEIRA_ENCRYPTION_KEY='+Fernet.generate_key().decode()+'\n')
+          PY
+      - name: Extract source and assert SINGLE-MODULE runtime diff
+        run: |
+          python - <<'PY'
+          import ast,base64,hashlib,io,py_compile,zipfile
           from pathlib import Path
+          from aneira_checkin_freehand import MARKER,install_checkin_freehand_affirmation
           a=Path('aneira_embedded_bundle.py').read_text()
           b=Path('aneira_assets.py').read_text()
           one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
           two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
-          buf=io.BytesIO()
+          compressed=io.BytesIO()
           for seg in (one,two):
-              for i in range(0,len(seg),65535):buf.write(base64.b85decode(seg[i:i+65535]))
-          buf.seek(0)
-          with zipfile.ZipFile(buf) as z:
-              for n in z.namelist():
-                  if n.endswith('.py'):
-                      t=z.read(n).decode('utf8','replace')
-                      if 'GEMINI_API_KEY' in t: print('GEMINI_CONFIG_FILE',n)
-              focus={
-                'dashboard/daily_checkin.html': [(9,12),(17,21)],
-                'dashboard/daily_checkin.js':[(1,5)],
-                'dashboard/affirmation_intelligence.py':[(1,32),(285,395)],
-                'dashboard/daily_affirmation_engine.py':[(200,234),(345,420)],
-                'dashboard/router.py':[(1,200)],
-                'postgres_compat.py':[(1,18),(170,230)],
-                'storage.py':[(1,115),(125,185)],
-                'interactive_journal_engine.py':[(1,100)],
-                'freestyle_intelligence.py':[(1,100)],
-              }
-              for n,spans in focus.items():
-                  lines=z.read(n).decode('utf8','replace').splitlines()
-                  if n in ('interactive_journal_engine.py','freestyle_intelligence.py'):
-                      tags=[i for i,v in enumerate(lines) if re.search(r'^def [a-zA-Z_]+|^class [A-Za-z_]+|GEMINI_API_KEY|generateContent|def _gemini|def gemini|def _call',v)]
-                      spans=[(max(1,k-2),min(len(lines),k+9)) for k in tags[:16]]
-                  if n=='dashboard/router.py':
-                      tags=[i for i,v in enumerate(lines) if ('class UniversalDailyCheckin' in v or 'def _save_checkin_and_affirmation' in v or 'compose_daily(' in v or "'dashboard_checkin'" in v or 'other_feeling' in v)]
-                      spans=[(max(1,k-10),min(len(lines),k+45)) for k in tags[:18]]
-                  print('BEGIN',n,'LINE_COUNT',len(lines))
-                  indices=set()
-                  for first,last in spans:
-                      for i in range(first-1,min(last,len(lines))):indices.add(i)
-                  for i in sorted(indices):
-                      line=lines[i]
-                      if n in ('postgres_compat.py','storage.py') and not re.search('class |def |INSERT|SELECT|connect|sqlite|postgres|psycopg',line,re.I):continue
-                      if len(line)>5600:line=line[:5600]
-                      if re.search(r'\b[A-Z_]*(SECRET|TOKEN|PASSWORD|API_KEY)\b\s*=\s*[\x27\x22][A-Za-z0-9_-]{10,}',line):continue
-                      print(f'SRC {i+1:04d}:',line)
-                  print('END',n)
+              for i in range(0,len(seg),65535):
+                  compressed.write(base64.b85decode(seg[i:i+65535]))
+          compressed.seek(0)
+          root=Path('_ironclad_runtime')
+          root.mkdir(exist_ok=True)
+          with zipfile.ZipFile(compressed) as z:
+              z.extractall(root)
+          selected=['dashboard/daily_checkin.html','dashboard/daily_checkin.js',
+                    'dashboard/router.py','dashboard/daily_affirmation_engine.py',
+                    'dashboard/affirmation_intelligence.py','storage.py','postgres_compat.py']
+          before={f:hashlib.sha256((root/f).read_bytes()).hexdigest() for f in selected}
+          install_checkin_freehand_affirmation(root)
+          after={f:hashlib.sha256((root/f).read_bytes()).hexdigest() for f in selected}
+          assert {f for f in selected if before[f]!=after[f]}=={'dashboard/affirmation_intelligence.py'}
+          assert MARKER in (root/'dashboard/affirmation_intelligence.py').read_text()
+          install_checkin_freehand_affirmation(root)
+          assert after=={f:hashlib.sha256((root/f).read_bytes()).hexdigest() for f in selected}
+          for f in ('dashboard/affirmation_intelligence.py','dashboard/router.py'):
+              py_compile.compile(str(root/f),doraise=True)
+          print('PASS: only daily affirmation intelligence source mutated; installer is idempotent')
           PY
+      - name: Real synthetic PostgreSQL + Gemini failure + short text + blank tests
+        env:
+          PYTHONPATH: _ironclad_runtime:.
+        run: |
+          python -m unittest discover -s tests -p 'test_ironclad_checkin_freehand.py' -v
