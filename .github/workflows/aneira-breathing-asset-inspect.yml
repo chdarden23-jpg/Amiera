@@ -1,0 +1,51 @@
+name: ANEIRA Breathing Visual Asset Inspection
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths:
+      - '.github/workflows/aneira-breathing-asset-inspect.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual-inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inspect existing publicly displayed artwork and breathing UI
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast,base64,io,re,zipfile
+          from pathlib import Path
+          s=Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(s[s.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):s.index('\n_CORE = ',s.index('PAYLOAD_PART_ONE = ('))].strip())
+          t=Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(t[t.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          b=io.BytesIO()
+          for segment in (one,two):
+              for i in range(0,len(segment),65535): b.write(base64.b85decode(segment[i:i+65535]))
+          with zipfile.ZipFile(b) as z:
+              names=z.namelist()
+              print('ZIP_FILE_COUNT:',len(names))
+              for name in names:
+                  if any(k in name.lower() for k in ('breath','public_landing','lotus','butterfly','phoenix','bubble','orb')):
+                      info=z.getinfo(name)
+                      print('ASSET:',name,info.file_size)
+              for path in names:
+                  if path.endswith('/') or not (path.endswith(('.html','.css','.js','.py'))):continue
+                  if not any(x in path for x in ('public_landing','breathing_hub','sleep_suite')):continue
+                  raw=z.read(path)
+                  if len(raw)>550000:continue
+                  src=raw.decode('utf-8',errors='replace')
+                  print('\n====== SOURCE:',path,'size:',len(src),'======')
+                  for i,line in enumerate(src.splitlines(),1):
+                      if re.search(r'lotus|bubble|breath|orb|butterfly|phoenix|background-image|<img|<canvas|background:|<script',line,re.I):
+                          if len(line)>1200:line=line[:1200]+' [truncated]'
+                          print(f'{i}: {line}')
+                  print('====== END SOURCE ======')
+          PY
