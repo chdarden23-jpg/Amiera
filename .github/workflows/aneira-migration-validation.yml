@@ -1,0 +1,30 @@
+name: ANEIRA PostgreSQL Migration Validation
+
+on:
+  push:
+    branches: [aneira-postgres-migration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migration-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install only test and migration dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest "psycopg[binary]>=3.2,<4" "psycopg_pool>=3.2,<4"
+      - name: Static compilation
+        run: python -m compileall -q migration postgres_compat.py tests
+      - name: Run migration safety tests
+        env:
+          PYTHONPATH: .
+          ANEIRA_MIGRATION_MODE: off
+        run: python -m pytest -q tests/test_postgres_migration.py tests/test_migration_launch.py
