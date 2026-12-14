@@ -21,7 +21,7 @@ _aneira_pre_freehand_compose_daily = compose_daily
 def _aneira_freehand_normalize(value):
     text = str(value or '')[:250]
     text = re.sub(r'[\x00-\x1f<>]+', ' ', text)
-    return re.sub(r'\s+', ' ', text).strip(' .,:;')
+    return re.sub(r'\s+', ' ', text).strip()
 
 
 def _aneira_freehand_fallback(value):
