@@ -7,7 +7,10 @@ and the reflection-box metadata fields within the canonical save API.
 """
 from __future__ import annotations
 from pathlib import Path
-import shutil
+import base64
+import io
+import zipfile
+import hashlib
 
 MARKER = 'ANEIRA_LUXURY_REFLECTION_DIARY_V2'
 ASSET_NAMES = (
@@ -488,12 +491,17 @@ def install_luxury_reflection_diary(root: Path) -> None:
     assert all(x in HTML for x in ('id="ref-history"','id="ref-form"','id="page-options"','id="diary-spread"'))
     assert JS.count("if(mode==='reflections'){")==1
     assert len(ASSET_NAMES)==9
-    source=Path(__file__).resolve().parent/'aneira_luxe_assets'
-    assert all((source/n).is_file() for n in ASSET_NAMES), 'Approved stationery asset missing'
+    encoded_path=Path(__file__).resolve().with_name('aneira_luxe_assets_b64.txt')
+    assert encoded_path.is_file(), 'Locked reference artwork payload missing'
+    packed=base64.b64decode(encoded_path.read_text(encoding='ascii'),validate=True)
+    assert hashlib.sha256(packed).hexdigest()=='e3cfac843a0d63053904814ba07ff6d0640932cdf5280c4de80dd678dd848531', 'Approved image archive integrity failure'
+    with zipfile.ZipFile(io.BytesIO(packed)) as archive:
+        assert set(archive.namelist())==set(ASSET_NAMES), 'Unexpected or missing approved reference assets'
+        assets={name:archive.read(name) for name in ASSET_NAMES}
     target=dashboard/'aneira_luxe_assets'
     target.mkdir(exist_ok=True)
-    for name in ASSET_NAMES:
-        shutil.copyfile(source/name,target/name)
+    for name,data in assets.items():
+        (target/name).write_bytes(data)
     for path,value in ((html,HTML),(js,js_new),(css,css_new),(backend,backend_new)):
         path.write_text(value,encoding='utf-8')
     assert all(MARKER in p.read_text(encoding='utf-8') for p in (html,js,css,backend))
