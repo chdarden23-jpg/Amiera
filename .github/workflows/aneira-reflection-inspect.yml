@@ -45,5 +45,30 @@ jobs:
                   for hit in hits[:30]:
                       lo=max(0,hit.start()-240); hi=min(len(source),hit.end()+380)
                       print('POS',hit.start(),repr(source[lo:hi])[:1050])
+              for name in ('dashboard/toolbox_reflections.html','dashboard/toolbox.css','dashboard/toolbox.js','dashboard/toolbox.py','dashboard/reflection_questions.json','dashboard/index.html','dashboard/member_home.js'):
+                  src=z.read(name).decode('utf-8',errors='replace')
+                  if name.endswith('toolbox.js'):
+                      a=src.index("if(mode==='reflections')")
+                      b=src.index("if(mode==='routines')",a)
+                      src=src[:min(a+500,len(src))]+"\n\n"+src[a:b]
+                  elif name.endswith('toolbox.py'):
+                      a=src.index('class ReflectionBox')
+                      b=src.index("@router.get('/api/private-dashboard/routines/expanded')",a)
+                      src=src[:min(len(src),2000)]+"\n\n"+src[a:b]
+                  elif name.endswith('toolbox.css'):
+                      src=src
+                  elif name.endswith('reflection_questions.json'):
+                      import json
+                      obj=json.loads(src)
+                      print('LIBRARY_STRUCTURE',list(obj.keys()))
+                      print('TOPICS',[(x.get('topic_id'),x.get('topic_name'),len(x.get('questions',[]))) for x in obj['topics']])
+                      continue
+                  elif name.endswith('member_home.js'):
+                      src='\n'.join(line for line in src.splitlines() if 'reflection' in line.lower())
+                  elif name.endswith('index.html'):
+                      src='\n'.join(line for line in src.splitlines() if 'Daily Reflections' in line)
+                  print('<<<FULL_REFLECTION_SOURCE>>>',name,len(src))
+                  print(src)
+                  print('<<<END_REFLECTION_SOURCE>>>',name)
               print('===== END INVENTORY =====')
           PY
