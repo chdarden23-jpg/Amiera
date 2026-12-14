@@ -1,0 +1,46 @@
+name: ANEIRA Routine Source Inspection
+on:
+  push:
+    branches: [aneira-routines-luxe-20261214]
+    paths: ['.github/workflows/aneira-routines-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract canonical routines template and handlers (read-only)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast,base64,tempfile,zipfile,re
+          from pathlib import Path
+          a=Path('aneira_embedded_bundle.py').read_text()
+          b=Path('aneira_assets.py').read_text()
+          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
+          two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          with tempfile.TemporaryFile(mode='w+b') as f:
+            for part in (one,two):
+              for i in range(0,len(part),65535): f.write(base64.b85decode(part[i:i+65535]))
+            f.seek(0)
+            with zipfile.ZipFile(f) as z:
+              names=[n for n in z.namelist() if ('routin' in n.lower() or n.startswith('dashboard/') and n.endswith(('router.py','toolbox.js')))]
+              print('CANDIDATES:',[(n,z.getinfo(n).file_size) for n in names][:100])
+              root=Path('routine-inspection')
+              for n in ('dashboard/toolbox_routines.html','dashboard/toolbox_routines.js','dashboard/router.py','dashboard/toolbox.js'):
+                if n in z.namelist():
+                  dest=root/n;dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_bytes(z.read(n))
+                  print('FILE:',n,len(z.read(n)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: routines-implementation-source
+          path: routine-inspection/
+          retention-days: 1
