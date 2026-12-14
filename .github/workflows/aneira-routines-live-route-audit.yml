@@ -47,4 +47,15 @@ jobs:
                 for i,l in enumerate(t.splitlines(),1):
                   if (('toolbox_routines' in l or '/daily-routines' in l or '/toolbox/routines' in l or '/dashboard/routines' in l or '/dashboard/toolbox' in l) and ('@' in l or 'HTML' in l or 'router' in l or 'FileResponse' in l or 'toolbox_routines' in l)):
                     print('MATCH',n,i,l[:260])
+              print('ROUTINE_ORIGINAL_HTML_BEGIN')
+              print(z.read('dashboard/toolbox_routines.html').decode('utf-8','replace'))
+              print('ROUTINE_ORIGINAL_HTML_END')
+              print('ROUTINE_ROUTE_SOURCE_BEGIN')
+              src=z.read('dashboard/toolbox.py').decode('utf-8','replace').splitlines()
+              print('\\n'.join(f'{i+1}: {src[i]}' for i in range(70,min(145,len(src)))))
+              print('ROUTINE_ROUTE_SOURCE_END')
+              src=z.read('dashboard/toolbox.js').decode('utf-8','replace').splitlines()
+              print('ROUTINE_JS_SOURCE_BEGIN')
+              print('\\n'.join(f'{i+1}: {src[i]}' for i in range(96,min(150,len(src)))))
+              print('ROUTINE_JS_SOURCE_END')
           PY
