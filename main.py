@@ -84,6 +84,22 @@ def _start_aneira():
         archive_file.seek(0)
         with zipfile.ZipFile(archive_file) as archive:
             archive.extractall(root)
+    # Preserve the existing Breathing Bubble; make its PostgreSQL NUMERIC
+    # session summary JSON-serializable without altering any visual assets.
+    breathing_router=root/'breathing_hub/router.py'
+    breathing_code=breathing_router.read_text(encoding='utf-8')
+    original="payload=json.dumps(service().bootstrap(uid),ensure_ascii=False)"
+    repaired="payload=json.dumps(service().bootstrap(uid),ensure_ascii=False,default=_aneira_breathing_json_decimal)"
+    if breathing_code.count(original)!=1:
+        raise RuntimeError('Breathing Bubble bootstrap serialization anchor changed; refusing unsafe patch')
+    breathing_code=breathing_code.replace(original,repaired,1)
+    breathing_code=("from decimal import Decimal as _AneiraBreathingDecimal\n"
+                   "def _aneira_breathing_json_decimal(value):\n"
+                   "    if isinstance(value, _AneiraBreathingDecimal):\n"
+                   "        return float(value)\n"
+                   "    raise TypeError(f'Unsupported JSON value: {type(value).__name__}')\n\n"
+                   +breathing_code)
+    breathing_router.write_text(breathing_code,encoding='utf-8')
     login_script=root/'static/public_login.js'
     script=login_script.read_text(encoding='utf-8')
     script=script.replace("if(requestedPlan)params.set('plan',requestedPlan);",
