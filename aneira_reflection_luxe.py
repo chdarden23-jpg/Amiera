@@ -43,7 +43,7 @@ HTML = r'''<!doctype html>
 <section id="diary-spread" class="diary-spread" aria-label="Choose journal activity" hidden>
  <div id="diary-choice" class="diary-choice" aria-label="Choose to read or write reflections">
   <h1>My Reflection Diary</h1><p>What would you like to do?</p>
-  <div class="diary-choice-buttons"><button type="button" id="diary-choose-read">Read Reflections</button><button type="button" id="diary-choose-write">Reflect</button></div>
+  <div class="diary-choice-buttons"><button type="button" id="diary-choose-read"><span class="diary-choice-pill">Read Reflections</span></button><button type="button" id="diary-choose-write"><span class="diary-choice-pill">Reflect</span></button></div>
  </div>
  <div class="diary-view-bar" id="diary-view-bar" hidden><button type="button" id="diary-back-to-choices">Journal Home</button><button type="button" id="diary-view-history" hidden>Read Reflections</button><button type="button" id="diary-view-write" hidden>Reflect</button></div>
  <section class="diary-leaf diary-index-leaf" aria-label="Journal index" hidden>
@@ -81,12 +81,12 @@ HTML = r'''<!doctype html>
  </div>
  <div class="diary-options-flourish" aria-hidden="true">✦　❀　✦</div><h3>Choose Your Handwriting</h3>
  <div class="diary-font-list">
-  <label><input type="radio" name="diary-handwriting" value="Caveat" checked><b>Caveat</b><span style="font-family:'Caveat'">Today I found a little magic in the ordinary.</span></label>
-  <label><input type="radio" name="diary-handwriting" value="Dancing Script"><b>Dancing Script</b><span style="font-family:'Dancing Script'">Today I found a little magic in the ordinary.</span></label>
-  <label><input type="radio" name="diary-handwriting" value="Allura"><b>Allura</b><span style="font-family:'Allura'">Today I found a little magic in the ordinary.</span></label>
-  <label><input type="radio" name="diary-handwriting" value="Great Vibes"><b>Great Vibes</b><span style="font-family:'Great Vibes'">Today I found a little magic in the ordinary.</span></label>
-  <label><input type="radio" name="diary-handwriting" value="Parisienne"><b>Parisienne</b><span style="font-family:'Parisienne'">Today I found a little magic in the ordinary.</span></label>
-  <label><input type="radio" name="diary-handwriting" value="Marck Script"><b>Marck Script</b><span style="font-family:'Marck Script'">Today I found a little magic in the ordinary.</span></label>
+  <label><input type="radio" name="diary-handwriting" value="Caveat" checked><b>Caveat</b><span style="font-family:'AneiraCaveat'">Today I found a little peace.</span></label>
+  <label><input type="radio" name="diary-handwriting" value="Dancing Script"><b>Dancing Script</b><span style="font-family:'AneiraDancingScript'">Today I found a little peace.</span></label>
+  <label><input type="radio" name="diary-handwriting" value="Allura"><b>Allura</b><span style="font-family:'AneiraAllura'">Today I found a little peace.</span></label>
+  <label><input type="radio" name="diary-handwriting" value="Great Vibes"><b>Great Vibes</b><span style="font-family:'AneiraGreatVibes'">Today I found a little peace.</span></label>
+  <label><input type="radio" name="diary-handwriting" value="Parisienne"><b>Parisienne</b><span style="font-family:'AneiraParisienne'">Today I found a little peace.</span></label>
+  <label><input type="radio" name="diary-handwriting" value="Marck Script"><b>Marck Script</b><span style="font-family:'AneiraMarckScript'">Today I found a little peace.</span></label>
  </div>
  </div>
 </dialog>
@@ -163,8 +163,8 @@ if(mode==='reflections'){
  const textarea=page=>page.querySelector('.diary-ink');
  const allText=box=>getPages(box).map(p=>textarea(p).value).join('');
  const applyAppearance=box=>{for(const [i,p] of getPages(box).entries()){
-   p.dataset.stationery=box.paper;p.style.setProperty('--handwriting','"'+box.font+'"');
-   p.querySelector('.diary-paper-date').textContent=originalDate();
+   p.dataset.stationery=box.paper;p.style.setProperty('--handwriting',"'Aneira"+box.font.replace(/[^A-Za-z]/g,'')+"', cursive");
+   p.querySelector('.diary-paper-date').textContent='';
    p.querySelector('.diary-page-number').textContent=String(i+1).padStart(2,'0');
    const q=p.querySelector('.ref-question-full');q.hidden=box.mode==='free'||i>0;
    q.textContent=i===0?box.questionText:'';
@@ -327,15 +327,17 @@ if(mode==='reflections'){
   $('diary-index-owner').textContent=possessive+' Reflection Diary';
  };
  const openBook=()=>{
-  if(coverStage.hidden)return;
+  if(coverStage.hidden||cover.classList.contains('diary-opening'))return;
   cover.classList.add('diary-opening');
   const finish=()=>{coverStage.hidden=true;spread.hidden=false;document.body.classList.add('diary-opened');setJournalView('choice');};
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){finish();}
-  else setTimeout(finish,950);
+  else setTimeout(finish,1100);
  };
  const nameDialog=$('diary-name-dialog'),nameForm=$('diary-name-form');
  let openingStarted=false;
- const openOnce=()=>{if(openingStarted)return;openingStarted=true;setTimeout(openBook,180);};
+ let diaryOpenTimer=null;
+ const openOnce=()=>{if(openingStarted)return;openingStarted=true;cover.classList.add('diary-cover-pulse');diaryOpenTimer=setTimeout(openBook,1350);};
+ cover.addEventListener('click',()=>{clearTimeout(diaryOpenTimer);openBook();});
  nameForm.addEventListener('submit',async event=>{
   event.preventDefault();
   const name=$('diary-name-input').value.trim();
@@ -376,7 +378,7 @@ body.aneira-luxe-diary .tool-nav a{font:400 clamp(8px,1.5vw,12px) Georgia,serif;
 body.aneira-luxe-diary .diary-cover-stage{display:flex;justify-content:center;align-items:center;height:min(84dvh,780px);perspective:1200px;overflow:hidden}
 body.aneira-luxe-diary .diary-cover{height:100%;aspect-ratio:550/825;position:relative;background:center/100% 100% no-repeat url('/dashboard/aneira-diary-assets/cover.webp');filter:drop-shadow(0 0 13px #e3b65b)}
 body.aneira-luxe-diary .diary-cover-name{position:absolute;left:22%;right:9%;top:27%;height:17%;display:flex;justify-content:center;align-items:center;text-align:center;white-space:nowrap;font:400 clamp(24px,5vw,66px)/1 'Great Vibes',serif;color:#ffe0a0;text-shadow:0 2px 2px #2c0f25,0 0 12px #dba858}
-body.aneira-luxe-diary .diary-cover.diary-opening{transform-origin:8% 50%;animation:aneira-open-book .9s cubic-bezier(.3,.05,.2,1) forwards}
+body.aneira-luxe-diary .diary-cover.diary-opening{transform-origin:8% 50%;animation:aneira-open-book 1.1s cubic-bezier(.3,.05,.2,1) forwards}
 @keyframes aneira-open-book{0%{transform:rotateY(0) scale(1);opacity:1}70%{transform:rotateY(-66deg) scale(.92);opacity:.9}100%{transform:rotateY(-97deg) scale(.9);opacity:0}}
 body.aneira-luxe-diary .diary-spread:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;max-width:1100px;margin:0 auto;isolation:isolate;min-height:min(82dvh,840px);filter:drop-shadow(0 0 12px #eab75e6a)}
 body.aneira-luxe-diary .diary-spread[hidden]{display:none!important}
@@ -540,6 +542,45 @@ body.aneira-luxe-diary .diary-choice-buttons button:focus-visible{outline:3px so
  body.aneira-luxe-diary .diary-choice-buttons button+button{border-radius:2px 9px 9px 2px}
 }
 @media(prefers-reduced-motion:reduce){body.aneira-luxe-diary .diary-cover.diary-opening{animation:none}}
+
+/* ANEIRA IRONCLAD DIARY */
+@font-face{font-family:'AneiraCaveat';src:url('/dashboard/aneira-diary-fonts/caveat-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+body.aneira-luxe-diary .diary-font-list label:has(input[value="Caveat"]) b,body.aneira-luxe-diary .diary-font-list label:has(input[value="Caveat"]) span{font-family:'AneiraCaveat',cursive;font-weight:400}
+@font-face{font-family:'AneiraDancingScript';src:url('/dashboard/aneira-diary-fonts/dancing-script-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+body.aneira-luxe-diary .diary-font-list label:has(input[value="Dancing Script"]) b,body.aneira-luxe-diary .diary-font-list label:has(input[value="Dancing Script"]) span{font-family:'AneiraDancingScript',cursive;font-weight:400}
+@font-face{font-family:'AneiraAllura';src:url('/dashboard/aneira-diary-fonts/allura-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+body.aneira-luxe-diary .diary-font-list label:has(input[value="Allura"]) b,body.aneira-luxe-diary .diary-font-list label:has(input[value="Allura"]) span{font-family:'AneiraAllura',cursive;font-weight:400}
+@font-face{font-family:'AneiraGreatVibes';src:url('/dashboard/aneira-diary-fonts/great-vibes-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+body.aneira-luxe-diary .diary-font-list label:has(input[value="Great Vibes"]) b,body.aneira-luxe-diary .diary-font-list label:has(input[value="Great Vibes"]) span{font-family:'AneiraGreatVibes',cursive;font-weight:400}
+@font-face{font-family:'AneiraParisienne';src:url('/dashboard/aneira-diary-fonts/parisienne-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+body.aneira-luxe-diary .diary-font-list label:has(input[value="Parisienne"]) b,body.aneira-luxe-diary .diary-font-list label:has(input[value="Parisienne"]) span{font-family:'AneiraParisienne',cursive;font-weight:400}
+@font-face{font-family:'AneiraMarckScript';src:url('/dashboard/aneira-diary-fonts/marck-script-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+body.aneira-luxe-diary .diary-font-list label:has(input[value="Marck Script"]) b,body.aneira-luxe-diary .diary-font-list label:has(input[value="Marck Script"]) span{font-family:'AneiraMarckScript',cursive;font-weight:400}
+body.aneira-luxe-diary .diary-cover{cursor:pointer;will-change:transform,opacity}
+body.aneira-luxe-diary .diary-cover.diary-cover-pulse:not(.diary-opening){animation:diaryPulse 1350ms ease-in-out}
+@keyframes diaryPulse{50%{filter:brightness(1.18) drop-shadow(0 0 12px #e8b65e)}}
+body.aneira-luxe-diary .diary-choice-buttons button{display:flex;align-items:flex-end;justify-content:center;padding:0 5px 22px;font-size:inherit;filter:brightness(1.12);text-shadow:none}
+body.aneira-luxe-diary .diary-choice-pill{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border-radius:999px;border:1px solid #bc914a;background:linear-gradient(#fff6db,#e4b35e);box-shadow:0 3px 8px #4b1b3866;color:#4b1c3b;font:600 clamp(10px,2.8vw,17px)/1.2 Georgia,serif;white-space:nowrap;pointer-events:none}
+body.aneira-luxe-diary .diary-paper{--diary-line-height:30px;--diary-ink:#1e1318;--diary-prompt-ink:#2b0e24;--diary-placeholder:#654557}
+body.aneira-luxe-diary .diary-paper::before{display:none!important}
+body.aneira-luxe-diary .diary-paper-head{position:absolute;top:9px;right:12px;left:auto;z-index:2}
+body.aneira-luxe-diary .diary-paper-date{display:none!important}
+body.aneira-luxe-diary .ref-question-full{font-style:normal!important;font-weight:700!important;font-size:clamp(12px,2vw,17px)!important;line-height:var(--diary-line-height)!important;text-align:left!important;color:var(--diary-prompt-ink)!important;margin:0!important;padding:0!important;min-height:var(--diary-line-height)}
+body.aneira-luxe-diary .ref-question-full[hidden]{display:none!important}
+body.aneira-luxe-diary .diary-ink{font-family:var(--handwriting)!important;line-height:var(--diary-line-height)!important;color:var(--diary-ink)!important;padding:0!important;margin:0!important}
+body.aneira-luxe-diary .diary-ink::placeholder{color:var(--diary-placeholder)!important}
+body.aneira-luxe-diary .diary-font-list span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+body.aneira-luxe-diary .diary-modes label{display:inline-flex!important;align-items:center!important;white-space:nowrap!important;flex-shrink:0}
+body.aneira-luxe-diary .diary-modes input{display:inline-grid;place-content:center;flex:0 0 16px;width:16px;height:16px}
+body.aneira-luxe-diary .diary-modes input:checked::after{content:'✓';font:700 12px Arial;color:#482140}
+body.aneira-luxe-diary .diary-spread .diary-editor-leaf{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+body.aneira-luxe-diary .diary-actions{padding-bottom:env(safe-area-inset-bottom,0px)}
+body.aneira-luxe-diary .diary-paper[data-stationery="champagne_gold"]{--diary-ink:#1E1318;--diary-prompt-ink:#2B0E24}
+body.aneira-luxe-diary .diary-paper[data-stationery="rose_champagne"]{--diary-ink:#1D1016;--diary-prompt-ink:#2A0B1F}
+body.aneira-luxe-diary .diary-paper[data-stationery="plum_luxe"]{--diary-ink:#120712;--diary-prompt-ink:#1A051D}
+body.aneira-luxe-diary .diary-paper[data-stationery="emerald_gold"]{--diary-ink:#0C1913;--diary-prompt-ink:#091D14}
+body.aneira-luxe-diary .diary-paper[data-stationery="sapphire_royale"]{--diary-ink:#0A1222;--diary-prompt-ink:#071026}
+body.aneira-luxe-diary .diary-paper[data-stationery="sunset_glow"]{--diary-ink:#1A0B11;--diary-prompt-ink:#260814}
 '''
 
 
@@ -605,6 +646,13 @@ def install_luxury_reflection_diary(root: Path) -> None:
         "    if not name or len(name)>70:raise HTTPException(422,'Invalid journal name')\n"
         "    storage.save(uid,'aneira_account_profile','first_name',{'first_name':name})\n"
         "    return {'name':name}\n\n"
+        "@router.get('/dashboard/aneira-diary-fonts/{font_name}')\n"
+        "def aneira_diary_font(font_name:str,req:Request):\n"
+        "    user_id(req)\n"
+        "    allowed={'caveat-regular.woff2','dancing-script-regular.woff2','allura-regular.woff2','great-vibes-regular.woff2','parisienne-regular.woff2','marck-script-regular.woff2'}\n"
+        "    if font_name not in allowed:raise HTTPException(404,'Font not found')\n"
+        "    from aneira_reflection_luxe import __file__ as diary_source\n"
+        "    return FileResponse(Path(diary_source).resolve().parent/'static'/'fonts'/'diary'/font_name,media_type='font/woff2')\n"
         "@router.get('/dashboard/aneira-diary-assets/{asset_name}')\n"
         "def aneira_diary_asset(asset_name:str,req:Request):\n"
         "    user_id(req)\n"
