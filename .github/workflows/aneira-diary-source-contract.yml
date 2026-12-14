@@ -45,5 +45,8 @@ jobs:
                 elif name.endswith('storage.py'):
                   for key in ('def save(','def load(','def user_by_id(','def get_user('):
                     pos=src.find(key);print('CONTRACT',name,key,'OFFSET',pos,repr(src[max(0,pos-100):pos+1500]) if pos>=0 else '')
+                elif name.endswith('storage.py'):
+                  for pattern in ('CREATE TABLE IF NOT EXISTS users','def create_user','def user','def by_email','def account'):
+                    pos=src.find(pattern);print('MEMBER_CONTRACT',pattern,'OFFSET',pos,repr(src[max(0,pos-180):pos+1500]) if pos>=0 else '')
                 else: print('CONTRACT',name,'SNIP',repr(src[:1500]))
           PY
