@@ -36,6 +36,7 @@ HTML = r'''<!doctype html>
 <header class="top"><a href="/dashboard/" class="brand">ANEIRA</a><span>My ANEIRA</span><a href="/dashboard/">Member Home</a></header>
 <main class="diary-world">
 <nav class="tool-nav" aria-label="Daily Toolbox"><a href="/dashboard/daily-check-in">Daily Check-In</a><a href="/daily-routines">Daily Routines</a><a href="/goals">My Goals &amp; Progress</a></nav>
+<dialog id="diary-name-dialog" class="diary-name-dialog" aria-label="Journal personalization"><form id="diary-name-form"><h2>Personalize Your Journal</h2><label for="diary-name-input">Name for your journal cover</label><input id="diary-name-input" name="name" type="text" required maxlength="70" autocomplete="name" placeholder="Your name"><button type="submit">Continue to My Journal</button><p id="diary-name-error" role="alert" aria-live="polite"></p></form></dialog>
 <section id="diary-cover-stage" class="diary-cover-stage" aria-label="Personalized journal cover">
  <div id="diary-cover" class="diary-cover"><span id="diary-cover-name" class="diary-cover-name"></span></div>
 </section>
@@ -305,7 +306,6 @@ if(mode==='reflections'){
   $('diary-cover-name').textContent=possessive;
   $('diary-index-owner').textContent=possessive+' Reflection Diary';
  };
- (async()=>{try{const r=await api('/api/private-dashboard/diary-member-name');setMemberName(r.name);}catch(e){fail(e);}})();
  const openBook=()=>{
   if(coverStage.hidden)return;
   cover.classList.add('diary-opening');
@@ -313,7 +313,30 @@ if(mode==='reflections'){
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){finish();}
   else setTimeout(finish,950);
  };
- setTimeout(openBook,180);
+ const nameDialog=$('diary-name-dialog'),nameForm=$('diary-name-form');
+ let openingStarted=false;
+ const openOnce=()=>{if(openingStarted)return;openingStarted=true;setTimeout(openBook,180);};
+ nameForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const name=$('diary-name-input').value.trim();
+  if(!name||name.length>70){$('diary-name-error').textContent='Enter your name to personalize this diary.';return;}
+  const submit=nameForm.querySelector('button[type="submit"]');submit.disabled=true;
+  try{
+   const result=await api('/api/private-dashboard/diary-member-name','POST',{name});
+   if(result.name!==name)throw Error('Journal name was not saved');
+   setMemberName(result.name);
+   nameDialog.close();
+   openOnce();
+  }catch(error){$('diary-name-error').textContent=error.message||'Name could not be saved.';}
+  finally{submit.disabled=false;}
+ });
+ (async()=>{
+  try{
+   const result=await api('/api/private-dashboard/diary-member-name');
+   if(result.name){setMemberName(result.name);openOnce();}
+   else{nameDialog.showModal();$('diary-name-input').focus();}
+  }catch(error){fail(error);nameDialog.showModal();}
+ })();
  load().catch(fail);
 }
 '''
@@ -339,7 +362,7 @@ body.aneira-luxe-diary .diary-spread:not([hidden]){display:grid!important;grid-t
 body.aneira-luxe-diary .diary-spread[hidden]{display:none!important}
 body.aneira-luxe-diary .diary-leaf{min-width:0;max-height:82dvh;min-height:min(76dvh,760px);position:relative;overflow:hidden;border:2px solid #daa452;box-sizing:border-box;box-shadow:inset 0 0 20px #b47b43,inset 0 0 3px #fff8cf;}
 body.aneira-luxe-diary .diary-index-leaf{border-radius:25px 2px 2px 25px;background:center/100% 100% no-repeat url('/dashboard/aneira-diary-assets/index.webp');border-right:4px solid #d9a75d}
-body.aneira-luxe-diary .diary-index-content{position:absolute;inset:7% 10% 7% 12%;display:flex;flex-direction:column;align-items:stretch;background:linear-gradient(120deg,#fff4dbee 0%,#f6dfb7e9 100%);border:1px solid #ebc47f;border-radius:10px;padding:clamp(3px,1.5vw,16px);box-shadow:0 0 12px #e6bc76;overflow:hidden}
+body.aneira-luxe-diary .diary-index-content{position:absolute;inset:2.5% 10% 7% 12%;display:flex;flex-direction:column;align-items:stretch;background:radial-gradient(ellipse at 45% 45%,#fff1d9 0%,#f4d8b9 100%);border:1px solid #ebc47f;border-radius:10px;padding:clamp(3px,1.5vw,16px);box-shadow:0 0 12px #e6bc76;overflow:hidden}
 body.aneira-luxe-diary .diary-index-owner{font:italic 400 clamp(10px,1.9vw,26px)/1.2 Georgia,serif;text-align:center;color:#4e2041;margin:0 0 10px;overflow-wrap:anywhere}
 body.aneira-luxe-diary .diary-index-content h3{font:600 clamp(9px,1.5vw,16px) Georgia,serif;letter-spacing:.15em;color:#532b45;text-align:center;margin:0 0 8px}
 body.aneira-luxe-diary .diary-history-list{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;scrollbar-width:thin}
@@ -394,7 +417,14 @@ body.aneira-luxe-diary .diary-add{background:#37183a;color:#ffefcf;border:1px so
 body.aneira-luxe-diary .diary-save{background:linear-gradient(#ffe49e,#db9d37);color:#482140;border:1px solid #e3ad57}
 body.aneira-luxe-diary #message{color:#ffe0a4;padding:5px 10px;font:400 13px Georgia,serif}
 body.aneira-luxe-diary .diary-options-dialog{box-sizing:border-box;width:min(97vw,810px);max-height:94dvh;overflow:auto;border:2px solid #e1b457;border-radius:35px;padding:clamp(10px,3vw,32px);color:#491d41;background:radial-gradient(ellipse at 50% 35%,#fff3d6 0,#f3c2ad 70%,#5b2c52 100%);box-shadow:0 0 28px #eeb95e}
-body.aneira-luxe-diary .diary-options-dialog::backdrop{background:#18091ac9}
+body.aneira-luxe-diary .diary-options-dialog::backdrop,body.aneira-luxe-diary .diary-name-dialog::backdrop{background:#18091ac9}
+body.aneira-luxe-diary .diary-name-dialog{max-width:min(90vw,430px);color:#4b2043;border:2px solid #deb166;border-radius:20px;padding:24px;background:linear-gradient(145deg,#fbe9c7,#f3c7ad);box-shadow:0 0 28px #e5b96d}
+body.aneira-luxe-diary .diary-name-dialog form{display:grid;gap:13px}
+body.aneira-luxe-diary .diary-name-dialog h2{margin:0;font:italic 28px Georgia,serif;text-align:center}
+body.aneira-luxe-diary .diary-name-dialog label{font:16px Georgia,serif}
+body.aneira-luxe-diary .diary-name-dialog input{height:43px;border:1px solid #c19550;border-radius:9px;padding:8px;color:#4b2043;background:#fff8e9}
+body.aneira-luxe-diary .diary-name-dialog button{border:1px solid #a67832;border-radius:20px;padding:10px;background:linear-gradient(#ffe6ab,#dba94d);color:#4c2042;font:600 16px Georgia,serif}
+body.aneira-luxe-diary .diary-name-dialog p{margin:0;min-height:18px;font:13px Georgia,serif;color:#62253c}
 body.aneira-luxe-diary .diary-options-inner{position:relative}
 body.aneira-luxe-diary .diary-dialog-close{position:absolute;right:0;top:0;border:1px solid #a87635;border-radius:50%;background:#fff0d1;color:#421b3c;font-size:22px;width:35px;height:35px;cursor:pointer}
 body.aneira-luxe-diary .diary-options-flourish{text-align:center;color:#bc843c;font:24px Georgia,serif}
@@ -474,7 +504,17 @@ def install_luxury_reflection_diary(root: Path) -> None:
         "        row=db.execute('SELECT * FROM users WHERE id=?',(uid,)).fetchone()\n"
         "    if row is None:raise HTTPException(404,'Member not found')\n"
         "    values=dict(row)\n"
-        "    name=next((str(values[k]).strip() for k in ('display_name','first_name','full_name','name') if values.get(k)), '')\n"
+        "    actual=next((str(values[k]).strip() for k in ('display_name','first_name','full_name','name') if values.get(k)), '')\n"
+        "    preference=storage.load(uid,'dashboard_diary_identity','member_name') or {}\n"
+        "    return {'name':actual or str(preference.get('name') or '').strip()}\n\n"
+        "class AneiraDiaryNamePayload(BaseModel):\n"
+        "    name: str = Field(min_length=1,max_length=70)\n\n"
+        "@router.post('/api/private-dashboard/diary-member-name')\n"
+        "def aneira_diary_member_name_save(p:AneiraDiaryNamePayload,req:Request):\n"
+        "    uid=user_id(req);protect(req)\n"
+        "    name=p.name.strip()\n"
+        "    if not name or len(name)>70:raise HTTPException(422,'Invalid journal name')\n"
+        "    storage.save(uid,'dashboard_diary_identity','member_name',{'name':name})\n"
         "    return {'name':name}\n\n"
         "@router.get('/dashboard/aneira-diary-assets/{asset_name}')\n"
         "def aneira_diary_asset(asset_name:str,req:Request):\n"
