@@ -266,40 +266,40 @@
         },
         ".feelings-panel": {
           "top": 147,
-          "bottom": 520,
-          "height": 373
+          "bottom": 488,
+          "height": 341
         },
         ".wellbeing-panel": {
           "top": 147,
-          "bottom": 520,
-          "height": 373
+          "bottom": 488,
+          "height": 341
         },
         ".focus-panel": {
-          "top": 532,
-          "bottom": 711,
+          "top": 500,
+          "bottom": 678,
           "height": 179
         },
         ".reflection-panel": {
-          "top": 723,
+          "top": 690,
           "bottom": 814,
-          "height": 91
+          "height": 124
         },
         "#submit": {
-          "top": 829,
-          "bottom": 874,
+          "top": 830,
+          "bottom": 875,
           "height": 45
         }
       },
       "nested": [
         {
           "name": "panel feelings-panel",
-          "scrollHeight": 371,
-          "clientHeight": 371
+          "scrollHeight": 339,
+          "clientHeight": 339
         },
         {
           "name": "panel wellbeing-panel",
-          "scrollHeight": 371,
-          "clientHeight": 371
+          "scrollHeight": 339,
+          "clientHeight": 339
         },
         {
           "name": "panel focus-panel",
@@ -308,8 +308,8 @@
         },
         {
           "name": "panel reflection-panel",
-          "scrollHeight": 99,
-          "clientHeight": 89
+          "scrollHeight": 122,
+          "clientHeight": 122
         },
         {
           "name": "panel result",
@@ -333,7 +333,7 @@
     },
     "isolated database path": {
       "result": "PASS",
-      "evidence": "/tmp/aneira_repair3_test__tsbbu2o/isolated.sqlite3"
+      "evidence": "/tmp/aneira_repair3_test_feegut6j/isolated.sqlite3"
     },
     "member HTML route returns 200": {
       "result": "PASS",
