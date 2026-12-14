@@ -534,7 +534,7 @@ def install_luxury_reflection_diary(root: Path) -> None:
     encoded_path=Path(__file__).resolve().with_name('aneira_luxe_assets_b64.txt')
     assert encoded_path.is_file(), 'Locked reference artwork payload missing'
     packed=base64.b64decode(encoded_path.read_text(encoding='ascii'),validate=True)
-    assert hashlib.sha256(packed).hexdigest()=='e3cfac843a0d63053904814ba07ff6d0640932cdf5280c4de80dd678dd848531', 'Approved image archive integrity failure'
+    assert hashlib.sha256(packed).hexdigest()=='37a812f170e97cedec67d6091df78f8ed3113a331df2682cbce09742210e0535', 'Approved image archive integrity failure'
     with zipfile.ZipFile(io.BytesIO(packed)) as archive:
         assert set(archive.namelist())==set(ASSET_NAMES), 'Unexpected or missing approved reference assets'
         assets={name:archive.read(name) for name in ASSET_NAMES}
