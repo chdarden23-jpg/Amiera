@@ -172,3 +172,33 @@ body{
  background:radial-gradient(ellipse at 50% 25%,#57204b,#21091f 80%);
  border-color:#efbf7d;
 }
+
+
+/* Refined, photographic-quality chrome: double-edge framing, refracted velvet,
+   soft luminous gold, violet-garnet translucency. No solid flat slabs. */
+body{background:
+radial-gradient(ellipse 80% 65% at 78% -9%,rgba(173,71,147,.38),transparent 72%),
+radial-gradient(ellipse 65% 54% at 8% 79%,rgba(84,18,83,.52),transparent 72%),
+linear-gradient(165deg,#170716,#330d2b 55%,#210819);}
+.checkin-shell{position:relative;isolation:isolate;}
+.checkin-shell:before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0;background:
+radial-gradient(ellipse 58% 24% at 50% 6%,rgba(238,166,100,.12),transparent 80%),
+radial-gradient(ellipse 48% 30% at 93% 67%,rgba(180,73,155,.14),transparent 77%);}
+.app-head{position:relative}
+.app-head:before{content:"";position:absolute;pointer-events:none;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#ffda9c88,transparent)}
+.app-title h1{background:linear-gradient(175deg,#fff8ec,#efd5af 55%,#ffffff);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}
+.panel{background:
+radial-gradient(ellipse 70% 65% at 84% 0%,rgba(194,97,163,.26),transparent 76%),
+radial-gradient(ellipse 90% 55% at 0% 99%,rgba(128,45,117,.22),transparent 80%),
+linear-gradient(130deg,rgba(65,22,62,.86) 0%,rgba(88,33,79,.76) 28%,rgba(31,9,36,.89) 100%);
+border:1px solid #f5c68a;box-shadow:inset 0 1px 0 rgba(255,235,184,.44),inset 0 0 0 2px rgba(34,8,29,.6),
+0 0 0 1px rgba(124,54,83,.5),0 8px 22px rgba(9,0,13,.28),0 0 21px rgba(222,143,94,.15)}
+.panel:before{inset:3px;border-radius:inherit;border:1px solid rgba(250,197,129,.28);}
+.panel:after{content:"";position:absolute;pointer-events:none;inset:0 0 auto;height:46%;border-radius:inherit;background:linear-gradient(166deg,rgba(255,214,163,.08),transparent 78%);}
+.chip{background:linear-gradient(145deg,rgba(121,55,106,.44),rgba(42,12,45,.62));border:1px solid rgba(246,202,172,.36);box-shadow:inset 0 1px 0 rgba(255,236,214,.13),0 1px 4px rgba(9,1,14,.14)}
+.chip[aria-pressed=true]{background:linear-gradient(125deg,#a35996,#722961 63%,#50234c);border-color:#fbd497;box-shadow:inset 0 1px 0 rgba(255,241,214,.45),0 0 9px rgba(241,179,112,.22)}
+.option-trigger,.patterns-btn{background:linear-gradient(130deg,rgba(116,44,98,.78),rgba(49,12,52,.88));border-color:#f4c185;color:#f9dbad;box-shadow:inset 0 1px 0 #ffe5ba38,0 0 10px #bb65962a}
+.meter{background:linear-gradient(140deg,rgba(97,39,91,.48),rgba(35,10,39,.5));border-color:rgba(245,198,144,.24);box-shadow:inset 0 1px 0 #f4d4aa10}
+.field textarea,.field input,.field select{background:linear-gradient(120deg,rgba(29,8,36,.89),rgba(79,25,66,.7));border-color:rgba(249,194,129,.7);box-shadow:inset 0 2px 8px rgba(4,0,8,.32)}
+.submit{background:linear-gradient(178deg,#fff4d6,#fbe1a4 28%,#e8b665 73%,#c3893e);border:1px solid #ffeabd;box-shadow:inset 0 2px 1px #fff8e5,0 2px 0 #a46a38,0 0 18px #edb66763,0 8px 20px #1105155c}
+@media(max-width:700px){.panel{box-shadow:inset 0 1px #ffe1bb66,inset 0 0 0 2px #19071d7d,0 4px 10px #09001040,0 0 8px #eda76520}.chip{border-color:#f3d0a452}}
