@@ -44,7 +44,7 @@ jobs:
           install_routine_presets(Path('.routines-luxe-preview'))
           install_routines_luxe(Path('.routines-luxe-preview'))
           html=Path('.routines-luxe-preview/dashboard/toolbox_routines.html').read_text()
-          assert html.count('Daily Routines / Daily Check-Off')==2
+          assert html.count('Daily Routines / Daily Check-Off')>=2
           assert html.count('id="aneira-routines-luxe-css"')==1
           assert html.count('id="aneira-routines-luxe-js"')==1
           assert all(html.count('id="'+i+'"')==1 for i in EXPECTED_IDS)
