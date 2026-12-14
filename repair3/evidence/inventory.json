@@ -1,0 +1,1526 @@
+{
+  "source": "ANEIRA embedded asset ZIP on aneira-postgres-migration",
+  "archive_files": 615,
+  "extracted_source_paths": [
+    {
+      "path": "aneira_affirmations/__init__.py",
+      "bytes": 27,
+      "sha256": "1a34d89cfa44732339e90d0a06e28e2ba12f3dc2b5741feb14b691e9bf0797e7"
+    },
+    {
+      "path": "aneira_affirmations/app.js",
+      "bytes": 14501,
+      "sha256": "46e5af0c7b914eaee092e3743c796dee5099a574aa1c80c5a0e1f03ba6da413a"
+    },
+    {
+      "path": "aneira_affirmations/engine.py",
+      "bytes": 13655,
+      "sha256": "6bcd194757bb98090e040e7893f6d4c686b57cb5316f0d8d8d8db22851f794f8"
+    },
+    {
+      "path": "aneira_affirmations/index.html",
+      "bytes": 1493,
+      "sha256": "ab03f2ba1a974c488c6cb4c9afe6b1160ce668cfafc3c595b8b58079620ede1d"
+    },
+    {
+      "path": "aneira_affirmations/router.py",
+      "bytes": 4492,
+      "sha256": "581d5452f571f9a47b1d5f453c59f17adedba07ba2ac8a8e73fc506081dd67e4"
+    },
+    {
+      "path": "aneira_affirmations/styles.css",
+      "bytes": 8858,
+      "sha256": "f379d6740ec9de9bd7bbb89fba04ff9ac60c23206b7f6bfcbcf3c66ddc7ef719"
+    },
+    {
+      "path": "dashboard/affirmation_breathing.css",
+      "bytes": 1722,
+      "sha256": "9b99f8947418ef5f6d10f68a544894902fa1d35358f83628debdc3bba375013a"
+    },
+    {
+      "path": "dashboard/affirmation_breathing.html",
+      "bytes": 4814,
+      "sha256": "e36f18fc9586aead6fd1c6b0af9b8530a398d0d5e386033c88b17f71eef2da98"
+    },
+    {
+      "path": "dashboard/affirmation_breathing.js",
+      "bytes": 547,
+      "sha256": "71051fb86ac08ba45f3ad7a52a334090abab8535a45db7656378f41b379674b1"
+    },
+    {
+      "path": "dashboard/affirmation_calibrator.html",
+      "bytes": 4453,
+      "sha256": "cfaa046c155395722d9bf7031ac0bdb3525bcf5703832ca5167cc22408f8218b"
+    },
+    {
+      "path": "dashboard/affirmation_intelligence.css",
+      "bytes": 8361,
+      "sha256": "80c04ee98f5e6a152e99ee0b12b119f6e4f613631f24ee02e3c813b6799220f7"
+    },
+    {
+      "path": "dashboard/affirmation_intelligence.js",
+      "bytes": 11139,
+      "sha256": "5427907a399a915d825a7b3cc262ed46f2f4fb5aa63ff5e103584b340a4c2168"
+    },
+    {
+      "path": "dashboard/affirmation_intelligence.py",
+      "bytes": 41191,
+      "sha256": "9b7739f106eb6576110e32c56da7aa65d6ed00d04f4140b46082277abd29896a"
+    },
+    {
+      "path": "dashboard/affirmation_routes.py",
+      "bytes": 4935,
+      "sha256": "3f857b94c2154f86e37367e6a91f8a150eac4fa2ac604984fd7599c9d110e71f"
+    },
+    {
+      "path": "dashboard/checkin_patterns.html",
+      "bytes": 6892,
+      "sha256": "80ec36c33b56ca651065cc59a66aacef13c9cd98e7411ab45d902194e3365b04"
+    },
+    {
+      "path": "dashboard/checkin_patterns.js",
+      "bytes": 5424,
+      "sha256": "5a17cfa57ef0f8f9e7529a6807f54de1e7c2dfc717286df85e477e1a60cd0a56"
+    },
+    {
+      "path": "dashboard/daily_affirmation_engine.py",
+      "bytes": 20712,
+      "sha256": "85119f855ae0748d3e038ef57468bee2937d91ace817a6d8d4a30009a8e596fd"
+    },
+    {
+      "path": "dashboard/daily_checkin.css",
+      "bytes": 30889,
+      "sha256": "cd390119794f24defe5c1ad4e8f3ebabe07bafc492e02ae05c60b2afb7c0f2ca"
+    },
+    {
+      "path": "dashboard/daily_checkin.html",
+      "bytes": 10772,
+      "sha256": "1d15a7d4d6e7a76910f066f95a89b5ed956ea5b5dee4df60ea5d889d4f3e75a3"
+    },
+    {
+      "path": "dashboard/daily_checkin.js",
+      "bytes": 4381,
+      "sha256": "332f513915d36ef03075aaa35410614936a4244f7823719a241a3c355ca56525"
+    },
+    {
+      "path": "dashboard/index.html",
+      "bytes": 6349,
+      "sha256": "f24ee8b72222d8be9c14f2ce845aae7c772a156896a42badedd0e2426333e7f9"
+    },
+    {
+      "path": "dashboard/router.py",
+      "bytes": 35990,
+      "sha256": "4ca1902e8a35c2bed5988550a05fcfedd04052053258944687ad1c5e1d7bd7b8"
+    },
+    {
+      "path": "dashboard/test_affirmation_intelligence.py",
+      "bytes": 5474,
+      "sha256": "b8c8662f519f65e440a74d2440994369720f8b46e774c588ed48b4aeb3fabf0f"
+    }
+  ],
+  "checkin_references": [
+    {
+      "path": "aneira_education/models.py",
+      "count": 3,
+      "lines": [
+        {
+          "line": 20,
+          "excerpt": "class MicroCheckin(Base):"
+        },
+        {
+          "line": 21,
+          "excerpt": "    __tablename__='aneira_edu_micro_checkins'"
+        },
+        {
+          "line": 32,
+          "excerpt": "    __table_args__=(UniqueConstraint('user_id','module_id','chapter_number','page_number',name='uq_aneira_edu_checkin_owner_page'),)"
+        }
+      ]
+    },
+    {
+      "path": "aneira_education/module03_legacy_router.py",
+      "count": 9,
+      "lines": [
+        {
+          "line": 39,
+          "excerpt": "class CheckInWrite(BaseModel):"
+        },
+        {
+          "line": 120,
+          "excerpt": "        checkins=storage.load(user,'education_checkins',key) or {}"
+        },
+        {
+          "line": 124,
+          "excerpt": "            'checkins':checkins,'responses':responses,'worksheet':worksheet}"
+        },
+        {
+          "line": 219,
+          "excerpt": "            return {'guest':True,'page_number':1,'checkins':{},'responses':['','','',''],'worksheet':{}}"
+        },
+        {
+          "line": 229,
+          "excerpt": "    @router.put('/api/modules/{module_id}/chapters/{number}/checkins')"
+        },
+        {
+          "line": 230,
+          "excerpt": "    def save_checkin(module_id:str,number:int,payload:CheckInWrite,user=Depends(owned)):"
+        },
+        {
+          "line": 235,
+          "excerpt": "        current=storage.load(user,'education_checkins',key) or {}"
+        },
+        {
+          "line": 241,
+          "excerpt": "        storage.save(user,'education_checkins',key,current)"
+        },
+        {
+          "line": 284,
+          "excerpt": "            'checkins':state['checkins'],'reflections':state['responses'],"
+        }
+      ]
+    },
+    {
+      "path": "aneira_education/router.py",
+      "count": 10,
+      "lines": [
+        {
+          "line": 16,
+          "excerpt": "from .models import Base, ReaderProgress,MicroCheckin,ChapterReflection,ChapterWorksheet,ContextToken,now"
+        },
+        {
+          "line": 43,
+          "excerpt": "class CheckInWrite(BaseModel):"
+        },
+        {
+          "line": 126,
+          "excerpt": "        rows=s.scalars(select(MicroCheckin).where(MicroCheckin.user_id==user,MicroCheckin.module_id==mod,MicroCheckin.chapter_number==num)).all()"
+        },
+        {
+          "line": 127,
+          "excerpt": "        checkins={str(r.page_number):{'page_number':r.page_number,'layer_key':r.layer_key,'selected_tags':codec.decode(r.selected_tags_encrypted),'user_note':codec.decode(r.user_note_encrypted),'distress_level':r.distress_level,'timestamp':r.updated_at.isoformat() if r.updated_at else None} for r in rows}"
+        },
+        {
+          "line": 130,
+          "excerpt": "        return {'page_number':progress.page_number if progress else 1,'checkins':checkins,'responses':codec.decode(ref.responses_encrypted) if ref else ['','','',''],'worksheet':codec.decode(ws.fields_encrypted) if ws else {}}"
+        },
+        {
+          "line": 185,
+          "excerpt": "    @router.put('/api/modules/{module_id}/chapters/{number}/checkins')"
+        },
+        {
+          "line": 186,
+          "excerpt": "    def save_checkin(module_id:str,number:int,payload:CheckInWrite,user=Depends(owned)):"
+        },
+        {
+          "line": 190,
+          "excerpt": "            obj=s.scalar(select(MicroCheckin).where(MicroCheckin.user_id==user,MicroCheckin.module_id==module_id,MicroCheckin.chapter_number==number,MicroCheckin.page_number==payload.page_number))"
+        },
+        {
+          "line": 191,
+          "excerpt": "            if obj is None:obj=MicroCheckin(user_id=user,module_id=module_id,chapter_number=number,page_number=payload.page_number,layer_key=payload.layer_key,selected_tags_encrypted='',user_note_encrypted='');s.add(obj)"
+        },
+        {
+          "line": 239,
+          "excerpt": "            context={'module_id':module_id,'chapter_number':number,'page_number':state['page_number'],'checkins':state['checkins'],'reflections':state['responses'],'worksheet':state['worksheet'],'tool':payload.tool_name}"
+        }
+      ]
+    },
+    {
+      "path": "aneira_triggered/engine.py",
+      "count": 2,
+      "lines": [
+        {
+          "line": 393,
+          "excerpt": "  return {'stage':'feedback','title':'Check in with yourself','lead':lead,'explanation':'If it was unhelpful, we will change approach. There is no required improvement.','question':'Compared with when you started, how is the intensity now?','options':_options([('better','Somewhat calmer'),('unchanged','About the same'),('worse','More intense'),('uncertain','Hard to tell')]),'free_text':True,'inten"
+        },
+        {
+          "line": 447,
+          "excerpt": "  movement='You rated the intensity as '+str(initial)+' initially and '+str(latest)+' at your most recent check-in.'"
+        }
+      ]
+    },
+    {
+      "path": "breathing_hub/breathing_bubble.html",
+      "count": 1,
+      "lines": [
+        {
+          "line": 10,
+          "excerpt": "<section class=\"bb-checkin-card\" id=\"bbCheckinCard\" hidden><h2 class=\"bb-checkin-title\">How does your body feel right now?</h2><div class=\"bb-checkin-chips\" id=\"bbCheckinChips\"><button class=\"bb-chip\" data-state=\"steadier\">Steadier</button><button class=\"bb-chip\" data-state=\"softer\">Softer</button><button class=\"bb-chip\" data-state=\"same\">About the Same</button><button class=\"bb-chip\" data-state=\""
+        }
+      ]
+    },
+    {
+      "path": "dashboard/affirmation_calibrator.html",
+      "count": 1,
+      "lines": [
+        {
+          "line": 10,
+          "excerpt": "  <label class=\"ai-sync\"><input id=\"ai-use-checkin\" type=\"checkbox\"><span class=\"ai-toggle\" aria-hidden=\"true\"></span><span>Use Today's Check-In State</span><span class=\"ai-sync-state\" id=\"ai-sync-state\">Check-In</span></label>"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/affirmation_intelligence.js",
+      "count": 3,
+      "lines": [
+        {
+          "line": 14,
+          "excerpt": " async function syncState(){if(!$('ai-use-checkin').checked){$('ai-sync-state').textContent='Check-In';return;}try{const data=await api('affirmation-checkin?local_date='+date());$('ai-sync-state').textContent=data.checkin?'Synced':'No Check-In today';}catch(error){$('ai-sync-state').textContent='Unavailable';status(error.message);}}"
+        },
+        {
+          "line": 15,
+          "excerpt": " $('ai-use-checkin').addEventListener('change',syncState);"
+        },
+        {
+          "line": 17,
+          "excerpt": "  const payload={feeling_now:feeling,need_now:need,feeling_text:$('ai-feeling-text').value.trim(),need_text:$('ai-need-text').value.trim(),use_checkin:$('ai-use-checkin').checked,timezone_offset:new Date().getTimezoneOffset(),local_date:date(),previous_id:previous};"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/affirmation_intelligence.py",
+      "count": 33,
+      "lines": [
+        {
+          "line": 39,
+          "excerpt": "            checkin_date TEXT NOT NULL,"
+        },
+        {
+          "line": 49,
+          "excerpt": "            PRIMARY KEY(member_id, checkin_date)"
+        },
+        {
+          "line": 87,
+          "excerpt": "    \"\"\"Call in check-in transaction so popup and dashboard share the same record.\"\"\""
+        },
+        {
+          "line": 88,
+          "excerpt": "    old=conn.execute('SELECT created_at FROM daily_affirmations WHERE member_id=? AND checkin_date=?',"
+        },
+        {
+          "line": 91,
+          "excerpt": "     (member_id,checkin_date,mirror_text,lead_in,grounding_text,full_text,"
+        },
+        {
+          "line": 93,
+          "excerpt": "     VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(member_id,checkin_date) DO UPDATE SET"
+        },
+        {
+          "line": 107,
+          "excerpt": "            row=conn.execute('SELECT * FROM daily_affirmations WHERE member_id=? AND checkin_date=?',"
+        },
+        {
+          "line": 110,
+          "excerpt": "            row=conn.execute('SELECT * FROM daily_affirmations WHERE member_id=? ORDER BY checkin_date DESC LIMIT 1',"
+        },
+        {
+          "line": 114,
+          "excerpt": "    result={x:row[x] for x in ('checkin_date','mirror_id','grounding_id','theme','created_at','updated_at')}"
+        },
+        {
+          "line": 140,
+          "excerpt": "def _today_checkin(member,day):"
+        },
+        {
+          "line": 141,
+          "excerpt": "    records=_records(member,'dashboard_checkin')"
+        },
+        {
+          "line": 147,
+          "excerpt": "    historical=[r['data'] for r in _records(member,'dashboard_checkin')"
+        },
+        {
+          "line": 173,
+          "excerpt": "    return {'baseline_7d':mean,'deltas':delta,'checkin_streak':streak}"
+        },
+        {
+          "line": 215,
+          "excerpt": "def _blackboard(member, feeling,need,feeling_text,need_text,day,use_checkin):"
+        },
+        {
+          "line": 216,
+          "excerpt": "    today=_today_checkin(member,day) if use_checkin else None"
+        },
+        {
+          "line": 226,
+          "excerpt": "        'checkin':today,"
+        },
+        {
+          "line": 236,
+          "excerpt": "        state['tension']='You selected steady while the saved check-in records high stress.'"
+        },
+        {
+          "line": 287,
+          "excerpt": "def compose_daily(member, checkin, day):"
+        },
+        {
+          "line": 290,
+          "excerpt": "    State Blackboard = measured check-in + prior deltas + account-scoped proof points."
+        },
+        {
+          "line": 293,
+          "excerpt": "    b=original.blackboard(member,checkin,day)"
+        },
+        {
+          "line": 314,
+          "excerpt": "       f'You identified {focus} for today. Your check-in records stress at {s}/10 and energy at {e}/10.',"
+        },
+        {
+          "line": 315,
+          "excerpt": "       f'You selected {feels} in your check-in. Your physical well-being is {ph}/10.',"
+        },
+        {
+          "line": 321,
+          "excerpt": "       f'Your check-in places physical well-being at {ph}/10 and sleep quality at {q}. You selected {focus}.',"
+        },
+        {
+          "line": 330,
+          "excerpt": "            angles[6]=f'Since your previous check-in, {metric} is {direction} by {abs(delta)} points. You reported {focus} as your focus.'"
+        },
+        {
+          "line": 360,
+          "excerpt": "                    'theme':theme,'checkin_date':day}))"
+        },
+        {
+          "line": 375,
+          "excerpt": "                        'theme':theme,'checkin_date':day}))"
+        },
+        {
+          "line": 453,
+          "excerpt": "    checkin=board.get('checkin')"
+        },
+        {
+          "line": 454,
+          "excerpt": "    if checkin:"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/affirmation_routes.py",
+      "count": 5,
+      "lines": [
+        {
+          "line": 21,
+          "excerpt": "    use_checkin:bool=False"
+        },
+        {
+          "line": 65,
+          "excerpt": "@router.get('/api/private-dashboard/affirmation-checkin')"
+        },
+        {
+          "line": 66,
+          "excerpt": "def checkin(req:Request,local_date:str=''):"
+        },
+        {
+          "line": 69,
+          "excerpt": "    return {'date':day,'checkin':engine._today_checkin(member,day),"
+        },
+        {
+          "line": 91,
+          "excerpt": "                                p.use_checkin,checked_date(p.local_date),p.previous_id,p.timezone_offset)"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/checkin_patterns.html",
+      "count": 2,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>My Check-In Patterns | ANEIRA</title><style>"
+        },
+        {
+          "line": 28,
+          "excerpt": "</style></head><body><main><header class=\"top\"><a href=\"/dashboard/daily-check-in\">\u2190 Daily Check-In</a><div class=\"brand\">ANEIRA</div><a href=\"/dashboard/\">Member Home</a></header><h1>My Check-In Patterns</h1><p>Your saved check-ins, feelings, and daily ratings over time.</p><div class=\"am-export-actions\"><button type=\"button\" id=\"am-print-patterns\">Print</button><button type=\"button\" id=\"am-downl"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/checkin_patterns.js",
+      "count": 12,
+      "lines": [
+        {
+          "line": 3,
+          "excerpt": " const endpoint='/api/private-dashboard/';let checkinData=null,toolboxData=null;"
+        },
+        {
+          "line": 7,
+          "excerpt": " function populateCheckins(data){"
+        },
+        {
+          "line": 8,
+          "excerpt": "  checkinData=data;"
+        },
+        {
+          "line": 25,
+          "excerpt": "  if(!data.count)status.push('Your patterns will appear here as you complete daily check-ins.');"
+        },
+        {
+          "line": 35,
+          "excerpt": "  // Independent requests: a failed toolbox summary must never erase saved check-in metrics."
+        },
+        {
+          "line": 36,
+          "excerpt": "  const [checks,tools]=await Promise.allSettled([json('universal-checkin-patterns'),json('toolbox-patterns')]);"
+        },
+        {
+          "line": 37,
+          "excerpt": "  if(checks.status==='fulfilled')populateCheckins(checks.value);else status.push('Check-in data: '+checks.reason.message);"
+        },
+        {
+          "line": 52,
+          "excerpt": "   const [checks,tools]=await Promise.all([json('universal-checkin-patterns'),json('toolbox-patterns')]);"
+        },
+        {
+          "line": 53,
+          "excerpt": "   const byCheckin=new Map((checks.days||[]).map(x=>[x.date,x]));const byDate=new Map((tools.days||[]).map(x=>[x.date,x]));"
+        },
+        {
+          "line": 54,
+          "excerpt": "   const dates=[...new Set([...byCheckin.keys(),...byDate.keys()])].sort().reverse();"
+        },
+        {
+          "line": 55,
+          "excerpt": "   const cols=['date','feelings','focus','energy','stress','clarity','physical','sleep_hours','sleep_quality','daily_checkins','daily_reflections','routine_steps_completed','goal_updates','goal_steps_completed'];"
+        },
+        {
+          "line": 57,
+          "excerpt": "   const rows=[cols.join(','),...dates.map(day=>cols.map(key=>quote(key==='date'?day:(byCheckin.get(day)||{})[key]??(byDate.get(day)||{})[key])).join(','))];"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/daily_affirmation_engine.py",
+      "count": 12,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "\"\"\"ANEIRA mainstream check-in affirmation dialogue director."
+        },
+        {
+          "line": 31,
+          "excerpt": "    '{context}. Your check-in also shows that {state_lower}. {direction}.',"
+        },
+        {
+          "line": 125,
+          "excerpt": "def _checkin_days(user: int, day: str) -> list[dict]:"
+        },
+        {
+          "line": 127,
+          "excerpt": "    for r in storage.list_records(user, 'dashboard_checkin'):"
+        },
+        {
+          "line": 203,
+          "excerpt": "    previous = _checkin_days(user, day)"
+        },
+        {
+          "line": 242,
+          "excerpt": "        return f'Your stress is now {s}/10, down {abs(delta[\"stress\"])} points from your last check-in', 'stress_shift'"
+        },
+        {
+          "line": 244,
+          "excerpt": "        return f'Your energy is {e}/10, up {delta[\"energy\"]} points from your last check-in', 'stress_shift'"
+        },
+        {
+          "line": 264,
+          "excerpt": "    return f'Your check-in records energy at {e}/10 and mental clarity at {c}/10', 'forward_focus'"
+        },
+        {
+          "line": 292,
+          "excerpt": "        candidates.append(f'Your stress is up {b[\"deltas\"][\"stress\"]} points since your previous check-in')"
+        },
+        {
+          "line": 294,
+          "excerpt": "        candidates.append(f'Your energy is down {abs(b[\"deltas\"][\"energy\"])} points since your previous check-in')"
+        },
+        {
+          "line": 384,
+          "excerpt": "            # Avoid exploding the candidate space for ordinary check-ins."
+        },
+        {
+          "line": 412,
+          "excerpt": "        'theme': theme, 'checkin_date': day}"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/daily_checkin.css",
+      "count": 18,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 88% 9%,#26315d 0,transparent 32%),radial-gradient(ellipse at 5% 42%,#311b5b 0,transparent 40%),linear-gradient(170deg,#071127 0%,#101738 34%,#211448 70%,#09162f 100%);color:#fff6e6;font-family:Georgia,'Times New Roman',serif;min-height:100vh;overflow-x:hidden}body:before{content:\"\";position:fixe"
+        },
+        {
+          "line": 2,
+          "excerpt": ".hero{background-image:url('/static/daily_checkin_sunset_wide.webp');background-size:cover;background-position:center top}"
+        },
+        {
+          "line": 7,
+          "excerpt": "@media(max-width:500px){.hero{background-image:url('/static/daily_checkin_sunset_mobile.webp');background-size:cover;background-position:center top;height:246px}.hero-back,.hero-history{width:41px;height:41px;top:6px}.hero-back{left:8px}.hero-history{right:8px}.hero-back:before{font-size:35px}.hero-history:before{font-size:21px}}"
+        },
+        {
+          "line": 9,
+          "excerpt": "/* ANEIRA Daily Check-In: sunrise edition \u2014 approved reference styling */"
+        },
+        {
+          "line": 13,
+          "excerpt": ".checkin-shell{max-width:1160px;padding-bottom:42px}"
+        },
+        {
+          "line": 14,
+          "excerpt": ".hero{height:clamp(245px,29vw,345px);background-image:url('/static/daily_checkin_sunset_wide.webp');background-size:cover;background-position:center 38%;margin-bottom:7px;filter:drop-shadow(0 12px 19px rgba(187,94,21,.26));border-radius:0 0 27px 27px;overflow:hidden}"
+        },
+        {
+          "line": 41,
+          "excerpt": ".waterline{height:125px;background-image:url('/static/daily_checkin_water_bright.webp');opacity:1}"
+        },
+        {
+          "line": 43,
+          "excerpt": "@media(max-width:500px){.hero{height:246px;background-image:url('/static/daily_checkin_sunset_mobile.webp');background-size:cover;background-position:center top;border-radius:0 0 17px 17px}.summary{margin:8px 2px 0;padding:12px 13px}.panel{padding:20px 16px}.panel h2{font-size:25px}.chip{min-height:48px;font-size:15px;padding:10px 13px}.meter{padding:13px 6px}.result{padding:27px 19px}.waterline{h"
+        },
+        {
+          "line": 47,
+          "excerpt": "/* ANEIRA compact member check-in: original sunset design, one-screen mobile composition */"
+        },
+        {
+          "line": 49,
+          "excerpt": ".checkin-shell{max-width:1040px;padding-bottom:12px}"
+        },
+        {
+          "line": 72,
+          "excerpt": "#status{margin:0;min-height:0;font-size:12px;color:#5d3460}.waterline{height:42px;background-image:url('/static/daily_checkin_water_bright.webp');opacity:.96}"
+        },
+        {
+          "line": 76,
+          "excerpt": "@media(max-width:500px){.checkin-shell{padding:0 8px 8px}.hero{height:clamp(155px,41vw,180px);margin:0 -8px 0;background-image:url('/static/daily_checkin_sunset_mobile.webp');background-size:cover;background-position:center 35%;border-radius:0 0 14px 14px}.hero-back,.hero-history{width:30px;height:30px;top:4px}.hero-back:before{font-size:27px}.hero-history:before{font-size:17px}"
+        },
+        {
+          "line": 100,
+          "excerpt": "/* Daily Check-In: balanced footer spacing after removal of unused hero controls. */"
+        },
+        {
+          "line": 101,
+          "excerpt": ".checkin-shell{padding-bottom:8px}"
+        },
+        {
+          "line": 103,
+          "excerpt": "@media(max-width:500px){.checkin-shell{padding-bottom:6px}.waterline{height:12px}}"
+        },
+        {
+          "line": 105,
+          "excerpt": "/* Tablet Daily Check-In: restore functional controls over the icons in the existing hero artwork. */"
+        },
+        {
+          "line": 110,
+          "excerpt": "  .checkin-shell{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:0}"
+        },
+        {
+          "line": 123,
+          "excerpt": " .checkin-shell{padding:0 7px 3px;max-width:100%;min-height:0}"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/daily_checkin.html",
+      "count": 8,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"theme-color\" content=\"#fff0ce\"><title>Daily Check-In | ANEIRA</title><link rel=\"stylesheet\" href=\"/dashboard/daily-check-in.css\"></head><body>"
+        },
+        {
+          "line": 2,
+          "excerpt": "<main class=\"checkin-shell\">"
+        },
+        {
+          "line": 3,
+          "excerpt": "<section class=\"hero\" aria-label=\"ANEIRA Daily Check-In\">"
+        },
+        {
+          "line": 4,
+          "excerpt": " <h1 class=\"sr\">ANEIRA Daily Check-In</h1><a href=\"/dashboard/\" class=\"hero-back\" aria-label=\"Back to Member Home\">\u2190 Member Home</a>"
+        },
+        {
+          "line": 6,
+          "excerpt": "<div class=\"summary\"><div class=\"streak\"><span class=\"streak-glow\" aria-hidden=\"true\">\u2726</span><span><span class=\"micro\">Check-In Streak</span><strong id=\"streak\">\u2014</strong></span></div><button id=\"patterns\" type=\"button\" class=\"patterns-btn\"><span class=\"patterns-bars\" aria-hidden=\"true\">\u2582\u2585\u2587</span>View My Patterns <span aria-hidden=\"true\">\u203a</span></button></div>"
+        },
+        {
+          "line": 16,
+          "excerpt": "<div class=\"submit-area\"><p id=\"status\" role=\"status\" aria-live=\"polite\"></p><button class=\"submit\" type=\"submit\" id=\"submit\">Complete Check-In <span aria-hidden=\"true\">\u2713</span></button></div></form>"
+        },
+        {
+          "line": 17,
+          "excerpt": "<section id=\"result\" class=\"panel result\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Daily affirmation\" hidden><button type=\"button\" class=\"close-result\" id=\"close-result\" aria-label=\"Close affirmation\">\u00d7</button><div class=\"panel-heading\"><span class=\"heading-mark\" aria-hidden=\"true\">\u2726</span><h2>This Is Your Affirmation for the Day</h2></div><p id=\"affirmation\" aria-live=\"polite\"></p><div class="
+        },
+        {
+          "line": 18,
+          "excerpt": "</main><div class=\"waterline\" aria-hidden=\"true\"></div><script src=\"/dashboard/daily-check-in.js\" defer></script><dialog id=\"feelings-dialog\" class=\"choice-dialog\" aria-labelledby=\"feelings-dialog-title\">"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/daily_checkin.js",
+      "count": 1,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "(()=>{'use strict';const $=id=>document.getElementById(id);const offset=new Date().getTimezoneOffset();$('date-label').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});function toggle(event,attr){const b=event.target.closest('button['+attr+']');if(!b)return;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));}document.addE"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/dashboard.css",
+      "count": 12,
+      "lines": [
+        {
+          "line": 2,
+          "excerpt": "*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 96% 0,#f0e7f3 0,transparent 33%),var(--cream);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}h1,h2,h3,h4{font-family:Georgia,\"Times New Roman\",serif;letter-spacing:-.025em;line-height:1.22;color:var(--plum)}h1{font-size:clamp(32px,4.15vw"
+        },
+        {
+          "line": 16,
+          "excerpt": ".dashboard-priority{margin-bottom:32px;align-items:stretch}.dashboard-priority #daily-checkin{grid-column:span 6;background:linear-gradient(150deg,#fff0f4,#fffaf7 65%,#fff7e9);border:1px solid #edd3d9;position:relative;overflow:hidden}.dashboard-priority #daily-checkin::before{content:\"\";position:absolute;right:-80px;top:-95px;width:220px;height:220px;border-radius:50%;background:radial-gradient(c"
+        },
+        {
+          "line": 27,
+          "excerpt": "@media(max-width:950px){.dashboard-priority #daily-checkin,.dashboard-priority .tile.span7{grid-column:span 12}}"
+        },
+        {
+          "line": 35,
+          "excerpt": ".dashboard-priority{gap:22px;margin:9px 0 19px}.dashboard-priority #daily-checkin,.dashboard-priority .tile.span7{grid-column:span 6;min-width:0;position:relative;isolation:isolate;box-shadow:0 17px 45px rgba(122,69,102,.10);border:1px solid #e9c9d2;border-radius:32px;padding:29px 27px}"
+        },
+        {
+          "line": 36,
+          "excerpt": ".dashboard-priority #daily-checkin{background:linear-gradient(145deg,#ffe9f0 0%,#fff7f8 67%,#fff8ea 100%)}"
+        },
+        {
+          "line": 50,
+          "excerpt": "@media(max-width:950px){.dashboard-priority #daily-checkin,.dashboard-priority .tile.span7{grid-column:span 12}}"
+        },
+        {
+          "line": 51,
+          "excerpt": "@media(max-width:600px){.shell{padding:21px 14px 60px}.intro{margin:12px 2px 22px}.dashboard-priority{gap:15px;margin:8px 0 17px}.dashboard-priority #daily-checkin,.dashboard-priority .tile.span7{padding:22px 17px;border-radius:25px}.membership{margin-bottom:24px}.dashboard-priority h2{font-size:25px}.journey-heading{margin:24px 0 17px}.tile{border-radius:23px} }"
+        },
+        {
+          "line": 78,
+          "excerpt": ".feature-checkin{background:linear-gradient(160deg,#fff 0%,#fdfaff 100%);border:1px solid #dfcda7!important;box-shadow:0 14px 40px rgba(80,48,99,.08)}"
+        },
+        {
+          "line": 79,
+          "excerpt": ".feature-checkin h2{font-size:clamp(1.5rem,2.4vw,2.05rem);letter-spacing:-.025em}"
+        },
+        {
+          "line": 87,
+          "excerpt": ".feature-checkin .field-heading{margin:18px 0 12px;font-weight:650;color:#493451}"
+        },
+        {
+          "line": 95,
+          "excerpt": ".dashboard-priority #daily-checkin.feature-checkin{background:#fff!important;border:1px solid #d8c28d!important;box-shadow:0 12px 38px rgba(74,50,79,.07)!important}"
+        },
+        {
+          "line": 96,
+          "excerpt": ".dashboard-priority #daily-checkin.feature-checkin::before{display:none}"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/dashboard.js",
+      "count": 7,
+      "lines": [
+        {
+          "line": 29,
+          "excerpt": "function checkin(){const m=state.checkin_metrics||{};return `<section class=\"tile soft span6 feature-checkin\" id=\"daily-checkin\"><div class=\"section-title\"><div><h2>Daily Check-In</h2></div><span class=\"capsule\">${m.streak||0}-day streak</span></div><p>Open your daily check-in and personalized affirmation.</p><a class=\"button primary\" href=\"/dashboard/daily-check-in\">Open Daily Check-In</a></secti"
+        },
+        {
+          "line": 30,
+          "excerpt": "function history(){let today=new Date();let records=state.checkins||[];let start=new Date(today);if(historyRange==='day')start.setHours(0,0,0,0);if(historyRange==='week')start.setDate(start.getDate()-6);if(historyRange==='month')start.setDate(start.getDate()-29);const filtered=records.filter(x=>x.timestamp*1000>=start.getTime());let dates=[...new Set(filtered.map(x=>new Date(x.timestamp*1000).toDa"
+        },
+        {
+          "line": 31,
+          "excerpt": "return `<section class=\"tile span6\"><div class=\"section-title\"><div><p class=\"eyebrow\">MY PERSONAL HISTORY</p><h2>Emotional reflections over time</h2></div><span class=\"capsule\">${records.length} check-ins</span></div><div class=\"history-controls\" role=\"group\" aria-label=\"History range\">${['day','week','month'].map(x=>`<button data-range=\"${x}\" class=\"${historyRange===x?'active':''}\" aria-pressed="
+        },
+        {
+          "line": 34,
+          "excerpt": "function recs(){let arr=state.recommendations||[];return `<section class=\"tile span6\"><div class=\"section-title\"><div><p class=\"eyebrow\">CONNECTED TO YOUR EXPERIENCES</p><h2>A place to explore next</h2></div></div><p class=\"subtitle\">These links are selected using your latest saved check-in or activity, from ANEIRA's existing curriculum and Recovery Studio.</p>${arr.map(r=>`<div class=\"rec-card\"><"
+        },
+        {
+          "line": 37,
+          "excerpt": "function draw(){member();$('welcome').textContent='Everything you choose to keep, right where you left it.';$('dashboard-body').innerHTML=`<div class=\"dashboard-grid dashboard-priority\">${checkin()}${studio()}${saved()}</div><div class=\"journey-heading\"><p class=\"eyebrow\">YOUR JOURNEY, AT YOUR PACE</p><h2>Everything you need, whenever you need it.</h2></div>${summary()}<div class=\"dashboard-grid\">"
+        },
+        {
+          "line": 52,
+          "excerpt": "function readRecord(spec){let [kind,id]=spec.split('|');let g=state.goals.find(x=>kind==='dashboard_goal'&&x.id===id);let j=state.journals.find(x=>kind==='dashboard_journal'&&x.id===id);let c=state.checkins.find(x=>kind==='dashboard_checkin'&&x.id===id);let u=(state.goal_updates||[]).find(x=>kind==='dashboard_goal_update'&&x.id===id);let item=j||g||c||u;if(!item){notice('This entry is managed in i"
+        },
+        {
+          "line": 54,
+          "excerpt": " if(action==='save-checkin'){if(!chosenFeeling)throw Error('Choose an emotion that fits, or select \u201cSomething else\u201d and describe it.');await api('/checkins','POST',{timezone_offset:new Date().getTimezoneOffset(),feeling:chosenFeeling,own_words:$('own-words').value,notes:$('mood-notes').value});chosenFeeling='';notice('Your check-in was saved privately.');await reload()}"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/grief_curriculum.py",
+      "count": 2,
+      "lines": [
+        {
+          "line": 39,
+          "excerpt": "1: 'Research lens \u2014 Stress, sleep, attention, and grief can influence one another. The Dual Process Model describes attention shifting between the immediate loss and the practical demands that continue. You are not required to maintain a fixed emotional state. Observe what is happening today and distinguish a body signal from a conclusion about your capacity. A pattern in your check-ins can tell y"
+        },
+        {
+          "line": 56,
+          "excerpt": "'3.2':'Applied example \u2014 You spent months listening for a monitor or expecting a medical call. After the death, you still wake at the old checking time. List the former responsibilities and what each one demanded of your attention and body. A sleep disruption may deserve medical review; an unfamiliar empty hour may need a new activity. You may also notice relief that urgent duties have ended, alon"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/grief_hub.js",
+      "count": 3,
+      "lines": [
+        {
+          "line": 13,
+          "excerpt": "function renderToday(){const c=state.context;const alert=c.overload?`<div class=\"datealert\">Your latest check-in reports high stress. Start with a brief physical reset before working through a longer exercise.</div>`:'';let upcoming=(state.anniversaries||[]).map(x=>`<div class=\"datealert\"><strong>${safe(x.event||'Upcoming milestone')} \u00b7 ${safe(x.date)}</strong> \u00b7 ${x.days_until===0?'Today':x.days_"
+        },
+        {
+          "line": 14,
+          "excerpt": "function formatMetrics(m){if(!m||!Object.keys(m).length)return 'No universal Daily Check-In saved yet. Your reset can still work without check-in metrics.';return `Stress ${safe(m.stress??'\u2014')}/10 \u00b7 Energy ${safe(m.energy??'\u2014')}/10 \u00b7 Clarity ${safe(m.clarity??'\u2014')}/10 \u00b7 Physical ${safe(m.physical??'\u2014')}/10 \u00b7 Sleep ${safe(m.sleep_hours??'\u2014')}h (${safe(m.sleep_quality??'\u2014')})`}"
+        },
+        {
+          "line": 28,
+          "excerpt": "function assessmentDialog(id){const a=state.assessment_catalog[id];if(!a)return;const r=state.assessments[id];sheet(a.name,'SELF-REPORT ASSESSMENT',`<p>Answer based on your recent experience. The response scale runs from 0 (not at all) to 4 (very frequently or severely). This tool does not establish a clinical diagnosis.</p>${r?`<p class=\"takeaway\">Latest score: <strong>${r.latest}</strong> ${r.de"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/grief_hub.py",
+      "count": 8,
+      "lines": [
+        {
+          "line": 99,
+          "excerpt": "def _checkin(member):"
+        },
+        {
+          "line": 100,
+          "excerpt": " rows=storage.list_records(member,'dashboard_checkin')"
+        },
+        {
+          "line": 105,
+          "excerpt": " latest=_checkin(member)"
+        },
+        {
+          "line": 131,
+          "excerpt": "  return 'Your latest check-in shows limited bandwidth. Choose one short, necessary task rather than a long plan. Identify what is true now and write down the first physical step.'"
+        },
+        {
+          "line": 147,
+          "excerpt": "  'Do not fabricate check-in values. Avoid stock consolation and claims of cures. '"
+        },
+        {
+          "line": 150,
+          "excerpt": "  'contents':[{'role':'user','parts':[{'text':json.dumps({'track':ctx['track_name'],'checkin_metrics':ctx['metrics'],'overload':ctx['overload'],'oscillation_mode':ctx['mode'],'trigger':trigger[:1000],'safe_fallback':deterministic})}]}],"
+        },
+        {
+          "line": 344,
+          "excerpt": " checkin=_checkin(member)"
+        },
+        {
+          "line": 350,
+          "excerpt": " if p.instrument=='somatic':dimensions={'sleep_hours':checkin.get('sleep_hours'),'sleep_quality':checkin.get('sleep_quality'),'energy':checkin.get('energy'),'stress':checkin.get('stress')}"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/index.html",
+      "count": 2,
+      "lines": [
+        {
+          "line": 9,
+          "excerpt": "<section class=\"am-panel am-daily\" aria-labelledby=\"am-daily-tools-title\"><h3 id=\"am-daily-tools-title\" class=\"am-daily-tools-title\">Daily Tools</h3><nav class=\"am-toolbox-nav\" aria-label=\"Daily Toolbox\"><a href=\"/dashboard/daily-check-in\">Daily <span class=\"am-nowrap\">Check-In</span></a><a href=\"/daily-routines\">Daily Routines</a><a href=\"/goals\">My Goals &amp; Progress</a><a href=\"/daily-reflect"
+        },
+        {
+          "line": 13,
+          "excerpt": "<details class=\"am-existing\" id=\"personal-records\"><summary>Personal Dashboard &amp; Saved Records</summary><div class=\"am-existing-inner\"><p class=\"am-existing-title\" id=\"welcome\">Your existing records and tools remain available here.</p><section class=\"membership\" aria-label=\"Membership status\"><div><p class=\"eyebrow\">YOUR MEMBERSHIP</p><p id=\"membership-status\">Checking membership\u2026</p></div><di"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/member_home.css",
+      "count": 6,
+      "lines": [
+        {
+          "line": 38,
+          "excerpt": " .am-checkin,.am-goal{grid-column:auto;min-width:0}"
+        },
+        {
+          "line": 41,
+          "excerpt": " .am-checkin .am-panel-inner,.am-goal .am-panel-inner{padding:12px 9px;min-height:86px;display:flex;flex-direction:column;justify-content:flex-end}"
+        },
+        {
+          "line": 42,
+          "excerpt": " .am-checkin .am-panel-inner>p,.am-goal .am-panel-inner>p{display:none}"
+        },
+        {
+          "line": 43,
+          "excerpt": " .am-checkin .am-button,.am-goal .am-button{display:flex;justify-content:center;align-items:center;min-height:50px;padding:8px 5px;border-radius:22px;font-size:clamp(12px,3.4vw,15px);line-height:1.15}"
+        },
+        {
+          "line": 59,
+          "excerpt": "@media(max-width:365px){.am-brand{font-size:18px}.am-header-title{font-size:12px}.am-account{font-size:9px}.am-topbar{gap:5px}.am-checkin .am-button,.am-goal .am-button{font-size:12px}}"
+        },
+        {
+          "line": 141,
+          "excerpt": "/* ANEIRA 2026-12: Presentation-only two-stage saved Check-In response. */"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/member_home.js",
+      "count": 7,
+      "lines": [
+        {
+          "line": 2,
+          "excerpt": "   Does not submit, save, redefine, or generate check-in or affirmation data. */"
+        },
+        {
+          "line": 5,
+          "excerpt": " const streakCount=document.getElementById('am-checkin-streak-count');"
+        },
+        {
+          "line": 6,
+          "excerpt": " if(streakCount)streakCount.textContent=String(Number.isFinite(Number(data.checkin_metrics?.streak))?Math.max(0,Math.floor(Number(data.checkin_metrics.streak))):0);"
+        },
+        {
+          "line": 7,
+          "excerpt": " const latest=(data.checkins||[]).find(c=>c.universal_version===1&&c.affirmation);"
+        },
+        {
+          "line": 53,
+          "excerpt": "// The Check-In's existing affirmation remains the source. Other modules only"
+        },
+        {
+          "line": 58,
+          "excerpt": " const saved=context&&context.checkin&&context.checkin.affirmation;"
+        },
+        {
+          "line": 71,
+          "excerpt": " }catch(error){/* Preserve the existing saved Check-In affirmation if context is unavailable. */}"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/router.py",
+      "count": 54,
+      "lines": [
+        {
+          "line": 71,
+          "excerpt": "class Checkin(BaseModel):"
+        },
+        {
+          "line": 115,
+          "excerpt": "def checkin_metrics(checkins):"
+        },
+        {
+          "line": 117,
+          "excerpt": " Stored timezone offsets apply to the original check-in dates. Legacy dates use UTC."
+        },
+        {
+          "line": 120,
+          "excerpt": " for record in checkins:"
+        },
+        {
+          "line": 130,
+          "excerpt": " if checkins:"
+        },
+        {
+          "line": 131,
+          "excerpt": "  recent=checkins[0]['data'];offset=int(recent.get('timezone_offset',0) or 0)"
+        },
+        {
+          "line": 144,
+          "excerpt": "  'explanation':'10 engagement points for one daily check-in, plus 2 for writing a reflection (at most 12 per day). This is not a clinical score.'}"
+        },
+        {
+          "line": 223,
+          "excerpt": " checkins=bykind.get('dashboard_checkin',[])"
+        },
+        {
+          "line": 224,
+          "excerpt": " last=checkins[0]['data'] if checkins else {}"
+        },
+        {
+          "line": 225,
+          "excerpt": " emotions_count=Counter(r['data'].get('feeling') for r in checkins if r['data'].get('feeling'))"
+        },
+        {
+          "line": 227,
+          "excerpt": " if len(checkins)>=3:"
+        },
+        {
+          "line": 229,
+          "excerpt": "  mood_insights.append(f'\u201c{common}\u201d appears in {n} of your {len(checkins)} saved check-ins. You may wish to explore experiences that speak to that feeling.')"
+        },
+        {
+          "line": 236,
+          "excerpt": " for kind,label in [('assessment','Assessment result'),('dashboard_assessment','Assessment progress'),('emotion_session','Emotional roadmap'),('interactive_affirmation','Affirmation reflection'),('affirmation_bookmark','Favorite affirmation'),('journal_entry','Guided journal'),('dashboard_journal','Journal entry'),('dashboard_checkin','Emotional check-in'),('dashboard_goal','Goal'),('dashboard_goa"
+        },
+        {
+          "line": 244,
+          "excerpt": "  'checkins':[{'id':r['key'],**r['data']} for r in checkins], 'checkin_metrics':checkin_metrics(checkins), 'goals':[{'id':r['key'],**r['data']} for r in goals], 'goal_updates':[{'id':r['key'],**r['data']} for r in goal_updates],"
+        },
+        {
+          "line": 249,
+          "excerpt": "@router.post('/api/private-dashboard/checkins')"
+        },
+        {
+          "line": 250,
+          "excerpt": "def new_checkin(p:Checkin,req:Request):"
+        },
+        {
+          "line": 256,
+          "excerpt": " storage.save(user,'dashboard_checkin',rid,{'feeling':p.feeling,'own_words':p.own_words,'notes':p.notes,'timestamp':stamp,'local_date':local_date,'timezone_offset':p.timezone_offset})"
+        },
+        {
+          "line": 338,
+          "excerpt": " if kind not in {'dashboard_checkin','dashboard_goal','dashboard_journal','dashboard_reflection','dashboard_assessment','dashboard_goal_update'}:"
+        },
+        {
+          "line": 388,
+          "excerpt": "# Universal member daily check-in: isolated from the original DV content."
+        },
+        {
+          "line": 389,
+          "excerpt": "class UniversalDailyCheckin(BaseModel):"
+        },
+        {
+          "line": 406,
+          "excerpt": "def _save_checkin_and_affirmation(user, record_id, checkin, affirmation, day, timestamp):"
+        },
+        {
+          "line": 407,
+          "excerpt": " \"\"\"Transactionally upsert the existing check-in and the canonical encrypted affirmation."
+        },
+        {
+          "line": 413,
+          "excerpt": " payloads=[('dashboard_checkin',record_id,checkin),(daily_affirm.KIND,day,saved)]"
+        },
+        {
+          "line": 422,
+          "excerpt": "@router.get('/dashboard/daily-check-in')"
+        },
+        {
+          "line": 423,
+          "excerpt": "def universal_checkin_page(req:Request):"
+        },
+        {
+          "line": 425,
+          "excerpt": " return FileResponse(HERE/'daily_checkin.html',headers={'Cache-Control':'no-store'})"
+        },
+        {
+          "line": 427,
+          "excerpt": "@router.get('/dashboard/daily-check-in.css')"
+        },
+        {
+          "line": 428,
+          "excerpt": "def universal_checkin_css(req:Request):"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/test_affirmation_intelligence.py",
+      "count": 5,
+      "lines": [
+        {
+          "line": 24,
+          "excerpt": "from dashboard.router import UniversalDailyCheckin, _save_checkin_and_affirmation"
+        },
+        {
+          "line": 27,
+          "excerpt": "def checkin(n):"
+        },
+        {
+          "line": 28,
+          "excerpt": "    return UniversalDailyCheckin(timezone_offset=0,feelings=['Focused'],other_feeling='',"
+        },
+        {
+          "line": 45,
+          "excerpt": "            p=checkin(n)"
+        },
+        {
+          "line": 53,
+          "excerpt": "            saved=_save_checkin_and_affirmation(self.first,'checkin-'+day,record,affirmation,day,1000+n)"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/toolbox.js",
+      "count": 2,
+      "lines": [
+        {
+          "line": 203,
+          "excerpt": "  else if(kind==='quick_checkin'){heading.textContent='Quick Check-In';const label=document.createElement('label');label.textContent='Did this move forward?';const select=document.createElement('select');select.name='moved';select.append(new Option('Select an answer',''),new Option('Yes','true'),new Option('No','false'));select.required=true;label.append(select);fields.append(label);input('What go"
+        },
+        {
+          "line": 227,
+          "excerpt": "   const footer=document.createElement('footer');footer.className='goal-footer';footer.append(button('Quick Check-In',o=>editor(o,'quick_checkin'),g),button('Update / Add to Goal',o=>editor(o,'edit'),g));card.append(footer);list.append(card);"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/toolbox.py",
+      "count": 14,
+      "lines": [
+        {
+          "line": 249,
+          "excerpt": "          'links':{'goal_ids':[gid],'checkin_ids':[],'affirmation_ids':[],'tool_ids':[]}})"
+        },
+        {
+          "line": 324,
+          "excerpt": "    elif a in ('log_progress','quick_checkin'):"
+        },
+        {
+          "line": 328,
+          "excerpt": "        if a=='quick_checkin' and moved is None:raise HTTPException(422,'Progress response required')"
+        },
+        {
+          "line": 354,
+          "excerpt": "    checkins=[r for r in storage.list_records(user,'dashboard_checkin') if r['data'].get('universal_version')==1]"
+        },
+        {
+          "line": 364,
+          "excerpt": "        row=days.setdefault(day,{'date':day,'daily_checkins':0,'daily_reflections':0,'routine_steps_completed':0,'goal_updates':0,'goal_steps_completed':0})"
+        },
+        {
+          "line": 366,
+          "excerpt": "    for r in checkins:inc(r['data'].get('local_date'),'daily_checkins')"
+        },
+        {
+          "line": 386,
+          "excerpt": "    \"\"\"Read-only mainstream cross-tool signals; never replaces Check-In intelligence.\"\"\""
+        },
+        {
+          "line": 387,
+          "excerpt": "    from dashboard.router import checkin_metrics"
+        },
+        {
+          "line": 391,
+          "excerpt": "    saved_checkins=storage.list_records(user,'dashboard_checkin')"
+        },
+        {
+          "line": 392,
+          "excerpt": "    latest=next((r['data'] for r in saved_checkins if r['data'].get('universal_version')==1 and r['data'].get('affirmation') and r['data'].get('local_date')<=day),None)"
+        },
+        {
+          "line": 397,
+          "excerpt": "    checkin={'affirmation':canonical['full_text'] if canonical else latest.get('affirmation'),"
+        },
+        {
+          "line": 410,
+          "excerpt": "    focus=' '.join(([checkin['custom_focus']]+checkin['focus']) if checkin else []).lower()"
+        },
+        {
+          "line": 432,
+          "excerpt": "    return {'scope':'mainstream','checkin':checkin,"
+        },
+        {
+          "line": 438,
+          "excerpt": "     'patterns':{'checkin_streak':checkin_metrics(saved_checkins)['streak'],"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/toolbox_goals.html",
+      "count": 1,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>My Goals & Progress | ANEIRA</title><link rel=\"stylesheet\" href=\"/dashboard/toolbox.css\"><script src=\"/dashboard/toolbox.js\" defer></script></head><body data-toolbox=\"goals\"><header class=\"top\"><a href=\"/dashboard/\" clas"
+        }
+      ]
+    },
+    {
+      "path": "dashboard/toolbox_reflections.html",
+      "count": 1,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Daily Reflections | ANEIRA</title><link rel=\"stylesheet\" href=\"/dashboard/toolbox.css\"><script src=\"/dashboard/toolbox.js\" defer></script></head><body data-toolbox=\"reflections\"><header class=\"top\"><a href=\"/dashboard/\" "
+        }
+      ]
+    },
+    {
+      "path": "dashboard/toolbox_routines.html",
+      "count": 1,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Daily Routines | ANEIRA</title><link rel=\"stylesheet\" href=\"/dashboard/toolbox.css\"><script src=\"/dashboard/toolbox.js\" defer></script></head><body data-toolbox=\"routines\"><header class=\"top\"><a href=\"/dashboard/\" class="
+        }
+      ]
+    },
+    {
+      "path": "emotions/build_pathways.py",
+      "count": 8,
+      "lines": [
+        {
+          "line": 62,
+          "excerpt": "'Name the loop^Labeling a recurring thought can make it recognizable rather than an instruction to keep investigating.^Say: This is the replay; I do not have to finish it right now.~Contain one question^Separating an unanswered question from a fact reduces the pressure to settle both at once.^Write one unresolved question, then note: no new evidence has appeared in this moment.~Redirect to one cho"
+        },
+        {
+          "line": 116,
+          "excerpt": "P(7,'B','I keep checking to see what they\u2019re doing.','The Checking Loop',"
+        },
+        {
+          "line": 117,
+          "excerpt": "'Repeated checking can become a way of trying to reduce uncertainty, even when the information makes you feel worse.',"
+        },
+        {
+          "line": 118,
+          "excerpt": "'Checking may temporarily relieve uncertainty while increasing exposure to new cues that restart distress. This resembles a reassurance-seeking loop, though the personal reasons differ.',"
+        },
+        {
+          "line": 122,
+          "excerpt": "'Checking sequence^Identify cue, urge, action and aftermath as separate points.^Select the point where you might try a different action.~Information test^Classify the next check as necessary information or emotional reassurance.^Ask what decision the information would actually support.~Competing ritual^Choose an alternative action that occupies the same opening in your routine.^Try a personally ac"
+        },
+        {
+          "line": 124,
+          "excerpt": "'Check repeatedly until the anxiety is gone^Repeated checking may temporarily soothe while strengthening the routine.~Notice the cue and try a brief alternative before deciding^This tests whether an urge can rise and change without immediate checking.~Erase every memory of the person^You do not have to eliminate memory to change a specific behavior.',"
+        },
+        {
+          "line": 125,
+          "excerpt": "[6,10,12,16],[1,5,6],'Reassurance seeking and repeated checking')"
+        },
+        {
+          "line": 207,
+          "excerpt": "'Repeated contradiction or denial can leave you checking even straightforward conclusions over and over.',"
+        }
+      ]
+    },
+    {
+      "path": "freestyle_voice.py",
+      "count": 1,
+      "lines": [
+        {
+          "line": 4,
+          "excerpt": "ANEIRA_FREESTYLE_NEURAL_TTS_APPROVED=1 after checking project billing/quotas."
+        }
+      ]
+    },
+    {
+      "path": "intelligence.py",
+      "count": 1,
+      "lines": [
+        {
+          "line": 84,
+          "excerpt": " ('I trust the other person\u2019s version more than mine.','Repeated contradiction can interfere with confidence. You may take your own recollections seriously without needing to prove every detail.'),('I cannot remember every detail, so I dismiss it.','Incomplete memory does not make an event acceptable or require self-blame.'),('I go over it again and again.','Repeated checking can be exhausting. Ch"
+        }
+      ]
+    },
+    {
+      "path": "interactive_journal.html",
+      "count": 1,
+      "lines": [
+        {
+          "line": 43,
+          "excerpt": "      <label class=\"check\"><input type=\"checkbox\" id=\"match\" checked> Consider my latest Daily Check-In</label>"
+        }
+      ]
+    },
+    {
+      "path": "interactive_journal.js",
+      "count": 1,
+      "lines": [
+        {
+          "line": 339,
+          "excerpt": "  const payload={mode,checkin_match:$('match').checked};"
+        }
+      ]
+    },
+    {
+      "path": "interactive_journal_engine.py",
+      "count": 2,
+      "lines": [
+        {
+          "line": 7,
+          "excerpt": "def opening(topic: str, checkin=None, seed: int = 0) -> str:"
+        },
+        {
+          "line": 8,
+          "excerpt": "    # Do not expose check-in contents or infer a diagnosis from them."
+        }
+      ]
+    },
+    {
+      "path": "interactive_journal_routes.py",
+      "count": 7,
+      "lines": [
+        {
+          "line": 43,
+          "excerpt": "    checkin_match:bool=True"
+        },
+        {
+          "line": 88,
+          "excerpt": "    checkin=None"
+        },
+        {
+          "line": 89,
+          "excerpt": "    if p.checkin_match:"
+        },
+        {
+          "line": 91,
+          "excerpt": "            rows=storage.list_records(user,'dashboard_checkin')"
+        },
+        {
+          "line": 92,
+          "excerpt": "            if rows:checkin=rows[0].get('data')"
+        },
+        {
+          "line": 97,
+          "excerpt": "    elif mode=='guided':first=opening(topic,checkin)"
+        },
+        {
+          "line": 103,
+          "excerpt": "       'checkin_matched':bool(checkin),'turns':turns,'takeaway':''}"
+        }
+      ]
+    },
+    {
+      "path": "static/book_reader.css",
+      "count": 2,
+      "lines": [
+        {
+          "line": 3,
+          "excerpt": ".micro-checkin{border:1px solid var(--aneira-gold);border-radius:12px;background:var(--aneira-lavender);padding:16px;margin:18px 0 4px}.micro-checkin h4{margin:0 0 5px;color:var(--aneira-plum);font-size:13px;letter-spacing:.02em}.micro-checkin .checkin-sub{font-size:12px;color:var(--aneira-slate);margin-bottom:9px}.pills{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}.pill{font-size:12px;border"
+        },
+        {
+          "line": 4,
+          "excerpt": "@media(max-width:680px){.app-header{padding:10px 11px;align-items:stretch;flex-direction:column;gap:8px}.brand{font-size:15px;padding-top:8px}.brand-sub{font-size:8px}.header-actions{justify-content:space-between;gap:6px;flex-wrap:nowrap}.header-btn,.quick-exit{font-size:11px;padding:8px 9px}.download{display:inline-flex;max-width:125px;white-space:normal;text-align:center;line-height:1.2}.module-"
+        }
+      ]
+    },
+    {
+      "path": "static/book_reader.js",
+      "count": 5,
+      "lines": [
+        {
+          "line": 4,
+          "excerpt": "const state={chapter:1,content:null,page:1,checkins:{},responses:['','','',''],worksheet:{},toc:[],saveTimer:null,requestId:0};"
+        },
+        {
+          "line": 44,
+          "excerpt": "function allAlerts(){const tags=new Set();let max=0;for(const c of Object.values(state.checkins)){(c.selected_tags||[]).forEach(t=>tags.add(t));max=Math.max(max,c.distress_level||0)}for(const v of Object.values(state.worksheet||{})){if(Array.isArray(v)){v.forEach(t=>tags.add(String(t).toLowerCase().replaceAll(' ','_')))}else if(typeof v==='string' && /^[a-z_]+$/.test(v)){tags.add(v)}}return {tags:"
+        },
+        {
+          "line": 58,
+          "excerpt": " const prior=allAlerts();if(false && prior.tags.length){const c=el('div','micro-checkin');c.append(el('h4','','From your earlier page check-ins'));const pills=el('div','summary-tags');for(const t of [...new Set(prior.tags)].slice(0,16)){pills.append(el('span','summary-tag',safeName(t)))}c.append(pills);sec.append(c)}"
+        },
+        {
+          "line": 76,
+          "excerpt": " const notes=Object.values(state.checkins).filter(c=>c.user_note&&c.user_note.trim()).map(c=>({page:c.page_number,note:c.user_note}));if(notes.length){const n=el('div','summary-section');n.append(el('h4','','Your private notes'));for(const entry of notes){n.append(el('div','chapter-label',`Page ${entry.page}`));n.append(el('div','summary-userwords',entry.note))}sec.append(n)}"
+        },
+        {
+          "line": 87,
+          "excerpt": "async function openChapter(number){$('loading').hidden=false;$('readerStage').hidden=true;try{const [content,savedState]=await Promise.all([api('GET',`/modules/${MOD}/chapters/${number}`),api('GET',`/modules/${MOD}/chapters/${number}/state`)]);state.chapter=number;state.content=content;state.checkins=savedState.checkins||{};state.responses=savedState.responses||['','','',''];state.worksheet=savedS"
+        }
+      ]
+    },
+    {
+      "path": "static/book_reader_module02.css",
+      "count": 2,
+      "lines": [
+        {
+          "line": 3,
+          "excerpt": ".micro-checkin{border:1px solid var(--aneira-gold);border-radius:12px;background:var(--aneira-lavender);padding:16px;margin:18px 0 4px}.micro-checkin h4{margin:0 0 5px;color:var(--aneira-plum);font-size:13px;letter-spacing:.02em}.micro-checkin .checkin-sub{font-size:12px;color:var(--aneira-slate);margin-bottom:9px}.pills{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}.pill{font-size:12px;border"
+        },
+        {
+          "line": 4,
+          "excerpt": "@media(max-width:680px){.app-header{padding:10px 11px;align-items:stretch;flex-direction:column;gap:8px}.brand{font-size:15px;padding-top:8px}.brand-sub{font-size:8px}.header-actions{justify-content:space-between;gap:6px;flex-wrap:nowrap}.header-btn,.quick-exit{font-size:11px;padding:8px 9px}.download{display:inline-flex;max-width:125px;white-space:normal;text-align:center;line-height:1.2}.module-"
+        }
+      ]
+    },
+    {
+      "path": "static/book_reader_module02.js",
+      "count": 5,
+      "lines": [
+        {
+          "line": 4,
+          "excerpt": "const state={chapter:1,content:null,page:1,checkins:{},responses:['','','',''],worksheet:{},guest:false,toc:[],saveTimer:null,requestId:0};"
+        },
+        {
+          "line": 44,
+          "excerpt": "function allAlerts(){const tags=new Set();let max=0;for(const c of Object.values(state.checkins)){(c.selected_tags||[]).forEach(t=>tags.add(t));max=Math.max(max,c.distress_level||0)}for(const v of Object.values(state.worksheet||{})){if(Array.isArray(v)){v.forEach(t=>tags.add(String(t).toLowerCase().replaceAll(' ','_')))}else if(typeof v==='string' && /^[a-z_]+$/.test(v)){tags.add(v)}}return {tags:"
+        },
+        {
+          "line": 58,
+          "excerpt": " const prior=allAlerts();if(false && prior.tags.length){const c=el('div','micro-checkin');c.append(el('h4','','From your earlier page check-ins'));const pills=el('div','summary-tags');for(const t of [...new Set(prior.tags)].slice(0,16)){pills.append(el('span','summary-tag',safeName(t)))}c.append(pills);sec.append(c)}"
+        },
+        {
+          "line": 76,
+          "excerpt": " const notes=Object.values(state.checkins).filter(c=>c.user_note&&c.user_note.trim()).map(c=>({page:c.page_number,note:c.user_note}));if(notes.length){const n=el('div','summary-section');n.append(el('h4','','Your private notes'));for(const entry of notes){n.append(el('div','chapter-label',`Page ${entry.page}`));n.append(el('div','summary-userwords',entry.note))}sec.append(n)}"
+        },
+        {
+          "line": 87,
+          "excerpt": "async function openChapter(number){$('loading').hidden=false;$('readerStage').hidden=true;try{const [content,savedState]=await Promise.all([api('GET',`/modules/${MOD}/chapters/${number}`),api('GET',`/modules/${MOD}/chapters/${number}/state`)]);state.chapter=number;state.guest=!!savedState.guest;state.content=content;state.checkins=savedState.checkins||{};state.responses=savedState.responses||['','"
+        }
+      ]
+    },
+    {
+      "path": "static/book_reader_module03.css",
+      "count": 2,
+      "lines": [
+        {
+          "line": 3,
+          "excerpt": ".micro-checkin{border:1px solid var(--aneira-gold);border-radius:12px;background:var(--aneira-lavender);padding:16px;margin:18px 0 4px}.micro-checkin h4{margin:0 0 5px;color:var(--aneira-plum);font-size:13px;letter-spacing:.02em}.micro-checkin .checkin-sub{font-size:12px;color:var(--aneira-slate);margin-bottom:9px}.pills{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}.pill{font-size:12px;border"
+        },
+        {
+          "line": 4,
+          "excerpt": "@media(max-width:680px){.app-header{padding:10px 11px;align-items:stretch;flex-direction:column;gap:8px}.brand{font-size:15px;padding-top:8px}.brand-sub{font-size:8px}.header-actions{justify-content:space-between;gap:6px;flex-wrap:nowrap}.header-btn,.quick-exit{font-size:11px;padding:8px 9px}.download{display:inline-flex;max-width:125px;white-space:normal;text-align:center;line-height:1.2}.module-"
+        }
+      ]
+    },
+    {
+      "path": "static/book_reader_module03.js",
+      "count": 5,
+      "lines": [
+        {
+          "line": 4,
+          "excerpt": "const state={chapter:15,content:null,page:1,checkins:{},responses:['','','',''],worksheet:{},guest:false,toc:[],saveTimer:null,requestId:0};"
+        },
+        {
+          "line": 44,
+          "excerpt": "function allAlerts(){const tags=new Set();let max=0;for(const c of Object.values(state.checkins)){(c.selected_tags||[]).forEach(t=>tags.add(t));max=Math.max(max,c.distress_level||0)}for(const v of Object.values(state.worksheet||{})){if(Array.isArray(v)){v.forEach(t=>tags.add(String(t).toLowerCase().replaceAll(' ','_')))}else if(typeof v==='string' && /^[a-z_]+$/.test(v)){tags.add(v)}}return {tags:"
+        },
+        {
+          "line": 58,
+          "excerpt": " const prior=allAlerts();if(false && prior.tags.length){const c=el('div','micro-checkin');c.append(el('h4','','From your earlier page check-ins'));const pills=el('div','summary-tags');for(const t of [...new Set(prior.tags)].slice(0,16)){pills.append(el('span','summary-tag',safeName(t)))}c.append(pills);sec.append(c)}"
+        },
+        {
+          "line": 76,
+          "excerpt": " const notes=Object.values(state.checkins).filter(c=>c.user_note&&c.user_note.trim()).map(c=>({page:c.page_number,note:c.user_note}));if(notes.length){const n=el('div','summary-section');n.append(el('h4','','Your private notes'));for(const entry of notes){n.append(el('div','chapter-label',`Page ${entry.page}`));n.append(el('div','summary-userwords',entry.note))}sec.append(n)}"
+        },
+        {
+          "line": 87,
+          "excerpt": "async function openChapter(number){$('loading').hidden=false;$('readerStage').hidden=true;try{const [content,savedState]=await Promise.all([api('GET',`/modules/${MOD}/chapters/${number}`),api('GET',`/modules/${MOD}/chapters/${number}/state`)]);state.chapter=number;state.guest=!!savedState.guest;state.content=content;state.checkins=savedState.checkins||{};state.responses=savedState.responses||['','"
+        }
+      ]
+    },
+    {
+      "path": "static/css/breathing_bubble.css",
+      "count": 2,
+      "lines": [
+        {
+          "line": 2,
+          "excerpt": ":root{--bb-cream:#FAF8F5;--bb-gold:#C5A059;--bb-light:#E6C77A;--bb-plum:#2D1E3E;--bb-serif:Georgia,'Times New Roman',serif}*{box-sizing:border-box}html,body{margin:0;width:100%;overflow-x:hidden;background:var(--bb-cream);color:#24192E;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}button,input{font:inherit}button{cursor:pointer}.bb-topbar{display:flex;align-items:center;justif"
+        },
+        {
+          "line": 38,
+          "excerpt": ".breathing-hub .bb-drawer,.breathing-hub .bb-checkin-card{background:radial-gradient(ellipse at 50% 0%,rgba(196,68,186,.16),transparent 65%),linear-gradient(165deg,#563078 0%,#3E1F5A 100%);border:1px solid rgba(227,190,112,.55);box-shadow:inset 0 1px rgba(248,221,182,.1),0 12px 30px rgba(45,21,66,.17)}"
+        }
+      ]
+    },
+    {
+      "path": "static/index.html",
+      "count": 1,
+      "lines": [
+        {
+          "line": 19,
+          "excerpt": "<a class=\"homeTile\" href=\"#dashboard\" data-page=\"dashboard\"><h3>Personal Dashboard</h3><p>Daily Check-In, Goal Tracker, personal journal, saved items, and progress.</p><span class=\"tileArrow\" aria-hidden=\"true\">\u2192</span></a>"
+        }
+      ]
+    },
+    {
+      "path": "static/js/breathing_bubble_controller.js",
+      "count": 4,
+      "lines": [
+        {
+          "line": 72,
+          "excerpt": "async function logSession(showCheckin){if(s.sessionLogged||s.elapsed<15000)return;s.sessionLogged=true;try{const result=await api('/api/breathing/sessions','POST',{protocol_id:s.sessionProtocol,soundscape_id:s.sessionSound,planned_duration_sec:s.sessionDuration/1000,completed_duration_sec:Math.round(s.elapsed/1000),cycles_completed:s.cycles,affirmation_deck_id:s.prefs.affirmations_enabled?s.sessio"
+        },
+        {
+          "line": 73,
+          "excerpt": "async function start(){if(s.pending)return;s.pending=true;try{const ok=await audio.unlock();if(!ok)notice('Audio unavailable. Visual breathing remains available.');$('bbCheckinCard').hidden=true;closeDrawer();s.status='running';s.sessionLogged=false;s.sessionId=null;s.phaseMs=0;s.elapsed=0;s.cycles=0;s.index=0;s.affirmationIndex=0;s.sessionProtocol=s.prefs.protocol_id;s.sessionSound=s.prefs.sounds"
+        },
+        {
+          "line": 96,
+          "excerpt": "$('bbBreatheBtn').addEventListener('click',()=>{if(s.status==='idle'||s.status==='completed')start();else if(s.status==='running')pause();else if(s.status==='paused')resume();});$('bbStopBtn').addEventListener('click',()=>finish(false));$('bbSoundBtn').addEventListener('click',async()=>{await audio.unlock();audio.setMuted(!audio.isMuted);$('bbSoundBtn').textContent=audio.isMuted?'Sound Off':'Sound"
+        },
+        {
+          "line": 97,
+          "excerpt": "$('bbCheckinChips').querySelectorAll('[data-state]').forEach(el=>el.addEventListener('click',async()=>{const value=el.dataset.state;document.querySelectorAll('[data-state]').forEach(b=>b.classList.toggle('is-selected',b===el));$('bbCheckinNote').textContent=value==='still_activated'?'Try 2 minutes of Physiological Sigh?':'Your response has been recorded.';if(s.sessionId){try{const data=await api(`"
+        }
+      ]
+    },
+    {
+      "path": "static/org_v2.html",
+      "count": 3,
+      "lines": [
+        {
+          "line": 39,
+          "excerpt": "<div><span class=\"fact-number\">03</span><div><strong>Everyday tools in one employee account</strong><span>Sleep and soundscapes, breathing, check-ins, routines, goals, reflections, and personal progress tracking.</span></div></div>"
+        },
+        {
+          "line": 44,
+          "excerpt": "<li><strong>Daily Check-In with Pattern Tracking</strong><span>Record how you are doing day by day, including feelings, energy, stress, mental clarity and areas of focus. Return to the saved check-ins to examine trends, recurring patterns and changes over time. Daily affirmation support connects the check-in to the member\u2019s stated needs.</span></li>"
+        },
+        {
+          "line": 48,
+          "excerpt": "<li><strong>Check-In Streak</strong><span>See consecutive daily check-ins calculated from recorded activity, alongside the member\u2019s broader check-in and progress history.</span></li>"
+        }
+      ]
+    },
+    {
+      "path": "static/privacy-policy.html",
+      "count": 1,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"description\" content=\"ANEIRA Privacy Policy \u2014 membership terms and data practices.\"><title>Privacy Policy | ANEIRA</title><link rel=\"stylesheet\" href=\"/static/public.css\"></head><body class=\"aneira-policy-page\"><div class=\"shell\"><header class"
+        }
+      ]
+    },
+    {
+      "path": "static/public_landing.html",
+      "count": 1,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"description\" content=\"ANEIRA brings interactive journaling, sleep and soundscapes, breathing, affirmations, daily tools, Grief Hub, and specialized support together in one private platform.\"><meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name"
+        }
+      ]
+    },
+    {
+      "path": "static/terms-of-service.html",
+      "count": 1,
+      "lines": [
+        {
+          "line": 1,
+          "excerpt": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"description\" content=\"ANEIRA Terms of Service \u2014 membership terms and data practices.\"><title>Terms of Service | ANEIRA</title><link rel=\"stylesheet\" href=\"/static/public.css\"></head><body class=\"aneira-policy-page\"><div class=\"shell\"><header c"
+        }
+      ]
+    },
+    {
+      "path": "static/trial_only.js",
+      "count": 5,
+      "lines": [
+        {
+          "line": 8,
+          "excerpt": "  let checking = false;"
+        },
+        {
+          "line": 50,
+          "excerpt": "    if (checking) return;"
+        },
+        {
+          "line": 51,
+          "excerpt": "    checking = true;"
+        },
+        {
+          "line": 83,
+          "excerpt": "    } finally { checking = false; }"
+        },
+        {
+          "line": 118,
+          "excerpt": "    $(\"trialFeedback\").textContent = \"Checking trial eligibility\u2026\";"
+        }
+      ]
+    }
+  ],
+  "main_wrapper_sha256": "729ef82a93688af717a680ef5e45d613a2463319d41331ef3f36d0e83051fd37"
+}

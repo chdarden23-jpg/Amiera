@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2D1E3E"><meta name="robots" content="noindex,nofollow"><title>Breathing Bubble | ANEIRA</title><link rel="stylesheet" href="/static/public.css"><link rel="stylesheet" href="/dashboard/affirmation-breathing.css"><script defer src="/static/golden_lotus.js"></script><script defer src="/dashboard/affirmation-breathing.js"></script></head><body class="aneira-breathe-page"><main class="breathing-main"><header class="breathing-header"><a href="/affirmations" aria-label="Back to Affirmations">‹ Affirmations</a><h1>Breathing Bubble</h1><a href="/dashboard/">Home</a></header><section class="breathing-card" aria-label="Existing ANEIRA Golden Lotus"><div class="future-slot aneira-breathing" id="aneiraGoldenLotus" aria-label="Golden Lotus breathing experience">
+  
+  <div class="lotus-stage" id="lotusStage">
+    <canvas class="lotus-particles" id="lotusParticles" aria-hidden="true"></canvas>
+    <div class="lotus-halo" aria-hidden="true"></div><div class="lotus-cinematic" aria-hidden="true"></div><div class="lotus-breath-sphere" aria-hidden="true"></div>
+    <svg class="lotus-art" viewBox="0 0 420 400" role="img" aria-label="Golden lotus flower that opens and closes as you breathe" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="aneiraGoldPetal" x1=".12" y1="0" x2=".88" y2="1"><stop offset="0" stop-color="#fff9dc"/><stop offset=".24" stop-color="#f9da8a"/><stop offset=".55" stop-color="#d39a3d"/><stop offset=".8" stop-color="#f9df9b"/><stop offset="1" stop-color="#85511d"/></linearGradient>
+        <radialGradient id="aneiraInnerGold"><stop stop-color="#fffce4"/><stop offset=".38" stop-color="#f5d47d"/><stop offset="1" stop-color="#b57a27"/></radialGradient>
+        <radialGradient id="aneiraWater"><stop stop-color="#f8d488" stop-opacity=".48"/><stop offset=".65" stop-color="#d5a34d" stop-opacity=".12"/><stop offset="1" stop-color="#8a4ba6" stop-opacity="0"/></radialGradient>
+        <filter id="aneiraPetalGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <ellipse cx="210" cy="333" rx="154" ry="36" fill="url(#aneiraWater)"/>
+      <ellipse cx="210" cy="329" rx="120" ry="12" fill="none" stroke="#d5ad62" stroke-opacity=".45" stroke-width="1.5"/>
+      <g class="lotus-bloom" id="lotusBloom">
+        <g class="lotus-petal lotus-petal-back" style="--angle:-72deg;--open:-39deg"><path d="M210 301 C149 265 138 180 210 91 C282 180 271 265 210 301Z"/></g>
+        <g class="lotus-petal lotus-petal-back" style="--angle:72deg;--open:39deg"><path d="M210 301 C149 265 138 180 210 91 C282 180 271 265 210 301Z"/></g>
+        <g class="lotus-petal lotus-petal-back" style="--angle:-49deg;--open:-29deg"><path d="M210 301 C149 265 138 180 210 91 C282 180 271 265 210 301Z"/></g>
+        <g class="lotus-petal lotus-petal-back" style="--angle:49deg;--open:29deg"><path d="M210 301 C149 265 138 180 210 91 C282 180 271 265 210 301Z"/></g>
+        <g class="lotus-petal lotus-petal-middle" style="--angle:-32deg;--open:-21deg"><path d="M210 301 C153 260 158 174 210 105 C262 174 267 260 210 301Z"/></g>
+        <g class="lotus-petal lotus-petal-middle" style="--angle:32deg;--open:21deg"><path d="M210 301 C153 260 158 174 210 105 C262 174 267 260 210 301Z"/></g>
+        <g class="lotus-petal lotus-petal-front" style="--angle:-14deg;--open:-12deg"><path d="M210 301 C164 261 177 188 210 126 C243 188 256 261 210 301Z"/></g>
+        <g class="lotus-petal lotus-petal-front" style="--angle:14deg;--open:12deg"><path d="M210 301 C164 261 177 188 210 126 C243 188 256 261 210 301Z"/></g>
+        <g class="lotus-heart"><ellipse cx="210" cy="281" rx="31" ry="34" fill="url(#aneiraInnerGold)"/><path d="M210 305 C182 272 188 219 210 184 C232 219 238 272 210 305Z" fill="url(#aneiraGoldPetal)" stroke="#fff0b2" stroke-width="1.4"/></g>
+      </g>
+      <path d="M100 339 Q210 369 320 339" fill="none" stroke="#e3b95f" stroke-opacity=".45" stroke-width="1.2"/>
+    </svg>
+    <div class="lotus-cue" id="lotusCue" aria-live="off"></div>
+  </div>
+  <div class="lotus-controls"><button class="lotus-start" id="lotusStart" type="button">Breathe</button><button class="lotus-mute" id="lotusMute" type="button" aria-label="Toggle breathing sound" aria-pressed="false">Sound On</button></div>
+  <div class="lotus-progress" aria-hidden="true"><div id="lotusProgress"></div></div>
+</div><div id="aneira-breath-anchor" class="breathing-anchor" hidden><h2>Your selected affirmation</h2><p id="aneira-breath-words"></p></div></section></main></body></html>
