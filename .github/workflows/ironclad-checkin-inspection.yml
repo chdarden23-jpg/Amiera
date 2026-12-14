@@ -38,7 +38,8 @@ jobs:
                 'dashboard/affirmation_intelligence.py':[(1,32),(285,395)],
                 'dashboard/daily_affirmation_engine.py':[(200,234),(345,420)],
                 'dashboard/router.py':[(1,200)],
-                'postgres_compat.py':[(1,18)],
+                'postgres_compat.py':[(1,18),(170,230)],
+                'storage.py':[(1,115),(125,185)],
                 'interactive_journal_engine.py':[(1,100)],
                 'freestyle_intelligence.py':[(1,100)],
               }
@@ -56,7 +57,7 @@ jobs:
                       for i in range(first-1,min(last,len(lines))):indices.add(i)
                   for i in sorted(indices):
                       line=lines[i]
-                      if n=='postgres_compat.py' and not re.search('class |def |INSERT|SELECT|connect|sqlite|postgres|psycopg',line,re.I):continue
+                      if n in ('postgres_compat.py','storage.py') and not re.search('class |def |INSERT|SELECT|connect|sqlite|postgres|psycopg',line,re.I):continue
                       if len(line)>5600:line=line[:5600]
                       if re.search(r'\b[A-Z_]*(SECRET|TOKEN|PASSWORD|API_KEY)\b\s*=\s*[\x27\x22][A-Za-z0-9_-]{10,}',line):continue
                       print(f'SRC {i+1:04d}:',line)
