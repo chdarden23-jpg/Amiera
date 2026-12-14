@@ -1,0 +1,49 @@
+name: ANEIRA Reflection Source Inventory
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths: ['.github/workflows/aneira-reflection-inspect.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inventory existing reflection implementation (read only)
+        run: |
+          python - <<'PY'
+          import ast,base64,io,zipfile,re
+          from pathlib import Path
+          a=Path('aneira_embedded_bundle.py').read_text()
+          b=Path('aneira_assets.py').read_text()
+          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
+          two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          buf=io.BytesIO()
+          for segment in (one,two):
+              for i in range(0,len(segment),65535):
+                  buf.write(base64.b85decode(segment[i:i+65535]))
+          with zipfile.ZipFile(buf) as z:
+              names=z.namelist()
+              print('FILE_COUNT',len(names))
+              print('REFLECTION CANDIDATES')
+              for name in names:
+                  if any(t in name.lower() for t in ('reflect','dashboard','pattern','daily')):
+                      print(name,z.getinfo(name).file_size)
+              for name in names:
+                  if name.endswith('/') or not name.endswith(('.html','.js','.css','.py')):continue
+                  if z.getinfo(name).file_size>1000000:continue
+                  source=z.read(name).decode('utf-8',errors='replace')
+                  hits=list(re.finditer(r'daily.reflection|reflection.diary|guided.reflection|something positive|something challenging|reflection_category|reflection_prompt|reflection_questions',source,re.I))
+                  if not hits:continue
+                  print('===== MATCHED',name,'length',len(source),'hits',len(hits),'=====')
+                  for hit in hits[:30]:
+                      lo=max(0,hit.start()-240); hi=min(len(source),hit.end()+380)
+                      print('POS',hit.start(),repr(source[lo:hi])[:1050])
+              print('===== END INVENTORY =====')
+          PY
