@@ -1,0 +1,161 @@
+name: ANEIRA Luxury Diary Release Acceptance
+on:
+  push:
+    branches: [aneira-luxe-diary-work]
+    paths:
+      - 'aneira_reflection_luxe.py'
+      - 'aneira_luxe_assets_b64.txt'
+      - 'main.py'
+      - '.github/workflows/aneira-luxe-diary-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Inspect canonical assets, install twice, preserve all guided questions and lint
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast,base64,hashlib,io,json,py_compile,subprocess,tempfile,zipfile
+          from pathlib import Path
+          from aneira_reflection_diary import install_daily_reflection_diary
+          from aneira_reflection_luxe import install_luxury_reflection_diary,ASSET_NAMES,MARKER
+          raw=Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(raw[raw.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):raw.index('\n_CORE = ',raw.index('PAYLOAD_PART_ONE = ('))].strip())
+          raw=Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(raw[raw.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          with tempfile.TemporaryFile(mode='w+b') as packed:
+            for segment in (one,two):
+              for offset in range(0,len(segment),65535):
+                packed.write(base64.b85decode(segment[offset:offset+65535]))
+            packed.seek(0)
+            with zipfile.ZipFile(packed) as archive, tempfile.TemporaryDirectory() as d:
+              archive.extractall(d)
+              root=Path(d);dash=root/'dashboard'
+              baseline=hashlib.sha256((dash/'reflection_questions.json').read_bytes()).hexdigest()
+              lib=json.loads((dash/'reflection_questions.json').read_text())
+              assert len(lib['topics'])==9 and sum(len(t['questions']) for t in lib['topics'])==90
+              originals={p:(dash/p).read_bytes() for p in ('toolbox.js','toolbox.css','toolbox.py','toolbox_reflections.html')}
+              install_daily_reflection_diary(root)
+              install_luxury_reflection_diary(root)
+              first={p:(dash/p).read_bytes() for p in originals}
+              install_luxury_reflection_diary(root)
+              assert all(first[p]==(dash/p).read_bytes() for p in originals)
+              assert hashlib.sha256((dash/'reflection_questions.json').read_bytes()).hexdigest()==baseline
+              assert set(x.name for x in (dash/'aneira_luxe_assets').iterdir())==set(ASSET_NAMES)
+              for filename in ASSET_NAMES: assert (dash/'aneira_luxe_assets'/filename).read_bytes()[:4]==b'RIFF'
+              for p in originals:assert (dash/p).read_bytes()!=originals[p]
+              backend=(dash/'toolbox.py').read_text()
+              assert "storage.save(user,'dashboard_daily_reflection',p.local_date,data)" in backend
+              assert "storage.load(uid,'dashboard_diary_identity','member_name')" in backend
+              assert "storage.save(uid,'dashboard_diary_identity','member_name',{'name':name})" in backend
+              assert 'dashboard_daily_reflection' in backend
+              assert "response_text: str = Field(max_length=8000)" in backend
+              assert "entry_id: str" in backend and "handwriting: str" in backend
+              assert "if p.boxes is not None and len(p.boxes)!=len(p.answers)" in backend
+              assert MARKER in backend
+              js=(dash/'toolbox.js').read_text()
+              assert js.count("if(mode==='reflections'){")==1
+              assert 'stationery-grid' in (dash/'toolbox_reflections.html').read_text()
+              py_compile.compile('aneira_reflection_luxe.py',doraise=True)
+              py_compile.compile(str(dash/'toolbox.py'),doraise=True)
+              subprocess.run(['node','--check',str(dash/'toolbox.js')],check=True)
+              out=Path('.diary-preview');out.mkdir(exist_ok=True)
+              for n in ('toolbox_reflections.html','toolbox.js','toolbox.css'):
+                (out/n).write_bytes((dash/n).read_bytes())
+              import shutil
+              shutil.copytree(dash/'aneira_luxe_assets',out/'assets',dirs_exist_ok=True)
+          print('PASS: canonical reflection JSON unchanged, 9 topics, 90 questions, library digest verified')
+          print('PASS: installer idempotent, assets installed, canonical record contract preserved')
+          PY
+      - name: Browser interaction and responsive-layout acceptance
+        shell: bash
+        run: |
+          npm install --no-save --silent playwright@1.58.2
+          npx playwright install chromium
+          node <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+          const {chromium}=require('playwright');
+          async function run(){
+            const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+            const html=fs.readFileSync('.diary-preview/toolbox_reflections.html','utf8');
+            const js=fs.readFileSync('.diary-preview/toolbox.js','utf8');
+            const css=fs.readFileSync('.diary-preview/toolbox.css','utf8');
+            for(const width of [375,390,430,768,1280]){
+              const context=await browser.newContext({viewport:{width,height:812},deviceScaleFactor:2,isMobile:width<600,hasTouch:width<600});
+              const page=await context.newPage(),errors=[];let entries=[],lastSave=null;
+              page.on('pageerror',e=>errors.push(String(e)));
+              await page.route('https://aneiraapp.com/daily-reflections',r=>r.fulfill({body:html,contentType:'text/html'}));
+              await page.route('https://aneiraapp.com/dashboard/toolbox.css',r=>r.fulfill({body:css,contentType:'text/css'}));
+              await page.route('https://aneiraapp.com/dashboard/toolbox.js',r=>r.fulfill({body:js,contentType:'application/javascript'}));
+              await page.route('https://aneiraapp.com/dashboard/aneira-diary-assets/**',r=>{
+                const basename=new URL(r.request().url()).pathname.split('/').pop();
+                const asset=path.join('.diary-preview','assets',basename);
+                if(!fs.existsSync(asset))throw Error('Missing approved imagery '+basename);
+                return r.fulfill({body:fs.readFileSync(asset),contentType:'image/webp'});
+              });
+              await page.route('https://aneiraapp.com/api/private-dashboard/diary-member-name',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({name:'Chrissie'})}));
+              await page.route('https://aneiraapp.com/api/private-dashboard/daily-reflections',r=>{
+                if(r.request().method()==='POST'){
+                  lastSave=r.request().postDataJSON();
+                  const idx=entries.findIndex(x=>x.local_date===lastSave.local_date);
+                  if(idx>=0)entries[idx]=lastSave;else entries.push(lastSave);
+                  return r.fulfill({contentType:'application/json',body:'{"saved":true}'});
+                }
+                return r.fulfill({contentType:'application/json',body:JSON.stringify({entries})});
+              });
+              await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'load'});
+              await page.locator('#diary-spread').waitFor({state:'visible',timeout:7000});
+              const dim=await page.evaluate(()=>{
+                const left=document.querySelector('.diary-index-leaf').getBoundingClientRect();
+                const right=document.querySelector('.diary-editor-leaf').getBoundingClientRect();
+                return {scroll:document.documentElement.scrollWidth,viewport:innerWidth,left:{x:left.x,right:left.right,width:left.width},right:{x:right.x,right:right.right,width:right.width}};
+              });
+              assert.ok(dim.left.width>0&&dim.right.width>0,JSON.stringify(dim));
+              assert.ok(Math.abs(dim.left.right-dim.right.x)<7,JSON.stringify(dim));
+              assert.ok(dim.scroll<=width+2,JSON.stringify(dim));
+              assert.ok(dim.left.x>=0&&dim.right.right<=width+2,JSON.stringify(dim));
+              assert.equal(await page.locator('.diary-entry:visible').count(),1);
+              assert.ok((await page.locator('#diary-index-owner').textContent()).includes("Chrissie's"));
+              await page.getByRole('button',{name:'Page Options'}).click();
+              assert.equal(await page.locator('input[name="diary-stationery"]').count(),6);
+              assert.equal(await page.locator('input[name="diary-handwriting"]').count(),6);
+              await page.locator('input[value="plum_luxe"]').check({force:true});
+              await page.locator('input[name="diary-handwriting"][value="Allura"]').check({force:true});
+              await page.getByRole('button',{name:'Return to journal'}).click();
+              assert.equal(await page.locator('.diary-paper').first().getAttribute('data-stationery'),'plum_luxe');
+              assert.equal(await page.locator('.diary-ink').first().evaluate(el=>el.style.getPropertyValue('--handwriting').trim()),'');
+              await page.locator('.diary-ink').first().fill('A beautiful beginning');
+              await page.locator('#ref-add').click();
+              await page.getByLabel('My Own Entry').check();
+              await page.locator('.diary-ink:visible').fill('A second reflection');
+              await page.locator('.diary-save').click();
+              await page.waitForFunction(()=>document.querySelectorAll('.diary-index-item').length===2,{timeout:5000});
+              assert.ok(lastSave&&lastSave.boxes.length===2);
+              assert.equal(lastSave.boxes[0].stationery,'plum_luxe');
+              assert.equal(lastSave.boxes[0].handwriting,'Allura');
+              assert.equal(lastSave.boxes[0].response_text,'A beautiful beginning');
+              assert.equal(lastSave.boxes[1].response_text,'A second reflection');
+              await page.locator('.diary-index-item').first().click();
+              await page.locator('.diary-ink:visible').fill('Corrected first reflection');
+              await page.locator('.diary-save').click();
+              assert.equal(entries.length,1,'Same-date save must update, not duplicate');
+              assert.equal(entries[0].boxes.length,2);
+              assert.equal(entries[0].boxes[0].response_text,'Corrected first reflection');
+              assert.equal(entries[0].boxes[1].response_text,'A second reflection');
+              assert.deepEqual(errors,[],errors.join('; '));
+              console.log('PASS width='+width+' two-page layout, real artwork, 6 fonts, 6 pages, saved entry edits');
+              await context.close();
+            }
+            await browser.close();
+          }
+          run().catch(e=>{console.error(e);process.exitCode=1});
+          JS
