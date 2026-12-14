@@ -99,6 +99,8 @@ def _start_aneira():
     login_script.write_text(script,encoding='utf-8')
     from aneira_repair3 import install_daily_checkin
     install_daily_checkin(root)
+    from aneira_routine_presets import install_routine_presets
+    install_routine_presets(root)
     from aneira_desktop import add_desktop_layout, install_desktop_layouts
     install_desktop_layouts(root)
     core = _CORE + "\nfrom aneira_desktop import add_desktop_layout\nANEIRA_REGISTRATION_HTML = add_desktop_layout(ANEIRA_REGISTRATION_HTML, 'create-account')\n"
