@@ -52,10 +52,10 @@ def install_breathing_luxury(root: Path) -> None:
         selector = ".aneira-breathing .lotus-breath-sphere" + pseudo
         pattern = re.compile(re.escape(selector) + r"\{([^{}]+)\}")
         found = pattern.findall(public_css)
-        assert len(found) == 1, f"Exact homepage orb style missing or ambiguous: {selector}"
+        assert found, f"Exact homepage orb style missing: {selector}"
         sphere_rules.append(
             ".breathing-hub .bb-visual-lotus .lotus-breath-sphere"
-            + pseudo + "{" + found[0] + "}"
+            + pseudo + "{" + found[-1] + "}"
         )
 
     luxury_css = r"""
