@@ -150,15 +150,33 @@ jobs:
             doc.getElementById('ref-add').click();
             assert.equal(visible().length,2,'Existing saved second entry remains accessible');
             assert.equal(visible()[1].querySelector('textarea').value,'My personal second entry');
-            const date=doc.getElementById('ref-date').value;
-            saved=[{local_date:'2025-05-05',answers:['A','B','C','D'],questions:['Old 1','Old 2','Old 3','Old 4']}];
-            doc.getElementById('ref-date').value='2025-05-05';
-            doc.getElementById('ref-date').dispatchEvent(new w.Event('change',{bubbles:true}));
-            assert.equal(visible().length,1);
-            assert.equal(doc.querySelectorAll('.diary-entry').length,2,'Client retains in-memory saved state until next GET');
-            // Reload legacy record using fresh simulated visit.
-            doc.getElementById('ref-date').value=date;
-            doc.getElementById('ref-date').dispatchEvent(new w.Event('change',{bubbles:true}));
+            // Open a separate simulated session with the four original legacy answers.
+            const legacy={local_date:'2025-05-05',answers:['A','B','C','D'],questions:['Old 1','Old 2','Old 3','Old 4']};
+            const legacyDom=new JSDOM(html,{url:'https://aneiraapp.com/daily-reflections',runScripts:'outside-only',pretendToBeVisual:true});
+            const oldWin=legacyDom.window,oldDoc=oldWin.document;
+            oldWin.scrollTo=()=>{};
+            oldWin.HTMLElement.prototype.scrollIntoView=()=>{};
+            let legacySaved=null;
+            oldWin.fetch=async(url,opt={})=>{
+              if(opt.method==='POST'){legacySaved=JSON.parse(opt.body);return {ok:true,json:async()=>({saved:true})};}
+              return {ok:true,json:async()=>({entries:[legacy]})};
+            };
+            oldWin.eval(script);
+            await flush();
+            oldDoc.getElementById('ref-date').value=legacy.local_date;
+            oldDoc.getElementById('ref-date').dispatchEvent(new oldWin.Event('change',{bubbles:true}));
+            const oldPages=[...oldDoc.querySelectorAll('.diary-entry')];
+            assert.equal(oldPages.length,4,'All original legacy reflections remain loaded');
+            assert.equal(oldPages.filter(el=>!el.hidden).length,1,'Only one legacy page initially visible');
+            assert.equal(oldPages[0].querySelector('textarea').value,'A');
+            assert.equal(oldPages[0].querySelector('.ref-custom').value,'Old 1');
+            oldDoc.getElementById('ref-add').click();
+            assert.equal(oldPages.filter(el=>!el.hidden).length,2);
+            assert.equal(oldPages[1].querySelector('textarea').value,'B');
+            oldDoc.getElementById('ref-form').dispatchEvent(new oldWin.Event('submit',{cancelable:true,bubbles:true}));
+            await flush();
+            assert.equal(legacySaved.answers.length,4,'Legacy records are never truncated on save');
+            assert.deepEqual(legacySaved.answers,legacy.answers);
             console.log('PASS: one-entry initial view, exact guided selections, prompt display');
             console.log('PASS: add another entry, mix writing modes, POST payload, save/reload');
             console.log('PASS: saved entries retained, mode switching leaves first entry intact');
