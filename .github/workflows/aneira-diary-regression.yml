@@ -1,0 +1,88 @@
+name: ANEIRA Daily Reflection Diary Regression
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths:
+      - 'aneira_reflection_diary.py'
+      - 'main.py'
+      - '.github/workflows/aneira-diary-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diary-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate target changes, complete library preservation, syntax and idempotence
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast,base64,hashlib,io,subprocess,sys,tempfile,zipfile
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from aneira_reflection_diary import install_daily_reflection_diary,MARKER
+          s=Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(s[s.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):s.index('\n_CORE = ',s.index('PAYLOAD_PART_ONE = ('))].strip())
+          s=Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(s[s.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          with tempfile.TemporaryFile(mode='w+b') as f:
+              for seg in (one,two):
+                  for p in range(0,len(seg),65535):
+                      f.write(base64.b85decode(seg[p:p+65535]))
+              f.seek(0)
+              with zipfile.ZipFile(f) as z,tempfile.TemporaryDirectory() as d:
+                  root=Path(d);z.extractall(root)
+                  paths=['dashboard/toolbox_reflections.html','dashboard/toolbox.js','dashboard/toolbox.css','dashboard/toolbox.py','dashboard/index.html']
+                  lib=root/'dashboard/reflection_questions.json'
+                  old_question=hashlib.sha256(lib.read_bytes()).hexdigest()
+                  old={p:(root/p).read_bytes() for p in paths}
+                  print('PRESERVED_LIBRARY_HASH',old_question)
+                  install_daily_reflection_diary(root)
+                  assert all((root/p).read_bytes()!=old[p] for p in paths)
+                  assert old_question==hashlib.sha256(lib.read_bytes()).hexdigest()
+                  library=(root/'dashboard/reflection_questions.json').read_text()
+                  import json
+                  topic_names=[item['topic_name'] for item in json.loads(library)['topics']]
+                  print('PRESERVED_GUIDED_TOPICS',topic_names)
+                  assert len(topic_names)==9
+                  backend=(root/'dashboard/toolbox.py').read_text()
+                  assert 'answers:list[str]=Field(min_length=1)' in backend
+                  assert 'boxes:list[ReflectionBox]|None=Field(default=None,min_length=1)' in backend
+                  assert "storage.save(user,'dashboard_daily_reflection',p.local_date,data)" in backend
+                  assert "question_id=='custom'" in backend
+                  html=(root/'dashboard/toolbox_reflections.html').read_text()
+                  assert html.count('class="diary-ink"')==1
+                  assert 'Add Another Reflection' in html
+                  assert 'Guided Reflection' in html and 'My Own Entry' in html
+                  class Checker(HTMLParser):
+                      def error(self,message):raise RuntimeError(message)
+                  Checker().feed(html)
+                  js=(root/'dashboard/toolbox.js').read_text()
+                  assert js.count("if(mode==='reflections'){")==1
+                  assert js.count("if(mode==='routines'){")==1
+                  assert 'Math.max(1,savedBoxes?.length||0,answers.length)' in js
+                  assert 'legacy' in js.lower()
+                  assert 'box.element.hidden=i!==0' in js
+                  assert "const topicMap=new Map(library.topics" in js
+                  assert "radio()?.value||'guided'" in js
+                  py_compile=subprocess.run([sys.executable,'-m','py_compile',str(root/'dashboard/toolbox.py'),'aneira_reflection_diary.py'],capture_output=True,text=True)
+                  assert py_compile.returncode==0,py_compile.stderr
+                  syntax=subprocess.run(['node','--check',str(root/'dashboard/toolbox.js')],capture_output=True,text=True)
+                  assert syntax.returncode==0,syntax.stderr
+                  assert MARKER in html and MARKER in js
+                  before_idempotent={p:(root/p).read_bytes() for p in paths}
+                  install_daily_reflection_diary(root)
+                  assert all(before_idempotent[p]==(root/p).read_bytes() for p in paths)
+                  print('PASS: 9 topics and engineered questions unchanged')
+                  print('PASS: all 5 targeted assets patched; original stored record format retained')
+                  print('PASS: 1 initial writing element, unlimited dynamic entries, legacy restoration')
+                  print('PASS: JS and Python syntax + HTML parser + installer idempotence')
+          PY
