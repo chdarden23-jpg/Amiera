@@ -23,7 +23,7 @@ jobs:
           from pathlib import Path
           a=Path('aneira_embedded_bundle.py').read_text()
           b=Path('aneira_assets.py').read_text()
-          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
+          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
           two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
           with tempfile.TemporaryFile(mode='w+b') as f:
             for part in (one,two):
