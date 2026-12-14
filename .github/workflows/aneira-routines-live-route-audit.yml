@@ -1,0 +1,43 @@
+name: ANEIRA Runtime Route + Routines Contract Audit
+on:
+  push:
+    branches: [aneira-routines-route-and-visual-final-20261214]
+    paths: [".github/workflows/aneira-routines-live-route-audit.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Extract original router and page; print routine routes and HTML contracts
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast,base64,io,zipfile,re,tempfile
+          from pathlib import Path
+          a=Path('aneira_embedded_bundle.py').read_text()
+          b=Path('aneira_assets.py').read_text()
+          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
+          two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          with tempfile.TemporaryFile(mode='w+b') as f:
+            for part in (one,two):
+              for i in range(0,len(part),65535):f.write(base64.b85decode(part[i:i+65535]))
+            f.seek(0)
+            with zipfile.ZipFile(f) as z:
+              for n in ('dashboard/router.py','dashboard/toolbox_routines.html','dashboard/toolbox.js'):
+                t=z.read(n).decode('utf-8','replace')
+                print('SOURCE:',n,'LENGTH',len(t))
+                for line_no,line in enumerate(t.splitlines(),1):
+                  if n.endswith('router.py') and ('routine' in line.lower() or "dashboard" in line and "@router" in line):
+                    if ('@router' in line or 'def ' in line or 'toolbox_routines' in line or 'HTMLResponse' in line):print(f' ROUTER {line_no}: {line[:225]}')
+                  if n.endswith('.html') and any(x in line for x in ['<body','<script','<main','class="routine','id="routine','<title>','<link']):
+                    print(f' HTML {line_no}: {line[:240]}')
+                  if n.endswith('toolbox.js') and ('routine-item' in line or 'routine-step' in line or 'innerHTML' in line or 'renderRoutine' in line or 'routine-list' in line):
+                    if line_no<250 or 'routine-item' in line:print(f' JS {line_no}: {line[:230]}')
+          PY
