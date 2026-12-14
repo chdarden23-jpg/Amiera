@@ -15,6 +15,8 @@ import tempfile
 from cryptography.fernet import Fernet
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT))
 ART = ROOT / "repair3"
 PREVIEWS = ART / "previews"
 PREVIEWS.mkdir(parents=True, exist_ok=True)
