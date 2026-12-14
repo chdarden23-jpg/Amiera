@@ -122,9 +122,17 @@ def _start_aneira():
     # Install only the Daily Reflection Diary UI + backwards-compatible record cardinality.
     from aneira_reflection_diary import install_daily_reflection_diary
     install_daily_reflection_diary(root)
+    from aneira_reflection_luxe import install_luxury_reflection_diary
+    install_luxury_reflection_diary(root)
+    # Apply locked luxury diary only after original canonical reflection storage safeguards.
+    from aneira_reflection_luxe import install_luxury_reflection_diary
+    install_luxury_reflection_diary(root)
     from aneira_desktop import add_desktop_layout, install_desktop_layouts
     install_desktop_layouts(root)
     core = _CORE + "\nfrom aneira_desktop import add_desktop_layout\nANEIRA_REGISTRATION_HTML = add_desktop_layout(ANEIRA_REGISTRATION_HTML, 'create-account')\n"
+    from aneira_signup_firstname import patch_signup_core, verify_signup_patch
+    core=patch_signup_core(core)
+    verify_signup_patch(core)
     (root/'main.py').write_text(core,encoding='utf-8')
     sys.path.insert(0,str(root))
     spec=importlib.util.spec_from_file_location('aneira_app_membership',root/'main.py')
