@@ -1,0 +1,84 @@
+name: ANEIRA Daily Check-In Mobile Overlap Regression
+on:
+  push:
+    branches: [aneira-daily-checkin-regression-fix-20261214]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  mobile-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Extract preview and test source contracts
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          h=Path("repair3/preview/daily_checkin.html").read_text()
+          c=Path("repair3/preview/daily_checkin.css").read_text()
+          assert "ANEIRA owner-approved Daily Check-In — mobile overlap fix" in c
+          assert 'id="daily-form"' in h and "focus-chips" in h and "focus-panel" in h
+          assert "grid-template-rows:repeat(2,minmax(29px,auto))" in c
+          assert ".focus-panel>.field" in c
+          assert c.count("{")==c.count("}")
+          for selector in ["other-feeling","sleep-hours","sleep-quality","custom-focus","reflection","submit","feelings","focus"]:
+            assert 'id="'+selector+'"' in h
+          for x in ("energy","stress","clarity","physical"):
+            assert 'id="'+x+'"' in h
+          print("CSS_ONLY_AND_FUNCTION_CONTRACT_OK")
+          PY
+          mkdir -p .preview/dashboard
+          cp repair3/preview/daily_checkin.html .preview/dashboard/daily-check-in.html
+          cp repair3/preview/daily_checkin.css .preview/dashboard/daily-check-in.css
+      - name: Playwright layout and functional regression
+        run: |
+          npm install --no-save --silent playwright@1.58.2
+          npx playwright install chromium
+          python -m http.server 8768 -d .preview >/tmp/aneira-checkin-preview.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const b=await chromium.launch({headless:true});
+            try{
+              for(const [width,height] of [[375,667],[375,812],[390,844],[430,932]]){
+                const ctx=await b.newContext({viewport:{width,height}});
+                const p=await ctx.newPage();
+                await p.goto('http://127.0.0.1:8768/dashboard/daily-check-in.html');
+                const z=await p.evaluate(()=>{
+                   const get=s=>document.querySelector(s)?.getBoundingClientRect();
+                   const intersect=(a,b)=>a&&b&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5;
+                   const chips=[...document.querySelectorAll('#focus .chip, #focus .option-trigger')].map(x=>({name:x.textContent,rect:x.getBoundingClientRect()}));
+                   const label=get('.focus-panel>.field');
+                   const input=get('#custom-focus');
+                   const group=get('#focus');
+                   const panel=get('.focus-panel');
+                   const overlaps=[];
+                   for(let i=0;i<chips.length;i++)for(let j=i+1;j<chips.length;j++)if(intersect(chips[i].rect,chips[j].rect))overlaps.push(chips[i].name+' vs '+chips[j].name);
+                   for(const item of chips)if(intersect(item.rect,label))overlaps.push(item.name+' vs label');
+                   return {overlaps,withinPanel:group.bottom<=label.top+.5&&input.bottom<=panel.bottom+1,verticalOverflow:document.documentElement.scrollHeight-window.innerHeight,horizontalOverflow:document.documentElement.scrollWidth-window.innerWidth,focusRowHeights:chips.map(x=>Math.round(x.rect.height)),labelTop:label.top,groupBottom:group.bottom};
+                });
+                assert.deepEqual(z.overlaps,[],'focus controls overlap at '+width+'×'+height+': '+z.overlaps.join('; '));
+                assert(z.withinPanel,'focus content escaped its panel at '+width+'×'+height);
+                assert(z.horizontalOverflow<=1,'horizontal overflow '+z.horizontalOverflow);
+                assert((await p.locator('#focus button').count())===7);
+                assert((await p.locator('#feelings .featured-feelings button').count())===10);
+                assert((await p.locator('.primary-grid .panel').count())===2);
+                await p.screenshot({path:'/tmp/checkin-'+width+'-'+height+'.png',fullPage:true});
+                console.log('PASS',width,height,JSON.stringify(z));
+                await ctx.close();
+              }
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkin-overlap-mobile-previews
+          path: /tmp/checkin-*.png
+          retention-days: 2
