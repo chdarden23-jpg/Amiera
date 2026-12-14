@@ -1,7 +1,7 @@
 name: ANEIRA Luxury Diary Release Acceptance
 on:
   push:
-    branches: [aneira-luxe-diary-work]
+    branches: [aneira-luxe-diary-work, aneira-diary-fullpage-navigation]
     paths:
       - 'aneira_reflection_luxe.py'
       - 'aneira_luxe_assets_b64.txt'
@@ -116,16 +116,22 @@ jobs:
               });
               await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'domcontentloaded',timeout:12000});
               await page.locator('#diary-spread').waitFor({state:'visible',timeout:7000});
-              const dim=await page.evaluate(()=>{
-                const left=document.querySelector('.diary-index-leaf').getBoundingClientRect();
-                const right=document.querySelector('.diary-editor-leaf').getBoundingClientRect();
-                return {scroll:document.documentElement.scrollWidth,viewport:innerWidth,left:{x:left.x,right:left.right,width:left.width},right:{x:right.x,right:right.right,width:right.width}};
-              });
-              assert.ok(dim.left.width>0&&dim.right.width>0,JSON.stringify(dim));
-              assert.ok(Math.abs(dim.left.right-dim.right.x)<7,JSON.stringify(dim));
-              assert.ok(dim.scroll<=width+2,JSON.stringify(dim));
-              assert.ok(dim.left.x>=0&&dim.right.right<=width+2,JSON.stringify(dim));
+              assert.equal(await page.locator('#diary-choice:visible').count(),1,'Choice screen after opening');
+              assert.equal(await page.locator('.diary-editor-leaf:visible').count(),0,'No permanent half editor');
+              assert.equal(await page.locator('.diary-index-leaf:visible').count(),0,'No permanent half index');
+              await page.getByRole('button',{name:'Read Reflections'}).first().click();
+              assert.equal(await page.locator('.diary-index-leaf:visible').count(),1);
+              assert.equal(await page.locator('.diary-editor-leaf:visible').count(),0);
+              const historyBounds=await page.locator('.diary-index-leaf').boundingBox();
+              assert.ok(historyBounds.width>width*.80,'Full-width history page');
+              await page.getByRole('button',{name:'Reflect',exact:true}).last().click();
+              assert.equal(await page.locator('.diary-index-leaf:visible').count(),0);
+              assert.equal(await page.locator('.diary-editor-leaf:visible').count(),1);
+              const editorBounds=await page.locator('.diary-editor-leaf').boundingBox();
+              assert.ok(editorBounds.width>width*.80,'Full-width writing page');
               assert.equal(await page.locator('.diary-entry:visible').count(),1);
+              const overflow=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
+              assert.ok(overflow.scroll<=width+2,JSON.stringify(overflow));
               assert.ok((await page.locator('#diary-index-owner').textContent()).includes("Chrissie's"));
               await page.getByRole('button',{name:'Page Options'}).click();
               assert.equal(await page.locator('input[name="diary-stationery"]').count(),6);
