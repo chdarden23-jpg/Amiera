@@ -72,20 +72,20 @@ HTML = r'''<!doctype html>
  <div class="diary-options-flourish" aria-hidden="true">✦　❀　✦</div><h2>Daily Reflection Diary</h2>
  <h3>Choose Your Page</h3>
  <div id="stationery-grid" class="diary-stationery-grid">
-  <label><input type="radio" name="diary-stationery" value="champagne_gold" checked><img src="/dashboard/aneira-diary-assets/champagne_gold_thumb.webp" alt="Champagne Gold lined stationery"><span>Champagne Gold</span></label>
+  <label><input type="radio" name="diary-stationery" value="champagne_gold"><img src="/dashboard/aneira-diary-assets/champagne_gold_thumb.webp" alt="Champagne Gold lined stationery"><span>Champagne Gold</span></label>
   <label><input type="radio" name="diary-stationery" value="rose_champagne"><img src="/dashboard/aneira-diary-assets/rose_champagne_thumb.webp" alt="Rose Champagne lined stationery"><span>Rose Champagne</span></label>
-  <label><input type="radio" name="diary-stationery" value="plum_luxe"><img src="/dashboard/aneira-diary-assets/plum_luxe_thumb.webp" alt="Plum Luxe lined stationery"><span>Plum Luxe</span></label>
+  <label><input type="radio" name="diary-stationery" value="plum_luxe" checked><img src="/dashboard/aneira-diary-assets/plum_luxe_thumb.webp" alt="Plum Luxe lined stationery"><span>Plum Luxe</span></label>
   <label><input type="radio" name="diary-stationery" value="emerald_gold"><img src="/dashboard/aneira-diary-assets/emerald_gold_thumb.webp" alt="Emerald and Gold lined stationery"><span>Emerald &amp; Gold</span></label>
   <label><input type="radio" name="diary-stationery" value="sapphire_royale"><img src="/dashboard/aneira-diary-assets/sapphire_royale_thumb.webp" alt="Sapphire Royale lined stationery"><span>Sapphire Royale</span></label>
   <label><input type="radio" name="diary-stationery" value="sunset_glow"><img src="/dashboard/aneira-diary-assets/sunset_glow_thumb.webp" alt="Sunset Glow lined stationery"><span>Sunset Glow</span></label>
  </div>
  <div class="diary-options-flourish" aria-hidden="true">✦　❀　✦</div><h3>Choose Your Handwriting</h3>
  <div class="diary-font-list">
-  <label><input type="radio" name="diary-handwriting" value="Caveat" checked><b>Caveat</b><span style="font-family:'AneiraCaveat'">Today I found a little peace.</span></label>
+  <label><input type="radio" name="diary-handwriting" value="Caveat"><b>Caveat</b><span style="font-family:'AneiraCaveat'">Today I found a little peace.</span></label>
   <label><input type="radio" name="diary-handwriting" value="Dancing Script"><b>Dancing Script</b><span style="font-family:'AneiraDancingScript'">Today I found a little peace.</span></label>
   <label><input type="radio" name="diary-handwriting" value="Allura"><b>Allura</b><span style="font-family:'AneiraAllura'">Today I found a little peace.</span></label>
   <label><input type="radio" name="diary-handwriting" value="Great Vibes"><b>Great Vibes</b><span style="font-family:'AneiraGreatVibes'">Today I found a little peace.</span></label>
-  <label><input type="radio" name="diary-handwriting" value="Parisienne"><b>Parisienne</b><span style="font-family:'AneiraParisienne'">Today I found a little peace.</span></label>
+  <label><input type="radio" name="diary-handwriting" value="Parisienne" checked><b>Parisienne</b><span style="font-family:'AneiraParisienne'">Today I found a little peace.</span></label>
   <label><input type="radio" name="diary-handwriting" value="Marck Script"><b>Marck Script</b><span style="font-family:'AneiraMarckScript'">Today I found a little peace.</span></label>
  </div>
  </div>
@@ -225,7 +225,7 @@ if(mode==='reflections'){
  const makeBox=(index,modeValue='guided')=>{
   const element=template.content.firstElementChild.cloneNode(true);element.dataset.reflectionBox=String(index);
   entryHost.append(element);
-  const box={index,element,mode:'guided',id:uuid(),paper:'champagne_gold',font:'Caveat',questionText:'',
+  const box={index,element,mode:'guided',id:uuid(),paper:'plum_luxe',font:'Parisienne',questionText:'',
    title:element.querySelector('.diary-entry-title'),topic:element.querySelector('.ref-topic'),
    question:element.querySelector('.ref-question'),custom:element.querySelector('.ref-custom'),
    guided:element.querySelector('.diary-guided'),customWrap:element.querySelector('.ref-custom-wrap')};
@@ -253,8 +253,8 @@ if(mode==='reflections'){
    if(s){setQuestion(box,s.topic_id,s.question_id);box.custom.value=s.is_predefined===false?s.question_text||'':'';
     if(box.question.value==='custom')setQuestion(box,box.topic.value,'custom');
     box.title.value=s.entry_title||'';box.id=s.entry_id||('legacy-'+dateInput.value+'-'+i);
-    box.paper=papers.includes(s.stationery)?s.stationery:'champagne_gold';
-    box.font=fonts.includes(s.handwriting)?s.handwriting:'Caveat';
+    box.paper=papers.includes(s.stationery)?s.stationery:'plum_luxe';
+    box.font=fonts.includes(s.handwriting)?s.handwriting:'Parisienne';
    }else if(answers[i]){
     setQuestion(box,'my_own_reflection','custom');box.custom.value=(record?.questions||[])[i]||LEGACY_REFLECTION_QUESTIONS[i]||'';
     setQuestion(box,'my_own_reflection','custom');box.id='legacy-'+dateInput.value+'-'+i;
