@@ -1,0 +1,32 @@
+# ANEIRA — plan-only staging Blueprint. Existing resources must be adopted,
+# never duplicated. Review every planned change before initial approval.
+services:
+  - type: web
+    name: Amiera
+    runtime: python
+    plan: 0.5c-512mb
+    region: virginia
+    repo: https://github.com/chdarden23-jpg/Amiera
+    branch: aneira-postgres-migration
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn migration.launch:app --host 0.0.0.0 --port $PORT
+    autoDeployTrigger: off
+    disk:
+      name: disk
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ANEIRA_POSTGRES_DSN
+        fromDatabase:
+          name: aneira-db
+          property: connectionString
+      - key: ANEIRA_MIGRATION_MODE
+        value: off
+databases:
+  - name: aneira-db
+    databaseName: aneira_db
+    user: aneira_db_user
+    postgresMajorVersion: "18"
+    region: virginia
+    plan: 0.1c-256mb
+    diskSizeGB: 15
