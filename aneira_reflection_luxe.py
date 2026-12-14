@@ -521,6 +521,24 @@ body.aneira-luxe-diary .diary-spread .diary-entries{overflow:auto}
  body.aneira-luxe-diary .diary-spread .diary-ink{font-size:18px;line-height:30px}
  body.aneira-luxe-diary .diary-spread .diary-actions button{font-size:13px;min-height:39px;padding:8px}
 }
+
+/* ANEIRA_DIARY_FACING_CHOICE_V3 — genuine two-page transitional spread */
+body.aneira-luxe-diary .diary-choice{width:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;padding:clamp(6px,1.6vw,13px);background:radial-gradient(ellipse at center,#894965 0%,#46193a 74%,#2d112d 100%);border:3px solid #e5b45c;border-radius:24px;box-shadow:inset 0 0 19px #ffc7798c,0 0 23px #eebd638a;overflow:visible}
+body.aneira-luxe-diary .diary-choice:before{display:none}
+body.aneira-luxe-diary .diary-choice h1{font:italic 400 clamp(18px,3.1vw,36px)/1.1 Georgia,serif;color:#fff0bf;text-shadow:0 1px 5px #241122;margin:2px 0 0}
+body.aneira-luxe-diary .diary-choice p{font:italic clamp(12px,1.8vw,19px) Georgia,serif;color:#ffe1af;margin:0 0 3px}
+body.aneira-luxe-diary .diary-choice-buttons{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px;width:100%;max-width:none;height:clamp(420px,68dvh,720px);padding:0;background:linear-gradient(90deg,#4b1b3e,#eac477 49.7%,#5d2d4d 50.3%,#421437);border:2px solid #efc371;border-radius:18px;box-shadow:0 4px 18px #2b0b25,0 0 14px #ffd77d8c;box-sizing:border-box}
+body.aneira-luxe-diary .diary-choice-buttons button{display:flex;justify-content:center;align-items:center;text-align:center;min-width:0;width:100%;height:100%;padding:clamp(6px,2vw,22px);border:1px solid #e2ae5c;color:#4c1740;background:linear-gradient(#fff4e966,#ffe8cc52),url('/dashboard/aneira-diary-assets/index.webp') center/100% 100% no-repeat;border-radius:16px 3px 3px 16px;font:italic 600 clamp(18px,3.3vw,34px)/1.1 Georgia,serif;text-shadow:0 1px 0 #fff9dd,0 0 12px #fff7e9;box-shadow:inset 0 0 13px #f5d17c;cursor:pointer}
+body.aneira-luxe-diary .diary-choice-buttons button+button{background:linear-gradient(#fff5e97a,#fff0cf55),url('/dashboard/aneira-diary-assets/champagne_gold.webp') center/100% 100% no-repeat;border-radius:3px 16px 16px 3px}
+body.aneira-luxe-diary .diary-choice-buttons button:focus-visible{outline:3px solid #fff0bd;outline-offset:-7px}
+@media(max-width:600px){
+ body.aneira-luxe-diary .diary-choice{min-height:0;padding:6px 4px;gap:6px;border-radius:15px}
+ body.aneira-luxe-diary .diary-choice h1{font-size:clamp(17px,5.4vw,24px)}
+ body.aneira-luxe-diary .diary-choice p{font-size:13px}
+ body.aneira-luxe-diary .diary-choice-buttons{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;height:min(69dvh,630px);min-height:390px;gap:2px;border-radius:10px}
+ body.aneira-luxe-diary .diary-choice-buttons button{font-size:clamp(18px,5vw,24px);padding:5px;border-radius:9px 2px 2px 9px}
+ body.aneira-luxe-diary .diary-choice-buttons button+button{border-radius:2px 9px 9px 2px}
+}
 @media(prefers-reduced-motion:reduce){body.aneira-luxe-diary .diary-cover.diary-opening{animation:none}}
 '''
 
