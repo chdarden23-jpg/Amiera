@@ -1,7 +1,7 @@
 name: ANEIRA Patterns Luxury UI + Intelligence Preservation
 on:
   push:
-    branches: [aneira-patterns-luxury-20261214]
+    branches: [aneira-patterns-luxury-20261214, aneira-postgres-migration]
     paths:
       - 'aneira_patterns_luxe.py'
       - 'main.py'
