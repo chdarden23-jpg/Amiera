@@ -103,9 +103,24 @@
       "sha256": "332f513915d36ef03075aaa35410614936a4244f7823719a241a3c355ca56525"
     },
     {
+      "path": "dashboard/grief_hub.py",
+      "bytes": 26005,
+      "sha256": "bd34feddddf9f68b5b157210b5d923f7e5b2ec0af31be98fc99f04891f574f80"
+    },
+    {
       "path": "dashboard/index.html",
       "bytes": 6349,
       "sha256": "f24ee8b72222d8be9c14f2ce845aae7c772a156896a42badedd0e2426333e7f9"
+    },
+    {
+      "path": "dashboard/member_home.css",
+      "bytes": 36139,
+      "sha256": "197c158b5e1b84b8529026451318fc4a225df44edc035eb5a97bc861f0cccd34"
+    },
+    {
+      "path": "dashboard/member_home.js",
+      "bytes": 6195,
+      "sha256": "b6521730c7ec992bf33b07c06d415ac2e74bf93dcd9149e6bc4b345438ff5189"
     },
     {
       "path": "dashboard/router.py",
@@ -116,6 +131,26 @@
       "path": "dashboard/test_affirmation_intelligence.py",
       "bytes": 5474,
       "sha256": "b8c8662f519f65e440a74d2440994369720f8b46e774c588ed48b4aeb3fabf0f"
+    },
+    {
+      "path": "dashboard/toolbox.py",
+      "bytes": 23816,
+      "sha256": "24fcf1702f11a3266848c224efd73d9ca1dd977dccf1703eff6961983c0a4149"
+    },
+    {
+      "path": "interactive_journal_routes.py",
+      "bytes": 16604,
+      "sha256": "2a8576d348528fb48d45859087a3ef5e5404ab3a8de6c949c592b5f8ee211a32"
+    },
+    {
+      "path": "membership.py",
+      "bytes": 30193,
+      "sha256": "d2b4552434b9498fd11dec3a1fe9b1c048dde23e669289b3daf82a8844784493"
+    },
+    {
+      "path": "storage.py",
+      "bytes": 13864,
+      "sha256": "ff0509a1667001693f0fab61187505852bbaf10d78c3a6a263208263d32f41d6"
     }
   ],
   "checkin_references": [
@@ -1522,5 +1557,5 @@
       ]
     }
   ],
-  "main_wrapper_sha256": "729ef82a93688af717a680ef5e45d613a2463319d41331ef3f36d0e83051fd37"
+  "main_wrapper_sha256": "db33b88a4c8d2d21471cc68fefbc29a57f9b191b1ded7c94cefca5ad028f64ae"
 }
