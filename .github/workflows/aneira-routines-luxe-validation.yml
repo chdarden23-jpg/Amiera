@@ -77,7 +77,7 @@ jobs:
                   {id:'routine2',name:'Evening Wind-Down',steps:[{id:'d',text:'Prepare for sleep'},{id:'e',text:'Review tomorrow'}]}
                 ];
                 let done=new Set(['routine1:a','routine2:d']),calls=[];
-                await page.route('**/api/private-dashboard/routines*',async route=>{
+                await page.route('**/api/private-dashboard/routines**',async route=>{
                   const request=route.request(); const url=request.url();
                   if(request.method()==='POST'&&url.includes('check-off')){
                     const p=request.postDataJSON();calls.push(p);
