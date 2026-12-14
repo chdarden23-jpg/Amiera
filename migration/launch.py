@@ -105,16 +105,17 @@ def _run_migration():
         print('ANEIRA MIGRATION: verified existing PostgreSQL; startup continues.', flush=True)
         return
     if mode == 'final':
-        if os.environ.get('ANEIRA_OFFSERVICE_BACKUP_VERIFIED') != '1':
-            raise RuntimeError('Final cutover prohibited without verified off-service backups')
         if os.environ.get('ANEIRA_MIGRATION_WRITE_FREEZE') != '1':
             raise RuntimeError('Final cutover requires enforced write freeze')
     dest, bmain, bedu, inspected = _verified_snapshots(mode)
+    from migration.offservice import store_and_verify
+    archive_id = store_and_verify(dsn, bmain, bedu, dest / 'verified_manifest.json', mode)
     schema = 'public' if mode == 'final' else 'aneira_rehearsal_' + secrets.token_hex(4)
     verification = migrate.copy_to_pg(inspected, bmain, bedu, dsn, schema,
                                        create_schema=(mode == 'rehearsal'))
     _save_json(dest / 'transfer_report.json', {
         'phase': mode, 'schema': schema, 'verification': verification,
+        'offservice_archive_id': archive_id,
         'main_sha256': inspected['main']['sha256'],
         'education_sha256': inspected['education']['sha256'],
         'result': 'fully_reconciled_committed'})
