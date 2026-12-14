@@ -123,6 +123,8 @@ def _start_aneira():
     install_patterns_luxe(root)
     from aneira_routine_presets import install_routine_presets
     install_routine_presets(root)
+    from aneira_routines_luxe import install_routines_luxe
+    install_routines_luxe(root)
     # Install only the Daily Reflection Diary UI + backwards-compatible record cardinality.
     from aneira_reflection_diary import install_daily_reflection_diary
     install_daily_reflection_diary(root)
