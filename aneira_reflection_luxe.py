@@ -476,7 +476,7 @@ def install_luxury_reflection_diary(root: Path) -> None:
     if any(MARKER in original[p] for p in (js,css,backend)):
         raise RuntimeError('ANEIRA luxury diary partial installation refused')
     assert 'ANEIRA_DAILY_REFLECTION_DIARY_V1' in original[html]
-    start='/* ANEIRA_DAILY_REFLECTION_DIARY_V1 */\nif(mode===\'reflections\'){' 
+    start='/* ANEIRA_DAILY_REFLECTION_DIARY_V1 */'
     end="if(mode==='routines'){"
     assert original[js].count(start)==1 and original[js].count(end)==1
     a=original[js].index(start)
