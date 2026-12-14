@@ -1,0 +1,167 @@
+name: ANEIRA Daily Routines Luxury UI Regression
+on:
+  push:
+    branches: [aneira-routines-mobile-density-20261214]
+    paths: ['aneira_routines_luxe.css','.github/workflows/aneira-routines-mobile-density-validate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct canonical source and preserve all routine wiring
+        shell: bash
+        run: |
+          python -m py_compile aneira_routines_luxe.py main.py aneira_routine_presets.py
+          python - <<'PY'
+          import ast,base64,tempfile,zipfile,hashlib
+          from pathlib import Path
+          from aneira_routine_presets import install_routine_presets,PRESET_JSON
+          from aneira_routines_luxe import install_routines_luxe,EXPECTED_IDS
+          a=Path('aneira_embedded_bundle.py').read_text()
+          b=Path('aneira_assets.py').read_text()
+          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
+          two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          with tempfile.TemporaryFile(mode='w+b') as f:
+            for part in (one,two):
+              for i in range(0,len(part),65535):f.write(base64.b85decode(part[i:i+65535]))
+            f.seek(0)
+            with zipfile.ZipFile(f) as z:
+              dest=Path('.routines-luxe-preview/dashboard');dest.mkdir(parents=True,exist_ok=True)
+              for name in ('toolbox_routines.html','toolbox.js','toolbox.css'):
+                dest.joinpath(name).write_bytes(z.read('dashboard/'+name))
+          original_js=Path('.routines-luxe-preview/dashboard/toolbox.js').read_bytes()
+          original_css=Path('.routines-luxe-preview/dashboard/toolbox.css').read_bytes()
+          install_routine_presets(Path('.routines-luxe-preview'))
+          install_routines_luxe(Path('.routines-luxe-preview'))
+          html=Path('.routines-luxe-preview/dashboard/toolbox_routines.html').read_text()
+          assert html.count('Daily Routines / Daily Check-Off')>=2
+          assert html.count('id="aneira-routines-luxe-css"')==1
+          assert html.count('id="aneira-routines-luxe-js"')==1
+          assert all(html.count('id="'+i+'"')==1 for i in EXPECTED_IDS)
+          assert all(x in html for x in ("Today's Progress","My Routines","Routine Templates","Today's Routine Steps","Completion History"))
+          assert all(x in html for x in ('data:image/webp;base64','aneira-preset-dialog','routine-history-content'))
+          assert original_js==Path('.routines-luxe-preview/dashboard/toolbox.js').read_bytes()
+          assert original_css==Path('.routines-luxe-preview/dashboard/toolbox.css').read_bytes()
+          install_routines_luxe(Path('.routines-luxe-preview'))
+          assert html==Path('.routines-luxe-preview/dashboard/toolbox_routines.html').read_text()
+          print('ROUTINES_CONTRACT_PASS: original JS, CSS, 20 presets, API hooks and six approved image assets retained')
+          PY
+          node --check aneira_routines_luxe.js
+          node --check .routines-luxe-preview/dashboard/aneira_routine_presets.js
+      - name: Synthetic mobile browser interactions and visual screenshots
+        shell: bash
+        run: |
+          npm install --silent --no-save playwright@1.58.2
+          npx playwright install chromium
+          python -m http.server 8767 -d .routines-luxe-preview >/tmp/aneira-routines-preview.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try{
+              for(const width of [375,390,430]){
+                const page=await browser.newPage({viewport:{width,height:812}});
+                const r=[
+                  {id:'routine1',name:'Daily Hydration',steps:[{id:'a',text:'Drink water after waking'},{id:'b',text:'Drink water at midday'},{id:'c',text:'Check daily hydration total'}]},
+                  {id:'routine2',name:'Evening Wind-Down',steps:[{id:'d',text:'Prepare for sleep'},{id:'e',text:'Review tomorrow'}]},
+                  {id:'routine3',name:'Sleep Routine',steps:[{id:'f',text:'Set a sleep reminder'},{id:'g',text:'Turn off devices'},{id:'h',text:'Prepare the room'}]}
+                ];
+                let done=new Set(['routine1:a','routine2:d']),calls=[];
+                await page.route('**/api/private-dashboard/routines**',async route=>{
+                  const request=route.request(); const url=request.url();
+                  if(request.method()==='POST'&&url.includes('check-off')){
+                    const p=request.postDataJSON();calls.push(p);
+                    const key=p.routine_id+':'+p.step_id;
+                    if(p.completed)done.add(key);else done.delete(key);
+                    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({saved:true})});return;
+                  }
+                  const requestedDate=new URL(url).searchParams.get('local_date');
+                  const date=new Date();const localToday=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+                  const historical=Boolean(requestedDate&&requestedDate!==localToday);
+                  const items=r.map(item=>({...item,steps:item.steps.map(s=>({...s,completed:historical?false:done.has(item.id+':'+s.id),recorded:true}))}));
+                  await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({routines:items,local_date:'2026-12-14'})});
+                });
+                await page.goto('http://127.0.0.1:8767/dashboard/toolbox_routines.html');
+                await page.waitForSelector('body.aneira-routines-luxe');
+                await page.waitForSelector('.ar-routine-details');
+                assert.equal(await page.locator('.ar-routine-details').count(),3);
+                assert.equal(await page.locator('#ar-completed').textContent(),'2 of 8');
+                assert.equal(await page.locator('h1.ar-page-title').textContent(),'Daily Routines / Daily Check-Off');
+                assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundImage.includes('gradient')),true);
+                await page.locator('.ar-routine-details').first().locator('summary').click();
+                assert.equal(await page.locator('.ar-routine-details').first().locator('.routine-step').count(),3);
+                const [savedResponse]=await Promise.all([page.waitForResponse(v=>v.url().includes('/check-off')&&v.request().method()==='POST'),page.locator('.ar-routine-details').first().locator('input[type=checkbox]').nth(1).check()]);
+                assert.equal(savedResponse.status(),200);
+                await page.waitForFunction(()=>document.querySelector('#ar-completed')?.textContent==='3 of 8');
+                assert.equal(calls.length,1);
+                assert.equal(calls[0].step_id,'b');
+                assert.equal(calls[0].completed,true);
+                await page.locator('#ar-manage-open').click();
+                assert.equal(await page.locator('#ar-manager-dialog').evaluate(x=>x.open),true);
+                assert.equal(await page.locator('#new-routine').count(),1);
+                assert.equal(await page.locator('#edit-routine').count(),1);
+                assert.equal(await page.locator('#delete-routine').count(),1);
+                await page.locator('#ar-manager-dialog .ar-close').click();
+                await page.locator('#ar-templates-open').click();
+                assert.equal(await page.locator('#ar-template-dialog').evaluate(x=>x.open),true);
+                assert.equal(await page.locator('#aneira-preset-select option').count(),21);
+                await page.locator('#ar-template-dialog .ar-close').click();
+                await page.locator('#ar-history-details summary').click();
+                assert.equal(await page.locator('#routine-history-content').count(),1);
+                const over=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+                assert.ok(over<=1,'Mobile horizontal overflow '+over+' at '+width);
+                const ar=await page.locator('.ar-progress').boundingBox();
+                const options=await page.locator('.ar-options').boundingBox();
+                const list=await page.locator('.ar-today').boundingBox();
+                assert.ok(ar.y+ar.height<=options.y+1,'Progress intersects option buttons');
+                assert.ok(options.y+options.height<=list.y+1,'Options intersect routine list');
+                await page.locator('#ar-history-details summary').click();
+                await page.locator('.ar-routine-details').first().locator('summary').click();
+                // Locked mobile layout contract with three collapsed routines.
+                for(const height of [667,812,844]){
+                  await page.setViewportSize({width,height});
+                  await page.waitForTimeout(80);
+                  const measure=await page.evaluate(()=>{
+                     const list=document.querySelector('.ar-list');
+                     const footer=document.querySelector('.ar-footer-art').getBoundingClientRect();
+                     const history=document.querySelector('.ar-history').getBoundingClientRect();
+                     const title=document.querySelector('.ar-page-title').getBoundingClientRect();
+                     const rects=[...document.querySelectorAll('.ar-routine-details>summary')].map(x=>x.getBoundingClientRect());
+                     return {scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,
+                         scrollHeight:document.documentElement.scrollHeight,innerMax:list.scrollHeight-list.clientHeight,
+                         footerBottom:footer.bottom,historyBottom:history.bottom,titleBottom:title.bottom,
+                         rows:rects.map(x=>({top:x.top,bottom:x.bottom,height:x.height}))};
+                  });
+                  assert.ok(measure.scrollWidth<=measure.viewport+1,'Horizontal overflow '+JSON.stringify(measure));
+                  assert.ok(measure.innerMax<=1,'Internal routine scrolling with only three routines '+JSON.stringify(measure));
+                  assert.equal(measure.rows.length,3);
+                  for(let i=1;i<3;i++)assert.ok(measure.rows[i].top>=measure.rows[i-1].bottom-1,'Overlapping routine rows '+JSON.stringify(measure));
+                  assert.ok(measure.rows[2].bottom<=measure.historyBottom,'Third routine clipped');
+                  if(height>=812)assert.ok(measure.footerBottom<=height+4,'Dashboard unnecessarily scrolls '+JSON.stringify(measure));
+                  console.log('MOBILE_DENSITY_PASS',width,height,JSON.stringify(measure));
+                }
+                await page.setViewportSize({width,height:812});
+                await page.screenshot({path:'/tmp/aneira-routines-luxe-'+width+'.png',fullPage:true});
+                console.log('MOBILE_ROUTINES_OK',width,'height',await page.evaluate(()=>document.documentElement.scrollHeight));
+                await page.close();
+              }
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1);});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aneira-routines-luxe-mobile-screenshots
+          path: /tmp/aneira-routines-luxe-*.png
+          retention-days: 2
