@@ -309,6 +309,70 @@ ART_STYLE = r"""
 }
 """
 
+DENSITY_STYLE = r"""
+/* ANEIRA phone-size density correction: preserve original visual identity and data. */
+@media (max-width: 600px) {
+ .pattern-luxe main{padding:2px 7px 8px}
+ .pattern-luxe main:before{height:23px;background-size:31% 100%,31% 100%,24px 22px}
+ .pattern-luxe .top{padding:0 3px;min-height:25px}
+ .pattern-luxe .top .brand{font-size:24px;letter-spacing:.12em;line-height:1}
+ .pattern-luxe .top a{font-size:10px}
+ .pattern-luxe h1{font-size:clamp(21px,5.7vw,26px);line-height:1.05;margin:2px 0 1px}
+ .pattern-luxe h1+p{font-size:10px;line-height:1.15}
+ .pattern-luxe .am-export-actions{margin:4px 0 7px;gap:8px}
+ .pattern-luxe .am-export-actions button{font-size:10px;padding:4px 10px;min-width:90px}
+ .pattern-luxe .pattern-sections{gap:10px}
+ .pattern-luxe .report-section{padding:13px 8px 7px;margin:2px 0 0;border-radius:14px;box-shadow:0 2px 5px #9c563f21,inset 0 1px #fffefb,0 0 0 1px #f3ce9b47}
+ .pattern-luxe .report-section:after{inset:3px;border-radius:11px}
+ .pattern-luxe .section-ribbon{top:-9px;left:9px;font-size:10px;line-height:1;padding:3px 10px}
+ .pattern-luxe .report-section>h2{font-size:clamp(17px,4.55vw,21px);line-height:1.08;margin:0}
+ .pattern-luxe .section-subtitle{font-size:9.5px;line-height:1.15;margin:1px 0 5px}
+ .pattern-luxe .overview-grid{grid-template-columns:1fr 1.13fr;gap:5px}
+ .pattern-luxe .overview-intro{gap:5px;padding-right:4px}
+ .pattern-luxe .section-lotus{width:34px;height:37px}
+ .pattern-luxe .overview-intro h2{font-size:clamp(12px,3.25vw,15px);line-height:1.03;margin:0 0 2px}
+ .pattern-luxe .overview-intro p{font-size:9px;line-height:1.16}
+ .pattern-luxe .overview-facts{gap:1px;padding-left:3px}
+ .pattern-luxe .fact{gap:3px;padding-bottom:1px}
+ .pattern-luxe .fact span{font-size:9px;line-height:1.1}
+ .pattern-luxe .fact strong{font-size:9px;line-height:1.1}
+ .pattern-luxe .metric-grid{gap:4px;margin-top:5px}
+ .pattern-luxe .metric-box{padding:4px 2px 3px;border-radius:9px;box-shadow:0 1px 3px #b1795930,inset 0 1px #fff}
+ .pattern-luxe .metric-box h3{font-size:9px;line-height:1.05;min-height:20px;margin:0 0 2px}
+ .pattern-luxe .metric{font-size:clamp(14px,3.5vw,18px);line-height:1.05}
+ .pattern-luxe .bars{height:20px;margin-top:2px}
+ .pattern-luxe .sleep-line{margin-top:5px;gap:3px;padding:4px 5px;border-radius:9px;grid-template-columns:1fr .7fr .85fr 1fr}
+ .pattern-luxe .sleep-line h3{font-size:11px;line-height:1.03}
+ .pattern-luxe .sleep-line>div:not(.bars){padding-left:4px}
+ .pattern-luxe .sleep-line span{font-size:8px;line-height:1.1}
+ .pattern-luxe .sleep-line strong{font-size:11px;line-height:1.1}
+ .pattern-luxe .sleep-line .bars{height:22px}
+ .pattern-luxe .analysis-grid{gap:5px;grid-template-columns:1.24fr 1fr}
+ .pattern-luxe .analysis-card{padding:5px 6px;border-radius:9px;box-shadow:0 1px 3px #d8a68e40}
+ .pattern-luxe .analysis-card h3{font-size:clamp(10px,2.8vw,12px);line-height:1.1;margin:0 0 3px}
+ .pattern-luxe .row{min-height:15px;padding:1px 0;gap:3px;font-size:9px;line-height:1.08}
+ .pattern-luxe .row strong{font-size:8px;line-height:1.08}
+ .pattern-luxe .row:before{height:6px}
+ .pattern-luxe .analysis-card.insights{padding:5px 6px}
+ .pattern-luxe .insight-copy{font-size:9px;line-height:1.2}
+ .pattern-luxe .insight-copy p{padding-left:10px;margin-bottom:4px}
+ .pattern-luxe .finding-lines{margin-top:5px;padding:3px 7px;border-radius:9px}
+ .pattern-luxe .finding-lines p{font-size:9px;line-height:1.18;padding:3px 0 3px 12px}
+ .pattern-luxe .finding-lines p:before{font-size:11px}
+ .pattern-luxe .report-page-break{margin:2px 0 4px;gap:5px}
+ .pattern-luxe .report-page-break span{height:26px;width:72px}
+ .pattern-luxe .report-page-break:before,.pattern-luxe .report-page-break:after{height:6px}
+ .pattern-luxe .report-additional{padding-bottom:8px}
+ .pattern-luxe .activity-rows{gap:5px;margin-top:5px}
+ .pattern-luxe .activity-row{min-height:38px;padding:4px 6px;gap:6px;grid-template-columns:26px minmax(0,1fr) 38px;border-radius:9px;box-shadow:0 1px 3px #97453e25,inset 0 1px #fff}
+ .pattern-luxe .activity-mark{font-size:19px}
+ .pattern-luxe .activity-row h3{font-size:clamp(11px,3vw,14px);line-height:1.05}
+ .pattern-luxe .activity-row p{font-size:9px;line-height:1.08;margin:1px 0 0}
+ .pattern-luxe .activity-count{font-size:18px;padding:3px 0;border-radius:8px}
+ .pattern-luxe main:after{height:32px;margin:4px -5px -7px}
+}
+"""
+
 INSIGHTS = r"""
 function _luxeAvg(nums){return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null;}
 function _luxeNumber(v){const n=Number(v);return v===null||v===undefined||v===''||!Number.isFinite(n)?null:n;}
@@ -433,7 +497,7 @@ def install_patterns_luxe(root: Path) -> None:
     b = original_html.index(HTML_END, a) + len("</div>")
     updated = original_html[:a] + REPORT + original_html[b:]
     updated = updated.replace("<body>", '<body class="pattern-luxe">', 1)
-    updated = updated.replace("</style></head>", "</style><style>" + STYLE + ART_STYLE + "</style></head>", 1)
+    updated = updated.replace("</style></head>", "</style><style>" + STYLE + ART_STYLE + DENSITY_STYLE + "</style></head>", 1)
     for item in STABLE_IDS:
         if updated.count('id="' + item + '"') != 1:
             raise RuntimeError("Patterns styling aborted: report identifier mismatch: " + item)
