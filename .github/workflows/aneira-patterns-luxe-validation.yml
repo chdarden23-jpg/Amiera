@@ -107,3 +107,10 @@ jobs:
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
+
+      - name: Attach rendered mobile screenshots for visual inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: aneira-patterns-mobile-previews
+          path: /tmp/aneira-patterns-*.png
+          retention-days: 2
