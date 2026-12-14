@@ -53,3 +53,38 @@ jobs:
                   print('<<<FULL>>>'+target+'\n'+src+'\n<<<END>>>'+target)
 
           PY
+
+      - name: Validate exact homepage lotus transplant in packed ANEIRA application
+        shell: bash
+        run: |
+          python -m py_compile aneira_breathing_luxury.py
+          python - <<'PY'
+          import ast,base64,io,zipfile,tempfile
+          from pathlib import Path
+          from aneira_breathing_luxury import install_breathing_luxury
+          s=Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(s[s.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):s.index('\n_CORE = ',s.index('PAYLOAD_PART_ONE = ('))].strip())
+          t=Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(t[t.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          b=io.BytesIO()
+          for segment in (one,two):
+              for i in range(0,len(segment),65535): b.write(base64.b85decode(segment[i:i+65535]))
+          with tempfile.TemporaryDirectory() as d,zipfile.ZipFile(b) as z:
+              root=Path(d);z.extractall(root)
+              targets=[root/'breathing_hub/breathing_bubble.html',root/'static/css/breathing_bubble.css',root/'static/js/breathing_bubble_controller.js']
+              originals=[x.read_text() for x in targets]
+              install_breathing_luxury(root)
+              updated=[x.read_text() for x in targets]
+              assert all(a!=b for a,b in zip(originals,updated))
+              assert '<svg class="lotus-art"' in updated[0]
+              assert 'id="bbVisualPick"' in updated[0]
+              assert 'id="bbBreatheBtn"' in updated[0]
+              assert 'id="bbSoundBtn"' in updated[0]
+              assert 'data-visual="celestial_orb"' in updated[0]
+              assert '/static/aneira_lotus_cinematic_blended.png' in updated[1]
+              assert 'lotus-breath-sphere::before' in updated[1]
+              assert 'homeLotus.style.setProperty' in updated[2]
+              install_breathing_luxury(root)
+              assert updated==[x.read_text() for x in targets]
+              print('PASS: exact homepage artwork reused; controls preserved; idempotence established')
+          PY
