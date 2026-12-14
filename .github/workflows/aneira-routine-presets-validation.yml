@@ -1,0 +1,53 @@
+name: ANEIRA Routine Templates Regression Validation
+on:
+  push:
+    branches: [aneira-postgres-migration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-additive-templates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify syntax and optional routine workflow
+        run: |
+          python -m py_compile aneira_routine_presets.py
+          python - <<'PY'
+          import json, tempfile
+          from pathlib import Path
+          from aneira_routine_presets import install_routine_presets, PRESET_JSON
+          presets = json.loads(PRESET_JSON)
+          assert len(presets) == 20
+          assert len({item[0] for item in presets}) == 20
+          for name, steps in presets:
+              assert 1 <= len(name) <= 120
+              assert 1 <= len(steps) <= 60
+              assert all(0 < len(step) <= 240 for step in steps)
+          with tempfile.TemporaryDirectory() as d:
+              root = Path(d)
+              dashboard = root / "dashboard"
+              dashboard.mkdir()
+              original = '<!doctype html><html><head><title>Routines</title></head><body><button id="new-routine">Curate Routine</button><button id="edit-routine">Edit Routine</button><button id="delete-routine">Delete Routine</button><div class="routine-toolbar"></div><label class="routine-choose"><select id="routine-select"></select></label><div id="routine-list"></div><dialog id="routine-dialog"><form id="routine-editor"><input name="name"></form></dialog></body></html>'
+              target = dashboard / "toolbox_routines.html"
+              target.write_text(original, encoding="utf-8")
+              install_routine_presets(root)
+              output = target.read_text(encoding="utf-8")
+              assert 'id="aneira-preset-select"' in output
+              assert 'id="new-routine"' in output
+              assert 'id="edit-routine"' in output
+              assert 'id="delete-routine"' in output
+              assert 'id="routine-editor"' in output
+              assert output.count('id="aneira-preset-picker"') == 1
+              js = (dashboard / "aneira_routine_presets.js").read_text(encoding="utf-8")
+              assert "Daily Hydration" in js and "Medication & Supplement Schedule" in js
+              assert "/api/private-dashboard/routines" in js
+              assert "window.location.reload()" in js
+              install_routine_presets(root)
+              assert target.read_text(encoding="utf-8") == output
+          print("20 optional presets validated; original edit/create controls preserved")
+          PY
