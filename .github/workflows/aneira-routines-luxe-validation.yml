@@ -85,8 +85,10 @@ jobs:
                     if(p.completed)done.add(key);else done.delete(key);
                     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({saved:true})});return;
                   }
-                  const history=new URL(url).searchParams.get('local_date');
-                  const items=r.map(item=>({...item,steps:item.steps.map(s=>({...s,completed:history?false:done.has(item.id+':'+s.id),recorded:true}))}));
+                  const requestedDate=new URL(url).searchParams.get('local_date');
+                  const date=new Date();const localToday=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+                  const historical=Boolean(requestedDate&&requestedDate!==localToday);
+                  const items=r.map(item=>({...item,steps:item.steps.map(s=>({...s,completed:historical?false:done.has(item.id+':'+s.id),recorded:true}))}));
                   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({routines:items,local_date:'2026-12-14'})});
                 });
                 await page.goto('http://127.0.0.1:8767/dashboard/toolbox_routines.html');
