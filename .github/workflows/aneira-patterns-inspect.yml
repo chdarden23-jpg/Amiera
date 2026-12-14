@@ -1,0 +1,47 @@
+name: ANEIRA Patterns Source Inspection (read-only)
+on:
+  push:
+    branches: [aneira-patterns-luxury-20261214]
+    paths: ['.github/workflows/aneira-patterns-inspect.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inspect packed patterns report markup and wiring; no user data
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast,base64,io,zipfile,tempfile,re
+          from pathlib import Path
+          a=Path('aneira_embedded_bundle.py').read_text()
+          b=Path('aneira_assets.py').read_text()
+          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
+          two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          with tempfile.TemporaryFile(mode='w+b') as f:
+              for part in (one,two):
+                  for i in range(0,len(part),65535):f.write(base64.b85decode(part[i:i+65535]))
+              f.seek(0)
+              with zipfile.ZipFile(f) as z:
+                  candidates=[n for n in z.namelist() if any(w in n.lower() for w in ('pattern','dashboard/router','checkin','daily_check','intelligence','toolbox'))]
+                  print('CANDIDATES:',[(n,z.getinfo(n).file_size) for n in candidates][:85])
+                  for n in candidates:
+                      if not n.endswith(('.html','.css','.js','.py')):continue
+                      if z.getinfo(n).file_size>500000:continue
+                      s=z.read(n).decode('utf-8','replace')
+                      patterns=['My Check-In Patterns','check-in-patterns','check_in_patterns','Recorded Days','Most Selected Feelings','Grief Hub Activity','affirmation','Daily Reflections','Print','Download CSV']
+                      hits=[]
+                      for term in patterns:
+                          at=s.lower().find(term.lower())
+                          if at>=0:hits.append((term,at,s[max(0,at-250):at+400].replace('\n',' ')))
+                      if hits:
+                          print('\nFILE:',n,'SIZE',len(s),'LINES',s.count('\n')+1)
+                          for hit in hits[:12]:print('HIT:',repr(hit))
+          PY
