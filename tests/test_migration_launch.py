@@ -27,14 +27,22 @@ def test_reject_unknown_mode(monkeypatch):
     with pytest.raises(RuntimeError,match='Invalid'):
         m._run_migration()
 
-def test_final_requires_offservice_backup(monkeypatch):
+def test_rehearsal_archives_and_verifies_before_transferring(monkeypatch):
     m=_launcher()
-    monkeypatch.setenv('ANEIRA_MIGRATION_MODE','final')
+    monkeypatch.setenv('ANEIRA_MIGRATION_MODE','rehearsal')
     monkeypatch.setenv('ANEIRA_POSTGRES_DSN','postgresql://example')
-    monkeypatch.delenv('ANEIRA_OFFSERVICE_BACKUP_VERIFIED',raising=False)
-    monkeypatch.setattr(m,'_already_verified',lambda _:False)
-    with pytest.raises(RuntimeError,match='off-service'):
-        m._run_migration()
+    monkeypatch.setenv('ANEIRA_DB_BACKEND','sqlite')
+    from migration import offservice
+    events=[]
+    monkeypatch.setattr(m,'_verified_snapshots', lambda _: (Path('/tmp'),Path('/tmp/a'),Path('/tmp/b'),
+        {'main':{'sha256':'a'},'education':{'sha256':'b'}}))
+    monkeypatch.setattr(m,'_save_json',lambda *args:None)
+    monkeypatch.setattr(offservice,'store_and_verify',lambda *args:events.append('archive') or 'id')
+    monkeypatch.setattr(m.migrate,'copy_to_pg',lambda *args,**kwargs:events.append('transfer') or {})
+    m._run_migration()
+    assert events==['archive','transfer']
+    assert os.environ['ANEIRA_DB_BACKEND']=='sqlite'
+
 
 def test_final_requires_freeze(monkeypatch):
     m=_launcher()
