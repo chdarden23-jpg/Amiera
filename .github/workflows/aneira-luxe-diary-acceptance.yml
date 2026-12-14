@@ -91,8 +91,10 @@ jobs:
             const css=fs.readFileSync('.diary-preview/toolbox.css','utf8');
             for(const width of [375,390,430,768,1280]){
               const context=await browser.newContext({viewport:{width,height:812},deviceScaleFactor:2,isMobile:width<600,hasTouch:width<600});
-              const page=await context.newPage(),errors=[];let entries=[],lastSave=null;
+              const page=await context.newPage(),errors=[];let entries=[],lastSave=null;page.setDefaultTimeout(10000);
               page.on('pageerror',e=>errors.push(String(e)));
+              await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
+              await page.route('https://fonts.gstatic.com/**',r=>r.abort());
               await page.route('https://aneiraapp.com/daily-reflections',r=>r.fulfill({body:html,contentType:'text/html'}));
               await page.route('https://aneiraapp.com/dashboard/toolbox.css',r=>r.fulfill({body:css,contentType:'text/css'}));
               await page.route('https://aneiraapp.com/dashboard/toolbox.js',r=>r.fulfill({body:js,contentType:'application/javascript'}));
@@ -112,7 +114,7 @@ jobs:
                 }
                 return r.fulfill({contentType:'application/json',body:JSON.stringify({entries})});
               });
-              await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'load'});
+              await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'domcontentloaded',timeout:12000});
               await page.locator('#diary-spread').waitFor({state:'visible',timeout:7000});
               const dim=await page.evaluate(()=>{
                 const left=document.querySelector('.diary-index-leaf').getBoundingClientRect();
@@ -138,7 +140,7 @@ jobs:
               await page.getByLabel('My Own Entry').check();
               await page.locator('.diary-ink:visible').fill('A second reflection');
               await page.locator('.diary-save').click();
-              await page.waitForFunction(()=>document.querySelectorAll('.diary-index-item').length===2,{timeout:5000});
+              await page.waitForFunction(()=>document.querySelectorAll('.diary-index-item').length===2,null,{timeout:5000});
               assert.ok(lastSave&&lastSave.boxes.length===2);
               assert.equal(lastSave.boxes[0].stationery,'plum_luxe');
               assert.equal(lastSave.boxes[0].handwriting,'Allura');
