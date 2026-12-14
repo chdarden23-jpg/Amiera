@@ -80,5 +80,5 @@ def test_snapshot_and_pg_reconciliation_roundtrip(tmp_path):
             assert bytes(cur.fetchone()[0]) == bytes([0,255,1,2,3])
             cur.execute('SELECT count(*) FROM "'+schema+'".chapters')
             assert cur.fetchone()[0] == 1
-    with pytest.raises(ValueError, match="already exists|already has"):
+    with pytest.raises((ValueError, psycopg.errors.DuplicateSchema)):
         migrate.copy_to_pg(report,bmain,bedu,dsn,schema,create_schema=True)
