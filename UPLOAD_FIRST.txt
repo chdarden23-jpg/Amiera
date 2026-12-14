@@ -1,0 +1,16 @@
+ANEIRA — POSTGRESQL ENGINEERING UPLOAD PACKAGE
+
+STATUS: PREPARED, NOT DEPLOYED; PRODUCTION SQLITE DATA NOT YET BACKED UP OR MIGRATED.
+
+UPLOAD SAFETY
+1. In GitHub repository chdarden23-jpg/Amiera create a NEW branch from main named aneira-postgres-migration.
+2. Extract this ZIP on your device. Upload the files and folders into the corresponding locations ON THE NEW BRANCH ONLY, preserving directory structure.
+3. DO NOT commit these changes to main, merge the branch, alter Render variables, or trigger a production deploy yet.
+4. Tell Salem when the upload is complete.
+
+This package includes the modified main.py and aneira_assets.py, the PostgreSQL adapter, the migration scripts and tests. It does NOT contain member records or a production backup.
+
+WHY THERE IS A HOLD BEFORE CUTOVER
+The 2 live SQLite databases must first be backed up and verified from Render's mounted /var/data filesystem, then transferred to PostgreSQL and reconciled. A GitHub file upload alone cannot do that. Render's connected ChatGPT integration does not offer remote shell execution.
+
+Source: previously prepared ANEIRA_PostgreSQL_Migration_Prepared.zip, with older unused historical main versions excluded.
