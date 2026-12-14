@@ -1,5 +1,5 @@
-# ANEIRA — plan-only staging Blueprint. Existing resources must be adopted,
-# never duplicated. Review every planned change before initial approval.
+# ANEIRA — verified PostgreSQL production runtime (existing resources only).
+# SQLite originals and encrypted migration archives are retained for recovery.
 services:
   - type: web
     name: Amiera
@@ -9,7 +9,7 @@ services:
     repo: https://github.com/chdarden23-jpg/Amiera
     branch: aneira-postgres-migration
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn migration.launch:app --host 0.0.0.0 --port $PORT
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     autoDeployTrigger: off
     disk:
       name: disk
@@ -20,8 +20,12 @@ services:
         fromDatabase:
           name: aneira-db
           property: connectionString
+      - key: ANEIRA_DB_BACKEND
+        value: postgres
       - key: ANEIRA_MIGRATION_MODE
         value: off
+      - key: ANEIRA_MIGRATION_WRITE_FREEZE
+        value: "0"
 databases:
   - name: aneira-db
     databaseName: aneira_db
