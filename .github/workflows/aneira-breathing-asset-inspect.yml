@@ -48,4 +48,8 @@ jobs:
                           if len(line)>1200:line=line[:1200]+' [truncated]'
                           print(f'{i}: {line}')
                   print('====== END SOURCE ======')
+              for target in ('static/public_landing.html','static/golden_lotus.js','static/css/breathing_bubble.css','static/js/breathing_bubble_controller.js','breathing_hub/breathing_bubble.html'):
+                  src=z.read(target).decode('utf-8',errors='replace')
+                  print('<<<FULL>>>'+target+'\n'+src+'\n<<<END>>>'+target)
+
           PY
