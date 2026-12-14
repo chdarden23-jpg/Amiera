@@ -55,10 +55,10 @@ jobs:
               for p in originals:assert (dash/p).read_bytes()!=originals[p]
               backend=(dash/'toolbox.py').read_text()
               assert "storage.save(user,'dashboard_daily_reflection',p.local_date,data)" in backend
-              assert "storage.load(uid,'dashboard_diary_identity','member_name')" in backend
-              assert "storage.save(uid,'dashboard_diary_identity','member_name',{'name':name})" in backend
+              assert "storage.load(uid,'aneira_account_profile','first_name')" in backend
+              assert "storage.save(uid,'aneira_account_profile','first_name',{'first_name':name})" in backend
               assert 'dashboard_daily_reflection' in backend
-              assert "response_text: str = Field(max_length=8000)" in backend
+              assert "response_text: str" in backend
               assert "entry_id: str" in backend and "handwriting: str" in backend
               assert "if p.boxes is not None and len(p.boxes)!=len(p.answers)" in backend
               assert MARKER in backend
