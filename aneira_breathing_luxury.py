@@ -53,9 +53,15 @@ def install_breathing_luxury(root: Path) -> None:
         pattern = re.compile(re.escape(selector) + r"\{([^{}]+)\}")
         found = pattern.findall(public_css)
         assert found, f"Exact homepage orb style missing: {selector}"
+        # Some later homepage overrides adjust only width. Preserve the
+        # actual glass/glow material rule, not a dimension-only override.
+        material = (next((rule for rule in reversed(found)
+                          if "background:" in rule and "border:" in rule), None)
+                    if not pseudo else found[-1])
+        assert material, f"Homepage translucent-orb material missing: {selector}"
         sphere_rules.append(
             ".breathing-hub .bb-visual-lotus .lotus-breath-sphere"
-            + pseudo + "{" + found[-1] + "}"
+            + pseudo + "{" + material + "}"
         )
 
     luxury_css = r"""
