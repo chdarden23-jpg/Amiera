@@ -13,11 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Fetch current production branch
-        run: git fetch origin main:refs/remotes/origin/main
+        run: git fetch --depth=1 origin main:refs/remotes/origin/main
       - name: Compare packed files and core source (names only)
         run: python migration/compare_application.py
