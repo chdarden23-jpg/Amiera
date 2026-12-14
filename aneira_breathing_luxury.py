@@ -141,6 +141,30 @@ body.breathing-hub{background:radial-gradient(ellipse at 50% 28%,#52245e 0%,#2c1
   }
 """
     js = js.replace(state_anchor, state_anchor + extension, 1)
+    # ANEIRA PHASE CHIME REMOVAL: retain ambient soundscapes and voice assets,
+    # but disable the musical inhale/exhale boundary chimes permanently.
+    # This exact-match patch refuses changes if the original controls move.
+    chime_constructor = "phaseCuesEnabled:s.prefs.phase_cues_enabled,"
+    assert js.count(chime_constructor) == 1, "Breathing phase-chime constructor changed"
+    js = js.replace(chime_constructor, "phaseCuesEnabled:false,", 1)
+
+    chime_controls = (
+        "const toggle=document.createElement('input');"
+        "toggle.type='checkbox';"
+        "toggle.checked=s.prefs.phase_cues_enabled;"
+        "control(root,'Eyes-Closed Musical Phase Cues',toggle);"
+        "toggle.addEventListener('change',()=>{s.prefs.phase_cues_enabled=toggle.checked;"
+        "audio.phaseCuesEnabled=toggle.checked;save();});"
+    )
+    chime_volume = "slider(root,'Phase Cue Volume','cue_volume',0,1,.05,()=>audio.setVolumes(s.prefs.ambient_volume,s.prefs.cue_volume));"
+    assert js.count(chime_controls) == 1, "Breathing chime switch changed"
+    assert js.count(chime_volume) == 1, "Breathing chime volume control changed"
+    js = js.replace(chime_controls, "", 1)
+    js = js.replace(chime_volume, "", 1)
+    assert "phaseCuesEnabled:false," in js
+    assert "audio.triggerPhaseCue(p.key,p.ms/1000)" in js  # voice pathway preserved
+    assert "slider(root,'Ambient Volume'" in js
+    assert "audio.startSessionAudio()" in js
     js = "/* " + MARKER + " */\n" + js
 
     # Validate transformed sources before replacing any of the three files.
