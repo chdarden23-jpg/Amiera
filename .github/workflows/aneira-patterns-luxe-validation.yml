@@ -1,0 +1,116 @@
+name: ANEIRA Patterns Luxury UI + Intelligence Preservation
+on:
+  push:
+    branches: [aneira-patterns-luxury-20261214]
+    paths:
+      - 'aneira_patterns_luxe.py'
+      - 'main.py'
+      - '.github/workflows/aneira-patterns-luxe-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  patterns-luxe-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct original report and apply presentation-only installer
+        shell: bash
+        run: |
+          python -m py_compile main.py aneira_patterns_luxe.py
+          python - <<'PY'
+          import ast,base64,tempfile,zipfile,re,hashlib
+          from pathlib import Path
+          from aneira_patterns_luxe import install_patterns_luxe,STABLE_IDS
+          a=Path('aneira_embedded_bundle.py').read_text()
+          b=Path('aneira_assets.py').read_text()
+          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
+          two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          with tempfile.TemporaryFile(mode='w+b') as f:
+              for part in (one,two):
+                  for i in range(0,len(part),65535): f.write(base64.b85decode(part[i:i+65535]))
+              f.seek(0)
+              with zipfile.ZipFile(f) as z:
+                  p=Path('.patterns-luxe-preview/dashboard');p.mkdir(parents=True,exist_ok=True)
+                  for name in ('checkin_patterns.html','checkin_patterns.js'):
+                      (p/name).write_bytes(z.read('dashboard/'+name))
+          p=Path('.patterns-luxe-preview/dashboard')
+          original=p.joinpath('checkin_patterns.js').read_bytes()
+          install_patterns_luxe(Path('.patterns-luxe-preview'))
+          h=(p/'checkin_patterns.html').read_text()
+          j=(p/'checkin_patterns.js').read_text()
+          assert h.count('class="report-section')==6
+          assert all(h.count('id="'+x+'"')==1 for x in STABLE_IDS)
+          assert all(x in h for x in ('01 — OVERVIEW','02 — WELLNESS TRENDS','03 — EMOTIONAL PATTERNS','04 — DAILY PRIORITIES','05 — KEY FINDINGS','06 — ADDITIONAL ACTIVITY'))
+          assert all(h.count('<div class="activity-row">')==4 for _ in range(1))
+          assert "json('universal-checkin-patterns')" in j and "json('toolbox-patterns')" in j
+          assert 'am-download-patterns' in j and 'window.print()' in j
+          assert 'function renderInsights()' in j
+          print('SOURCE_CONTRACT_PASSED: all UI data IDs and 6 sections; 4 horizontal rows; original private APIs and export hooks retained')
+          (p/'check-in-patterns.js').write_text(j)
+          PY
+          node --check .patterns-luxe-preview/dashboard/check-in-patterns.js
+      - name: Test responsive mobile UI with synthetic API data
+        shell: bash
+        run: |
+          npm install --silent --no-save playwright@1.58.2
+          npx playwright install chromium
+          python -m http.server 8766 -d .patterns-luxe-preview >/tmp/aneira-patterns-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try{
+              for (const w of [375,390,430]){
+                const context=await browser.newContext({viewport:{width:w,height:812},acceptDownloads:true});
+                const page=await context.newPage();
+                const days=Array.from({length:13},(_,i)=>({date:'2026-12-'+String(i+1).padStart(2,'0'),energy:2+i%6,stress:2+i%5,clarity:5+i%5,physical:3+i%6,sleep_hours:4+i%4,sleep_quality:i%2?'Excellent':'Good',feelings:i%2?['Optimistic','Focused']:['Exhausted','Uncertain'],focus:i%2?['Finances','Organization']:['Self-Care']}));
+                await page.route('**/api/private-dashboard/*',async route=>{
+                  const url=route.request().url();
+                  let data={};
+                  if(url.includes('universal-checkin-patterns'))data={streak:3,count:13,days:days.slice().reverse()};
+                  else if(url.includes('toolbox-patterns'))data={daily_reflections_recorded:1,goals_active:1,goals_completed:0,routine_steps_completed:9,days:[]};
+                  else if(url.includes('affirmation-patterns'))data={total:0,midday_states:[],top_needs:[]};
+                  await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+                });
+                await page.route('**/api/grief/state',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({completed:[],logs:[],assessments:{}})}));
+                await page.goto('http://127.0.0.1:8766/dashboard/checkin_patterns.html');
+                await page.waitForFunction(()=>document.querySelector('#report-period')?.textContent?.includes('2026'));
+                assert.equal(await page.locator('.report-section').count(),6);
+                assert.equal(await page.locator('.activity-row').count(),4);
+                assert.equal(await page.locator('#reflections-recorded').textContent(),'1');
+                assert.equal(await page.locator('#active-goals').textContent(),'1');
+                assert.equal(await page.locator('#completed-goals').textContent(),'0');
+                assert.equal(await page.locator('#routine-steps').textContent(),'9');
+                assert.equal(await page.locator('#streak').textContent(),'3 days');
+                assert.equal(await page.locator('#count').textContent(),'13');
+                assert.ok((await page.locator('#insight-feelings').innerText()).includes('recorded'));
+                assert.ok((await page.locator('#insight-key').innerText()).includes('rating'));
+                assert.equal(await page.locator('#affirmation-patterns-card').count(),0);
+                assert.equal(await page.locator('#grief-patterns-card').count(),0);
+                const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+                assert.ok(overflow<=1,'Unexpected horizontal overflow: '+overflow+' at '+w);
+                await page.screenshot({path:'/tmp/aneira-patterns-'+w+'.png',fullPage:true});
+                console.log('MOBILE_PATTERNS_OK',w,'full_height',await page.evaluate(()=>document.documentElement.scrollHeight));
+                const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#am-download-patterns').click()]);
+                assert.equal(download.suggestedFilename(),'aneira-patterns.csv');
+                await context.close();
+              }
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+
+      - name: Attach rendered mobile screenshots for visual inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: aneira-patterns-mobile-previews
+          path: /tmp/aneira-patterns-*.png
+          retention-days: 2

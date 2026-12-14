@@ -117,6 +117,8 @@ def _start_aneira():
     login_script.write_text(script,encoding='utf-8')
     from aneira_repair3 import install_daily_checkin
     install_daily_checkin(root)
+    from aneira_patterns_luxe import install_patterns_luxe
+    install_patterns_luxe(root)
     from aneira_routine_presets import install_routine_presets
     install_routine_presets(root)
     # Install only the Daily Reflection Diary UI + backwards-compatible record cardinality.
