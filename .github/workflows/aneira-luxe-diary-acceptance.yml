@@ -80,12 +80,12 @@ jobs:
         shell: bash
         run: |
           npm install --no-save --silent playwright@1.58.2
-          npx playwright install chromium
+          which google-chrome || which chromium
           node <<'JS'
           const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
           const {chromium}=require('playwright');
           async function run(){
-            const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
             const html=fs.readFileSync('.diary-preview/toolbox_reflections.html','utf8');
             const js=fs.readFileSync('.diary-preview/toolbox.js','utf8');
             const css=fs.readFileSync('.diary-preview/toolbox.css','utf8');
