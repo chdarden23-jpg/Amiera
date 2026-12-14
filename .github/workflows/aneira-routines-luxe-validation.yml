@@ -100,7 +100,8 @@ jobs:
                 assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundImage.includes('gradient')),true);
                 await page.locator('.ar-routine-details').first().locator('summary').click();
                 assert.equal(await page.locator('.ar-routine-details').first().locator('.routine-step').count(),3);
-                await page.locator('.ar-routine-details').first().locator('input[type=checkbox]').nth(1).check();
+                const [savedResponse]=await Promise.all([page.waitForResponse(v=>v.url().includes('/check-off')&&v.request().method()==='POST'),page.locator('.ar-routine-details').first().locator('input[type=checkbox]').nth(1).check()]);
+                assert.equal(savedResponse.status(),200);
                 await page.waitForFunction(()=>document.querySelector('#ar-completed')?.textContent==='3 of 5');
                 assert.equal(calls.length,1);
                 assert.equal(calls[0].step_id,'b');
