@@ -22,7 +22,7 @@ jobs:
           h=Path("repair3/preview/daily_checkin.html").read_text()
           c=Path("repair3/preview/daily_checkin.css").read_text()
           assert "ANEIRA owner-approved Daily Check-In — mobile overlap fix" in c
-          assert "#daily-form" in h and "focus-chips" in h and "focus-panel" in h
+          assert 'id="daily-form"' in h and "focus-chips" in h and "focus-panel" in h
           assert "grid-template-rows:repeat(2,minmax(29px,auto))" in c
           assert ".focus-panel>.field" in c
           assert c.count("{")==c.count("}")
