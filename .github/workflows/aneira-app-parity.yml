@@ -1,0 +1,23 @@
+name: ANEIRA Packed Application Parity Audit
+
+on:
+  push:
+    branches: [aneira-postgres-migration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare-production-code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch current production branch
+        run: git fetch origin main:refs/remotes/origin/main
+      - name: Compare packed files and core source (names only)
+        run: python migration/compare_application.py
