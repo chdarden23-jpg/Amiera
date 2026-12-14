@@ -100,6 +100,8 @@ def _start_aneira():
                    "    raise TypeError(f'Unsupported JSON value: {type(value).__name__}')\n\n"
                    +breathing_code)
     breathing_router.write_text(breathing_code,encoding='utf-8')
+    from aneira_breathing_luxury import install_breathing_luxury
+    install_breathing_luxury(root)
     login_script=root/'static/public_login.js'
     script=login_script.read_text(encoding='utf-8')
     script=script.replace("if(requestedPlan)params.set('plan',requestedPlan);",
