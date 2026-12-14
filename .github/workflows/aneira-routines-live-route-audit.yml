@@ -40,4 +40,11 @@ jobs:
                     print(f' HTML {line_no}: {line[:240]}')
                   if n.endswith('toolbox.js') and ('routine-item' in line or 'routine-step' in line or 'innerHTML' in line or 'renderRoutine' in line or 'routine-list' in line):
                     if line_no<250 or 'routine-item' in line:print(f' JS {line_no}: {line[:230]}')
+              print('ALL_ROUTINE_ROUTE_LOCATIONS:')
+              for n in z.namelist():
+                if not n.endswith('.py') or z.getinfo(n).file_size>600000:continue
+                t=z.read(n).decode('utf-8','replace')
+                for i,l in enumerate(t.splitlines(),1):
+                  if (('toolbox_routines' in l or '/daily-routines' in l or '/toolbox/routines' in l or '/dashboard/routines' in l or '/dashboard/toolbox' in l) and ('@' in l or 'HTML' in l or 'router' in l or 'FileResponse' in l or 'toolbox_routines' in l)):
+                    print('MATCH',n,i,l[:260])
           PY
