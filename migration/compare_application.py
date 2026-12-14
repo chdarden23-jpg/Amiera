@@ -1,0 +1,72 @@
+"""Compare packed ANEIRA production code against PostgreSQL staging source.
+
+Print only file paths and digest status. No member data or secrets.
+Run in GitHub Actions with a fetched origin/main branch.
+"""
+from __future__ import annotations
+import ast
+import base64
+import hashlib
+import io
+import subprocess
+import sys
+import zipfile
+
+
+def source(ref, filename):
+    return subprocess.check_output(['git','show',f'{ref}:{filename}']).decode()
+
+
+def literal(source_text, identifier):
+    tree = ast.parse(source_text)
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == identifier
+            for target in node.targets
+        ):
+            return ast.literal_eval(node.value)
+    raise RuntimeError(f'Missing required packed variable {identifier}')
+
+
+def inspection(ref):
+    main = source(ref,'main.py')
+    assets = source(ref,'aneira_assets.py')
+    core = literal(main,'_CORE')
+    chunks = (literal(main,'PAYLOAD_PART_ONE'), literal(assets,'PAYLOAD_PART_TWO'))
+    zipbytes = io.BytesIO()
+    for chunk in chunks:
+        for offset in range(0,len(chunk),65535):
+            zipbytes.write(base64.b85decode(chunk[offset:offset+65535]))
+    zipbytes.seek(0)
+    files = {}
+    with zipfile.ZipFile(zipbytes) as z:
+        for name in z.namelist():
+            if not name.endswith('/'):
+                files[name] = hashlib.sha256(z.read(name)).hexdigest()
+    return files, hashlib.sha256(core.encode()).hexdigest(), len(core)
+
+
+def main():
+    base, base_core, base_chars = inspection('origin/main')
+    new, new_core, new_chars = inspection('HEAD')
+    allnames = set(base) | set(new)
+    changed = sorted(name for name in allnames if base.get(name) != new.get(name))
+    added = sorted(set(new)-set(base))
+    removed = sorted(set(base)-set(new))
+    print(f'PACKAGED BASE: {len(base)} files')
+    print(f'PACKAGED STAGED: {len(new)} files')
+    print(f'CORE: {"CHANGED" if base_core != new_core else "IDENTICAL"} '
+          f'(base {base_chars}, staged {new_chars} characters)')
+    print(f'CHANGED FILES: {len(changed)}')
+    for name in changed[:1000]:
+        label = 'ADDED' if name in added else 'REMOVED' if name in removed else 'MODIFIED'
+        print(f' {label} {name}')
+    if len(changed)>1000:
+        print(f' ... {len(changed)-1000} paths omitted')
+    if removed:
+        print('ERROR: Unreviewed packaged file removals')
+        raise SystemExit(1)
+
+
+if __name__=='__main__':
+    main()
