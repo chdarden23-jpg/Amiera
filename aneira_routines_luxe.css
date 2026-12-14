@@ -111,3 +111,32 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
 @media(max-height:720px) and (max-width:600px){body.aneira-routines-luxe .ar-top{height:65px}body.aneira-routines-luxe .ar-progress{min-height:79px}body.aneira-routines-luxe .ar-lotus{min-height:66px;height:66px}body.aneira-routines-luxe .ar-option{min-height:55px}body.aneira-routines-luxe .ar-list{max-height:23dvh}body.aneira-routines-luxe .ar-footer-art{height:46px}}
 @media(min-width:601px){body.aneira-routines-luxe .aneira-routine-dashboard{gap:13px;padding:0 20px 8px}body.aneira-routines-luxe .ar-top{height:118px;margin:0 -20px -5px}body.aneira-routines-luxe .ar-footer-art{margin:0 -20px -8px}body.aneira-routines-luxe .ar-list{max-height:330px}}
 @media(prefers-reduced-motion:reduce){body.aneira-routines-luxe *{animation:none!important;transition:none!important}}
+
+
+/* Final iPhone visual balance: keep the artwork anchored to the full screen;
+   enlarge active controls without expanding the navigation or altering data. */
+@media(max-width:600px){
+ body.aneira-routines-luxe .aneira-routine-dashboard{min-height:100dvh;gap:clamp(7px,1.1dvh,12px);}
+ body.aneira-routines-luxe .ar-page-title{font-size:clamp(20px,5.3vw,25px);}
+ body.aneira-routines-luxe .ar-progress{min-height:99px;}
+ body.aneira-routines-luxe .ar-progress h2{font-size:20px;}
+ body.aneira-routines-luxe .ar-progress-caption strong{font-size:30px;}
+ body.aneira-routines-luxe .ar-options .ar-option{min-height:72px;}
+ body.aneira-routines-luxe .ar-options .ar-option strong{font-size:clamp(13px,3.55vw,17px);}
+ body.aneira-routines-luxe .ar-options .ar-option small{font-size:10px;}
+ body.aneira-routines-luxe .ar-today{min-height:clamp(196px,26dvh,240px);}
+ body.aneira-routines-luxe .ar-today>h2{font-size:clamp(21px,5.2vw,25px);margin-bottom:9px;}
+ body.aneira-routines-luxe .ar-routine-details>summary{min-height:46px;}
+ body.aneira-routines-luxe .ar-routine-name{font-size:clamp(14px,3.8vw,17px);}
+ body.aneira-routines-luxe .ar-routine-count{font-size:11px;}
+ body.aneira-routines-luxe .ar-history>summary{min-height:65px;}
+ body.aneira-routines-luxe .ar-history strong{font-size:20px;}
+ body.aneira-routines-luxe .ar-footer-art{height:clamp(69px,10dvh,92px);margin-top:auto;}
+ body.aneira-routines-luxe .ar-lotus{-webkit-mask-image:radial-gradient(ellipse at center,#000 55%,transparent 95%);mask-image:radial-gradient(ellipse at center,#000 55%,transparent 95%);}
+}
+@media(max-height:700px) and (max-width:600px){
+ body.aneira-routines-luxe .ar-top{height:64px}
+ body.aneira-routines-luxe .ar-today{min-height:175px}
+ body.aneira-routines-luxe .ar-list{max-height:23dvh}
+ body.aneira-routines-luxe .ar-footer-art{height:55px}
+}
