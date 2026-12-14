@@ -411,6 +411,7 @@ body.aneira-luxe-diary .diary-ink::placeholder{color:#764e62;opacity:.92}
 body.aneira-luxe-diary .diary-paper[data-stationery='plum_luxe'] .diary-ink,body.aneira-luxe-diary .diary-paper[data-stationery='emerald_gold'] .diary-ink{color:#351d39}
 body.aneira-luxe-diary .diary-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;margin:7px 0 0;flex-shrink:0}
 body.aneira-luxe-diary .diary-actions button{padding:clamp(5px,1vw,11px);min-height:35px;border-radius:24px;font:600 clamp(9px,1.45vw,15px) Georgia,serif;cursor:pointer}
+body.aneira-luxe-diary .diary-actions{position:relative;z-index:9;isolation:isolate}
 body.aneira-luxe-diary .diary-add{background:#37183a;color:#ffefcf;border:1px solid #edc075}
 body.aneira-luxe-diary .diary-save{background:linear-gradient(#ffe49e,#db9d37);color:#482140;border:1px solid #e3ad57}
 body.aneira-luxe-diary #message{color:#ffe0a4;padding:5px 10px;font:400 13px Georgia,serif}
