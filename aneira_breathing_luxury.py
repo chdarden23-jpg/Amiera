@@ -120,7 +120,7 @@ body.breathing-hub{background:radial-gradient(ellipse at 50% 28%,#52245e 0%,#2c1
 
     # Feed the EXISTING breathing state to the ORIGINAL copied lotus animation,
     # rather than installing the homepage's competing audio/timing controller.
-    state_anchor = "  s.expand=Math.min(1,Math.max(0,x));"
+    state_anchor = "s.expand=Math.min(1,Math.max(0,x));"
     assert js.count(state_anchor) == 1, "Upgraded breathing state controller anchor changed"
     extension = r"""
   // Exact homepage cinematic visual: synchronize its existing orb and petals.
