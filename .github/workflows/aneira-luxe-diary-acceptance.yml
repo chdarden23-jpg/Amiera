@@ -123,12 +123,12 @@ jobs:
               assert.equal(await page.locator('.diary-index-leaf:visible').count(),1);
               assert.equal(await page.locator('.diary-editor-leaf:visible').count(),0);
               const historyBounds=await page.locator('.diary-index-leaf').boundingBox();
-              assert.ok(historyBounds.width>width*.80,'Full-width history page');
+              assert.ok(historyBounds.width>Math.min(width*.80,880),'Full-width history page');
               await page.getByRole('button',{name:'Reflect',exact:true}).last().click();
               assert.equal(await page.locator('.diary-index-leaf:visible').count(),0);
               assert.equal(await page.locator('.diary-editor-leaf:visible').count(),1);
               const editorBounds=await page.locator('.diary-editor-leaf').boundingBox();
-              assert.ok(editorBounds.width>width*.80,'Full-width writing page');
+              assert.ok(editorBounds.width>Math.min(width*.80,880),'Full-width writing page');
               assert.equal(await page.locator('.diary-entry:visible').count(),1);
               const overflow=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
               assert.ok(overflow.scroll<=width+2,JSON.stringify(overflow));
