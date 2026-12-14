@@ -1,0 +1,113 @@
+/* ANEIRA owner-approved Daily Routines / Daily Check-Off: scoped visual layer. */
+body[data-toolbox="routines"].aneira-routines-luxe{--arl-gold:#daa24b;--arl-plum:#5c1138;min-height:100dvh;margin:0;color:#58173b;font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse 90% 30% at 50% 46%,#fff7ed 0%,transparent 95%),linear-gradient(160deg,#f4c5c0,#ffebdd 31%,#fff2e6 70%,#ecb2bc)}
+body.aneira-routines-luxe *,body.aneira-routines-luxe *:before,body.aneira-routines-luxe *:after{box-sizing:border-box}
+body.aneira-routines-luxe .top{display:none}
+body.aneira-routines-luxe .shell{max-width:760px;margin:0 auto;padding:0;background:transparent}
+body.aneira-routines-luxe .shell>.tool-nav{display:none}
+body.aneira-routines-luxe .aneira-routine-dashboard{width:100%;min-width:0;padding:0 9px 5px;display:flex;flex-direction:column;gap:9px}
+body.aneira-routines-luxe .ar-top{height:clamp(74px,10dvh,117px);margin:0 -9px -5px;position:relative}
+body.aneira-routines-luxe .ar-header-art{width:100%;height:100%;background:url("/dashboard/aneira_routine_banner.webp") center center/100% 100% no-repeat,linear-gradient(115deg,#7c1241,#5d0a35 50%,#7c1241)}
+body.aneira-routines-luxe .ar-home{position:absolute;z-index:3;inset:0 auto auto 0;width:15%;height:100%;outline-offset:-3px}
+body.aneira-routines-luxe .ar-page-title{color:#64163e;margin:0;text-align:center;padding:3px 0 8px;font:italic 600 clamp(21px,4.8vw,35px)/1.04 Georgia,serif;letter-spacing:-.02em;position:relative}
+body.aneira-routines-luxe .ar-page-title:after{content:"❦";position:absolute;bottom:-3px;left:0;right:0;text-align:center;color:#c18740;font:16px Georgia,serif;text-shadow:0 0 6px #fbe6a0}
+body.aneira-routines-luxe .ar-ornate{position:relative;isolation:isolate;border:1px solid #d29a4d;border-radius:20px;background:radial-gradient(ellipse 70% 90% at 10% 0%,#fffdf9,transparent 93%),linear-gradient(150deg,#fff8ed,#fff0e4 58%,#f8d8c5);box-shadow:inset 0 0 0 2px #ffe8c6,inset 0 0 0 4px #ce974e50,0 2px 7px #9b455248,0 0 6px #f6c37b}
+body.aneira-routines-luxe .ar-ornate:before,body.aneira-routines-luxe .ar-ornate:after{content:"❧";position:absolute;top:3px;color:#bf893e;font:italic 20px Georgia,serif;z-index:-1;text-shadow:0 0 4px #ffe9bb}
+body.aneira-routines-luxe .ar-ornate:before{left:6px}
+body.aneira-routines-luxe .ar-ornate:after{right:6px;transform:scaleX(-1)}
+body.aneira-routines-luxe .ar-progress{min-height:108px;display:grid;grid-template-columns:minmax(86px,.32fr) minmax(0,1fr);gap:8px;align-items:center;padding:9px 12px}
+body.aneira-routines-luxe .ar-lotus{min-height:90px;height:100%;max-height:104px;border-right:1px solid #c49561;background:url("/dashboard/aneira_routine_lotus.webp") center/contain no-repeat}
+body.aneira-routines-luxe .ar-progress-copy{text-align:center;min-width:0;padding:0 4px}
+body.aneira-routines-luxe .ar-progress h2{margin:0 0 3px;font:italic 600 clamp(19px,4.1vw,30px)/1.03 Georgia,serif;color:#68113e}
+body.aneira-routines-luxe .ar-progress-caption{display:flex;justify-content:center;align-items:baseline;gap:9px;white-space:nowrap}
+body.aneira-routines-luxe .ar-progress-caption strong{font:600 clamp(27px,7vw,48px)/1 Georgia,serif;color:#620e36;font-variant-numeric:tabular-nums}
+body.aneira-routines-luxe .ar-progress-caption span{font:400 clamp(12px,2.7vw,20px)/1 Georgia,serif}
+body.aneira-routines-luxe .ar-track{height:12px;margin:9px 0 0;border:1px solid #bc7e35;border-radius:99px;background:linear-gradient(#fff8ed,#f7e0ce);box-shadow:inset 0 1px 5px #b5805540;overflow:hidden}
+body.aneira-routines-luxe .ar-fill{height:100%;width:0%;background:linear-gradient(#ffe8b8,#eeb858 34%,#d89937 68%,#b47422);box-shadow:inset 0 1px #fff4da,0 0 6px #f8c772;border-radius:99px;transition:width .22s}
+body.aneira-routines-luxe .ar-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+body.aneira-routines-luxe .ar-option{min-width:0;min-height:73px;padding:8px 10px;display:flex;align-items:center;gap:8px;text-align:left;color:#fff5e9;background:linear-gradient(170deg,#b14c6b,#80163f 44%,#4f0a30);border:2px solid #d99d49;border-radius:17px;box-shadow:inset 0 1px #ffdfc8,0 2px 5px #80305266,0 0 0 2px #ffdfaa88;cursor:pointer}
+body.aneira-routines-luxe .ar-templates{background:linear-gradient(165deg,#c24a73,#8f1b4b 62%,#6a103b)}
+body.aneira-routines-luxe .ar-option-art{width:37px;height:41px;flex:none;background-position:center;background-repeat:no-repeat;background-size:contain}
+body.aneira-routines-luxe .ar-manage-icon{background-image:url("/dashboard/aneira_routine_manage.webp")}
+body.aneira-routines-luxe .ar-template-icon{background-image:url("/dashboard/aneira_routine_template.webp")}
+body.aneira-routines-luxe .ar-option strong{display:block;font:500 clamp(14px,3.3vw,21px)/1.09 Georgia,serif}
+body.aneira-routines-luxe .ar-option small{display:block;font:400 clamp(9px,2.15vw,13px)/1.15 Georgia,serif;color:#ffe6d4;margin-top:3px}
+body.aneira-routines-luxe .ar-today{padding:11px 10px 10px;min-height:150px}
+body.aneira-routines-luxe .ar-today>h2{font:italic 600 clamp(20px,4.5vw,29px)/1.06 Georgia,serif;color:#69143f;text-align:center;margin:0 0 8px}
+body.aneira-routines-luxe .ar-list{max-height:clamp(160px,30dvh,330px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bc8263 transparent;padding:2px}
+body.aneira-routines-luxe #routine-list{display:grid;gap:7px;margin:0}
+body.aneira-routines-luxe #routine-list>.routine-item{padding:0;margin:0;border:0;min-width:0}
+body.aneira-routines-luxe .ar-routine-details{border:1px solid #d6a158;border-radius:99px;background:linear-gradient(#fffaf1,#ffe7d8);box-shadow:0 2px 3px #9f525444,inset 0 1px #fff;overflow:hidden}
+body.aneira-routines-luxe .ar-routine-details[open]{border-radius:15px}
+body.aneira-routines-luxe .ar-routine-details>summary{min-height:40px;padding:5px 10px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+body.aneira-routines-luxe .ar-routine-details>summary::-webkit-details-marker{display:none}
+body.aneira-routines-luxe .ar-routine-details>summary::marker{content:""}
+body.aneira-routines-luxe .ar-routine-indicator{width:27px;height:27px;display:grid;place-items:center;flex:none;border:2px solid #b97836;border-radius:7px;background:linear-gradient(#fffbf3,#ffe9d6)}
+body.aneira-routines-luxe .ar-routine-indicator.complete{background:linear-gradient(#ffe9ad,#d39735);box-shadow:inset 0 1px #fff6cd,0 1px 2px #a76d39}
+body.aneira-routines-luxe .ar-routine-indicator.complete:after{content:"✓";color:#fff8ee;font:bold 19px Georgia,serif;text-shadow:0 1px #9b5c25}
+body.aneira-routines-luxe .ar-routine-name{font:500 clamp(13px,3.3vw,20px)/1.14 Georgia,serif;color:#61143a;flex:1;min-width:0;overflow-wrap:anywhere}
+body.aneira-routines-luxe .ar-routine-count{font:600 10px Georgia,serif;color:#9d634a;white-space:nowrap}
+body.aneira-routines-luxe .ar-chevron{color:#67183f;font:400 27px Georgia,serif;margin-left:auto;flex:none;transition:transform .18s}
+body.aneira-routines-luxe [open]>summary>.ar-chevron{transform:rotate(90deg)}
+body.aneira-routines-luxe .ar-step-list{padding:5px 10px 8px 42px;border-top:1px solid #dba970;background:linear-gradient(#fffaf1,#ffe8da)}
+body.aneira-routines-luxe .ar-step-list .routine-step{font:400 12px/1.3 Georgia,serif;color:#54213f;display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #ecd2bc;min-width:0}
+body.aneira-routines-luxe .ar-step-list .routine-step:last-child{border-bottom:0}
+body.aneira-routines-luxe .ar-step-list .routine-step input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;min-width:20px;min-height:20px;border:2px solid #b47b35;border-radius:5px;background:linear-gradient(#fffdf6,#ffeedf);margin:0;cursor:pointer}
+body.aneira-routines-luxe .ar-step-list .routine-step input:checked{background:linear-gradient(#ffe6b1,#e1a044)}
+body.aneira-routines-luxe .ar-step-list .routine-step input:checked:after{content:"✓";display:block;text-align:center;font:bold 18px/17px Georgia,serif;color:#673228}
+body.aneira-routines-luxe .ar-step-list .routine-step span{flex:1;min-width:0;overflow-wrap:anywhere}
+body.aneira-routines-luxe #routine-list>.routine-empty{padding:14px 0;font:italic 13px Georgia,serif;color:#78395a;text-align:center}
+body.aneira-routines-luxe .ar-history{margin-top:1px;padding:0;min-height:63px}
+body.aneira-routines-luxe .ar-history>summary{min-height:64px;padding:8px 12px;display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}
+body.aneira-routines-luxe .ar-history>summary::-webkit-details-marker{display:none}
+body.aneira-routines-luxe .ar-history>summary::marker{content:""}
+body.aneira-routines-luxe .ar-history-icon{width:46px;height:43px;flex:none;border-right:1px solid #bc874c;background:url("/dashboard/aneira_routine_history.webp") 0 center/36px 39px no-repeat}
+body.aneira-routines-luxe .ar-history strong{display:block;font:italic 600 clamp(18px,3.8vw,25px)/1.04 Georgia,serif;color:#61133e}
+body.aneira-routines-luxe .ar-history small{display:block;margin-top:3px;font:400 clamp(10px,2.3vw,13px)/1.1 Georgia,serif;color:#5b2341}
+body.aneira-routines-luxe .ar-history-content{border-top:1px solid #d9a666;padding:0 13px 14px}
+body.aneira-routines-luxe .ar-history-content .routine-history{margin:0;padding:0;border:0}
+body.aneira-routines-luxe .ar-history-content .routine-history-heading{display:none}
+body.aneira-routines-luxe .ar-footer-art{height:clamp(50px,8dvh,100px);margin:0 -9px -5px;background:url("/dashboard/aneira_routine_footer.webp") center bottom/100% 100% no-repeat}
+body.aneira-routines-luxe #message{margin:0;padding:0 8px;min-height:0;color:#74284c;font:12px Georgia,serif}
+body.aneira-routines-luxe dialog.ar-manager-dialog,body.aneira-routines-luxe dialog.ar-template-dialog{width:min(93vw,530px);max-height:88dvh;padding:16px 17px;overflow:auto;border:2px solid #d5a057;border-radius:20px;background:linear-gradient(145deg,#fff9ef,#ffe2d8);color:#58213e;box-shadow:0 22px 70px #40132a88}
+body.aneira-routines-luxe dialog.ar-manager-dialog::backdrop,body.aneira-routines-luxe dialog.ar-template-dialog::backdrop{background:#3e102ea8;backdrop-filter:blur(2px)}
+body.aneira-routines-luxe .ar-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:7px}
+body.aneira-routines-luxe .ar-dialog-heading h2{margin:0;font:italic 600 25px Georgia,serif;color:#721e49}
+body.aneira-routines-luxe .ar-dialog-heading .ar-close{width:30px;height:30px;border:1px solid #cf9551;border-radius:50%;background:#fff4e2;color:#66183e;font:23px Georgia,serif}
+body.aneira-routines-luxe .ar-manager-dialog>p,body.aneira-routines-luxe .ar-template-dialog>p{font:13px/1.3 Georgia,serif;color:#6c3b53;margin:5px 0 12px}
+body.aneira-routines-luxe .ar-manager-dialog .routine-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 12px}
+body.aneira-routines-luxe .ar-manager-dialog .routine-toolbar button{font:600 11px Georgia,serif;padding:9px 3px;min-width:0;min-height:40px;border-radius:11px;border:1px solid #c9974a;background:linear-gradient(#fff0d0,#e7bb7e);color:#58213e}
+body.aneira-routines-luxe .ar-manager-dialog .routine-choose{display:block;font:12px Georgia,serif}
+body.aneira-routines-luxe .ar-manager-dialog .routine-choose select{width:100%;max-width:none;margin-top:6px;border-radius:10px}
+body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker{display:block;margin:0;font:600 13px Georgia,serif;color:#602148}
+body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{display:block;width:100%;max-width:none;margin-top:7px;border-radius:10px;background:#fff5e5}
+@media(max-width:420px){
+ body.aneira-routines-luxe .aneira-routine-dashboard{gap:7px;padding:0 7px 3px}
+ body.aneira-routines-luxe .ar-top{height:76px;margin:0 -7px -5px}
+ body.aneira-routines-luxe .ar-page-title{font-size:clamp(19px,5.2vw,22px);padding-bottom:5px}
+ body.aneira-routines-luxe .ar-progress{min-height:91px;grid-template-columns:90px minmax(0,1fr);padding:6px 9px;gap:5px}
+ body.aneira-routines-luxe .ar-lotus{min-height:75px;height:75px}
+ body.aneira-routines-luxe .ar-progress h2{font-size:18px;margin-bottom:2px}
+ body.aneira-routines-luxe .ar-progress-caption strong{font-size:26px}
+ body.aneira-routines-luxe .ar-progress-caption span{font-size:12px}
+ body.aneira-routines-luxe .ar-progress-caption{gap:7px}
+ body.aneira-routines-luxe .ar-track{height:11px;margin-top:6px}
+ body.aneira-routines-luxe .ar-option{min-height:62px;padding:6px;gap:5px;border-radius:14px}
+ body.aneira-routines-luxe .ar-option-art{width:28px;height:32px}
+ body.aneira-routines-luxe .ar-option strong{font-size:13px}
+ body.aneira-routines-luxe .ar-option small{font-size:9px}
+ body.aneira-routines-luxe .ar-today{min-height:135px;padding:9px 7px 8px}
+ body.aneira-routines-luxe .ar-today>h2{font-size:21px;margin-bottom:5px}
+ body.aneira-routines-luxe .ar-list{max-height:clamp(155px,27dvh,240px)}
+ body.aneira-routines-luxe .ar-routine-details>summary{min-height:37px;padding:4px 7px;gap:7px}
+ body.aneira-routines-luxe .ar-routine-indicator{width:25px;height:25px}
+ body.aneira-routines-luxe .ar-routine-name{font-size:13px}
+ body.aneira-routines-luxe .ar-history{min-height:54px}
+ body.aneira-routines-luxe .ar-history>summary{min-height:54px;padding:6px 9px}
+ body.aneira-routines-luxe .ar-history strong{font-size:18px}
+ body.aneira-routines-luxe .ar-history small{font-size:10px}
+ body.aneira-routines-luxe .ar-history-icon{width:38px;height:38px;background-size:32px 34px}
+ body.aneira-routines-luxe .ar-footer-art{height:64px;margin:0 -7px -3px}
+}
+@media(max-height:720px) and (max-width:600px){body.aneira-routines-luxe .ar-top{height:65px}body.aneira-routines-luxe .ar-progress{min-height:79px}body.aneira-routines-luxe .ar-lotus{min-height:66px;height:66px}body.aneira-routines-luxe .ar-option{min-height:55px}body.aneira-routines-luxe .ar-list{max-height:23dvh}body.aneira-routines-luxe .ar-footer-art{height:46px}}
+@media(min-width:601px){body.aneira-routines-luxe .aneira-routine-dashboard{gap:13px;padding:0 20px 8px}body.aneira-routines-luxe .ar-top{height:118px;margin:0 -20px -5px}body.aneira-routines-luxe .ar-footer-art{margin:0 -20px -8px}body.aneira-routines-luxe .ar-list{max-height:330px}}
+@media(prefers-reduced-motion:reduce){body.aneira-routines-luxe *{animation:none!important;transition:none!important}}
