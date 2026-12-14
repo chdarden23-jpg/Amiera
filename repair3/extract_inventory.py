@@ -27,7 +27,7 @@ def literal(path: Path, name: str):
 def inspect():
     first = literal(ROOT / "aneira_embedded_bundle.py", "PAYLOAD_PART_ONE")
     second = literal(ROOT / "aneira_assets.py", "PAYLOAD_PART_TWO")
-    match = re.compile(r"(daily[_-]?check|check[_-]?in|checkin|pattern|dashboard/router|dashboard/index|affirmation|toolbox/reflection)", re.I)
+    match = re.compile(r"(daily[_-]?check|check[_-]?in|checkin|pattern|dashboard/router|dashboard/index|affirmation|toolbox/reflection|^storage\.py$|^membership\.py$|dashboard/grief_hub\.py|dashboard/toolbox\.py|interactive_journal_routes\.py|dashboard/member_home\.(css|js))", re.I)
     evidence_paths = []
     source_matches = []
     with tempfile.TemporaryFile("w+b") as handle:
