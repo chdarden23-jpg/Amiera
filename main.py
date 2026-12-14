@@ -97,6 +97,9 @@ def _start_aneira():
         "if(!d.administrator&&!d.membership_active){location.assign('/create-account'+(requestedPlan?'?plan='+requestedPlan:''));return}"
     )+script[end:]
     login_script.write_text(script,encoding='utf-8')
+    # Repair #3: checked, view-only replacement of Daily Check-In template and stylesheet.
+    from aneira_repair3 import install_daily_checkin
+    install_daily_checkin(root)
     from aneira_desktop import add_desktop_layout, install_desktop_layouts
     install_desktop_layouts(root)
     core = _CORE + "\nfrom aneira_desktop import add_desktop_layout\nANEIRA_REGISTRATION_HTML = add_desktop_layout(ANEIRA_REGISTRATION_HTML, 'create-account')\n"
