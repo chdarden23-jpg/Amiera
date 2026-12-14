@@ -152,6 +152,8 @@ jobs:
               assert.equal(lastSave.boxes[0].handwriting,'Allura');
               assert.equal(lastSave.boxes[0].response_text,'A beautiful beginning');
               assert.equal(lastSave.boxes[1].response_text,'A second reflection');
+              await page.getByRole('button',{name:'Read Reflections'}).last().click();
+              assert.equal(await page.locator('.diary-index-leaf:visible').count(),1);
               await page.locator('.diary-index-item').first().click();
               await page.locator('.diary-ink:visible').fill('Corrected first reflection');
               await page.locator('.diary-save').click();
