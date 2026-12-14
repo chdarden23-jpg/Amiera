@@ -97,7 +97,10 @@ def _start_aneira():
         "if(!d.administrator&&!d.membership_active){location.assign('/create-account'+(requestedPlan?'?plan='+requestedPlan:''));return}"
     )+script[end:]
     login_script.write_text(script,encoding='utf-8')
-    (root/'main.py').write_text(_CORE,encoding='utf-8')
+    from aneira_desktop import add_desktop_layout, install_desktop_layouts
+    install_desktop_layouts(root)
+    core = _CORE + "\nfrom aneira_desktop import add_desktop_layout\nANEIRA_REGISTRATION_HTML = add_desktop_layout(ANEIRA_REGISTRATION_HTML, 'create-account')\n"
+    (root/'main.py').write_text(core,encoding='utf-8')
     sys.path.insert(0,str(root))
     spec=importlib.util.spec_from_file_location('aneira_app_membership',root/'main.py')
     mod=importlib.util.module_from_spec(spec)

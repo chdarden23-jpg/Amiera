@@ -1,0 +1,137 @@
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  html[data-aneira-layout] {
+    --desktop-gutter: clamp(32px, 4vw, 64px);
+    --desktop-gap: 24px;
+    --desktop-wide: min(calc(100% - 2 * var(--desktop-gutter)), 1280px);
+    --desktop-standard: min(calc(100% - 2 * var(--desktop-gutter)), 1100px);
+  }
+
+  /* Public entry and account flows */
+  [data-aneira-layout="static-public-landing"] .shell { max-width: 1440px; min-height: 0; margin-inline: auto; }
+  [data-aneira-layout="static-public-landing"] .features {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+    align-items: center; column-gap: clamp(32px, 4vw, 60px);
+    padding-inline: clamp(55px, 8vw, 130px);
+  }
+  [data-aneira-layout="static-public-landing"] .features .aneira-hero-heading { grid-column: 1 / -1; }
+  [data-aneira-layout="static-public-landing"] .features .feature-layout { min-width: 0; }
+  [data-aneira-layout="static-public-landing"] .features .aneira-breathing { min-width: 0; }
+  [data-aneira-layout="static-public-landing"] .features .lotus-stage { height: clamp(280px, 26vw, 380px) !important; min-height: 0 !important; }
+  [data-aneira-layout="static-public-landing"] .features .aneira-editorial-grid { gap: 20px 16px; }
+  [data-aneira-layout="static-public-landing"] .features .aneira-editorial-feature { font-size: clamp(17px, 1.6vw, 22px); }
+  [data-aneira-layout="static-public-landing"] .pricing .plans { max-width: 920px; margin-inline: auto; }
+  [data-aneira-layout="create-account"] main { width: min(100% - 64px, 510px); padding-top: 48px; }
+  [data-aneira-layout="static-public-login"] .login-card { width: min(100% - 64px, 560px); }
+  [data-aneira-layout="static-contact"] .aneira-contact-card,
+  [data-aneira-layout="static-org-enroll-v2"] main,
+  [data-aneira-layout="membership-index"] main { max-width: 740px; margin-inline: auto; }
+  [data-aneira-layout="static-org-v2"] .org-content,
+  [data-aneira-layout="static-org-admin-v2"] main,
+  [data-aneira-layout="organization-index"] main { width: var(--desktop-standard); max-width: none; margin-inline: auto; }
+  [data-aneira-layout="static-terms-of-service"] main,
+  [data-aneira-layout="static-privacy-policy"] main { width: min(100% - 64px, 790px); margin-inline: auto; }
+
+  /* My ANEIRA and navigation hubs */
+  [data-aneira-layout="dashboard-index"] .aneira-member-home .am-shell {
+    width: var(--desktop-wide); max-width: 1220px; margin-inline: auto; padding: 24px 0 48px;
+  }
+  [data-aneira-layout="dashboard-index"] .aneira-member-home .am-toolbox-nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 10px !important;
+  }
+  [data-aneira-layout="dashboard-index"] .aneira-member-home .am-explore-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important; gap: var(--desktop-gap) !important;
+  }
+  [data-aneira-layout="dashboard-index"] .am-explore-col { min-width: 0; }
+  [data-aneira-layout="dashboard-index"] .aneira-member-home #tools .am-tile-grid,
+  [data-aneira-layout="dashboard-index"] .aneira-member-home #hubs .am-hub-grid { grid-auto-rows: minmax(92px, auto) !important; }
+  [data-aneira-layout="dashboard-index"] .aneira-member-home .am-small-tile { min-width: 0; overflow-wrap: anywhere; }
+  [data-aneira-layout="dashboard-index"] .am-bottom-grid { gap: var(--desktop-gap); }
+  [data-aneira-layout="dv-hub-index"] #hub-main,
+  [data-aneira-layout="assessments-index"] main,
+  [data-aneira-layout="recovery-studio-index"] main,
+  [data-aneira-layout="aneira-triggered-studio"] main,
+  [data-aneira-layout="build-your-future-index"] main,
+  [data-aneira-layout="journal-studio-index"] .site-shell,
+  [data-aneira-layout="emotions-index"] .site {
+    width: var(--desktop-standard); max-width: 1100px; margin-inline: auto;
+  }
+
+  /* Daily work, assessments and focused forms */
+  [data-aneira-layout^="dashboard-toolbox-"] main.shell,
+  [data-aneira-layout="dashboard-checkin-patterns"] main {
+    width: var(--desktop-standard); max-width: 1080px; margin-inline: auto;
+  }
+  [data-aneira-layout="dashboard-toolbox-goals"] #goal-cards,
+  [data-aneira-layout="dashboard-toolbox-routines"] #routine-cards {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+  }
+  [data-aneira-layout="dashboard-daily-checkin"] main.checkin-shell,
+  [data-aneira-layout="dashboard-toolbox-reflections"] main.shell {
+    width: min(100% - 64px, 790px); max-width: none; margin-inline: auto;
+  }
+  [data-aneira-layout="integrated-assessment-index"] .shell,
+  [data-aneira-layout="ipsd-index"] .layout,
+  [data-aneira-layout="rcdi-index"] .layout {
+    width: var(--desktop-standard); max-width: 1040px; margin-inline: auto;
+  }
+  [data-aneira-layout="static-index"] main { width: var(--desktop-standard); max-width: 1060px; margin-inline: auto; }
+
+  /* Interactive tools, sessions and history */
+  [data-aneira-layout="interactive-journal"] main,
+  [data-aneira-layout="dashboard-grief-hub"] main,
+  [data-aneira-layout="dashboard-affirmation-calibrator"] main,
+  [data-aneira-layout="dashboard-rumination-hub"] .rb-shell {
+    width: var(--desktop-standard); max-width: 1040px; margin-inline: auto;
+  }
+  [data-aneira-layout="interactive-journal"] #setup,
+  [data-aneira-layout="interactive-journal"] #session,
+  [data-aneira-layout="interactive-journal"] #history-panel,
+  [data-aneira-layout="dashboard-grief-hub"] #page,
+  [data-aneira-layout="dashboard-rumination-hub"] .rb-panel,
+  [data-aneira-layout="dashboard-affirmation-calibrator"] .ai-pane {
+    width: min(100%, 820px); margin-inline: auto;
+  }
+  [data-aneira-layout="interactive-journal"] #mode-list { min-width: 0; }
+  [data-aneira-layout="dashboard-rumination-hub"] .rb-tabs,
+  [data-aneira-layout="dashboard-affirmation-calibrator"] .ai-tabs {
+    width: min(100%, 820px); margin-inline: auto;
+  }
+  [data-aneira-layout="aneira-triggered-index"] main,
+  [data-aneira-layout="aneira-affirmations-index"] main {
+    width: var(--desktop-standard); max-width: 980px; margin-inline: auto;
+  }
+  [data-aneira-layout="templates-disengagement-chamber"] main,
+  [data-aneira-layout="breathing-hub-breathing-bubble"] main,
+  [data-aneira-layout="dashboard-affirmation-breathing"] main {
+    width: min(100% - 64px, 950px); max-width: none; margin-inline: auto;
+  }
+  [data-aneira-layout="sleep-suite-index"] .ss-chrome,
+  [data-aneira-layout="recovery-studio-ocean-night-sky-index"] main,
+  [data-aneira-layout="recovery-studio-sleep-breathing-suite-index"] main {
+    width: var(--desktop-standard); max-width: 1120px; margin-inline: auto;
+  }
+
+  /* Education and reading */
+  [data-aneira-layout="static-education-hub"] main.content {
+    display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    width: var(--desktop-standard); max-width: none; gap: 18px 24px;
+    margin-inline: auto; align-items: start;
+  }
+  [data-aneira-layout="static-education-hub"] #panel-chapters { grid-row: span 3; }
+  [data-aneira-layout^="static-reader"] .shell {
+    width: var(--desktop-standard); max-width: 1040px; margin-inline: auto;
+  }
+  [data-aneira-layout^="static-reader"] .book-inner { width: min(100% - 64px, 760px); margin-inline: auto; }
+  [data-aneira-layout="static-module03-tool"] main { width: min(100% - 64px, 820px); margin-inline: auto; }
+
+  /* Administrator workspaces and scrollable dense tables */
+  [data-aneira-layout="static-admin"] main.container { width: var(--desktop-wide); max-width: 1280px; margin-inline: auto; }
+  [data-aneira-layout="static-admin"] #loginPanel,
+  [data-aneira-layout="static-admin"] #unauthorizedPanel { max-width: 560px; margin-inline: auto; }
+  [data-aneira-layout="static-admin"] .tableScroll { width: 100%; max-width: 100%; overflow-x: auto; }
+  [data-aneira-layout="static-admin"] .stats {
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 14px;
+  }
+  [data-aneira-layout="static-admin"] .toolbar,
+  [data-aneira-layout="static-admin"] .sectionHeading { flex-wrap: wrap; gap: 10px; }
+}
