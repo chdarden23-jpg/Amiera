@@ -1,0 +1,49 @@
+name: ANEIRA Diary Source Contract Inspection
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths: ['.github/workflows/aneira-diary-source-contract.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Extract and inspect current diary backend contract
+        run: |
+          python - <<'PY'
+          import ast,base64,tempfile,zipfile
+          from pathlib import Path
+          a=Path('aneira_embedded_bundle.py').read_text()
+          b=Path('aneira_assets.py').read_text()
+          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
+          two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          with tempfile.TemporaryFile(mode='w+b') as packed:
+            for part in (one,two):
+              for i in range(0,len(part),65535): packed.write(base64.b85decode(part[i:i+65535]))
+            packed.seek(0)
+            with zipfile.ZipFile(packed) as z:
+              names=z.namelist()
+              for name in ('dashboard/toolbox.py','dashboard/toolbox.js','dashboard/reflection_questions.json','dashboard/toolbox_reflections.html','storage.py'):
+                src=z.read(name).decode()
+                if name.endswith('reflection_questions.json'):
+                  import json
+                  obj=json.loads(src)
+                  print('CONTRACT',name,'TOPICS',[(t['topic_id'],t['topic_name'],len(t['questions'])) for t in obj['topics']]);continue
+                if name.endswith('toolbox.py'):
+                  for key in ('class ReflectionBox','class ReflectionSave','@router.get(\'/api/private-dashboard/daily-reflections\'','@router.post(\'/api/private-dashboard/daily-reflections\''):
+                    pos=src.find(key)
+                    print('CONTRACT',name,key,'OFFSET',pos,repr(src[max(0,pos-250):pos+3500]) if pos>=0 else '')
+                elif name.endswith('toolbox.js'):
+                  for key in ('ANEIRA_REFLECTION_LIBRARY','const refBase','if(mode===\'reflections\')'):
+                    pos=src.find(key);print('CONTRACT',name,key,'OFFSET',pos,repr(src[max(0,pos-500):pos+1500]) if pos>=0 else '')
+                elif name.endswith('storage.py'):
+                  for key in ('def save(','def load(','def user_by_id(','def get_user('):
+                    pos=src.find(key);print('CONTRACT',name,key,'OFFSET',pos,repr(src[max(0,pos-100):pos+1500]) if pos>=0 else '')
+                else: print('CONTRACT',name,'SNIP',repr(src[:1500]))
+          PY
