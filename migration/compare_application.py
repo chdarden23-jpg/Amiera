@@ -32,7 +32,17 @@ def inspection(ref):
     main = source(ref,'main.py')
     assets = source(ref,'aneira_assets.py')
     core = literal(main,'_CORE')
-    chunks = (literal(main,'PAYLOAD_PART_ONE'), literal(assets,'PAYLOAD_PART_TWO'))
+    # Modern production main.py loads the *unchanged* first packed segment
+    # from aneira_embedded_bundle.py. Resolve that literal without executing
+    # application code; legacy origin/main keeps the inline literal.
+    try:
+        first = literal(main, 'PAYLOAD_PART_ONE')
+    except ValueError:
+        if 'PAYLOAD_PART_ONE = _load_embedded_payload()' not in main:
+            raise
+        bundle = source(ref, 'aneira_embedded_bundle.py')
+        first = literal(bundle, 'PAYLOAD_PART_ONE')
+    chunks = (first, literal(assets,'PAYLOAD_PART_TWO'))
     zipbytes = io.BytesIO()
     for chunk in chunks:
         for offset in range(0,len(chunk),65535):
