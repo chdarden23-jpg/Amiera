@@ -1,0 +1,616 @@
+{
+  "source": "actual FastAPI member route, isolated SQLite",
+  "screenshots": {
+    "mobile_390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scroll": {
+        "x": 390,
+        "y": 844
+      },
+      "pos": {
+        ".app-head": {
+          "top": 5,
+          "bottom": 51,
+          "height": 46
+        },
+        ".summary-row": {
+          "top": 56,
+          "bottom": 87,
+          "height": 31
+        },
+        ".feelings-panel": {
+          "top": 92,
+          "bottom": 479,
+          "height": 387
+        },
+        ".wellbeing-panel": {
+          "top": 92,
+          "bottom": 479,
+          "height": 387
+        },
+        ".focus-panel": {
+          "top": 484,
+          "bottom": 676,
+          "height": 192
+        },
+        ".reflection-panel": {
+          "top": 681,
+          "bottom": 796,
+          "height": 115
+        },
+        "#submit": {
+          "top": 802,
+          "bottom": 838,
+          "height": 36
+        }
+      },
+      "nested": [
+        {
+          "name": "panel feelings-panel",
+          "scrollHeight": 385,
+          "clientHeight": 385
+        },
+        {
+          "name": "panel wellbeing-panel",
+          "scrollHeight": 385,
+          "clientHeight": 385
+        },
+        {
+          "name": "panel focus-panel",
+          "scrollHeight": 190,
+          "clientHeight": 190
+        },
+        {
+          "name": "panel reflection-panel",
+          "scrollHeight": 113,
+          "clientHeight": 113
+        },
+        {
+          "name": "panel result",
+          "scrollHeight": 0,
+          "clientHeight": 0
+        }
+      ],
+      "clipped": {
+        ".featured-feelings .chip": 0,
+        ".focus-chips .chip": 0,
+        ".meters input": 0,
+        ".sleep input": 0,
+        ".sleep select": 0
+      }
+    },
+    "mobile_375x667": {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "scroll": {
+        "x": 375,
+        "y": 667
+      },
+      "pos": {
+        ".app-head": {
+          "top": 5,
+          "bottom": 51,
+          "height": 46
+        },
+        ".summary-row": {
+          "top": 56,
+          "bottom": 87,
+          "height": 31
+        },
+        ".feelings-panel": {
+          "top": 92,
+          "bottom": 380,
+          "height": 288
+        },
+        ".wellbeing-panel": {
+          "top": 92,
+          "bottom": 380,
+          "height": 288
+        },
+        ".focus-panel": {
+          "top": 385,
+          "bottom": 528,
+          "height": 143
+        },
+        ".reflection-panel": {
+          "top": 533,
+          "bottom": 619,
+          "height": 86
+        },
+        "#submit": {
+          "top": 625,
+          "bottom": 661,
+          "height": 36
+        }
+      },
+      "nested": [
+        {
+          "name": "panel feelings-panel",
+          "scrollHeight": 286,
+          "clientHeight": 286
+        },
+        {
+          "name": "panel wellbeing-panel",
+          "scrollHeight": 286,
+          "clientHeight": 286
+        },
+        {
+          "name": "panel focus-panel",
+          "scrollHeight": 141,
+          "clientHeight": 141
+        },
+        {
+          "name": "panel reflection-panel",
+          "scrollHeight": 84,
+          "clientHeight": 84
+        },
+        {
+          "name": "panel result",
+          "scrollHeight": 0,
+          "clientHeight": 0
+        }
+      ],
+      "clipped": {
+        ".featured-feelings .chip": 0,
+        ".focus-chips .chip": 0,
+        ".meters input": 0,
+        ".sleep input": 0,
+        ".sleep select": 0
+      }
+    },
+    "mobile_430x932": {
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "scroll": {
+        "x": 430,
+        "y": 932
+      },
+      "pos": {
+        ".app-head": {
+          "top": 5,
+          "bottom": 51,
+          "height": 46
+        },
+        ".summary-row": {
+          "top": 56,
+          "bottom": 87,
+          "height": 31
+        },
+        ".feelings-panel": {
+          "top": 92,
+          "bottom": 528,
+          "height": 436
+        },
+        ".wellbeing-panel": {
+          "top": 92,
+          "bottom": 528,
+          "height": 436
+        },
+        ".focus-panel": {
+          "top": 533,
+          "bottom": 750,
+          "height": 217
+        },
+        ".reflection-panel": {
+          "top": 755,
+          "bottom": 884,
+          "height": 129
+        },
+        "#submit": {
+          "top": 890,
+          "bottom": 926,
+          "height": 36
+        }
+      },
+      "nested": [
+        {
+          "name": "panel feelings-panel",
+          "scrollHeight": 434,
+          "clientHeight": 434
+        },
+        {
+          "name": "panel wellbeing-panel",
+          "scrollHeight": 434,
+          "clientHeight": 434
+        },
+        {
+          "name": "panel focus-panel",
+          "scrollHeight": 215,
+          "clientHeight": 215
+        },
+        {
+          "name": "panel reflection-panel",
+          "scrollHeight": 127,
+          "clientHeight": 127
+        },
+        {
+          "name": "panel result",
+          "scrollHeight": 0,
+          "clientHeight": 0
+        }
+      ],
+      "clipped": {
+        ".featured-feelings .chip": 0,
+        ".focus-chips .chip": 0,
+        ".meters input": 0,
+        ".sleep input": 0,
+        ".sleep select": 0
+      }
+    },
+    "desktop_1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scroll": {
+        "x": 1440,
+        "y": 900
+      },
+      "pos": {
+        ".app-head": {
+          "top": 18,
+          "bottom": 84,
+          "height": 66
+        },
+        ".summary-row": {
+          "top": 96,
+          "bottom": 135,
+          "height": 39
+        },
+        ".feelings-panel": {
+          "top": 147,
+          "bottom": 520,
+          "height": 373
+        },
+        ".wellbeing-panel": {
+          "top": 147,
+          "bottom": 520,
+          "height": 373
+        },
+        ".focus-panel": {
+          "top": 532,
+          "bottom": 711,
+          "height": 179
+        },
+        ".reflection-panel": {
+          "top": 723,
+          "bottom": 814,
+          "height": 91
+        },
+        "#submit": {
+          "top": 829,
+          "bottom": 874,
+          "height": 45
+        }
+      },
+      "nested": [
+        {
+          "name": "panel feelings-panel",
+          "scrollHeight": 371,
+          "clientHeight": 371
+        },
+        {
+          "name": "panel wellbeing-panel",
+          "scrollHeight": 371,
+          "clientHeight": 371
+        },
+        {
+          "name": "panel focus-panel",
+          "scrollHeight": 177,
+          "clientHeight": 177
+        },
+        {
+          "name": "panel reflection-panel",
+          "scrollHeight": 99,
+          "clientHeight": 89
+        },
+        {
+          "name": "panel result",
+          "scrollHeight": 0,
+          "clientHeight": 0
+        }
+      ],
+      "clipped": {
+        ".featured-feelings .chip": 0,
+        ".focus-chips .chip": 0,
+        ".meters input": 0,
+        ".sleep input": 0,
+        ".sleep select": 0
+      }
+    }
+  },
+  "functional": {
+    "isolated FastAPI startup": {
+      "result": "PASS",
+      "evidence": "ANERA local uvicorn test server"
+    },
+    "isolated database path": {
+      "result": "PASS",
+      "evidence": "/tmp/aneira_repair3_test__tsbbu2o/isolated.sqlite3"
+    },
+    "member HTML route returns 200": {
+      "result": "PASS",
+      "evidence": "200"
+    },
+    "Daily Check-In title": {
+      "result": "PASS",
+      "evidence": "Daily Check-In | ANEIRA"
+    },
+    "member GET check-in API": {
+      "result": "PASS",
+      "evidence": "200"
+    },
+    "33 feeling choices": {
+      "result": "PASS",
+      "evidence": "33"
+    },
+    "15 focus choices": {
+      "result": "PASS",
+      "evidence": "15"
+    },
+    "four tracked ratings": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "original JS is not modified": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "mobile_390x844: no vertical page scrolling": {
+      "result": "PASS",
+      "evidence": "{'x': 390, 'y': 844}"
+    },
+    "mobile_390x844: no horizontal page scrolling": {
+      "result": "PASS",
+      "evidence": "{'x': 390, 'y': 844}"
+    },
+    "mobile_390x844: .feelings-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 92, 'bottom': 479, 'height': 387}"
+    },
+    "mobile_390x844: .wellbeing-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 92, 'bottom': 479, 'height': 387}"
+    },
+    "mobile_390x844: .focus-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 484, 'bottom': 676, 'height': 192}"
+    },
+    "mobile_390x844: .reflection-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 681, 'bottom': 796, 'height': 115}"
+    },
+    "mobile_390x844: #submit within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 802, 'bottom': 838, 'height': 36}"
+    },
+    "mobile_390x844: .featured-feelings .chip not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_390x844: .focus-chips .chip not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_390x844: .meters input not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_390x844: .sleep input not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_390x844: .sleep select not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "extra feeling dialog opens": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "feeling dialog closes": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "extra focus dialog opens": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "client feeling validation": {
+      "result": "PASS",
+      "evidence": "Select a feeling or write your own."
+    },
+    "client focus validation": {
+      "result": "PASS",
+      "evidence": "Choose or write your focus for today."
+    },
+    "energy output updates": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "stress output updates": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "clarity output updates": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "physical output updates": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "saved success feedback": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "affirmation modal populated": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "saved check-in reload": {
+      "result": "PASS",
+      "evidence": "8"
+    },
+    "same member streak updated": {
+      "result": "PASS",
+      "evidence": "1"
+    },
+    "feelings persisted": {
+      "result": "PASS",
+      "evidence": "['Calm']"
+    },
+    "focus persisted": {
+      "result": "PASS",
+      "evidence": "['Work']"
+    },
+    "sleep persisted": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "one encrypted check-in": {
+      "result": "PASS",
+      "evidence": "1"
+    },
+    "canonical daily affirmation persisted": {
+      "result": "PASS",
+      "evidence": "2026-12-14"
+    },
+    "patterns API responds": {
+      "result": "PASS",
+      "evidence": "200"
+    },
+    "patterns receive check-in": {
+      "result": "PASS",
+      "evidence": "[{'date': '2026-12-14', 'feelings': ['Calm'], 'focus': ['Work'], 'energy': 8, 'stress': 3, 'clarity': 9, 'physical': 7, 'sleep_hours': 8.5, 'sleep_quality': 'Excellent'}]"
+    },
+    "same-day answers prefill": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "same-day edit updates existing record": {
+      "result": "PASS",
+      "evidence": "1"
+    },
+    "same-day edit adds selection": {
+      "result": "PASS",
+      "evidence": ""
+    },
+    "member route 375x667": {
+      "result": "PASS",
+      "evidence": "200"
+    },
+    "mobile_375x667: no vertical page scrolling": {
+      "result": "PASS",
+      "evidence": "{'x': 375, 'y': 667}"
+    },
+    "mobile_375x667: no horizontal page scrolling": {
+      "result": "PASS",
+      "evidence": "{'x': 375, 'y': 667}"
+    },
+    "mobile_375x667: .feelings-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 92, 'bottom': 380, 'height': 288}"
+    },
+    "mobile_375x667: .wellbeing-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 92, 'bottom': 380, 'height': 288}"
+    },
+    "mobile_375x667: .focus-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 385, 'bottom': 528, 'height': 143}"
+    },
+    "mobile_375x667: .reflection-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 533, 'bottom': 619, 'height': 86}"
+    },
+    "mobile_375x667: #submit within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 625, 'bottom': 661, 'height': 36}"
+    },
+    "mobile_375x667: .featured-feelings .chip not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_375x667: .focus-chips .chip not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_375x667: .meters input not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_375x667: .sleep input not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_375x667: .sleep select not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "member route 430x932": {
+      "result": "PASS",
+      "evidence": "200"
+    },
+    "mobile_430x932: no vertical page scrolling": {
+      "result": "PASS",
+      "evidence": "{'x': 430, 'y': 932}"
+    },
+    "mobile_430x932: no horizontal page scrolling": {
+      "result": "PASS",
+      "evidence": "{'x': 430, 'y': 932}"
+    },
+    "mobile_430x932: .feelings-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 92, 'bottom': 528, 'height': 436}"
+    },
+    "mobile_430x932: .wellbeing-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 92, 'bottom': 528, 'height': 436}"
+    },
+    "mobile_430x932: .focus-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 533, 'bottom': 750, 'height': 217}"
+    },
+    "mobile_430x932: .reflection-panel within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 755, 'bottom': 884, 'height': 129}"
+    },
+    "mobile_430x932: #submit within viewport": {
+      "result": "PASS",
+      "evidence": "{'top': 890, 'bottom': 926, 'height': 36}"
+    },
+    "mobile_430x932: .featured-feelings .chip not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_430x932: .focus-chips .chip not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_430x932: .meters input not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_430x932: .sleep input not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "mobile_430x932: .sleep select not clipped": {
+      "result": "PASS",
+      "evidence": "0"
+    },
+    "member route 1440x900": {
+      "result": "PASS",
+      "evidence": "200"
+    }
+  },
+  "desktop": {}
+}
