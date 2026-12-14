@@ -102,7 +102,6 @@ def _run_migration():
     dsn = _dsn()
     if mode == 'final' and _already_verified(dsn):
         os.environ['ANEIRA_DB_BACKEND'] = 'postgres'
-        os.environ.pop('ANEIRA_MIGRATION_WRITE_FREEZE', None)
         print('ANEIRA MIGRATION: verified existing PostgreSQL; startup continues.', flush=True)
         return
     if mode == 'final':
@@ -123,7 +122,6 @@ def _run_migration():
         if not _already_verified(dsn):
             raise RuntimeError('PostgreSQL verification marker absent after transfer')
         os.environ['ANEIRA_DB_BACKEND'] = 'postgres'
-        os.environ.pop('ANEIRA_MIGRATION_WRITE_FREEZE', None)
     print('ANEIRA MIGRATION: ' + mode + ' fully reconciled; SQLite originals preserved.', flush=True)
 
 
