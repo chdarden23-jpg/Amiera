@@ -36,7 +36,7 @@ HTML = r'''<!doctype html>
 <header class="top"><a href="/dashboard/" class="brand">ANEIRA</a><span>My ANEIRA</span><a href="/dashboard/">Member Home</a></header>
 <main class="diary-world">
 <nav class="tool-nav" aria-label="Daily Toolbox"><a href="/dashboard/daily-check-in">Daily Check-In</a><a href="/daily-routines">Daily Routines</a><a href="/goals">My Goals &amp; Progress</a></nav>
-<dialog id="diary-name-dialog" class="diary-name-dialog" aria-label="Journal personalization"><form id="diary-name-form"><h2>Personalize Your Journal</h2><label for="diary-name-input">Name for your journal cover</label><input id="diary-name-input" name="name" type="text" required maxlength="70" autocomplete="name" placeholder="Your name"><button type="submit">Continue to My Journal</button><p id="diary-name-error" role="alert" aria-live="polite"></p></form></dialog>
+<dialog id="diary-name-dialog" class="diary-name-dialog" aria-label="Journal personalization"><form id="diary-name-form"><h2>Personalize Your Journal</h2><label for="diary-name-input">First name from your ANEIRA account</label><input id="diary-name-input" name="name" type="text" required maxlength="70" autocomplete="given-name" placeholder="First name"><button type="submit">Continue to My Journal</button><p id="diary-name-error" role="alert" aria-live="polite"></p></form></dialog>
 <section id="diary-cover-stage" class="diary-cover-stage" aria-label="Personalized journal cover">
  <div id="diary-cover" class="diary-cover"><span id="diary-cover-name" class="diary-cover-name"></span></div>
 </section>
@@ -94,7 +94,7 @@ HTML = r'''<!doctype html>
   <label class="q"><span class="sr-only">Category</span><select class="ref-topic" aria-label="Reflection category"></select></label>
   <label class="q"><span class="sr-only">Question</span><select class="ref-question" aria-label="Reflection question"></select></label>
  </div><label class="ref-custom-wrap" hidden><span>Your question</span><input class="ref-custom" maxlength="500" placeholder="Write your own question"></label></div>
- <div class="diary-pages"><section class="diary-paper" data-stationery="champagne_gold"><div class="diary-paper-head"><span class="diary-paper-date"></span><span class="diary-page-number"></span></div><p class="ref-question-full" aria-live="polite"></p><textarea class="diary-ink" maxlength="8000" placeholder="Begin writing here..." aria-label="Your reflection" spellcheck="true"></textarea></section></div>
+ <div class="diary-pages"><section class="diary-paper" data-stationery="champagne_gold"><div class="diary-paper-head"><span class="diary-paper-date"></span><span class="diary-page-number"></span></div><p class="ref-question-full" aria-live="polite"></p><textarea class="diary-ink" placeholder="Begin writing here..." aria-label="Your reflection" spellcheck="true"></textarea></section></div>
 </article>
 </template>
 <!-- ANEIRA_LUXURY_REFLECTION_DIARY_V2 -->
@@ -178,8 +178,6 @@ if(mode==='reflections'){
    focusOffset=existing.slice(0,existing.findIndex(p=>textarea(p)===active)).reduce((n,p)=>n+textarea(p).value.length,0)+active.selectionStart;
   }
   let remaining=textOverride!==null?textOverride:allText(box);
-  // The current existing canonical API permits up to 8000 characters per reflection.
-  if(remaining.length>8000){say('Maximum reflection length is 8000 characters. Add Another Reflection to continue.');}
   const first=existing[0];existing.slice(1).forEach(p=>p.remove());
   let position=0;let page=first;let safety=0;let focused=null;
   do{
@@ -196,7 +194,7 @@ if(mode==='reflections'){
    if(focusOffset!==null&&focused===null&&focusOffset<=position+t.value.length){focused=[t,Math.max(0,focusOffset-position)];}
    position+=t.value.length;
    if(remaining){page=pageFactory(box);}else break;
-   if(++safety>50){say('Page continuation limit reached.');break;}
+   safety++; // Every continuation consumes input; no arbitrary 50-page truncation.
   }while(true);
   applyAppearance(box);
   if(focusOffset!==null){if(!focused){const last=textarea(getPages(box).at(-1));focused=[last,last.value.length];}
@@ -319,7 +317,7 @@ if(mode==='reflections'){
  nameForm.addEventListener('submit',async event=>{
   event.preventDefault();
   const name=$('diary-name-input').value.trim();
-  if(!name||name.length>70){$('diary-name-error').textContent='Enter your name to personalize this diary.';return;}
+  if(!name||name.length>70){$('diary-name-error').textContent='Enter your first name to personalize this diary.';return;}
   const submit=nameForm.querySelector('button[type="submit"]');submit.disabled=true;
   try{
    const result=await api('/api/private-dashboard/diary-member-name','POST',{name});
@@ -493,6 +491,13 @@ def install_luxury_reflection_diary(root: Path) -> None:
         '    handwriting: str = Field(default="Caveat",pattern=r"^(Caveat|Dancing Script|Allura|Great Vibes|Parisienne|Marck Script)$")\n'
     )
     backend_new=backend_new.replace(metadata_anchor,metadata_anchor+metadata_fields,1)
+    # Reflections can extend over as many physical pages as necessary.
+    # Preserve the canonical date-keyed save API, removing only its previous
+    # artificial 8000-character limit (not the original writing/questions).
+    limit_anchor="    if any(len(x)>8000 for x in p.answers):raise HTTPException(422,'Answer exceeds 8000 characters')\n"
+    assert backend_new.count(limit_anchor)==1, 'Unexpected canonical reflection length guard'
+    backend_new=backend_new.replace(limit_anchor,'',1)
+    backend_new=backend_new.replace(metadata_anchor,'    response_text: str\n',1)
     route_anchor="@router.get('/dashboard/toolbox.css')\n"
     assert backend_new.count(route_anchor)==1
     routes=(
