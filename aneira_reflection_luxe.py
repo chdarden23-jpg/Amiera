@@ -698,40 +698,27 @@ body.aneira-luxe-diary[data-diary-view="write"] .diary-options-link{
  body.aneira-luxe-diary[data-diary-view="write"] .diary-options-link{margin-left:auto!important}
 }
 
-/* IRONCLAD — stationery-safe writing zone, all six original themes.
-   Keep the full artwork; only constrain ink to the clear central parchment. */
+/* IRONCLAD — preserve full-page writing and keep top ornament clear.
+   Restore original full-width page geometry; only shift first writing line
+   below the decorative top corner without introducing an inset text box. */
 body.aneira-luxe-diary .diary-paper{
- box-sizing:border-box!important;
- padding-top:clamp(112px,19%,185px)!important;
- padding-right:clamp(52px,12%,110px)!important;
- padding-bottom:clamp(110px,16%,175px)!important;
- padding-left:clamp(57px,13%,120px)!important;
+ padding:clamp(9px,2.2vw,27px)!important;
 }
 body.aneira-luxe-diary .diary-paper .diary-ink{
  box-sizing:border-box!important;
- width:100%!important;max-width:100%!important;min-width:0!important;
- padding:0!important;margin:0!important;
- color:var(--diary-ink,#27162a)!important;
+ width:100%!important;max-width:100%!important;
+ padding:clamp(35px,5.5vw,52px) 5% 0!important;
+ margin:0!important;
+ color:var(--diary-ink,#28142b)!important;
  text-shadow:none!important;
- line-height:var(--diary-line-height,30px)!important;
 }
-body.aneira-luxe-diary .diary-paper .diary-ink::placeholder{
- color:var(--diary-placeholder,#6e5262)!important;
-}
-body.aneira-luxe-diary .diary-paper[data-stationery="champagne_gold"]{--diary-ink:#28112c;--diary-placeholder:#72536b}
-body.aneira-luxe-diary .diary-paper[data-stationery="rose_champagne"]{--diary-ink:#28112c;--diary-placeholder:#72536b}
-body.aneira-luxe-diary .diary-paper[data-stationery="plum_luxe"]{--diary-ink:#26122b;--diary-placeholder:#64475f}
-body.aneira-luxe-diary .diary-paper[data-stationery="emerald_gold"]{--diary-ink:#172b23;--diary-placeholder:#536d5c}
-body.aneira-luxe-diary .diary-paper[data-stationery="sapphire_royale"]{--diary-ink:#152441;--diary-placeholder:#5b6980}
-body.aneira-luxe-diary .diary-paper[data-stationery="sunset_glow"]{--diary-ink:#311327;--diary-placeholder:#755063}
-@media(max-width:430px){
- body.aneira-luxe-diary .diary-paper{
-  padding-top:clamp(122px,19%,178px)!important;
-  padding-right:clamp(44px,12%,75px)!important;
-  padding-bottom:clamp(105px,15%,155px)!important;
-  padding-left:clamp(53px,14%,80px)!important;
- }
-}
+body.aneira-luxe-diary .diary-paper[data-stationery="champagne_gold"]{--diary-ink:#28112c}
+body.aneira-luxe-diary .diary-paper[data-stationery="rose_champagne"]{--diary-ink:#28112c}
+body.aneira-luxe-diary .diary-paper[data-stationery="plum_luxe"]{--diary-ink:#26122b}
+body.aneira-luxe-diary .diary-paper[data-stationery="emerald_gold"]{--diary-ink:#172b23}
+body.aneira-luxe-diary .diary-paper[data-stationery="sapphire_royale"]{--diary-ink:#152441}
+body.aneira-luxe-diary .diary-paper[data-stationery="sunset_glow"]{--diary-ink:#311327}
+
 '''
 
 
