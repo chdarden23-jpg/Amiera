@@ -611,6 +611,50 @@ body.aneira-luxe-diary .diary-actions{justify-content:flex-end!important;margin-
 body.aneira-luxe-diary .diary-save{min-height:38px!important;padding:8px 18px!important;border-radius:999px!important;font-size:clamp(12px,3vw,16px)!important}
 body.aneira-luxe-diary .diary-spread .diary-editor-leaf{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
 @media(max-width:430px){body.aneira-luxe-diary .diary-editor-controls{flex-wrap:wrap}body.aneira-luxe-diary .diary-modes{flex:1;justify-content:space-between}body.aneira-luxe-diary .diary-options-link{margin-left:auto}body.aneira-luxe-diary .diary-paper{height:clamp(500px,69dvh,850px)!important;padding:49px 35px 47px!important}body.aneira-luxe-diary .diary-ink{font-size:clamp(16px,4.4vw,20px)!important}}
+
+/* IRONCLAD — journal control separation and antique-gold guided question */
+body.aneira-luxe-diary .diary-editor-controls{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:auto auto!important;gap:8px!important;
+ align-items:stretch!important;justify-content:stretch!important;
+}
+body.aneira-luxe-diary .diary-modes{
+ grid-column:1!important;grid-row:1!important;
+ display:flex!important;width:100%!important;min-width:0!important;
+ flex-wrap:nowrap!important;align-items:center!important;
+ justify-content:space-around!important;gap:8px!important;
+}
+body.aneira-luxe-diary .diary-modes label{
+ flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;
+ font-size:clamp(11px,3.1vw,15px)!important;gap:5px!important;
+}
+body.aneira-luxe-diary .diary-options-link{
+ grid-column:1!important;grid-row:2!important;justify-self:end!important;
+ align-self:center!important;margin:0!important;
+ max-width:100%!important;padding:6px 14px!important;
+ color:#ffe5b4!important;background:linear-gradient(135deg,#53243f,#35152f)!important;
+ border:1px solid #dfb36e!important;box-shadow:0 1px 4px #e5b35a55!important;
+}
+body.aneira-luxe-diary .diary-guided-prompt{
+ box-sizing:border-box!important;display:block!important;
+ margin:0 0 3px!important;padding:12px 16px!important;
+ min-height:48px!important;border:2px solid #bb873b!important;
+ border-radius:14px!important;
+ background:linear-gradient(135deg,#fff6e4 0%,#f8e6c5 52%,#f6ddb0 100%)!important;
+ color:#49233e!important;font:italic 600 clamp(13px,3.2vw,17px)/1.35 Georgia,serif!important;
+ text-align:center!important;
+ box-shadow:inset 0 0 0 2px #fff4d8,inset 0 0 0 4px #e1b565,0 2px 7px #6c2d3655!important;
+}
+body.aneira-luxe-diary .diary-guided-prompt::before,
+body.aneira-luxe-diary .diary-guided-prompt::after{
+ content:'❧';display:inline;color:#a36b2c;font-style:normal;padding:0 5px;
+}
+@media(max-width:430px){
+ body.aneira-luxe-diary .diary-editor-controls{gap:6px!important}
+ body.aneira-luxe-diary .diary-modes{justify-content:space-between!important}
+ body.aneira-luxe-diary .diary-modes label{font-size:clamp(10px,3.1vw,13px)!important}
+ body.aneira-luxe-diary .diary-options-link{font-size:12px!important}
+}
 '''
 
 
