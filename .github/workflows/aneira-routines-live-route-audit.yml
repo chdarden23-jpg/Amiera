@@ -59,3 +59,27 @@ jobs:
               print('\\n'.join(f'{i+1}: {src[i]}' for i in range(96,min(150,len(src)))))
               print('ROUTINE_JS_SOURCE_END')
           PY
+
+      - name: Probe public production routes and security headers (no member data)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request,urllib.error
+          urls=[
+            'https://aneiraapp.com/daily-routines',
+            'https://aneiraapp.com/dashboard/toolbox_routines.html',
+            'https://aneiraapp.com/dashboard/aneira_routines_luxe_runtime.js',
+            'https://aneiraapp.com/dashboard/toolbox.js',
+            'https://amiera-qzt4.onrender.com/daily-routines'
+          ]
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl):return None
+          op=urllib.request.build_opener(NoRedirect)
+          for url in urls:
+              try:
+                  r=op.open(urllib.request.Request(url,headers={'User-Agent':'ANEIRA-Route-Audit/1.0'}),timeout=18)
+                  print('HTTP_PROBE',url,'STATUS',r.status,'TYPE',r.headers.get('Content-Type'),'CSP',r.headers.get('Content-Security-Policy'),'LOCATION',r.headers.get('Location'),'START',r.read(110))
+              except urllib.error.HTTPError as e:
+                  print('HTTP_PROBE',url,'STATUS',e.code,'CSP',e.headers.get('Content-Security-Policy'),'LOCATION',e.headers.get('Location'),'START',e.read(110))
+              except Exception as e:print('HTTP_PROBE',url,'ERROR',str(e)[:200])
+          PY
