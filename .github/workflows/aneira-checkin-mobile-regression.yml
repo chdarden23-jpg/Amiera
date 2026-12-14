@@ -61,7 +61,7 @@ jobs:
                    const overlaps=[];
                    for(let i=0;i<chips.length;i++)for(let j=i+1;j<chips.length;j++)if(intersect(chips[i].rect,chips[j].rect))overlaps.push(chips[i].name+' vs '+chips[j].name);
                    for(const item of chips)if(intersect(item.rect,label))overlaps.push(item.name+' vs label');
-                   return {overlaps,withinPanel:group.bottom<=label.top+.5&&input.bottom<=panel.bottom+1,verticalOverflow:document.documentElement.scrollHeight-height,horizontalOverflow:document.documentElement.scrollWidth-width,focusRowHeights:chips.map(x=>Math.round(x.rect.height)),labelTop:label.top,groupBottom:group.bottom};
+                   return {overlaps,withinPanel:group.bottom<=label.top+.5&&input.bottom<=panel.bottom+1,verticalOverflow:document.documentElement.scrollHeight-window.innerHeight,horizontalOverflow:document.documentElement.scrollWidth-window.innerWidth,focusRowHeights:chips.map(x=>Math.round(x.rect.height)),labelTop:label.top,groupBottom:group.bottom};
                 });
                 assert.deepEqual(z.overlaps,[],'focus controls overlap at '+width+'×'+height+': '+z.overlaps.join('; '));
                 assert(z.withinPanel,'focus content escaped its panel at '+width+'×'+height);
