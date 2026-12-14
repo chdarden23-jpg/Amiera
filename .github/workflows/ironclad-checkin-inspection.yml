@@ -35,13 +35,18 @@ jobs:
               focus={
                 'dashboard/daily_checkin.html': [(9,12),(17,21)],
                 'dashboard/daily_checkin.js':[(1,5)],
-                'dashboard/affirmation_intelligence.py':[(300,460),(480,575)],
-                'dashboard/daily_affirmation_engine.py':[(200,420)],
+                'dashboard/affirmation_intelligence.py':[(1,32),(285,395)],
+                'dashboard/daily_affirmation_engine.py':[(200,234),(345,420)],
                 'dashboard/router.py':[(1,200)],
-                'postgres_compat.py':[(1,80)],
+                'postgres_compat.py':[(1,18)],
+                'interactive_journal_engine.py':[(1,100)],
+                'freestyle_intelligence.py':[(1,100)],
               }
               for n,spans in focus.items():
                   lines=z.read(n).decode('utf8','replace').splitlines()
+                  if n in ('interactive_journal_engine.py','freestyle_intelligence.py'):
+                      tags=[i for i,v in enumerate(lines) if re.search(r'^def [a-zA-Z_]+|^class [A-Za-z_]+|GEMINI_API_KEY|generateContent|def _gemini|def gemini|def _call',v)]
+                      spans=[(max(1,k-2),min(len(lines),k+9)) for k in tags[:16]]
                   if n=='dashboard/router.py':
                       tags=[i for i,v in enumerate(lines) if ('class UniversalDailyCheckin' in v or 'def _save_checkin_and_affirmation' in v or 'compose_daily(' in v or "'dashboard_checkin'" in v or 'other_feeling' in v)]
                       spans=[(max(1,k-10),min(len(lines),k+45)) for k in tags[:18]]
