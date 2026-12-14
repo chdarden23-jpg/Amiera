@@ -85,84 +85,251 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 
 
-
-
-/* ANEIRA signature interface — one coherent design layer, no accumulated overrides.
-   Matches the breathing suite's illuminated plum enamel and champagne-gold linework. */
-:root{--ink:#1b071b;--plum:#37102f;--purple:#6b285c;--light-purple:#ead0df;--gold:#d9b57b;--cream:#f6e3c5;--muted:#d9b7c3;--line:rgba(229,180,112,.8)}
-html{background:#1a071a}
-body{color:#f6e3c5;background:
- radial-gradient(ellipse 85% 50% at 88% 3%,rgba(139,39,117,.36),transparent 72%),
- radial-gradient(ellipse 55% 68% at 7% 85%,rgba(105,23,85,.42),transparent 78%),
- linear-gradient(138deg,#1a071b,#39102e 49%,#24091f);}
-.checkin-shell{position:relative;isolation:isolate;
- background:radial-gradient(ellipse 70% 45% at 80% 13%,rgba(205,93,145,.09),transparent 80%)}
-.checkin-shell:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:radial-gradient(ellipse 44% 28% at 50% 1%,rgba(249,192,109,.07),transparent 85%)}
-.app-head{position:relative;border-bottom:1px solid #d9ac75;box-shadow:0 1px 0 rgba(255,227,175,.2)}
-.app-back{border:1px solid #f1c98d;background:linear-gradient(145deg,#7e3c64,#2b0b2b);color:#f7d9a2;
- box-shadow:inset 0 1px rgba(255,239,201,.4),0 0 13px rgba(233,165,106,.25)}
-.brand-label{color:#e6bc86;font-weight:600;letter-spacing:.21em}
-.app-title h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.018em;
- color:#f6dfb6;text-shadow:0 1px 2px #160419,0 0 16px rgba(245,198,134,.12)}
-.app-monogram,.streak-glow,.heading-mark{color:#f3c788;text-shadow:0 0 12px rgba(247,191,104,.5)}
-.micro,.date-line{color:#e1c1ad}.streak strong{color:#f9dba6}
-.patterns-btn,.option-trigger{color:#f5d3a0;border:1px solid #e9bc81;
- background:linear-gradient(160deg,#864168,#43173c 68%,#34112f);
- box-shadow:inset 0 1px rgba(255,227,185,.3),inset 0 -2px 5px rgba(15,2,20,.4),0 0 11px rgba(234,165,106,.17);
- font-family:Georgia,"Times New Roman",serif;font-weight:500}
-.panel{border:1px solid #e9b978;border-radius:13px;
- background:
- radial-gradient(ellipse 80% 45% at 85% -8%,rgba(204,104,155,.29),transparent 78%),
- radial-gradient(ellipse 55% 40% at 0% 108%,rgba(136,36,110,.27),transparent 80%),
- linear-gradient(145deg,rgba(105,42,78,.97),rgba(60,18,53,.98) 47%,rgba(35,10,36,.99));
- box-shadow:inset 0 1px rgba(255,223,173,.42),inset 0 0 0 2px rgba(25,5,28,.68),
- 0 0 0 1px rgba(242,181,116,.3),0 7px 18px rgba(12,2,18,.33),0 0 16px rgba(221,126,96,.13)}
-.panel:before{content:"";position:absolute;inset:3px;border:1px solid rgba(249,194,126,.44);
- border-radius:10px;pointer-events:none}
-.panel:after{content:"";position:absolute;inset:4px 4px auto;height:32%;pointer-events:none;
- border-radius:10px 10px 45% 45%;background:linear-gradient(170deg,rgba(255,211,166,.075),transparent 80%)}
-.panel-heading,.panel>.field,.feelings-content,.meters,.sleep,.focus-chips{position:relative;z-index:1}
-.panel h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.01em;
- color:#f7deb4;text-shadow:0 1px 2px #17051b}
-.hint{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:#e6c4c3}
-.chip{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:#f5d9ce;
- border:1px solid rgba(238,184,129,.68);
- background:linear-gradient(155deg,rgba(165,80,128,.43),rgba(72,24,61,.84) 53%,rgba(47,14,47,.94));
- box-shadow:inset 0 1px rgba(255,227,191,.21),inset 0 -2px 4px rgba(23,3,27,.36),
- 0 2px 5px rgba(15,3,20,.22);text-shadow:0 1px 1px #240820}
-.chip[aria-pressed=true]{color:#fff0d6;border-color:#ffe0a7;
- background:linear-gradient(160deg,#b87499,#87406c 53%,#5a234f);
- box-shadow:inset 0 1px rgba(255,240,209,.65),inset 0 -2px 3px rgba(30,5,30,.46),
- 0 0 0 1px rgba(255,211,153,.23),0 0 12px rgba(245,175,113,.3)}
-.chip[aria-pressed=true]:after{color:#ffdfa5}
-.meter{border:1px solid rgba(220,158,125,.34);
- background:linear-gradient(135deg,rgba(114,48,93,.45),rgba(37,11,39,.54));
- box-shadow:inset 0 1px rgba(255,217,168,.12)}
-.meter-name{font-family:Georgia,"Times New Roman",serif;color:#f1d2c3}
-.meter strong{font-family:Georgia,"Times New Roman",serif;color:#f6cd92;font-weight:600}
-.meter input{accent-color:#e9b975}
-.field{color:#f3cfa6;font-weight:500}
-.field input,.field textarea,.field select{border:1px solid #dfad7d;color:#f9e2c5;
- background:linear-gradient(145deg,rgba(38,9,38,.93),rgba(79,26,65,.8));
- box-shadow:inset 0 2px 6px rgba(13,1,20,.42),inset 0 0 0 1px rgba(238,178,115,.14)}
-.field textarea::placeholder{color:#e1b7b9}
-.field input:focus,.field textarea:focus,.field select:focus{border-color:#ffe2a6;
- box-shadow:inset 0 2px 6px #0c01185e,0 0 0 2px #f9c88e40}
-.submit,.choice-done{font-family:Georgia,"Times New Roman",serif;color:#321527;font-weight:700;
- border:1px solid #ffe7b7;
- background:linear-gradient(180deg,#fff1d0 0%,#f9dba2 31%,#e4af67 73%,#bf7f3e);
- box-shadow:inset 0 2px rgba(255,250,229,.95),0 2px 0 #8f592f,0 0 18px rgba(237,176,100,.43),
- 0 7px 15px rgba(15,3,19,.46)}
-.choice-dialog{border:1px solid #e7b980;
- background:radial-gradient(ellipse at 80% 0%,rgba(176,78,137,.27),transparent 66%),linear-gradient(140deg,#5c254b,#230b27)}
-.choice-dialog h2,.result h2{font-family:Georgia,serif;color:#f8deb1}
-.result:not([hidden]){background:radial-gradient(ellipse at 50% 25%,#60264e,#21091e 80%);border-color:#e9b978}
-.result p{color:#f5dbb5}
-.close-result{color:#f8dbb2;background:#58214b}
-.affirmation-actions a{color:#f4d1a2;background:linear-gradient(150deg,#713256,#371330)}
-@media(max-width:700px){
- .panel{box-shadow:inset 0 1px #ffe2b56b,inset 0 0 0 2px #20071d91,0 0 0 1px #edb87547,0 3px 9px #11031780,0 0 10px #e9a76c25}
- .panel h2{color:#f6dbb3}
- .chip{font-size:11px}
+/* ANEIRA DAILY CHECK-IN — owner-approved Champagne / Rose Gold visual treatment
+   Only presentation rules. Existing markup, handlers, APIs, wellness inputs and
+   saved intelligence are untouched. Reference: owner-approved 709x1536 image.
+   Single design layer after the untouched responsive layout foundation. */
+:root {
+  --ink:#4c1638;--plum:#4c1738;--purple:#853554;
+  --light-purple:#632040;--gold:#d9a54b;--cream:#fff5e7;
+  --muted:#71394d;--line:rgba(186,112,35,.82);
 }
+html{color-scheme:light;background:#f5c6ba}
+body {
+ color:#511634;
+ background:
+ radial-gradient(ellipse 75% 15% at 49% 4%,#fff9f3 15%,rgba(255,248,237,.75) 48%,transparent 94%),
+ radial-gradient(ellipse 65% 28% at 0% 2%,rgba(197,67,85,.48),transparent 77%),
+ radial-gradient(ellipse 68% 24% at 100% 0%,rgba(218,107,101,.42),transparent 77%),
+ radial-gradient(ellipse 90% 14% at 45% 103%,rgba(221,73,121,.56),transparent 85%),
+ linear-gradient(168deg,#f9e0d0 2%,#fff2e7 35%,#fce7d9 69%,#e7a6b0 100%);
+}
+.checkin-shell {
+ position:relative;isolation:isolate;
+ background:
+ radial-gradient(ellipse 61% 14% at 50% 2%,rgba(255,255,250,.83),transparent 95%),
+ radial-gradient(ellipse 96% 12% at 50% 99%,rgba(227,92,130,.25),transparent 98%);
+}
+.checkin-shell::before {
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:
+ radial-gradient(ellipse 55% 7% at 50% 99%,rgba(255,231,142,.66),transparent 74%),
+ radial-gradient(ellipse 68% 18% at 0% 98%,rgba(177,41,86,.24),transparent 83%),
+ radial-gradient(ellipse 68% 18% at 100% 98%,rgba(212,65,112,.3),transparent 83%);
+}
+.app-head {
+ position:relative;min-height:clamp(88px,12.6dvh,148px);
+ padding:4px 44px 7px;display:flex;justify-content:center;
+ border:none;box-shadow:none;text-align:center;
+}
+.app-head:before {
+ content:"";position:absolute;top:0;left:0;right:0;height:33%;
+ pointer-events:none;
+ background:radial-gradient(ellipse 65% 90% at 50% 100%,rgba(255,247,226,.36),transparent 85%);
+}
+.app-head:after {
+ content:"✧ ────── ✧ ────── ✧";
+ position:absolute;left:8%;right:8%;bottom:1px;text-align:center;
+ color:#bf8438;font:13px/1 Georgia,serif;letter-spacing:.06em;
+ text-shadow:0 1px #fff9ed,0 0 6px #ffc770;
+ pointer-events:none;
+}
+.app-title {min-width:0;position:relative;flex:1;align-self:center}
+.brand-label {
+ display:block;color:transparent;font-size:0;line-height:1;
+ letter-spacing:0;white-space:nowrap;
+}
+.brand-label:before {
+ content:"ANEIRA";display:block;
+ font:400 clamp(26px,6.2vw,47px)/1.04 Georgia,"Times New Roman",serif;
+ letter-spacing:.10em;color:#571836;
+ text-shadow:0 1px 0 #fff7ec;
+}
+.brand-label:after {
+ content:"D A I L Y   T O O L S";display:block;margin-top:2px;
+ font:600 clamp(8px,1.5vw,12px)/1.1 Georgia,serif;
+ letter-spacing:.14em;color:#753b4d;
+}
+.app-title h1 {
+ margin:4px 0 0;
+ font:italic 500 clamp(24px,5.4vw,43px)/1.02 Georgia,"Times New Roman",serif;
+ color:#54133b;letter-spacing:-.025em;text-shadow:0 1px #fffaf5;
+}
+.app-back {
+ position:absolute;left:2px;top:37%;z-index:3;
+ width:28px;height:28px;border:1px solid rgba(171,96,35,.48);
+ background:linear-gradient(145deg,#fff8e6,#eed0a7);
+ color:#5f203b;font:26px/.9 Georgia,serif;
+ box-shadow:0 1px 4px rgba(142,61,48,.13);
+}
+.app-monogram{display:none}
+.summary-row {
+ position:relative;z-index:2;display:flex;min-height:35px;padding:2px 7px;gap:6px;
+ border:1px solid #d99b44;border-radius:999px;
+ background:linear-gradient(155deg,#fff5e4 0%,#fff3e2 60%,#f8dfd0 100%);
+ box-shadow:inset 0 1px #fffefa,0 0 0 2px rgba(238,186,89,.35),0 2px 7px rgba(152,74,66,.20);
+}
+.summary{gap:5px}
+.streak{
+ display:flex;align-items:center;justify-content:center;min-height:30px;
+ padding:3px 8px;margin-left:-7px;border-radius:999px;
+ background:linear-gradient(180deg,#fff3bf,#eec46b 70%,#dba047);
+ box-shadow:inset 0 2px #fff9df,0 1px 4px rgba(153,91,26,.24);
+ border:1px solid #ca8e39;
+ color:#591a37;white-space:nowrap;
+}
+.streak-glow{display:none}
+.streak .micro{font:600 10px/1.1 Georgia,serif;color:#511634}
+.streak strong{color:#551735;font:700 12px Georgia,serif}
+.patterns-btn {
+ min-height:28px;padding:3px 9px;border:1px solid #dfac62;
+ border-radius:999px;color:#fff1e5;
+ background:linear-gradient(170deg,#b14d6d,#722141 55%,#57102e);
+ box-shadow:inset 0 1px rgba(255,250,226,.65),0 2px 4px rgba(107,39,53,.3),0 0 5px rgba(215,122,86,.20);
+ font:500 11px/1.1 Georgia,serif;
+}
+.patterns-bars{display:none}
+.date-line{color:#541b39;font:italic 600 11px Georgia,serif}
+#daily-form{gap:8px}
+.primary-grid{gap:7px}
+.panel {
+ position:relative;border:1px solid #d49a49;border-radius:16px;
+ background:
+ radial-gradient(ellipse 66% 28% at 20% -2%,rgba(255,255,255,.88),transparent 91%),
+ radial-gradient(ellipse 60% 40% at 100% 104%,rgba(247,187,156,.26),transparent 90%),
+ linear-gradient(152deg,#fff7ea,#ffeddf 54%,#f6d6c2 100%);
+ box-shadow:inset 0 0 0 2px #ffedbd,inset 0 0 0 3px rgba(174,102,33,.26),
+ inset 0 2px 9px rgba(255,255,255,.85),0 1px 4px rgba(130,58,48,.20),0 0 9px rgba(238,164,84,.30);
+}
+.panel:before {
+ content:"";position:absolute;inset:4px;border:1px solid rgba(181,111,45,.25);
+ border-radius:12px;pointer-events:none;
+}
+.panel:after{
+ content:"❧";
+ position:absolute;right:7px;top:1px;color:rgba(181,108,42,.47);
+ font:italic 23px/1 Georgia,serif;pointer-events:none;
+ text-shadow:0 1px #fff8dc;
+}
+.panel-heading,.panel>.field,.feelings-content,.meters,.sleep,.focus-chips{position:relative;z-index:1}
+.heading-mark{display:none}
+.panel-heading{margin-bottom:5px}
+.panel h2{
+ margin:0;color:#5a193c;text-shadow:0 1px rgba(255,255,255,.75);
+ font:italic 600 clamp(14px,2.55vw,22px)/1.13 Georgia,serif;letter-spacing:-.035em;
+}
+.hint{font:italic 400 11px/1.15 Georgia,serif;color:#6a334a}
+.chip{
+ color:#fff8ef;font:500 12px/1.05 Georgia,serif;border-radius:999px;
+ border:1px solid #e7b568;
+ background:linear-gradient(180deg,#a94c65 0%,#752540 44%,#53142e 100%);
+ box-shadow:inset 0 1px rgba(255,243,209,.75),inset 0 -2px rgba(49,8,23,.16),
+ 0 1px 3px rgba(102,30,50,.28),0 0 0 1px rgba(214,151,66,.34);
+ text-shadow:0 1px 1px rgba(57,11,33,.4);
+}
+.chip[aria-pressed=true]{
+ color:#fffaf6;border-color:#f3c37b;
+ background:linear-gradient(180deg,#ed9ca9,#d56a82 48%,#a74164 100%);
+ box-shadow:inset 0 2px #ffe4d1,0 1px 5px rgba(126,42,55,.32),0 0 6px rgba(242,170,135,.35);
+}
+.chip[aria-pressed=true]:after{color:#fff6e8;font-size:11px}
+.option-trigger{
+ border:1px solid #dfa85a;border-radius:999px;
+ background:linear-gradient(180deg,#b84a72,#7c264b 70%,#571333);
+ color:#fff0e7;font:500 11px/1.1 Georgia,serif;
+ box-shadow:inset 0 1px #ffe3cb,0 2px 5px #5f243433;
+}
+.field{color:#57203c;font:600 11px/1.15 Georgia,serif}
+.field input,.field textarea,.field select {
+ color:#511735;border:1px solid #d8a36f;border-radius:12px;
+ background:linear-gradient(160deg,rgba(255,255,252,.66),rgba(255,239,227,.93));
+ box-shadow:inset 0 2px 5px rgba(156,84,60,.14),0 1px 2px rgba(255,255,255,.65);
+}
+.field textarea::placeholder{color:#7d4c61;opacity:1;font:italic 12px Georgia,serif}
+.field input:focus,.field textarea:focus,.field select:focus{
+ border-color:#af5e6a;box-shadow:0 0 0 2px rgba(211,123,126,.22)}
+.meter {border:0;border-bottom:1px solid rgba(177,106,87,.20);border-radius:0;background:transparent;box-shadow:none}
+.meter-name{color:#541b3b;font:600 11px/1.08 Georgia,serif}
+.meter strong{color:#551b3a;font:600 11px Georgia,serif}
+.meter input{accent-color:#dba753;-webkit-appearance:none;appearance:none;height:7px;border-radius:99px;outline:none;
+ background:linear-gradient(90deg,#efb752,#ecc979 45%,#bc4b73 80%,#782043)}
+.meter input::-webkit-slider-thumb {
+ -webkit-appearance:none;appearance:none;width:19px;height:19px;border-radius:50%;
+ background:radial-gradient(circle at 35% 22%,#fff9e4,#f1d38b 43%,#c68a30 96%);
+ border:1px solid #bc7b2e;box-shadow:inset 0 1px #fff,0 1px 3px #742c3e88;
+}
+.meter input::-moz-range-thumb {
+ width:18px;height:18px;border-radius:50%;border:1px solid #bc7b2e;
+ background:radial-gradient(circle at 35% 22%,#fff9e4,#f1d38b 43%,#c68a30 96%);
+ box-shadow:0 1px 3px #742c3e88;
+}
+.sleep .field input,.sleep .field select{color:#521637;background:#fff0df}
+.focus-panel .panel-heading,.reflection-panel .panel-heading{justify-content:center;text-align:center}
+.focus-panel .panel-heading>div{text-align:center}
+.focus-panel h2{font-size:clamp(17px,3.5vw,27px)}
+.reflection-panel h2{font-size:clamp(13px,2.7vw,19px);font-style:normal}
+.submit {
+ border:1px solid #dba34d;border-radius:999px;
+ background:linear-gradient(180deg,#fff4d1 0%,#f8dc9d 25%,#eeb764 60%,#dba04b 100%);
+ color:#4d1837;font:700 15px Georgia,serif;
+ box-shadow:inset 0 2px #fffaf1,inset 0 -2px rgba(156,88,27,.2),0 2px 4px rgba(120,47,48,.23),
+ 0 0 0 2px rgba(255,239,185,.70),0 0 11px rgba(235,178,85,.37);
+}
+#status{color:#5d2440}
+.result:not([hidden]){
+ background:radial-gradient(ellipse at 50% 0%,#fff8ef,#ffebd1 71%,#fbd0bd);
+ border:2px solid #d6a04e;color:#5b2041;
+}
+.result h2{color:#68264a}.result p{color:#622446}
+.close-result{background:#ffeed8;color:#652441;border-color:#ce9650}
+.affirmation-actions a{color:#612142;background:#ffefd8;border-color:#d4a259}
+.choice-dialog {
+ color:#55203e;border:1px solid #c78f54;
+ background:linear-gradient(145deg,#fff6e9,#f8d8c7 100%);
+}
+.choice-dialog::backdrop{background:rgba(60,18,41,.65)}
+.choice-dialog h2{color:#5c1d40}
+.choice-close{color:#61223f;border-color:#d3a058}
+@media(max-width:700px){
+ .checkin-shell{padding:3px 7px 5px;gap:5px}
+ .app-head{min-height:clamp(82px,11.2dvh,120px);padding:2px 27px 6px}
+ .brand-label:before{font-size:clamp(23px,6.5vw,32px)}
+ .brand-label:after{font-size:9px}
+ .app-title h1{font-size:clamp(23px,6.3vw,32px);margin:2px 0 0}
+ .summary-row{min-height:32px}
+ .streak{min-height:28px;padding:2px 5px}
+ .streak .micro{font-size:9px}.streak strong{font-size:11px}
+ .patterns-btn{min-height:26px;font-size:10px;padding:3px 7px}
+ .date-line{font-size:10px}
+ #daily-form{grid-template-rows:minmax(0,1.45fr) minmax(0,.72fr) minmax(0,.43fr) 38px;gap:7px}
+ .panel{padding:8px 7px;border-radius:13px}
+ .panel h2{font-size:clamp(12px,3.05vw,15px)}
+ .hint{font-size:10px}.chip{font-size:11px;border-radius:999px}
+ .featured-feelings{gap:3px}
+ .meter-name,.meter strong{font-size:10px}
+ .field{font-size:10px}
+ .focus-panel h2{font-size:clamp(17px,4vw,23px)}
+ .reflection-panel h2{font-size:clamp(12px,3vw,15px)}
+ .submit{font-size:13px}
+}
+@media(max-width:370px){
+ .date-line{display:none}
+ .streak .micro{font-size:8px}
+ .patterns-btn{font-size:9px;padding:3px 5px}
+}
+@media(max-height:650px) and (max-width:700px){
+ .app-head{min-height:62px}.app-title h1{font-size:21px}
+ #daily-form{gap:4px}
+ .panel{padding:5px}
+ .chip{font-size:10px}
+}
+@media(min-width:701px){
+ .app-head{min-height:128px}
+ .app-title h1{font-size:42px}
+ .brand-label:before{font-size:44px}
+ .brand-label:after{font-size:12px}
+ .streak{min-height:35px}
+ .panel h2{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
