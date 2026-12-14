@@ -175,7 +175,7 @@ if(mode==='reflections'){
   }
   let remaining=textOverride!==null?textOverride:allText(box);
   // The current existing canonical API permits up to 8000 characters per reflection.
-  if(remaining.length>8000){remaining=remaining.slice(0,8000);say('Maximum reflection length is 8000 characters. Add Another Reflection to continue.');}
+  if(remaining.length>8000){say('Maximum reflection length is 8000 characters. Add Another Reflection to continue.');}
   const first=existing[0];existing.slice(1).forEach(p=>p.remove());
   let position=0;let page=first;let safety=0;let focused=null;
   do{
@@ -306,7 +306,7 @@ if(mode==='reflections'){
  const openBook=()=>{
   if(coverStage.hidden)return;
   cover.classList.add('diary-opening');
-  const finish=()=>{coverStage.hidden=true;spread.hidden=false;};
+  const finish=()=>{coverStage.hidden=true;spread.hidden=false;document.body.classList.add('diary-opened');};
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){finish();}
   else setTimeout(finish,950);
  };
@@ -332,7 +332,7 @@ body.aneira-luxe-diary .diary-cover{height:100%;aspect-ratio:550/825;position:re
 body.aneira-luxe-diary .diary-cover-name{position:absolute;left:22%;right:9%;top:27%;height:17%;display:flex;justify-content:center;align-items:center;text-align:center;white-space:nowrap;font:400 clamp(24px,5vw,66px)/1 'Great Vibes',serif;color:#ffe0a0;text-shadow:0 2px 2px #2c0f25,0 0 12px #dba858}
 body.aneira-luxe-diary .diary-cover.diary-opening{transform-origin:8% 50%;animation:aneira-open-book .9s cubic-bezier(.3,.05,.2,1) forwards}
 @keyframes aneira-open-book{0%{transform:rotateY(0) scale(1);opacity:1}70%{transform:rotateY(-66deg) scale(.92);opacity:.9}100%{transform:rotateY(-97deg) scale(.9);opacity:0}}
-body.aneira-luxe-diary .diary-spread{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;max-width:1100px;margin:0 auto;isolation:isolate;min-height:min(82dvh,840px);filter:drop-shadow(0 0 12px #eab75e6a)}
+body.aneira-luxe-diary .diary-spread:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;max-width:1100px;margin:0 auto;isolation:isolate;min-height:min(82dvh,840px);filter:drop-shadow(0 0 12px #eab75e6a)}
 body.aneira-luxe-diary .diary-spread[hidden]{display:none!important}
 body.aneira-luxe-diary .diary-leaf{min-width:0;max-height:82dvh;min-height:min(76dvh,760px);position:relative;overflow:hidden;border:2px solid #daa452;box-sizing:border-box;box-shadow:inset 0 0 20px #b47b43,inset 0 0 3px #fff8cf;}
 body.aneira-luxe-diary .diary-index-leaf{border-radius:25px 2px 2px 25px;background:center/100% 100% no-repeat url('/dashboard/aneira-diary-assets/index.webp');border-right:4px solid #d9a75d}
