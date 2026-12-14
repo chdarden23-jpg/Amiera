@@ -1,4 +1,4 @@
-name: IRONCLAD Check-In Affirmation Scoped Read-Only Inspection
+name: IRONCLAD Check-In Affirmation Focused Contract
 on:
   push:
     branches: [ironclad-checkin-freehand-affirmation]
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - name: Inspect only freehand input, affirmation pipeline, Gemini client and persistence
+      - name: Extract exact contracted freehand -> affirmation -> PostgreSQL symbols
         shell: bash
         run: |
           python - <<'PY'
@@ -28,21 +28,32 @@ jobs:
               for i in range(0,len(seg),65535):buf.write(base64.b85decode(seg[i:i+65535]))
           buf.seek(0)
           with zipfile.ZipFile(buf) as z:
-              paths=[n for n in z.namelist() if n.endswith(('.py','.js','.html'))]
-              print('FOCUSED_FILES',sorted(n for n in paths if re.search(r'affirm|gemini|daily.check|chat|storage|session|postgres',n,re.I))[:85])
-              preferred=[n for n in paths if re.search(r'daily_checkin\.(?:html|js)$|affirmation[^/]*\.py$|/affirmation[^/]*\.py$|/chat[^/]*\.py$|/gemini[^/]*\.py$',n,re.I)]
-              for n in preferred:
-                  data=z.read(n).decode('utf8','replace')
-                  print('FILE',n,'CHARS',len(data),'LINES',len(data.splitlines()))
-                  lines=data.splitlines()
-                  pat=r'feeling|freehand|reflection|affirmation|generate|gemini|post\(|api/|textarea|def |class |sqlite|postgres|storage\.save|storage\.load'
-                  match=[i for i,l in enumerate(lines) if re.search(pat,l,re.I)]
-                  chosen=set()
-                  for i in match[:55]:
-                      for j in range(max(0,i-2),min(len(lines),i+3)):chosen.add(j)
-                  for i in sorted(chosen):
-                      line=lines[i][:350]
-                      if re.search(r'(?i)(api[_-]?key|secret|token)[\s]*[:=]',line):continue
-                      print(f'L{i+1:04d}',line)
-                  print('END_FILE')
+              for n in z.namelist():
+                  if n.endswith('.py'):
+                      t=z.read(n).decode('utf8','replace')
+                      if 'GEMINI_API_KEY' in t: print('GEMINI_CONFIG_FILE',n)
+              focus={
+                'dashboard/daily_checkin.html': [(9,12),(17,21)],
+                'dashboard/daily_checkin.js':[(1,5)],
+                'dashboard/affirmation_intelligence.py':[(300,460),(480,575)],
+                'dashboard/daily_affirmation_engine.py':[(200,420)],
+                'dashboard/router.py':[(1,200)],
+                'postgres_compat.py':[(1,80)],
+              }
+              for n,spans in focus.items():
+                  lines=z.read(n).decode('utf8','replace').splitlines()
+                  if n=='dashboard/router.py':
+                      tags=[i for i,v in enumerate(lines) if ('class UniversalDailyCheckin' in v or 'def _save_checkin_and_affirmation' in v or 'compose_daily(' in v or "'dashboard_checkin'" in v or 'other_feeling' in v)]
+                      spans=[(max(1,k-10),min(len(lines),k+45)) for k in tags[:18]]
+                  print('BEGIN',n,'LINE_COUNT',len(lines))
+                  indices=set()
+                  for first,last in spans:
+                      for i in range(first-1,min(last,len(lines))):indices.add(i)
+                  for i in sorted(indices):
+                      line=lines[i]
+                      if n=='postgres_compat.py' and not re.search('class |def |INSERT|SELECT|connect|sqlite|postgres|psycopg',line,re.I):continue
+                      if len(line)>5600:line=line[:5600]
+                      if re.search(r'\b[A-Z_]*(SECRET|TOKEN|PASSWORD|API_KEY)\b\s*=\s*[\x27\x22][A-Za-z0-9_-]{10,}',line):continue
+                      print(f'SRC {i+1:04d}:',line)
+                  print('END',n)
           PY
