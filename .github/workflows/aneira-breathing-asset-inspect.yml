@@ -4,6 +4,7 @@ on:
     branches: [aneira-postgres-migration]
     paths:
       - '.github/workflows/aneira-breathing-asset-inspect.yml'
+      - 'aneira_breathing_luxury.py'
   workflow_dispatch:
 permissions:
   contents: read
