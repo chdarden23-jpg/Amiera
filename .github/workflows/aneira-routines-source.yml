@@ -33,7 +33,7 @@ jobs:
               names=[n for n in z.namelist() if ('routin' in n.lower() or n.startswith('dashboard/') and n.endswith(('router.py','toolbox.js')))]
               print('CANDIDATES:',[(n,z.getinfo(n).file_size) for n in names][:100])
               root=Path('routine-inspection')
-              for n in ('dashboard/toolbox.css','dashboard/toolbox_routines.html','dashboard/toolbox_routines.js','dashboard/router.py','dashboard/toolbox.js'):
+              for n in ('dashboard/toolbox.py','dashboard/toolbox.css','dashboard/toolbox_routines.html','dashboard/toolbox_routines.js','dashboard/router.py','dashboard/toolbox.js'):
                 if n in z.namelist():
                   dest=root/n;dest.parent.mkdir(parents=True,exist_ok=True)
                   dest.write_bytes(z.read(n))
