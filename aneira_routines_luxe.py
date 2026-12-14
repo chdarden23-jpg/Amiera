@@ -64,9 +64,14 @@ def install_routines_luxe(root: Path) -> None:
         '<style id="aneira-routines-luxe-css">' + css + "</style></head>",
         1,
     )
+    # ANEIRA sets CSP script-src 'self' without unsafe-inline. The former inline
+    # adapter was blocked in production, leaving the original routines page visible.
+    # Serve the exact same tested adapter as a same-origin external script.
+    script_path = Path(root) / "dashboard" / "aneira_routines_luxe_runtime.js"
+    script_path.write_text(js, encoding="utf-8")
     updated = updated.replace(
         "</body>",
-        '<script id="aneira-routines-luxe-js">' + js + "</script></body>",
+        '<script id="aneira-routines-luxe-js" src="/dashboard/aneira_routines_luxe_runtime.js"></script></body>',
         1,
     )
     for name in EXPECTED_IDS:
