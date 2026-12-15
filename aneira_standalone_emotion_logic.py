@@ -333,7 +333,7 @@ def install_standalone_emotion_logic(root: Path) -> None:
     html=index.read_text(encoding='utf-8')
     # The existing Core Tools tile already links to the Rumination logic tab
     # in older builds. Retarget that existing tile instead of adding a duplicate.
-    legacy_links = re.findall(r'<a\\b[^>]*>[^<]*(?:Emotion|Motion)\\s*(?:vs\\.?|versus)\\s*Logic[^<]*</a>',html,re.I)
+    legacy_links = re.findall(r'<a\b[^>]*>[^<]*(?:Emotion|Motion)\s*(?:vs\.?|versus)\s*Logic[^<]*</a>',html,re.I)
     if legacy_links:
         for legacy in legacy_links:
             if 'href="/emotion-vs-logic"' not in legacy:
@@ -382,11 +382,14 @@ def install_standalone_emotion_logic(root: Path) -> None:
         ('finish-screen logic shortcut', r'<button\b(?=[^>]*\bid="rb-to-logic")[^>]*>.*?</button>'),
         ('guided-choice logic option', r'<div class="rb-guide-choice">\s*<strong>Emotion vs\. Logic</strong>.*?</div>'),
     )
-    for label, pattern in removals:
-        hub_html, count = re.subn(pattern, '', hub_html, count=1,
-                                  flags=re.IGNORECASE | re.DOTALL)
-        if count != 1:
-            raise RuntimeError("Rumination separation anchor changed: " + label)
+    if 'id="rb-tab-logic"' in hub_html:
+        for label, pattern in removals:
+            hub_html, count = re.subn(pattern, '', hub_html, count=1,
+                                      flags=re.IGNORECASE | re.DOTALL)
+            if count != 1:
+                raise RuntimeError("Rumination separation anchor changed: " + label)
+    # When already detached, verify the remaining two-tool structure below.
+
     hub_html = hub_html.replace(
         'compare all three tools', 'compare the two Rumination tools')
     hub_html = hub_html.replace(
@@ -403,19 +406,20 @@ def install_standalone_emotion_logic(root: Path) -> None:
     hub_js = hub_js_path.read_text(encoding='utf-8')
     old_panes = "const pane={shuffle:$('rb-panel-shuffle'),logic:$('rb-panel-logic'),reflection:$('rb-panel-reflection')};"
     new_panes = "const pane={shuffle:$('rb-panel-shuffle'),reflection:$('rb-panel-reflection')};"
-    if hub_js.count(old_panes) != 1:
-        raise RuntimeError("Rumination tab controller changed")
-    hub_js = hub_js.replace(old_panes, new_panes, 1)
-    hub_js, shortcut_count = re.subn(
-        r"(?m)^\$\('rb-to-logic'\)\.addEventListener\([^\n]*\);\s*\n?",
-        '', hub_js, count=1)
-    if shortcut_count != 1:
-        raise RuntimeError("Rumination completion-screen Logic handler changed")
-    start = hub_js.find('let currentLogic=null;\n')
-    end = hub_js.find('function resize(el)', start)
-    if start < 0 or end < 0 or "'rb-logic-form'" not in hub_js[start:end]:
-        raise RuntimeError("Rumination Logic controller block changed")
-    hub_js = hub_js[:start] + hub_js[end:]
+    if hub_js.count(old_panes) == 1:
+        hub_js = hub_js.replace(old_panes, new_panes, 1)
+        hub_js, shortcut_count = re.subn(
+            r"(?m)^\$\('rb-to-logic'\)\.addEventListener\([^\n]*\);\s*\n?",
+            '', hub_js, count=1)
+        if shortcut_count != 1:
+            raise RuntimeError("Rumination completion-screen Logic handler changed")
+        start = hub_js.find('let currentLogic=null;\n')
+        end = hub_js.find('function resize(el)', start)
+        if start < 0 or end < 0 or "'rb-logic-form'" not in hub_js[start:end]:
+            raise RuntimeError("Rumination Logic controller block changed")
+        hub_js = hub_js[:start] + hub_js[end:]
+    elif hub_js.count(new_panes) != 1:
+        raise RuntimeError("Rumination two-tool tab controller changed")
     if re.search(r'rb-(?:logic|thought|analyze|vault|unpack|signal|anchor|generation|to-logic)|currentLogic|switchTo\(["\\]logic',
                  hub_js, re.IGNORECASE):
         raise RuntimeError("Rumination JS retained a Logic controller or pathway")
