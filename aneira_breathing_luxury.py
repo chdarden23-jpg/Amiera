@@ -469,6 +469,38 @@ def install_breathing_luxury(root: Path) -> None:
     # the pristine packed stylesheet and ONE luxury design system only.
     css += "\n" + LUXURY_CSS
 
+    # CRITICAL: COPY THE REAL HOMEPAGE ORB CSS FROM THE ACTUAL HOMEPAGE FILE.
+    # No synthetic gradients or solid replacement spheres. Keep Moonlight as-is.
+    # The original homepage has a base and a luminous active state; both are
+    # extracted verbatim so its actual branding remains the source of truth.
+    def homepage_rule(selector):
+        found = re.findall(re.escape(selector) + r"\{[^{}]*\}", public_css, re.S)
+        assert found, "Original homepage sphere rule missing: " + selector
+        return found[-1].split("{", 1)[1].rsplit("}", 1)[0]
+
+    homepage_base = homepage_rule(".features .aneira-breathing .lotus-breath-sphere")
+    homepage_active = homepage_rule(
+        ".features .aneira-breathing.aneira-breath-active .lotus-breath-sphere"
+    )
+    homepage_sparkles = homepage_rule(".aneira-breathing .lotus-breath-sphere::before")
+    # The homepage's luminous ACTIVE styling (white-gold translucent light,
+    # breath-responsive shadow) is the desired orb, not its dim idle state.
+    # Use its real CSS declarations on the original member lotus ONLY.
+    golden = ".breathing-hub .bb-visual-lotus .lotus-breath-sphere"
+    css += (
+        "\n/* ORIGINAL ANEIRA HOMEPAGE BREATHING SPHERE — source-transplanted */\n"
+        + golden + "{" + homepage_base + "}\n"
+        + golden + "{" + homepage_active + "}\n"
+        + golden + "::before{" + homepage_sparkles + "}\n"
+        # Explicitly undo the last incorrect opaque ball and keep the original
+        # homepage sparkle effect visible over the canonical lotus.
+        + golden + "{mix-blend-mode:screen!important;isolation:auto!important;}\n"
+        + golden + "::after{border:0!important;box-shadow:none!important;}\n"
+    )
+    assert "#ffffff" not in homepage_base or homepage_active
+    assert "radial-gradient" in homepage_active
+    assert "drop-shadow" in homepage_base
+
     # Feed the EXISTING breathing state to the ORIGINAL copied lotus animation,
     # rather than installing the homepage's competing audio/timing controller.
     state_anchor = "s.expand=Math.min(1,Math.max(0,x));"
