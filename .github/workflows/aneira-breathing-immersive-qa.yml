@@ -55,7 +55,7 @@ jobs:
               html=(base/"breathing_hub/breathing_bubble.html").read_text()
               css=(base/"static/css/breathing_bubble.css").read_text()
               assert 'ANEIRA_BREATHING_LUXURY_V1' in css
-              assert 'celestial_orb' not in html and 'aura_halo' not in html
+              assert 'data-visual="celestial_orb"' in html and 'data-visual="aura_halo"' in html
               assert ".bb-home-lotus" in css and ".bb-dock-pill" in css
               assert "/static/aneira_lotus_cinematic_blended.png" in css
               assert '<svg class="lotus-art"' not in html
@@ -108,7 +108,7 @@ jobs:
 
               captures=repo/"breathing-browser-captures"
               captures.mkdir(exist_ok=True)
-              scenes=['golden_lotus','starlight_veil']  # Only the two currently offered visual choices
+              scenes=['golden_lotus','celestial_orb','aura_halo','starlight_veil']  # All four restored choices
               matrix=[
                   ("iphone390",390,844,scenes),
                   ("iphone430",430,932,scenes),
@@ -141,7 +141,7 @@ jobs:
                                       const el=s=>document.querySelector(s);
                                       const visual=el('.bb-visual.is-active');
                                       const st=el('#bbLotusStage').getBoundingClientRect();
-                                      const orb=visual.querySelector('.lotus-breath-sphere');
+                                      const orb=visual.querySelector('.lotus-breath-sphere,.bb-orb-core,.bb-halo-center');
                                       const o=orb.getBoundingClientRect();
                                       const a=el('#bbAffirmationLine').getBoundingClientRect();
                                       const c=el('.bb-cta-row').getBoundingClientRect();
@@ -160,9 +160,9 @@ jobs:
                                           horizontalOverflow:document.documentElement.scrollWidth-innerWidth,
                                           activeId:visual.dataset.visual,
                                           sceneBackground:visual.querySelector('.bb-cinematic-art')?getComputedStyle(visual.querySelector('.bb-cinematic-art')).backgroundImage:"",
-                                          canonicalArtWidth:(visual.querySelector('.lotus-cinematic')||visual.querySelector('.bb-moon-disc')).getBoundingClientRect().width,
-                                          homepageLotusBackground:getComputedStyle(visual.querySelector('.lotus-cinematic')||visual.querySelector('.bb-moon-disc')).backgroundImage,
-                                          homepageLotusMask:getComputedStyle(visual.querySelector('.lotus-cinematic')||visual.querySelector('.bb-moon-disc')).maskImage,
+                                          canonicalArtWidth:(visual.querySelector('.lotus-cinematic')||visual.querySelector('.bb-moon-disc')||visual.querySelector('.bb-orb-core')||visual.querySelector('.bb-halo-center')).getBoundingClientRect().width,
+                                          homepageLotusBackground:getComputedStyle(visual.querySelector('.lotus-cinematic')||visual.querySelector('.bb-moon-disc')||visual.querySelector('.bb-orb-core')||visual.querySelector('.bb-halo-center')).backgroundImage,
+                                          homepageLotusMask:getComputedStyle(visual.querySelector('.lotus-cinematic')||visual.querySelector('.bb-moon-disc')||visual.querySelector('.bb-orb-core')||visual.querySelector('.bb-halo-center')).maskImage,
                                           canvasParent:el('#bbGlitterCanvas').parentElement.id};
                                   }""")
                                   assert metrics['stageH']>=max(290,.39*height),(device,scene,"stage",metrics)
@@ -191,9 +191,9 @@ jobs:
                                   assert metrics['navLeftEnd']<=metrics['navHeadingLeft']+2 and metrics['navHeadingRight']<=metrics['navRightStart']+2,(device,scene,"nav overlap",metrics)
                                   assert metrics['controlsTop']>=metrics['affirmationBottom']-2,(device,scene,"control overlap",metrics)
                                   if scene=='celestial_orb':
-                                      assert "sleep-breathing-suite/phoenix.webp" in metrics['sceneBackground'],metrics
+                                      assert page.locator('.bb-visual-orb .bb-orb-core').count()==1
                                   if scene=='aura_halo':
-                                      assert page.locator('.bb-butterfly-wing').count()==2
+                                      assert page.locator('.bb-visual-halo .bb-halo-layer').count()==3
                                   filename=f"{device}_{scene}.jpeg"
                                   screenshot=page.screenshot(type="jpeg",quality=60)
                                   (captures/filename).write_bytes(screenshot)
@@ -212,7 +212,7 @@ jobs:
                               page.close()
                       finally:browser.close()
               finally:httpd.shutdown()
-          print("PASS: original canonical ANEIRA lotus and moonlit lotus on four responsive viewports; no rejected visuals; preserved controls")
+          print("PASS: four luminous ANEIRA breathing scenes on responsive viewports; controls preserved")
           PY
       - name: Save mobile/tablet visual evidence
         if: always()
