@@ -74,6 +74,7 @@ jobs:
             for(const width of [375,390,430,768]){
               const ctx=await browser.newContext({viewport:{width,height:812},deviceScaleFactor:2,isMobile:width<601,hasTouch:width<601});
               const page=await ctx.newPage(),errors=[];let lastSave=null;
+              page.setDefaultTimeout(4500);
               page.on('pageerror',e=>errors.push(String(e)));
               await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
               await page.route('https://fonts.gstatic.com/**',r=>r.abort());
