@@ -18,4 +18,4 @@ jobs:
         with:
           python-version: '3.11'
       - name: Inspect original embedded Chamber files and Git revisions
-        run: python tools/disengagement_chamber_forensic.py
+        run: python tools/chamber_audio_diff.py
