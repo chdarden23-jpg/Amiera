@@ -25,7 +25,7 @@ def install_protocol_repair(stage):
     s=replace_one(s,"try{await request('/api/rumination/preferences',{skip_briefing:$('skipBriefing').checked});$('briefing').hidden=true;note('');$('vaultStart').focus()}","try{$('briefing').hidden=true;note('');$('vaultStart').focus()}",'remove skip persistence')
     p.write_text(s)
     p=root/"static"/"audio.js";s=p.read_text()
-    s=replace_one(s,'msg.rate=.90;msg.pitch=.82;msg.volume=this.voiceVolume;','msg.rate=1.65;msg.pitch=1.75;msg.volume=this.voiceVolume;','fast high-pitch speech')
+    s=replace_one(s,'msg.rate=.90;msg.pitch=.82;msg.volume=this.voiceVolume;','msg.rate=1.08;msg.pitch=1.32;msg.volume=this.voiceVolume;','fast high-pitch speech')
     s=replace_one(s,"const low=ctx.createBiquadFilter();low.type='lowpass';low.frequency.value=850;low.Q.value=.6;","const low=ctx.createBiquadFilter();low.type='lowpass';low.frequency.value=2100;low.Q.value=.6;",'brighten spectrum')
     s=replace_one(s,'source.start();lfo.start();this.nodes.push(source,lfo);',"""// High-frequency electronic interruption cue at controlled oscillator amplitude.
     const tone=ctx.createOscillator();tone.type='triangle';tone.frequency.value=910;
