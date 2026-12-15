@@ -1,0 +1,53 @@
+name: ANEIRA Breathing Source Audit
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths: ['.github/workflows/aneira-breathing-source-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Inspect internal dashboard orb and original artwork
+        run: |
+          python - <<'PY'
+          import ast,base64,io,re,zipfile
+          from pathlib import Path
+          s=Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(s[s.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):s.index('\n_CORE = ',s.index('PAYLOAD_PART_ONE = ('))].strip())
+          t=Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(t[t.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          b=io.BytesIO()
+          for segment in (one,two):
+              for i in range(0,len(segment),65535):
+                  b.write(base64.b85decode(segment[i:i+65535]))
+          with zipfile.ZipFile(b) as z:
+              names=z.namelist()
+              print('MATCHED ASSET PATHS')
+              for p in names:
+                  if re.search(r'(breath|bubble|lotus|orb|phoenix|butterfly|moon|home|dashboard|approved_stage)',p,re.I) and re.search(r'\.(png|webp|svg|jpe?g|html|css|js)$',p,re.I):
+                      print('PATH',p)
+              for p in names:
+                  if not p.endswith(('.html','.css','.js','.py')) or p.endswith('/'):continue
+                  if not any(k in p.lower() for k in ('dashboard','home','breath','public','sleep_suite')):continue
+                  if z.getinfo(p).file_size>850000:continue
+                  content=z.read(p).decode('utf-8','replace')
+                  lines=content.splitlines()
+                  hits=[]
+                  for n,line in enumerate(lines,1):
+                      if re.search(r'(lotus-breath-sphere|breathing-bubble|breathing_bubble|breath.orb|bb-orb|glow.orb|orb.core|bubble-ring|approved_(butterfly|phoenix)|breathing.*canvas)',line,re.I):
+                          hits.append((n,line.strip()[:850]))
+                  if hits:
+                      print('SOURCE',p,'SIZE',len(content),'HITS',len(hits))
+                      for n,line in hits[:35]:print('LINE',n,line)
+              for p in ['dashboard/index.html','dashboard/dashboard.html','static/css/breathing_bubble.css']:
+                  if p in names:
+                      c=z.read(p).decode('utf-8','replace')
+                      print('SOURCEHEAD',p,c[:1000])
+          PY
