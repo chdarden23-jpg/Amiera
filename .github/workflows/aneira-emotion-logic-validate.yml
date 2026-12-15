@@ -1,0 +1,50 @@
+name: ANEIRA Emotion Logic Luxury Validation
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths: ['aneira_emotion_logic_luxury.py','main.py','.github/workflows/aneira-emotion-logic-validate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Validate installer on actual packed assets
+        run: |
+          python -m py_compile aneira_emotion_logic_luxury.py main.py
+          python - <<'PY'
+          import ast,base64,io,tempfile,zipfile
+          from pathlib import Path
+          from aneira_emotion_logic_luxury import install_emotion_logic_luxury,MARKER
+          s=Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(s[s.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):s.index('\n_CORE = ',s.index('PAYLOAD_PART_ONE = ('))].strip())
+          t=Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(t[t.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          b=io.BytesIO()
+          for segment in (one,two):
+              for i in range(0,len(segment),65535):b.write(base64.b85decode(segment[i:i+65535]))
+          with tempfile.TemporaryDirectory() as d,zipfile.ZipFile(b) as z:
+              root=Path(d);z.extractall(root)
+              css=root/'dashboard/rumination_hub.css';py=root/'dashboard/rumination_hub.py'
+              original_css=css.read_text();original_py=py.read_text()
+              install_emotion_logic_luxury(root)
+              updated_css=css.read_text();updated_py=py.read_text()
+              assert updated_css.startswith(original_css)
+              assert MARKER in updated_css
+              assert updated_css.count(MARKER)==1
+              assert 'gemini-2.5-flash' in updated_py
+              assert 'gemini-3.5-flash-lite' not in updated_py
+              assert 'emotion_logic_entries' in updated_py
+              assert 'FERNET' in updated_py
+              assert 'rb-logic-card::before' in updated_css
+              assert 'rb-stage::before' in updated_css
+              assert 'rumination-hub' in updated_css
+              install_emotion_logic_luxury(root)
+              assert css.read_text()==updated_css and py.read_text()==updated_py
+              compile(updated_py,str(py),'exec')
+              print('PASS: luxury Emotion vs Logic; Gemini model IDs; unchanged persisted intelligence flow; idempotence')
+          PY
