@@ -56,8 +56,9 @@ jobs:
               css=(base/"static/css/breathing_bubble.css").read_text()
               assert 'ANEIRA_BREATHING_IMMERSIVE_V4' in css
               assert 'bb-cinematic-phoenix' in html and 'bb-cinematic-butterfly' in html
-              assert "approved_phoenix.webp') center" not in css
-              assert "approved_butterfly.webp') center" not in css
+              assert "bb-visual-orb::after" in css and "content:none!important" in css
+              assert "/recovery-studio/sleep-breathing-suite/phoenix.webp" in css
+              assert "/recovery-studio/sleep-breathing-suite/butterfly.webp" in css
               assert "stage.style.setProperty('--breath'" in (base/"static/js/breathing_bubble_controller.js").read_text()
               assert 'id="bbGlitterCanvas"' in html and html.count('bb-shared-orb')==3
               assert (base/"recovery_studio/sleep-breathing-suite/phoenix.webp").exists()
