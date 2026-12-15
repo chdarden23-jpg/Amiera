@@ -75,14 +75,14 @@ def install_home_surgical_polish(root: Path) -> None:
     # Remove only the obsolete subtitle entry; preserve the Rumination Hub label
     # and existing Cognitive Shuffle / Guided Reflection descriptions.
     subtitle = re.compile(
-        r"(?P<prefix>Cognitive\\s+Shuffle\\s*·\\s*)Emotion\\s+vs\\.?\\s+Logic\\s*·\\s*(?P<suffix>Guided\\s+Reflection)",
+        r"(?P<prefix>Cognitive\s+Shuffle\s*·\s*)Emotion\s+vs\.?\s+Logic\s*·\s*(?P<suffix>Guided\s+Reflection)",
         re.IGNORECASE,
     )
     html, count = subtitle.subn(
         lambda m: m.group("prefix") + m.group("suffix"), html, count=1
     )
     if not count and re.search(
-        r"Cognitive\\s+Shuffle[^<]{0,160}Emotion\\s+vs\\.?\\s+Logic[^<]{0,160}Guided\\s+Reflection",
+        r"Cognitive\s+Shuffle[^<]{0,160}Emotion\s+vs\.?\s+Logic[^<]{0,160}Guided\s+Reflection",
         html, re.IGNORECASE
     ):
         raise RuntimeError("ANEIRA home polish: obsolete Rumination subtitle format changed")
@@ -90,6 +90,6 @@ def install_home_surgical_polish(root: Path) -> None:
     if html.count("am-emotion-logic-tile") != 1:
         raise RuntimeError("ANEIRA home polish: expected one standalone Logic tile")
     if MARKER not in css:
-        css_path.write_text(css.rstrip() + "\\n" + CSS + "\\n", encoding="utf-8")
+        css_path.write_text(css.rstrip() + "\n" + CSS + "\n", encoding="utf-8")
     if html != html_path.read_text(encoding="utf-8"):
         html_path.write_text(html, encoding="utf-8")
