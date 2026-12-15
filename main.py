@@ -155,6 +155,8 @@ def _start_aneira():
     with _vault_tarfile.open(fileobj=io.BytesIO(base64.b64decode(_vault_encoded, validate=True)), mode='r:xz') as _vault_archive:
         _vault_archive.extractall(_vault_stage, filter='data')
     sys.path.insert(0, str(_vault_stage))
+    from aneira_vault_functional_repair import install_runtime_patch as _aneira_fix_shuffle
+    _aneira_fix_shuffle(_vault_stage)
     from aneira_golden_vault.router import install as _aneira_install_golden_vault
     _aneira_install_golden_vault(mod.app, mod.storage, mod.membership)
     # Restore ANEIRA's established dimensional plum/gold luxury visual system.
