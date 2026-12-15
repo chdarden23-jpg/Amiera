@@ -36,6 +36,14 @@ def install_protocol_repair(stage):
     tone.connect(toneGain);toneGain.connect(this.master);
     tone.start();toneLfo.start();
     source.start();lfo.start();this.nodes.push(source,lfo,tone,toneLfo);""",'high-frequency audio cue')
+    # Increase loudness, not frequency: preserve 910 Hz treble and 110 Hz bass.
+    # Gain stages are kept below unity and feed the existing master limiter/gain.
+    s=replace_one(s,"toneGain.gain.value=.038;","toneGain.gain.value=.075;",'treble loudness')
+    s=replace_one(s,"tone.start();toneLfo.start();","""const bass=ctx.createOscillator();bass.type='sine';bass.frequency.value=110;
+    const bassGain=ctx.createGain();bassGain.gain.value=.075;
+    bass.connect(bassGain);bassGain.connect(this.master);
+    bass.start();this.nodes.push(bass);
+    tone.start();toneLfo.start();""",'bass loudness')
     p.write_text(s)
     p=root/"router.py";s=p.read_text()
     s=replace_one(s,"Query(alias='duration', ge=3, le=10)","Query(alias='duration', ge=1, le=3)",'duration bounds')
