@@ -359,3 +359,54 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
    height:clamp(42px,5.8dvh,54px);
  }
 }
+
+/* MOBILE FOOTER ANCHOR — 14 Dec 2026
+   Keep the decorative footer at the bottom of the visible app viewport.
+   Any unused height belongs inside Today's Routine Steps, not below the art.
+   More or expanded routines grow the page normally without clipping. */
+@media(max-width:600px){
+ html:has(body.aneira-routines-luxe){
+   min-height:100%;
+   background:#f5c8c8;
+ }
+ body.aneira-routines-luxe{
+   min-height:100svh;
+   margin:0;
+ }
+ body.aneira-routines-luxe .shell{
+   min-height:100svh;
+   display:flex;
+   flex-direction:column;
+ }
+ body.aneira-routines-luxe .aneira-routine-dashboard{
+   flex:1 0 auto;
+   min-height:100svh;
+   height:auto;
+   display:flex;
+   flex-direction:column;
+   justify-content:flex-start;
+ }
+ body.aneira-routines-luxe .ar-today{
+   flex:1 0 auto;
+   display:flex;
+   flex-direction:column;
+   min-height:0;
+ }
+ body.aneira-routines-luxe .ar-list{
+   flex:1 0 auto;
+   min-height:0;
+   height:auto;
+   overflow:visible;
+ }
+ body.aneira-routines-luxe .ar-history{
+   flex:0 0 auto;
+ }
+ body.aneira-routines-luxe .ar-footer-art{
+   flex:0 0 auto;
+   margin-top:auto;
+   margin-bottom:0;
+ }
+ body.aneira-routines-luxe .aneira-routine-dashboard>#ar-message-slot:empty{
+   display:none;
+ }
+}
