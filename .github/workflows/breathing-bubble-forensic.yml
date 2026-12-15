@@ -17,3 +17,6 @@ jobs:
           python-version: '3.11'
       - name: Extract exact original Breathing Bubble layout and homepage
         run: python tools/breathing_repair_inspect.py
+
+      - name: Validate restored breathing interface, effects and unaffected engines
+        run: python tools/breathing_restoration_acceptance.py
