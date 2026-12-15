@@ -1043,7 +1043,7 @@ body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-pill{
  body.aneira-luxe-diary:not(.diary-opened) .diary-cover-stage:not([hidden]){
   display:flex!important;align-items:center!important;justify-content:center!important;
   box-sizing:border-box!important;width:100%!important;
-  height:min(84dvh,780px)!important;max-height:min(84dvh,780px)!important;
+  height:min(84dvh,calc((100vw - 8px)*1.5),780px)!important;max-height:min(84dvh,calc((100vw - 8px)*1.5),780px)!important;
   min-height:0!important;overflow:hidden!important
  }
  body.aneira-luxe-diary:not(.diary-opened) .diary-cover-stage:not([hidden]) .diary-cover{
