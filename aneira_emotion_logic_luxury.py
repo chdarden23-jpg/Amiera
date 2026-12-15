@@ -106,9 +106,9 @@ def install_emotion_logic_luxury(root: Path) -> None:
         return None
     models = [model] + (['gemini-3.1-flash-lite'] if model == 'gemini-3.5-flash-lite' else [])
 """
-    new="""    configured = os.environ.get('ANEIRA_RUMINATION_GEMINI_MODEL','gemini-2.5-flash').strip()
-    allowed = ('gemini-2.5-flash','gemini-2.5-flash-lite')
-    model = configured if configured in allowed else 'gemini-2.5-flash'
+    new="""    configured = os.environ.get('ANEIRA_RUMINATION_GEMINI_MODEL','gemini-3.5-flash-lite').strip()
+    allowed = ('gemini-3.5-flash-lite','gemini-3.8-flash')
+    model = configured if configured in allowed else 'gemini-3.5-flash-lite'
     models = [model] + [candidate for candidate in allowed if candidate != model]
 """
     if old in py:
