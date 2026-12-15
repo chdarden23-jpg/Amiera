@@ -452,3 +452,77 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
    min-height:clamp(175px,30svh,245px);
  }
 }
+
+
+/* IRONCLAD MOBILE VIEWPORT GRID — FINAL LAYOUT CORRECTION
+   A real viewport-sized track is required: min-height alone does not
+   allocate a definite flex size and previous flex:1 0 auto preserved an
+   oversized content-based minimum. Reserve a flexible grid track for
+   Today's Routine Steps; history + footer occupy the final two tracks.
+   Preserve every existing image, button, step, API and dialog. */
+@media(max-width:600px){
+ html:has(body.aneira-routines-luxe),
+ body.aneira-routines-luxe{
+   min-height:100%;
+ }
+ body.aneira-routines-luxe .shell{
+   display:block;
+   min-height:100%;
+   height:auto;
+ }
+ body.aneira-routines-luxe .aneira-routine-dashboard{
+   display:grid;
+   grid-template-columns:minmax(0,1fr);
+   grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;
+   align-content:stretch;
+   gap:clamp(4px,.65dvh,7px);
+   min-height:100vh;
+   min-height:100svh;
+   height:auto;
+   flex:none;
+   justify-content:normal;
+   padding-bottom:0;
+ }
+ body.aneira-routines-luxe .ar-top,
+ body.aneira-routines-luxe .ar-page-title,
+ body.aneira-routines-luxe .ar-progress,
+ body.aneira-routines-luxe .ar-options,
+ body.aneira-routines-luxe .ar-history,
+ body.aneira-routines-luxe .ar-footer-art{
+   flex:none;
+   min-width:0;
+ }
+ body.aneira-routines-luxe .ar-today{
+   grid-row:5;
+   min-height:clamp(235px,35svh,370px);
+   height:100%;
+   display:flex;
+   flex-direction:column;
+   flex:none;
+   align-self:stretch;
+ }
+ body.aneira-routines-luxe .ar-list{
+   flex:1 0 auto;
+   min-height:0;
+   height:auto;
+   overflow:visible;
+ }
+ body.aneira-routines-luxe .ar-history{
+   grid-row:6;
+   margin:0;
+   align-self:end;
+ }
+ body.aneira-routines-luxe .ar-footer-art{
+   grid-row:7;
+   margin-top:0;
+   margin-bottom:0;
+   align-self:end;
+ }
+ body.aneira-routines-luxe #ar-message-slot{
+   display:none;
+ }
+ body.aneira-routines-luxe #ar-message-slot:not(:empty):has(#message:not(:empty)){
+   display:block;
+   grid-row:8;
+ }
+}
