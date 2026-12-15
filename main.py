@@ -135,7 +135,10 @@ def _start_aneira():
     install_luxury_reflection_diary(root)
     from aneira_desktop import add_desktop_layout, install_desktop_layouts
     install_desktop_layouts(root)
-    # Restore only the historic Disengagement Chamber AudioEngine after all other installers.\n    from aneira_disengagement_original import restore_original_chamber_audio\n    restore_original_chamber_audio(root)\n    core = _CORE + "\nfrom aneira_desktop import add_desktop_layout\nANEIRA_REGISTRATION_HTML = add_desktop_layout(ANEIRA_REGISTRATION_HTML, 'create-account')\n"
+    # Restore only the historic Disengagement Chamber AudioEngine after all other installers.
+    from aneira_disengagement_original import restore_original_chamber_audio
+    restore_original_chamber_audio(root)
+    core = _CORE + "\nfrom aneira_desktop import add_desktop_layout\nANEIRA_REGISTRATION_HTML = add_desktop_layout(ANEIRA_REGISTRATION_HTML, 'create-account')\n"
     from aneira_signup_firstname import patch_signup_core, verify_signup_patch
     core=patch_signup_core(core)
     verify_signup_patch(core)
