@@ -658,6 +658,37 @@ def install_breathing_luxury(root: Path) -> None:
                     "if(s.prefs.soundscape_id==='chimes_only'||s.prefs.soundscape_id==='cues_only')")
     assert "x.id!=='cues_only'" in js
 
+    # Premium descriptions, sourced from the four real soundscape IDs.
+    # These are display-only copy; audio source, mixing and selection remain native.
+    soundcopy = {
+       "velvet_drone": "Warm, layered harmonics with a velvet-soft finish.",
+       "warm_brown": "Even, low-toned brown noise for an uninterrupted atmosphere.",
+       "tidal_swell": "Slow ocean swells that follow the rhythm of your breath.",
+       "velvet_rain": "Soft rain with a full, muted ambient texture.",
+    }
+    sound_intro = (
+        "const ANEIRA_SOUNDSCAPE_DETAILS="
+        + repr(soundcopy).replace("'", '"') + ";"
+    )
+    sound_anchor = "function drawSounds(){"
+    assert js.count(sound_anchor) == 1, "Soundscape drawer structure changed"
+    js = js.replace(sound_anchor, sound_intro + "\n" + sound_anchor, 1)
+    actual_sound_row = "option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,"
+    assert js.count(actual_sound_row) == 1, "Soundscape option renderer changed"
+    js = js.replace(actual_sound_row,
+        "option(grid,x.name,ANEIRA_SOUNDSCAPE_DETAILS[x.id]||x.subtitle,x.id===s.prefs.soundscape_id,", 1)
+
+    # The summary counts logged breathing time; do not imply measured calm.
+    assert js.count(" calm minutes · ") == 1
+    js = js.replace(" calm minutes · ", " breathing minutes · ", 1)
+    assert js.count(" sessions this week") == 1
+    js = js.replace(" sessions this week", " sessions in the last 7 days", 1)
+    assert js.count("Most helpful: ") == 1
+    js = js.replace("Most helpful: ", "Most helpful rhythm: ", 1)
+    assert "audio.startSessionAudio()" in js
+    assert "ANEIRA_SOUNDSCAPE_DETAILS[x.id]" in js
+
+
     js = "/* " + MARKER + " */\n" + js
 
     # IRONCLAD invariants: identical breathing engine and settings survive.
