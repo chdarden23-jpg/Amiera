@@ -557,3 +557,12 @@ body {
  .app-head{min-height:96px}
 }
 
+
+/* ANEIRA DAILY CHECK-IN — 2026-12-15 tiny mobile field corrections */
+@media(max-width:700px){
+ .feelings-panel::after{content:none}
+ .wellbeing-panel .sleep{grid-template-columns:minmax(0,0.75fr) minmax(0,1.6fr)}
+ .wellbeing-panel .sleep #sleep-quality{font-size:12px;padding-right:17px;text-overflow:clip}
+ #other-feeling,#custom-focus,#reflection{font-size:14px}
+ #other-feeling::placeholder,#custom-focus::placeholder,#reflection::placeholder{font-size:12px}
+}
