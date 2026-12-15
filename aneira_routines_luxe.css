@@ -410,3 +410,45 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
    display:none;
  }
 }
+
+
+/* IRONCLAD REFERENCE IMAGE — MOBILE ROUTINE PANEL HEIGHT / HISTORY POSITION
+   Existing approved artwork, copy, interaction hooks and APIs stay untouched.
+   Spare viewport space is assigned to Today's Routine Steps; Completion History
+   remains the last interactive section immediately above the decorative footer.
+   Expanded routines grow the document instead of being clipped. */
+@media(max-width:600px){
+ body.aneira-routines-luxe .aneira-routine-dashboard{
+   min-height:100svh;
+   height:auto;
+   display:flex;
+   flex-direction:column;
+   justify-content:flex-start;
+ }
+ body.aneira-routines-luxe .ar-today{
+   flex:1 0 auto;
+   display:flex;
+   flex-direction:column;
+   min-height:clamp(235px,35svh,370px);
+ }
+ body.aneira-routines-luxe .ar-list{
+   flex:1 0 auto;
+   height:auto;
+   min-height:0;
+   max-height:none;
+   overflow:visible;
+ }
+ body.aneira-routines-luxe .ar-history{
+   flex:0 0 auto;
+   margin-top:0;
+ }
+ body.aneira-routines-luxe .ar-footer-art{
+   flex:0 0 auto;
+   margin-top:0;
+ }
+}
+@media(max-width:600px) and (max-height:700px){
+ body.aneira-routines-luxe .ar-today{
+   min-height:clamp(175px,30svh,245px);
+ }
+}
