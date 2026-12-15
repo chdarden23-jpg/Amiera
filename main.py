@@ -157,6 +157,8 @@ def _start_aneira():
     sys.path.insert(0, str(_vault_stage))
     from aneira_vault_functional_repair import install_runtime_patch as _aneira_fix_shuffle
     _aneira_fix_shuffle(_vault_stage)
+    from aneira_vault_protocol_repair import install_protocol_repair as _aneira_restore_shuffle_protocol
+    _aneira_restore_shuffle_protocol(_vault_stage)
     from aneira_golden_vault.router import install as _aneira_install_golden_vault
     _aneira_install_golden_vault(mod.app, mod.storage, mod.membership)
     # Restore ANEIRA's established dimensional plum/gold luxury visual system.
