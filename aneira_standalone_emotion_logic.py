@@ -275,7 +275,7 @@ def install_standalone_emotion_logic(root: Path) -> None:
     else:
         assert html.count('am-emotion-logic-tile')==1
         # Repair a preexisting standalone tile with the canonical independent URL.
-        html=re.sub(r'<a\\b[^>]*class="[^"]*am-emotion-logic-tile[^"]*"[^>]*>',
+        html=re.sub(r'<a\b[^>]*class="[^"]*am-emotion-logic-tile[^"]*"[^>]*>',
                     lambda m:re.sub(r'href="[^"]*"', 'href="/emotion-vs-logic"', m.group()),
                     html,count=1)
         index.write_text(html,encoding='utf-8')
