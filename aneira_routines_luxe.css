@@ -113,416 +113,93 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
 @media(prefers-reduced-motion:reduce){body.aneira-routines-luxe *{animation:none!important;transition:none!important}}
 
 
-/* Final iPhone visual balance: keep the artwork anchored to the full screen;
-   enlarge active controls without expanding the navigation or altering data. */
-@media(max-width:600px){
- body.aneira-routines-luxe .aneira-routine-dashboard{min-height:100dvh;gap:clamp(7px,1.1dvh,12px);}
- body.aneira-routines-luxe .ar-page-title{font-size:clamp(20px,5.3vw,25px);}
- body.aneira-routines-luxe .ar-progress{min-height:99px;}
- body.aneira-routines-luxe .ar-progress h2{font-size:20px;}
- body.aneira-routines-luxe .ar-progress-caption strong{font-size:30px;}
- body.aneira-routines-luxe .ar-options .ar-option{min-height:72px;}
- body.aneira-routines-luxe .ar-options .ar-option strong{font-size:clamp(13px,3.55vw,17px);}
- body.aneira-routines-luxe .ar-options .ar-option small{font-size:10px;}
- body.aneira-routines-luxe .ar-today{min-height:clamp(196px,26dvh,240px);}
- body.aneira-routines-luxe .ar-today>h2{font-size:clamp(21px,5.2vw,25px);margin-bottom:9px;}
- body.aneira-routines-luxe .ar-routine-details>summary{min-height:46px;}
- body.aneira-routines-luxe .ar-routine-name{font-size:clamp(14px,3.8vw,17px);}
- body.aneira-routines-luxe .ar-routine-count{font-size:11px;}
- body.aneira-routines-luxe .ar-history>summary{min-height:65px;}
- body.aneira-routines-luxe .ar-history strong{font-size:20px;}
- body.aneira-routines-luxe .ar-footer-art{height:clamp(69px,10dvh,92px);margin-top:auto;}
- body.aneira-routines-luxe .ar-lotus{-webkit-mask-image:radial-gradient(ellipse at center,#000 55%,transparent 95%);mask-image:radial-gradient(ellipse at center,#000 55%,transparent 95%);}
-}
-@media(max-height:700px) and (max-width:600px){
- body.aneira-routines-luxe .ar-top{height:64px}
- body.aneira-routines-luxe .ar-today{min-height:175px}
- body.aneira-routines-luxe .ar-list{max-height:23dvh}
- body.aneira-routines-luxe .ar-footer-art{height:55px}
-}
-
-
-/* SURGICAL MOBILE DENSITY — 14 Dec 2026
-   Resize existing approved panels only. Do not alter colors, artwork,
-   typography families, content, inputs, persistence, or dashboard architecture.
-   Three collapsed routines must remain visible without an inner scroll box;
-   additional/expanded routines may extend the page naturally. */
-@media (max-width: 600px) {
+/* ANEIRA ROUTINES — SINGLE CANONICAL MOBILE LAYOUT
+   All conflicting mobile patches after the original design removed.
+   Seven explicit page tracks; flexible routine track consumes remaining height.
+   Existing artwork, routine list, dialogs, preset hooks and APIs unchanged. */
+@media (max-width:600px) {
+ html:has(body.aneira-routines-luxe) { min-height:100%; }
+ body.aneira-routines-luxe { min-height:100dvh; margin:0; }
+ body.aneira-routines-luxe .shell {
+   display:block;
+   min-height:100dvh;
+   height:auto;
+   padding:0;
+ }
  body.aneira-routines-luxe .aneira-routine-dashboard {
-   min-height:0;
-   gap:clamp(4px,.65dvh,7px);
-   padding:0 7px 0;
+   display:grid;
+   grid-template-columns:minmax(0,1fr);
+   grid-template-rows:auto auto auto auto minmax(max-content,1fr) auto auto;
+   align-content:stretch;
+   min-height:100dvh;
+   height:100dvh;
+   gap:clamp(5px,.7dvh,9px);
+   padding:0 7px;
  }
- body.aneira-routines-luxe .ar-top {
-   height:clamp(55px,8dvh,66px);
-   margin:0 -7px -3px;
- }
- body.aneira-routines-luxe .ar-page-title {
-   font-size:clamp(17px,4.8vw,23px);
-   line-height:1.05;
-   padding:1px 0 5px;
-   margin:0;
- }
- body.aneira-routines-luxe .ar-page-title:after {
-   bottom:-4px;
-   font-size:11px;
- }
+ body.aneira-routines-luxe .ar-top {height:clamp(62px,8dvh,78px);margin:0 -7px -3px;}
+ body.aneira-routines-luxe .ar-page-title {font-size:clamp(19px,5vw,25px);padding:2px 0 7px;}
  body.aneira-routines-luxe .ar-progress {
    min-height:0;
-   grid-template-columns:clamp(68px,21vw,82px) minmax(0,1fr);
-   padding:5px 9px;
-   gap:5px;
-   border-radius:14px;
+   grid-template-columns:clamp(74px,22vw,95px) minmax(0,1fr);
+   padding:6px 9px;
  }
- body.aneira-routines-luxe .ar-lotus {
-   min-height:0;
-   height:clamp(61px,8.6dvh,72px);
-   max-height:72px;
- }
- body.aneira-routines-luxe .ar-progress-copy {padding:0 2px;}
- body.aneira-routines-luxe .ar-progress h2 {
-   font-size:clamp(15px,4vw,18px);
-   line-height:1.05;
-   margin:0 0 1px;
- }
- body.aneira-routines-luxe .ar-progress-caption {
-   gap:6px;
-   align-items:baseline;
- }
- body.aneira-routines-luxe .ar-progress-caption strong {
-   font-size:clamp(24px,6.6vw,29px);
-   line-height:1.02;
- }
- body.aneira-routines-luxe .ar-progress-caption span {
-   font-size:clamp(10px,2.65vw,12px);
-   line-height:1.06;
- }
- body.aneira-routines-luxe .ar-track {
-   height:8px;
-   margin:5px 0 0;
- }
- body.aneira-routines-luxe .ar-options {
-   gap:7px;
- }
- body.aneira-routines-luxe .ar-options .ar-option {
-   min-height:0;
-   height:clamp(46px,6.65dvh,57px);
-   gap:6px;
-   padding:4px 6px;
-   border-radius:13px;
- }
- body.aneira-routines-luxe .ar-option-art {
-   width:clamp(25px,7.8vw,32px);
-   height:clamp(28px,8vw,34px);
- }
- body.aneira-routines-luxe .ar-options .ar-option strong {
-   font-size:clamp(12px,3.35vw,16px);
-   line-height:1.05;
- }
- body.aneira-routines-luxe .ar-options .ar-option small {
-   font-size:clamp(9px,2.28vw,11px);
-   line-height:1.05;
-   margin-top:2px;
- }
+ body.aneira-routines-luxe .ar-lotus {min-height:66px;height:clamp(68px,9dvh,85px);}
+ body.aneira-routines-luxe .ar-progress h2 {font-size:clamp(17px,4.5vw,22px);}
+ body.aneira-routines-luxe .ar-progress-caption strong {font-size:clamp(26px,7vw,34px);}
+ body.aneira-routines-luxe .ar-progress-caption span {font-size:clamp(10px,2.7vw,13px);}
+ body.aneira-routines-luxe .ar-track {height:9px;margin-top:6px;}
+ body.aneira-routines-luxe .ar-options {gap:8px;}
+ body.aneira-routines-luxe .ar-option {min-height:clamp(52px,7dvh,70px);padding:5px 7px;}
+ body.aneira-routines-luxe .ar-option-art {width:clamp(27px,8vw,35px);height:clamp(30px,8vw,38px);}
+ body.aneira-routines-luxe .ar-option strong {font-size:clamp(12px,3.6vw,17px);}
+ body.aneira-routines-luxe .ar-option small {font-size:clamp(9px,2.5vw,11px);}
  body.aneira-routines-luxe .ar-today {
-   min-height:0;
-   padding:7px 7px 8px;
-   border-radius:14px;
+   grid-row:5;
+   min-height:clamp(245px,36dvh,390px);
+   height:auto;
+   align-self:stretch;
+   display:flex;
+   flex-direction:column;
+   padding:8px 8px 10px;
  }
- body.aneira-routines-luxe .ar-today>h2 {
-   font-size:clamp(18px,4.6vw,22px);
-   line-height:1.05;
-   margin:0 0 6px;
- }
+ body.aneira-routines-luxe .ar-today>h2 {font-size:clamp(20px,5vw,26px);margin:0 0 8px;}
  body.aneira-routines-luxe .ar-list {
+   flex:1 0 auto;
    max-height:none;
+   min-height:0;
    height:auto;
    overflow:visible;
-   overscroll-behavior:auto;
-   padding:1px 2px 2px;
  }
- body.aneira-routines-luxe #routine-list {
-   gap:5px;
- }
- body.aneira-routines-luxe .ar-routine-details>summary {
-   min-height:0;
-   height:clamp(34px,5dvh,41px);
-   padding:4px 8px;
-   gap:7px;
- }
- body.aneira-routines-luxe .ar-routine-indicator {
-   width:24px;
-   height:24px;
- }
- body.aneira-routines-luxe .ar-routine-name {
-   font-size:clamp(12px,3.4vw,15px);
-   line-height:1.1;
- }
- body.aneira-routines-luxe .ar-routine-count {
-   font-size:10px;
- }
- body.aneira-routines-luxe .ar-chevron {
-   font-size:22px;
- }
- body.aneira-routines-luxe .ar-history {
-   min-height:0;
-   margin-top:0;
-   border-radius:14px;
- }
- body.aneira-routines-luxe .ar-history>summary {
-   min-height:0;
-   height:clamp(43px,6.5dvh,54px);
-   padding:5px 9px;
-   gap:8px;
- }
- body.aneira-routines-luxe .ar-history-icon {
-   width:34px;
-   height:33px;
-   background-size:29px 31px;
- }
- body.aneira-routines-luxe .ar-history strong {
-   font-size:clamp(15px,3.75vw,18px);
-   line-height:1.05;
- }
- body.aneira-routines-luxe .ar-history small {
-   font-size:clamp(9px,2.25vw,11px);
-   line-height:1.08;
-   margin-top:1px;
- }
+ body.aneira-routines-luxe #routine-list {gap:clamp(7px,1dvh,11px);}
+ body.aneira-routines-luxe .ar-routine-details>summary {min-height:clamp(43px,6dvh,56px);}
+ body.aneira-routines-luxe .ar-routine-name {font-size:clamp(13px,3.7vw,17px);}
+ body.aneira-routines-luxe .ar-history {grid-row:6;min-height:0;margin:0;}
+ body.aneira-routines-luxe .ar-history>summary {min-height:clamp(52px,7dvh,68px);padding:6px 9px;}
+ body.aneira-routines-luxe .ar-history strong {font-size:clamp(17px,4.4vw,22px);}
+ body.aneira-routines-luxe .ar-history small {font-size:clamp(10px,2.6vw,12px);}
  body.aneira-routines-luxe .ar-footer-art {
-   height:clamp(42px,7dvh,62px);
-   min-height:0;
+   grid-row:7;
+   height:clamp(54px,8dvh,84px);
    margin:0 -7px;
-   flex:none;
+   align-self:end;
  }
-}
-@media(max-width:600px) and (max-height:700px) {
- body.aneira-routines-luxe .ar-top {height:53px;}
- body.aneira-routines-luxe .ar-lotus {height:57px;}
- body.aneira-routines-luxe .ar-options .ar-option {height:45px;}
- body.aneira-routines-luxe .ar-routine-details>summary {height:34px;}
- body.aneira-routines-luxe .ar-history>summary {height:43px;}
- body.aneira-routines-luxe .ar-footer-art {height:40px;}
-}
-
-
-/* MOBILE VIEWPORT DISTRIBUTION: use the existing empty routine area as the
-   flexible spacer, not a blank strip beneath the decorative footer.
-   Keep all existing artwork, typography, rows and interactions unchanged. */
-@media (max-width:600px) {
- body.aneira-routines-luxe .aneira-routine-dashboard {
-   min-height:100dvh;
-   display:flex;
-   flex-direction:column;
+ body.aneira-routines-luxe #ar-message-slot {
+   position:fixed;
+   z-index:5;
+   left:8px;
+   right:8px;
+   bottom:8px;
+   pointer-events:none;
  }
- body.aneira-routines-luxe .ar-today {
-   flex:1 0 auto;
-   display:flex;
-   flex-direction:column;
- }
- body.aneira-routines-luxe .ar-list {
-   flex:1 0 auto;
- }
- body.aneira-routines-luxe .ar-footer-art {
-   margin-top:auto;
- }
-}
-
-
-/* FINAL MOBILE BALANCE: do not turn missing routine rows into a giant empty
-   Today's Steps panel. Distribute free height across the dashboard sections. */
-@media(max-width:600px) {
- body.aneira-routines-luxe .aneira-routine-dashboard {
-   min-height:100dvh;
-   height:auto;
-   justify-content:space-between;
-   row-gap:clamp(8px,1.2dvh,16px);
- }
- body.aneira-routines-luxe .ar-today {
-   flex:0 0 auto;
-   min-height:0;
-   display:block;
- }
- body.aneira-routines-luxe .ar-list {
-   flex:none;
-   height:auto;
-   min-height:0;
- }
- body.aneira-routines-luxe .ar-footer-art {
-   flex:none;
-   margin-top:0;
- }
- body.aneira-routines-luxe #routine-list {
-   gap:clamp(7px,1.05dvh,12px);
- }
- body.aneira-routines-luxe .ar-routine-details>summary {
-   height:clamp(42px,5.8dvh,54px);
- }
-}
-
-/* MOBILE FOOTER ANCHOR — 14 Dec 2026
-   Keep the decorative footer at the bottom of the visible app viewport.
-   Any unused height belongs inside Today's Routine Steps, not below the art.
-   More or expanded routines grow the page normally without clipping. */
-@media(max-width:600px){
- html:has(body.aneira-routines-luxe){
-   min-height:100%;
-   background:#f5c8c8;
- }
- body.aneira-routines-luxe{
-   min-height:100svh;
-   margin:0;
- }
- body.aneira-routines-luxe .shell{
-   min-height:100svh;
-   display:flex;
-   flex-direction:column;
- }
- body.aneira-routines-luxe .aneira-routine-dashboard{
-   flex:1 0 auto;
-   min-height:100svh;
-   height:auto;
-   display:flex;
-   flex-direction:column;
-   justify-content:flex-start;
- }
- body.aneira-routines-luxe .ar-today{
-   flex:1 0 auto;
-   display:flex;
-   flex-direction:column;
-   min-height:0;
- }
- body.aneira-routines-luxe .ar-list{
-   flex:1 0 auto;
-   min-height:0;
-   height:auto;
-   overflow:visible;
- }
- body.aneira-routines-luxe .ar-history{
-   flex:0 0 auto;
- }
- body.aneira-routines-luxe .ar-footer-art{
-   flex:0 0 auto;
-   margin-top:auto;
-   margin-bottom:0;
- }
- body.aneira-routines-luxe .aneira-routine-dashboard>#ar-message-slot:empty{
-   display:none;
- }
-}
-
-
-/* IRONCLAD REFERENCE IMAGE — MOBILE ROUTINE PANEL HEIGHT / HISTORY POSITION
-   Existing approved artwork, copy, interaction hooks and APIs stay untouched.
-   Spare viewport space is assigned to Today's Routine Steps; Completion History
-   remains the last interactive section immediately above the decorative footer.
-   Expanded routines grow the document instead of being clipped. */
-@media(max-width:600px){
- body.aneira-routines-luxe .aneira-routine-dashboard{
-   min-height:100svh;
-   height:auto;
-   display:flex;
-   flex-direction:column;
-   justify-content:flex-start;
- }
- body.aneira-routines-luxe .ar-today{
-   flex:1 0 auto;
-   display:flex;
-   flex-direction:column;
-   min-height:clamp(235px,35svh,370px);
- }
- body.aneira-routines-luxe .ar-list{
-   flex:1 0 auto;
-   height:auto;
-   min-height:0;
-   max-height:none;
-   overflow:visible;
- }
- body.aneira-routines-luxe .ar-history{
-   flex:0 0 auto;
-   margin-top:0;
- }
- body.aneira-routines-luxe .ar-footer-art{
-   flex:0 0 auto;
-   margin-top:0;
+ body.aneira-routines-luxe #ar-message-slot:has(#message:not(:empty)) {
+   background:#fff8ee;
+   border:1px solid #daa24b;
+   border-radius:12px;
+   padding:7px;
  }
 }
 @media(max-width:600px) and (max-height:700px){
- body.aneira-routines-luxe .ar-today{
-   min-height:clamp(175px,30svh,245px);
- }
-}
-
-
-/* IRONCLAD MOBILE VIEWPORT GRID — FINAL LAYOUT CORRECTION
-   A real viewport-sized track is required: min-height alone does not
-   allocate a definite flex size and previous flex:1 0 auto preserved an
-   oversized content-based minimum. Reserve a flexible grid track for
-   Today's Routine Steps; history + footer occupy the final two tracks.
-   Preserve every existing image, button, step, API and dialog. */
-@media(max-width:600px){
- html:has(body.aneira-routines-luxe),
- body.aneira-routines-luxe{
-   min-height:100%;
- }
- body.aneira-routines-luxe .shell{
-   display:block;
-   min-height:100%;
-   height:auto;
- }
- body.aneira-routines-luxe .aneira-routine-dashboard{
-   display:grid;
-   grid-template-columns:minmax(0,1fr);
-   grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;
-   align-content:stretch;
-   gap:clamp(4px,.65dvh,7px);
-   min-height:100vh;
-   min-height:100svh;
-   height:auto;
-   flex:none;
-   justify-content:normal;
-   padding-bottom:0;
- }
- body.aneira-routines-luxe .ar-top,
- body.aneira-routines-luxe .ar-page-title,
- body.aneira-routines-luxe .ar-progress,
- body.aneira-routines-luxe .ar-options,
- body.aneira-routines-luxe .ar-history,
- body.aneira-routines-luxe .ar-footer-art{
-   flex:none;
-   min-width:0;
- }
- body.aneira-routines-luxe .ar-today{
-   grid-row:5;
-   min-height:clamp(235px,35svh,370px);
-   height:100%;
-   display:flex;
-   flex-direction:column;
-   flex:none;
-   align-self:stretch;
- }
- body.aneira-routines-luxe .ar-list{
-   flex:1 0 auto;
-   min-height:0;
-   height:auto;
-   overflow:visible;
- }
- body.aneira-routines-luxe .ar-history{
-   grid-row:6;
-   margin:0;
-   align-self:end;
- }
- body.aneira-routines-luxe .ar-footer-art{
-   grid-row:7;
-   margin-top:0;
-   margin-bottom:0;
-   align-self:end;
- }
- body.aneira-routines-luxe #ar-message-slot{
-   display:none;
- }
- body.aneira-routines-luxe #ar-message-slot:not(:empty):has(#message:not(:empty)){
-   display:block;
-   grid-row:8;
- }
+ body.aneira-routines-luxe .ar-today {min-height:235px;}
+ body.aneira-routines-luxe .ar-top {height:58px;}
+ body.aneira-routines-luxe .ar-footer-art {height:46px;}
 }
