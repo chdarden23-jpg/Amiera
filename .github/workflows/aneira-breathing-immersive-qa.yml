@@ -172,6 +172,7 @@ jobs:
 
                                   assert 'aneira_lotus_cinematic_blended.png' in metrics['homepageLotusBackground'],(device,scene,'original homepage image',metrics)
                                   assert metrics['canonicalArtWidth']>=width*.85,(device,scene,'source artwork must not collapse to zero width',metrics)
+                                  assert metrics['orbW']>=min(width*.48,200),(device,scene,'breathing orb must be visibly sized',metrics)
                                   assert metrics['homepageLotusMask']=='none',(device,scene,'use unmasked approved transparent original',metrics)
                                   assert metrics['navLeftEnd']<=metrics['navHeadingLeft']+2 and metrics['navHeadingRight']<=metrics['navRightStart']+2,(device,scene,"nav overlap",metrics)
                                   assert metrics['controlsTop']>=metrics['affirmationBottom']-2,(device,scene,"control overlap",metrics)
