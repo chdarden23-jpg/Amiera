@@ -1406,7 +1406,7 @@ body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="su
 /* The top pen baseline was displaced from the first printed rule by the
    prior 11%-of-width padding. Correct only that offset. */
 body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper{
- padding:calc(11% - 3px) 7.3% 6%!important;
+ padding:calc(11% + 22px) 7.3% 6%!important;
 }
 /* Number belongs inside the unornamented writing corner. */
 body.aneira-luxe-diary[data-diary-view="write"] .diary-paper-head{
