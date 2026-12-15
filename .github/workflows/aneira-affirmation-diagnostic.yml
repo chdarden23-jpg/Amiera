@@ -35,7 +35,7 @@ jobs:
                       lines=z.read(p).decode('utf-8').splitlines()
                       print('===FILE',p,'LINES',len(lines))
                       if p.endswith('affirmation_intelligence.py'):
-                          print('\n'.join(f'{i+1}: {l}' for i,l in enumerate(lines) if (('def compose_daily' in l) or ('def load_daily' in l) or ('lead_in' in l) or ('full_text' in l) or ('mirror_text' in l) or ('grounding_text' in l) or ('BANNED' in l) or ('class ' in l)))
+                          print('\n'.join(f'{i+1}: {l}' for i,l in enumerate(lines) if any(k in l for k in ('def compose_daily','def load_daily','lead_in','full_text','mirror_text','grounding_text','BANNED','class '))))
                           for i,l in enumerate(lines):
                               if 'def compose_daily' in l:
                                   print('COMPOSE_CONTEXT', '\n'.join(f'{j+1}: {lines[j]}' for j in range(max(0,i-8),min(len(lines),i+90))))
