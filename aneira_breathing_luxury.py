@@ -311,6 +311,7 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
 .breathing-hub .bb-visual:not(.is-active),.breathing-hub .bb-visual[hidden]{display:none!important}
 .breathing-hub .bb-visual::before{content:"";position:absolute;inset:-8%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 46% 35%,rgba(170,73,160,.28),transparent 63%),linear-gradient(135deg,rgba(36,7,48,.72),rgba(58,16,67,.32));}
 .breathing-hub .bb-visual-lotus .lotus-stage{position:relative;display:grid;place-items:center;inset:auto;width:100%;height:100%;overflow:hidden;isolation:isolate}
+.breathing-hub .bb-visual-lotus .lotus-stage{--breath:inherit}
 .breathing-hub .bb-visual-lotus .lotus-stage::before{content:"";position:absolute;inset:-7%;z-index:0;background:url('/static/aneira_lotus_cinematic_blended.png') center/cover no-repeat;filter:blur(26px) brightness(.5);opacity:.48;transform:scale(1.08)}
 .breathing-hub .bb-visual-lotus .lotus-cinematic{position:absolute;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important;background:url('/static/aneira_lotus_cinematic_blended.png') center/contain no-repeat!important;opacity:1!important;filter:saturate(1.1) drop-shadow(0 0 21px rgba(239,172,101,.36))!important}
 .breathing-hub .bb-visual-lotus .lotus-art{opacity:0!important;visibility:hidden}
@@ -385,6 +386,8 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
   const homeLotus=$('bbLotusStage').querySelector('.bb-visual-lotus');
   if(homeLotus){
    homeLotus.style.setProperty('--breath',s.expand.toFixed(4));
+   const innerLotusStage=homeLotus.querySelector('.lotus-stage');
+   if(innerLotusStage)innerLotusStage.style.setProperty('--breath',s.expand.toFixed(4));
    for(const petal of homeLotus.querySelectorAll('.lotus-petal')){
     const a=parseFloat(petal.style.getPropertyValue('--angle'))||0;
     const o=parseFloat(petal.style.getPropertyValue('--open'))||0;
@@ -501,6 +504,7 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     assert html.index('id="bbGlitterCanvas"') > html.index('id="bbLotusStage"')
     assert "stage=$('bbLotusStage')" in js and "audio.startSessionAudio()" in js
     assert "stage.style.setProperty('--breath',s.expand.toFixed(4))" in js
+    assert "innerLotusStage.style.setProperty('--breath',s.expand.toFixed(4))" in js
 
     template.write_text(html, encoding="utf-8")
     styles.write_text(css, encoding="utf-8")
