@@ -295,8 +295,10 @@ def install_standalone_emotion_logic(root: Path) -> None:
     if bad_js_return + r'\n' in backend:
         backend=backend.replace(bad_js_return + r'\n',
                                 bad_js_return + '\n',1)
-    assert "@router.post('/api/rumination/logic')" in backend
-    assert "@router.post('/api/rumination/vault/{entry_id}')" in backend
+    assert ("@router.post('/api/rumination/logic')" in backend or
+            "@router.post('/api/emotion-logic/analyze')" in backend)
+    assert ("@router.post('/api/rumination/vault/{entry_id}')" in backend or
+            "@router.post('/api/emotion-logic/vault/{entry_id}')" in backend)
     assert "def _user(request: Request)" in backend
     assert "FERNET" in backend
     assert "class LogicInput" in backend
