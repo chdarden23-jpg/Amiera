@@ -4,6 +4,8 @@ from pathlib import Path
 sys.path.insert(0,str(Path.cwd()))
 os.environ.setdefault("ANEIRA_DATABASE",str(Path(tempfile.gettempdir())/"aneira_chamber_ci.sqlite3"))
 os.environ.setdefault("ANEIRA_DB_BACKEND","sqlite")
+from cryptography.fernet import Fernet
+os.environ["ANEIRA_ENCRYPTION_KEY"]=Fernet.generate_key().decode("ascii")
 import main
 from aneira_disengagement_original import ORIGINAL_AUDIO_ENGINE
 assets=list(Path(tempfile.gettempdir()).glob("aneira_membership_*/static/js/disengagement_engine.js"))
