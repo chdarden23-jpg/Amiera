@@ -7,7 +7,7 @@ body.aneira-routines-luxe .shell>.tool-nav{display:none}
 body.aneira-routines-luxe .aneira-routine-dashboard{width:100%;min-width:0;padding:0 9px 5px;display:flex;flex-direction:column;gap:9px}
 body.aneira-routines-luxe .ar-top{height:clamp(74px,10dvh,117px);margin:0 -9px -5px;position:relative}
 body.aneira-routines-luxe .ar-header-art{width:100%;height:100%;background:url("/dashboard/aneira_routine_banner.webp") center center/100% 100% no-repeat,linear-gradient(115deg,#7c1241,#5d0a35 50%,#7c1241)}
-body.aneira-routines-luxe .ar-home{position:absolute;z-index:3;top:50%;left:10px;transform:translateY(-50%);width:auto;height:auto;min-width:64px;min-height:36px;padding:8px 11px;display:flex;align-items:center;justify-content:center;border:1px solid #e7bd72;border-radius:999px;background:linear-gradient(145deg,#69103b,#450b30);box-shadow:0 1px 5px #31051d99;color:#fff4df;font:600 clamp(12px,3.4vw,15px)/1 Georgia,serif;text-decoration:none;outline-offset:2px}
+body.aneira-routines-luxe .ar-home{position:absolute;z-index:3;top:50%;left:10px;transform:translateY(-50%);width:auto;height:auto;min-width:64px;min-height:44px;padding:8px 11px;display:flex;align-items:center;justify-content:center;border:1px solid #e7bd72;border-radius:999px;background:linear-gradient(145deg,#69103b,#450b30);box-shadow:0 1px 5px #31051d99;color:#fff4df;font:600 clamp(12px,3.4vw,15px)/1 Georgia,serif;text-decoration:none;outline-offset:2px}
 body.aneira-routines-luxe .ar-page-title{color:#64163e;margin:0;text-align:center;padding:3px 0 8px;font:italic 600 clamp(21px,4.8vw,35px)/1.04 Georgia,serif;letter-spacing:-.02em;position:relative}
 body.aneira-routines-luxe .ar-page-title:after{content:"❦";position:absolute;bottom:-3px;left:0;right:0;text-align:center;color:#c18740;font:16px Georgia,serif;text-shadow:0 0 6px #fbe6a0}
 body.aneira-routines-luxe .ar-ornate{position:relative;isolation:isolate;border:1px solid #d29a4d;border-radius:20px;background:radial-gradient(ellipse 70% 90% at 10% 0%,#fffdf9,transparent 93%),linear-gradient(150deg,#fff8ed,#fff0e4 58%,#f8d8c5);box-shadow:inset 0 0 0 2px #ffe8c6,inset 0 0 0 4px #ce974e50,0 2px 7px #9b455248,0 0 6px #f6c37b}
@@ -38,7 +38,7 @@ body.aneira-routines-luxe #routine-list{display:grid;gap:7px;margin:0}
 body.aneira-routines-luxe #routine-list>.routine-item{padding:0;margin:0;border:0;min-width:0}
 body.aneira-routines-luxe .ar-routine-details{border:1px solid #d6a158;border-radius:99px;background:linear-gradient(#fffaf1,#ffe7d8);box-shadow:0 2px 3px #9f525444,inset 0 1px #fff;overflow:hidden}
 body.aneira-routines-luxe .ar-routine-details[open]{border-radius:15px}
-body.aneira-routines-luxe .ar-routine-details>summary{min-height:40px;padding:5px 10px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+body.aneira-routines-luxe .ar-routine-details>summary{min-height:44px;padding:5px 10px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
 body.aneira-routines-luxe .ar-routine-details>summary::-webkit-details-marker{display:none}
 body.aneira-routines-luxe .ar-routine-details>summary::marker{content:""}
 body.aneira-routines-luxe .ar-routine-indicator{width:27px;height:27px;display:grid;place-items:center;flex:none;border:2px solid #b97836;border-radius:7px;background:linear-gradient(#fffbf3,#ffe9d6)}
@@ -46,10 +46,10 @@ body.aneira-routines-luxe .ar-routine-indicator.complete{background:linear-gradi
 body.aneira-routines-luxe .ar-routine-indicator.complete:after{content:"✓";color:#fff8ee;font:bold 19px Georgia,serif;text-shadow:0 1px #9b5c25}
 body.aneira-routines-luxe .ar-routine-name{font:500 clamp(13px,3.3vw,20px)/1.14 Georgia,serif;color:#61143a;flex:1;min-width:0;overflow-wrap:anywhere}
 body.aneira-routines-luxe .ar-routine-count{font:600 10px Georgia,serif;color:#9d634a;white-space:nowrap}
-body.aneira-routines-luxe .ar-chevron{color:#67183f;font:400 27px Georgia,serif;margin-left:auto;flex:none;transition:transform .18s}
+body.aneira-routines-luxe .ar-chevron{color:#67183f;font:400 27px Georgia,serif;margin-left:0;min-width:24px;text-align:center;flex:none;transition:transform .18s}
 body.aneira-routines-luxe [open]>summary>.ar-chevron{transform:rotate(90deg)}
 body.aneira-routines-luxe .ar-step-list{padding:5px 10px 8px 42px;border-top:1px solid #dba970;background:linear-gradient(#fffaf1,#ffe8da)}
-body.aneira-routines-luxe .ar-step-list .routine-step{font:400 12px/1.3 Georgia,serif;color:#54213f;display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #ecd2bc;min-width:0}
+body.aneira-routines-luxe .ar-step-list .routine-step{min-height:44px;font:400 12px/1.3 Georgia,serif;color:#54213f;display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #ecd2bc;min-width:0}
 body.aneira-routines-luxe .ar-step-list .routine-step:last-child{border-bottom:0}
 body.aneira-routines-luxe .ar-step-list .routine-step input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;min-width:20px;min-height:20px;border:2px solid #b47b35;border-radius:5px;background:linear-gradient(#fffdf6,#ffeedf);margin:0;cursor:pointer}
 body.aneira-routines-luxe .ar-step-list .routine-step input:checked{background:linear-gradient(#ffe6b1,#e1a044)}
@@ -60,8 +60,9 @@ body.aneira-routines-luxe .ar-history{margin-top:1px;padding:0;min-height:63px}
 body.aneira-routines-luxe .ar-history>summary{min-height:64px;padding:8px 12px;display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}
 body.aneira-routines-luxe .ar-history>summary::-webkit-details-marker{display:none}
 body.aneira-routines-luxe .ar-history>summary::marker{content:""}
-body.aneira-routines-luxe .ar-history-icon{width:46px;height:43px;flex:none;border-right:1px solid #bc874c;background:url("/dashboard/aneira_routine_history.webp") 0 center/36px 39px no-repeat}
+body.aneira-routines-luxe .ar-history-icon{width:46px;height:43px;flex:none;border-right:1px solid #bc874c;background:url("/dashboard/aneira_routine_history.webp") center/36px 39px no-repeat}
 body.aneira-routines-luxe .ar-history strong{display:block;font:italic 600 clamp(18px,3.8vw,25px)/1.04 Georgia,serif;color:#61133e}
+body.aneira-routines-luxe .ar-history>summary>span:nth-child(2){flex:1;min-width:0;}
 body.aneira-routines-luxe .ar-history small{display:block;margin-top:3px;font:400 clamp(10px,2.3vw,13px)/1.1 Georgia,serif;color:#5b2341}
 body.aneira-routines-luxe .ar-history-content{border-top:1px solid #d9a666;padding:0 13px 14px}
 body.aneira-routines-luxe .ar-history-content .routine-history{margin:0;padding:0;border:0}
@@ -72,10 +73,10 @@ body.aneira-routines-luxe dialog.ar-manager-dialog,body.aneira-routines-luxe dia
 body.aneira-routines-luxe dialog.ar-manager-dialog::backdrop,body.aneira-routines-luxe dialog.ar-template-dialog::backdrop{background:#3e102ea8;backdrop-filter:blur(2px)}
 body.aneira-routines-luxe .ar-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:7px}
 body.aneira-routines-luxe .ar-dialog-heading h2{margin:0;font:italic 600 25px Georgia,serif;color:#721e49}
-body.aneira-routines-luxe .ar-dialog-heading .ar-close{width:30px;height:30px;border:1px solid #cf9551;border-radius:50%;background:#fff4e2;color:#66183e;font:23px Georgia,serif}
+body.aneira-routines-luxe .ar-dialog-heading .ar-close{width:44px;height:44px;border:1px solid #cf9551;border-radius:50%;background:#fff4e2;color:#66183e;font:23px Georgia,serif}
 body.aneira-routines-luxe .ar-manager-dialog>p,body.aneira-routines-luxe .ar-template-dialog>p{font:13px/1.3 Georgia,serif;color:#6c3b53;margin:5px 0 12px}
 body.aneira-routines-luxe .ar-manager-dialog .routine-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 12px}
-body.aneira-routines-luxe .ar-manager-dialog .routine-toolbar button{font:600 11px Georgia,serif;padding:9px 3px;min-width:0;min-height:40px;border-radius:11px;border:1px solid #c9974a;background:linear-gradient(#fff0d0,#e7bb7e);color:#58213e}
+body.aneira-routines-luxe .ar-manager-dialog .routine-toolbar button{font:600 11px Georgia,serif;padding:9px 3px;min-width:0;min-height:44px;border-radius:11px;border:1px solid #c9974a;background:linear-gradient(#fff0d0,#e7bb7e);color:#58213e}
 body.aneira-routines-luxe .ar-manager-dialog .routine-choose{display:block;font:12px Georgia,serif}
 body.aneira-routines-luxe .ar-manager-dialog .routine-choose select{width:100%;max-width:none;margin-top:6px;border-radius:10px}
 body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker{display:block;margin:0;font:600 13px Georgia,serif;color:#602148}
@@ -98,7 +99,7 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
  body.aneira-routines-luxe .ar-today{min-height:135px;padding:9px 7px 8px}
  body.aneira-routines-luxe .ar-today>h2{font-size:21px;margin-bottom:5px}
  body.aneira-routines-luxe .ar-list{max-height:clamp(155px,27dvh,240px)}
- body.aneira-routines-luxe .ar-routine-details>summary{min-height:37px;padding:4px 7px;gap:7px}
+ body.aneira-routines-luxe .ar-routine-details>summary{min-height:44px;padding:4px 7px;gap:7px}
  body.aneira-routines-luxe .ar-routine-indicator{width:25px;height:25px}
  body.aneira-routines-luxe .ar-routine-name{font-size:13px}
  body.aneira-routines-luxe .ar-history{min-height:54px}
@@ -109,7 +110,7 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
  body.aneira-routines-luxe .ar-footer-art{height:64px;margin:0 -7px -3px}
 }
 @media(max-height:720px) and (max-width:600px){body.aneira-routines-luxe .ar-top{height:65px}body.aneira-routines-luxe .ar-progress{min-height:79px}body.aneira-routines-luxe .ar-lotus{min-height:66px;height:66px}body.aneira-routines-luxe .ar-option{min-height:55px}body.aneira-routines-luxe .ar-list{max-height:23dvh}body.aneira-routines-luxe .ar-footer-art{height:46px}}
-@media(min-width:601px){body.aneira-routines-luxe .aneira-routine-dashboard{gap:13px;padding:0 20px 8px}body.aneira-routines-luxe .ar-top{height:118px;margin:0 -20px -5px}body.aneira-routines-luxe .ar-footer-art{margin:0 -20px -8px}body.aneira-routines-luxe .ar-list{max-height:330px}}
+@media(min-width:601px){body.aneira-routines-luxe .aneira-routine-dashboard{gap:13px;padding:0 20px 8px}body.aneira-routines-luxe .ar-top{height:118px;margin:0 -20px -5px}body.aneira-routines-luxe .ar-footer-art{margin:0 -20px 0}body.aneira-routines-luxe .ar-list{max-height:330px}}
 @media(prefers-reduced-motion:reduce){body.aneira-routines-luxe *{animation:none!important;transition:none!important}}
 
 
@@ -129,8 +130,8 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
  body.aneira-routines-luxe .aneira-routine-dashboard {
    display:grid;
    grid-template-columns:minmax(0,1fr);
-   grid-template-rows:auto auto auto auto minmax(max-content,1fr) auto auto;
-   align-content:stretch;
+   grid-template-rows:auto auto auto auto max-content auto auto;
+   align-content:space-between;
    min-height:100vh;
    min-height:100dvh;
    height:auto;
@@ -172,7 +173,7 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
    overflow:visible;
  }
  body.aneira-routines-luxe #routine-list {gap:clamp(7px,1dvh,11px);}
- body.aneira-routines-luxe .ar-routine-details>summary {min-height:clamp(43px,6dvh,56px);}
+ body.aneira-routines-luxe .ar-routine-details>summary {min-height:clamp(44px,6dvh,56px);}
  body.aneira-routines-luxe .ar-routine-name {font-size:clamp(13px,3.7vw,17px);}
  body.aneira-routines-luxe .ar-history {grid-row:6;min-height:0;margin:0;}
  body.aneira-routines-luxe .ar-history>summary {min-height:clamp(52px,7dvh,68px);padding:6px 9px;}
@@ -200,7 +201,7 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
  }
 }
 @media(max-width:600px) and (max-height:700px){
- body.aneira-routines-luxe .ar-today {min-height:235px;}
+ body.aneira-routines-luxe .ar-today {min-height:0;}
  body.aneira-routines-luxe .ar-top {height:58px;}
  body.aneira-routines-luxe .ar-footer-art {height:46px;}
 }
