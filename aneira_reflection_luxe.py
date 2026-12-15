@@ -942,6 +942,38 @@ body.aneira-luxe-diary[data-diary-view="write"] .diary-actions{display:none!impo
  body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>button{min-height:46px!important;padding:5px 3px!important}
 }
 
+
+
+/* Final specific footer-grid correction: older diary-options-link rules
+   explicitly forced grid-column:1/grid-row:2 and collapsed the controls. */
+body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.12fr)!important;
+ grid-template-rows:minmax(46px,auto)!important;
+ grid-auto-flow:row!important;gap:5px!important
+}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>button{
+ margin:0!important;justify-self:stretch!important;align-self:stretch!important;
+ order:0!important;width:100%!important;min-width:0!important
+}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>#page-options-open{
+ grid-column:1!important;grid-row:1!important;padding:6px 4px!important
+}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>#handwriting-options-open{
+ grid-column:2!important;grid-row:1!important;padding:6px 4px!important
+}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>#diary-top-save{
+ grid-column:3!important;grid-row:1!important;min-height:46px!important
+}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-bar-lotus{
+ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2085%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EBC16C%22%20stroke-width%3D%222.8%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M50%2064C35%2047%2031%2026%2050%207C69%2026%2065%2047%2050%2064Z%22%2F%3E%3Cpath%20d%3D%22M49%2065C29%2059%2015%2045%2016%2024C35%2029%2048%2042%2049%2065Z%22%2F%3E%3Cpath%20d%3D%22M51%2065C71%2059%2085%2045%2084%2024C65%2029%2052%2042%2051%2065Z%22%2F%3E%3Cpath%20d%3D%22M50%2067C29%2075%2010%2064%205%2048C24%2043%2041%2054%2050%2067Z%22%2F%3E%3Cpath%20d%3D%22M50%2067C71%2075%2090%2064%2095%2048C76%2043%2059%2054%2050%2067Z%22%2F%3E%3Cpath%20d%3D%22M25%2077Q50%2083%2075%2077%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat!important;
+ filter:drop-shadow(0 0 4px #e1ad5a)!important
+}
+/* Keep the two-page choice book fully extended to the lower mobile edge. */
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons{
+ height:clamp(570px,97dvh,1100px)!important
+}
+
 '''
 
 
