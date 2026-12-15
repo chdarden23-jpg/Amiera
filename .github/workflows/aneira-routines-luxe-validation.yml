@@ -73,7 +73,7 @@ jobs:
           (async()=>{
             const browser=await chromium.launch({headless:true});
             try{
-              for(const [width,height] of [[360,800],[412,915],[390,844],[768,1024],[820,1180],[1280,800],[1440,900]]){
+              for(const [width,height] of [[375,620],[390,650],[360,800],[412,915],[390,844],[768,1024],[820,1180],[1280,800],[1440,900]]){
                 const page=await browser.newPage({viewport:{width,height}});
                 const r=[
                   {id:'routine1',name:'Daily Hydration',steps:[{id:'a',text:'Drink water after waking'},{id:'b',text:'Drink water at midday'},{id:'c',text:'Check daily hydration total'}]},
@@ -130,6 +130,39 @@ jobs:
                 assert.ok(options.y+options.height<=list.y+1,'Options intersect routine list');
                 await page.locator('#ar-history-details summary').click();
                 await page.locator('.ar-routine-details').first().locator('summary').click();
+                if(width<=600){
+                  await page.evaluate(()=>{
+                    const list=document.getElementById('routine-list');
+                    const source=list.querySelector('.routine-item');
+                    if(!source)throw Error('No routine rows to measure');
+                    for(let i=list.querySelectorAll('.routine-item').length;i<4;i++){
+                      const clone=source.cloneNode(true);
+                      const caption=clone.querySelector('.ar-routine-name');
+                      if(caption)caption.textContent=i===2?'Sleep Routine':'Water Intake';
+                      const details=clone.querySelector('details');
+                      if(details)details.open=false;
+                      list.append(clone);
+                    }
+                  });
+                  const geometry=await page.evaluate(()=>{
+                    const names=['.ar-top','.ar-page-title','.ar-progress','.ar-options','.ar-today','.ar-history','.ar-footer-art'];
+                    const sections=names.map(n=>{const x=document.querySelector(n),r=x?.getBoundingClientRect();return {name:n,top:r?.top,bottom:r?.bottom,height:r?.height}});
+                    const root=document.documentElement;
+                    return {sections,rows:document.querySelectorAll('#routine-list>.routine-item').length,scroll:root.scrollHeight,
+                      width:root.scrollWidth,viewportHeight:innerHeight,viewportWidth:innerWidth};
+                  });
+                  assert.equal(geometry.rows,4,'Expected four collapsed routine cards');
+                  for(let i=1;i<geometry.sections.length;i++){
+                    const prev=geometry.sections[i-1],next=geometry.sections[i];
+                    assert(prev.bottom<=next.top+1,'Section collision '+prev.name+' -> '+next.name+' at '+width+'x'+height);
+                  }
+                  assert(geometry.sections.at(-1).bottom<=geometry.viewportHeight+2,
+                    'Lotus footer off screen at '+width+'x'+height+': '+JSON.stringify(geometry));
+                  assert(geometry.scroll<=geometry.viewportHeight+2,
+                    'Mobile page scrolls at '+width+'x'+height+': '+JSON.stringify(geometry));
+                  assert(geometry.width<=geometry.viewportWidth+1,'Mobile horizontal overflow at '+width+'x'+height);
+                  console.log('FOUR_ROUTINES_SINGLE_SCREEN_PASS',width,height,JSON.stringify(geometry));
+                }
                 await page.screenshot({path:'/tmp/aneira-routines-luxe-'+width+'.png',fullPage:true});
                 console.log('RESPONSIVE_ROUTINES_OK',width,'height',await page.evaluate(()=>document.documentElement.scrollHeight));
                 await page.close();
