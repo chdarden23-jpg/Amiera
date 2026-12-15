@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as root:
  subprocess.run(["node","--check",str(target)],check=True)
 main=Path("main.py").read_text(encoding="utf8")
 ast.parse(main)
-assert main.count("restore_original_chamber_audio(root)")==1
+assert main.count("\n    restore_original_chamber_audio(root)\n")==1, "Installer must be executable Python, not comment text"
 assert main.index("restore_original_chamber_audio(root)") > main.index("install_desktop_layouts(root)")
 backend=current["disengagement_engine.py"].decode("utf8")
 for mode in ("acute_urge","rumination_interrupt","emotional_withdrawal","reality_reconnection","boundary_reinforcement","identity_agency"):
