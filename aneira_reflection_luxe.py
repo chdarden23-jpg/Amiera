@@ -1030,36 +1030,39 @@ body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-pill{
 }
 
 
-/* ANEIRA MOBILE COVER VIEWPORT CONTRACT.
-   The original height:min(84dvh,780px) capped the cover stage and left an
-   unused strip. Scope correction ONLY to the unopened cover on phones.
-   All diary choice/writing modes, data and other ANEIRA tools untouched. */
+/* ANEIRA MOBILE JOURNAL RESTORATION — proportional cover and clean lower edge.
+   Undo the forced full-width/full-height background stretch. Retain the
+   original portrait artwork geometry, cover click target and opening animation. */
 @media(max-width:600px){
  body.aneira-luxe-diary:not(.diary-opened) .diary-world:has(#diary-cover-stage:not([hidden])){
-  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
-  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
-  width:100%!important;margin:0!important;padding:0!important;
-  overflow:hidden!important
+  width:100%!important;max-width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  display:block!important;overflow:visible!important;
+  padding:3px 4px 9px!important;margin:0 auto!important;
  }
  body.aneira-luxe-diary:not(.diary-opened) .diary-cover-stage:not([hidden]){
-  box-sizing:border-box!important;display:flex!important;flex:1 1 auto!important;
-  height:auto!important;min-height:0!important;max-height:none!important;
-  width:100%!important;align-items:stretch!important;justify-content:stretch!important;
-  overflow:hidden!important
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:100%!important;
+  height:min(84dvh,780px)!important;max-height:min(84dvh,780px)!important;
+  min-height:0!important;overflow:hidden!important
  }
- /* The empty status element carries a fixed height in the packed stylesheet.
-    Keep error messages visible; collapse only the empty initial status. */
+ body.aneira-luxe-diary:not(.diary-opened) .diary-cover-stage:not([hidden]) .diary-cover{
+  box-sizing:border-box!important;display:block!important;
+  flex:none!important;aspect-ratio:550/825!important;
+  width:auto!important;height:100%!important;max-width:100%!important;
+  background-size:100% 100%!important;
+ }
  body.aneira-luxe-diary:not(.diary-opened) .diary-world:has(#diary-cover-stage:not([hidden]))>#message:empty{
   display:none!important;height:0!important;margin:0!important;padding:0!important
  }
- body.aneira-luxe-diary:not(.diary-opened) .diary-cover-stage:not([hidden]) .diary-cover{
-  box-sizing:border-box!important;display:block!important;flex:1 1 auto!important;
-  min-width:0!important;max-width:100%!important;
-  width:100%!important;height:100%!important;
-  aspect-ratio:auto!important;background-size:100% 100%!important
+ /* The choice spread previously used a 97dvh height PLUS its gold frame,
+    which left a hard horizontal stroke at the viewport's lower edge. */
+ body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons{
+  height:min(79dvh,700px)!important;
+  border-bottom:0!important;
+  box-shadow:0 0 12px #ffdb8b7a!important;
  }
 }
-
 
 '''
 

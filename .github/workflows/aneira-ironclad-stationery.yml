@@ -1,7 +1,7 @@
 name: ANEIRA IRONCLAD Stationery Contract
 on:
   push:
-    branches: [ironclad-diary-stationery-20261214, ironclad-journal-visual-20261214, aneira-postgres-migration]
+    branches: [ironclad-diary-stationery-20261214, ironclad-journal-visual-20261214, aneira-journal-proportions-recovery-20261214, aneira-postgres-migration]
     paths:
       - 'aneira_reflection_luxe.py'
       - 'static/diary/papers/**'
@@ -150,6 +150,18 @@ jobs:
               });
               await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'domcontentloaded'});
               console.log('BROWSER WIDTH',width,'start');
+              const coverLayout=await page.evaluate(()=>{
+                const stage=document.querySelector('#diary-cover-stage').getBoundingClientRect();
+                const cover=document.querySelector('#diary-cover').getBoundingClientRect();
+                return {viewport:innerWidth,height:innerHeight,stage:stage.toJSON(),cover:cover.toJSON(),
+                  aspect:cover.width/cover.height,overflow:document.documentElement.scrollWidth};
+              });
+              console.log('PROPORTIONAL_COVER',width,JSON.stringify(coverLayout));
+              assert.ok(Math.abs(coverLayout.aspect-(550/825))<.015,'Cover artwork must preserve 550:825 ratio');
+              assert.ok(coverLayout.cover.width<=width+1,'Cover exceeds phone width');
+              assert.ok(coverLayout.overflow<=width+2,'Horizontal overflow');
+              fs.mkdirSync(path.join(base,'screenshots'),{recursive:true});
+              await page.screenshot({path:path.join(base,'screenshots','mobile-cover-'+width+'.png')});
               await page.locator('#diary-choose-write').waitFor({state:'visible',timeout:8000});
               const landing=await page.evaluate(()=>({
                 header:getComputedStyle(document.querySelector('header.top')).display,
