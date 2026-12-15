@@ -178,6 +178,18 @@ jobs:
               await page.locator('#diary-top-save').click();
               assert(lastSave?.boxes?.[0]?.response_text?.includes('writing surface'),'Saving failed');
               assert.equal(lastSave?.boxes?.[0]?.stationery,'sunset_glow');
+              if(width===390){
+                const extended=('A longer reflection should continue on the next journal sheet without losing words, changing the handwriting style, or drifting away from the printed rules. ').repeat(24);
+                await page.locator('.diary-ink:visible').first().fill(extended);
+                const overflow=await page.evaluate(()=>{
+                  const pages=[...document.querySelectorAll('.diary-entry:not([hidden]) .diary-paper')];
+                  return {count:pages.length,content:pages.map(p=>p.querySelector('textarea').value).join(''),
+                          lineSteps:pages.map(p=>[getComputedStyle(p.querySelector('textarea')).lineHeight,p.style.getPropertyValue('--diary-rule-step')])};
+                });
+                assert(overflow.count>=2,'Long text did not flow to continuation stationery pages');
+                assert.equal(overflow.content,extended,'Pagination silently lost text');
+                assert(overflow.lineSteps.every(([actual,target])=>Math.abs(parseFloat(actual)-parseFloat(target))<1.5),'Continuation page ruled alignment differs');
+              }
               assert.deepEqual(errors,[],'Browser exceptions: '+errors.join('; '));
               console.log('DIARY_REFERENCE_RENDER_AND_SAVE_PASS '+width);
               await ctx.close();
