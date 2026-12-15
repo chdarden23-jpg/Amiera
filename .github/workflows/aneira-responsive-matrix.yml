@@ -1,0 +1,150 @@
+name: ANEIRA Responsive Full-Frontend Matrix
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths:
+      - 'aneira_responsive.css'
+      - 'aneira_desktop.py'
+      - 'aneira_desktop.css'
+      - 'aneira_routines_luxe.css'
+      - 'aneira_reflection_luxe.py'
+      - '.github/workflows/aneira-responsive-matrix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  responsive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct canonical frontend and apply actual startup presentation installers
+        shell: bash
+        run: |
+          python -m py_compile aneira_desktop.py aneira_reflection_luxe.py aneira_routines_luxe.py
+          python - <<'PY'
+          import ast,base64,json,tempfile,zipfile
+          from pathlib import Path
+          from aneira_desktop import add_desktop_layout,install_desktop_layouts
+          from aneira_repair3 import install_daily_checkin
+          from aneira_breathing_luxury import install_breathing_luxury
+          from aneira_patterns_luxe import install_patterns_luxe
+          from aneira_routine_presets import install_routine_presets
+          from aneira_routines_luxe import install_routines_luxe
+          from aneira_reflection_diary import install_daily_reflection_diary
+          from aneira_reflection_luxe import install_luxury_reflection_diary
+          root=Path('.responsive-preview')
+          root.mkdir(exist_ok=True)
+          a=Path('aneira_embedded_bundle.py').read_text(encoding='utf-8')
+          b=Path('aneira_assets.py').read_text(encoding='utf-8')
+          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
+          two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          with tempfile.TemporaryFile(mode='w+b') as file:
+              for segment in (one,two):
+                  for i in range(0,len(segment),65535):
+                      file.write(base64.b85decode(segment[i:i+65535]))
+              file.seek(0)
+              with zipfile.ZipFile(file) as archive:
+                  archive.extractall(root)
+          install_breathing_luxury(root)
+          install_daily_checkin(root)
+          install_patterns_luxe(root)
+          install_routine_presets(root)
+          install_routines_luxe(root)
+          install_daily_reflection_diary(root)
+          install_luxury_reflection_diary(root)
+          install_desktop_layouts(root)
+          input_page='<html lang="en"><head><meta name="viewport" content="width=device-width"><meta name="theme-color" content="#ffffff"><title>X</title></head><body></body></html>'
+          output=add_desktop_layout(input_page,'test-page')
+          assert output==add_desktop_layout(output,'test-page'), 'Responsive injector is not idempotent'
+          assert output.count('/static/aneira_responsive.css')==1
+          assert output.count('name="viewport"')==1
+          assert output.count('name="theme-color"')==1
+          assert '#2D1E3E' in output
+          files=[]
+          for page in root.rglob('*.html'):
+              if '<html' in page.read_text(encoding='utf-8',errors='replace')[:3000].lower():
+                  files.append(page.relative_to(root).as_posix())
+          files.sort()
+          (root/'responsive_manifest.json').write_text(json.dumps(files,indent=2),encoding='utf-8')
+          assert files, 'No real HTML pages extracted'
+          assert any(s=='dashboard/index.html' for s in files), 'Dashboard homepage missing'
+          assert any('toolbox_routines' in s for s in files), 'Daily Routines missing'
+          assert any('reflections' in s for s in files), 'Daily Reflection Diary missing'
+          assert any('checkin' in s or 'daily_checkin' in s for s in files), 'Check-In missing'
+          print('FRONTEND_EXTRACTION_OK pages='+str(len(files)))
+          print('LAYOUT_INJECTOR_OK one viewport, theme, responsive link per page')
+          print('HTML_MANIFEST '+','.join(files[:120]))
+          PY
+      - name: Browser matrix — real reconstructed HTML in Chromium and WebKit
+        shell: bash
+        run: |
+          npm install --no-save --silent playwright@1.58.2
+          npx playwright install --with-deps chromium webkit
+          python -m http.server 8771 -d .responsive-preview >/tmp/aneira-responsive-server.log 2>&1 &
+          node <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+          const {chromium,webkit}=require('playwright');
+          const files=JSON.parse(fs.readFileSync('.responsive-preview/responsive_manifest.json','utf8'));
+          const sizes=[[360,800],[412,915],[390,844],[768,1024],[820,1180],[1280,800],[1440,900]];
+          const isKey=s=>/^(dashboard\/(?:index|daily_checkin|toolbox_routines|toolbox_reflections|checkin_patterns|toolbox_goals)|static\/(?:public_landing|public_login))\.html$/.test(s);
+          const failures=[],passes=[],screens=[];
+          (async()=>{
+            for(const [engine,driver] of [['chromium',chromium],['webkit',webkit]]){
+              const browser=await driver.launch({headless:true});
+              try{
+                for(const [width,height] of sizes){
+                  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:width<=480?2:1,isMobile:width<=480,hasTouch:width<=480,javaScriptEnabled:false});
+                  await context.route('https://**/*',r=>r.abort());
+                  const page=await context.newPage();
+                  for(const file of files){
+                    try{
+                      const url='http://127.0.0.1:8771/'+file.split('/').map(encodeURIComponent).join('/');
+                      const response=await page.goto(url,{waitUntil:'load',timeout:12000});
+                      assert(response && response.status()===200,'HTTP '+response?.status());
+                      const m=await page.evaluate(()=>{
+                        const r=document.documentElement,b=document.body;
+                        const bg=getComputedStyle(r).backgroundColor;
+                        const css=[...document.styleSheets].some(s=>s.href?.includes('/static/aneira_responsive.css'));
+                        const viewport=[...document.querySelectorAll('meta[name="viewport"]')];
+                        const theme=[...document.querySelectorAll('meta[name="theme-color"]')];
+                        return {scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),innerWidth:innerWidth,bg,css,viewport:viewport.length,theme:theme.length,themeHex:theme[0]?.content,
+                                bodyHeight:Math.round(b?.getBoundingClientRect().height||0)};
+                      });
+                      assert(m.css,'responsive stylesheet failed to load');
+                      assert(m.viewport===1,'expected exactly one viewport meta');
+                      assert(m.theme===1&&m.themeHex?.toLowerCase()==='#2d1e3e','theme-color is not the approved plum');
+                      assert(m.bg==='rgb(45, 30, 62)','white/incorrect root canvas '+m.bg);
+                      assert(m.scrollWidth<=m.innerWidth+1,'horizontal overflow '+(m.scrollWidth-m.innerWidth)+'px');
+                      if(engine==='chromium'&&isKey(file)){const img='/tmp/aneira-'+file.replaceAll('/','-').replace('.html','')+'-'+width+'x'+height+'.png';await page.screenshot({path:img,fullPage:true,timeout:12000});screens.push(img)}
+                      passes.push({engine,width,height,file});
+                    }catch(err){
+                      failures.push({engine,width,height,file,error:String(err?.message||err).slice(0,450)});
+                    }
+                  }
+                  await context.close();
+                }
+              }finally{await browser.close()}
+            }
+            const result={pages:files.length,viewports:sizes,engines:['chromium','webkit'],cases:passes.length+failures.length,passed:passes.length,failed:failures.length,failures};
+            fs.writeFileSync('/tmp/aneira-responsive-report.json',JSON.stringify(result,null,2));
+            console.log('RESPONSIVE_MATRIX',JSON.stringify({pages:result.pages,viewports:7,engines:2,passed:result.passed,failed:result.failed}));
+            for(const f of failures.slice(0,80))console.error('RESPONSIVE_FAILURE',JSON.stringify(f));
+            if(failures.length)process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - name: Attach page matrix and visual screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aneira-responsive-matrix
+          path: |
+            /tmp/aneira-responsive-report.json
+            /tmp/aneira-*.png
+          retention-days: 3
