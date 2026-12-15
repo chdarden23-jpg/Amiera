@@ -17,16 +17,22 @@ def literal(s,name):
  return None
 
 def archive(ref):
- main=source(ref,"main.py"); second=source(ref,"aneira_assets.py")
- if not main or not second:raise ValueError("Missing payload carrier")
- part1=literal(main,"PAYLOAD_PART_ONE")
- if not part1:
-  embedded=source(ref,"aneira_embedded_bundle.py")
-  part1=literal(embedded,"PAYLOAD_PART_ONE") if embedded else None
- part2=literal(second,"PAYLOAD_PART_TWO")
- if not isinstance(part1,str) or not isinstance(part2,str):raise ValueError("Missing base85 string")
+ main=source(ref,"main.py")
+ if not main:raise ValueError("Missing main.py")
+ full=literal(main,"_PAYLOAD")
+ if isinstance(full,str):
+  segments=[full]
+ else:
+  second=source(ref,"aneira_assets.py")
+  part1=literal(main,"PAYLOAD_PART_ONE")
+  if not part1:
+   embedded=source(ref,"aneira_embedded_bundle.py")
+   part1=literal(embedded,"PAYLOAD_PART_ONE") if embedded else None
+  part2=literal(second,"PAYLOAD_PART_TWO") if second else None
+  if not isinstance(part1,str) or not isinstance(part2,str):raise ValueError("Missing base85 string")
+  segments=[part1,part2]
  buf=io.BytesIO()
- for seg in (part1,part2):
+ for seg in segments:
   for i in range(0,len(seg),65535):buf.write(base64.b85decode(seg[i:i+65535]))
  buf.seek(0)
  return zipfile.ZipFile(buf)
