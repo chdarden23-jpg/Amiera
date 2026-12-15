@@ -142,6 +142,8 @@ def _start_aneira():
     restore_original_chamber_audio(root)
     from aneira_standalone_emotion_logic import install_standalone_emotion_logic
     install_standalone_emotion_logic(root)
+    from aneira_home_surgical_polish import install_home_surgical_polish
+    install_home_surgical_polish(root)
     core = _CORE + "\nfrom aneira_desktop import add_desktop_layout\nANEIRA_REGISTRATION_HTML = add_desktop_layout(ANEIRA_REGISTRATION_HTML, 'create-account')\n"
     from aneira_signup_firstname import patch_signup_core, verify_signup_patch
     core=patch_signup_core(core)
