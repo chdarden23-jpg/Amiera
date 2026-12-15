@@ -122,7 +122,80 @@ body.breathing-hub{background:radial-gradient(ellipse at 50% 28%,#52245e 0%,#2c1
  .breathing-hub .bb-visual-orb .bb-orb-ring,.breathing-hub .bb-visual-halo .bb-halo-layer{animation:none}
 }
 """
-    css += "\n" + "\n".join(sphere_rules) + "\n" + luxury_css
+    restored_css = r"""
+/* ANEIRA_RESTORED_BREATHING_V2: reuse canonical ANEIRA artwork, restore 1-screen presentation. */
+html:has(body.breathing-hub){background:#160a20}
+body.breathing-hub{background:radial-gradient(ellipse 70% 60% at 50% 22%,rgba(133,53,130,.46),transparent 76%),radial-gradient(ellipse 70% 50% at 18% 78%,rgba(128,55,110,.23),transparent 78%),linear-gradient(160deg,#200d32,#351440 48%,#190b26);color:#fff4df;min-height:100svh}
+.breathing-hub .bb-topbar{min-height:53px;padding:10px clamp(10px,2vw,25px);background:linear-gradient(180deg,#291133,#1d0b29);border-bottom:1px solid rgba(235,195,120,.65)}
+.breathing-hub .bb-title{color:#f5dda5;font-size:clamp(1.25rem,2.5vw,1.7rem)}
+.breathing-hub .bb-nav-link{color:#f5e5c4;font-size:clamp(.82rem,1.4vw,.97rem)}
+.breathing-hub .bb-shell{width:min(100%,980px);margin:auto;padding:9px clamp(7px,1.5vw,17px) calc(12px + env(safe-area-inset-bottom,0px))}
+.breathing-hub .bb-card-frame{padding:3px;border:1px solid rgba(236,194,118,.7);border-radius:19px;box-shadow:0 0 34px rgba(194,90,164,.2),0 15px 50px rgba(9,3,16,.2)}
+.breathing-hub .bb-sanctuary-card{min-height:0;padding:0 10px 12px;border:1px solid rgba(231,187,107,.3);background:radial-gradient(ellipse at 50% 43%,rgba(148,64,141,.37),transparent 70%),radial-gradient(ellipse at 38% 77%,rgba(116,48,106,.27),transparent 70%),linear-gradient(160deg,#391747,#32113d 50%,#1c0b30);box-shadow:inset 0 0 75px rgba(206,108,178,.13)}
+.breathing-hub .bb-lotus-stage{height:clamp(275px,43svh,470px)!important;width:100%;flex:0 0 auto;overflow:hidden;transform:none!important;filter:none!important}
+.breathing-hub .bb-visual{inset:0;overflow:hidden;opacity:0;transition:opacity .24s ease}
+.breathing-hub .bb-visual.is-active{opacity:1}
+.breathing-hub .bb-visual-lotus .lotus-stage{position:relative;overflow:hidden}
+.breathing-hub .bb-visual-lotus .lotus-cinematic{left:50%;top:49%;width:100%;height:100%;background-size:contain;opacity:1;mix-blend-mode:normal;filter:saturate(1.18) brightness(1.1) drop-shadow(0 0 22px rgba(255,189,93,.35))}
+.breathing-hub .bb-visual-lotus .lotus-art{opacity:0!important;visibility:hidden}
+.breathing-hub .bb-visual-lotus .lotus-breath-sphere{left:50%;top:47%;z-index:10;width:clamp(142px,43%,270px)!important;max-width:270px!important;height:auto;aspect-ratio:1;opacity:1;visibility:visible;border:2px solid rgba(255,255,255,.96)!important;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.65),rgba(255,255,255,.4) 28%,rgba(247,239,255,.27) 63%,rgba(255,255,255,.45))!important;box-shadow:inset 0 0 28px rgba(255,255,255,.74),inset 0 0 55px rgba(255,250,239,.3),0 0 18px rgba(255,255,255,.91),0 0 calc(34px + var(--breath,.15)*47px) rgba(255,255,255,.79),0 0 85px rgba(255,211,168,.29)!important;filter:brightness(calc(1.1 + var(--breath,.15)*.75)) drop-shadow(0 0 12px rgba(255,255,255,.8))!important;transform:translate(-50%,-50%) scale(calc(.78 + var(--breath,.15)*.29))!important;transition:transform .1s linear,filter .1s linear!important}
+.breathing-hub .bb-visual-lotus .lotus-breath-sphere::before{opacity:1;background:radial-gradient(circle at 25% 21%,#fff 0 2px,transparent 4px),radial-gradient(circle at 80% 28%,#fffdf2 0 1.8px,transparent 4px),radial-gradient(circle at 21% 68%,#fff 0 1.8px,transparent 4px),radial-gradient(circle at 70% 82%,#fffefa 0 1.8px,transparent 4px);filter:drop-shadow(0 0 6px #fff)}
+.breathing-hub .bb-visual-lotus .lotus-breath-sphere::after{inset:4%;border:1px solid rgba(255,255,255,.78);opacity:1;box-shadow:inset 0 0 23px rgba(255,255,255,.41),0 0 20px rgba(255,255,255,.73)}
+.breathing-hub .bb-glitter-canvas{z-index:20;opacity:1}
+.breathing-hub .bb-bubble-ring,.breathing-hub .bb-lotus-halo{display:none}
+
+/* Approved historical Phoenix, butterfly and stage images; no new AI substitutions. */
+.breathing-hub .bb-visual-orb,.breathing-hub .bb-visual-halo,.breathing-hub .bb-visual-veil{isolation:isolate;background:radial-gradient(circle at 75% 23%,rgba(248,229,181,.24),transparent 22%),linear-gradient(165deg,rgba(25,8,42,.42),rgba(40,9,57,.45)),url('/recovery-studio/sleep-breathing-suite/approved_stage.webp') center/cover no-repeat}
+.breathing-hub .bb-visual-orb::before,.breathing-hub .bb-visual-veil::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 73% 24%,rgba(255,251,223,.94) 0 7%,rgba(255,234,165,.26) 8%,transparent 23%),radial-gradient(ellipse at 48% 83%,rgba(188,72,121,.37),transparent 56%);filter:none;animation:none}
+.breathing-hub .bb-visual-orb::after,.breathing-hub .bb-visual-halo::after{content:"";position:absolute;inset:6% 13% 4%;z-index:1;pointer-events:none;background:url('/recovery-studio/sleep-breathing-suite/approved_phoenix.webp') center/contain no-repeat;opacity:.96;filter:drop-shadow(0 0 22px rgba(245,146,67,.57))}
+.breathing-hub .bb-visual-halo::after{background-image:url('/recovery-studio/sleep-breathing-suite/approved_butterfly.webp');filter:drop-shadow(0 0 17px rgba(250,206,153,.5))}
+.breathing-hub .bb-orb-ring,.breathing-hub .bb-halo-layer{display:none!important}
+.breathing-hub .bb-visual-orb .bb-orb-core,.breathing-hub .bb-visual-halo .bb-halo-center,.breathing-hub .bb-visual-veil .bb-veil-core{position:absolute!important;left:50%;top:51%;z-index:4;width:clamp(134px,36%,245px)!important;height:auto!important;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.96);background:radial-gradient(circle at 35% 26%,rgba(255,255,255,.74),rgba(255,255,255,.44) 24%,rgba(247,238,255,.28) 64%,rgba(255,255,255,.45))!important;box-shadow:inset 0 0 24px rgba(255,255,255,.68),0 0 20px rgba(255,255,255,.86),0 0 75px rgba(255,255,255,.65)!important;filter:brightness(calc(1 + var(--breath-glow,.45)*.5))!important;transform:translate(-50%,-50%) scale(calc(.83 + var(--breath-glow,.5)*.2))!important;transition:transform .12s linear,filter .12s linear}
+.breathing-hub .bb-visual-orb .bb-orb-core::after,.breathing-hub .bb-visual-halo .bb-halo-center::after,.breathing-hub .bb-visual-veil .bb-veil-core::after{content:"";position:absolute;inset:5%;border-radius:50%;border:1px solid rgba(255,255,255,.57);box-shadow:inset 0 0 18px rgba(255,255,255,.45),0 0 14px rgba(255,255,255,.64);transform:none}
+.breathing-hub .bb-visual-veil::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 50% 24% at 50% 82%,rgba(230,194,146,.24),transparent)}
+.breathing-hub .bb-phase-pill{min-height:36px;margin:0;padding:6px 16px;font-size:clamp(1.12rem,2.35vw,1.45rem);background:rgba(35,10,47,.8);border:1px solid rgba(238,198,121,.66)}
+.breathing-hub .bb-affirmation-line{width:min(95%,760px);max-width:100%;min-height:38px;margin:5px 0 7px;padding:0 7px;color:#fff8ed;font:italic 500 clamp(1.08rem,2.25vw,1.34rem)/1.34 Georgia,'Times New Roman',serif;text-align:center;text-shadow:0 1px 12px rgba(0,0,0,.48)}
+.breathing-hub .bb-cta-row{margin:0 0 9px;gap:9px}
+.breathing-hub .bb-btn-primary,.breathing-hub .bb-btn-secondary,.breathing-hub .bb-btn-stop{min-height:39px;min-width:102px;padding:7px 17px;font-size:clamp(.95rem,1.7vw,1.06rem)}
+.breathing-hub .bb-progress-track{margin-bottom:4px;height:4px;width:min(92%,830px)}
+.breathing-hub .bb-dock{margin-top:9px;position:relative}
+.breathing-hub .bb-pill-bar{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.breathing-hub .bb-dock-pill{min-height:60px;padding:9px 7px;gap:3px;border-radius:12px;text-align:center;background:linear-gradient(160deg,rgba(78,31,91,.89),rgba(45,14,58,.95))}
+.breathing-hub .bb-dock-pill__kicker{font-size:clamp(.78rem,1.5vw,.94rem);line-height:1.2;letter-spacing:0;text-transform:none;white-space:normal;color:#f7e0ad;font-weight:600}
+.breathing-hub .bb-dock-pill__value{font-size:clamp(.87rem,1.6vw,1.05rem);line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;color:#fff8ed}
+.breathing-hub .bb-visual-pick{margin-top:7px;min-height:44px;padding:8px 12px;font-size:clamp(.9rem,1.55vw,1rem);border-radius:12px}
+.breathing-hub .bb-shell.is-focus-mode .bb-dock,.breathing-hub .bb-shell.is-focus-mode .bb-dock:not(.is-drawer-open){opacity:1;filter:none}
+.breathing-hub .bb-drawer{position:fixed;z-index:150;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100vw - 24px),640px);max-height:min(72svh,680px);overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 24px;border:1px solid rgba(241,211,153,.87);border-radius:20px;background:linear-gradient(150deg,#432252,#2d133e 66%,#200e2e);box-shadow:0 18px 70px rgba(7,2,13,.8)}
+body.breathing-hub:has(#bbDrawer:not([hidden]))::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:110;background:rgba(9,3,20,.65)}
+.breathing-hub .bb-drawer-title{font-size:clamp(1.18rem,2.5vw,1.4rem)}
+.breathing-hub .bb-drawer-close{min-height:40px;min-width:68px;font-size:1rem}
+.breathing-hub .bb-option-card{min-height:58px;padding:11px 14px}
+.breathing-hub .bb-option-name{font-size:clamp(1.05rem,2.1vw,1.16rem)}
+.breathing-hub .bb-option-sub{font-size:clamp(.9rem,1.75vw,1rem);line-height:1.45;opacity:.96}
+.breathing-hub .bb-control-label{font-size:1rem}
+.breathing-hub .bb-chip{font-size:.95rem;padding:9px 14px;min-height:39px}
+.breathing-hub .bb-summary-strip{font-size:.86rem;line-height:1.5}
+.breathing-hub .bb-safety-whisper{font-size:.88rem;line-height:1.5}
+.breathing-hub .bb-notice{color:#fff1d9;font-size:.9rem}
+@media(min-width:680px) and (max-height:850px){.breathing-hub .bb-lotus-stage{height:clamp(285px,42svh,380px)!important}.breathing-hub .bb-dock-pill{min-height:54px}}
+@media(max-width:600px){
+.breathing-hub .bb-topbar{min-height:47px;padding:8px 10px}.breathing-hub .bb-title{font-size:1.23rem}.breathing-hub .bb-nav-link{font-size:.78rem;min-width:60px}
+.breathing-hub .bb-shell{padding:5px 5px calc(10px + env(safe-area-inset-bottom,0px))}.breathing-hub .bb-card-frame{padding:2px;border-radius:14px}.breathing-hub .bb-sanctuary-card{padding:0 5px 9px;border-radius:12px}
+.breathing-hub .bb-lotus-stage{height:clamp(235px,40svh,350px)!important}
+.breathing-hub .bb-visual-lotus .lotus-cinematic{height:96%;width:106%}
+.breathing-hub .bb-visual-lotus .lotus-breath-sphere{width:clamp(128px,44%,190px)!important}
+.breathing-hub .bb-visual-orb .bb-orb-core,.breathing-hub .bb-visual-halo .bb-halo-center,.breathing-hub .bb-visual-veil .bb-veil-core{width:clamp(125px,40%,190px)!important}
+.breathing-hub .bb-phase-pill{min-height:33px;font-size:1.08rem;padding:5px 12px}.breathing-hub .bb-affirmation-line{min-height:36px;margin:4px 0 5px;padding:0 3px;font-size:1.02rem;line-height:1.28}
+.breathing-hub .bb-btn-primary,.breathing-hub .bb-btn-secondary,.breathing-hub .bb-btn-stop{min-height:36px;min-width:88px;padding:6px 11px;font-size:.9rem}.breathing-hub .bb-cta-row{margin-bottom:6px}
+.breathing-hub .bb-dock{margin-top:6px}.breathing-hub .bb-pill-bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.breathing-hub .bb-dock-pill{min-height:44px;padding:5px 7px;gap:1px}
+.breathing-hub .bb-dock-pill__kicker{font-size:.78rem}.breathing-hub .bb-dock-pill__value{font-size:.9rem}
+.breathing-hub .bb-visual-pick{min-height:39px;margin-top:5px;padding:6px 9px;font-size:.9rem}
+.breathing-hub .bb-drawer{width:calc(100vw - 16px);max-height:75svh;padding:16px 14px 20px;border-radius:16px}
+}
+@media(max-width:600px) and (max-height:760px){.breathing-hub .bb-lotus-stage{height:clamp(210px,35svh,285px)!important}.breathing-hub .bb-dock-pill{min-height:42px}.breathing-hub .bb-affirmation-line{min-height:32px}}
+@media(prefers-reduced-motion:reduce){.breathing-hub .bb-visual,.breathing-hub .bb-visual-lotus .lotus-breath-sphere{transition:none!important}}
+"""
+    css += "\n" + "\n".join(sphere_rules) + "\n" + luxury_css + "\n" + restored_css
 
     # Feed the EXISTING breathing state to the ORIGINAL copied lotus animation,
     # rather than installing the homepage's competing audio/timing controller.
@@ -177,6 +250,49 @@ body.breathing-hub{background:radial-gradient(ellipse at 50% 28%,#52245e 0%,#2c1
     assert "audio.triggerPhaseCue(p.key,p.ms/1000)" in js  # voice pathway preserved
     assert "slider(root,'Ambient Volume'" in js
     assert "audio.startSessionAudio()" in js
+    # Preserve all existing visual IDs and persistence while restoring original names.
+    labels = {
+        "Protocol": "Breathing Pattern",
+        "Sound": "Soundscape",
+        "Pace / Time": "Time & Pace",
+        "Words": "Affirmations",
+    }
+    for old, new in labels.items():
+        a = '<span class="bb-dock-pill__kicker">' + old + '</span>'
+        assert html.count(a) == 1, "Original control label changed: " + old
+        html = html.replace(a, '<span class="bb-dock-pill__kicker">' + new + '</span>', 1)
+    assert js.count("function setVisual(visual){") == 1
+    js = js.replace("function setVisual(visual){",
+        "Object.assign(VISUAL_LABELS,{golden_lotus:'Golden Lotus',celestial_orb:'Moonlit Phoenix',aura_halo:'Butterfly Glow',starlight_veil:'Moonlight'});\nfunction setVisual(visual){", 1)
+    for original, replacement in {
+        "Original luminous gold-and-magenta lotus over reflective water.": "The original ANEIRA homepage lotus, white breathing orb and rising glimmers.",
+        "Iridescent celestial light sphere and gold shimmer rings.": "Moonlit Phoenix, golden fire embers and the white shimmering breathing orb.",
+        "Concentric liquid-gold and luminous violet rings.": "Original butterfly artwork, soft glimmers and the white breathing orb.",
+        "Royal-violet aurora with floating golden stardust.": "Moonlight, floating stardust and the white breathing orb.",
+    }.items():
+        assert js.count(original) == 1, "Original visual description changed"
+        js = js.replace(original, replacement, 1)
+    # Improve the existing animated particles, rather than adding a competing loop.
+    assert js.count("particles=Array.from({length:48}") == 1
+    js = js.replace("particles=Array.from({length:48}", "particles=Array.from({length:88}", 1)
+    drift = "const drift=phase==='exhale'||phase==='hold_empty'?1:phase==='hold_full'?0:-1;"
+    assert js.count(drift) == 1
+    js = js.replace(drift,
+        "const drift=$('bbLotusStage').dataset.visual==='celestial_orb'?-1:(phase==='exhale'||phase==='hold_empty'?1:phase==='hold_full'?0:-1);",1)
+    assert js.count("cx.beginPath();cx.arc(p.x,p.y,1.05,0,Math.PI*2);") == 1
+    js = js.replace("cx.beginPath();cx.arc(p.x,p.y,1.05,0,Math.PI*2);",
+        "cx.beginPath();cx.arc(p.x,p.y,p.g?1.2:1.05,0,Math.PI*2);",1)
+    fill = re.compile(r"cx\.fillStyle=p\.g\?[^\n]+;")
+    assert len(fill.findall(js)) == 1
+    js = fill.sub(
+        "const phoenix=$('bbLotusStage').dataset.visual==='celestial_orb';\n"
+        "   cx.shadowBlur=p.g?10:7;cx.shadowColor=phoenix?'#ffac56':'#ffe3ad';\n"
+        "   cx.fillStyle=phoenix?(p.g?'rgba(255,172,75,'+intensity+')':'rgba(255,230,172,'+(intensity*.9)+')')"
+        ":(p.g?'rgba(255,233,170,'+intensity+')':'rgba(255,248,227,'+(intensity*.85)+')');",js,count=1)
+    assert js.count("cx.fill();") == 1
+    js = js.replace("cx.fill();", "cx.fill();cx.shadowBlur=0;",1)
+    assert all(x in js for x in ("audio.startSessionAudio()", "audio.stopSessionAudio()", "requestAnimationFrame(tick)", "phaseCuesEnabled:false"))
+
     js = "/* " + MARKER + " */\n" + js
 
     # Validate transformed sources before replacing any of the three files.
