@@ -131,37 +131,54 @@ jobs:
                 await page.locator('#ar-history-details summary').click();
                 await page.locator('.ar-routine-details').first().locator('summary').click();
                 if(width<=600){
+                  const baseline=await page.evaluate(()=>{
+                    const root=document.documentElement, list=document.getElementById('routine-list');
+                    const selector='.ar-routine-details>summary';
+                    return {height:root.scrollHeight, viewport:innerHeight, width:root.scrollWidth,
+                      justify:getComputedStyle(list).justifyContent,
+                      outerOverflow:getComputedStyle(document.querySelector('.ar-today')).overflow,
+                      listOverflow:getComputedStyle(document.querySelector('.ar-list')).overflowY,
+                      collapsed: [...document.querySelectorAll(selector)].every(el=>el.getBoundingClientRect().height>=44)};
+                  });
+                  assert.equal(baseline.justify,'flex-start','Routine list must never stretch gaps');
+                  assert.equal(baseline.listOverflow,'visible','Routine list must not have a hidden second scroll area');
+                  assert(baseline.collapsed,'Routine tap targets smaller than 44px');
                   await page.evaluate(()=>{
-                    const list=document.getElementById('routine-list');
-                    const source=list.querySelector('.routine-item');
-                    if(!source)throw Error('No routine rows to measure');
-                    for(let i=list.querySelectorAll('.routine-item').length;i<4;i++){
+                    const list=document.getElementById('routine-list'), source=list.querySelector('.routine-item');
+                    if(!source)throw Error('Missing source routine row');
+                    const items=[...list.querySelectorAll('.routine-item')];
+                    for(let i=items.length;i<12;i++){
                       const clone=source.cloneNode(true);
-                      const caption=clone.querySelector('.ar-routine-name');
-                      if(caption)caption.textContent=i===2?'Sleep Routine':'Water Intake';
+                      const item=clone.querySelector('.ar-routine-name');
+                      if(item)item.textContent='Member-created Routine '+(i+1);
                       const details=clone.querySelector('details');
                       if(details)details.open=false;
                       list.append(clone);
                     }
                   });
-                  const geometry=await page.evaluate(()=>{
-                    const names=['.ar-top','.ar-page-title','.ar-progress','.ar-options','.ar-today','.ar-history','.ar-footer-art'];
-                    const sections=names.map(n=>{const x=document.querySelector(n),r=x?.getBoundingClientRect();return {name:n,top:r?.top,bottom:r?.bottom,height:r?.height}});
-                    const root=document.documentElement;
-                    return {sections,rows:document.querySelectorAll('#routine-list>.routine-item').length,scroll:root.scrollHeight,
-                      width:root.scrollWidth,viewportHeight:innerHeight,viewportWidth:innerWidth};
+                  const multi=await page.evaluate(()=>{
+                    const list=document.getElementById('routine-list'),root=document.documentElement,
+                      rows=[...list.querySelectorAll('.routine-item')].map(el=>el.getBoundingClientRect()),
+                      today=document.querySelector('.ar-today').getBoundingClientRect(),
+                      history=document.querySelector('.ar-history').getBoundingClientRect(),
+                      footer=document.querySelector('.ar-footer-art').getBoundingClientRect();
+                    return {count:rows.length,viewport:innerHeight,scroll:root.scrollHeight,
+                      scrollWidth:root.scrollWidth,innerWidth,
+                      rows:rows.map(r=>({top:r.top,bottom:r.bottom})),
+                      todayBottom:today.bottom,historyTop:history.top,footerTop:footer.top};
                   });
-                  assert.equal(geometry.rows,4,'Expected four collapsed routine cards');
-                  for(let i=1;i<geometry.sections.length;i++){
-                    const prev=geometry.sections[i-1],next=geometry.sections[i];
-                    assert(prev.bottom<=next.top+1,'Section collision '+prev.name+' -> '+next.name+' at '+width+'x'+height);
+                  assert.equal(multi.count,12,'Unbounded routine growth should render all 12 routines');
+                  assert(multi.scroll>multi.viewport,'12 routines should expand page vertically instead of compressing or hiding rows');
+                  assert(multi.scrollWidth<=multi.innerWidth+1,'Twelve routines cause horizontal overflow');
+                  for(let i=1;i<multi.rows.length;i++){
+                    const gap=multi.rows[i].top-multi.rows[i-1].bottom;
+                    assert(gap>=3&&gap<=18,'Inconsistent/disconnected routine spacing '+gap+' at '+width+'x'+height);
                   }
-                  assert(geometry.sections.at(-1).bottom<=geometry.viewportHeight+2,
-                    'Lotus footer off screen at '+width+'x'+height+': '+JSON.stringify(geometry));
-                  assert(geometry.scroll<=geometry.viewportHeight+2,
-                    'Mobile page scrolls at '+width+'x'+height+': '+JSON.stringify(geometry));
-                  assert(geometry.width<=geometry.viewportWidth+1,'Mobile horizontal overflow at '+width+'x'+height);
-                  console.log('FOUR_ROUTINES_SINGLE_SCREEN_PASS',width,height,JSON.stringify(geometry));
+                  assert(multi.todayBottom<=multi.historyTop+2,'History overlaps expanded routine area');
+                  assert(multi.rows.at(-1).bottom<=multi.todayBottom+2,'Last routine clipped');
+                  console.log('UNBOUNDED_ROUTINES_LAYOUT_PASS',width,height,JSON.stringify({
+                    initial:baseline.height,scroll:multi.scroll,routines:multi.count,
+                    gap:multi.rows[1].top-multi.rows[0].bottom}));
                 }
                 await page.screenshot({path:'/tmp/aneira-routines-luxe-'+width+'.png',fullPage:true});
                 console.log('RESPONSIVE_ROUTINES_OK',width,'height',await page.evaluate(()=>document.documentElement.scrollHeight));
