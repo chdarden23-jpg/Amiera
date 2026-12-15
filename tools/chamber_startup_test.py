@@ -20,6 +20,12 @@ print("ROUTE_INSPECTION total",len(paths),"first",paths[:55],"chamber",[path for
 for rr in main.app.routes:
  if not getattr(rr,"path","") or "chamber" in str(getattr(rr,"name","")).lower() or "disengag" in str(getattr(rr,"endpoint","")).lower():
   print("ROUTE_DETAIL",type(rr).__name__,repr(getattr(rr,"path","")),repr(getattr(rr,"name","")),repr(getattr(rr,"endpoint",None)),flush=True)
-assert any(path.startswith("/disengagement-chamber") for path in paths)
+from fastapi.testclient import TestClient
+with TestClient(main.app) as client:
+ for url in ("/disengagement-chamber/","/disengagement-chamber/api/modes"):
+  response=client.get(url,follow_redirects=False)
+  print("CHAMBER_HTTP",url,response.status_code,response.headers.get("location"),flush=True)
+  assert response.status_code not in (404,500), "Chamber route is inaccessible"
+print("PASS Chamber routes via actual HTTP ASGI client")
 print("PASS full ANEIRA application startup installed historical Chamber AudioEngine")
 print("PASS Chamber router, consent, and mode loader still present")
