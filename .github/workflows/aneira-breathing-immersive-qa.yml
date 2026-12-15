@@ -60,6 +60,20 @@ jobs:
               assert "/static/aneira_lotus_cinematic_blended.png" in css
               assert '<svg class="lotus-art"' not in html
               assert "stage.style.setProperty('--breath'" in (base/"static/js/breathing_bubble_controller.js").read_text()
+              js=(base/"static/js/breathing_bubble_controller.js").read_text()
+              for copy in ("ANEIRA_RHYTHM_DETAILS","ANEIRA_SOUNDSCAPE_DETAILS",
+                           "Choose Your Breathing Rhythm","Choose Your Soundscape",
+                           "Choose Your Affirmations","Choose Your Atmosphere",
+                           "x.id!=='cues_only'","breathing minutes",
+                           "sessions in the last 7 days","Begin Breathing"):
+                  assert copy in js,("Missing premium breathing experience",copy)
+              for copy in ("Breathing Rhythm","Ambient Sound","Duration & Pace",
+                           "Breath Affirmations","Apply & Close"):
+                  assert copy in html,("Missing premium control",copy)
+              assert "Chimes Only" not in html
+              assert "bb-moon-disc" in html
+              assert "width:min(72vw,39svh,325px)" in css
+
               assert 'id="bbGlitterCanvas"' in html and html.count('class="lotus-breath-sphere"')==2
               assert (base/"static/aneira_lotus_cinematic_blended.png").exists()
               picture=Image.open(base/"static/aneira_lotus_cinematic_blended.png")
