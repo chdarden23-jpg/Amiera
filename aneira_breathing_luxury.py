@@ -286,6 +286,18 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{content:"";pointer-events
         return name + ":" + m.group(1).replace("!important", "").strip() + "!important;"
     canonical_lighting = "".join(optical(k) for k in
                                   ("background", "border", "box-shadow", "filter", "opacity"))
+    # The public source also contains ANEIRA's original ACTIVE white-glass
+    # orb material. Use it during breathing; the dormant/base material alone
+    # is a transparent ring and caused the rejected hollow-circle result.
+    active_selector = ".features .aneira-breathing.aneira-breath-active .lotus-breath-sphere"
+    active_matches = re.findall(re.escape(active_selector) + r"\{([^{}]+)\}", public_css)
+    assert len(active_matches) == 1, "Canonical active white breathing orb not found"
+    active_material = active_matches[0]
+    def active_optical(name: str) -> str:
+        m = re.search(r"(?<![\w-])" + re.escape(name) + r":([^;]+)", active_material)
+        assert m, "Missing active internal orb property: " + name
+        return name + ":" + m.group(1).replace("!important", "").strip() + "!important;"
+    active_white_lighting = "".join(active_optical(k) for k in ("background", "box-shadow"))
     orb_pseudo = []
     for suffix in ("::before", "::after"):
         source_selector = ".aneira-breathing .lotus-breath-sphere" + suffix
@@ -374,7 +386,9 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     css += "\n" + "\n".join(sphere_rules) + "\n" + luxury_css + "\n" + restored_css
     css += "\n" + "\n".join(orb_pseudo) + "\n" + premium_css + (
         "\n.breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere{" +
-        canonical_lighting + "}\n"
+        canonical_lighting + "}\n" +
+        ".breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere{" +
+        active_white_lighting + "}\n"
     )
 
     # Feed the EXISTING breathing state to the ORIGINAL copied lotus animation,
@@ -497,6 +511,8 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     assert "lotus-breath-sphere::after" in css
 
     assert "ANEIRA_BREATHING_IMMERSIVE_V4" in css
+    assert "active_white_lighting" not in css
+    assert "rgba(255,255,255,calc(.45 + var(--breath,0)*.48))" in css
     assert "/recovery-studio/sleep-breathing-suite/phoenix.webp" in css
     assert "/recovery-studio/sleep-breathing-suite/butterfly.webp" in css
     assert "bb-cinematic-butterfly" in html and "bb-cinematic-phoenix" in html
