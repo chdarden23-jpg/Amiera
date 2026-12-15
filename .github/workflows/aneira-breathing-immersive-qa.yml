@@ -85,7 +85,7 @@ jobs:
 
               captures=repo/"breathing-browser-captures"
               captures.mkdir(exist_ok=True)
-              scenes=['golden_lotus','celestial_orb','aura_halo','starlight_veil']
+              scenes=['golden_lotus','starlight_veil']  # Only the two currently offered visual choices
               matrix=[
                   ("iphone390",390,844,scenes),
                   ("iphone430",430,932,scenes),
@@ -137,6 +137,8 @@ jobs:
                                           horizontalOverflow:document.documentElement.scrollWidth-innerWidth,
                                           activeId:visual.dataset.visual,
                                           sceneBackground:visual.querySelector('.bb-cinematic-art')?getComputedStyle(visual.querySelector('.bb-cinematic-art')).backgroundImage:"",
+                                          homepageLotusBackground:getComputedStyle(el('.bb-visual-lotus .lotus-cinematic')).backgroundImage,
+                                          homepageLotusMask:getComputedStyle(el('.bb-visual-lotus .lotus-cinematic')).maskImage,
                                           canvasParent:el('#bbGlitterCanvas').parentElement.id};
                                   }""")
                                   assert metrics['stageH']>=.599*height,(device,scene,"stage",metrics)
@@ -148,6 +150,8 @@ jobs:
                                   assert metrics['affirmationAlign']=='center',(device,scene,"affirmation alignment",metrics)
                                   assert metrics['horizontalOverflow']<=2,(device,scene,"overflow",metrics)
                                   assert metrics['canvasParent']=='bbLotusStage',(device,scene,"glitter scope",metrics)
+                                  assert 'aneira_lotus_cinematic_blended.png' in metrics['homepageLotusBackground'],(device,scene,'original homepage image',metrics)
+                                  assert metrics['homepageLotusMask']=='none',(device,scene,'unmasked image',metrics)
                                   assert metrics['navLeftEnd']<=metrics['navHeadingLeft']+2 and metrics['navHeadingRight']<=metrics['navRightStart']+2,(device,scene,"nav overlap",metrics)
                                   assert metrics['controlsTop']>=metrics['affirmationBottom']-2,(device,scene,"control overlap",metrics)
                                   if scene=='celestial_orb':
@@ -172,7 +176,7 @@ jobs:
                               page.close()
                       finally:browser.close()
               finally:httpd.shutdown()
-          print("PASS: four environments on four viewport variants, original assets, orb, layout, JS grammar, idempotence")
+          print("PASS: both offered breathing visuals across four viewport variants, original homepage art, orb, layout, JS grammar, idempotence")
           PY
       - name: Save mobile/tablet visual evidence
         if: always()
