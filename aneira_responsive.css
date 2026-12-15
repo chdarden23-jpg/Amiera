@@ -1,0 +1,62 @@
+/* ANEIRA RESPONSIVE FOUNDATION — page surfaces and artwork remain owned by each hub.
+   Loaded after page CSS; rules here are limited to document framing, safe sizing,
+   form zoom prevention, and known tablet/desktop containers. */
+html[data-aneira-layout] {
+  background-color: #2D1E3E;
+  min-height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+html[data-aneira-layout] body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
+}
+html[data-aneira-layout],
+html[data-aneira-layout] *,
+html[data-aneira-layout] *::before,
+html[data-aneira-layout] *::after { box-sizing: border-box; }
+html[data-aneira-layout] :is(main, header, footer, nav, section, article) { min-width: 0; }
+html[data-aneira-layout] :is(img, video, canvas, svg) { max-width: 100%; }
+html[data-aneira-layout] :is(.am-explore-col, .am-small-tile, .ar-progress-copy, .ar-routine-name, .rb-panel) { min-width: 0; }
+@media (max-width: 600px) {
+  /* Apple Safari does not auto-zoom text-entry controls at >= 16px. */
+  html[data-aneira-layout] :is(
+    input[type="text"], input[type="email"], input[type="password"],
+    input[type="search"], input[type="number"], input[type="tel"],
+    input[type="url"], input[type="date"], textarea, select
+  ) { font-size: max(16px, 1em); }
+  html[data-aneira-layout="dashboard-index"] .am-shell { max-width: 100%; }
+  html[data-aneira-layout="dashboard-index"] :is(.am-toolbox-nav, .am-explore-grid, .am-tile-grid, .am-hub-grid) { min-width: 0; }
+  html[data-aneira-layout="dashboard-index"] :is(.am-small-tile, .am-hub-grid > *) { overflow-wrap: anywhere; }
+}
+@media (min-width: 601px) and (max-width: 1199px) {
+  html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-shell {
+    width: min(calc(100% - 36px), 1060px);
+    margin-inline: auto;
+  }
+  html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-explore-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 22px);
+  }
+  html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-toolbox-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-aneira-layout="dashboard-toolbox-routines"] body.aneira-routines-luxe .shell {
+    max-width: min(calc(100% - 32px), 900px);
+    margin-inline: auto;
+  }
+  html[data-aneira-layout="dashboard-checkin-patterns"] main,
+  html[data-aneira-layout="dashboard-toolbox-goals"] main.shell {
+    width: min(calc(100% - 36px), 1040px);
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1200px) {
+  html[data-aneira-layout="dashboard-toolbox-routines"] body.aneira-routines-luxe .shell {
+    max-width: min(calc(100% - 80px), 960px);
+    margin-inline: auto;
+  }
+}
