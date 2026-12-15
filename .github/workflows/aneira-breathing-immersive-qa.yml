@@ -67,11 +67,22 @@ jobs:
               class Handler(http.server.SimpleHTTPRequestHandler):
                   def __init__(self,*args,**kwargs):
                       super().__init__(*args,directory=str(base),**kwargs)
+                  def translate_path(self,path):
+                      if path.startswith('/recovery-studio/'):
+                          path='/recovery_studio/'+path[len('/recovery-studio/'):]
+                      return super().translate_path(path)
                   def log_message(self,*args):pass
               httpd=http.server.ThreadingHTTPServer(("127.0.0.1",0),Handler)
               thread=threading.Thread(target=httpd.serve_forever,daemon=True)
               thread.start()
               baseurl="http://127.0.0.1:%d"%httpd.server_port
+              # Match FastAPI's /recovery-studio -> recovery_studio asset mount.
+              import urllib.request
+              for asset in ("phoenix.webp","butterfly.webp","approved_stage.webp"):
+                  target=baseurl+"/recovery-studio/sleep-breathing-suite/"+asset
+                  with urllib.request.urlopen(target) as asset_response:
+                      assert asset_response.status==200,(target,asset_response.status)
+
               captures=repo/"breathing-browser-captures"
               captures.mkdir(exist_ok=True)
               scenes=['golden_lotus','celestial_orb','aura_halo','starlight_veil']
