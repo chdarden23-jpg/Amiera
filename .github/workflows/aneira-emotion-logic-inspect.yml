@@ -30,7 +30,7 @@ jobs:
                   if p.endswith('/') or not p.endswith(('.html','.css','.js','.py')):continue
                   if z.getinfo(p).file_size>600000:continue
                   c=z.read(p).decode('utf-8','replace')
-                  if re.search(r'emotion.{0,18}(vs|versus).{0,18}logic|emotion.vs.logic|emotion_versus_logic',c,re.I) and p not in ('dashboard/rumination_hub.html','dashboard/rumination_hub.css','dashboard/rumination_hub.js','dashboard/rumination_hub.py'):
+                  if p.startswith('dashboard/') and p.endswith(('.html','.js','.css')):
                       print('MATCH',p,len(c))
                       if False:print('<<<SOURCE>>>',p,'\n',c,'\n<<<END>>>',p)
                       else:
