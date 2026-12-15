@@ -42,6 +42,8 @@ jobs:
               protected={name:(dash/name).read_bytes() for name in
                   ['rumination_hub.html','rumination_hub.js','rumination_hub.css']}
               existing=(dash/'index.html').read_text()
+              import re
+              print('PREEXISTING_EMOTION_LINKS:',re.findall(r'<a[^>]*>[^<]*(?:Emotion|Motion)[^<]*</a>',existing,re.I),flush=True)
               assert '<a href="/rumination"' in existing
               assert 'Emotion vs. Logic' in existing
               install_standalone_emotion_logic(root)
