@@ -157,6 +157,20 @@ def _start_aneira():
     sys.path.insert(0, str(_vault_stage))
     from aneira_golden_vault.router import install as _aneira_install_golden_vault
     _aneira_install_golden_vault(mod.app, mod.storage, mod.membership)
+    # Restore ANEIRA's established dimensional plum/gold luxury visual system.
+    # Override styles and add lotus artwork without touching feature logic or other pages.
+    _vault_static = _vault_stage / 'aneira_golden_vault' / 'static'
+    _vault_static.mkdir(parents=True, exist_ok=True)
+    _vault_repo = pathlib.Path(__file__).parent
+    import shutil as _vault_shutil
+    _vault_shutil.copyfile(_vault_repo / 'aneira_golden_vault_luxe.css', _vault_static / 'luxe.css')
+    _vault_shutil.copyfile(_vault_repo / 'aneira_golden_vault_lotus.svg', _vault_static / 'luxe-lotus.svg')
+    _vault_base = _vault_stage / 'aneira_golden_vault' / 'templates' / 'base.html'
+    _vault_html = _vault_base.read_text(encoding='utf-8')
+    _vault_css_anchor = '<link rel="stylesheet" href="/rumination-assets/vault.css">'
+    if _vault_html.count(_vault_css_anchor) != 1:
+        raise RuntimeError('ANEIRA Golden Vault CSS insertion anchor changed')
+    _vault_base.write_text(_vault_html.replace(_vault_css_anchor, _vault_css_anchor + '\\n<link rel="stylesheet" href="/rumination-assets/luxe.css?v=20261215">', 1), encoding='utf-8')
     return mod.app
 app=_start_aneira()
 
