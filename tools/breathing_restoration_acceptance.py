@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Regression acceptance of ANEIRA's exact breathing page after runtime installers."""
 import ast,base64,hashlib,pathlib,subprocess,tempfile,zipfile
+import sys
+sys.path.insert(0, str(pathlib.Path.cwd()))
 from aneira_breathing_luxury import install_breathing_luxury
 
 repo=pathlib.Path.cwd()
