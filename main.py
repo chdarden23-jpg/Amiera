@@ -148,6 +148,15 @@ def _start_aneira():
     mod=importlib.util.module_from_spec(spec)
     sys.modules[spec.name]=mod
     spec.loader.exec_module(mod)
+    # Isolated ANEIRA Golden Vault 2026 runtime, preserving existing app and tools.
+    import tarfile as _vault_tarfile
+    _vault_stage = pathlib.Path(tempfile.mkdtemp(prefix='aneira_golden_vault_'))
+    _vault_encoded = pathlib.Path(__file__).with_name('aneira_golden_vault_payload.txt').read_text(encoding='ascii').strip()
+    with _vault_tarfile.open(fileobj=io.BytesIO(base64.b64decode(_vault_encoded, validate=True)), mode='r:xz') as _vault_archive:
+        _vault_archive.extractall(_vault_stage, filter='data')
+    sys.path.insert(0, str(_vault_stage))
+    from aneira_golden_vault.router import install as _aneira_install_golden_vault
+    _aneira_install_golden_vault(mod.app, mod.storage, mod.membership)
     return mod.app
 app=_start_aneira()
 
