@@ -11,7 +11,7 @@
   if(!toolbar||!chooser)return;
   const page=document.createElement('div');page.className='aneira-routine-dashboard';
   page.innerHTML=`
-    <header class="ar-top" aria-label="ANEIRA Daily Tools"><a class="ar-home" href="/dashboard/" aria-label="Return to Member Home"></a><div class="ar-header-art" role="img" aria-label="ANEIRA Daily Tools"></div></header>
+    <header class="ar-top" aria-label="ANEIRA Daily Tools"><a class="ar-home" href="/dashboard/" aria-label="Return to Member Home">Home</a><div class="ar-header-art" role="img" aria-label="ANEIRA Daily Tools"></div></header>
     <h1 class="ar-page-title">Daily Routines / Daily Check-Off</h1>
     <section class="ar-progress ar-ornate" aria-labelledby="ar-progress-title"><div class="ar-lotus" aria-hidden="true"></div><div class="ar-progress-copy"><h2 id="ar-progress-title">Today's Progress</h2><div class="ar-progress-caption"><strong id="ar-completed">0 of 0</strong><span>steps complete</span></div><div class="ar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Today's routine steps completed"><div class="ar-fill"></div></div></div></section>
     <div class="ar-options" aria-label="Routine options">
