@@ -396,6 +396,12 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{
 }
 
 /* ANEIRA_LUMINOUS_SCENE_RESTORATION_20261215: restore original scene choices. */
+/* Reactivate only the two restored scene primitives suppressed by the old two-scene CSS. */
+.breathing-hub .bb-visual-orb .bb-orb-core,
+.breathing-hub .bb-visual-orb .bb-orb-ring,
+.breathing-hub .bb-visual-halo .bb-halo-center,
+.breathing-hub .bb-visual-halo .bb-halo-layer{display:block!important}
+
 .breathing-hub .bb-visual-orb,
 .breathing-hub .bb-visual-halo{
  background:radial-gradient(ellipse at 50% 48%,rgba(197,160,89,.19),rgba(59,39,82,.12) 47%,transparent 82%)!important;
