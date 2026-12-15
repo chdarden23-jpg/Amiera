@@ -245,6 +245,13 @@ def install_standalone_emotion_logic(root: Path) -> None:
     # Normalize that one packaging artifact before appending new Python routes.
     if backend.rstrip().endswith(r'\n'):
         backend=backend.rstrip()[:-2]+'\n'
+    # Some packed builds carry an escaped newline on the rumination JS endpoint
+    # before subsequent source text. Replace ONLY this exact invalid terminator.
+    bad_js_return = ("return FileResponse(HERE/'rumination_hub.js',"
+                     "media_type='text/javascript',headers={'Cache-Control':'no-store'})")
+    if bad_js_return + r'\n' in backend:
+        backend=backend.replace(bad_js_return + r'\n',
+                                bad_js_return + '\n',1)
     assert "@router.post('/api/rumination/logic')" in backend
     assert "@router.post('/api/rumination/vault/{entry_id}')" in backend
     assert "def _user(request: Request)" in backend
