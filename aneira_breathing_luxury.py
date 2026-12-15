@@ -775,9 +775,7 @@ def install_breathing_luxury(root: Path) -> None:
     assert js.count(original_drift)==1, "Glitter animation changed"
     js=js.replace(original_drift,"p.y-=p.v*(.52+rate*.48)*dt;",1)
     # More visible sparkle, without adding new canvas layers.
-    assert js.count("cx.arc(p.x,p.y,1.05,0,Math.PI*2);")==1
-    js=js.replace("cx.arc(p.x,p.y,1.05,0,Math.PI*2);",
-                  "cx.arc(p.x,p.y,1.15+(p.g?.42:.16),0,Math.PI*2);",1)
+    # Keep the original sparkle radius; the brighter canvas is sufficient.
     assert "ANEIRA_FIRST_PERSON_AFFIRMATIONS" in js
     assert "p.y-=p.v*" in js
 
