@@ -1,7 +1,8 @@
 name: ANEIRA Daily Check-In Mobile Overlap Regression
 on:
   push:
-    branches: [aneira-daily-checkin-regression-fix-20261214]
+    branches: [aneira-daily-checkin-regression-fix-20261214, aneira-postgres-migration]
+    paths: ['repair3/preview/daily_checkin.css','repair3/preview/daily_checkin.html','aneira_responsive.css','aneira_desktop.py','.github/workflows/aneira-checkin-mobile-regression.yml']
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
@@ -35,6 +36,11 @@ jobs:
           mkdir -p .preview/dashboard
           cp repair3/preview/daily_checkin.html .preview/dashboard/daily-check-in.html
           cp repair3/preview/daily_checkin.css .preview/dashboard/daily-check-in.css
+          python - <<'PY'
+          from pathlib import Path
+          from aneira_desktop import install_desktop_layouts
+          install_desktop_layouts(Path('.preview'))
+          PY
       - name: Playwright layout and functional regression
         run: |
           npm install --no-save --silent playwright@1.58.2
@@ -46,7 +52,7 @@ jobs:
           (async()=>{
             const b=await chromium.launch({headless:true});
             try{
-              for(const [width,height] of [[375,667],[375,812],[390,844],[430,932]]){
+              for(const [width,height] of [[360,800],[412,915],[390,844],[768,1024],[820,1180],[1280,800],[1440,900]]){
                 const ctx=await b.newContext({viewport:{width,height}});
                 const p=await ctx.newPage();
                 await p.goto('http://127.0.0.1:8768/dashboard/daily-check-in.html');
