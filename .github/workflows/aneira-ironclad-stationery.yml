@@ -1,7 +1,7 @@
 name: ANEIRA IRONCLAD Stationery Contract
 on:
   push:
-    branches: [ironclad-diary-stationery-20261214, ironclad-journal-visual-20261214, aneira-postgres-migration]
+    branches: [ironclad-diary-stationery-20261214, ironclad-journal-visual-20261214, ironclad-mobile-viewport-cover-20261214, aneira-postgres-migration]
     paths:
       - 'aneira_reflection_luxe.py'
       - 'static/diary/papers/**'
@@ -150,6 +150,21 @@ jobs:
               });
               await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'domcontentloaded'});
               console.log('BROWSER WIDTH',width,'start');
+              const coverLayout=await page.evaluate(()=>{
+                const stage=document.querySelector('#diary-cover-stage');
+                const cover=document.querySelector('#diary-cover');
+                const outer=stage.getBoundingClientRect(),inner=cover.getBoundingClientRect();
+                return {vHeight:innerHeight,vWidth:innerWidth,stage:outer.toJSON(),
+                  cover:inner.toJSON(),visibility:getComputedStyle(stage).display,
+                  bodyH:document.body.getBoundingClientRect().height};
+              });
+              console.log('MOBILE_COVER_LAYOUT',width,JSON.stringify(coverLayout));
+              assert.ok(coverLayout.stage.height>=coverLayout.vHeight-3,JSON.stringify(coverLayout));
+              assert.ok(coverLayout.stage.bottom>=coverLayout.vHeight-3,JSON.stringify(coverLayout));
+              assert.ok(coverLayout.cover.height>=coverLayout.vHeight-3,JSON.stringify(coverLayout));
+              assert.ok(coverLayout.cover.width>=width-3,JSON.stringify(coverLayout));
+              fs.mkdirSync(path.join(base,'screenshots'),{recursive:true});
+              await page.screenshot({path:path.join(base,'screenshots','mobile-cover-'+width+'.png')});
               await page.locator('#diary-choose-write').waitFor({state:'visible',timeout:8000});
               const landing=await page.evaluate(()=>({
                 header:getComputedStyle(document.querySelector('header.top')).display,
