@@ -409,6 +409,81 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
         active_white_lighting + "}\n"
     )
 
+    # DEC 15 premium vault visual repair: retain original breathing mechanics.
+    # Remove the unwanted scene moon: the luminous breathing orb IS the moon.
+    # The two discontinued scene options are hidden, not deleted from persisted
+    # preference schemas, so historical member preferences remain compatible.
+    vault_css = r"""
+/* ANEIRA_BREATHING_VAULT_V5: dimensional plum / antique-gold finish */
+.breathing-hub .bb-cinematic-moon{display:none!important}
+.breathing-hub .bb-visual-veil::before{
+ background:radial-gradient(ellipse at 48% 46%,rgba(124,56,153,.36),transparent 63%),
+ url('/static/images/sleep_scenes/space_obsidian_orbit__near.webp') center/cover no-repeat,
+ url('/static/images/sleep_scenes/space_obsidian_orbit__mid.webp') center/cover no-repeat,
+ url('/static/images/sleep_scenes/space_obsidian_orbit__depth.webp') center/cover no-repeat!important;
+}
+.breathing-hub .bb-visual-veil::after{
+ background:radial-gradient(circle at 9% 17%,#fff3c9 0 1px,transparent 3px),
+ radial-gradient(circle at 84% 23%,#ffda96 0 1.4px,transparent 3px),
+ radial-gradient(circle at 64% 76%,#fff6e0 0 1.1px,transparent 3px),
+ radial-gradient(circle at 18% 82%,#f9cfff 0 1.3px,transparent 3px),
+ radial-gradient(circle at 73% 9%,#ffe4a4 0 1px,transparent 3px),
+ radial-gradient(ellipse at 50% 52%,rgba(255,203,123,.12),transparent 66%)!important;
+ animation:bb-celestial-glitter 6s ease-in-out infinite alternate!important;
+}
+.breathing-hub .bb-visual-veil .bb-shared-orb{
+ width:min(76vw,44svh,430px)!important;
+ box-shadow:inset -12px -18px 45px rgba(168,110,170,.17),inset 13px 18px 28px rgba(255,255,255,.55),0 0 25px 9px rgba(255,244,213,.7),0 0 90px 24px rgba(238,166,232,.42)!important;
+}
+.breathing-hub .bb-lotus-stage::after{content:none!important;display:none!important}
+.breathing-hub .bb-lotus-stage{border:0!important;outline:0!important;box-shadow:none!important}
+.breathing-hub .bb-visual-lotus::after,.breathing-hub .bb-visual-veil::selection{background:transparent}
+.breathing-hub .bb-visual[data-visual="celestial_orb"],
+.breathing-hub .bb-visual[data-visual="aura_halo"]{display:none!important}
+.breathing-hub .bb-visual-pick[data-visual="celestial_orb"],
+.breathing-hub .bb-visual-pick[data-visual="aura_halo"],
+.breathing-hub [data-visual-choice="celestial_orb"],
+.breathing-hub [data-visual-choice="aura_halo"]{display:none!important}
+.breathing-hub .bb-phase-pill,
+.breathing-hub .bb-affirmation-line,
+.breathing-hub .bb-dock-pill,
+.breathing-hub .bb-visual-pick,
+.breathing-hub .bb-btn-primary,
+.breathing-hub .bb-btn-secondary,
+.breathing-hub .bb-btn-stop{
+ border:1.5px solid #d7a74f!important;
+ background:linear-gradient(154deg,rgba(125,64,130,.94) 0%,rgba(75,28,90,.98) 28%,#32123f 62%,#1d092c 100%)!important;
+ color:#fff2d4!important;
+ box-shadow:inset 0 2px 1px rgba(255,240,190,.42),inset 0 -5px 12px rgba(10,1,23,.56),0 2px 0 #8d592d,0 8px 18px rgba(10,0,22,.4),0 0 17px rgba(232,173,80,.15)!important;
+ text-shadow:0 1px 1px rgba(0,0,0,.36),0 0 10px rgba(255,218,151,.2)!important;
+}
+.breathing-hub .bb-btn-primary{
+ background:linear-gradient(180deg,#fff2bb 0%,#edc770 24%,#bd822e 78%,#f0ca70 100%)!important;
+ color:#371435!important;
+ text-shadow:0 1px rgba(255,250,220,.4)!important;
+}
+.breathing-hub .bb-phase-pill{font-weight:600;letter-spacing:.02em}
+.breathing-hub .bb-affirmation-line{
+ font-weight:500;min-height:68px;max-height:none;
+ padding:15px clamp(16px,4vw,32px);
+ background:linear-gradient(145deg,#5e286b,#371342 65%,#240e32)!important;
+}
+.breathing-hub .bb-dock-pill{font-weight:600;line-height:1.35}
+.breathing-hub .bb-visual-pick{font-weight:600}
+.breathing-hub .bb-cta-row{padding:0 10px;gap:10px}
+.breathing-hub .bb-btn-primary,.breathing-hub .bb-btn-secondary,.breathing-hub .bb-btn-stop{border-radius:999px}
+.breathing-hub .bb-lotus-stage .bb-visual-lotus .lotus-cinematic{
+ filter:saturate(1.3) contrast(1.12) brightness(1.13) drop-shadow(0 0 28px rgba(255,190,85,.48))!important;
+}
+@media(max-width:600px){
+ .breathing-hub .bb-cta-row{gap:7px;padding:0 5px}
+ .breathing-hub .bb-btn-primary,.breathing-hub .bb-btn-secondary,.breathing-hub .bb-btn-stop{padding:10px 7px!important}
+ .breathing-hub .bb-phase-pill,.breathing-hub .bb-affirmation-line{border-radius:24px}
+}
+@media(prefers-reduced-motion:reduce){.breathing-hub .bb-visual-veil::after{animation:none!important}}
+"""
+    css += "\n" + vault_css
+
     # Feed the EXISTING breathing state to the ORIGINAL copied lotus animation,
     # rather than installing the homepage's competing audio/timing controller.
     state_anchor = "s.expand=Math.min(1,Math.max(0,x));"
@@ -518,6 +593,29 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     js = js.replace("cx.fill();", "cx.fill();cx.shadowBlur=0;",1)
     assert all(x in js for x in ("audio.startSessionAudio()", "audio.stopSessionAudio()", "requestAnimationFrame(tick)", "phaseCuesEnabled:false"))
 
+    # Keep the old IDs compatible, but do not offer the rejected visuals.
+    visual_fn = "function setVisual(visual){"
+    assert js.count(visual_fn) == 1
+    js = js.replace(visual_fn,
+        "function setVisual(visual){if(visual==='celestial_orb'||visual==='aura_halo')visual='starlight_veil';",1)
+    # Remove the Chimes summary tile only. Audio selection and mixer are
+    # intentionally left in the existing Sound control.
+    js += r"""
+;(function(){
+ function cleanBreathingTiles(){
+  document.querySelectorAll('.bb-dock-pill').forEach(function(tile){
+   if(/^\s*Soundscape\b/i.test(tile.textContent||''))tile.hidden=true;
+  });
+  document.querySelectorAll('.bb-visual-pick,[data-visual-choice]').forEach(function(tile){
+   const id=tile.dataset.visual||tile.dataset.visualChoice;
+   if(id==='celestial_orb'||id==='aura_halo')tile.hidden=true;
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cleanBreathingTiles,{once:true});
+ else cleanBreathingTiles();
+})();
+"""
+
     js = "/* " + MARKER + " */\n" + js
 
     # Validate transformed sources before replacing any of the three files.
@@ -530,6 +628,9 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     assert "lotus-breath-sphere::after" in css
 
     assert "ANEIRA_BREATHING_IMMERSIVE_V4" in css
+    assert "ANEIRA_BREATHING_VAULT_V5" in css
+    assert ".bb-cinematic-moon{display:none!important}" in css
+    assert "cleanBreathingTiles" in js
     assert "active_white_lighting" not in css
     assert "rgba(255,255,255,calc(.45 + var(--breath-light,.72)*.48))" in css
     assert "/recovery-studio/sleep-breathing-suite/phoenix.webp" in css
