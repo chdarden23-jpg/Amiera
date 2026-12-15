@@ -117,7 +117,7 @@ jobs:
             const themes=['champagne_gold','rose_champagne','plum_luxe','emerald_gold','sapphire_royale','sunset_glow'];
             for(const width of [375,390,430]){
               const ctx=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
-              const page=await ctx.newPage(),errors=[];
+              const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(8000);
               page.on('pageerror',e=>errors.push(String(e)));
               await page.route('https://aneiraapp.com/daily-reflections',r=>r.fulfill({contentType:'text/html',body:html}));
               await page.route('https://aneiraapp.com/dashboard/toolbox.css',r=>r.fulfill({contentType:'text/css',body:css}));
@@ -149,6 +149,7 @@ jobs:
                 return r.fulfill({contentType:'application/json',body:r.request().method()==='POST'?'{"saved":true}':'{"entries":[]}'});
               });
               await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'domcontentloaded'});
+              console.log('BROWSER WIDTH',width,'start');
               await page.locator('#diary-choose-write').waitFor({state:'visible',timeout:8000});
               const landing=await page.evaluate(()=>({
                 header:getComputedStyle(document.querySelector('header.top')).display,
@@ -162,8 +163,10 @@ jobs:
               assert.ok(landing.overflow<=width+2,'Choice horizontally overflows');
               fs.mkdirSync(path.join(base,'screenshots'),{recursive:true});
               await page.screenshot({path:path.join(base,'screenshots','choice-'+width+'.png'),fullPage:true});
+              console.log('BROWSER WIDTH',width,'landing pass');
               await page.locator('#diary-choose-write').click();
               await page.locator('#diary-visible-title').fill('A Real Saved Title');
+              console.log('BROWSER WIDTH',width,'editor opened');
               await page.locator('.diary-ink:visible').first().fill('Today I found peace in quiet moments.');
               const bodyLayout=await page.evaluate(()=>{
                 const paper=document.querySelector('.diary-paper'),rect=paper.getBoundingClientRect();
@@ -232,7 +235,7 @@ jobs:
             }
             await browser.close();
           }
-          main().catch(e=>{console.error(e);process.exitCode=1});
+          main().catch(e=>{console.error('IRONCLAD BROWSER FAILURE',e);process.exit(1)});
           JS
 
       - name: Preserve exact browser screenshots for review
