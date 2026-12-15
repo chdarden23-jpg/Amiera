@@ -26,6 +26,13 @@ html[data-aneira-layout] *::after { box-sizing: border-box; }
 html[data-aneira-layout] :is(main, header, footer, nav, section, article) { min-width: 0; }
 html[data-aneira-layout] :is(img, video, canvas, svg) { max-width: 100%; }
 html[data-aneira-layout] :is(.am-explore-col, .am-small-tile, .ar-progress-copy, .ar-routine-name, .rb-panel) { min-width: 0; }
+/* Public landing: the cinematic lotus intentionally overscans its own stage.
+   Clip only the off-stage decoration, not the member UI, artwork, or text. */
+@media (max-width: 1199px) {
+  html[data-aneira-layout="static-public-landing"] .lotus-stage {
+    overflow-x: clip;
+  }
+}
 @media (max-width: 600px) {
   /* Apple Safari does not auto-zoom text-entry controls at >= 16px. */
   html[data-aneira-layout] :is(
