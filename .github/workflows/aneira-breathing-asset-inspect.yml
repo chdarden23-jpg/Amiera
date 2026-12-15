@@ -77,15 +77,15 @@ jobs:
               install_breathing_luxury(root)
               updated=[x.read_text() for x in targets]
               assert all(a!=b for a,b in zip(originals,updated))
-              assert '<svg class="lotus-art"' in updated[0]
+              assert '<svg class="lotus-art"' not in updated[0]
               assert 'id="bbVisualPick"' in updated[0]
               assert 'id="bbBreatheBtn"' in updated[0]
               assert 'id="bbSoundBtn"' in updated[0]
-              assert 'data-visual="celestial_orb"' in updated[0]
+              assert 'data-visual="celestial_orb"' not in updated[0] and 'data-visual="aura_halo"' not in updated[0]
               assert '/static/aneira_lotus_cinematic_blended.png' in updated[1]
               assert 'lotus-breath-sphere::before' in updated[1]
-              assert 'homeLotus.style.setProperty' in updated[2]
+              assert 'homeLotus.style.setProperty' in updated[2] and "const VISUAL_LABELS={golden_lotus:'Golden Lotus',starlight_veil:'Moonlight'}" in updated[2]
               install_breathing_luxury(root)
               assert updated==[x.read_text() for x in targets]
-              print('PASS: exact homepage artwork reused; controls preserved; idempotence established')
+              print('PASS: original homepage lotus, exactly two visual choices, all controls, idempotence')
           PY
