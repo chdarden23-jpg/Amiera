@@ -1,0 +1,35 @@
+name: ANEIRA Historical Audio Anchor Diagnostic
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths:
+      - '.github/workflows/aneira-audio-anchor-diagnostic.yml'
+      - 'aneira_disengagement_original.py'
+      - 'main.py'
+  workflow_dispatch:
+jobs:
+  verify-anchor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Diagnose exact historical audio anchor without modifying it
+        run: |
+          python - <<'PY'
+          import base64, zlib, re, hashlib
+          from pathlib import Path
+          from aneira_disengagement_original import CURRENT_AUDIO_ENGINE, ORIGINAL_AUDIO_ENGINE
+          src=Path('main.py').read_text()
+          m=re.search(r'\{"name":"static/js/disengagement_engine\.js","size":(\d+),"compressed":"([^"]+)"',src)
+          assert m,'Historical chamber embedded file entry missing'
+          raw=zlib.decompress(base64.b64decode(m.group(2)),-15)
+          assert len(raw)==int(m.group(1))
+          text=raw.decode('utf-8')
+          print('HISTORICAL_FILE_SHA256',hashlib.sha256(raw).hexdigest())
+          print('HISTORICAL_SIZE',len(raw))
+          print('CURRENT_ANCHOR_COUNT',text.count(CURRENT_AUDIO_ENGINE))
+          print('ORIGINAL_ANCHOR_COUNT',text.count(ORIGINAL_AUDIO_ENGINE))
+          matches=list(re.finditer(r'class AudioEngine\{',text))
+          print('AUDIO_ENGINE_CLASS_COUNT',len(matches))
+          if matches:
+              print('ENGINE_START_SAMPLE',repr(text[matches[0].start():matches[0].start()+350]))
+          PY
