@@ -1,6 +1,7 @@
 """ANEIRA Chamber restored audio integration test against unpacked running app."""
-import os,tempfile,glob
+import os,tempfile,glob,sys
 from pathlib import Path
+sys.path.insert(0,str(Path.cwd()))
 os.environ.setdefault("ANEIRA_DATABASE",str(Path(tempfile.gettempdir())/"aneira_chamber_ci.sqlite3"))
 os.environ.setdefault("ANEIRA_DB_BACKEND","sqlite")
 import main
