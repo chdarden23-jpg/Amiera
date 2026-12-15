@@ -1,0 +1,287 @@
+"""ANEIRA IRONCLAD: functional standalone Emotion vs. Logic, independent of Rumination UI.
+
+Uses the existing authenticated, encrypted, Gemini-backed analysis and Vault
+endpoints. Does not change Rumination Hub HTML, JS, or styling.
+"""
+from pathlib import Path
+import re
+
+MARKER = "ANEIRA_STANDALONE_EMOTION_LOGIC_IRONCLAD_20261215"
+
+PAGE = """<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b103d"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Emotion vs. Logic | ANEIRA</title>
+<link rel="stylesheet" href="/dashboard/rumination_hub.css">
+<link rel="stylesheet" href="/dashboard/emotion_logic_standalone.css">
+<script src="/dashboard/emotion_logic_standalone.js" defer></script>
+</head>
+<body class="rumination-hub emotion-logic-standalone">
+<div class="rb-shell">
+<header class="el-top">
+ <a class="el-back" href="/dashboard/" aria-label="Return to My ANEIRA">‹ <span>My ANEIRA</span></a>
+ <strong class="el-wordmark">ANEIRA</strong>
+</header>
+<div class="el-rule" aria-hidden="true"></div>
+<main id="rb-panel-logic">
+<section class="rb-card rb-logic-card" aria-labelledby="el-title">
+ <div class="rb-atelier-heading">
+  <div class="rb-eyebrow">ANEIRA · REALITY & REASON</div>
+  <h1 id="el-title">Emotion vs. Logic</h1>
+ </div>
+ <form id="el-form">
+  <label for="el-thought" class="el-visually-hidden">State the emotion and any background information</label>
+  <textarea id="el-thought" required minlength="1" maxlength="20000" rows="6"
+   placeholder="State the emotion you're feeling. Include background information as needed."></textarea>
+  <button class="rb-primary el-submit" id="el-analyze" type="submit">Strip to Objective Logic <span aria-hidden="true">→</span></button>
+ </form>
+</section>
+<section id="el-output" class="rb-result" aria-label="Emotion versus logic analysis" hidden>
+ <article class="rb-signal"><div class="rb-eyebrow">THE EMOTIONAL INTERPRETATION</div><p id="el-emotional-signal"></p></article>
+ <article class="rb-card rb-reality"><div class="rb-eyebrow">OBJECTIVE LOGIC</div>
+  <h2>What the information supports</h2><ol id="el-facts"></ol></article>
+ <article class="rb-anchor"><div class="rb-eyebrow">LOGIC ANCHOR</div><p id="el-anchor"></p></article>
+ <div class="rb-actions">
+  <button class="rb-secondary" type="button" id="el-save">Save to Vault</button>
+  <button class="rb-secondary" type="button" id="el-new">New Analysis</button>
+ </div>
+ <p class="el-source" id="el-source"></p>
+</section>
+<p id="el-status" class="el-status" role="status" aria-live="polite" hidden></p>
+</main>
+<footer class="el-footer">ANEIRA <span>CLARITY · LOGIC · AGENCY</span></footer>
+</div>
+</body></html>
+"""
+
+CSS = r"""
+/* ANEIRA_STANDALONE_EMOTION_LOGIC_IRONCLAD_20261215
+ * Existing approved Rumination Emotion vs. Logic luxury styles are imported;
+ * only standalone shell and spacing are changed. */
+html:has(.emotion-logic-standalone){background:#250e33!important}
+body.rumination-hub.emotion-logic-standalone{
+  min-height:100svh;color:#f9e5c2;
+  background:radial-gradient(ellipse 80% 52% at 55% 25%,#56296b 0%,#331641 60%,#200b2f 100%)!important;
+}
+.emotion-logic-standalone .rb-shell{
+  box-sizing:border-box;width:min(100%,720px);max-width:720px;
+  margin:0 auto;padding:10px clamp(13px,3vw,22px) calc(30px + env(safe-area-inset-bottom,0px));
+}
+.emotion-logic-standalone .el-top{
+  display:flex;justify-content:space-between;align-items:center;min-height:52px;gap:14px;
+}
+.emotion-logic-standalone .el-back{
+  display:flex;align-items:center;gap:7px;color:#ffe8b6;text-decoration:none;
+  font:500 16px/1.1 Georgia,serif;
+}
+.emotion-logic-standalone .el-back:first-letter{font-size:25px}
+.emotion-logic-standalone .el-wordmark{
+  font:500 19px/1 Georgia,serif;letter-spacing:.16em;color:#f3d28e;
+  text-shadow:0 0 17px rgba(247,209,128,.33);
+}
+.emotion-logic-standalone .el-rule{
+  height:1px;margin:2px 0 17px;
+  background:linear-gradient(90deg,transparent,#eec77e 40%,#f9dfaa 60%,transparent);
+}
+.emotion-logic-standalone #rb-panel-logic .rb-logic-card{padding:19px 18px 22px}
+.emotion-logic-standalone #rb-panel-logic .rb-atelier-heading{
+  text-align:center;margin:-19px -18px 19px;padding:22px 18px 23px;
+}
+.emotion-logic-standalone #el-title{
+  color:#fff8ed;margin:9px 0 0;
+  font:italic 500 clamp(29px,6.7vw,42px)/1.18 Georgia,serif;
+  text-shadow:0 1px 18px rgba(251,221,160,.35);
+}
+.emotion-logic-standalone .el-visually-hidden{
+ position:absolute!important;height:1px!important;width:1px!important;
+ overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;
+}
+.emotion-logic-standalone #el-thought{
+ min-height:190px;max-width:100%;resize:vertical;
+ font:400 16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.emotion-logic-standalone #el-thought::placeholder{color:#806b82;opacity:1}
+.emotion-logic-standalone #rb-panel-logic .el-submit{
+ margin-top:15px;min-height:51px;display:flex;align-items:center;justify-content:center;
+}
+.emotion-logic-standalone #rb-panel-logic .rb-result{gap:13px;margin-top:16px}
+.emotion-logic-standalone #rb-panel-logic .rb-signal,
+.emotion-logic-standalone #rb-panel-logic .rb-reality,
+.emotion-logic-standalone #rb-panel-logic .rb-anchor{padding:17px 18px}
+.emotion-logic-standalone #rb-panel-logic .rb-reality h2{
+ font:500 clamp(21px,5vw,27px)/1.2 Georgia,serif;color:#482856;margin:6px 0 13px;
+}
+.emotion-logic-standalone .el-source{
+ font-size:11px;color:#f4d4a0;text-align:center;margin:4px 0;
+}
+.emotion-logic-standalone .el-status{
+ margin:15px 0;padding:12px 14px;border:1px solid #d9ae68;
+ border-radius:13px;background:#4e245e;color:#fff5e1;font-size:13px;line-height:1.45;
+}
+.emotion-logic-standalone .el-footer{
+ padding:24px 4px 0;display:flex;justify-content:space-between;gap:12px;
+ color:#e7bf75;font:500 11px/1.4 Georgia,serif;letter-spacing:.13em;
+}
+.emotion-logic-standalone .el-footer span{font:400 9px/1.4 sans-serif;letter-spacing:.1em}
+.emotion-logic-standalone button:focus-visible,
+.emotion-logic-standalone textarea:focus-visible,
+.emotion-logic-standalone a:focus-visible{
+ outline:2px solid #ffe29c;outline-offset:3px;
+}
+@media(max-width:400px){
+ .emotion-logic-standalone .rb-shell{padding-left:13px;padding-right:13px}
+ .emotion-logic-standalone #rb-panel-logic .rb-logic-card{padding:16px 14px}
+ .emotion-logic-standalone #rb-panel-logic .rb-atelier-heading{margin:-16px -14px 17px}
+ .emotion-logic-standalone #el-thought{min-height:165px}
+}
+@media(prefers-reduced-motion:reduce){
+ .emotion-logic-standalone *{animation-duration:.01ms!important}
+}
+"""
+
+JS = r"""/* ANEIRA_STANDALONE_EMOTION_LOGIC_IRONCLAD_20261215
+ * Dedicated independent controller. Uses authenticated, member-scoped existing API. */
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const form=$('el-form'),submit=$('el-analyze'),input=$('el-thought');
+const output=$('el-output'),status=$('el-status'),save=$('el-save');
+let entryId=null;
+function message(text){status.textContent=text;status.hidden=!text;}
+async function post(url,body){
+ const response=await fetch(url,{method:'POST',credentials:'same-origin',
+  headers:{'Content-Type':'application/json','Accept':'application/json'},
+  body:JSON.stringify(body)});
+ let json={};try{json=await response.json();}catch(_err){}
+ if(!response.ok)throw Error(typeof json.detail==='string'?json.detail:
+   response.status===401?'Sign in required.':'Unable to complete analysis.');
+ return json;
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const text=input.value.trim();if(!text){input.focus();return;}
+ if(text.length>20000){message('Please shorten the entry.');return;}
+ submit.disabled=true;submit.textContent='Analyzing…';
+ output.hidden=true;entryId=null;message('');
+ try{
+  const result=await post('/api/rumination/logic',{text});
+  if(!result.id||!Array.isArray(result.logical_reality)||
+     typeof result.emotional_signal!=='string'||typeof result.logic_anchor!=='string')
+     throw Error('The analysis service returned an incomplete result.');
+  entryId=result.id;
+  $('el-emotional-signal').textContent=result.emotional_signal;
+  $('el-anchor').textContent=result.logic_anchor;
+  const list=$('el-facts');list.replaceChildren();
+  result.logical_reality.forEach(value=>{
+    const li=document.createElement('li');li.textContent=String(value);list.appendChild(li);
+  });
+  $('el-source').textContent=result.generation_source==='gemini'?
+   'ANEIRA Intelligence · Live Analysis':
+   'ANEIRA · Structured Logic Fallback';
+  save.disabled=false;save.textContent='Save to Vault';
+  output.hidden=false;
+ }catch(error){message(error.message||'Analysis unavailable.');}
+ finally{submit.disabled=false;submit.textContent='Strip to Objective Logic →';}
+});
+save.addEventListener('click',async()=>{
+ if(!entryId)return;
+ save.disabled=true;message('');
+ try{
+  const response=await post('/api/rumination/vault/'+encodeURIComponent(entryId),{});
+  if(!response.saved)throw Error('Save was not confirmed.');
+  save.textContent='Saved to Vault';
+ }catch(error){save.disabled=false;message(error.message||'Could not save.');}
+});
+$('el-new').addEventListener('click',()=>{
+ input.value='';entryId=null;output.hidden=true;message('');input.focus();
+});
+})();
+"""
+
+ROUTES = '''
+# ANEIRA_STANDALONE_EMOTION_LOGIC_IRONCLAD_20261215
+@router.get('/emotion-vs-logic')
+@router.get('/emotion-vs-logic/')
+@router.get('/emotion-versus-logic')
+def standalone_emotion_logic(request: Request):
+    _user(request)
+    return FileResponse(HERE/'emotion_logic_standalone.html', media_type='text/html',
+                        headers={'Cache-Control':'no-store'})
+
+@router.get('/dashboard/emotion_logic_standalone.css')
+def standalone_emotion_logic_css(request: Request):
+    _user(request)
+    return FileResponse(HERE/'emotion_logic_standalone.css',media_type='text/css',
+                        headers={'Cache-Control':'no-store'})
+
+@router.get('/dashboard/emotion_logic_standalone.js')
+def standalone_emotion_logic_js(request: Request):
+    _user(request)
+    return FileResponse(HERE/'emotion_logic_standalone.js',media_type='application/javascript',
+                        headers={'Cache-Control':'no-store'})
+'''
+
+TILE = '<a href="/emotion-vs-logic" class="am-small-tile am-rumination-tile am-emotion-logic-tile">Emotion vs. Logic</a>'
+TILE_STYLE = r"""
+/* ANEIRA_STANDALONE_EMOTION_LOGIC_IRONCLAD_20261215: existing luxury core-tile palette */
+.aneira-member-home .am-emotion-logic-tile{
+ background:linear-gradient(145deg,#602a4b,#2d153f)!important;
+ border:1px solid #d0a65e!important;color:#f5d596!important;
+ font:500 clamp(17px,2vw,23px)/1.3 Georgia,serif!important;
+ text-align:center;box-shadow:inset 0 1px rgba(255,228,162,.13);
+}
+"""
+
+def install_standalone_emotion_logic(root: Path) -> None:
+    root=Path(root)
+    dashboard=root/'dashboard'
+    router=dashboard/'rumination_hub.py'
+    index=dashboard/'index.html'
+    home_style=dashboard/'member_home.css'
+    for p in (router,index,home_style):
+        assert p.is_file(),f"Original ANEIRA file missing: {p.name}"
+    backend=router.read_text(encoding='utf-8')
+    assert "@router.post('/api/rumination/logic')" in backend
+    assert "@router.post('/api/rumination/vault/{entry_id}')" in backend
+    assert "def _user(request: Request)" in backend
+    assert "FERNET" in backend
+    assert "class LogicInput" in backend
+
+    # A standalone page must never render or route through the Rumination tab.
+    for name,content in (
+        ('emotion_logic_standalone.html',PAGE),
+        ('emotion_logic_standalone.css',CSS),
+        ('emotion_logic_standalone.js',JS)):
+        p=dashboard/name
+        if p.exists():
+            assert p.read_text(encoding='utf-8')==content,(
+                "Existing standalone page has independent changes; refusing overwrite: "+name)
+        else:
+            p.write_text(content,encoding='utf-8')
+
+    if MARKER not in backend:
+        router.write_text(backend.rstrip()+'\\n'+ROUTES,encoding='utf-8')
+    else:
+        assert "def standalone_emotion_logic" in backend
+
+    html=index.read_text(encoding='utf-8')
+    if 'am-emotion-logic-tile' not in html:
+        # Match the known canonical nav and add one standalone Core Tools card.
+        anchor='<a href="/disengagement-chamber" class="am-small-tile">'
+        assert html.count(anchor)==1,'Core Tools anchor changed; refusing blind insertion'
+        assert html.count('class="am-rumination-title"')==1
+        html=html.replace(anchor,TILE+anchor,1)
+        index.write_text(html,encoding='utf-8')
+    else:
+        assert html.count('am-emotion-logic-tile')==1
+        # Repair a preexisting standalone tile with the canonical independent URL.
+        html=re.sub(r'<a\\b[^>]*class="[^"]*am-emotion-logic-tile[^"]*"[^>]*>',
+                    lambda m:re.sub(r'href="[^"]*"', 'href="/emotion-vs-logic"', m.group()),
+                    html,count=1)
+        index.write_text(html,encoding='utf-8')
+    assert index.read_text(encoding='utf-8').count('am-emotion-logic-tile')==1
+    styles=home_style.read_text(encoding='utf-8')
+    if MARKER not in styles:
+        home_style.write_text(styles+'\\n'+TILE_STYLE,encoding='utf-8')
+    # All functionality is shared, so existing encrypted Vault and saved
+    # history are not migrated, replaced or duplicated.
