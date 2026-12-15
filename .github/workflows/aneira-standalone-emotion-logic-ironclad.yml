@@ -38,6 +38,14 @@ jobs:
           with tempfile.TemporaryDirectory() as d,zipfile.ZipFile(b) as z:
               root=Path(d);z.extractall(root)
               install_emotion_logic_luxury(root)
+              for candidate in root.rglob('*.py'):
+                  src=candidate.read_text(errors='replace')
+                  if 'emotion-vs-logic' in src or 'FORENSIC CLARITY' in src:
+                      print('ROUTE_SOURCE',str(candidate.relative_to(root)),repr(src[max(0,src.find('emotion-vs-logic')-220):src.find('emotion-vs-logic')+450]) if 'emotion-vs-logic' in src else 'FORENSIC CLARITY',flush=True)
+              for candidate in root.rglob('*.html'):
+                  src=candidate.read_text(errors='replace')
+                  if 'FORENSIC CLARITY' in src:
+                      print('LEGACY_HTML',str(candidate.relative_to(root)),flush=True)
               dash=root/'dashboard'
               protected={name:(dash/name).read_bytes() for name in
                   ['rumination_hub.html','rumination_hub.js','rumination_hub.css']}
