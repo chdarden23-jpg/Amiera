@@ -100,6 +100,16 @@ jobs:
               });
               await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'domcontentloaded'});
               await page.locator('#diary-choose-write').waitFor({state:'visible'});
+              // Opening-book home is visible, reachable, and uses the member dashboard route.
+              const home=page.locator('.diary-choice-home a');
+              assert.equal(await home.getAttribute('href'),'/dashboard/');
+              assert.equal(await home.isVisible(),true,'ANEIRA home must be visible on the opening book');
+              const homeHit=await home.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a')===el;});
+              assert(homeHit,'ANEIRA home link has a displaced touch target');
+              const index=page.locator('#diary-book-entries');
+              assert.equal(await index.isVisible(),true,'Live journal index missing from left book page');
+              const choice=await page.locator('#diary-choice').boundingBox();
+              assert(choice&&choice.y<100,'Opening book has excessive top gap '+JSON.stringify(choice));
               if(width===390)await page.screenshot({path:'.diary-reference-preview/screenshots/book-390.png',fullPage:false});
               // The visible gold action pill must itself be inside a clickable button.
               for(const [id,view] of [['diary-choose-read','history'],['diary-choose-write','write']]){
