@@ -1,0 +1,50 @@
+name: ANEIRA affirmation source diagnostic
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths: ['.github/workflows/aneira-affirmation-diagnostic.yml']
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect original embedded application without executing it
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast, base64, io, zipfile, pathlib, re
+          def get_literal(filename, variable):
+              tree=ast.parse(pathlib.Path(filename).read_text(encoding='utf-8'))
+              for node in tree.body:
+                  if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id==variable for t in node.targets):
+                      return ast.literal_eval(node.value)
+              raise RuntimeError(variable)
+          first=get_literal('aneira_embedded_bundle.py','PAYLOAD_PART_ONE')
+          second=get_literal('aneira_assets.py','PAYLOAD_PART_TWO')
+          with io.BytesIO() as b:
+              for part in (first,second):
+                  for off in range(0,len(part),65535):
+                      b.write(base64.b85decode(part[off:off+65535]))
+              with zipfile.ZipFile(b) as z:
+                  names=z.namelist()
+                  print('AFFIRMATION_RELEVANT_FILES', [p for p in names if 'affirmation' in p.lower() or 'daily_checkin' in p.lower() or 'dashboard/router' in p.lower()])
+                  for p in ['dashboard/affirmation_intelligence.py','dashboard/daily_affirmation_engine.py','dashboard/daily_checkin.js','dashboard/router.py']:
+                      if p not in names: continue
+                      lines=z.read(p).decode('utf-8').splitlines()
+                      print('===FILE',p,'LINES',len(lines))
+                      if p.endswith('affirmation_intelligence.py'):
+                          print('\n'.join(f'{i+1}: {l}' for i,l in enumerate(lines) if (('def compose_daily' in l) or ('def load_daily' in l) or ('lead_in' in l) or ('full_text' in l) or ('mirror_text' in l) or ('grounding_text' in l) or ('BANNED' in l) or ('class ' in l)))
+                          for i,l in enumerate(lines):
+                              if 'def compose_daily' in l:
+                                  print('COMPOSE_CONTEXT', '\n'.join(f'{j+1}: {lines[j]}' for j in range(max(0,i-8),min(len(lines),i+90))))
+                      elif p.endswith('daily_checkin.js'):
+                          for i,l in enumerate(lines):
+                              if re.search(r'affirm|mirror|ground|check.?in|result',l,re.I):
+                                  print('JS_CONTEXT','\n'.join(f'{j+1}: {lines[j]}' for j in range(max(0,i-2),min(len(lines),i+4))))
+                      else:
+                          for i,l in enumerate(lines):
+                              if re.search(r'ground in this affirmation|compose_daily|save_checkin_and_affirmation|affirmation_intelligence|daily_affirmation_engine|mirror_text|grounding_text|full_text',l,re.I):
+                                  print('ROUTER_CONTEXT','\n'.join(f'{j+1}: {lines[j]}' for j in range(max(0,i-2),min(len(lines),i+5))))
+          PY
