@@ -7,6 +7,12 @@ html[data-aneira-layout] {
   max-width: 100%;
   overflow-x: clip;
 }
+/* The Breathing Studio's original document canvas uses a higher-priority dark
+   background. Match ANEIRA's browser safe-area edge without touching its
+   cinematic body background or breathing visuals. */
+html[data-aneira-layout="breathing-hub-breathing-bubble"] {
+  background-color: #2D1E3E !important;
+}
 html[data-aneira-layout] body {
   min-height: 100vh;
   min-height: 100dvh;
