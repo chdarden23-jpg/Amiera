@@ -100,6 +100,7 @@ jobs:
               });
               await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'domcontentloaded'});
               await page.locator('#diary-choose-write').waitFor({state:'visible'});
+              if(width===390)await page.screenshot({path:'.diary-reference-preview/screenshots/book-390.png',fullPage:false});
               // The visible gold action pill must itself be inside a clickable button.
               for(const [id,view] of [['diary-choose-read','history'],['diary-choose-write','write']]){
                 const target=await page.locator('#'+id+' .diary-choice-pill').evaluate(el=>{
@@ -166,7 +167,14 @@ jobs:
                 assert(layout.ink.left>=layout.paper.left&&layout.ink.right<=layout.paper.right+1);
               }
               await page.locator('input[name="diary-mode"][value="guided"]').check();
-              await page.locator('.diary-ink:visible').first().fill('The writing surface is editable and the saved theme is correct.');
+              const sample='The writing surface is editable and the saved theme is correct. This entry uses real handwriting across multiple ruled lines without constricting the writing area. The journal preserves the same typography and rulers when switching modes, and the saved response stays intact.';
+              await page.locator('.diary-ink:visible').first().fill(sample);
+              if(width===390)await page.screenshot({path:'.diary-reference-preview/screenshots/guided-with-ink-390.png',fullPage:false});
+              await page.locator('input[name="diary-mode"][value="free"]').check();
+              const restored=await page.locator('.diary-ink:visible').first().inputValue();
+              assert.equal(restored,sample,'Own Entry mode lost writing after layout change');
+              if(width===390)await page.screenshot({path:'.diary-reference-preview/screenshots/own-entry-with-ink-390.png',fullPage:false});
+              await page.locator('input[name="diary-mode"][value="guided"]').check();
               await page.locator('#diary-top-save').click();
               assert(lastSave?.boxes?.[0]?.response_text?.includes('writing surface'),'Saving failed');
               assert.equal(lastSave?.boxes?.[0]?.stationery,'sunset_glow');
