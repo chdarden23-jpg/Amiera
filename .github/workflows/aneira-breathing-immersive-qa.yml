@@ -146,6 +146,7 @@ jobs:
                                           horizontalOverflow:document.documentElement.scrollWidth-innerWidth,
                                           activeId:visual.dataset.visual,
                                           sceneBackground:visual.querySelector('.bb-cinematic-art')?getComputedStyle(visual.querySelector('.bb-cinematic-art')).backgroundImage:"",
+                                          canonicalArtWidth:el('.bb-visual-lotus .lotus-cinematic').getBoundingClientRect().width,
                                           homepageLotusBackground:getComputedStyle(el('.bb-visual-lotus .lotus-cinematic')).backgroundImage,
                                           homepageLotusMask:getComputedStyle(el('.bb-visual-lotus .lotus-cinematic')).maskImage,
                                           canvasParent:el('#bbGlitterCanvas').parentElement.id};
@@ -170,7 +171,8 @@ jobs:
                                       print("LOTUS_LAYER_DIAGNOSTIC",diagnostic)
 
                                   assert 'aneira_lotus_cinematic_blended.png' in metrics['homepageLotusBackground'],(device,scene,'original homepage image',metrics)
-                                  assert 'radial-gradient' in metrics['homepageLotusMask'],(device,scene,'feathered seamless artwork',metrics)
+                                  assert metrics['canonicalArtWidth']>=width*.85,(device,scene,'source artwork must not collapse to zero width',metrics)
+                                  assert metrics['homepageLotusMask']=='none',(device,scene,'use unmasked approved transparent original',metrics)
                                   assert metrics['navLeftEnd']<=metrics['navHeadingLeft']+2 and metrics['navHeadingRight']<=metrics['navRightStart']+2,(device,scene,"nav overlap",metrics)
                                   assert metrics['controlsTop']>=metrics['affirmationBottom']-2,(device,scene,"control overlap",metrics)
                                   if scene=='celestial_orb':
