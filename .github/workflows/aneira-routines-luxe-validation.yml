@@ -143,6 +143,8 @@ jobs:
                   assert.equal(baseline.justify,'flex-start','Routine list must never stretch gaps');
                   assert.equal(baseline.listOverflow,'visible','Routine list must not have a hidden second scroll area');
                   assert(baseline.collapsed,'Routine tap targets smaller than 44px');
+                  const framing=await page.evaluate(()=>{const r=document.querySelector('.ar-footer-art').getBoundingClientRect();return {bottom:r.bottom,viewport:innerHeight};});
+                  assert(framing.bottom>=framing.viewport-2,'Blank slab beneath lotus footer: '+JSON.stringify(framing));
                   await page.evaluate(()=>{
                     const list=document.getElementById('routine-list'), source=list.querySelector('.routine-item');
                     if(!source)throw Error('Missing source routine row');
