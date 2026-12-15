@@ -71,5 +71,5 @@ jobs:
           ANEIRA_POSTGRES_DSN: postgresql://test_user:test_secret_only_for_ephemeral_ci@localhost:5432/aneira_test
           ANEIRA_CI_POSTGRES_DSN: postgresql://test_user:test_secret_only_for_ephemeral_ci@localhost:5432/aneira_test
         run: |
-          echo "ANEIRA_ENCRYPTION_KEY=$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> "$GITHUB_ENV"
+          export ANEIRA_ENCRYPTION_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
           python -m pytest -q tests/test_ironclad_checkin_freehand.py
