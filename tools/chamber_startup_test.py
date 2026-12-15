@@ -17,6 +17,9 @@ assert "const consentLayer=" in text
 assert "fetch('/disengagement-chamber/api/modes')" in text
 paths=[getattr(route,"path","") for route in main.app.routes]
 print("ROUTE_INSPECTION total",len(paths),"first",paths[:55],"chamber",[path for path in paths if "disengagement" in path],flush=True)
+for rr in main.app.routes:
+ if not getattr(rr,"path","") or "chamber" in str(getattr(rr,"name","")).lower() or "disengag" in str(getattr(rr,"endpoint","")).lower():
+  print("ROUTE_DETAIL",type(rr).__name__,repr(getattr(rr,"path","")),repr(getattr(rr,"name","")),repr(getattr(rr,"endpoint",None)),flush=True)
 assert any(path.startswith("/disengagement-chamber") for path in paths)
 print("PASS full ANEIRA application startup installed historical Chamber AudioEngine")
 print("PASS Chamber router, consent, and mode loader still present")
