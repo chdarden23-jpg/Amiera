@@ -203,3 +203,21 @@ async def _aneira_canonical_domain(request: _AneiraRedirectRequest, call_next):
         suffix = ("?" + query.decode("ascii", errors="replace")) if query else ""
         return _AneiraRedirectResponse("https://aneiraapp.com" + path + suffix, status_code=308)
     return await call_next(request)
+
+
+# ANEIRA_LUXURY_NO_CACHE_20261215: prevent stale visual assets on ANEIRA's restored screens.
+# No changes to authentication, billing, PostgreSQL, or Chamber audio.
+@app.middleware("http")
+async def _aneira_luxury_fresh_assets(request: _AneiraRedirectRequest, call_next):
+    response = await call_next(request)
+    path = request.url.path.lower()
+    media_type = (response.headers.get("content-type") or "").lower()
+    if (request.method in ("GET", "HEAD") and
+        (path.endswith((".html", ".css", ".js")) or
+         "text/html" in media_type or
+         "text/css" in media_type or
+         "javascript" in media_type)):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
