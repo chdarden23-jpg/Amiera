@@ -214,6 +214,54 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{
 .breathing-hub .bb-dock-pill[hidden],.breathing-hub .bb-option-card[hidden]{display:none!important}
 .breathing-hub .bb-checkin-card{width:min(calc(100% - 26px),800px);margin:10px auto}
 .breathing-hub .bb-shell.is-focus-mode .bb-dock{opacity:1!important;filter:none!important}
+
+/* Distinct Moonlight scene: no lotus asset or lotus silhouette. */
+.breathing-hub .bb-home-lotus--moonlight{
+ background:radial-gradient(ellipse 70% 65% at 50% 50%,#4d275e 0%,#291239 52%,#130d2b 100%)!important;
+}
+.breathing-hub .bb-home-lotus--moonlight::before{
+ content:""!important;display:block!important;position:absolute!important;inset:0!important;
+ background:
+ radial-gradient(circle at 13% 17%,#ffe8bb 0 1px,transparent 2px),
+ radial-gradient(circle at 76% 24%,#fff4dc 0 1px,transparent 3px),
+ radial-gradient(circle at 88% 71%,#f4cfa8 0 1px,transparent 2px),
+ radial-gradient(circle at 23% 83%,#fff2d7 0 1px,transparent 2px),
+ radial-gradient(ellipse 50% 58% at 50% 51%,rgba(184,149,223,.30),transparent 80%)!important;
+ background-size:100% 100%!important;
+ filter:drop-shadow(0 0 8px #e9bfff);
+}
+.breathing-hub .bb-home-lotus--moonlight .bb-moon-disc{
+ position:absolute!important;left:50%!important;top:49%!important;
+ width:min(49vw,46svh,420px)!important;height:auto!important;aspect-ratio:1!important;
+ border-radius:50%!important;z-index:2!important;pointer-events:none!important;
+ background:
+ radial-gradient(circle at 30% 28%,rgba(255,255,255,.94),transparent 17%),
+ radial-gradient(circle at 66% 62%,rgba(135,118,176,.23),transparent 27%),
+ radial-gradient(circle at 44% 42%,#f7e8f4 0%,#d8c7ed 40%,#9b8ec7 77%,#78669c 100%)!important;
+ box-shadow:0 0 35px 13px rgba(224,198,250,.52),0 0 100px 28px rgba(190,145,239,.23),inset -20px -12px 38px rgba(64,40,109,.37)!important;
+ transform:translate(-50%,-50%)!important;
+}
+.breathing-hub .bb-home-lotus--moonlight .lotus-breath-sphere{z-index:6!important}
+.breathing-hub .bb-glitter-canvas,.breathing-hub #bbGlitterCanvas{
+ opacity:1!important;z-index:9!important;filter:drop-shadow(0 0 5px rgba(255,222,150,.95))!important;
+}
+/* Rounded illuminated menu surfaces, matching the sign-in's smooth gold focus treatment. */
+.breathing-hub .bb-option-card,.breathing-hub .bb-dock-pill{
+ border-radius:18px!important;border:1.5px solid rgba(244,199,126,.75)!important;
+ background:linear-gradient(155deg,rgba(95,44,109,.77),rgba(36,12,52,.94))!important;
+ box-shadow:inset 0 1px 0 rgba(255,236,197,.18),0 0 9px rgba(230,168,110,.13)!important;
+}
+.breathing-hub .bb-option-card.is-selected,.breathing-hub .bb-option-card:focus-visible,
+.breathing-hub .bb-dock-pill:focus-visible{
+ outline:none!important;border-color:#ffe0a0!important;
+ box-shadow:0 0 0 3px rgba(255,219,145,.30),0 0 20px rgba(255,196,114,.28),inset 0 0 1px rgba(255,255,255,.9)!important;
+}
+.breathing-hub .bb-drawer{border-radius:24px!important;border:1.5px solid rgba(250,211,149,.85)!important;
+ box-shadow:0 20px 60px rgba(9,2,18,.65),0 0 24px rgba(230,169,118,.14)!important}
+@media(max-width:699px){
+ .breathing-hub .bb-home-lotus--moonlight .bb-moon-disc{width:min(64vw,35svh,330px)!important}
+}
+
 @media(max-width:699px){
  .breathing-hub .bb-topbar{min-height:49px;padding:8px 10px!important;gap:4px}
  .breathing-hub .bb-title{font-size:clamp(1.05rem,4.4vw,1.32rem)!important}
@@ -295,7 +343,7 @@ def install_breathing_luxury(root: Path) -> None:
     new_moon = (
         '<div class="bb-visual bb-visual-veil" data-visual="starlight_veil" hidden aria-hidden="true">'
         '<div class="bb-home-lotus bb-home-lotus--moonlight">'
-        '<div class="lotus-cinematic" aria-hidden="true"></div>'
+        '<div class="bb-moon-disc" aria-hidden="true"></div>'
         '<div class="lotus-breath-sphere" aria-hidden="true"></div>'
         '</div></div>'
     )
@@ -369,7 +417,7 @@ def install_breathing_luxury(root: Path) -> None:
     # Preserve every other soundscape and the breathing engine.
     chimes_option = "for(const x of b.soundscapes)option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{"
     assert js.count(chimes_option) == 1, "Breathing soundscape menu changed"
-    js = js.replace(chimes_option, "for(const x of b.soundscapes.filter(x=>x.id!=='chimes_only'))option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{", 1)
+    js = js.replace(chimes_option, "for(const x of b.soundscapes.filter(x=>x.id!=='chimes_only'&&!/chimes?\\s*only/i.test(x.name)))option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{", 1)
     # Previously saved Chimes Only preferences must fall back to an existing ambient soundscape.
     # This changes the local selection without overwriting any other preference.
     selected_sound_anchor = "const audio=new window.BreathingAudioEngine({"
@@ -409,7 +457,7 @@ def install_breathing_luxury(root: Path) -> None:
     )
     js, count = description.subn(
         "const description={golden_lotus:'The original luminous ANEIRA homepage lotus.',"
-        "starlight_veil:'The ANEIRA lotus in moonlit plum and gold.'}[id]||'';",
+        "starlight_veil:'A luminous moon surrounded by rising silver-gold stardust.'}[id]||'';",
         js, count=1
     )
     assert count == 1, "Original visual description anchor changed"
@@ -419,7 +467,7 @@ def install_breathing_luxury(root: Path) -> None:
     drift = "const drift=phase==='exhale'||phase==='hold_empty'?1:phase==='hold_full'?0:-1;"
     assert js.count(drift) == 1
     js = js.replace(drift,
-        "const drift=$('bbLotusStage').dataset.visual==='celestial_orb'?-1:(phase==='exhale'||phase==='hold_empty'?1:phase==='hold_full'?0:-1);",1)
+        "const drift=-1;",1)
     assert js.count("cx.beginPath();cx.arc(p.x,p.y,1.05,0,Math.PI*2);") == 1
     js = js.replace("cx.beginPath();cx.arc(p.x,p.y,1.05,0,Math.PI*2);",
         "cx.beginPath();cx.arc(p.x,p.y,p.g?1.2:1.05,0,Math.PI*2);",1)
@@ -451,6 +499,7 @@ def install_breathing_luxury(root: Path) -> None:
     assert html.count('id="bbVisualPick"') == 1
     assert html.count('class="bb-home-lotus"') == 1
     assert html.count('class="bb-home-lotus bb-home-lotus--moonlight"') == 1
+    assert html.count('class="bb-moon-disc"') == 1
     assert "celestial_orb" not in html and "aura_halo" not in html
     assert '<svg class="lotus-art"' not in html
     assert "aneira_lotus_cinematic_blended.png" in css
