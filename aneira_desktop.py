@@ -22,6 +22,10 @@ def add_desktop_layout(html: str, name: str) -> str:
     """Normalize viewport and edge chrome without overriding page-specific artwork."""
     if not _HTML.search(html):
         return html
+    # A second installer pass must leave approved HTML byte-for-byte unchanged.
+    if (all(tag in html for tag in (_VIEWPORT_TAG, _THEME_TAG, _RESPONSIVE_LINK, _DESKTOP_LINK))
+            and "data-aneira-layout=" in _HTML.search(html).group(0)):
+        return html
 
     def mark(match: re.Match) -> str:
         tag = match.group(0)
