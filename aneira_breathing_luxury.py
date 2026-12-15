@@ -644,6 +644,139 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     assert "stage.style.setProperty('--breath-light',(.72+s.expand*.28).toFixed(4))" in js
     assert "innerLotusStage.style.setProperty('--breath',s.expand.toFixed(4))" in js
 
+    # ANEIRA_SCENE_RASTER_SOURCE_REMOVAL_V9:
+    # The horizontal golden horizon is rendered *inside scenic raster layers*.
+    # Hiding the glitter canvas or masking a horizontal strip cannot remove
+    # those pixels. Delete all scene-raster background declarations at source,
+    # restoring the ORIGINAL homepage vector lotus already copied into HTML.
+    scene_rasters = re.compile(
+        r"background(?:-image)?\s*:\s*[^;{}]*(?:"
+        r"aneira_lotus_cinematic_blended\.png|"
+        r"space_obsidian_orbit__[^;'\"}]+|"
+        r"sleep-breathing-suite/(?:approved_stage|approved_phoenix|"
+        r"approved_butterfly|phoenix|butterfly)\.webp"
+        r")[^;{}]*;",
+        re.IGNORECASE,
+    )
+    css, scrubbed_scene_backgrounds = scene_rasters.subn(
+        "background:none!important;", css
+    )
+    assert scrubbed_scene_backgrounds >= 5, (
+        "Unexpected breathing artwork CSS structure: raster removal incomplete",
+        scrubbed_scene_backgrounds,
+    )
+    assert not re.search(
+        r"background(?:-image)?\s*:[^;{}]*(?:"
+        r"aneira_lotus_cinematic_blended\.png|space_obsidian_orbit__"
+        r")",
+        css, re.IGNORECASE,
+    ), "A source raster with the horizontal seam is still active"
+
+    # One clean scene implementation, no horizontal masking. The lotus is the
+    # vector artwork copied from the existing homepage, NOT a new illustration.
+    css += r"""
+/* ANEIRA_SCENE_RASTER_SOURCE_REMOVAL_V9 */
+.breathing-hub .bb-lotus-stage{
+    background:
+      radial-gradient(ellipse 66% 61% at 50% 45%,rgba(119,49,119,.4),transparent 80%),
+      radial-gradient(ellipse 65% 55% at 17% 24%,rgba(117,56,153,.29),transparent 84%),
+      linear-gradient(165deg,#190a28 0%,#32123e 46%,#1b092d 100%)!important;
+    overflow:hidden!important;border:0!important;box-shadow:none!important;
+}
+.breathing-hub .bb-visual-lotus,
+.breathing-hub .bb-visual-veil{
+    background:transparent!important;
+}
+.breathing-hub .bb-visual-lotus .lotus-cinematic,
+.breathing-hub .bb-cinematic-art{
+    background-image:none!important;
+    display:none!important;
+}
+.breathing-hub .bb-visual-lotus .lotus-stage{
+    position:relative!important;width:100%!important;height:100%!important;
+    display:grid!important;place-items:center!important;
+    overflow:hidden!important;isolation:isolate;
+}
+.breathing-hub .bb-visual-lotus .lotus-stage::before{
+    background:
+      radial-gradient(circle at 12% 20%,rgba(255,228,176,.78) 0 1px,transparent 2.5px),
+      radial-gradient(circle at 84% 26%,rgba(250,222,170,.65) 0 1px,transparent 3px),
+      radial-gradient(circle at 72% 76%,rgba(255,220,155,.72) 0 1.2px,transparent 3px),
+      radial-gradient(circle at 24% 71%,rgba(241,203,255,.68) 0 1px,transparent 3px),
+      radial-gradient(ellipse 53% 41% at 50% 54%,rgba(202,116,162,.27),transparent 90%)!important;
+    opacity:1!important;filter:none!important;
+    inset:0!important;transform:none!important;
+    animation:bb-clean-glimmer 7s ease-in-out infinite alternate;
+}
+.breathing-hub .bb-visual-lotus .lotus-art{
+    display:block!important;visibility:visible!important;opacity:.94!important;
+    position:relative!important;z-index:5!important;
+    width:min(100%,660px)!important;height:90%!important;
+    max-width:none!important;max-height:610px!important;
+    overflow:visible!important;
+    mix-blend-mode:screen!important;
+    filter:drop-shadow(0 0 18px rgba(251,184,99,.38))!important;
+    transform:none!important;
+}
+.breathing-hub .bb-visual-lotus .lotus-halo{
+    display:block!important;opacity:.66!important;
+}
+.breathing-hub .bb-visual-veil::before{
+    content:"";position:absolute;inset:0;z-index:0;opacity:1!important;
+    background:
+      radial-gradient(circle at 8% 17%,rgba(255,225,175,.7) 0 1px,transparent 3px),
+      radial-gradient(circle at 89% 28%,rgba(255,239,198,.76) 0 1px,transparent 3px),
+      radial-gradient(circle at 68% 80%,rgba(250,206,255,.63) 0 1.5px,transparent 4px),
+      radial-gradient(circle at 27% 66%,rgba(255,223,164,.67) 0 1px,transparent 3px),
+      radial-gradient(ellipse at 23% 22%,rgba(108,94,175,.36),transparent 54%),
+      radial-gradient(ellipse at 78% 62%,rgba(135,56,145,.32),transparent 65%),
+      linear-gradient(168deg,#110d29,#2b123f 53%,#180b2b)!important;
+    filter:none!important;transform:none!important;
+    mask-image:none!important;-webkit-mask-image:none!important;
+    animation:none!important;
+}
+.breathing-hub .bb-visual-veil::after{
+    background:
+      radial-gradient(circle at 17% 33%,rgba(255,227,175,.94) 0 1px,transparent 3px),
+      radial-gradient(circle at 76% 14%,rgba(255,236,204,.74) 0 1px,transparent 3px),
+      radial-gradient(circle at 65% 66%,rgba(245,203,255,.8) 0 1.2px,transparent 3px),
+      radial-gradient(circle at 29% 86%,rgba(255,214,158,.7) 0 1px,transparent 3px)!important;
+    filter:none!important;transform:none!important;
+    animation:bb-clean-glimmer 9s ease-in-out infinite alternate!important;
+}
+.breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere{
+    top:52%!important;left:50%!important;
+    width:min(58vw,32svh,290px)!important;max-width:290px!important;
+    opacity:.84!important;filter:none!important;
+    transform:translate(-50%,-50%) scale(calc(.89 + var(--breath,.15)*.13))!important;
+    background:radial-gradient(circle at 33% 24%,rgba(255,255,255,.5),
+          rgba(246,227,244,.27) 44%,rgba(196,148,213,.19) 100%)!important;
+    box-shadow:inset 0 0 28px rgba(255,255,255,.48),
+      inset -10px -15px 32px rgba(105,52,134,.18),
+      0 0 26px rgba(249,231,225,.32)!important;
+}
+.breathing-hub .bb-lotus-stage .lotus-breath-sphere::before,
+.breathing-hub .bb-lotus-stage .lotus-breath-sphere::after{
+    opacity:.17!important;
+}
+.breathing-hub #bbGlitterCanvas{display:none!important}
+@keyframes bb-clean-glimmer{from{opacity:.43}to{opacity:.9}}
+@media(max-width:700px){
+  .breathing-hub .bb-lotus-stage{min-height:340px!important;height:52svh!important}
+  .breathing-hub .bb-visual-lotus .lotus-art{
+      width:96%!important;height:93%!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .breathing-hub .bb-visual-lotus .lotus-stage::before,
+  .breathing-hub .bb-visual-veil::after{animation:none!important}
+}
+"""
+    assert "ANEIRA_SCENE_RASTER_SOURCE_REMOVAL_V9" in css
+    assert html.count('class="lotus-art"') == 1 or '<svg class="lotus-art"' in html
+    assert ".bb-visual-lotus .lotus-art{" in css
+    assert "bb-clean-glimmer" in css
+
     template.write_text(html, encoding="utf-8")
     styles.write_text(css, encoding="utf-8")
     controller.write_text(js, encoding="utf-8")
