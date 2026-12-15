@@ -66,7 +66,7 @@ body.breathing-hub{
 .breathing-hub .bb-home-lotus{
   position:absolute!important;inset:0!important;min-width:100%!important;width:100%!important;
   height:100%!important;display:grid!important;place-items:center;
-  overflow:hidden!important;isolation:isolate;--breath:.15;
+  overflow:hidden!important;isolation:isolate;
 }
 .breathing-hub .bb-home-lotus::before{
   content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -87,21 +87,21 @@ body.breathing-hub{
 .breathing-hub .bb-home-lotus .lotus-breath-sphere{
   position:absolute!important;left:50%!important;top:49%!important;z-index:5!important;
   display:block!important;visibility:visible!important;
-  width:min(41vw,35svh,365px)!important;max-width:365px!important;
+  width:min(55vw,48svh,455px)!important;max-width:455px!important;
   min-width:0!important;height:auto!important;aspect-ratio:1!important;
-  border:1.6px solid rgba(255,246,213,.87)!important;border-radius:50%!important;
-  background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.13),rgba(255,255,255,.035) 35%,transparent 73%)!important;
+  border:3px solid rgba(255,249,222,.98)!important;border-radius:50%!important;
+  background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.20),rgba(255,255,255,.07) 42%,rgba(255,248,229,.035) 70%,transparent 85%)!important;
   opacity:.95!important;
-  box-shadow:inset 0 0 18px rgba(255,249,224,.21),0 0 18px rgba(255,245,199,.31),0 0 38px rgba(234,157,204,.18)!important;
+  box-shadow:inset 0 0 24px rgba(255,249,224,.48),inset 0 0 2px 1px rgba(255,255,255,.75),0 0 11px 3px rgba(255,252,235,.76),0 0 32px 9px rgba(255,226,178,.40)!important;
   filter:none!important;mix-blend-mode:screen!important;
-  transform:translate(-50%,-50%) scale(calc(.84 + var(--breath,.15)*.24))!important;
+  transform:translate(-50%,-50%) scale(calc(.77 + var(--breath,.15)*.40))!important;
   transform-origin:50% 50%!important;transition:transform .12s linear!important;
   pointer-events:none;
 }
 .breathing-hub .bb-home-lotus .lotus-breath-sphere::before,
 .breathing-hub .bb-home-lotus .lotus-breath-sphere::after{
   content:"";position:absolute;inset:4%;display:block!important;visibility:visible!important;
-  border-radius:50%;border:1px solid rgba(255,239,188,.31);opacity:.60!important;
+  border-radius:50%;border:1.4px solid rgba(255,251,226,.60);opacity:.85!important;
   background:none!important;filter:none!important;box-shadow:none!important;
 }
 .breathing-hub .bb-home-lotus--moonlight::before{
@@ -220,7 +220,7 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{
  .breathing-hub .bb-nav-link{font-size:clamp(.68rem,2.7vw,.8rem)!important}
  .breathing-hub .bb-lotus-stage{height:clamp(300px,47svh,480px)!important}
  .breathing-hub .bb-home-lotus .lotus-cinematic{width:130%!important;height:100%!important;background-size:contain!important}
- .breathing-hub .bb-home-lotus .lotus-breath-sphere{width:min(60vw,30svh,250px)!important;max-width:250px!important}
+ .breathing-hub .bb-home-lotus .lotus-breath-sphere{width:min(72vw,39svh,325px)!important;max-width:325px!important}
  .breathing-hub .bb-phase-pill{min-height:30px;margin:3px auto 6px!important;padding:4px 12px!important}
  .breathing-hub .bb-affirmation-line{min-height:39px!important;margin-bottom:7px!important;padding:7px 10px!important}
  .breathing-hub .bb-cta-row{gap:8px!important;margin-bottom:6px!important}
