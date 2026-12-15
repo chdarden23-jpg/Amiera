@@ -388,6 +388,7 @@ if(mode==='reflections'){
   const possessive=clean.endsWith('s')?clean+"'":clean+"'s";
   $('diary-cover-name').textContent=possessive;
   $('diary-index-owner').textContent=possessive+' Reflection Diary';
+  const bookOwner=$('diary-book-owner');if(bookOwner)bookOwner.textContent=possessive;
  };
  const openBook=()=>{
   if(coverStage.hidden||cover.classList.contains('diary-opening'))return;
