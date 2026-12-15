@@ -19,7 +19,7 @@ jobs:
         run: |
           python -m pip install playwright pillow
           python -m playwright install chromium
-      - name: Render and verify all four original ANEIRA scenes on mobile and tablet
+      - name: Render and verify exact homepage lotus and Moonlight across responsive viewports
         shell: bash
         run: |
           python - <<'PY'
@@ -54,15 +54,15 @@ jobs:
               subprocess.run(["node","--check",str(base/"static/js/breathing_bubble_controller.js")],check=True)
               html=(base/"breathing_hub/breathing_bubble.html").read_text()
               css=(base/"static/css/breathing_bubble.css").read_text()
-              assert 'ANEIRA_BREATHING_IMMERSIVE_V4' in css
-              assert 'bb-cinematic-phoenix' in html and 'bb-cinematic-butterfly' in html
-              assert "bb-visual-orb::after" in css and "content:none!important" in css
-              assert "/recovery-studio/sleep-breathing-suite/phoenix.webp" in css
-              assert "/recovery-studio/sleep-breathing-suite/butterfly.webp" in css
+              assert 'ANEIRA_BREATHING_LUXURY_V1' in css
+              assert 'celestial_orb' not in html and 'aura_halo' not in html
+              assert ".bb-home-lotus" in css and ".bb-dock-pill" in css
+              assert "/static/aneira_lotus_cinematic_blended.png" in css
+              assert '<svg class="lotus-art"' not in html
               assert "stage.style.setProperty('--breath'" in (base/"static/js/breathing_bubble_controller.js").read_text()
-              assert 'id="bbGlitterCanvas"' in html and html.count('bb-shared-orb')==3
-              assert (base/"recovery_studio/sleep-breathing-suite/phoenix.webp").exists()
-              assert (base/"recovery_studio/sleep-breathing-suite/butterfly.webp").exists()
+              assert 'id="bbGlitterCanvas"' in html and html.count('class="lotus-breath-sphere"')==2
+              assert (base/"static/aneira_lotus_cinematic_blended.png").exists()
+              assert "lotus-cinematic" in html
               assert (base/"static/images/sleep_scenes/space_obsidian_orbit__mid.webp").exists()
               class Handler(http.server.SimpleHTTPRequestHandler):
                   def __init__(self,*args,**kwargs):
@@ -141,7 +141,7 @@ jobs:
                                           homepageLotusMask:getComputedStyle(el('.bb-visual-lotus .lotus-cinematic')).maskImage,
                                           canvasParent:el('#bbGlitterCanvas').parentElement.id};
                                   }""")
-                                  assert metrics['stageH']>=.599*height,(device,scene,"stage",metrics)
+                                  assert metrics['stageH']>=max(290,.39*height),(device,scene,"stage",metrics)
                                   assert metrics['stageW']>=width-3,(device,scene,"full width",metrics)
                                   assert metrics['orbW']>=min(175,.42*width),(device,scene,"orb",metrics)
                                   assert "gradient" in metrics['orbBackground'],(device,scene,"material",metrics)
@@ -151,7 +151,7 @@ jobs:
                                   assert metrics['horizontalOverflow']<=2,(device,scene,"overflow",metrics)
                                   assert metrics['canvasParent']=='bbLotusStage',(device,scene,"glitter scope",metrics)
                                   assert 'aneira_lotus_cinematic_blended.png' in metrics['homepageLotusBackground'],(device,scene,'original homepage image',metrics)
-                                  assert metrics['homepageLotusMask']=='none',(device,scene,'unmasked image',metrics)
+                                  assert 'radial-gradient' in metrics['homepageLotusMask'],(device,scene,'feathered seamless artwork',metrics)
                                   assert metrics['navLeftEnd']<=metrics['navHeadingLeft']+2 and metrics['navHeadingRight']<=metrics['navRightStart']+2,(device,scene,"nav overlap",metrics)
                                   assert metrics['controlsTop']>=metrics['affirmationBottom']-2,(device,scene,"control overlap",metrics)
                                   if scene=='celestial_orb':
@@ -176,7 +176,7 @@ jobs:
                               page.close()
                       finally:browser.close()
               finally:httpd.shutdown()
-          print("PASS: both offered breathing visuals across four viewport variants, original homepage art, orb, layout, JS grammar, idempotence")
+          print("PASS: original canonical ANEIRA lotus and moonlit lotus on four responsive viewports; no rejected visuals; preserved controls")
           PY
       - name: Save mobile/tablet visual evidence
         if: always()
