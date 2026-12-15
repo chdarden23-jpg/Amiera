@@ -358,6 +358,36 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{
  .breathing-hub .bb-chip{min-height:40px!important;padding:8px 13px!important}
 }
 
+
+/* Exact homepage treatment: full luminous volume, never a traced outline. */
+.breathing-hub .bb-home-lotus .lotus-breath-sphere{
+  border:0!important;
+  background:
+    radial-gradient(circle at 33% 25%,rgba(255,255,255,.96) 0%,rgba(255,249,218,.89) 10%,rgba(255,225,155,.77) 24%,rgba(248,178,117,.55) 42%,rgba(219,107,171,.33) 62%,rgba(150,60,164,.15) 78%,transparent 100%)!important;
+  box-shadow:
+    inset -17px -24px 35px rgba(159,67,146,.24),
+    inset 12px 14px 35px rgba(255,255,239,.56),
+    0 0 27px 9px rgba(255,224,152,.50),
+    0 0 75px 23px rgba(238,158,154,.34),
+    0 0 125px 38px rgba(203,96,183,.18)!important;
+  opacity:.97!important;mix-blend-mode:screen!important;
+}
+.breathing-hub .bb-home-lotus .lotus-breath-sphere::before{
+  inset:5%!important;border:0!important;opacity:.95!important;
+  background:radial-gradient(circle at 35% 29%,rgba(255,255,255,.9),rgba(255,248,199,.27) 24%,transparent 65%)!important;
+  filter:blur(7px)!important;
+}
+.breathing-hub .bb-home-lotus .lotus-breath-sphere::after{
+  inset:12%!important;border:0!important;opacity:.8!important;
+  background:
+   radial-gradient(circle at 24% 37%,rgba(255,255,255,.98) 0 1px,transparent 3px),
+   radial-gradient(circle at 69% 23%,rgba(255,248,210,.98) 0 2px,transparent 4px),
+   radial-gradient(circle at 72% 68%,rgba(255,255,255,.95) 0 1px,transparent 3px),
+   radial-gradient(circle at 40% 74%,rgba(255,233,171,.9) 0 2px,transparent 5px)!important;
+  box-shadow:0 0 20px rgba(255,248,219,.3)!important;
+}
+.breathing-hub #bbGlitterCanvas{opacity:.94!important;z-index:9!important;mix-blend-mode:screen!important}
+
 @media(prefers-reduced-motion:reduce){
  .breathing-hub .bb-home-lotus .lotus-cinematic,.breathing-hub .bb-home-lotus .lotus-breath-sphere{transition:none!important}
 }
@@ -688,6 +718,68 @@ def install_breathing_luxury(root: Path) -> None:
     assert "audio.startSessionAudio()" in js
     assert "ANEIRA_SOUNDSCAPE_DETAILS[x.id]" in js
 
+
+    # Restore first-person, complete affirmation sentences in the actual
+    # breathing engine. Existing deck IDs and member preferences remain intact.
+    # Keep phase timing, audio cues and all server contracts unchanged.
+    affirmation_lines = {
+        "safety": [
+            "I am present, grounded, and connected to this moment.",
+            "I am allowed to release the tension I have been carrying.",
+            "I am capable of returning to a steady, comfortable rhythm.",
+            "I am here, and I can take this moment one breath at a time.",
+        ],
+        "release": [
+            "I am releasing what I no longer need to carry.",
+            "I am creating space for rest and renewal.",
+            "I am free to soften my shoulders and unclench my jaw.",
+            "I am returning to myself with every comfortable breath.",
+        ],
+    }
+    # Other original deck IDs are preserved and receive complete first-person
+    # sentences derived from their existing names, not disjointed phase fragments.
+    affirmation_js = (
+        "const ANEIRA_FIRST_PERSON_AFFIRMATIONS="
+        + repr(affirmation_lines).replace("'", '"') + ";"
+    )
+    old_words = (
+        "function words(key){const e=$('bbAffirmationLine');"
+        "if(!s.prefs.affirmations_enabled){e.classList.add('is-hidden');return;}"
+        "e.classList.remove('is-hidden');"
+        "if(key==='settle_in'){e.textContent='Release tension through your shoulders';return;}"
+        "const deck=decks[s.prefs.affirmation_deck_id]||decks.safety,"
+        "pair=deck.pairs[s.affirmationIndex%deck.pairs.length];"
+        "e.textContent=key==='exhale'?pair.exhale:key==='hold_full'||key==='hold_empty'?pair.hold:pair.inhale;}"
+    )
+    assert js.count(old_words) == 1, "Original affirmation renderer changed"
+    new_words = (
+        "function words(key){const e=$('bbAffirmationLine');"
+        "if(!s.prefs.affirmations_enabled){e.classList.add('is-hidden');return;}"
+        "e.classList.remove('is-hidden');"
+        "const id=s.prefs.affirmation_deck_id;"
+        "const source=ANEIRA_FIRST_PERSON_AFFIRMATIONS[id];"
+        "const fallback=ANEIRA_FIRST_PERSON_AFFIRMATIONS.safety;"
+        "const lines=source||fallback;"
+        "e.textContent=lines[s.affirmationIndex%lines.length];}"
+    )
+    js = js.replace(old_words, affirmation_js + "\n" + new_words, 1)
+    # Show complete sentences in the selector, not the former inhale/exhale fragments.
+    original_preview = "d.pairs[0].inhale+' → '+d.pairs[0].exhale"
+    assert js.count(original_preview)==1
+    js=js.replace(original_preview,
+        "(ANEIRA_FIRST_PERSON_AFFIRMATIONS[d.id]||ANEIRA_FIRST_PERSON_AFFIRMATIONS.safety)[0]",1)
+    # All particles must rise in BOTH visual environments, including while idle.
+    # The previous renderer moved particles DOWN on exhale, making the shimmer
+    # look intermittent. Keep the existing canvas, particle pool, and scheduler.
+    original_drift = "p.y+=drift*p.v*rate*dt;"
+    assert js.count(original_drift)==1, "Glitter animation changed"
+    js=js.replace(original_drift,"p.y-=p.v*(.52+rate*.48)*dt;",1)
+    # More visible sparkle, without adding new canvas layers.
+    assert js.count("cx.arc(p.x,p.y,1.05,0,Math.PI*2);")==1
+    js=js.replace("cx.arc(p.x,p.y,1.05,0,Math.PI*2);",
+                  "cx.arc(p.x,p.y,1.15+(p.g?.42:.16),0,Math.PI*2);",1)
+    assert "ANEIRA_FIRST_PERSON_AFFIRMATIONS" in js
+    assert "p.y-=p.v*" in js
 
     js = "/* " + MARKER + " */\n" + js
 
