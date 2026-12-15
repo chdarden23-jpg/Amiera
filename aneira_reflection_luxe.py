@@ -1348,6 +1348,37 @@ body.aneira-luxe-diary .diary-paper .diary-ink{
  body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>button{height:41px!important;min-height:41px!important;max-height:41px!important}
 }
 
+
+/* ANEIRA DIARY PAPER EDGE-TO-EDGE HOTFIX 2026-12-14.
+   ONLY page image sizing and protected writing-area alignment.
+   The six existing approved assets, fonts, prompts, toolbar and save API remain intact. */
+body.aneira-luxe-diary[data-diary-view="write"] .diary-pages {
+  width:100%!important;min-width:0!important;
+  padding:0!important;margin:0!important;
+  align-items:stretch!important;
+}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper {
+  box-sizing:border-box!important;
+  width:100%!important;min-width:100%!important;max-width:100%!important;
+  flex:0 0 100%!important;
+  align-self:stretch!important;
+  background-color:transparent!important;
+  background-position:center center!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+  border:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  padding:11% 7.3% 6%!important;
+}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper .diary-ink {
+  box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;padding:0!important;
+  background:transparent!important;
+}
+
 '''
 
 
