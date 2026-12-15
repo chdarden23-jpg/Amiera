@@ -652,10 +652,8 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     scene_rasters = re.compile(
         r"background(?:-image)?\s*:\s*[^;{}]*(?:"
         r"aneira_lotus_cinematic_blended\.png|"
-        r"space_obsidian_orbit__[^;'\"}]+|"
-        r"sleep-breathing-suite/(?:approved_stage|approved_phoenix|"
-        r"approved_butterfly|phoenix|butterfly)\.webp"
-        r")[^;{}]*;",
+        r"space_obsidian_orbit__|sleep-breathing-suite/"
+        r")[^;{}]*(?:;|(?=\}))",
         re.IGNORECASE,
     )
     css, scrubbed_scene_backgrounds = scene_rasters.subn(
