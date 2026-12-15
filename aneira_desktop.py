@@ -1,27 +1,53 @@
-"""Attach the desktop stylesheet to the existing ANEIRA templates."""
+"""Attach ANEIRA's responsive and desktop style foundations to HTML templates.
+Frontend presentation only: no route, data, JavaScript, or feature changes.
+"""
 import re
 from pathlib import Path
 
 _STYLESHEET = Path(__file__).with_name("aneira_desktop.css")
-_DESKTOP_LINK = '<link rel="stylesheet" href="/static/aneira_desktop.css" media="(min-width: 1200px) and (hover: hover) and (pointer: fine)">'
-_HTML = re.compile(r"<html\b", re.IGNORECASE)
+_RESPONSIVE_STYLESHEET = Path(__file__).with_name("aneira_responsive.css")
+_RESPONSIVE_LINK = '<link rel="stylesheet" href="/static/aneira_responsive.css">'
+_DESKTOP_LINK = '<link rel="stylesheet" href="/static/aneira_desktop.css" media="(min-width: 1200px)">'
+_VIEWPORT_TAG = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+_THEME_TAG = '<meta name="theme-color" content="#2D1E3E">'
+_HTML = re.compile(r"<html\b[^>]*>", re.IGNORECASE)
 _HEAD_END = re.compile(r"</head\s*>", re.IGNORECASE)
 _TITLE_END = re.compile(r"</title\s*>", re.IGNORECASE)
-
+_VIEWPORT_META = re.compile(r"<meta\b(?=[^>]*\bname\s*=\s*['\"]?viewport\b)[^>]*>", re.IGNORECASE)
+_THEME_META = re.compile(r"<meta\b(?=[^>]*\bname\s*=\s*['\"]?theme-color\b)[^>]*>", re.IGNORECASE)
+_RESPONSIVE_META = re.compile(r"<link\b(?=[^>]*\bhref\s*=\s*['\"]?/static/aneira_responsive\.css\b)[^>]*>", re.IGNORECASE)
+_DESKTOP_META = re.compile(r"<link\b(?=[^>]*\bhref\s*=\s*['\"]?/static/aneira_desktop\.css\b)[^>]*>", re.IGNORECASE)
 
 def add_desktop_layout(html: str, name: str) -> str:
-    html = _HTML.sub(f'<html data-aneira-layout="{name}"', html, count=1)
+    """Normalize viewport and edge chrome without overriding page-specific artwork."""
+    if not _HTML.search(html):
+        return html
+
+    def mark(match: re.Match) -> str:
+        tag = match.group(0)
+        if re.search(r"\bdata-aneira-layout\s*=", tag, re.IGNORECASE):
+            return tag
+        return tag[:-1] + f' data-aneira-layout="{name}">'
+
+    html = _HTML.sub(mark, html, count=1)
+    for meta in (_VIEWPORT_META, _THEME_META, _RESPONSIVE_META, _DESKTOP_META):
+        html = meta.sub("", html)
+    insertion = "\n".join((
+        _VIEWPORT_TAG, _THEME_TAG, _RESPONSIVE_LINK, _DESKTOP_LINK
+    )) + "\n"
     position = _HEAD_END.search(html)
     if position:
-        return html[:position.start()] + _DESKTOP_LINK + html[position.start():]
+        return html[:position.start()] + insertion + html[position.start():]
     position = _TITLE_END.search(html)
     if position:
-        return html[:position.end()] + _DESKTOP_LINK + html[position.end():]
+        return html[:position.end()] + insertion + html[position.end():]
     return html
 
-
 def install_desktop_layouts(root: Path) -> None:
-    (root / "static" / "aneira_desktop.css").write_bytes(_STYLESHEET.read_bytes())
+    static_dir = root / "static"
+    static_dir.mkdir(parents=True, exist_ok=True)
+    (static_dir / "aneira_desktop.css").write_bytes(_STYLESHEET.read_bytes())
+    (static_dir / "aneira_responsive.css").write_bytes(_RESPONSIVE_STYLESHEET.read_bytes())
     for template in root.rglob("*.html"):
         name = "-".join(template.relative_to(root).with_suffix("").parts).replace("_", "-")
         original = template.read_text(encoding="utf-8")
