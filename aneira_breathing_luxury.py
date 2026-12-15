@@ -501,7 +501,11 @@ def install_breathing_luxury(root: Path) -> None:
         # homepage sparkle effect visible over the canonical lotus.
         + golden + "{mix-blend-mode:screen!important;isolation:auto!important;}\n"
         + golden + "::after{border:0!important;box-shadow:none!important;}\n"
-        # Moonlight: copy ONLY the golden shimmer particles; leave its art,\n        # color, orb, animation, positioning and other styling untouched.\n        + ".breathing-hub .bb-visual-veil .lotus-breath-sphere::before{"\n        + homepage_sparkles + "}\n"\n    )
+        # Moonlight: copy ONLY the golden shimmer particles; leave its art,
+        # color, orb, animation, positioning and other styling untouched.
+        + ".breathing-hub .bb-visual-veil .lotus-breath-sphere::before{"
+        + homepage_sparkles + "}\n"
+    )
     assert "#ffffff" not in homepage_base or homepage_active
     assert "radial-gradient" in homepage_active
     assert "radial-gradient" in homepage_base
