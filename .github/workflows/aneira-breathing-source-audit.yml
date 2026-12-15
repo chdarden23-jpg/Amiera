@@ -46,6 +46,25 @@ jobs:
                   if hits:
                       print('SOURCE',p,'SIZE',len(content),'HITS',len(hits))
                       for n,line in hits[:35]:print('LINE',n,line)
+              for p in ('dashboard/affirmation_breathing.html','dashboard/affirmation_breathing.css','dashboard/affirmation_breathing.js'):
+                  if p in names:
+                      content=z.read(p).decode('utf-8','replace')
+                      print('<<<INTERNAL>>>',p,content[:36000],'<<<END INTERNAL>>>')
+              for p in ('dashboard/index.html','dashboard/member_home.css','dashboard/member_home.js'):
+                  if p in names:
+                      content=z.read(p).decode('utf-8','replace')
+                      print('INTERNAL REFS',p)
+                      for term in ('affirmation_breathing','lotus','breath','orb','bubble'):
+                          for m in list(re.finditer(term,content,re.I))[:5]:
+                              print('REF',term,content[max(0,m.start()-170):m.end()+230].replace('\\n',' '))
+              try:
+                  from PIL import Image
+                  for p in ('recovery_studio/sleep-breathing-suite/approved_phoenix.webp','recovery_studio/sleep-breathing-suite/approved_butterfly.webp','recovery_studio/sleep-breathing-suite/approved_stage.webp','static/aneira_lotus_cinematic_blended.png'):
+                      if p in names:
+                          im=Image.open(io.BytesIO(z.read(p)))
+                          print('IMAGE DIMENSIONS',p,im.size,im.mode)
+              except ImportError:
+                  pass
               for p in ['dashboard/index.html','dashboard/dashboard.html','static/css/breathing_bubble.css']:
                   if p in names:
                       c=z.read(p).decode('utf-8','replace')
