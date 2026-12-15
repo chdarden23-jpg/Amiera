@@ -115,13 +115,19 @@ jobs:
                         const viewport=[...document.querySelectorAll('meta[name="viewport"]')];
                         const theme=[...document.querySelectorAll('meta[name="theme-color"]')];
                         return {scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),innerWidth:innerWidth,bg,css,viewport:viewport.length,theme:theme.length,themeHex:theme[0]?.content,
-                                bodyHeight:Math.round(b?.getBoundingClientRect().height||0)};
+                                bodyHeight:Math.round(b?.getBoundingClientRect().height||0),
+                                offenders:[...document.body.querySelectorAll('*')].map(el=>{
+                                  const z=el.getBoundingClientRect(),st=getComputedStyle(el);
+                                  return {tag:el.tagName.toLowerCase(),id:el.id||'',class:String(el.className||'').slice(0,70),
+                                          left:Math.round(z.left),right:Math.round(z.right),width:Math.round(z.width),
+                                          display:st.display,position:st.position};
+                                }).filter(z=>z.display!=='none'&&(z.right>innerWidth+1||z.left< -1)).slice(0,14)};
                       });
                       assert(m.css,'responsive stylesheet failed to load');
                       assert(m.viewport===1,'expected exactly one viewport meta');
                       assert(m.theme===1&&m.themeHex?.toLowerCase()==='#2d1e3e','theme-color is not the approved plum');
                       assert(m.bg==='rgb(45, 30, 62)','white/incorrect root canvas '+m.bg);
-                      assert(m.scrollWidth<=m.innerWidth+1,'horizontal overflow '+(m.scrollWidth-m.innerWidth)+'px');
+                      assert(m.scrollWidth<=m.innerWidth+1,'horizontal overflow '+(m.scrollWidth-m.innerWidth)+'px; offenders='+JSON.stringify(m.offenders));
                       if(engine==='chromium'&&isKey(file)){const img='/tmp/aneira-'+file.replaceAll('/','-').replace('.html','')+'-'+width+'x'+height+'.png';await page.screenshot({path:img,fullPage:true,timeout:12000});screens.push(img)}
                       passes.push({engine,width,height,file});
                     }catch(err){
