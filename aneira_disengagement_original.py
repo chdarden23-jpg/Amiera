@@ -19,7 +19,7 @@ ORIGINAL_AUDIO_ENGINE = "class AudioEngine{constructor(){this.ctx=null;this.gain
 import re
 
 def _audio_class_span(source):
-    matches = list(re.finditer(r"\\bclass\\s+AudioEngine\\s*\\{", source))
+    matches = list(re.finditer(r"\bclass\s+AudioEngine\s*\{", source))
     if len(matches) != 1:
         raise RuntimeError(f"Disengagement Chamber AudioEngine class count: {len(matches)}")
     start = matches[0].start()
@@ -33,7 +33,7 @@ def _audio_class_span(source):
         ch = source[index]
         nxt = source[index + 1] if index + 1 < len(source) else ""
         if comment == "line":
-            if ch == "\\n":
+            if ch == "\n":
                 comment = None
         elif comment == "block":
             if ch == "*" and nxt == "/":
