@@ -13,11 +13,11 @@ PAGE = """<!doctype html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2b103d"><meta name="robots" content="noindex,nofollow,noarchive">
 <title>Emotion vs. Logic | ANEIRA</title>
-<link rel="stylesheet" href="/dashboard/rumination_hub.css">
+<link rel="stylesheet" href="/dashboard/emotion_logic_base.css">
 <link rel="stylesheet" href="/dashboard/emotion_logic_standalone.css">
 <script src="/dashboard/emotion_logic_standalone.js" defer></script>
 </head>
-<body class="rumination-hub emotion-logic-standalone">
+<body class="emotion-logic-tool emotion-logic-standalone">
 <div class="rb-shell">
 <header class="el-top">
  <a class="el-back" href="/dashboard/" aria-label="Return to My ANEIRA">‹ <span>My ANEIRA</span></a>
@@ -60,7 +60,7 @@ CSS = r"""
  * Existing approved Rumination Emotion vs. Logic luxury styles are imported;
  * only standalone shell and spacing are changed. */
 html:has(.emotion-logic-standalone){background:#250e33!important}
-body.rumination-hub.emotion-logic-standalone{
+body.emotion-logic-tool.emotion-logic-standalone{
   min-height:100svh;color:#f9e5c2;
   background:radial-gradient(ellipse 80% 52% at 55% 25%,#56296b 0%,#331641 60%,#200b2f 100%)!important;
 }
@@ -158,7 +158,7 @@ body.rumination-hub.emotion-logic-standalone{
  border:1px solid rgba(197,160,89,.55)!important;
  box-shadow:inset 0 1px 0 rgba(250,248,245,.14),0 12px 36px rgba(14,8,22,.55)!important;
 }
-body.rumination-hub.emotion-logic-standalone{
+body.emotion-logic-tool.emotion-logic-standalone{
  min-height:100dvh!important;
  background:radial-gradient(ellipse at 50% 12%,rgba(197,160,89,.15),transparent 65%),linear-gradient(140deg,#1D1229,#2D1E3E 55%,#3B2752)!important;
  color:#FAF8F5!important;
@@ -201,7 +201,7 @@ form.addEventListener('submit',async e=>{
  submit.disabled=true;submit.textContent='Analyzing…';
  output.hidden=true;entryId=null;message('');
  try{
-  const result=await post('/api/rumination/logic',{text});
+  const result=await post('/api/emotion-logic/analyze',{text});
   if(!result.id||!Array.isArray(result.logical_reality)||
      typeof result.emotional_signal!=='string'||typeof result.logic_anchor!=='string')
      throw Error('The analysis service returned an incomplete result.');
@@ -224,7 +224,7 @@ save.addEventListener('click',async()=>{
  if(!entryId)return;
  save.disabled=true;message('');
  try{
-  const response=await post('/api/rumination/vault/'+encodeURIComponent(entryId),{});
+  const response=await post('/api/emotion-logic/vault/'+encodeURIComponent(entryId),{});
   if(!response.saved)throw Error('Save was not confirmed.');
   save.textContent='Saved to Vault';
  }catch(error){save.disabled=false;message(error.message||'Could not save.');}
@@ -251,6 +251,12 @@ def standalone_emotion_logic_css(request: Request):
     return FileResponse(HERE/'emotion_logic_standalone.css',media_type='text/css',
                         headers={'Cache-Control':'no-store'})
 
+@router.get('/dashboard/emotion_logic_base.css')
+def standalone_emotion_logic_base_css(request: Request):
+    _user(request)
+    return FileResponse(HERE/'emotion_logic_base.css',media_type='text/css',
+                        headers={'Cache-Control':'no-store'})
+
 @router.get('/dashboard/emotion_logic_standalone.js')
 def standalone_emotion_logic_js(request: Request):
     _user(request)
@@ -258,7 +264,7 @@ def standalone_emotion_logic_js(request: Request):
                         headers={'Cache-Control':'no-store'})
 '''
 
-TILE = '<a href="/emotion-vs-logic" class="am-small-tile am-rumination-tile am-emotion-logic-tile">Emotion vs. Logic</a>'
+TILE = '<a href="/emotion-vs-logic" class="am-small-tile am-emotion-logic-tile">Emotion vs. Logic</a>'
 TILE_STYLE = r"""
 /* ANEIRA_STANDALONE_EMOTION_LOGIC_IRONCLAD_20261215: existing luxury core-tile palette */
 .aneira-member-home .am-emotion-logic-tile{
@@ -294,6 +300,18 @@ def install_standalone_emotion_logic(root: Path) -> None:
     assert "def _user(request: Request)" in backend
     assert "FERNET" in backend
     assert "class LogicInput" in backend
+    # Expose Logic analysis and Vault solely under the independent tool API.
+    # Preserve the encrypted storage, member auth, Gemini functions, and data.
+    for legacy, independent in (
+        ("@router.post('/api/rumination/logic')",
+         "@router.post('/api/emotion-logic/analyze')"),
+        ("@router.post('/api/rumination/vault/{entry_id}')",
+         "@router.post('/api/emotion-logic/vault/{entry_id}')"),
+    ):
+        if backend.count(legacy) == 1 and independent not in backend:
+            backend = backend.replace(legacy, independent, 1)
+        elif backend.count(independent) != 1 or legacy in backend:
+            raise RuntimeError("Emotion vs. Logic API namespace drift: " + legacy)
 
     # A standalone page must never render or route through the Rumination tab.
     for name,content in (
@@ -338,5 +356,73 @@ def install_standalone_emotion_logic(root: Path) -> None:
     styles=home_style.read_text(encoding='utf-8')
     if MARKER not in styles:
         home_style.write_text(styles+'\\n'+TILE_STYLE,encoding='utf-8')
-    # All functionality is shared, so existing encrypted Vault and saved
-    # history are not migrated, replaced or duplicated.
+    # Move Logic completely out of the visible Rumination Hub. Retain both
+    # original Rumination tools: Cognitive Shuffle and Guided Reflection.
+    hub_html_path = dashboard / 'rumination_hub.html'
+    hub_js_path = dashboard / 'rumination_hub.js'
+    hub_css_path = dashboard / 'rumination_hub.css'
+    for asset in (hub_html_path, hub_js_path, hub_css_path):
+        if not asset.is_file():
+            raise RuntimeError("Rumination asset missing: " + asset.name)
+
+    # A separate authenticated stylesheet preserves the approved luxury logic
+    # appearance without importing the live Rumination Hub stylesheet.
+    standalone_base = dashboard / 'emotion_logic_base.css'
+    base_css = hub_css_path.read_text(encoding='utf-8').replace(
+        '.rumination-hub', '.emotion-logic-tool')
+    if standalone_base.exists():
+        assert standalone_base.read_text(encoding='utf-8') == base_css
+    else:
+        standalone_base.write_text(base_css, encoding='utf-8')
+
+    hub_html = hub_html_path.read_text(encoding='utf-8')
+    removals = (
+        ('logic tab', r'<button\b(?=[^>]*\bid="rb-tab-logic")[^>]*>.*?</button>'),
+        ('logic panel', r'<section\b(?=[^>]*\bid="rb-panel-logic")[^>]*>.*?</section>'),
+        ('finish-screen logic shortcut', r'<button\b(?=[^>]*\bid="rb-to-logic")[^>]*>.*?</button>'),
+        ('guided-choice logic option', r'<div class="rb-guide-choice">\s*<strong>Emotion vs\. Logic</strong>.*?</div>'),
+    )
+    for label, pattern in removals:
+        hub_html, count = re.subn(pattern, '', hub_html, count=1,
+                                  flags=re.IGNORECASE | re.DOTALL)
+        if count != 1:
+            raise RuntimeError("Rumination separation anchor changed: " + label)
+    hub_html = hub_html.replace(
+        'compare all three tools', 'compare the two Rumination tools')
+    hub_html = hub_html.replace(
+        'Interrupt the loop. Separate the facts. Choose what comes next.',
+        'Interrupt the loop. Choose what comes next.')
+    if re.search(r'Emotion\s+vs\.?\s*Logic|rb-(?:tab|panel|to)-logic|data-guide-tool="logic"',
+                 hub_html, re.IGNORECASE):
+        raise RuntimeError("Rumination still exposes an Emotion vs Logic entry")
+    assert 'id="rb-tab-shuffle"' in hub_html
+    assert 'id="rb-tab-reflection"' in hub_html
+    assert 'id="rb-panel-shuffle"' in hub_html
+    assert 'id="rb-panel-reflection"' in hub_html
+
+    hub_js = hub_js_path.read_text(encoding='utf-8')
+    old_panes = "const pane={shuffle:$('rb-panel-shuffle'),logic:$('rb-panel-logic'),reflection:$('rb-panel-reflection')};"
+    new_panes = "const pane={shuffle:$('rb-panel-shuffle'),reflection:$('rb-panel-reflection')};"
+    if hub_js.count(old_panes) != 1:
+        raise RuntimeError("Rumination tab controller changed")
+    hub_js = hub_js.replace(old_panes, new_panes, 1)
+    hub_js, shortcut_count = re.subn(
+        r"(?m)^\$\('rb-to-logic'\)\.addEventListener\([^\n]*\);\s*\n?",
+        '', hub_js, count=1)
+    if shortcut_count != 1:
+        raise RuntimeError("Rumination completion-screen Logic handler changed")
+    start = hub_js.find('let currentLogic=null;\n')
+    end = hub_js.find('function resize(el)', start)
+    if start < 0 or end < 0 or "'rb-logic-form'" not in hub_js[start:end]:
+        raise RuntimeError("Rumination Logic controller block changed")
+    hub_js = hub_js[:start] + hub_js[end:]
+    if re.search(r'rb-(?:logic|thought|analyze|vault|unpack|signal|anchor|generation|to-logic)|currentLogic|switchTo\(["\\]logic',
+                 hub_js, re.IGNORECASE):
+        raise RuntimeError("Rumination JS retained a Logic controller or pathway")
+    assert '/api/rumination/shuffle' in hub_js
+    assert '/api/rumination/reflection' in hub_js
+    hub_html_path.write_text(hub_html, encoding='utf-8')
+    hub_js_path.write_text(hub_js, encoding='utf-8')
+
+    # All encrypted Logic records, Vault entries, Gemini intelligence, and
+    # member-scoped database operations remain unchanged.
