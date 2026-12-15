@@ -484,7 +484,7 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
 """
     css += "\n" + vault_css
 
-    # Feed the EXISTING breathing state to the ORIGINAL copied lotus animation,
+    # Live screenshot correction: eliminate the horizontal particle seam and\n    # redundant sound tile, and restore a readable dimensional orb.\n    screenshot_css = r"""\n/* ANEIRA_BREATHING_SCREENSHOT_FIX_V6 */\n.breathing-hub #bbGlitterCanvas{display:none!important}\n.breathing-hub .bb-lotus-stage{overflow:hidden!important;background:#24102f!important}\n.breathing-hub .bb-lotus-stage .bb-visual{overflow:hidden!important}\n.breathing-hub .bb-lotus-stage .lotus-breath-sphere,\n.breathing-hub .bb-lotus-stage .bb-shared-orb{\n background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.72),rgba(255,249,235,.38) 34%,rgba(235,207,239,.24) 64%,rgba(190,145,202,.19) 100%)!important;\n filter:none!important;opacity:.86!important;\n box-shadow:inset 0 0 24px rgba(255,255,255,.55),inset -18px -20px 40px rgba(94,42,104,.2),0 0 36px rgba(255,231,204,.35)!important;\n}\n.breathing-hub .bb-lotus-stage .lotus-breath-sphere::before,\n.breathing-hub .bb-lotus-stage .lotus-breath-sphere::after{opacity:.18!important;filter:none!important}\n.breathing-hub .bb-dock{border-top:0!important}\n.breathing-hub .bb-dock-pill[hidden],.breathing-hub .bb-visual-pick[hidden]{display:none!important}\n.breathing-hub .bb-visual-lotus .lotus-cinematic{filter:saturate(1.12) contrast(1.05) brightness(.88)!important}\n@media(max-width:700px){\n .breathing-hub .bb-lotus-stage{height:52svh!important;min-height:320px!important;max-height:480px!important}\n .breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere{width:min(69vw,34svh,300px)!important}\n .breathing-hub .bb-cta-row{margin-bottom:5px!important}\n .breathing-hub .bb-dock{padding-top:5px!important}\n}\n"""\n    css += "\\n" + screenshot_css\n\n    # Feed the EXISTING breathing state to the ORIGINAL copied lotus animation,
     # rather than installing the homepage's competing audio/timing controller.
     state_anchor = "s.expand=Math.min(1,Math.max(0,x));"
     assert js.count(state_anchor) == 1, "Upgraded breathing state controller anchor changed"
@@ -598,7 +598,7 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     assert js.count(visual_fn) == 1
     js = js.replace(visual_fn,
         "function setVisual(visual){if(visual==='celestial_orb'||visual==='aura_halo')visual='starlight_veil';",1)
-    # Remove the Chimes summary tile only. Audio selection and mixer are
+    # Remove redundant summary by content, regardless of actual tile class.\n    js += r"""\n;(function(){\n function removeSoundSummary(){\n  document.querySelectorAll('.bb-dock button,.bb-dock .bb-dock-pill,.bb-dock [class*="pill"],.bb-pill-bar > *').forEach(function(el){\n   if(/^\\s*Soundscape\\s*(?:Chimes|\\n|$)/i.test((el.innerText||el.textContent||'').trim())){el.hidden=true;el.style.setProperty('display','none','important');}\n  });\n }\n if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeSoundSummary,{once:true});else removeSoundSummary();\n new MutationObserver(removeSoundSummary).observe(document.documentElement,{subtree:true,childList:true});\n})();\n"""\n    # Remove the Chimes summary tile only. Audio selection and mixer are
     # intentionally left in the existing Sound control.
     js += r"""
 ;(function(){
