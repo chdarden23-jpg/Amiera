@@ -1,7 +1,7 @@
 name: ANEIRA IRONCLAD Stationery Contract
 on:
   push:
-    branches: [ironclad-diary-stationery-20261214, aneira-postgres-migration]
+    branches: [ironclad-diary-stationery-20261214, ironclad-journal-visual-20261214, aneira-postgres-migration]
     paths:
       - 'aneira_reflection_luxe.py'
       - 'static/diary/papers/**'
@@ -36,8 +36,14 @@ jobs:
           oldsrc=subprocess.check_output(['git','show','HEAD^:aneira_reflection_luxe.py'],text=True)
           old={}
           exec(compile(oldsrc,'original_reflection_luxe.py','exec'),old)
-          expected_js=old['JS'].replace("paper:'plum_luxe',font:'Parisienne'","paper:'champagne_gold',font:'Parisienne'").replace("s.stationery:'plum_luxe'","s.stationery:'champagne_gold'")
-          assert new.JS==expected_js,'JOURNAL JS CHANGED OUTSIDE APPROVED DEFAULTS'
+          assert "const repaginate=(box," in new.JS and "const makeBox=(index," in new.JS
+          assert "form.addEventListener('submit',save)" in new.JS
+          assert "storage.save(user,'dashboard_daily_reflection',p.local_date,data)" in src
+          assert "updateDiaryChrome=box=>" in new.JS
+          assert 'id="diary-visible-title"' in new.HTML
+          assert 'id="diary-top-save"' in new.HTML
+          assert 'id="page-options-open"' in new.HTML
+          assert "inset:calc(var(--diary-paper-inset) + var(--diary-writing-top) - 7px)" in new.CSS
           assert new.ASSET_NAMES==old['ASSET_NAMES'],'APPROVED ORIGINAL ASSET ARCHIVE CHANGED'
           assert "storage.save(user,'dashboard_daily_reflection',p.local_date,data)" in src
           assert "paper:'champagne_gold',font:'Parisienne'" in new.JS,'wrong default'
@@ -85,6 +91,10 @@ jobs:
                   assert 'aneira_diary_paper' in backend.read_text()
                   for filename in ('toolbox.js','toolbox.css','toolbox_reflections.html'):
                       (output/filename).write_bytes((root/'dashboard'/filename).read_bytes())
+                  import shutil
+                  shutil.copytree(root/'dashboard'/'aneira_luxe_assets',output/'assets',dirs_exist_ok=True)
+                  if (root/'dashboard'/'aneira_header_lotus.png').exists():
+                      shutil.copy2(root/'dashboard'/'aneira_header_lotus.png',output/'aneira_header_lotus.png')
                   original_js=js.read_bytes()
                   new.install_luxury_reflection_diary(root)
                   assert js.read_bytes()==original_js,'not idempotent'
@@ -107,7 +117,7 @@ jobs:
             const themes=['champagne_gold','rose_champagne','plum_luxe','emerald_gold','sapphire_royale','sunset_glow'];
             for(const width of [375,390,430]){
               const ctx=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
-              const page=await ctx.newPage(),errors=[];
+              const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(8000);
               page.on('pageerror',e=>errors.push(String(e)));
               await page.route('https://aneiraapp.com/daily-reflections',r=>r.fulfill({contentType:'text/html',body:html}));
               await page.route('https://aneiraapp.com/dashboard/toolbox.css',r=>r.fulfill({contentType:'text/css',body:css}));
@@ -121,7 +131,15 @@ jobs:
                 const name=r.request().url().split('/').pop(),asset='static/fonts/diary/'+name;
                 return r.fulfill({contentType:'font/woff2',body:fs.readFileSync(asset)});
               });
-              await page.route('https://aneiraapp.com/dashboard/aneira-diary-assets/**',r=>r.fulfill({contentType:'image/webp',body:Buffer.from('UklGRgIAAABXRUJQ','base64')}));
+              await page.route('https://aneiraapp.com/dashboard/aneira-diary-assets/**',r=>{
+                const name=r.request().url().split('/').pop(),asset=path.join(base,'assets',name);
+                assert.ok(fs.existsSync(asset),'Missing diary artwork '+name);
+                return r.fulfill({contentType:'image/webp',body:fs.readFileSync(asset)});
+              });
+              await page.route('https://aneiraapp.com/dashboard/aneira_header_lotus.png',r=>{
+                const asset=path.join(base,'aneira_header_lotus.png');
+                return fs.existsSync(asset)?r.fulfill({contentType:'image/png',body:fs.readFileSync(asset)}):r.fulfill({status:404,body:''});
+              });
               await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
               await page.route('https://fonts.gstatic.com/**',r=>r.abort());
               await page.route('https://aneiraapp.com/api/private-dashboard/diary-member-name',r=>r.fulfill({contentType:'application/json',body:'{"name":"Test"}'}));
@@ -131,9 +149,53 @@ jobs:
                 return r.fulfill({contentType:'application/json',body:r.request().method()==='POST'?'{"saved":true}':'{"entries":[]}'});
               });
               await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'domcontentloaded'});
+              console.log('BROWSER WIDTH',width,'start');
               await page.locator('#diary-choose-write').waitFor({state:'visible',timeout:8000});
+              const landing=await page.evaluate(()=>({
+                header:getComputedStyle(document.querySelector('header.top')).display,
+                nav:getComputedStyle(document.querySelector('nav.tool-nav')).display,
+                book:document.querySelector('.diary-choice-buttons').getBoundingClientRect().height,
+                overflow:document.documentElement.scrollWidth
+              }));
+              assert.equal(landing.header,'none','Unwanted ANEIRA header on book screen');
+              assert.equal(landing.nav,'none','Unwanted extra navigation on book screen');
+              assert.ok(landing.book>=480,'Book must occupy page');
+              assert.ok(landing.overflow<=width+2,'Choice horizontally overflows');
+              fs.mkdirSync(path.join(base,'screenshots'),{recursive:true});
+              await page.screenshot({path:path.join(base,'screenshots','choice-'+width+'.png'),fullPage:true});
+              console.log('BROWSER WIDTH',width,'landing pass');
               await page.locator('#diary-choose-write').click();
+              await page.locator('#diary-visible-title').fill('A Real Saved Title');
+              console.log('BROWSER WIDTH',width,'editor opened');
               await page.locator('.diary-ink:visible').first().fill('Today I found peace in quiet moments.');
+              const bodyLayout=await page.evaluate(()=>{
+                const paper=document.querySelector('.diary-paper'),rect=paper.getBoundingClientRect();
+                const rules=getComputedStyle(paper,'::before');
+                const save=document.querySelector('#diary-top-save').getBoundingClientRect();
+                const title=document.querySelector('#diary-visible-title').getBoundingClientRect();
+                return {paper:rect.toJSON(),ruleHeight:parseFloat(rules.height),
+                  ruleWidth:parseFloat(rules.width),ruleTop:parseFloat(rules.top),
+                  grid:rules.backgroundImage,save:save.toJSON(),title:title.toJSON(),
+                  footer:document.querySelector('.diary-bottom-controls').getBoundingClientRect().toJSON(),
+                  controls:[...document.querySelectorAll('.diary-bottom-controls>button')].map(x=>({id:x.id,rect:x.getBoundingClientRect().toJSON()})),
+                  dateVisible:document.querySelector('#ref-date').getBoundingClientRect().width>0,
+                  nav:getComputedStyle(document.querySelector('nav.tool-nav')).display,
+                  scroll:document.documentElement.scrollWidth}
+              });
+              console.log('EDITOR_LAYOUT',width,JSON.stringify(bodyLayout));
+              await page.screenshot({path:path.join(base,'screenshots','editor-'+width+'.png'),fullPage:true});
+              assert.ok(bodyLayout.ruleHeight>bodyLayout.paper.height*.65,'Ruling has zero or insufficient height');
+              assert.ok(bodyLayout.ruleWidth>bodyLayout.paper.width*.70,'Ruling has zero or insufficient width');
+              assert.ok(bodyLayout.grid.includes('repeating-linear-gradient'),'Ruling absent');
+              assert.ok(bodyLayout.save.y>bodyLayout.paper.bottom,'Save must be below journal page');
+              assert.ok(bodyLayout.footer.y>=bodyLayout.paper.bottom-1,'Appearance controls container must follow writing page');
+              assert.equal(bodyLayout.controls.length,3,'Exactly three footer controls');
+              assert.ok(bodyLayout.controls.every(b=>Math.abs(b.rect.y-bodyLayout.controls[0].rect.y)<3),'Footer controls must share a single row');
+              assert.ok(bodyLayout.controls[0].rect.x<bodyLayout.controls[1].rect.x&&bodyLayout.controls[1].rect.x<bodyLayout.controls[2].rect.x,'Footer must be Theme | Handwriting | Save');
+              assert.ok(bodyLayout.title.y<bodyLayout.paper.y,'Title must precede writing page');
+              assert.ok(bodyLayout.dateVisible,'Date missing from journal header');
+              assert.equal(bodyLayout.nav,'none','Unwanted tab navigation in editor');
+              assert.ok(bodyLayout.scroll<=width+2,'Editor overflows viewport');
               for(const theme of themes){
                 await page.locator('#page-options-open').click();
                 await page.locator('input[name="diary-stationery"][value="'+theme+'"]').check({force:true});
@@ -159,12 +221,33 @@ jobs:
                 const state=await img.evaluate(async im=>{await im.decode();return {ok:im.naturalWidth>0,w:im.naturalWidth}});
                 assert.ok(state.ok&&state.w>=1000,JSON.stringify(state));
                 await page.locator('#page-options-close').click();
+                if(theme==='champagne_gold'||theme==='plum_luxe'){
+                  await page.screenshot({path:path.join(base,'screenshots',theme+'-'+width+'.png'),fullPage:true});
+                }
                 console.log('PASS',width,theme,'full-width text',m.ink,'30px single rule');
               }
+              assert.equal(await page.locator('#diary-current-theme').textContent(),'Sunset Glow');
+              await page.locator('#handwriting-options-open').click();
+              await page.locator('input[name="diary-handwriting"][value="Parisienne"]').check({force:true});
+              await page.locator('#page-options-close').click();
+              assert.equal(await page.locator('#diary-current-font').textContent(),'Parisienne');
+              await page.locator('#diary-top-save').click();
+              await page.waitForTimeout(150);
+              assert.ok(saved?.boxes?.[0],'Save must submit a real reflection');
+              assert.equal(saved.boxes[0].entry_title,'A Real Saved Title','Title syncing failed');
+              assert.equal(saved.boxes[0].response_text,'Today I found peace in quiet moments.');
               assert.deepEqual(errors,[],errors.join('\n'));
               await ctx.close();
             }
             await browser.close();
           }
-          main().catch(e=>{console.error(e);process.exitCode=1});
+          main().catch(e=>{console.error('IRONCLAD BROWSER FAILURE',e);process.exit(1)});
           JS
+
+      - name: Preserve exact browser screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironclad-diary-mobile-screenshots
+          path: .ironclad-diary-preview/screenshots
+          if-no-files-found: warn
