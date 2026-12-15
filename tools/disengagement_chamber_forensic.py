@@ -64,7 +64,8 @@ for i,ref in enumerate(refs):
     lines=audiolines(body)
     print("CURRENT",name,"AUDIO_LINE_COUNT",len(lines),flush=True)
     for no,t in lines[:80]:print("CURRENT_AUDIO",name,no,t,flush=True)
- except Exception as e:\n  if i%20==0:print("SKIP",i,ref[:12],type(e).__name__,str(e)[:100],flush=True)
+ except Exception as e:
+  if i%20==0:print("SKIP",i,ref[:12],type(e).__name__,str(e)[:100],flush=True)
 for i in range(len(snap)-1):
  newer,nfiles,nh=snap[i];older,ofiles,oh=snap[i+1]
  for p in sorted(set(nh)|set(oh)):
