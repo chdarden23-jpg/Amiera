@@ -64,7 +64,8 @@ body.breathing-hub{
 }
 .breathing-hub .bb-visual[hidden],.breathing-hub .bb-visual:not(.is-active){display:none!important}
 .breathing-hub .bb-home-lotus{
-  position:relative;width:100%;height:100%;display:grid;place-items:center;
+  position:absolute!important;inset:0!important;min-width:100%!important;width:100%!important;
+  height:100%!important;display:grid!important;place-items:center;
   overflow:hidden!important;isolation:isolate;--breath:.15;
 }
 .breathing-hub .bb-home-lotus::before{
@@ -80,8 +81,7 @@ body.breathing-hub{
   transform-origin:center!important;filter:saturate(1.14) contrast(1.045) brightness(1.04)
      drop-shadow(0 0 20px rgba(255,174,92,.23))!important;
   mix-blend-mode:normal!important;
-  -webkit-mask-image:radial-gradient(ellipse 78% 76% at center,#000 61%,rgba(0,0,0,.98) 76%,transparent 100%)!important;
-  mask-image:radial-gradient(ellipse 78% 76% at center,#000 61%,rgba(0,0,0,.98) 76%,transparent 100%)!important;
+  -webkit-mask-image:none!important;mask-image:none!important;
   pointer-events:none;
 }
 .breathing-hub .bb-home-lotus .lotus-breath-sphere{
