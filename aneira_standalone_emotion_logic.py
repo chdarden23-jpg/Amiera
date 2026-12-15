@@ -241,6 +241,10 @@ def install_standalone_emotion_logic(root: Path) -> None:
     for p in (router,index,home_style):
         assert p.is_file(),f"Original ANEIRA file missing: {p.name}"
     backend=router.read_text(encoding='utf-8')
+    # Canonical packed source includes a trailing escaped line-feed literal.
+    # Normalize that one packaging artifact before appending new Python routes.
+    if backend.rstrip().endswith(r'\n'):
+        backend=backend.rstrip()[:-2]+'\n'
     assert "@router.post('/api/rumination/logic')" in backend
     assert "@router.post('/api/rumination/vault/{entry_id}')" in backend
     assert "def _user(request: Request)" in backend
