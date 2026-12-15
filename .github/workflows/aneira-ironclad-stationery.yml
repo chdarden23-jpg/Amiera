@@ -123,7 +123,7 @@ jobs:
               await page.route('https://aneiraapp.com/dashboard/toolbox.css',r=>r.fulfill({contentType:'text/css',body:css}));
               await page.route('https://aneiraapp.com/dashboard/toolbox.js',r=>r.fulfill({contentType:'text/javascript',body:js}));
               await page.route('https://aneiraapp.com/dashboard/aneira-diary-paper/**',r=>{
-                const name=r.request().url().split('/').pop(),asset='static/diary/papers/'+name;
+                const name=new URL(r.request().url()).pathname.split('/').pop(),asset='static/diary/papers/'+name;
                 assert.ok(fs.existsSync(asset),'missing SVG asset '+name);
                 return r.fulfill({contentType:'image/svg+xml',body:fs.readFileSync(asset)});
               });
