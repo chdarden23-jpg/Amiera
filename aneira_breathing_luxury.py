@@ -491,6 +491,100 @@ def install_breathing_luxury(root: Path) -> None:
         "visual='golden_lotus';", 1
     )
 
+    # ANEIRA PREMIUM EXPERIENCE: visible labels and options only.
+    # Keep persisted protocol IDs, cadences, session tracking, and audio intact.
+    html_edits = {
+        '<div class="bb-phase-pill" id="bbPhasePill" role="status" aria-live="off">Ready</div>':
+          '<div class="bb-phase-pill" id="bbPhasePill" role="status" aria-live="off">Your breathing session is ready</div>',
+        '<div class="bb-affirmation-line" id="bbAffirmationLine">Breathe lightly and comfortably</div>':
+          '<div class="bb-affirmation-line" id="bbAffirmationLine">Choose your rhythm. Follow the luminous circle.</div>',
+        '<button class="bb-btn-primary" id="bbBreatheBtn" type="button">Breathe</button>':
+          '<button class="bb-btn-primary" id="bbBreatheBtn" type="button">Begin Breathing</button>',
+        '<span class="bb-dock-pill__kicker">Breathing Pattern</span>':
+          '<span class="bb-dock-pill__kicker">Breathing Rhythm</span>',
+        '<span class="bb-dock-pill__kicker">Soundscape</span>':
+          '<span class="bb-dock-pill__kicker">Ambient Sound</span>',
+        '<span class="bb-dock-pill__kicker">Time & Pace</span>':
+          '<span class="bb-dock-pill__kicker">Duration & Pace</span>',
+        '<span class="bb-dock-pill__kicker">Affirmations</span>':
+          '<span class="bb-dock-pill__kicker">Breath Affirmations</span>',
+        '<button type="button" class="bb-drawer-close" id="bbDrawerClose">Done</button>':
+          '<button type="button" class="bb-drawer-close" id="bbDrawerClose">Apply & Close</button>',
+        'aria-label="Breathing controls"':'aria-label="Customize your breathing session"',
+    }
+    for previous, upgraded in html_edits.items():
+        assert html.count(previous) == 1, "Breathing text markup changed: " + previous
+        html = html.replace(previous, upgraded, 1)
+
+    # Never use label text as a substitute for actual changes in behaviour.
+    # Options are generated from the original service's protocol objects.
+    premium_js_edits = {
+        "initDrawer('Breathing Pattern')":"initDrawer('Choose Your Breathing Rhythm')",
+        "initDrawer('Sanctuary Soundscape')":"initDrawer('Choose Your Soundscape')",
+        "initDrawer('Duration & Comfortable Pace')":"initDrawer('Duration & Breathing Pace')",
+        "initDrawer('Breath-Synced Affirmations')":"initDrawer('Choose Your Affirmations')",
+        "initDrawer('Choose Your Visual')":"initDrawer('Choose Your Atmosphere')",
+        "control(root,'Show On-Screen Affirmations',t)":"control(root,'Display Breathing Affirmations',t)",
+        "slider(root,'Ambient Volume'":"slider(root,'Soundscape Volume'",
+        "node('p','bb-safety-whisper','Comfort pace: adjust your inhale and exhale together, without restarting.')":
+          "node('p','bb-safety-whisper','Refine inhale and exhale together in half-second steps. Your session continues without restarting.')",
+        "'Breath pattern and timing changes begin with the next full cycle.'":
+          "'Your new breathing rhythm begins with the next complete cycle.'",
+        "s.prefs.affirmations_enabled?d.name.split(' ')[0]:'Off'":
+          "s.prefs.affirmations_enabled?d.name:'Hidden'",
+        "p.name.split(' ')[0]":"p.name",
+        "sound.name.split(' ')[0]":"sound.name",
+        "'Let your shoulders drop'":"'Release tension through your shoulders'",
+        "'Take a moment before moving on'":"'Your session is complete. Return when you choose.'",
+        "'Breathe'":"'Begin Breathing'",
+        "'Save unavailable'":"'Unable to save your settings'",
+        "'Session expired. Please sign in again.'":"'Your session has expired. Sign in to continue.'",
+        "'Audio unavailable. Visual breathing remains available.'":"'Sound could not start. Your visual breathing session remains available.'",
+        "initDrawer('Choose Your Atmosphere')":"initDrawer('Choose Your Atmosphere')",
+    }
+    for previous, upgraded in premium_js_edits.items():
+        count = js.count(previous)
+        if previous == "'Breathe'":
+            assert count >= 1, "Breathing button wording anchor changed"
+        else:
+            assert count == 1, "Breathing control wording anchor changed: " + previous
+        js = js.replace(previous, upgraded)
+
+    # Preserve precise phase labels (inhale, exhale, hold) and their seconds,
+    # while making the initial and completed states consistent.
+    for previous, upgraded in {
+        "'Paused'":"'Session Paused'",
+        "completed?'Complete':'Finished'":"completed?'Session Complete':'Session Finished'",
+        "'Breathe lightly and comfortably. If you feel dizzy or tight-chested, shorten the count or return to your natural breath.'":
+          "'Breathe comfortably. If you feel dizzy or tight-chested, shorten the count or return to your natural breath.'",
+    }.items():
+        js = js.replace(previous, upgraded)
+    # Premium protocol descriptions reflect actual engineering, not new rhythms.
+    protocol_copy = {
+        "extended_exhale":("Extended Exhale","A measured inhale followed by a longer release, without breath holds."),
+        "box_breathing":("Box Breathing","Four balanced phases: inhale, hold, exhale, and hold."),
+        "custom":("Custom Pace","Create your preferred inhale, exhale, and optional hold intervals."),
+    }
+    protocol_intro = (
+        "const ANEIRA_RHYTHM_DETAILS="
+        + repr({k:{"name":v[0],"subtitle":v[1]} for k,v in protocol_copy.items()})
+           .replace("'",'"') + ";"
+    )
+    draw_anchor = "function drawProtocols(){"
+    assert js.count(draw_anchor)==1
+    js = js.replace(draw_anchor,protocol_intro+"\n"+draw_anchor,1)
+    protocol_option = "option(grid,p.name,p.subtitle+' — '+p.description,p.id===s.prefs.protocol_id,p.badge,"
+    assert js.count(protocol_option)==1
+    js = js.replace(protocol_option,
+        "option(grid,p.name,(ANEIRA_RHYTHM_DETAILS[p.id]?.subtitle||p.subtitle+' — '+p.description)"
+        ",p.id===s.prefs.protocol_id,p.badge,",1)
+    # The real Chimes Only ID is cues_only, not chimes_only.
+    js = js.replace("x.id!=='chimes_only'&&!/chimes?\\s*only/i.test(x.name)",
+                    "x.id!=='chimes_only'&&x.id!=='cues_only'&&!/chimes?\\s*only/i.test(x.name)")
+    js = js.replace("if(s.prefs.soundscape_id==='chimes_only')",
+                    "if(s.prefs.soundscape_id==='chimes_only'||s.prefs.soundscape_id==='cues_only')")
+    assert "x.id!=='cues_only'" in js
+
     js = "/* " + MARKER + " */\n" + js
 
     # IRONCLAD invariants: identical breathing engine and settings survive.
