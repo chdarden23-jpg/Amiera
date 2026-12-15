@@ -8,6 +8,8 @@ on:
       - 'aneira_desktop.css'
       - 'aneira_routines_luxe.css'
       - 'aneira_reflection_luxe.py'
+      - 'repair3/preview/daily_checkin.css'
+      - 'repair3/preview/daily_checkin.html'
       - '.github/workflows/aneira-responsive-matrix.yml'
   workflow_dispatch:
 permissions:
