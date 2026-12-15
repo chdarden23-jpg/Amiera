@@ -1,0 +1,87 @@
+name: ANEIRA IRONCLAD Standalone Emotion Logic Acceptance
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths:
+      - 'aneira_standalone_emotion_logic.py'
+      - 'aneira_emotion_logic_luxury.py'
+      - 'main.py'
+      - '.github/workflows/aneira-standalone-emotion-logic-ironclad.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  standalone-emotion-logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Compile Python standalone tool and application startup
+        run: python -m py_compile aneira_standalone_emotion_logic.py aneira_emotion_logic_luxury.py main.py
+      - name: Validate actual packed ANEIRA assets and independent member route
+        run: |
+          python - <<'PY'
+          import ast,base64,io,tempfile,zipfile
+          from pathlib import Path
+          from aneira_emotion_logic_luxury import install_emotion_logic_luxury
+          from aneira_standalone_emotion_logic import install_standalone_emotion_logic,MARKER,PAGE,CSS,JS
+          s=Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(s[s.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):s.index('\n_CORE = ',s.index('PAYLOAD_PART_ONE = ('))].strip())
+          t=Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(t[t.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          b=io.BytesIO()
+          for segment in (one,two):
+              for offset in range(0,len(segment),65535):
+                  b.write(base64.b85decode(segment[offset:offset+65535]))
+          with tempfile.TemporaryDirectory() as d,zipfile.ZipFile(b) as z:
+              root=Path(d);z.extractall(root)
+              install_emotion_logic_luxury(root)
+              dash=root/'dashboard'
+              protected={name:(dash/name).read_bytes() for name in
+                  ['rumination_hub.html','rumination_hub.js','rumination_hub.css']}
+              existing=(dash/'index.html').read_text()
+              assert '<a href="/rumination"' in existing
+              assert 'Emotion vs. Logic' in existing
+              install_standalone_emotion_logic(root)
+              html=(dash/'index.html').read_text()
+              backend=(dash/'rumination_hub.py').read_text()
+              assert html.count('am-emotion-logic-tile')==1
+              assert 'href="/emotion-vs-logic"' in html
+              assert '<a href="/rumination"' in html
+              assert 'def standalone_emotion_logic(' in backend
+              assert "@router.get('/emotion-vs-logic')" in backend
+              assert "@router.post('/api/rumination/logic')" in backend
+              assert "@router.post('/api/rumination/vault/{entry_id}')" in backend
+              assert "gemini-3.5-flash-lite" in backend
+              assert "gemini-3.8-flash" in backend
+              assert "gemini-2.5-flash" not in backend
+              assert "FERNET" in backend
+              assert 'State the emotion you' in (dash/'emotion_logic_standalone.html').read_text()
+              assert 'rb-logic-card' in (dash/'emotion_logic_standalone.html').read_text()
+              assert 'class="rumination-hub emotion-logic-standalone"' in PAGE
+              assert 'rumination_hub.css' in PAGE and 'emotion_logic_standalone.css' in PAGE
+              assert '/api/rumination/logic' in JS
+              assert '/api/rumination/vault/' in JS
+              assert 'credentials:' in JS
+              assert 'textContent=' in JS
+              assert '@keyframes' not in JS
+              assert '#rb-panel-logic .rb-logic-card' in CSS
+              assert "return FileResponse(HERE/'emotion_logic_standalone.html'" in backend
+              assert '    _user(request)' in backend
+              compile(backend,'dashboard/rumination_hub.py','exec')
+              assert {name:(dash/name).read_bytes() for name in protected}==protected
+              outputs={p:(dash/p).read_bytes() for p in [
+                  'index.html','member_home.css','rumination_hub.py',
+                  'emotion_logic_standalone.html','emotion_logic_standalone.css',
+                  'emotion_logic_standalone.js']}
+              install_standalone_emotion_logic(root)
+              assert all((dash/p).read_bytes()==raw for p,raw in outputs.items())
+              print('PASS: standalone page and Core Tools tile live-ready')
+              print('PASS: independent member-gated route + CSS/JS')
+              print('PASS: existing authenticated Gemini reasoning and encrypted Vault wiring')
+              print('PASS: 3.5/3.8 December 2026 models')
+              print('PASS: unchanged Rumination Hub HTML, CSS, JS')
+              print('PASS: idempotent and packaged backend compiles')
+          PY
