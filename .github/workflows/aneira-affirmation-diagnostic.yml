@@ -1,50 +1,75 @@
-name: ANEIRA affirmation source diagnostic
+name: ANEIRA Daily Check-In Two-Part Affirmation Verification
 on:
   push:
     branches: [aneira-postgres-migration]
-    paths: ['.github/workflows/aneira-affirmation-diagnostic.yml']
+    paths:
+      - 'aneira_checkin_freehand.py'
+      - 'repair3/preview/daily_checkin.html'
+      - 'repair3/preview/daily_checkin.css'
+      - 'tests/test_ironclad_checkin_freehand.py'
+      - '.github/workflows/aneira-affirmation-diagnostic.yml'
+  workflow_dispatch:
 permissions: {contents: read}
 jobs:
-  inspect:
+  two-part-synthesis:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_secret_only_for_ephemeral_ci
+          POSTGRES_DB: aneira_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test_user -d aneira_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect original embedded application without executing it
-        shell: bash
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install test-only runtime dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Extract ANEIRA original code and apply isolated V2 installer
         run: |
           python - <<'PY'
-          import ast, base64, io, zipfile, pathlib, re
-          def get_literal(filename, variable):
+          import ast, base64, io, zipfile, pathlib
+          from aneira_repair3 import install_daily_checkin
+          from aneira_checkin_freehand import install_checkin_freehand_affirmation
+          def literal(filename, name):
               tree=ast.parse(pathlib.Path(filename).read_text(encoding='utf-8'))
-              for node in tree.body:
-                  if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id==variable for t in node.targets):
-                      return ast.literal_eval(node.value)
-              raise RuntimeError(variable)
-          first=get_literal('aneira_embedded_bundle.py','PAYLOAD_PART_ONE')
-          second=get_literal('aneira_assets.py','PAYLOAD_PART_TWO')
-          with io.BytesIO() as b:
+              return next(ast.literal_eval(node.value) for node in tree.body
+                          if isinstance(node,ast.Assign) and
+                          any(isinstance(t,ast.Name) and t.id==name for t in node.targets))
+          first=literal('aneira_embedded_bundle.py','PAYLOAD_PART_ONE')
+          second=literal('aneira_assets.py','PAYLOAD_PART_TWO')
+          with io.BytesIO() as archive:
               for part in (first,second):
-                  for off in range(0,len(part),65535):
-                      b.write(base64.b85decode(part[off:off+65535]))
-              with zipfile.ZipFile(b) as z:
-                  names=z.namelist()
-                  print('AFFIRMATION_RELEVANT_FILES', [p for p in names if 'affirmation' in p.lower() or 'daily_checkin' in p.lower() or 'dashboard/router' in p.lower()])
-                  for p in ['dashboard/affirmation_intelligence.py','dashboard/daily_affirmation_engine.py','dashboard/daily_checkin.js','dashboard/router.py']:
-                      if p not in names: continue
-                      lines=z.read(p).decode('utf-8').splitlines()
-                      print('===FILE',p,'LINES',len(lines))
-                      if p.endswith('affirmation_intelligence.py'):
-                          print('\n'.join(f'{i+1}: {l}' for i,l in enumerate(lines) if any(k in l for k in ('def compose_daily','def load_daily','lead_in','full_text','mirror_text','grounding_text','BANNED','class '))))
-                          for i,l in enumerate(lines):
-                              if 'def compose_daily' in l:
-                                  print('COMPOSE_CONTEXT', '\n'.join(f'{j+1}: {lines[j]}' for j in range(max(0,i-8),min(len(lines),i+90))))
-                      elif p.endswith('daily_checkin.js'):
-                          for i,l in enumerate(lines):
-                              if re.search(r'affirm|mirror|ground|check.?in|result',l,re.I):
-                                  print('JS_CONTEXT','\n'.join(f'{j+1}: {lines[j]}' for j in range(max(0,i-2),min(len(lines),i+4))))
-                      else:
-                          for i,l in enumerate(lines):
-                              if re.search(r'ground in this affirmation|compose_daily|save_checkin_and_affirmation|affirmation_intelligence|daily_affirmation_engine|mirror_text|grounding_text|full_text',l,re.I):
-                                  print('ROUTER_CONTEXT','\n'.join(f'{j+1}: {lines[j]}' for j in range(max(0,i-2),min(len(lines),i+5))))
+                  for offset in range(0,len(part),65535):
+                      archive.write(base64.b85decode(part[offset:offset+65535]))
+              with zipfile.ZipFile(archive) as z:
+                  z.extractall('.runtime')
+          root=pathlib.Path('.runtime')
+          install_daily_checkin(root)
+          install_checkin_freehand_affirmation(root)
+          ast.parse((root/'dashboard/affirmation_intelligence.py').read_text())
+          assert 'ANEIRA_AFFIRMATION_V2_RENDER' in (root/'dashboard/daily_checkin.js').read_text()
+          assert 'ANEIRA_AFFIRMATION_V2_RESULT' in (root/'dashboard/daily_checkin.css').read_text()
+          print('AFFIRMATION_V2_INSTALL_AND_PYTHON_PARSE_OK')
           PY
+          node --check .runtime/dashboard/daily_checkin.js
+      - name: Run two-part synthesis and encrypted persistence integration tests
+        env:
+          PYTHONPATH: .runtime:.
+          ANEIRA_DB_BACKEND: postgres
+          DATABASE_URL: postgresql://test_user:test_secret_only_for_ephemeral_ci@localhost:5432/aneira_test
+          ANEIRA_POSTGRES_DSN: postgresql://test_user:test_secret_only_for_ephemeral_ci@localhost:5432/aneira_test
+          ANEIRA_CI_POSTGRES_DSN: postgresql://test_user:test_secret_only_for_ephemeral_ci@localhost:5432/aneira_test
+        run: |
+          echo "ANEIRA_ENCRYPTION_KEY=$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> "$GITHUB_ENV"
+          python -m pytest -q tests/test_ironclad_checkin_freehand.py
