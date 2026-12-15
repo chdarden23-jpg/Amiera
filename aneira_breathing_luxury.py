@@ -379,6 +379,14 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
  .breathing-hub .bb-lotus-stage{height:max(60svh,340px)!important}
  .breathing-hub .bb-affirmation-line{min-height:60px;padding:12px 20px}
 }
+/* Image-coordinate alpha matting: fade original banner borders out of the
+   scene, retaining the actual source bird and butterfly pixels unchanged. */
+.breathing-hub .bb-cinematic-art{width:min(138%,1060px);height:auto;aspect-ratio:454/160;max-height:85%;background-size:100% 100%;background-position:center;mix-blend-mode:screen;mask-image:radial-gradient(ellipse 44% 44% at 50% 50%,#000 40%,rgba(0,0,0,.86) 55%,transparent 99%);-webkit-mask-image:radial-gradient(ellipse 44% 44% at 50% 50%,#000 40%,rgba(0,0,0,.86) 55%,transparent 99%)}
+.breathing-hub .bb-cinematic-butterfly{aspect-ratio:472/160}
+.breathing-hub .bb-butterfly-wing{background-size:100% 100%}
+.breathing-hub .bb-visual-orb::before,.breathing-hub .bb-visual-halo::before{background:radial-gradient(ellipse at 50% 55%,rgba(186,90,144,.34),transparent 70%),url('/static/images/sleep_scenes/space_obsidian_orbit__mid.webp') center/cover no-repeat;opacity:.61;filter:blur(15px) saturate(1.17)}
+.breathing-hub .bb-visual-veil::before{filter:saturate(1.12) brightness(.78);opacity:.9}
+.breathing-hub .bb-cinematic-moon{background:radial-gradient(circle at 35% 27%,rgba(255,255,255,.86),transparent 12%),radial-gradient(circle at 68% 55%,rgba(161,135,178,.27),transparent 25%),radial-gradient(circle at 41% 73%,rgba(194,172,200,.23),transparent 22%),radial-gradient(circle at 37% 32%,#fffdf2,#eadcdb 45%,#bda0c9 80%,#836a9c);box-shadow:inset -10px -9px 15px rgba(98,68,126,.25),0 0 45px rgba(246,225,248,.49),0 0 135px rgba(209,147,247,.37)}
 @media(prefers-reduced-motion:reduce){
  .breathing-hub .bb-cinematic-phoenix,.breathing-hub .bb-cinematic-butterfly,.breathing-hub .bb-butterfly-wing,.breathing-hub .bb-cinematic-moon{animation:none}
 }
@@ -516,6 +524,7 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     assert "/recovery-studio/sleep-breathing-suite/phoenix.webp" in css
     assert "/recovery-studio/sleep-breathing-suite/butterfly.webp" in css
     assert "bb-cinematic-butterfly" in html and "bb-cinematic-phoenix" in html
+    assert "mix-blend-mode:screen" in css and "Image-coordinate alpha matting" in css
     assert html.count('class="lotus-breath-sphere bb-shared-orb"') == 3
     assert html.index('id="bbGlitterCanvas"') > html.index('id="bbLotusStage"')
     assert "stage=$('bbLotusStage')" in js and "audio.startSessionAudio()" in js
