@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1600" width="1000" height="1600" aria-label="ANEIRA champagne gold full-page stationery">
 <defs>
-<radialGradient id="paper" cx="50%" cy="43%" r="80%"><stop offset="0%" stop-color="#FFF6E2"/><stop offset="65%" stop-color="#FDF0CF"/><stop offset="100%" stop-color="#F4D9A6"/></radialGradient>
+<radialGradient id="paper" cx="50%" cy="41%" r="83%"><stop offset="0%" stop-color="#FFF7E3"/><stop offset="50%" stop-color="#FBE9C4"/><stop offset="100%" stop-color="#F1D09A"/></radialGradient>
 <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#FFF2B5"/><stop offset=".2" stop-color="#B67D28"/><stop offset=".47" stop-color="#FFE5A0"/><stop offset=".7" stop-color="#C18D35"/><stop offset="1" stop-color="#8B5521"/></linearGradient>
 <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F0D1A2"/><stop offset=".65" stop-color="#804E2F"/><stop offset="1" stop-color="#F4D9A6"/></linearGradient>
 <clipPath id="outerOnly"><path d="M0 0H1000V1600H0Z M58 79H942V1521H58Z" clip-rule="evenodd"/></clipPath>
@@ -35,8 +35,8 @@
 <path d="M0 -8 Q-34 -34 -62 -15 Q-35 2 0 -8 Z" fill="url(#petal)" stroke-width="2.7"/>
 <path d="M0 -8 Q34 -34 62 -15 Q35 2 0 -8 Z" fill="url(#petal)" stroke-width="2.7"/>
 <path d="M-10 0 Q0 8 10 0" stroke-width="2"/>
-</g></defs>
-<rect width="1000" height="1600" fill="#F4D9A6"/>
+</g><linearGradient id="luxePetal" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFF0C4"/><stop offset=".42" stop-color="#F8EAC6"/><stop offset=".85" stop-color="#B47B37"/><stop offset="1" stop-color="#F8EAC6"/></linearGradient><filter id="luxeShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="3" flood-color="#12051A" flood-opacity=".52"/></filter></defs>
+<rect width="1000" height="1600" fill="#FBE9C4"/>
 <rect x="8" y="8" width="984" height="1584" rx="30" fill="url(#paper)" stroke="#C18D35" stroke-width="12"/>
 <rect x="32" y="32" width="936" height="1536" rx="14" fill="white" opacity=".20" filter="url(#paperGrain)"/>
 <rect x="11" y="11" width="978" height="1578" rx="28" fill="none" stroke="#FFD89B" stroke-width="18" opacity=".36" filter="url(#edgeGlow)"/>
@@ -56,4 +56,5 @@
 <path d="M170 32 C265 35 333 29 400 32 M600 32 C685 35 773 30 830 32" stroke-width="3.5"/>
 <path d="M170 1568 C265 1565 333 1571 400 1568 M600 1568 C685 1565 773 1570 830 1568" stroke-width="3.5"/>
 <path d="M380 31 l10 -5 l9 5 l-9 5 Z M610 31 l10 -5 l9 5 l-9 5 Z" fill="url(#gold)" stroke-width="1"/>
-</g></svg>
+</g><!-- ANEIRA_APPROVED_ORNAMENTS_20261214; all flourishes remain outside reserved writing zone -->
+<g><g fill="none" stroke="url(#gold)" stroke-width="3.5"><path d="M19 251 C15 124 35 64 104 35 C166 9 214 21 264 37"/><path d="M37 182 C65 170 92 140 82 116 Q64 104 60 123 Q59 133 76 133"/><path d="M92 34 C134 66 150 57 170 35"/><path d="M21 256 Q58 264 71 230"/></g><g fill="url(#gold)" stroke="#936227" stroke-width="1.5"><path d="M32 148Q71 110 68 154Q51 168 32 148Z"/><path d="M46 94Q76 60 85 92Q59 112 46 94Z"/><path d="M104 36Q141 7 157 33Q126 48 104 36Z"/></g><g fill="none" stroke="#F8D38E" stroke-width="2.4"><path d="M80 30q20 15 32 0"/><path d="M105 30q22 19 35 0"/><path d="M130 30q24 23 38 0"/><path d="M155 30q26 27 41 0"/><path d="M180 30q28 31 44 0"/></g></g><g transform="translate(1000 1600) scale(-1 -1)"><g fill="none" stroke="url(#gold)" stroke-width="3.5"><path d="M19 251 C15 124 35 64 104 35 C166 9 214 21 264 37"/><path d="M37 182 C65 170 92 140 82 116 Q64 104 60 123 Q59 133 76 133"/><path d="M92 34 C134 66 150 57 170 35"/><path d="M21 256 Q58 264 71 230"/></g><g fill="url(#gold)" stroke="#936227" stroke-width="1.5"><path d="M32 148Q71 110 68 154Q51 168 32 148Z"/><path d="M46 94Q76 60 85 92Q59 112 46 94Z"/><path d="M104 36Q141 7 157 33Q126 48 104 36Z"/></g><g fill="none" stroke="#F8D38E" stroke-width="2.4"><path d="M80 30q20 15 32 0"/><path d="M105 30q22 19 35 0"/><path d="M130 30q24 23 38 0"/><path d="M155 30q26 27 41 0"/><path d="M180 30q28 31 44 0"/></g></g><path d="M260 45H395M605 45H740M260 1555H395M605 1555H740" stroke="url(#gold)" stroke-width="3" opacity=".8" fill="none"/></svg>
