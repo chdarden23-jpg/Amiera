@@ -14,7 +14,7 @@ LOTUS_END = '<div class="lotus-controls">'
 
 def install_breathing_luxury(root: Path) -> None:
     root = Path(root)
-    home = (root / "static/public_landing.html").read_text(encoding="utf-8")
+    home = (root / "dashboard/affirmation_breathing.html").read_text(encoding="utf-8")
     public_css = (root / "static/public.css").read_text(encoding="utf-8")
     template = root / "breathing_hub/breathing_bubble.html"
     styles = root / "static/css/breathing_bubble.css"
@@ -43,6 +43,29 @@ def install_breathing_luxury(root: Path) -> None:
     image = re.compile(r'<img class="bb-lotus-image"[^>]*>')
     assert len(image.findall(html)) == 1, "Member lotus image changed"
     html = image.sub(lambda _match: stage, html, count=1)
+
+    # Source-verified original *unlabeled* artwork; the approved_* files are
+    # small choice thumbnails with baked-in labels, never immersive scene art.
+    cinematic_scenes = {
+        '<div class="bb-visual bb-visual-orb" data-visual="celestial_orb" hidden aria-hidden="true"><div class="bb-orb-core"></div><div class="bb-orb-ring"></div></div>':
+        '<div class="bb-visual bb-visual-orb" data-visual="celestial_orb" hidden aria-hidden="true"><div class="bb-cinematic-art bb-cinematic-phoenix"></div><div class="lotus-breath-sphere bb-shared-orb"></div></div>',
+        '<div class="bb-visual bb-visual-halo" data-visual="aura_halo" hidden aria-hidden="true"><div class="bb-halo-layer"></div><div class="bb-halo-layer"></div><div class="bb-halo-layer"></div><div class="bb-halo-center"></div></div>':
+        '<div class="bb-visual bb-visual-halo" data-visual="aura_halo" hidden aria-hidden="true"><div class="bb-cinematic-art bb-cinematic-butterfly"><span class="bb-butterfly-wing bb-butterfly-wing-left"></span><span class="bb-butterfly-wing bb-butterfly-wing-right"></span></div><div class="lotus-breath-sphere bb-shared-orb"></div></div>',
+        '<div class="bb-visual bb-visual-veil" data-visual="starlight_veil" hidden aria-hidden="true"><div class="bb-veil-core"></div></div>':
+        '<div class="bb-visual bb-visual-veil" data-visual="starlight_veil" hidden aria-hidden="true"><div class="bb-cinematic-moon"></div><div class="lotus-breath-sphere bb-shared-orb"></div></div>',
+    }
+    for old_markup, new_markup in cinematic_scenes.items():
+        assert html.count(old_markup) == 1, "Breathing visual markup contract changed"
+        html = html.replace(old_markup, new_markup, 1)
+
+    # Keep moving glimmers INSIDE the scene, not over words or action controls.
+    canvas_markup = '<canvas class="bb-glitter-canvas" id="bbGlitterCanvas" aria-hidden="true"></canvas>'
+    stage_open = '<div class="bb-lotus-stage" id="bbLotusStage" data-visual="golden_lotus">'
+    assert html.count(canvas_markup) == 1 and html.count(stage_open) == 1
+    html = html.replace(canvas_markup, '', 1)
+    html = html.replace(stage_open, stage_open + canvas_markup, 1)
+    assert html.count('class="lotus-breath-sphere bb-shared-orb"') == 3
+
     html = html.replace('</body></html>', f'<!-- {MARKER} --></body></html>', 1)
 
     # Reuse the precise homepage sphere's gradient/reflections and its two
@@ -247,7 +270,111 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{content:"";pointer-events
 }
 
 """
+
+    # Lift the original material *verbatim* from internal breathing's shared
+    # /static/public.css. Only geometry is responsive; optical treatment is not
+    # re-created, and the page never imports a second animation controller.
+    original_sphere_material = next(
+        rule for rule in re.findall(
+            re.escape(".aneira-breathing .lotus-breath-sphere") + r"\{([^{}]+)\}",
+            public_css
+        ) if "background:" in rule and "box-shadow:" in rule
+    )
+    def optical(name: str) -> str:
+        m = re.search(r"(?<![\w-])" + re.escape(name) + r":([^;]+)", original_sphere_material)
+        assert m, "Missing internal-homepage orb material: " + name
+        return name + ":" + m.group(1).replace("!important", "").strip() + "!important;"
+    canonical_lighting = "".join(optical(k) for k in
+                                  ("background", "border", "box-shadow", "filter", "opacity"))
+    orb_pseudo = []
+    for suffix in ("::before", "::after"):
+        source_selector = ".aneira-breathing .lotus-breath-sphere" + suffix
+        found = re.findall(re.escape(source_selector) + r"\{([^{}]+)\}", public_css)
+        assert found, "Missing original internal orb surface " + suffix
+        orb_pseudo.append(
+            ".breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere"
+            + suffix + "{" + found[-1] + "}"
+        )
+    premium_css = r"""
+/* ANEIRA_BREATHING_IMMERSIVE_V4: source-verified member orb + original clean scene artwork */
+html:has(body.breathing-hub),body.breathing-hub{background:#1e0c29}
+body.breathing-hub{overflow-x:clip;min-height:100svh}
+.breathing-hub .bb-topbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px;padding:clamp(10px,1.6vw,17px) clamp(11px,2.7vw,29px)}
+.breathing-hub .bb-title{font:400 clamp(1.08rem,3.4vw,1.85rem)/1.15 Georgia,'Times New Roman',serif;white-space:nowrap;letter-spacing:-.025em;margin:0}
+.breathing-hub .bb-nav-link{min-width:0;font-size:clamp(.76rem,1.5vw,.94rem);white-space:nowrap}
+.breathing-hub .bb-nav-link--right{justify-self:end}
+.breathing-hub .bb-shell{width:100%;max-width:1280px;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));margin:0 auto}
+.breathing-hub .bb-card-frame{padding:0;width:100%;border:none;border-radius:0;background:transparent;box-shadow:none}
+.breathing-hub .bb-sanctuary-card{width:100%;padding:0 0 12px;overflow:visible;min-height:0;display:flex;flex-direction:column;align-items:center;border:0;border-radius:0;background:transparent;box-shadow:none}
+.breathing-hub .bb-lotus-stage{position:relative;display:block;width:100%;height:clamp(370px,62svh,950px)!important;min-height:60svh;max-height:none;border:0;border-radius:0;overflow:hidden;margin:0 0 12px;background:radial-gradient(ellipse at 50% 45%,rgba(156,69,163,.35),transparent 62%),linear-gradient(160deg,#21102d,#3b1748 57%,#1b0a2d);isolation:isolate;transform:none!important}
+.breathing-hub .bb-visual{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;isolation:isolate;background:transparent}
+.breathing-hub .bb-visual:not(.is-active),.breathing-hub .bb-visual[hidden]{display:none!important}
+.breathing-hub .bb-visual::before{content:"";position:absolute;inset:-8%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 46% 35%,rgba(170,73,160,.28),transparent 63%),linear-gradient(135deg,rgba(36,7,48,.72),rgba(58,16,67,.32));}
+.breathing-hub .bb-visual-lotus .lotus-stage{position:relative;display:grid;place-items:center;inset:auto;width:100%;height:100%;overflow:hidden;isolation:isolate}
+.breathing-hub .bb-visual-lotus .lotus-stage::before{content:"";position:absolute;inset:-7%;z-index:0;background:url('/static/aneira_lotus_cinematic_blended.png') center/cover no-repeat;filter:blur(26px) brightness(.5);opacity:.48;transform:scale(1.08)}
+.breathing-hub .bb-visual-lotus .lotus-cinematic{position:absolute;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important;background:url('/static/aneira_lotus_cinematic_blended.png') center/contain no-repeat!important;opacity:1!important;filter:saturate(1.1) drop-shadow(0 0 21px rgba(239,172,101,.36))!important}
+.breathing-hub .bb-visual-lotus .lotus-art{opacity:0!important;visibility:hidden}
+.breathing-hub .bb-visual-lotus .lotus-halo{opacity:.5}
+.breathing-hub .bb-glitter-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;opacity:.9}
+.breathing-hub .bb-visual-orb,.breathing-hub .bb-visual-halo,.breathing-hub .bb-visual-veil{background:radial-gradient(ellipse at 50% 48%,rgba(134,66,145,.34),transparent 65%),linear-gradient(155deg,#28112f,#491a53 45%,#170923)}
+.breathing-hub .bb-visual-orb::before,.breathing-hub .bb-visual-halo::before{inset:-12%;background:url('/recovery-studio/sleep-breathing-suite/approved_stage.webp') center/cover no-repeat;opacity:.21;filter:blur(18px) saturate(1.15)}
+.breathing-hub .bb-visual-orb::after,.breathing-hub .bb-visual-halo::after{content:none!important;display:none!important}
+.breathing-hub .bb-cinematic-art{position:absolute;z-index:2;left:50%;top:48%;width:min(100%,1000px);height:min(82%,560px);transform:translate(-50%,-50%);background-position:center;background-repeat:no-repeat;background-size:contain;pointer-events:none;mask-image:radial-gradient(ellipse 59% 53% at 50% 49%,#000 36%,rgba(0,0,0,.85) 55%,transparent 95%);-webkit-mask-image:radial-gradient(ellipse 59% 53% at 50% 49%,#000 36%,rgba(0,0,0,.85) 55%,transparent 95%)}
+.breathing-hub .bb-cinematic-phoenix{background-image:url('/recovery-studio/sleep-breathing-suite/phoenix.webp');filter:drop-shadow(0 0 24px rgba(255,176,86,.5));animation:bb-phoenix-flight 8s ease-in-out infinite alternate}
+.breathing-hub .bb-cinematic-butterfly{background:none;filter:drop-shadow(0 0 25px rgba(255,210,162,.53));animation:bb-butterfly-hover 8s ease-in-out infinite alternate}
+.breathing-hub .bb-butterfly-wing{position:absolute;inset:0;background:url('/recovery-studio/sleep-breathing-suite/butterfly.webp') center/contain no-repeat;backface-visibility:hidden;transform-style:preserve-3d}
+.breathing-hub .bb-butterfly-wing-left{clip-path:inset(0 50% 0 0);transform-origin:50% 50%;animation:bb-wing-left 5s ease-in-out infinite alternate}
+.breathing-hub .bb-butterfly-wing-right{clip-path:inset(0 0 0 50%);transform-origin:50% 50%;animation:bb-wing-right 5s ease-in-out infinite alternate}
+.breathing-hub .bb-visual-veil::before{content:"";position:absolute;inset:-6%;z-index:0;background:url('/static/images/sleep_scenes/space_obsidian_orbit__mid.webp') center/cover no-repeat;filter:saturate(.85) brightness(.59);opacity:.78}
+.breathing-hub .bb-visual-veil::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 48% 62%,rgba(208,140,225,.23),transparent 52%),linear-gradient(180deg,rgba(37,9,48,.17),rgba(29,8,48,.5))}
+.breathing-hub .bb-cinematic-moon{position:absolute;z-index:2;top:22%;left:70%;width:clamp(60px,11vmin,160px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 37% 32%,#fffdf2,#ead8d6 46%,#b99dc8 80%,#8d6fa5);box-shadow:0 0 45px rgba(246,225,248,.38),0 0 115px rgba(209,147,247,.35);opacity:.84;animation:bb-moon-glimmer 7s ease-in-out infinite alternate}
+.breathing-hub .bb-bubble-ring,.breathing-hub .bb-lotus-halo,.breathing-hub .bb-orb-ring,.breathing-hub .bb-halo-layer,.breathing-hub .bb-orb-core,.breathing-hub .bb-halo-center,.breathing-hub .bb-veil-core{display:none!important}
+.breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere{position:absolute!important;z-index:18!important;left:50%!important;top:52%!important;right:auto!important;bottom:auto!important;width:min(72vw,42svh,420px)!important;max-width:none!important;min-width:0!important;height:auto!important;aspect-ratio:1!important;border-radius:50%!important;pointer-events:none;transform:translate(-50%,-50%) scale(calc(.76 + var(--breath,.15)*.24))!important;transform-origin:50% 50%!important;transition:transform .12s linear,filter .12s linear!important}
+.breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere::before,.breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere::after{display:block;visibility:visible;pointer-events:none}
+.breathing-hub .bb-phase-pill{width:min(calc(100% - 32px),480px);min-height:44px;max-width:100%;padding:8px 16px;margin:8px auto 9px;font-size:clamp(1.11rem,2.5vw,1.38rem)}
+.breathing-hub .bb-affirmation-line{display:flex;align-items:center;justify-content:center;width:min(calc(100% - 28px),810px);min-height:66px;max-width:100%;padding:15px clamp(12px,3vw,30px);margin:6px auto 11px;font:italic 500 clamp(1.05rem,2.4vw,1.35rem)/1.45 Georgia,'Times New Roman',serif;text-align:center;overflow-wrap:anywhere;box-shadow:inset 0 1px rgba(255,224,166,.14),0 8px 22px rgba(16,5,24,.16)}
+.breathing-hub .bb-cta-row{display:flex;justify-content:center;gap:clamp(6px,1.7vw,14px);width:100%;margin:3px auto 10px;flex-wrap:nowrap}
+.breathing-hub .bb-btn-primary,.breathing-hub .bb-btn-secondary,.breathing-hub .bb-btn-stop{flex:0 1 160px;min-width:0;min-height:44px;padding:10px 15px;white-space:nowrap;font-size:clamp(.91rem,2.1vw,1.07rem)}
+.breathing-hub .bb-progress-track{width:min(calc(100% - 35px),900px);margin:6px auto 16px}
+.breathing-hub .bb-dock{position:relative;width:min(calc(100% - 26px),1000px);margin:8px auto 0;padding:13px 0 0;border-top:1px solid rgba(236,198,119,.34)}
+.breathing-hub .bb-pill-bar{grid-template-columns:repeat(4,minmax(0,1fr))}
+.breathing-hub .bb-checkin-card{width:min(calc(100% - 26px),800px);margin:12px auto}
+@keyframes bb-phoenix-flight{0%{transform:translate(-50%,-49%) scale(.97) rotate(-.5deg);filter:brightness(.95)}100%{transform:translate(-50%,-51%) scale(1.03) rotate(.6deg);filter:brightness(1.15)}}
+@keyframes bb-butterfly-hover{0%{transform:translate(-50%,-49%) scale(.98)}100%{transform:translate(-50%,-51%) scale(1.02)}}
+@keyframes bb-wing-left{0%{transform:perspective(950px) rotateY(0deg)}100%{transform:perspective(950px) rotateY(9deg)}}
+@keyframes bb-wing-right{0%{transform:perspective(950px) rotateY(0deg)}100%{transform:perspective(950px) rotateY(-9deg)}}
+@keyframes bb-moon-glimmer{0%{opacity:.8;filter:brightness(.95)}100%{opacity:1;filter:brightness(1.12)}}
+@media(max-width:700px){
+ .breathing-hub .bb-topbar{padding:12px 10px;gap:5px}
+ .breathing-hub .bb-title{font-size:clamp(.98rem,4.5vw,1.45rem)}
+ .breathing-hub .bb-nav-link{font-size:clamp(.66rem,2.85vw,.81rem)}
+ .breathing-hub .bb-lotus-stage{height:max(60svh,350px)!important;min-height:60svh}
+ .breathing-hub .bb-visual-lotus .lotus-cinematic{background-size:contain!important}
+ .breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere{width:min(76vw,40svh,345px)!important}
+ .breathing-hub .bb-cinematic-art{width:100%;height:70%;top:47%;mask-image:radial-gradient(ellipse 62% 49% at 50% 50%,#000 38%,transparent 94%);-webkit-mask-image:radial-gradient(ellipse 62% 49% at 50% 50%,#000 38%,transparent 94%)}
+ .breathing-hub .bb-affirmation-line{min-height:66px;padding:13px 14px;margin:5px auto 10px;font-size:clamp(1.05rem,4.2vw,1.26rem)}
+ .breathing-hub .bb-phase-pill{min-height:42px;margin:6px auto 8px}
+ .breathing-hub .bb-dock{margin:8px auto 0}
+ .breathing-hub .bb-pill-bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .breathing-hub .bb-dock-pill{min-height:54px}
+}
+@media(min-width:701px) and (max-width:1100px){
+ .breathing-hub .bb-lotus-stage{height:max(61svh,480px)!important}
+ .breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere{width:min(45vw,41svh,440px)!important}
+}
+@media(min-width:701px) and (orientation:landscape){
+ .breathing-hub .bb-lotus-stage{height:max(60svh,340px)!important}
+ .breathing-hub .bb-affirmation-line{min-height:60px;padding:12px 20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .breathing-hub .bb-cinematic-phoenix,.breathing-hub .bb-cinematic-butterfly,.breathing-hub .bb-butterfly-wing,.breathing-hub .bb-cinematic-moon{animation:none}
+}
+"""
     css += "\n" + "\n".join(sphere_rules) + "\n" + luxury_css + "\n" + restored_css
+    css += "\n" + "\n".join(orb_pseudo) + "\n" + premium_css + (
+        "\n.breathing-hub .bb-lotus-stage .bb-visual .lotus-breath-sphere{" +
+        canonical_lighting + "}\n"
+    )
 
     # Feed the EXISTING breathing state to the ORIGINAL copied lotus animation,
     # rather than installing the homepage's competing audio/timing controller.
@@ -266,6 +393,16 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{content:"";pointer-events
   }
 """
     js = js.replace(state_anchor, state_anchor + extension, 1)
+
+    # Share the exact source orb expansion across all four visual environments.
+    assert js.count("stage=$('bbSanctuaryCard')") == 1
+    js = js.replace("stage=$('bbSanctuaryCard')", "stage=$('bbLotusStage')", 1)
+    js = js.replace("stage.style.setProperty('--breath-scale',", "stage.style.setProperty('--breath-scale',", 1)
+    sync_anchor = "s.expand=Math.min(1,Math.max(0,x));"
+    assert js.count(sync_anchor) == 1
+    js = js.replace(sync_anchor,
+        sync_anchor + "\\n  stage.style.setProperty('--breath',s.expand.toFixed(4));", 1)
+
     # ANEIRA PHASE CHIME REMOVAL: retain ambient soundscapes and voice assets,
     # but disable the musical inhale/exhale boundary chimes permanently.
     # This exact-match patch refuses changes if the original controls move.
@@ -355,6 +492,16 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{content:"";pointer-events
     assert js.count("homeLotus.style.setProperty('--breath'") == 1
     assert "space_obsidian_orbit__mid.webp" in css
     assert "lotus-breath-sphere::after" in css
+
+    assert "ANEIRA_BREATHING_IMMERSIVE_V4" in css
+    assert "/recovery-studio/sleep-breathing-suite/phoenix.webp" in css
+    assert "/recovery-studio/sleep-breathing-suite/butterfly.webp" in css
+    assert "bb-cinematic-butterfly" in html and "bb-cinematic-phoenix" in html
+    assert html.count('class="lotus-breath-sphere bb-shared-orb"') == 3
+    assert html.index('id="bbGlitterCanvas"') > html.index('id="bbLotusStage"')
+    assert "stage=$('bbLotusStage')" in js and "audio.startSessionAudio()" in js
+    assert "stage.style.setProperty('--breath',s.expand.toFixed(4))" in js
+
     template.write_text(html, encoding="utf-8")
     styles.write_text(css, encoding="utf-8")
     controller.write_text(js, encoding="utf-8")
