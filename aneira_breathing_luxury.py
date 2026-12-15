@@ -479,7 +479,7 @@ def install_breathing_luxury(root: Path) -> None:
         return found[-1].split("{", 1)[1].rsplit("}", 1)[0]
 
     homepage_base_matches = re.findall(
-        re.escape(".features .aneira-breathing .lotus-breath-sphere") + r"\\{[^{}]*\\}",
+        re.escape(".features .aneira-breathing .lotus-breath-sphere") + r"\{[^{}]*\}",
         public_css, re.S
     )
     homepage_base = [rule.split("{",1)[1].rsplit("}",1)[0]
