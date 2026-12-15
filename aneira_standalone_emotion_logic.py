@@ -88,6 +88,18 @@ body.rumination-hub.emotion-logic-standalone{
 .emotion-logic-standalone #rb-panel-logic .rb-atelier-heading{
   text-align:center;margin:-19px -18px 19px;padding:22px 18px 23px;
 }
+.emotion-logic-standalone #rb-panel-logic #el-thought{
+  position:relative;z-index:1;background:rgba(255,249,241,.98)!important;
+  color:#351d48!important;border:1px solid #e9c782!important;border-radius:16px!important;
+  box-shadow:inset 0 2px 10px rgba(75,36,91,.07),0 5px 20px rgba(29,8,43,.12)!important;
+}
+.emotion-logic-standalone #rb-panel-logic #el-analyze{
+  position:relative;z-index:1;
+  background:linear-gradient(180deg,#fff0bb 0%,#e9c779 55%,#c99c49 100%)!important;
+  color:#321947!important;border:1px solid #fff1bd!important;border-radius:999px!important;
+  box-shadow:0 5px 22px rgba(238,196,111,.38),inset 0 2px rgba(255,255,238,.76)!important;
+  font:600 15px/1.2 Georgia,serif!important;
+}
 .emotion-logic-standalone #el-title{
   color:#fff8ed;margin:9px 0 0;
   font:italic 500 clamp(29px,6.7vw,42px)/1.18 Georgia,serif;
@@ -276,6 +288,13 @@ def install_standalone_emotion_logic(root: Path) -> None:
         assert "def standalone_emotion_logic" in backend
 
     html=index.read_text(encoding='utf-8')
+    # The existing Core Tools tile already links to the Rumination logic tab
+    # in older builds. Retarget that existing tile instead of adding a duplicate.
+    legacy_links = re.findall(r'<a\\b[^>]*>[^<]*(?:Emotion|Motion)\\s*(?:vs\\.?|versus)\\s*Logic[^<]*</a>',html,re.I)
+    if legacy_links:
+        for legacy in legacy_links:
+            if 'href="/emotion-vs-logic"' not in legacy:
+                html=html.replace(legacy,re.sub(r'href="[^"]+"','href="/emotion-vs-logic"',legacy,count=1),1)
     if 'am-emotion-logic-tile' not in html:
         # Match the known canonical nav and add one standalone Core Tools card.
         anchor='<a href="/disengagement-chamber" class="am-small-tile">'
