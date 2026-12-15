@@ -289,8 +289,8 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{content:"";pointer-events
         "   cx.shadowBlur=p.g?10:7;cx.shadowColor=phoenix?'#ffac56':'#ffe3ad';\n"
         "   cx.fillStyle=phoenix?(p.g?'rgba(255,172,75,'+intensity+')':'rgba(255,230,172,'+(intensity*.9)+')')"
         ":(p.g?'rgba(255,233,170,'+intensity+')':'rgba(255,248,227,'+(intensity*.85)+')');",js,count=1)
-    assert js.count("cx.fill();\n  }") == 1
-    js = js.replace("cx.fill();\n  }", "cx.fill();cx.shadowBlur=0;\n  }",1)
+    assert js.count("cx.fill();") == 1
+    js = js.replace("cx.fill();", "cx.fill();cx.shadowBlur=0;",1)
     assert all(x in js for x in ("audio.startSessionAudio()", "audio.stopSessionAudio()", "requestAnimationFrame(tick)", "phaseCuesEnabled:false"))
 
     js = "/* " + MARKER + " */\n" + js
