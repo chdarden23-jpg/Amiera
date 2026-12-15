@@ -1,4 +1,4 @@
-@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 1200px) {
   html[data-aneira-layout] {
     --desktop-gutter: clamp(32px, 4vw, 64px);
     --desktop-gap: 24px;
