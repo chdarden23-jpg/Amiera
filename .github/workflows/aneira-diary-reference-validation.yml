@@ -99,7 +99,18 @@ jobs:
               });
               await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'domcontentloaded'});
               await page.locator('#diary-choose-write').waitFor({state:'visible'});
-              await page.locator('#diary-choose-write').click();
+              // The visible gold action pill must itself be inside a clickable button.
+              for(const [id,view] of [['diary-choose-read','history'],['diary-choose-write','write']]){
+                const target=await page.locator('#'+id+' .diary-choice-pill').evaluate(el=>{
+                  const r=el.getBoundingClientRect();
+                  const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+                  return {button:hit?.closest('button')?.id,rect:r.toJSON()};
+                });
+                assert.equal(target.button,id,'Visible gold pill has no matching touch target: '+JSON.stringify(target));
+                await page.locator('#'+id+' .diary-choice-pill').click();
+                assert.equal(await page.locator('body').getAttribute('data-diary-view'),view,'Book action did not navigate');
+                if(view==='history')await page.locator('#diary-back-to-choices').click();
+              }
               await page.locator('.diary-paper:visible').first().waitFor();
               const initial=await page.evaluate(()=>{
                 const paper=document.querySelector('.diary-paper'),area=paper.querySelector('textarea');
@@ -117,8 +128,10 @@ jobs:
               assert(initial.textBackground==='none','Additional textarea lines remain');
               for(const theme of themes){
                 await page.locator('#page-options-open').click();
+                assert.equal(await page.locator('#diary-theme-pane').isVisible(),true,'Theme button should show images');
+                assert.equal(await page.locator('#diary-font-pane').isVisible(),false,'Font options must stay hidden');
                 await page.locator('input[name="diary-stationery"][value="'+theme+'"]').check({force:true});
-                await page.locator('#page-options-close').click();
+                assert.equal(await page.locator('#page-options').evaluate(el=>el.open),false,'Theme picker did not close');
                 let details=await page.locator('.diary-paper:visible').first().evaluate(el=>({theme:el.dataset.stationery,bg:getComputedStyle(el).backgroundImage}));
                 assert.equal(details.theme,theme);
                 assert(details.bg.includes('aneira_reference_'+theme+'.webp'),JSON.stringify(details));
@@ -127,6 +140,28 @@ jobs:
                   await page.screenshot({path:'.diary-reference-preview/screenshots/diary-'+width+'-'+theme+'.png',fullPage:false});
                 }
               }
+              // Font picker is a distinct, tappable pane, not the theme grid.
+              await page.locator('#handwriting-options-open').click();
+              assert.equal(await page.locator('#diary-font-pane').isVisible(),true,'Handwriting button did not open font options');
+              assert.equal(await page.locator('#diary-theme-pane').isVisible(),false,'Handwriting button showed theme images');
+              await page.locator('input[name="diary-handwriting"][value="Caveat"]').check({force:true});
+              assert.equal(await page.locator('#page-options').evaluate(el=>el.open),false);
+              assert((await page.locator('.diary-ink:visible').first().evaluate(el=>getComputedStyle(el).fontFamily)).includes('AneiraCaveat'),'Font selection did not update writer');
+              // Writing must use the complete paper width and line-height must match printed asset rule spacing.
+              for(const mode of ['guided','free']){
+                await page.locator('input[name="diary-mode"][value="'+mode+'"]').check();
+                const layout=await page.locator('.diary-paper:visible').first().evaluate(p=>{
+                  const t=p.querySelector('textarea'),a=p.getBoundingClientRect(),b=t.getBoundingClientRect();
+                  const c=getComputedStyle(t),expected=parseFloat(p.style.getPropertyValue('--diary-rule-step'));
+                  const font=parseFloat(c.lineHeight);
+                  return {paper:a.toJSON(),ink:b.toJSON(),lineHeight:font,expected,mode:document.querySelector('input[name="diary-mode"]:checked')?.value};
+                });
+                assert.equal(layout.mode,mode);
+                assert(layout.ink.width>=layout.paper.width*.86,'Handwriting width too narrow '+JSON.stringify(layout));
+                assert(Math.abs(layout.lineHeight-layout.expected)<1.5,'Writer does not follow printed rule spacing '+JSON.stringify(layout));
+                assert(layout.ink.left>=layout.paper.left&&layout.ink.right<=layout.paper.right+1);
+              }
+              await page.locator('input[name="diary-mode"][value="guided"]').check();
               await page.locator('.diary-ink:visible').first().fill('The writing surface is editable and the saved theme is correct.');
               await page.locator('#diary-top-save').click();
               assert(lastSave?.boxes?.[0]?.response_text?.includes('writing surface'),'Saving failed');
