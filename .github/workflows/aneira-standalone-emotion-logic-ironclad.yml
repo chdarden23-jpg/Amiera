@@ -44,6 +44,8 @@ jobs:
               existing=(dash/'index.html').read_text()
               import re
               print('PREEXISTING_EMOTION_LINKS:',re.findall(r'<a[^>]*>[^<]*(?:Emotion|Motion)[^<]*</a>',existing,re.I),flush=True)
+              q=existing.index('Emotion vs. Logic')
+              print('EXISTING_EMOTION_CONTEXT:',repr(existing[q-700:q+400]),flush=True)
               assert '<a href="/rumination"' in existing
               assert 'Emotion vs. Logic' in existing
               install_standalone_emotion_logic(root)
