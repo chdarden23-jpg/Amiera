@@ -29,8 +29,13 @@ html[data-aneira-layout] :is(.am-explore-col, .am-small-tile, .ar-progress-copy,
 /* Public landing: the cinematic lotus intentionally overscans its own stage.
    Clip only the off-stage decoration, not the member UI, artwork, or text. */
 @media (max-width: 1199px) {
+  /* The absolutely-positioned cinematic exceeds the stage by 3% each side.
+     Constrain only its paint box, retaining the artwork and breathing animation. */
   html[data-aneira-layout="static-public-landing"] .lotus-stage {
-    overflow-x: clip;
+    overflow: hidden;
+  }
+  html[data-aneira-layout="static-public-landing"] .lotus-stage .lotus-cinematic {
+    max-width: 100%;
   }
 }
 @media (max-width: 600px) {
