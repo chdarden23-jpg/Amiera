@@ -98,9 +98,9 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
   body.aneira-routines-luxe .aneira-routine-dashboard {
     display:grid; width:100%; min-width:0;
     grid-template-columns:minmax(0,1fr);
-    grid-template-rows:auto auto auto auto auto auto auto;
+    grid-template-rows:auto auto auto auto minmax(250px,1fr) auto auto;
     height:auto; min-height:100vh; min-height:100dvh;
-    align-content:start;
+    align-content:stretch;
     gap:clamp(5px,.85dvh,8px);
     padding:0 10px max(0px,env(safe-area-inset-bottom,0px));
   }
