@@ -5,7 +5,7 @@ def v(path,start,end=None):
  s=(root/path).read_text('utf8')
  a=s.index(start)+len(start)
  b=s.index(end,a) if end else len(s)
- return ast.literal_eval(s[a:b].strip())
+ return ast.literal_eval('('+s[a:b].strip())
 part1=v('aneira_embedded_bundle.py','PAYLOAD_PART_ONE = (','\n_CORE = ')
 part2=v('aneira_assets.py','PAYLOAD_PART_TWO = (')
 with tempfile.TemporaryFile(mode='w+b') as out:
