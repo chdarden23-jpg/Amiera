@@ -394,6 +394,48 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{
 @media(prefers-reduced-motion:reduce){
  .breathing-hub .bb-home-lotus .lotus-cinematic,.breathing-hub .bb-home-lotus .lotus-breath-sphere{transition:none!important}
 }
+
+/* ANEIRA_LUMINOUS_SCENE_RESTORATION_20261215: restore original scene choices. */
+.breathing-hub .bb-visual-orb,
+.breathing-hub .bb-visual-halo{
+ background:radial-gradient(ellipse at 50% 48%,rgba(197,160,89,.19),rgba(59,39,82,.12) 47%,transparent 82%)!important;
+}
+.breathing-hub .bb-visual-orb .bb-orb-core{
+ position:relative;width:clamp(160px,45vw,360px);height:clamp(160px,45vw,360px);
+ border-radius:50%;
+ background:radial-gradient(circle at 38% 32%,#FAF8F5 0%,#F2EEF7 13%,#DFC286 29%,rgba(197,160,89,.88) 45%,rgba(59,39,82,.42) 73%,transparent 80%);
+ box-shadow:inset -12px -20px 60px rgba(45,30,62,.5),0 0 76px rgba(197,160,89,.45),0 0 125px rgba(178,126,198,.25);
+}
+.breathing-hub .bb-visual-orb .bb-orb-ring{
+ position:absolute;width:clamp(210px,54vw,450px);height:clamp(210px,54vw,450px);
+ border:1px solid rgba(197,160,89,.55);border-radius:50%;
+ box-shadow:0 0 34px rgba(197,160,89,.25),inset 0 0 24px rgba(197,160,89,.16);
+ transform:rotate(-22deg) scaleY(.72);
+}
+.breathing-hub .bb-visual-halo .bb-halo-layer{
+ position:absolute;width:clamp(165px,44vw,350px);height:clamp(165px,44vw,350px);
+ border-radius:50%;border:1px solid rgba(223,194,134,.42);
+ background:radial-gradient(circle at 44% 34%,rgba(250,248,245,.21),rgba(197,160,89,.16) 32%,rgba(86,47,112,.3) 60%,transparent 72%);
+ box-shadow:0 0 48px rgba(197,160,89,.18),inset 0 0 37px rgba(250,248,245,.1);
+}
+.breathing-hub .bb-visual-halo .bb-halo-layer:nth-child(2){transform:rotate(52deg) scale(.74,1.12)}
+.breathing-hub .bb-visual-halo .bb-halo-layer:nth-child(3){transform:rotate(-56deg) scale(.82,1.05)}
+.breathing-hub .bb-visual-halo .bb-halo-center{
+ width:clamp(94px,28vw,205px);height:clamp(94px,28vw,205px);
+ border-radius:50%;background:radial-gradient(circle at 38% 30%,#FAF8F5,#DFC286 28%,#A6823E 66%,#3B2752 100%);
+ box-shadow:0 0 48px rgba(197,160,89,.52),0 0 90px rgba(150,111,185,.36);
+}
+.breathing-hub .bb-option-card{
+ background:radial-gradient(ellipse at 45% -15%,rgba(197,160,89,.2),transparent 78%),rgba(45,30,62,.72)!important;
+ border:1px solid rgba(197,160,89,.5)!important;
+ backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+ box-shadow:inset 0 1px 0 rgba(250,248,245,.14),0 12px 36px rgba(14,8,22,.55)!important;
+ min-height:65px!important;border-radius:16px!important;
+}
+.breathing-hub .bb-option-card.is-selected{
+ border-color:#C5A059!important;
+ box-shadow:0 0 25px rgba(197,160,89,.22),inset 0 1px 0 rgba(250,248,245,.2)!important;
+}
 """
 
 
@@ -437,14 +479,10 @@ def install_breathing_luxury(root: Path) -> None:
     )
     html = image.sub(lambda _: canonical_art, html, count=1)
 
-    # The discontinued visuals are removed at source, not hidden with CSS.
-    rejected = (
-        '<div class="bb-visual bb-visual-orb" data-visual="celestial_orb" hidden aria-hidden="true"><div class="bb-orb-core"></div><div class="bb-orb-ring"></div></div>',
-        '<div class="bb-visual bb-visual-halo" data-visual="aura_halo" hidden aria-hidden="true"><div class="bb-halo-layer"></div><div class="bb-halo-layer"></div><div class="bb-halo-layer"></div><div class="bb-halo-center"></div></div>',
-    )
-    for fragment in rejected:
-        assert html.count(fragment) == 1, "Member visual structure changed"
-        html = html.replace(fragment, '', 1)
+    # Preserve the original Phoenix and Butterfly animated scenes.
+    # Restore the controls as additional original visual choices.
+    assert html.count('data-visual="celestial_orb"') == 1
+    assert html.count('data-visual="aura_halo"') == 1
     old_moon = '<div class="bb-visual bb-visual-veil" data-visual="starlight_veil" hidden aria-hidden="true"><div class="bb-veil-core"></div></div>'
     new_moon = (
         '<div class="bb-visual bb-visual-veil" data-visual="starlight_veil" hidden aria-hidden="true">'
@@ -595,7 +633,7 @@ def install_breathing_luxury(root: Path) -> None:
         r"[\s\S]*?\]\)\.map\(v=>\[v\.id,v\.name\]\)\);"
     )
     js, count = visual_labels.subn(
-        "const VISUAL_LABELS={golden_lotus:'Golden Lotus',starlight_veil:'Moonlight'};",
+        "const VISUAL_LABELS={golden_lotus:'Golden Lotus',celestial_orb:'Moonlit Phoenix',aura_halo:'Butterfly Glow',starlight_veil:'Moonlight'};",
         js, count=1
     )
     assert count == 1, "Original visual options anchor changed"
@@ -604,6 +642,8 @@ def install_breathing_luxury(root: Path) -> None:
     )
     js, count = description.subn(
         "const description={golden_lotus:'The original luminous ANEIRA homepage lotus.',"
+        "celestial_orb:'Moonlit Phoenix: luminous gold celestial orb and embers.',"
+        "aura_halo:'Butterfly Glow: layered golden light and violet halo.',"
         "starlight_veil:'A luminous moon surrounded by rising silver-gold stardust.'}[id]||'';",
         js, count=1
     )
@@ -832,12 +872,13 @@ def install_breathing_luxury(root: Path) -> None:
     assert html.count('class="bb-home-lotus"') == 1
     assert html.count('class="bb-home-lotus bb-home-lotus--moonlight"') == 1
     assert html.count('class="bb-moon-disc"') == 1
-    assert "celestial_orb" not in html and "aura_halo" not in html
+    assert html.count('data-visual="celestial_orb"') == 1
+    assert html.count('data-visual="aura_halo"') == 1
     assert '<svg class="lotus-art"' not in html
     assert "aneira_lotus_cinematic_blended.png" in css
     assert "ANEIRA_BREATHING_LUXURY_V1" in css
     assert "Object.entries(VISUAL_LABELS)" in js
-    assert "const VISUAL_LABELS={golden_lotus:'Golden Lotus',starlight_veil:'Moonlight'};" in js
+    assert "const VISUAL_LABELS={golden_lotus:'Golden Lotus',celestial_orb:'Moonlit Phoenix',aura_halo:'Butterfly Glow',starlight_veil:'Moonlight'};" in js
     assert "audio.startSessionAudio()" in js and "audio.stopSessionAudio()" in js
     assert "requestAnimationFrame(tick)" in js
     assert "stage.style.setProperty('--breath',s.expand.toFixed(4))" in js
