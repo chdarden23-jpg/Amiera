@@ -62,6 +62,15 @@ jobs:
               assert "stage.style.setProperty('--breath'" in (base/"static/js/breathing_bubble_controller.js").read_text()
               assert 'id="bbGlitterCanvas"' in html and html.count('class="lotus-breath-sphere"')==2
               assert (base/"static/aneira_lotus_cinematic_blended.png").exists()
+              picture=Image.open(base/"static/aneira_lotus_cinematic_blended.png")
+              print("ORIGINAL_LOTUS_ASSET",picture.size,picture.mode,picture.getbbox())
+              picture.thumbnail((380,270))
+              if picture.mode not in ("RGB","L"):picture=picture.convert("RGB")
+              buf=io.BytesIO();picture.save(buf,format="JPEG",quality=60)
+              print("SOURCE_LOTUS_START")
+              print(base64.b64encode(buf.getvalue()).decode("ascii"))
+              print("SOURCE_LOTUS_END")
+
               assert "lotus-cinematic" in html
               assert (base/"static/images/sleep_scenes/space_obsidian_orbit__mid.webp").exists()
               class Handler(http.server.SimpleHTTPRequestHandler):
@@ -150,6 +159,16 @@ jobs:
                                   assert metrics['affirmationAlign']=='center',(device,scene,"affirmation alignment",metrics)
                                   assert metrics['horizontalOverflow']<=2,(device,scene,"overflow",metrics)
                                   assert metrics['canvasParent']=='bbLotusStage',(device,scene,"glitter scope",metrics)
+                                  if device=='iphone390' and scene=='golden_lotus':
+                                      diagnostic=page.evaluate("""() => {
+                                        const art=document.querySelector('.bb-visual-lotus .lotus-cinematic');
+                                        const p=art.getBoundingClientRect(), cs=getComputedStyle(art);
+                                        return {w:p.width,h:p.height,x:p.x,y:p.y,display:cs.display,opacity:cs.opacity,
+                                            background:cs.backgroundImage,mask:cs.maskImage,visibility:cs.visibility,
+                                            z:cs.zIndex,parentVisibility:getComputedStyle(art.parentElement).visibility}
+                                      }""")
+                                      print("LOTUS_LAYER_DIAGNOSTIC",diagnostic)
+
                                   assert 'aneira_lotus_cinematic_blended.png' in metrics['homepageLotusBackground'],(device,scene,'original homepage image',metrics)
                                   assert 'radial-gradient' in metrics['homepageLotusMask'],(device,scene,'feathered seamless artwork',metrics)
                                   assert metrics['navLeftEnd']<=metrics['navHeadingLeft']+2 and metrics['navHeadingRight']<=metrics['navRightStart']+2,(device,scene,"nav overlap",metrics)
