@@ -39,8 +39,7 @@ def files_at(ref):
  out={}
  with archive(ref) as z:
   for info in z.infolist():
-   if info.is_dir() or info.file_size>750000 or not info.filename.lower().endswith((".py",".html",".js",".css")):continue
-   if "disengagement" not in info.filename.lower() and "chamber" not in info.filename.lower() and info.file_size>200000:continue
+   if info.filename not in {"disengagement_engine.py","static/css/disengagement_chamber.css","static/js/disengagement_engine.js","templates/disengagement_chamber.html"}:continue
    data=z.read(info.filename)
    if relevant(info.filename,data):out[info.filename]=data
  return out
@@ -52,20 +51,20 @@ def audiolines(b):
  return [(i,s.strip()[:220]) for i,s in enumerate(b.decode("utf8","replace").splitlines(),1) if pat.search(s)]
 
 log=git("log","--all","--format=%H","--","main.py","aneira_assets.py","aneira_embedded_bundle.py").decode().splitlines()
-refs=list(dict.fromkeys(["aneira-postgres-migration"]+log[:12]+log[12:100:6]+log[-8:]))
+refs=list(dict.fromkeys(["HEAD"]+log))
 print("COMMITS_FOUND",len(log),"TO_ANALYZE",len(refs),flush=True)
 snap=[]
 for i,ref in enumerate(refs):
  try:
   files=files_at(ref); hashes={n:h(b) for n,b in files.items()}
   snap.append((ref,files,hashes))
-  print("REV",i,ref[:12],date(ref),"FILES",hashes,flush=True)
+  if not snap or (len(snap)>1 and hashes!=snap[-2][2]):print("REV",i,ref[:12],date(ref),"FILES",hashes,flush=True)
   if i==0:
    for name,body in files.items():
     lines=audiolines(body)
     print("CURRENT",name,"AUDIO_LINE_COUNT",len(lines),flush=True)
     for no,t in lines[:80]:print("CURRENT_AUDIO",name,no,t,flush=True)
- except Exception as e:print("ERROR",ref[:12],type(e).__name__,str(e)[:220],flush=True)
+ except Exception as e:\n  if i%20==0:print("SKIP",i,ref[:12],type(e).__name__,str(e)[:100],flush=True)
 for i in range(len(snap)-1):
  newer,nfiles,nh=snap[i];older,ofiles,oh=snap[i+1]
  for p in sorted(set(nh)|set(oh)):
@@ -73,6 +72,6 @@ for i in range(len(snap)-1):
   print("CHANGE",p,"OLDER",older[:12],oh.get(p),"NEWER",newer[:12],nh.get(p),flush=True)
   old=ofiles.get(p,b"").decode("utf8","replace").splitlines()
   new=nfiles.get(p,b"").decode("utf8","replace").splitlines()
-  for s in list(difflib.unified_diff(old,new,fromfile=older[:12],tofile=newer[:12],n=1))[:100]:
+  for s in list(difflib.unified_diff(old,new,fromfile=older[:12],tofile=newer[:12],n=1))[:45]:
    print("DIFF",s[:260],flush=True)
 print("DONE")
