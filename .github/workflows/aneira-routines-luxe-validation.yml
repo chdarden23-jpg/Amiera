@@ -1,8 +1,8 @@
 name: ANEIRA Daily Routines Luxury UI Regression
 on:
   push:
-    branches: [aneira-routines-luxe-20261214]
-    paths: ['aneira_routines_luxe.py','aneira_routines_luxe.css','aneira_routines_luxe.js','aneira_routines_design_assets.base64.txt','main.py','.github/workflows/aneira-routines-luxe-validation.yml']
+    branches: [aneira-routines-luxe-20261214, aneira-postgres-migration]
+    paths: ['aneira_routines_luxe.py','aneira_routines_luxe.css','aneira_routines_luxe.js','aneira_routines_design_assets.base64.txt','main.py','aneira_responsive.css','aneira_desktop.py','aneira_desktop.css','.github/workflows/aneira-routines-luxe-validation.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -54,6 +54,8 @@ jobs:
           assert original_css==Path('.routines-luxe-preview/dashboard/toolbox.css').read_bytes()
           install_routines_luxe(Path('.routines-luxe-preview'))
           assert html==Path('.routines-luxe-preview/dashboard/toolbox_routines.html').read_text()
+          from aneira_desktop import install_desktop_layouts
+          install_desktop_layouts(Path('.routines-luxe-preview'))
           print('ROUTINES_CONTRACT_PASS: original JS, CSS, 20 presets, API hooks and six approved image assets retained')
           PY
           node --check aneira_routines_luxe.js
@@ -70,8 +72,8 @@ jobs:
           (async()=>{
             const browser=await chromium.launch({headless:true});
             try{
-              for(const width of [375,390,430]){
-                const page=await browser.newPage({viewport:{width,height:812}});
+              for(const [width,height] of [[360,800],[412,915],[390,844],[768,1024],[820,1180],[1280,800],[1440,900]]){
+                const page=await browser.newPage({viewport:{width,height}});
                 const r=[
                   {id:'routine1',name:'Daily Hydration',steps:[{id:'a',text:'Drink water after waking'},{id:'b',text:'Drink water at midday'},{id:'c',text:'Check daily hydration total'}]},
                   {id:'routine2',name:'Evening Wind-Down',steps:[{id:'d',text:'Prepare for sleep'},{id:'e',text:'Review tomorrow'}]}
@@ -128,7 +130,7 @@ jobs:
                 await page.locator('#ar-history-details summary').click();
                 await page.locator('.ar-routine-details').first().locator('summary').click();
                 await page.screenshot({path:'/tmp/aneira-routines-luxe-'+width+'.png',fullPage:true});
-                console.log('MOBILE_ROUTINES_OK',width,'height',await page.evaluate(()=>document.documentElement.scrollHeight));
+                console.log('RESPONSIVE_ROUTINES_OK',width,'height',await page.evaluate(()=>document.documentElement.scrollHeight));
                 await page.close();
               }
             }finally{await browser.close();}
