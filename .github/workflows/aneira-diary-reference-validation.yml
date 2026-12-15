@@ -107,7 +107,10 @@ jobs:
                   return {button:hit?.closest('button')?.id,rect:r.toJSON()};
                 });
                 assert.equal(target.button,id,'Visible gold pill has no matching touch target: '+JSON.stringify(target));
-                await page.locator('#'+id+' .diary-choice-pill').click();
+                const pill=await page.locator('#'+id+' .diary-choice-pill').boundingBox();
+                assert(pill&&pill.width>20&&pill.height>20,'Visible book button missing');
+                if(width<601)await page.touchscreen.tap(pill.x+pill.width/2,pill.y+pill.height/2);
+                else await page.mouse.click(pill.x+pill.width/2,pill.y+pill.height/2);
                 assert.equal(await page.locator('body').getAttribute('data-diary-view'),view,'Book action did not navigate');
                 if(view==='history')await page.locator('#diary-back-to-choices').click();
               }
