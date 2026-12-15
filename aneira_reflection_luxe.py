@@ -1238,6 +1238,10 @@ body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-index:after{content
 body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons>button{filter:none!important;opacity:1!important}
 body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons .diary-choice-pill{background:#e8bb75!important;background-image:linear-gradient(to bottom,#f9e5b5 0%,#e1b46c 100%)!important;filter:none!important;opacity:1!important;text-shadow:none!important}
 @media(max-width:420px){body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons{height:min(78dvh,640px)!important;min-height:420px!important}}
+/* Win over the older :has() choice overrides without changing writer rules. */
+body.aneira-luxe-diary[data-diary-view="choice"]:has(#diary-choice:not([hidden])) .diary-choice-buttons{height:min(78dvh,650px)!important;max-height:650px!important;min-height:420px!important;grid-template-rows:minmax(0,1fr) 56px!important}
+body.aneira-luxe-diary[data-diary-view="choice"]:has(#diary-choice:not([hidden])) .diary-choice-buttons>button .diary-choice-pill{background:#e8c080!important;background-image:linear-gradient(180deg,#f9e8c0,#ddb16b)!important;filter:none!important;box-shadow:0 2px 5px #3c1a2b70!important;border:1px solid #bd9251!important;transform:none!important}
+
 
 
 @media(max-width:420px){body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons{height:calc(100dvh - 118px)!important;min-height:430px!important}body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-index{padding:15px 7px 9px!important}}
