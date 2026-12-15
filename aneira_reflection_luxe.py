@@ -974,6 +974,61 @@ body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons{
  height:clamp(570px,97dvh,1100px)!important
 }
 
+
+
+/* IRONCLAD — OPEN JOURNAL SCREEN ONLY.
+   No editor, data, navigation destinations, or journal functions altered. */
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) header.top,
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) nav.tool-nav,
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) #diary-choice>h1,
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) #diary-choice>p{
+ display:none!important;
+}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-world{
+ padding:5px 4px 12px!important;
+}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) #diary-choice{
+ margin:0!important;padding:0!important;gap:0!important;
+ border:0!important;background:transparent!important;
+ box-shadow:none!important;min-height:0!important;
+}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons{
+ margin:0 auto!important;width:100%!important;max-width:100%!important;
+ height:clamp(590px,97dvh,1100px)!important;
+ border:3px solid #f5ca79!important;border-radius:22px!important;
+ box-shadow:0 0 0 3px #643451,0 0 24px #ffdb8bb8,0 9px 23px #25051c!important;
+ background:linear-gradient(90deg,#6a274c,#ffdf95 49.8%,#6a274c 50.2%,#602143)!important;
+ overflow:hidden!important;gap:2px!important;
+}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons button{
+ box-sizing:border-box!important;
+ align-items:flex-end!important;justify-content:center!important;
+ padding:0 4px clamp(26px,5.5dvh,57px)!important;
+ filter:brightness(1.27) saturate(1.12)!important;
+ background-blend-mode:normal!important;
+ border-color:#eec378!important;
+ box-shadow:inset 0 0 22px #ffe6a799!important;
+}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-pill{
+ box-sizing:border-box!important;min-height:clamp(53px,7dvh,75px)!important;
+ min-width:min(94%,235px)!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ padding:12px clamp(7px,2vw,22px)!important;
+ border:2px solid #d69c43!important;border-radius:999px!important;
+ background:linear-gradient(180deg,#fffce5 0%,#fff0b5 39%,#ffd66c 80%,#f1b74b 100%)!important;
+ box-shadow:inset 0 2px 4px #ffffffdb,0 4px 9px #8b4d4877,0 0 12px #ffe2a9aa!important;
+ color:#54203e!important;
+ font:700 clamp(12px,3.4vw,20px)/1.15 Georgia,serif!important;
+ white-space:normal!important;text-align:center!important;
+ text-shadow:0 1px #fff5d9!important;
+}
+@media(max-width:430px){
+ body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-pill{
+  min-height:clamp(51px,6.5dvh,68px)!important;
+  font-size:clamp(12px,3.35vw,16px)!important;
+ }
+}
+
 '''
 
 
