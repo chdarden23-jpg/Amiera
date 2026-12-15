@@ -1,0 +1,131 @@
+name: ANEIRA Independent Emotion Logic Browser Acceptance
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths:
+      - 'aneira_standalone_emotion_logic.py'
+      - 'aneira_emotion_logic_luxury.py'
+      - 'aneira_home_surgical_polish.py'
+      - '.github/workflows/aneira-emotion-logic-browser-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Chromium for browser interaction tests
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+      - name: Test actual separate pages, interactive flow, accessibility and legacy route removal
+        run: |
+          python - <<'PY'
+          import ast,base64,io,json,zipfile,tempfile,threading,http.server,subprocess
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          from aneira_emotion_logic_luxury import install_emotion_logic_luxury
+          from aneira_standalone_emotion_logic import install_standalone_emotion_logic
+          from aneira_home_surgical_polish import install_home_surgical_polish
+
+          src=Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(src[src.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):src.index('\n_CORE = ',src.index('PAYLOAD_PART_ONE = ('))].strip())
+          src=Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(src[src.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          archive_data=io.BytesIO()
+          for segment in (one,two):
+              for i in range(0,len(segment),65535):
+                  archive_data.write(base64.b85decode(segment[i:i+65535]))
+          with tempfile.TemporaryDirectory() as temp,zipfile.ZipFile(archive_data) as archive:
+              root=Path(temp);archive.extractall(root)
+              install_emotion_logic_luxury(root)
+              install_standalone_emotion_logic(root)
+              install_home_surgical_polish(root)
+              dashboard=root/'dashboard'
+              for name in ('rumination_hub.js','emotion_logic_standalone.js'):
+                  subprocess.run(['node','--check',str(dashboard/name)],check=True)
+              all_source=[]
+              for file in dashboard.glob('*.html'):
+                  all_source.append((file.name,file.read_text(errors='replace')))
+              for file in dashboard.glob('*.js'):
+                  all_source.append((file.name,file.read_text(errors='replace')))
+              assert not any('/api/rumination/logic' in src for _,src in all_source)
+              assert not any('/api/rumination/vault/' in src for _,src in all_source)
+              home=(dashboard/'index.html').read_text()
+              assert 'class="am-small-tile am-emotion-logic-tile"' in home
+              assert 'Cognitive Shuffle · Guided Reflection' in home
+              assert 'Cognitive Shuffle · Emotion vs. Logic · Guided Reflection' not in home
+
+              class Handler(http.server.SimpleHTTPRequestHandler):
+                  def __init__(self,*args,**kw):
+                      super().__init__(*args,directory=str(root),**kw)
+                  def log_message(self,*args):
+                      pass
+              server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+              thread=threading.Thread(target=server.serve_forever,daemon=True)
+              thread.start()
+              base=f'http://127.0.0.1:{server.server_port}'
+              try:
+                  with sync_playwright() as playwright:
+                      browser=playwright.chromium.launch(headless=True,args=['--no-sandbox'])
+                      try:
+                          for width,height in ((390,844),(430,932),(1280,800)):
+                              p=browser.new_page(viewport={'width':width,'height':height})
+                              errors=[]
+                              p.on('pageerror',lambda error:errors.append(str(error)))
+                              r=p.goto(base+'/dashboard/rumination_hub.html',wait_until='load')
+                              assert r.status==200,('Rumination page',r.status)
+                              p.wait_for_timeout(180)
+                              assert p.locator('[role="tab"]').count()==2
+                              assert p.locator('#rb-tab-logic').count()==0
+                              assert p.locator('#rb-panel-logic').count()==0
+                              assert p.locator('#rb-to-logic').count()==0
+                              assert p.locator('#rb-tab-shuffle').is_visible()
+                              p.locator('#rb-tab-reflection').click()
+                              assert p.locator('#rb-panel-reflection').is_visible()
+                              p.locator('#rb-tab-shuffle').click()
+                              assert p.locator('#rb-panel-shuffle').is_visible()
+                              p.locator('#rb-guide-trigger').click()
+                              assert p.locator('#rb-guide-modal').is_visible()
+                              assert p.locator('[data-guide-tool]').count()==2
+                              assert p.locator('[data-guide-tool="logic"]').count()==0
+                              p.locator('#rb-guide-close').click()
+                              assert p.locator('#rb-guide-modal').is_hidden()
+                              assert not errors,('Rumination JS errors',width,errors)
+                              p.close()
+
+                              p=browser.new_page(viewport={'width':width,'height':height})
+                              errors=[]
+                              p.on('pageerror',lambda error:errors.append(str(error)))
+                              p.route('**/api/emotion-logic/analyze',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'id':'test-entry','emotional_signal':'A feeling is present.','logical_reality':['Fact A','Fact B'],'logic_anchor':'Act on verified information.','generation_source':'gemini'})))
+                              p.route('**/api/emotion-logic/vault/test-entry',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'saved':True,'id':'test-entry'})))
+                              r=p.goto(base+'/dashboard/emotion_logic_standalone.html',wait_until='load')
+                              assert r.status==200,('Logic page',r.status)
+                              assert p.locator('#el-title').is_visible()
+                              assert p.locator('#el-form').is_visible()
+                              assert p.locator('[href="/dashboard/"]').count()==1
+                              assert p.locator('link[href="/dashboard/emotion_logic_base.css"]').count()==1
+                              assert p.locator('link[href="/dashboard/rumination_hub.css"]').count()==0
+                              p.locator('#el-thought').fill('I am concerned about a missed deadline.')
+                              p.locator('#el-analyze').click()
+                              p.locator('#el-facts li').first.wait_for()
+                              assert p.locator('#el-facts li').count()==2
+                              assert p.locator('#el-anchor').inner_text()=='Act on verified information.'
+                              p.locator('#el-save').click()
+                              p.get_by_text('Saved to Vault').wait_for()
+                              p.locator('#el-new').click()
+                              assert p.locator('#el-output').is_hidden()
+                              assert p.locator('#el-thought').input_value()==''
+                              assert not errors,('Standalone Logic JS errors',width,errors)
+                              p.close()
+                              print('BROWSER_PASS',width,height,'Rumination two tools and independent Logic analyze/Vault/new',flush=True)
+                      finally:
+                          browser.close()
+              finally:
+                  server.shutdown()
+          PY
