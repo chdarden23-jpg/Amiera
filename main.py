@@ -170,7 +170,7 @@ def _start_aneira():
     _vault_css_anchor = '<link rel="stylesheet" href="/rumination-assets/vault.css">'
     if _vault_html.count(_vault_css_anchor) != 1:
         raise RuntimeError('ANEIRA Golden Vault CSS insertion anchor changed')
-    _vault_base.write_text(_vault_html.replace(_vault_css_anchor, _vault_css_anchor + '\\n<link rel="stylesheet" href="/rumination-assets/luxe.css?v=20261215">', 1), encoding='utf-8')
+    _vault_base.write_text(_vault_html.replace(_vault_css_anchor, _vault_css_anchor + '\n<link rel="stylesheet" href="/rumination-assets/luxe.css?v=20261215">', 1), encoding='utf-8')
     return mod.app
 app=_start_aneira()
 
