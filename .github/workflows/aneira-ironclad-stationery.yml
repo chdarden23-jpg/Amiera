@@ -36,7 +36,8 @@ jobs:
           oldsrc=subprocess.check_output(['git','show','HEAD^:aneira_reflection_luxe.py'],text=True)
           old={}
           exec(compile(oldsrc,'original_reflection_luxe.py','exec'),old)
-          assert new.JS==old['JS'],'JOURNAL JS WAS MODIFIED'
+          expected_js=old['JS'].replace("paper:'plum_luxe',font:'Parisienne'","paper:'champagne_gold',font:'Parisienne'").replace("s.stationery:'plum_luxe'","s.stationery:'champagne_gold'")
+          assert new.JS==expected_js,'JOURNAL JS CHANGED OUTSIDE APPROVED DEFAULTS'
           assert new.ASSET_NAMES==old['ASSET_NAMES'],'APPROVED ORIGINAL ASSET ARCHIVE CHANGED'
           assert "storage.save(user,'dashboard_daily_reflection',p.local_date,data)" in src
           assert "paper:'champagne_gold',font:'Parisienne'" in new.JS,'wrong default'
