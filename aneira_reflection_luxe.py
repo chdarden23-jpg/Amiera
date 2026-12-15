@@ -1379,6 +1379,79 @@ body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper .diary
   background:transparent!important;
 }
 
+
+/* ANEIRA_DUAL_REPAIR_20261215 — ONLY writing-rule alignment and opening-book contrast/controls.
+   The approved mode order, title, stationery art, fonts, saved entries, and APIs are not changed. */
+
+/* Writing page: fill the full available width without altering the font.
+   Use the PAPER height as the reference for line spacing: the image already
+   has ruled lines, so the text baselines must track those same printed lines. */
+body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper{
+ width:100%!important;min-width:100%!important;max-width:100%!important;
+ flex:0 0 100%!important;align-self:stretch!important;
+ margin:0!important;border:0!important;background-size:100% 100%!important;
+ container-type:size!important;
+}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper .diary-ink{
+ width:100%!important;max-width:100%!important;margin:0!important;
+ font-family:var(--handwriting)!important;
+ line-height:6.10cqh!important;
+ background:transparent!important;
+}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="rose_champagne"] .diary-ink{line-height:5.4cqh!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="plum_luxe"] .diary-ink{line-height:5.6cqh!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="emerald_gold"] .diary-ink,
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="sapphire_royale"] .diary-ink,
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="sunset_glow"] .diary-ink{line-height:5.6cqh!important}
+/* The top pen baseline was displaced from the first printed rule by the
+   prior 11%-of-width padding. Correct only that offset. */
+body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper{
+ padding:calc(11% - 3px) 7.3% 6%!important;
+}
+/* Number belongs inside the unornamented writing corner. */
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper-head{
+ top:6%!important;right:12%!important;
+}
+
+/* Opening book: REMOVE the forced 1.27 brightness and the white color wash.
+   Keep the two illustrated page assets and 50/50 spread, and move buttons
+   into the gap just BELOW the artwork so the index entries are visible. */
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) #diary-choice{
+ overflow:visible!important;
+}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons{
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ height:min(calc(100dvh - 102px),850px)!important;
+ min-height:0!important;
+ margin:0 auto 60px!important;
+ overflow:visible!important;
+}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons button{
+ filter:brightness(.88) contrast(1.08) saturate(.94)!important;
+ padding:0 4px!important;align-items:flex-end!important;
+ background-image:url('/dashboard/aneira-diary-assets/index.webp')!important;
+ background-position:center!important;background-size:100% 100%!important;
+ background-repeat:no-repeat!important;
+ background-blend-mode:normal!important;
+ box-shadow:none!important;overflow:visible!important;
+}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons button+button{
+ background-image:url('/dashboard/aneira-diary-assets/champagne_gold.webp')!important;
+}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-pill{
+ position:relative!important;transform:translateY(calc(100% + 8px))!important;
+ min-width:0!important;width:96%!important;min-height:43px!important;
+ max-height:43px!important;padding:5px 6px!important;
+ background:linear-gradient(#fff4d6,#e6b86b)!important;
+ box-shadow:0 2px 6px #240a1e77!important;
+ font:600 clamp(12px,3.2vw,16px)/1 Georgia,serif!important;
+}
+@media(max-width:600px){
+ body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons{
+  height:calc(100dvh - 95px)!important;margin-bottom:53px!important;
+ }
+}
+
 '''
 
 
