@@ -181,6 +181,8 @@ jobs:
                   nav:getComputedStyle(document.querySelector('nav.tool-nav')).display,
                   scroll:document.documentElement.scrollWidth}
               });
+              console.log('EDITOR_LAYOUT',width,JSON.stringify(bodyLayout));
+              await page.screenshot({path:path.join(base,'screenshots','editor-'+width+'.png'),fullPage:true});
               assert.ok(bodyLayout.ruleHeight>bodyLayout.paper.height*.65,'Ruling has zero or insufficient height');
               assert.ok(bodyLayout.ruleWidth>bodyLayout.paper.width*.70,'Ruling has zero or insufficient width');
               assert.ok(bodyLayout.grid.includes('repeating-linear-gradient'),'Ruling absent');
