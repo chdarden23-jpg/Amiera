@@ -22,7 +22,7 @@ jobs:
           import ast,base64,io,re,zipfile
           from pathlib import Path
           s=Path('aneira_embedded_bundle.py').read_text()
-          one=ast.literal_eval(s[s.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):s.index('\\n_CORE = ',s.index('PAYLOAD_PART_ONE = ('))].strip())
+          one=ast.literal_eval(s[s.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):s.index('\n_CORE = ',s.index('PAYLOAD_PART_ONE = ('))].strip())
           t=Path('aneira_assets.py').read_text()
           two=ast.literal_eval(t[t.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
           b=io.BytesIO()
