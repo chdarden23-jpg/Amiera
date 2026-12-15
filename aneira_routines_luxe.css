@@ -131,8 +131,9 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
    grid-template-columns:minmax(0,1fr);
    grid-template-rows:auto auto auto auto minmax(max-content,1fr) auto auto;
    align-content:stretch;
+   min-height:100vh;
    min-height:100dvh;
-   height:100dvh;
+   height:auto;
    gap:clamp(5px,.7dvh,9px);
    padding:0 7px;
  }
@@ -155,7 +156,7 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
  body.aneira-routines-luxe .ar-option small {font-size:clamp(9px,2.5vw,11px);}
  body.aneira-routines-luxe .ar-today {
    grid-row:5;
-   min-height:clamp(245px,36dvh,390px);
+   min-height:0;
    height:auto;
    align-self:stretch;
    display:flex;
@@ -164,7 +165,7 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
  }
  body.aneira-routines-luxe .ar-today>h2 {font-size:clamp(20px,5vw,26px);margin:0 0 8px;}
  body.aneira-routines-luxe .ar-list {
-   flex:1 0 auto;
+   flex:0 1 auto;
    max-height:none;
    min-height:0;
    height:auto;
