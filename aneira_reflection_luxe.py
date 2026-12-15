@@ -355,12 +355,24 @@ if(mode==='reflections'){
  $('handwriting-options-open').addEventListener('click',()=>showDiaryOptions('font'));
  $('page-options-close').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
- document.querySelectorAll('input[name="diary-stationery"]').forEach(r=>r.addEventListener('change',()=>{
-  if(r.checked&&activeBox&&papers.includes(r.value)){activeBox.paper=r.value;applyAppearance(activeBox);repaginate(activeBox);dialog.close();}
- }));
- document.querySelectorAll('input[name="diary-handwriting"]').forEach(r=>r.addEventListener('change',()=>{
-  if(r.checked&&activeBox&&fonts.includes(r.value)){activeBox.font=r.value;applyAppearance(activeBox);repaginate(activeBox);dialog.close();}
- }));
+ const selectDiaryOption=(kind,value)=>{
+  if(!activeBox)return;
+  const choices=kind==='theme'?papers:fonts;
+  if(!choices.includes(value))return;
+  const property=kind==='theme'?'paper':'font';
+  const changed=activeBox[property]!==value;
+  activeBox[property]=value;
+  if(changed){applyAppearance(activeBox);repaginate(activeBox);}
+  if(dialog.open)dialog.close();
+ };
+ document.querySelectorAll('input[name="diary-stationery"]').forEach(r=>{
+  r.addEventListener('click',()=>{if(r.checked)selectDiaryOption('theme',r.value);});
+  r.addEventListener('change',()=>{if(r.checked&&activeBox?.paper!==r.value)selectDiaryOption('theme',r.value);});
+ });
+ document.querySelectorAll('input[name="diary-handwriting"]').forEach(r=>{
+  r.addEventListener('click',()=>{if(r.checked)selectDiaryOption('font',r.value);});
+  r.addEventListener('change',()=>{if(r.checked&&activeBox?.font!==r.value)selectDiaryOption('font',r.value);});
+ });
  const setMemberName=(name)=>{
   const clean=typeof name==='string'?name.trim():'';
   if(!clean)return;
