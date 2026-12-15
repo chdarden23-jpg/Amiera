@@ -1,0 +1,171 @@
+name: ANEIRA Breathing Immersive Browser Acceptance
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths: ['aneira_breathing_luxury.py','.github/workflows/aneira-breathing-immersive-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  responsive-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install browser validation dependencies
+        run: |
+          python -m pip install playwright pillow
+          python -m playwright install chromium
+      - name: Render and verify all four original ANEIRA scenes on mobile and tablet
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast,base64,io,zipfile,tempfile,threading,functools,http.server,subprocess,os
+          from pathlib import Path
+          from PIL import Image
+          from playwright.sync_api import sync_playwright
+          from aneira_breathing_luxury import install_breathing_luxury
+
+          repo=Path.cwd()
+          source=Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(source[source.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):source.index('\n_CORE = ',source.index('PAYLOAD_PART_ONE = ('))].strip())
+          source=Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(source[source.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          data=io.BytesIO()
+          for part in (one,two):
+              for i in range(0,len(part),65535):data.write(base64.b85decode(part[i:i+65535]))
+          with tempfile.TemporaryDirectory() as work,zipfile.ZipFile(data) as archive:
+              base=Path(work)
+              archive.extractall(base)
+              expected={
+                  "breathing_hub/breathing_bubble.html",
+                  "static/css/breathing_bubble.css",
+                  "static/js/breathing_bubble_controller.js",
+              }
+              originals={p:(base/p).read_bytes() for p in expected}
+              install_breathing_luxury(base)
+              produced={p:(base/p).read_bytes() for p in expected}
+              assert all(originals[p]!=produced[p] for p in expected),"Installer did not produce target assets"
+              install_breathing_luxury(base)
+              assert all(produced[p]==(base/p).read_bytes() for p in expected),"Installer is not idempotent"
+              subprocess.run(["node","--check",str(base/"static/js/breathing_bubble_controller.js")],check=True)
+              html=(base/"breathing_hub/breathing_bubble.html").read_text()
+              css=(base/"static/css/breathing_bubble.css").read_text()
+              assert 'ANEIRA_BREATHING_IMMERSIVE_V4' in css
+              assert 'bb-cinematic-phoenix' in html and 'bb-cinematic-butterfly' in html
+              assert "approved_phoenix.webp') center" not in css
+              assert "approved_butterfly.webp') center" not in css
+              assert "stage.style.setProperty('--breath'" in (base/"static/js/breathing_bubble_controller.js").read_text()
+              assert 'id="bbGlitterCanvas"' in html and html.count('bb-shared-orb')==3
+              assert (base/"recovery_studio/sleep-breathing-suite/phoenix.webp").exists()
+              assert (base/"recovery_studio/sleep-breathing-suite/butterfly.webp").exists()
+              assert (base/"static/images/sleep_scenes/space_obsidian_orbit__mid.webp").exists()
+              class Handler(http.server.SimpleHTTPRequestHandler):
+                  def __init__(self,*args,**kwargs):
+                      super().__init__(*args,directory=str(base),**kwargs)
+                  def log_message(self,*args):pass
+              httpd=http.server.ThreadingHTTPServer(("127.0.0.1",0),Handler)
+              thread=threading.Thread(target=httpd.serve_forever,daemon=True)
+              thread.start()
+              baseurl="http://127.0.0.1:%d"%httpd.server_port
+              captures=repo/"breathing-browser-captures"
+              captures.mkdir(exist_ok=True)
+              scenes=['golden_lotus','celestial_orb','aura_halo','starlight_veil']
+              matrix=[
+                  ("iphone390",390,844,scenes),
+                  ("iphone430",430,932,scenes),
+                  ("tablet768",768,1024,scenes),
+                  ("tabletland",1180,820,scenes),
+              ]
+              try:
+                  with sync_playwright() as playwright:
+                      browser=playwright.chromium.launch(headless=True,args=["--no-sandbox"])
+                      try:
+                          for device,width,height,visuals in matrix:
+                              page=browser.new_page(viewport={"width":width,"height":height},device_scale_factor=1)
+                              errors=[]
+                              page.on("pageerror",lambda err:errors.append(str(err)))
+                              response=page.goto(baseurl+"/breathing_hub/breathing_bubble.html",wait_until="networkidle")
+                              assert response.status==200,(device,response.status)
+                              for scene in visuals:
+                                  page.evaluate("""(id) => {
+                                      const stage=document.getElementById('bbLotusStage');
+                                      stage.dataset.visual=id;
+                                      for(const item of stage.querySelectorAll('.bb-visual')){
+                                          const active=item.dataset.visual===id;
+                                          item.hidden=!active;
+                                          item.classList.toggle('is-active',active);
+                                      }
+                                      document.getElementById('bbAffirmationLine').textContent="Receiving quiet";
+                                  }""",scene)
+                                  page.wait_for_timeout(130)
+                                  metrics=page.evaluate("""() => {
+                                      const el=s=>document.querySelector(s);
+                                      const visual=el('.bb-visual.is-active');
+                                      const st=el('#bbLotusStage').getBoundingClientRect();
+                                      const orb=visual.querySelector('.lotus-breath-sphere');
+                                      const o=orb.getBoundingClientRect();
+                                      const a=el('#bbAffirmationLine').getBoundingClientRect();
+                                      const c=el('.bb-cta-row').getBoundingClientRect();
+                                      const n=el('.bb-title').getBoundingClientRect();
+                                      const left=el('.bb-nav-link').getBoundingClientRect();
+                                      const right=el('.bb-nav-link--right').getBoundingClientRect();
+                                      return {width:innerWidth,height:innerHeight,
+                                          stageH:st.height,stageW:st.width,orbW:o.width,
+                                          orbBackground:getComputedStyle(orb).backgroundImage,
+                                          orbShadow:getComputedStyle(orb).boxShadow,
+                                          rootBorder:getComputedStyle(el('.bb-card-frame')).borderTopWidth,
+                                          affirmationAlign:getComputedStyle(el('#bbAffirmationLine')).alignItems,
+                                          affirmationBottom:a.bottom,
+                                          controlsTop:c.top,
+                                          navLeftEnd:left.right,navHeadingLeft:n.left,navHeadingRight:n.right,navRightStart:right.left,
+                                          horizontalOverflow:document.documentElement.scrollWidth-innerWidth,
+                                          activeId:visual.dataset.visual,
+                                          sceneBackground:visual.querySelector('.bb-cinematic-art')?getComputedStyle(visual.querySelector('.bb-cinematic-art')).backgroundImage:"",
+                                          canvasParent:el('#bbGlitterCanvas').parentElement.id};
+                                  }""")
+                                  assert metrics['stageH']>=.599*height,(device,scene,"stage",metrics)
+                                  assert metrics['stageW']>=width-3,(device,scene,"full width",metrics)
+                                  assert metrics['orbW']>=min(175,.42*width),(device,scene,"orb",metrics)
+                                  assert "gradient" in metrics['orbBackground'],(device,scene,"material",metrics)
+                                  assert metrics['orbShadow']!="none",(device,scene,"glow",metrics)
+                                  assert metrics['rootBorder']=='0px',(device,scene,"nested border",metrics)
+                                  assert metrics['affirmationAlign']=='center',(device,scene,"affirmation alignment",metrics)
+                                  assert metrics['horizontalOverflow']<=2,(device,scene,"overflow",metrics)
+                                  assert metrics['canvasParent']=='bbLotusStage',(device,scene,"glitter scope",metrics)
+                                  assert metrics['navLeftEnd']<=metrics['navHeadingLeft']+2 and metrics['navHeadingRight']<=metrics['navRightStart']+2,(device,scene,"nav overlap",metrics)
+                                  assert metrics['controlsTop']>=metrics['affirmationBottom']-2,(device,scene,"control overlap",metrics)
+                                  if scene=='celestial_orb':
+                                      assert "sleep-breathing-suite/phoenix.webp" in metrics['sceneBackground'],metrics
+                                  if scene=='aura_halo':
+                                      assert page.locator('.bb-butterfly-wing').count()==2
+                                  filename=f"{device}_{scene}.jpeg"
+                                  screenshot=page.screenshot(type="jpeg",quality=60)
+                                  (captures/filename).write_bytes(screenshot)
+                                  print("PASS RENDER",device,scene,"height",round(metrics['stageH']),"orb",round(metrics['orbW']),"overflow",metrics['horizontalOverflow'])
+                                  if device in ('iphone390','tablet768') and (scene in scenes):
+                                      pic=Image.open(io.BytesIO(screenshot)).convert("RGB")
+                                      pic.thumbnail((270,620))
+                                      output=io.BytesIO()
+                                      pic.save(output,format='JPEG',quality=47,optimize=True)
+                                      print('RENDER_START',filename)
+                                      print(base64.b64encode(output.getvalue()).decode('ascii'))
+                                      print('RENDER_END',filename)
+                              # Boot has placeholder when viewed directly, so controller is not executable without a session;
+                              # any other page exception is a failure.
+                              assert not errors,(device,errors)
+                              page.close()
+                      finally:browser.close()
+              finally:httpd.shutdown()
+          print("PASS: four environments on four viewport variants, original assets, orb, layout, JS grammar, idempotence")
+          PY
+      - name: Save mobile/tablet visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aneira-breathing-immersive-browser-captures
+          path: breathing-browser-captures/
+          if-no-files-found: ignore
