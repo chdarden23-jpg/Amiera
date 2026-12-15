@@ -24,6 +24,7 @@ with tempfile.TemporaryFile(mode='w+b') as out:
    elif f.endswith('breathing_bubble.css'):
     print(txt[:27000],flush=True)
    elif f.endswith('breathing_bubble_controller.js'):
+    print('JS_FULL_START',txt[:13000],flush=True)
     for i,line in enumerate(txt.splitlines(),1):
      if any(k in line.lower() for k in ('protocol','affirm','word','visual','pattern','phoenix','particle','moon','spark','glitter','phase','sheet','menu','chooser','label')):
       print('JS',i,line[:1200],flush=True)
