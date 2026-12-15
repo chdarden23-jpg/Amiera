@@ -1,0 +1,146 @@
+name: ANEIRA Reference Diary Six-Theme Browser Verification
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths:
+      - 'aneira_reflection_luxe.py'
+      - 'static/diary/papers/**'
+      - '.github/workflows/aneira-diary-reference-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Build canonical reflection diary preview without changing any user data
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast,base64,tempfile,zipfile,hashlib,json,py_compile,subprocess,shutil
+          from pathlib import Path
+          from aneira_reflection_diary import install_daily_reflection_diary
+          from aneira_reflection_luxe import install_luxury_reflection_diary
+          py_compile.compile('aneira_reflection_luxe.py',doraise=True)
+          a=Path('aneira_embedded_bundle.py').read_text()
+          b=Path('aneira_assets.py').read_text()
+          one=ast.literal_eval(a[a.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):a.index('\n_CORE = ',a.index('PAYLOAD_PART_ONE = ('))].strip())
+          two=ast.literal_eval(b[b.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          out=Path('.diary-reference-preview')
+          out.mkdir(exist_ok=True)
+          with tempfile.TemporaryFile(mode='w+b') as f:
+            for seg in (one,two):
+              for i in range(0,len(seg),65535): f.write(base64.b85decode(seg[i:i+65535]))
+            f.seek(0)
+            with zipfile.ZipFile(f) as z, tempfile.TemporaryDirectory() as tmp:
+              z.extractall(tmp)
+              root=Path(tmp)
+              library=root/'dashboard/reflection_questions.json'
+              original=hashlib.sha256(library.read_bytes()).hexdigest()
+              install_daily_reflection_diary(root)
+              install_luxury_reflection_diary(root)
+              assert hashlib.sha256(library.read_bytes()).hexdigest()==original
+              assert sum(len(t['questions']) for t in json.loads(library.read_text())['topics'])==90
+              for file in ('toolbox_reflections.html','toolbox.css','toolbox.js'):
+                shutil.copy2(root/'dashboard'/file,out/file)
+              shutil.copytree(root/'dashboard/aneira_luxe_assets',out/'assets')
+          subprocess.run(['node','--check',str(out/'toolbox.js')],check=True)
+          for name in ('champagne_gold','plum_luxe','rose_champagne','emerald_gold','sapphire_royale','sunset_glow'):
+            p=Path('static/diary/papers')/('aneira_reference_'+name+'.webp')
+            assert p.is_file() and p.read_bytes()[:4]==b'RIFF'
+          print('DIARY_SOURCE_PRESERVATION_AND_SYNTAX_PASS')
+          PY
+      - name: Mobile viewport visuals, all six paper images, editable layers and save
+        shell: bash
+        run: |
+          npm install --silent --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+          node <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+            const html=fs.readFileSync('.diary-reference-preview/toolbox_reflections.html','utf8');
+            const css=fs.readFileSync('.diary-reference-preview/toolbox.css','utf8');
+            const js=fs.readFileSync('.diary-reference-preview/toolbox.js','utf8');
+            fs.mkdirSync('.diary-reference-preview/screenshots',{recursive:true});
+            const themes=['champagne_gold','plum_luxe','rose_champagne','emerald_gold','sapphire_royale','sunset_glow'];
+            for(const width of [375,390,430,768]){
+              const ctx=await browser.newContext({viewport:{width,height:812},deviceScaleFactor:2,isMobile:width<601,hasTouch:width<601});
+              const page=await ctx.newPage(),errors=[];let lastSave=null;
+              page.on('pageerror',e=>errors.push(String(e)));
+              await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
+              await page.route('https://fonts.gstatic.com/**',r=>r.abort());
+              await page.route('https://aneiraapp.com/daily-reflections',r=>r.fulfill({body:html,contentType:'text/html'}));
+              await page.route('https://aneiraapp.com/dashboard/toolbox.css',r=>r.fulfill({body:css,contentType:'text/css'}));
+              await page.route('https://aneiraapp.com/dashboard/toolbox.js',r=>r.fulfill({body:js,contentType:'application/javascript'}));
+              await page.route('https://aneiraapp.com/dashboard/aneira-diary-assets/**',r=>{
+                let p=path.join('.diary-reference-preview/assets',new URL(r.request().url()).pathname.split('/').pop());
+                return r.fulfill({body:fs.readFileSync(p),contentType:'image/webp'});
+              });
+              await page.route('https://aneiraapp.com/dashboard/aneira-diary-paper/**',r=>{
+                let p=path.join('static/diary/papers',new URL(r.request().url()).pathname.split('/').pop());
+                return r.fulfill({body:fs.readFileSync(p),contentType:p.endsWith('.webp')?'image/webp':'image/svg+xml'});
+              });
+              await page.route('https://aneiraapp.com/dashboard/aneira-diary-fonts/**',r=>{
+                let p=path.join('static/fonts/diary',new URL(r.request().url()).pathname.split('/').pop());
+                return r.fulfill({body:fs.readFileSync(p),contentType:'font/woff2'});
+              });
+              await page.route('https://aneiraapp.com/api/private-dashboard/diary-member-name',r=>r.fulfill({body:'{"name":"Test Member"}',contentType:'application/json'}));
+              await page.route('https://aneiraapp.com/api/private-dashboard/daily-reflections',r=>{
+                if(r.request().method()==='POST'){lastSave=r.request().postDataJSON();return r.fulfill({body:'{"saved":true}',contentType:'application/json'})}
+                return r.fulfill({body:'{"entries":[]}',contentType:'application/json'});
+              });
+              await page.goto('https://aneiraapp.com/daily-reflections',{waitUntil:'domcontentloaded'});
+              await page.locator('#diary-choose-write').waitFor({state:'visible'});
+              await page.locator('#diary-choose-write').click();
+              await page.locator('.diary-paper:visible').first().waitFor();
+              const initial=await page.evaluate(()=>{
+                const paper=document.querySelector('.diary-paper'),area=paper.querySelector('textarea');
+                const a=paper.getBoundingClientRect(),b=area.getBoundingClientRect();
+                return {body:document.documentElement.scrollWidth,width:innerWidth,
+                        paper:a.toJSON(),textarea:b.toJSON(),background:getComputedStyle(paper).backgroundImage,
+                        overlay:getComputedStyle(paper,'::before').content,
+                        textBackground:getComputedStyle(area).backgroundImage};
+              });
+              assert(initial.body<=width+2,'Horizontal overflow '+JSON.stringify(initial));
+              assert(initial.paper.width>width*.78,'Paper does not fill main page '+JSON.stringify(initial));
+              assert(initial.textarea.width>initial.paper.width*.68,'Writing area too narrow');
+              assert(initial.textarea.left>=initial.paper.left&&initial.textarea.right<=initial.paper.right+1,'Writing misaligned');
+              assert(initial.overlay==='none'||initial.overlay==='normal','Duplicate CSS ruling layer remains: '+initial.overlay);
+              assert(initial.textBackground==='none','Additional textarea lines remain');
+              for(const theme of themes){
+                await page.locator('#page-options-open').click();
+                await page.locator('input[name="diary-stationery"][value="'+theme+'"]').check({force:true});
+                await page.locator('#page-options-close').click();
+                let details=await page.locator('.diary-paper:visible').first().evaluate(el=>({theme:el.dataset.stationery,bg:getComputedStyle(el).backgroundImage}));
+                assert.equal(details.theme,theme);
+                assert(details.bg.includes('aneira_reference_'+theme+'.webp'),JSON.stringify(details));
+                await page.waitForTimeout(150);
+                if(width===390||theme==='champagne_gold'){
+                  await page.screenshot({path:'.diary-reference-preview/screenshots/diary-'+width+'-'+theme+'.png',fullPage:false});
+                }
+              }
+              await page.locator('.diary-ink:visible').first().fill('The writing surface is editable and the saved theme is correct.');
+              await page.locator('#diary-top-save').click();
+              assert(lastSave?.boxes?.[0]?.response_text?.includes('writing surface'),'Saving failed');
+              assert.equal(lastSave?.boxes?.[0]?.stationery,'sunset_glow');
+              assert.deepEqual(errors,[],'Browser exceptions: '+errors.join('; '));
+              console.log('DIARY_REFERENCE_RENDER_AND_SAVE_PASS '+width);
+              await ctx.close();
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aneira-reference-diary-mobile-screenshots
+          path: .diary-reference-preview/screenshots/
+          if-no-files-found: ignore
