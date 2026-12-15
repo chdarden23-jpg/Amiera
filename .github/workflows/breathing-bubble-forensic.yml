@@ -20,3 +20,8 @@ jobs:
 
       - name: Validate restored breathing interface, effects and unaffected engines
         run: python tools/breathing_restoration_acceptance.py
+
+      - name: Install application dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run full ANEIRA startup and real HTTP breathing routes
+        run: python tools/breathing_startup_test.py
