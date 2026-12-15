@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1600" width="1000" height="1600" aria-label="ANEIRA sapphire royale full-page stationery">
+<defs>
+<radialGradient id="paper" cx="50%" cy="43%" r="80%"><stop offset="0%" stop-color="#F4F1E6"/><stop offset="65%" stop-color="#E1E5EF"/><stop offset="100%" stop-color="#142B50"/></radialGradient>
+<linearGradient id="gold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#FFF2B5"/><stop offset=".2" stop-color="#B67D28"/><stop offset=".47" stop-color="#FFE5A0"/><stop offset=".7" stop-color="#C99C50"/><stop offset="1" stop-color="#8B5521"/></linearGradient>
+<linearGradient id="petal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#CAD7E2"/><stop offset=".65" stop-color="#253653"/><stop offset="1" stop-color="#142B50"/></linearGradient>
+<clipPath id="outerOnly"><path d="M0 0H1000V1600H0Z M58 79H942V1521H58Z" clip-rule="evenodd"/></clipPath>
+<filter id="edgeGlow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="paperGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".18" numOctaves="2" seed="12" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".11"/></feComponentTransfer></filter>
+
+<g id="flourish" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M12 158 C14 110 31 94 46 100 C64 108 51 127 40 118 C32 111 42 100 49 107 M10 114 C24 58 52 31 108 13" stroke-width="6"/>
+<path d="M15 75 C26 50 45 38 60 42 C80 46 71 66 58 60 C50 56 57 47 62 50 M40 31 C53 17 72 17 93 18" stroke-width="4"/>
+<path d="M11 156 C27 122 23 111 20 93" stroke-width="2.6"/>
+<path d="M70 20 C82 22 92 18 107 11" stroke-width="3.5"/>
+<path d="M22 92 Q55 80 42 55 Q18 59 22 92 Z" fill="url(#petal)" stroke-width="2"/>
+<path d="M50 46 Q78 48 85 26 Q60 22 50 46 Z" fill="url(#gold)" stroke-width="2"/>
+<path d="M18 132 Q48 112 36 98 Q10 103 18 132 Z" fill="url(#petal)" stroke-width="1.8"/>
+<path d="M21 38 Q18 17 39 14 Q44 34 21 38 Z" fill="url(#gold)" stroke-width="1.6"/>
+<path d="M32 24 C42 18 48 14 54 16" stroke-width="2"/>
+<circle cx="13" cy="157" r="3.2" fill="url(#gold)"/>
+</g>
+<g id="rose" fill="url(#petal)" stroke="url(#gold)" stroke-width="2.2">
+<path d="M25 4 C13 5 8 22 16 29 C20 21 26 20 31 24 C32 15 30 9 25 4 Z"/>
+<path d="M31 24 C42 11 58 14 60 29 C53 26 42 30 41 37 C34 34 30 30 31 24 Z"/>
+<path d="M39 34 C62 36 61 57 46 66 C45 57 37 52 31 53 C36 47 36 41 39 34 Z"/>
+<path d="M31 50 C30 65 12 70 7 55 C14 54 20 47 21 40 C24 45 28 49 31 50 Z"/>
+<path d="M21 40 C5 34 3 18 17 13 C16 20 20 25 26 28 C22 31 20 36 21 40 Z"/>
+<ellipse cx="30" cy="35" rx="8" ry="8" fill="url(#gold)"/>
+</g>
+
+<g id="topCrest" stroke="url(#gold)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 -8 Q-18 -49 -42 -35 Q-38 -12 0 -8 Z" fill="url(#petal)" stroke-width="2.7"/>
+<path d="M0 -8 Q18 -49 42 -35 Q38 -12 0 -8 Z" fill="url(#petal)" stroke-width="2.7"/>
+<path d="M0 -8 Q-17 -55 0 -67 Q17 -55 0 -8 Z" fill="url(#gold)" stroke-width="2.7"/>
+<path d="M0 -8 Q-34 -34 -62 -15 Q-35 2 0 -8 Z" fill="url(#petal)" stroke-width="2.7"/>
+<path d="M0 -8 Q34 -34 62 -15 Q35 2 0 -8 Z" fill="url(#petal)" stroke-width="2.7"/>
+<path d="M-10 0 Q0 8 10 0" stroke-width="2"/>
+</g></defs>
+<rect width="1000" height="1600" fill="#142B50"/>
+<rect x="8" y="8" width="984" height="1584" rx="30" fill="url(#paper)" stroke="#C99C50" stroke-width="12"/>
+<rect x="32" y="32" width="936" height="1536" rx="14" fill="white" opacity=".20" filter="url(#paperGrain)"/>
+<rect x="11" y="11" width="978" height="1578" rx="28" fill="none" stroke="#FFD89B" stroke-width="18" opacity=".36" filter="url(#edgeGlow)"/>
+<rect x="18" y="18" width="964" height="1564" rx="23" fill="none" stroke="url(#gold)" stroke-width="6"/>
+<rect x="27" y="27" width="946" height="1546" rx="18" fill="none" stroke="#EAC278" stroke-width="1.5" opacity=".7"/>
+<g clip-path="url(#outerOnly)">
+ <use href="#flourish" transform="translate(10,8) scale(.68)"/>
+ <use href="#flourish" transform="translate(990,8) scale(-.68,.68)"/>
+ <use href="#flourish" transform="translate(10,1592) scale(.68,-.68)"/>
+ <use href="#flourish" transform="translate(990,1592) scale(-.68,-.68)"/>
+ <use href="#rose" transform="translate(11,13) scale(.7)" opacity=".9"/>
+ <use href="#rose" transform="translate(989,1587) scale(-.7,-.7)" opacity=".9"/>
+</g>
+<g clip-path="url(#outerOnly)" fill="none" stroke="url(#gold)" stroke-linecap="round">
+<use href="#topCrest" transform="translate(500,68) scale(1.0)"/>
+<use href="#topCrest" transform="translate(500,1532) scale(1,-1)"/>
+<path d="M170 32 C265 35 333 29 400 32 M600 32 C685 35 773 30 830 32" stroke-width="3.5"/>
+<path d="M170 1568 C265 1565 333 1571 400 1568 M600 1568 C685 1565 773 1570 830 1568" stroke-width="3.5"/>
+<path d="M380 31 l10 -5 l9 5 l-9 5 Z M610 31 l10 -5 l9 5 l-9 5 Z" fill="url(#gold)" stroke-width="1"/>
+</g></svg>
