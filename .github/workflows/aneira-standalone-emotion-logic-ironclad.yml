@@ -64,18 +64,18 @@ jobs:
               assert '<a href="/rumination"' in html
               assert 'def standalone_emotion_logic(' in backend
               assert "@router.get('/emotion-vs-logic')" in backend
-              assert "@router.post('/api/rumination/logic')" in backend
-              assert "@router.post('/api/rumination/vault/{entry_id}')" in backend
+              assert "@router.post('/api/emotion-logic/analyze')" in backend
+              assert "@router.post('/api/emotion-logic/vault/{entry_id}')" in backend
               assert "gemini-3.5-flash-lite" in backend
               assert "gemini-3.8-flash" in backend
               assert "gemini-2.5-flash" not in backend
               assert "FERNET" in backend
               assert 'State the emotion you' in (dash/'emotion_logic_standalone.html').read_text()
               assert 'rb-logic-card' in (dash/'emotion_logic_standalone.html').read_text()
-              assert 'class="rumination-hub emotion-logic-standalone"' in PAGE
-              assert 'rumination_hub.css' in PAGE and 'emotion_logic_standalone.css' in PAGE
-              assert '/api/rumination/logic' in JS
-              assert '/api/rumination/vault/' in JS
+              assert 'class="emotion-logic-tool emotion-logic-standalone"' in PAGE
+              assert 'emotion_logic_base.css' in PAGE and 'emotion_logic_standalone.css' in PAGE
+              assert '/api/emotion-logic/analyze' in JS
+              assert '/api/emotion-logic/vault/' in JS
               assert 'credentials:' in JS
               assert 'textContent=' in JS
               assert '@keyframes' not in JS
@@ -86,10 +86,24 @@ jobs:
               print('DEBUG_ROUTER_FINAL_JS_ENDPOINT:',repr(backend[ix:ix+210]),flush=True)
               print('DEBUG_ROUTER_TAIL:',repr(backend[-560:]),flush=True)
               compile(backend,'dashboard/rumination_hub.py','exec')
-              assert {name:(dash/name).read_bytes() for name in protected}==protected
+              assert (dash/'rumination_hub.css').read_bytes()==protected['rumination_hub.css']
+              hub_html=(dash/'rumination_hub.html').read_text()
+              hub_js=(dash/'rumination_hub.js').read_text()
+              assert hub_html.encode()!=protected['rumination_hub.html']
+              assert hub_js.encode()!=protected['rumination_hub.js']
+              assert 'Emotion vs. Logic' not in hub_html
+              assert 'rb-tab-logic' not in hub_html and 'rb-panel-logic' not in hub_html
+              assert 'rb-to-logic' not in hub_html and 'data-guide-tool="logic"' not in hub_html
+              assert 'rb-logic-form' not in hub_js and 'rb-panel-logic' not in hub_js
+              assert '/api/rumination/logic' not in hub_js
+              assert 'id="rb-tab-shuffle"' in hub_html and 'id="rb-tab-reflection"' in hub_html
+              assert '/api/rumination/shuffle' in hub_js and '/api/rumination/reflection' in hub_js
+              assert (dash/'emotion_logic_base.css').exists()
+              assert "@router.post('/api/rumination/logic')" not in backend
+              assert "@router.post('/api/rumination/vault/{entry_id}')" not in backend
               outputs={p:(dash/p).read_bytes() for p in [
                   'index.html','member_home.css','rumination_hub.py',
-                  'emotion_logic_standalone.html','emotion_logic_standalone.css',
+                  'emotion_logic_base.css','emotion_logic_standalone.html','emotion_logic_standalone.css',
                   'emotion_logic_standalone.js']}
               install_standalone_emotion_logic(root)
               assert all((dash/p).read_bytes()==raw for p,raw in outputs.items())
@@ -97,6 +111,6 @@ jobs:
               print('PASS: independent member-gated route + CSS/JS')
               print('PASS: existing authenticated Gemini reasoning and encrypted Vault wiring')
               print('PASS: 3.5/3.8 December 2026 models')
-              print('PASS: unchanged Rumination Hub HTML, CSS, JS')
+              print('PASS: Rumination Hub has only Shuffle and Reflection; Logic tab, shortcuts and JS deleted')
               print('PASS: idempotent and packaged backend compiles')
           PY
