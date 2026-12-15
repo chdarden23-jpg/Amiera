@@ -407,7 +407,7 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{
  background:radial-gradient(ellipse at 50% 48%,rgba(197,160,89,.19),rgba(59,39,82,.12) 47%,transparent 82%)!important;
 }
 .breathing-hub .bb-visual-orb .bb-orb-core{
- position:relative;width:clamp(160px,45vw,360px);height:clamp(160px,45vw,360px);
+ position:relative;width:clamp(200px,52vw,360px);height:clamp(200px,52vw,360px);
  border-radius:50%;
  background:radial-gradient(circle at 38% 32%,#FAF8F5 0%,#F2EEF7 13%,#DFC286 29%,rgba(197,160,89,.88) 45%,rgba(59,39,82,.42) 73%,transparent 80%);
  box-shadow:inset -12px -20px 60px rgba(45,30,62,.5),0 0 76px rgba(197,160,89,.45),0 0 125px rgba(178,126,198,.25);
@@ -427,7 +427,7 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{
 .breathing-hub .bb-visual-halo .bb-halo-layer:nth-child(2){transform:rotate(52deg) scale(.74,1.12)}
 .breathing-hub .bb-visual-halo .bb-halo-layer:nth-child(3){transform:rotate(-56deg) scale(.82,1.05)}
 .breathing-hub .bb-visual-halo .bb-halo-center{
- width:clamp(94px,28vw,205px);height:clamp(94px,28vw,205px);
+ width:clamp(200px,52vw,360px);height:clamp(200px,52vw,360px);
  border-radius:50%;background:radial-gradient(circle at 38% 30%,#FAF8F5,#DFC286 28%,#A6823E 66%,#3B2752 100%);
  box-shadow:0 0 48px rgba(197,160,89,.52),0 0 90px rgba(150,111,185,.36);
 }
