@@ -1,0 +1,48 @@
+name: ANEIRA Rumination Audio Source Inspection
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths:
+      - '.github/workflows/aneira-rumination-audio-inspect.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Inspect Rumination source without executing user functionality
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast,base64,io,re,zipfile
+          from pathlib import Path
+          s=Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(s[s.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):s.index('\\n_CORE = ',s.index('PAYLOAD_PART_ONE = ('))].strip())
+          t=Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(t[t.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          b=io.BytesIO()
+          for segment in (one,two):
+              for i in range(0,len(segment),65535):
+                  b.write(base64.b85decode(segment[i:i+65535]))
+          with zipfile.ZipFile(b) as z:
+              names=z.namelist()
+              related=[n for n in names if 'rumination' in n.lower()]
+              print('RUMINATION_FILES',related)
+              targets=[n for n in names if n.startswith('dashboard/') and n.endswith(('.py','.js','.html')) and 'rumination' in n.lower()]
+              pat=re.compile(r'AudioContext|speechSynthesis|SpeechSynthesis|createOscillator|white.?noise|D.major|293\\.66|329\\.6|369\\.9|440|oscillator|tone|audio|sound|tts|noise',re.I)
+              for name in targets:
+                  source=z.read(name).decode('utf-8',errors='replace')
+                  print('SOURCE',name,'length',len(source))
+                  print('PATTERN_COUNTS',{p:len(re.findall(p,source,re.I)) for p in ('AudioContext','speechSynthesis','D.major','createOscillator','noise','tts','audio')})
+                  shown=0
+                  for i,line in enumerate(source.splitlines(),1):
+                      if pat.search(line) and not re.search(r'api.key|secret|password|token|authorization',line,re.I):
+                          print('MATCH',name,i,line[:480])
+                          shown+=1
+                          if shown>=45:break
+          PY
