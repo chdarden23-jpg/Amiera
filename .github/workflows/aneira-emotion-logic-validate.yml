@@ -19,7 +19,7 @@ jobs:
           python - <<'PY'
           import ast,base64,io,tempfile,zipfile
           from pathlib import Path
-          from aneira_emotion_logic_luxury import install_emotion_logic_luxury,MARKER
+          from aneira_emotion_logic_luxury import (install_emotion_logic_luxury, MARKER, LUXURY_CSS, LEGACY_GEMINI_BLOCK, CURRENT_GEMINI_BLOCK)
           s=Path('aneira_embedded_bundle.py').read_text()
           one=ast.literal_eval(s[s.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):s.index('\n_CORE = ',s.index('PAYLOAD_PART_ONE = ('))].strip())
           t=Path('aneira_assets.py').read_text()
@@ -33,18 +33,23 @@ jobs:
               original_css=css.read_text();original_py=py.read_text()
               install_emotion_logic_luxury(root)
               updated_css=css.read_text();updated_py=py.read_text()
-              assert updated_css.startswith(original_css)
-              assert MARKER in updated_css
-              assert updated_css.count(MARKER)==1
-              assert 'gemini-2.5-flash' in updated_py
-              assert 'gemini-3.5-flash-lite' not in updated_py
-              assert 'emotion_logic_entries' in updated_py
-              assert 'FERNET' in updated_py
-              assert 'rb-logic-card::before' in updated_css
-              assert 'rb-stage::before' in updated_css
-              assert 'rumination-hub' in updated_css
+              # Exact-diff proof: original encrypted history and intelligence code remains byte-for-byte unchanged.
+              assert original_py.count(LEGACY_GEMINI_BLOCK)==1
+              assert updated_py==original_py.replace(LEGACY_GEMINI_BLOCK,CURRENT_GEMINI_BLOCK,1)
+              assert updated_css==original_css+"\\n"+LUXURY_CSS
+              assert MARKER in updated_css and updated_css.count(MARKER)==1
+              assert "gemini-3.5-flash-lite" in updated_py
+              assert "gemini-3.8-flash" in updated_py
+              assert "gemini-2.5-flash" not in updated_py
+              assert "ANEIRA_RUMINATION_GEMINI_MODEL" in updated_py
+              assert "ANEIRA_JOURNAL_GEMINI_MODEL" in updated_py
+              assert "rb-logic-card::before" in updated_css
+              assert ".rb-atelier-heading" in updated_css
+              assert "#rb-thought" in updated_css
+              assert "#rb-analyze" in updated_css
+              assert "rumination-hub" in updated_css
               install_emotion_logic_luxury(root)
               assert css.read_text()==updated_css and py.read_text()==updated_py
               compile(updated_py,str(py),'exec')
-              print('PASS: luxury Emotion vs Logic; Gemini model IDs; unchanged persisted intelligence flow; idempotence')
+              print('PASS: exact-diff luxury Emotion vs Logic; current Gemini IDs; preserved storage and intelligence; idempotence')
           PY
