@@ -331,6 +331,13 @@ body {
  .streak{min-height:35px}
  .panel h2{font-size:21px}
 }
+/* Short desktop windows: preserve every field without forcing the focus chips
+   under their label. The normal single-screen mobile composition is unchanged. */
+@media(min-width:701px) and (max-height:850px){
+ .checkin-shell{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+ #daily-form{grid-template-rows:max-content max-content max-content auto;align-content:start}
+ .focus-chips{flex:0 0 auto;min-height:44px;grid-template-rows:minmax(44px,auto)}
+}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
 
