@@ -19,3 +19,8 @@ jobs:
           python-version: '3.11'
       - name: Inspect original embedded Chamber files and Git revisions
         run: python tools/chamber_restore_acceptance.py
+
+      - name: Install declared app dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Verify live unpacked ANEIRA app uses original Chamber audio
+        run: python tools/chamber_startup_test.py
