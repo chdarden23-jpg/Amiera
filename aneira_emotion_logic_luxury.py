@@ -88,6 +88,20 @@ LUXURY_CSS = r"""
 }
 """
 
+# Exact, validated source anchors; everything outside this model block remains unchanged.
+LEGACY_GEMINI_BLOCK = """    model = os.environ.get('ANEIRA_JOURNAL_GEMINI_MODEL','gemini-3.5-flash-lite').strip()
+    if model == 'gemini-2.5-flash-lite':
+        model = 'gemini-3.5-flash-lite'
+    if model not in ('gemini-3.5-flash-lite','gemini-3.1-flash-lite'):
+        return None
+    models = [model] + (['gemini-3.1-flash-lite'] if model == 'gemini-3.5-flash-lite' else [])
+"""
+CURRENT_GEMINI_BLOCK = """    configured = os.environ.get('ANEIRA_RUMINATION_GEMINI_MODEL', os.environ.get('ANEIRA_JOURNAL_GEMINI_MODEL', 'gemini-3.5-flash-lite')).strip()
+    allowed = ('gemini-3.5-flash-lite','gemini-3.8-flash')
+    model = configured if configured in allowed else 'gemini-3.5-flash-lite'
+    models = [model] + [candidate for candidate in allowed if candidate != model]
+"""
+
 def install_emotion_logic_luxury(root: Path) -> None:
     root=Path(root)
     css_path=root/"dashboard/rumination_hub.css"
@@ -99,19 +113,8 @@ def install_emotion_logic_luxury(root: Path) -> None:
         css_path.write_text(css+"\n"+LUXURY_CSS,encoding="utf-8")
     # The existing backend and encrypted persistence are retained. Repair only
     # the invalid model allowlist: use actual supported Gemini REST model IDs.
-    old="""    model = os.environ.get('ANEIRA_JOURNAL_GEMINI_MODEL','gemini-3.5-flash-lite').strip()
-    if model == 'gemini-2.5-flash-lite':
-        model = 'gemini-3.5-flash-lite'
-    if model not in ('gemini-3.5-flash-lite','gemini-3.1-flash-lite'):
-        return None
-    models = [model] + (['gemini-3.1-flash-lite'] if model == 'gemini-3.5-flash-lite' else [])
-"""
-    new="""    configured = os.environ.get('ANEIRA_RUMINATION_GEMINI_MODEL','gemini-3.5-flash-lite').strip()
-    allowed = ('gemini-3.5-flash-lite','gemini-3.8-flash')
-    model = configured if configured in allowed else 'gemini-3.5-flash-lite'
-    models = [model] + [candidate for candidate in allowed if candidate != model]
-"""
-    if old in py:
-        py_path.write_text(py.replace(old,new,1),encoding="utf-8")
-    elif new not in py:
+    # Strict, byte-for-byte patching of the one known model block only.
+    if py.count(LEGACY_GEMINI_BLOCK) == 1 and py.count(CURRENT_GEMINI_BLOCK) == 0:
+        py_path.write_text(py.replace(LEGACY_GEMINI_BLOCK, CURRENT_GEMINI_BLOCK, 1), encoding="utf-8")
+    elif py.count(CURRENT_GEMINI_BLOCK) != 1 or py.count(LEGACY_GEMINI_BLOCK) != 0:
         raise RuntimeError("Rumination Gemini model source changed; refusing blind patch")
