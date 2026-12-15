@@ -296,7 +296,11 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{content:"";pointer-events
     def active_optical(name: str) -> str:
         m = re.search(r"(?<![\w-])" + re.escape(name) + r":([^;]+)", active_material)
         assert m, "Missing active internal orb property: " + name
-        return name + ":" + m.group(1).replace("!important", "").strip() + "!important;"
+        value = m.group(1).replace("!important", "").strip()
+        # Keep ANEIRA's original active orb material; prevent the idle sphere
+        # reverting to the hollow dark ring by setting a luminous floor.
+        value = value.replace("var(--breath,0)", "var(--breath-light,.72)")
+        return name + ":" + value + "!important;"
     active_white_lighting = "".join(active_optical(k) for k in ("background", "box-shadow"))
     orb_pseudo = []
     for suffix in ("::before", "::after"):
@@ -387,8 +391,14 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
 .breathing-hub .bb-visual-orb::before,.breathing-hub .bb-visual-halo::before{background:radial-gradient(ellipse at 50% 55%,rgba(186,90,144,.34),transparent 70%),url('/static/images/sleep_scenes/space_obsidian_orbit__mid.webp') center/cover no-repeat;opacity:.61;filter:blur(15px) saturate(1.17)}
 .breathing-hub .bb-visual-veil::before{filter:saturate(1.12) brightness(.78);opacity:.9}
 .breathing-hub .bb-cinematic-moon{background:radial-gradient(circle at 35% 27%,rgba(255,255,255,.86),transparent 12%),radial-gradient(circle at 68% 55%,rgba(161,135,178,.27),transparent 25%),radial-gradient(circle at 41% 73%,rgba(194,172,200,.23),transparent 22%),radial-gradient(circle at 37% 32%,#fffdf2,#eadcdb 45%,#bda0c9 80%,#836a9c);box-shadow:inset -10px -9px 15px rgba(98,68,126,.25),0 0 45px rgba(246,225,248,.49),0 0 135px rgba(209,147,247,.37)}
+/* Original layered celestial assets and slow-moving stars enrich the Moonlight
+   visual without introducing external or newly generated artwork. */
+.breathing-hub .bb-visual-veil::before{background:url('/static/images/sleep_scenes/space_obsidian_orbit__near.webp') center/cover no-repeat,url('/static/images/sleep_scenes/space_obsidian_orbit__mid.webp') center/cover no-repeat,url('/static/images/sleep_scenes/space_obsidian_orbit__depth.webp') center/cover no-repeat;opacity:.95;filter:saturate(1.17) brightness(.88);animation:bb-celestial-drift 28s ease-in-out infinite alternate}
+.breathing-hub .bb-visual-veil::after{background:radial-gradient(circle at 13% 22%,rgba(255,236,171,.8) 0 1.5px,transparent 3px),radial-gradient(circle at 76% 43%,rgba(255,237,190,.79) 0 1.2px,transparent 3.5px),radial-gradient(circle at 58% 19%,rgba(255,251,236,.75) 0 1.4px,transparent 3px),radial-gradient(circle at 25% 78%,rgba(237,195,255,.68) 0 1.3px,transparent 3px),radial-gradient(circle at 85% 76%,rgba(255,232,191,.8) 0 1.6px,transparent 4px),radial-gradient(ellipse at 48% 62%,rgba(211,137,227,.22),transparent 65%),linear-gradient(180deg,rgba(37,9,48,.1),rgba(29,8,48,.3));animation:bb-celestial-glitter 14s ease-in-out infinite alternate}
+@keyframes bb-celestial-drift{from{transform:translate3d(-1.5%,-1%,0) scale(1.05)}to{transform:translate3d(1.5%,1%,0) scale(1.12)}}
+@keyframes bb-celestial-glitter{from{opacity:.58;transform:translateY(0)}to{opacity:1;transform:translateY(-7px)}}
 @media(prefers-reduced-motion:reduce){
- .breathing-hub .bb-cinematic-phoenix,.breathing-hub .bb-cinematic-butterfly,.breathing-hub .bb-butterfly-wing,.breathing-hub .bb-cinematic-moon{animation:none}
+ .breathing-hub .bb-cinematic-phoenix,.breathing-hub .bb-cinematic-butterfly,.breathing-hub .bb-butterfly-wing,.breathing-hub .bb-cinematic-moon,.breathing-hub .bb-visual-veil::before,.breathing-hub .bb-visual-veil::after{animation:none}
 }
 """
     css += "\n" + "\n".join(sphere_rules) + "\n" + luxury_css + "\n" + restored_css
@@ -426,7 +436,8 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     sync_anchor = "s.expand=Math.min(1,Math.max(0,x));"
     assert js.count(sync_anchor) == 1
     js = js.replace(sync_anchor,
-        sync_anchor + "\n  stage.style.setProperty('--breath',s.expand.toFixed(4));", 1)
+        sync_anchor + "\n  stage.style.setProperty('--breath',s.expand.toFixed(4));" +
+        "\n  stage.style.setProperty('--breath-light',(.72+s.expand*.28).toFixed(4));", 1)
 
     # ANEIRA PHASE CHIME REMOVAL: retain ambient soundscapes and voice assets,
     # but disable the musical inhale/exhale boundary chimes permanently.
@@ -529,6 +540,7 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     assert html.index('id="bbGlitterCanvas"') > html.index('id="bbLotusStage"')
     assert "stage=$('bbLotusStage')" in js and "audio.startSessionAudio()" in js
     assert "stage.style.setProperty('--breath',s.expand.toFixed(4))" in js
+    assert "stage.style.setProperty('--breath-light',(.72+s.expand*.28).toFixed(4))" in js
     assert "innerLotusStage.style.setProperty('--breath',s.expand.toFixed(4))" in js
 
     template.write_text(html, encoding="utf-8")
