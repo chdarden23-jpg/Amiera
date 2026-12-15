@@ -14,6 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
+      - name: Install imaging dependency for visual asset proof
+        run: pip install pillow
       - name: Inspect internal dashboard orb and original artwork
         run: |
           python - <<'PY'
@@ -57,6 +59,17 @@ jobs:
                       for term in ('affirmation_breathing','lotus','breath','orb','bubble'):
                           for m in list(re.finditer(term,content,re.I))[:5]:
                               print('REF',term,content[max(0,m.start()-170):m.end()+230].replace('\\n',' '))
+              from PIL import Image
+              for p in ('recovery_studio/sleep-breathing-suite/approved_phoenix.webp','recovery_studio/sleep-breathing-suite/phoenix.webp','recovery_studio/sleep-breathing-suite/approved_butterfly.webp','recovery_studio/sleep-breathing-suite/butterfly.webp','recovery_studio/sleep-breathing-suite/approved_lotus.webp','recovery_studio/sleep-breathing-suite/approved_stage.webp','static/aneira_lotus_cinematic_blended.png'):
+                  if p in names:
+                      im=Image.open(io.BytesIO(z.read(p))).convert('RGB')
+                      print('IMAGE DIMENSIONS',p,im.size)
+                      im.thumbnail((380,235))
+                      output=io.BytesIO()
+                      im.save(output,format='JPEG',quality=48,optimize=True)
+                      print('THUMB_START',p)
+                      print(base64.b64encode(output.getvalue()).decode('ascii'))
+                      print('THUMB_END',p)
               try:
                   from PIL import Image
                   for p in ('recovery_studio/sleep-breathing-suite/approved_phoenix.webp','recovery_studio/sleep-breathing-suite/approved_butterfly.webp','recovery_studio/sleep-breathing-suite/approved_stage.webp','static/aneira_lotus_cinematic_blended.png'):
