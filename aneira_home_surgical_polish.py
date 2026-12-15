@@ -156,6 +156,8 @@ def install_home_surgical_polish(root: Path) -> None:
     if not html_path.is_file() or not css_path.is_file():
         raise RuntimeError("ANEIRA home polish: canonical dashboard HTML/CSS not found")
     html = html_path.read_text(encoding="utf-8")
+    for rejected_copy in ("Make room for clarity.", "Personal insights and tracking"):
+        html = html.replace(rejected_copy, "")
     css = css_path.read_text(encoding="utf-8")
     if "am-rumination-title" not in html or "am-tile-grid" not in html:
         raise RuntimeError("ANEIRA home polish: unexpected dashboard structure")

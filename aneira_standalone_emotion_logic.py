@@ -27,7 +27,7 @@ PAGE = """<!doctype html>
 <main id="rb-panel-logic">
 <section class="rb-card rb-logic-card" aria-labelledby="el-title">
  <div class="rb-atelier-heading">
-  <div class="rb-eyebrow">ANEIRA · REALITY & REASON</div>
+  <div class="rb-eyebrow">ANEIRA</div>
   <h1 id="el-title">Emotion vs. Logic</h1>
  </div>
  <form id="el-form">
@@ -50,7 +50,7 @@ PAGE = """<!doctype html>
 </section>
 <p id="el-status" class="el-status" role="status" aria-live="polite" hidden></p>
 </main>
-<footer class="el-footer">ANEIRA <span>CLARITY · LOGIC · AGENCY</span></footer>
+<footer class="el-footer">ANEIRA</footer>
 </div>
 </body></html>
 """
@@ -150,6 +150,31 @@ body.rumination-hub.emotion-logic-standalone{
 @media(prefers-reduced-motion:reduce){
  .emotion-logic-standalone *{animation-duration:.01ms!important}
 }
+
+/* Final ANEIRA sculpted antique-gold control and luminous smoked-plum glass. */
+.emotion-logic-standalone #rb-panel-logic .rb-logic-card{
+ background:radial-gradient(ellipse at 55% 0%,rgba(197,160,89,.17),transparent 68%),rgba(45,30,62,.72)!important;
+ backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+ border:1px solid rgba(197,160,89,.55)!important;
+ box-shadow:inset 0 1px 0 rgba(250,248,245,.14),0 12px 36px rgba(14,8,22,.55)!important;
+}
+body.rumination-hub.emotion-logic-standalone{
+ min-height:100dvh!important;
+ background:radial-gradient(ellipse at 50% 12%,rgba(197,160,89,.15),transparent 65%),linear-gradient(140deg,#1D1229,#2D1E3E 55%,#3B2752)!important;
+ color:#FAF8F5!important;
+}
+.emotion-logic-standalone #rb-panel-logic #el-analyze{
+ border-radius:14px!important;
+ background:linear-gradient(135deg,#DFC286 0%,#C5A059 55%,#A6823E 100%)!important;
+ color:#2D1E3E!important;
+ border:1px solid rgba(250,248,245,.38)!important;
+ box-shadow:inset 0 1px 0 rgba(250,248,245,.56),0 8px 20px rgba(14,8,22,.36)!important;
+ min-height:51px;
+}
+.emotion-logic-standalone #rb-panel-logic #el-thought{
+ border-color:rgba(197,160,89,.76)!important;
+}
+.emotion-logic-standalone .el-footer{justify-content:center}
 """
 
 JS = r"""/* ANEIRA_STANDALONE_EMOTION_LOGIC_IRONCLAD_20261215
@@ -188,8 +213,8 @@ form.addEventListener('submit',async e=>{
     const li=document.createElement('li');li.textContent=String(value);list.appendChild(li);
   });
   $('el-source').textContent=result.generation_source==='gemini'?
-   'ANEIRA Intelligence · Live Analysis':
-   'ANEIRA · Structured Logic Fallback';
+   'Live analysis':
+   'Structured logic analysis';
   save.disabled=false;save.textContent='Save to Vault';
   output.hidden=false;
  }catch(error){message(error.message||'Analysis unavailable.');}

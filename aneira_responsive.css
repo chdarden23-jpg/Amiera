@@ -110,3 +110,112 @@ html[data-aneira-layout="dashboard-index"] .aneira-member-home #tools .am-small-
   line-height: 1.3 !important;
   color: #f6e7d2 !important;
 }
+
+
+/* ANEIRA_LUXURY_BRAND_RESTORATION_20261215
+   Restores luminous depth without changing page logic, papers, audio, membership or data.
+   Deep Plum #2D1E3E / Warm Cream #FAF8F5 / Antique Gold #C5A059. */
+html[data-aneira-layout] {
+ --aneira-plum:#2D1E3E;
+ --aneira-cream:#FAF8F5;
+ --aneira-lavender-cream:#F2EEF7;
+ --aneira-antique:#C5A059;
+ --aneira-burgundy:#8C2D38;
+ --aneira-glass:rgba(45,30,62,.72);
+ --aneira-glass-border:rgba(197,160,89,.45);
+ --aneira-glass-shadow:inset 0 1px 0 rgba(250,248,245,.14),0 12px 36px rgba(14,8,22,.55);
+}
+html[data-aneira-layout="dashboard-index"] body,
+html[data-aneira-layout] body.rumination-hub,
+html[data-aneira-layout] body.breathing-hub,
+html[data-aneira-layout*="grief"] body {
+ background:
+  radial-gradient(ellipse 65% 47% at 50% 12%,rgba(197,160,89,.15),transparent 80%),
+  radial-gradient(ellipse 74% 70% at 85% 52%,rgba(88,51,116,.3),transparent 84%),
+  linear-gradient(138deg,#1D1229 0%,#2D1E3E 55%,#3B2752 100%) !important;
+ color:#FAF8F5;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home :is(.am-small-tile,.am-explore-grid>a,.am-explore-grid>section,.am-hub-grid>a),
+html[data-aneira-layout="dashboard-checkin-patterns"] :is(.report-section,.metric-box,.analysis-card),
+html[data-aneira-layout*="grief"] :is(.grief-card,.chapter-card,.grief-panel,.panel),
+html[data-aneira-layout] .rumination-hub :is(.rb-card,.rb-panel),
+html[data-aneira-layout] .breathing-hub :is(.bb-option-card,.bb-checkin-card) {
+ background:
+  radial-gradient(ellipse 80% 55% at 45% 0%,rgba(197,160,89,.11),transparent 75%),
+  rgba(45,30,62,.72) !important;
+ -webkit-backdrop-filter:blur(20px);
+ backdrop-filter:blur(20px);
+ border:1px solid rgba(197,160,89,.45) !important;
+ box-shadow:inset 0 1px 0 rgba(250,248,245,.14),0 12px 36px rgba(14,8,22,.55) !important;
+ color:#FAF8F5;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home #tools .am-tile-grid>a,
+html[data-aneira-layout="dashboard-index"] .aneira-member-home #tools .am-small-tile {
+ background:radial-gradient(ellipse 90% 100% at 45% -25%,rgba(197,160,89,.19),transparent 78%),linear-gradient(145deg,rgba(102,51,84,.88),rgba(45,30,62,.82) 65%,rgba(29,18,41,.9)) !important;
+ border:1px solid rgba(197,160,89,.56) !important;
+ color:#FAF8F5 !important;
+ box-shadow:inset 0 1px 0 rgba(250,248,245,.14),0 10px 28px rgba(14,8,22,.48) !important;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home #tools .am-tile-grid>a :is(.am-rumination-title,.am-tile-title,.am-tile-script),
+html[data-aneira-layout="dashboard-index"] .aneira-member-home #tools .am-small-tile {
+ font-size:clamp(14px,1.6vw,19px) !important;
+ line-height:1.18 !important;
+ text-align:center;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home :is(#tools,#hubs) .am-small-tile small {
+ color:#F2EEF7 !important;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home :is(#tools,#hubs) :is(a,button):is(:hover,:focus-visible),
+html[data-aneira-layout] .breathing-hub .bb-option-card:is(:hover,:focus-visible,[aria-selected="true"]) {
+ border-color:#C5A059 !important;
+ box-shadow:inset 0 1px 0 rgba(250,248,245,.24),0 0 24px rgba(197,160,89,.23),0 12px 36px rgba(14,8,22,.55) !important;
+}
+html[data-aneira-layout] .breathing-hub :is(.bb-option-card,.bb-visual-pick,.bb-option-grid button) {
+ border-radius:16px !important;
+}
+html[data-aneira-layout] .breathing-hub :is(.bb-option-name,.bb-option-sub),
+html[data-aneira-layout] .rumination-hub :is(.rb-card h2,.rb-card h3,.rb-panel h2) {
+ color:#FAF8F5;
+}
+html[data-aneira-layout] .rumination-hub :is(.rb-primary,button[type="submit"]),
+html[data-aneira-layout] .breathing-hub :is(.bb-primary,button[type="submit"]),
+html[data-aneira-layout="dashboard-checkin-patterns"] :is(button.primary,.report-export),
+html[data-aneira-layout*="grief"] button[type="submit"] {
+ background:linear-gradient(135deg,#DFC286 0%,#C5A059 55%,#A6823E 100%) !important;
+ color:#2D1E3E !important;
+ border:1px solid rgba(250,248,245,.36) !important;
+ border-radius:14px !important;
+ box-shadow:inset 0 1px 0 rgba(250,248,245,.5),0 8px 19px rgba(14,8,22,.38) !important;
+}
+html[data-aneira-layout="dashboard-daily-checkin"] .panel,
+html[data-aneira-layout="dashboard-checkin-daily-checkin"] .panel {
+ background:radial-gradient(ellipse at 30% 0,rgba(197,160,89,.1),transparent 70%),rgba(45,30,62,.72) !important;
+ border-color:rgba(197,160,89,.45) !important;
+ box-shadow:inset 0 1px rgba(250,248,245,.14),0 8px 26px rgba(14,8,22,.45) !important;
+ backdrop-filter:blur(20px);
+ -webkit-backdrop-filter:blur(20px);
+}
+html[data-aneira-layout*="reflections"] body.aneira-luxe-diary {
+ background:radial-gradient(ellipse at 50% 0,rgba(197,160,89,.16),transparent 60%),linear-gradient(140deg,#1D1229,#2D1E3E 58%,#3B2752) !important;
+}
+/* Keep the owner-approved diary stationery and interactive paper surfaces intact. */
+html[data-aneira-layout] :is(.bb-option-card,.bb-checkin-card,.rb-primary,button[type="submit"]):not([hidden]) {min-height:44px}
+html[data-aneira-layout] :is(button,a,input,select,textarea):focus-visible {
+ outline:2px solid #DFC286 !important;
+ outline-offset:3px;
+}
+html[data-aneira-layout] :is(main,.am-tile-grid,.am-explore-grid,.am-hub-grid,.bb-option-grid) { min-width:0; }
+html[data-aneira-layout] :is(.am-small-tile,.bb-option-card,.rb-card) { min-width:0; }
+@media(max-width:700px) {
+ html[data-aneira-layout="dashboard-index"] .aneira-member-home #tools .am-tile-grid{grid-auto-rows:82px !important;gap:7px !important}
+ html[data-aneira-layout="dashboard-index"] .aneira-member-home #tools .am-tile-grid>a,
+ html[data-aneira-layout="dashboard-index"] .aneira-member-home #tools .am-small-tile {
+   height:82px !important;max-height:82px !important;min-height:0 !important;
+   padding:6px 7px !important;
+   font-size:14px !important;
+ }
+}
+@media(prefers-reduced-transparency:reduce) {
+ html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-small-tile,
+ html[data-aneira-layout] .rumination-hub .rb-card { background-color:#2D1E3E !important; }
+}
