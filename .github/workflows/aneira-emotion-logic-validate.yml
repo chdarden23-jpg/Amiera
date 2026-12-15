@@ -36,7 +36,7 @@ jobs:
               # Exact-diff proof: original encrypted history and intelligence code remains byte-for-byte unchanged.
               assert original_py.count(LEGACY_GEMINI_BLOCK)==1
               assert updated_py==original_py.replace(LEGACY_GEMINI_BLOCK,CURRENT_GEMINI_BLOCK,1)
-              assert updated_css==original_css+"\\n"+LUXURY_CSS
+              assert updated_css==original_css+"\n"+LUXURY_CSS
               assert MARKER in updated_css and updated_css.count(MARKER)==1
               assert "gemini-3.5-flash-lite" in updated_py
               assert "gemini-3.8-flash" in updated_py
