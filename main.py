@@ -102,6 +102,8 @@ def _start_aneira():
     breathing_router.write_text(breathing_code,encoding='utf-8')
     from aneira_breathing_luxury import install_breathing_luxury
     install_breathing_luxury(root)
+    from aneira_emotion_logic_luxury import install_emotion_logic_luxury
+    install_emotion_logic_luxury(root)
     login_script=root/'static/public_login.js'
     script=login_script.read_text(encoding='utf-8')
     script=script.replace("if(requestedPlan)params.set('plan',requestedPlan);",
