@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix="aneira_breathing_ci_") as tmp:
  j=(root/"static/js/breathing_bubble_controller.js").read_text()
  assert "ANEIRA_BREATHING_LUXURY_V1" in h and "ANEIRA_BREATHING_LUXURY_V1" in j
  assert all(x in h for x in ('>Breathing Pattern</span>','>Soundscape</span>','>Time & Pace</span>','>Affirmations</span>'))
- assert all(x in c for x in ("ANEIRA_RESTORED_BREATHING_V2","lotus-breath-sphere","approved_phoenix.webp","approved_butterfly.webp","approved_stage.webp","position:fixed","font-size:clamp(1.08rem"))
+ assert all(x in c for x in ("ANEIRA_RESTORED_BREATHING_V2","lotus-breath-sphere","approved_phoenix.webp","approved_butterfly.webp","approved_stage.webp","position:fixed","font:italic 500 clamp(1.08rem"))
  assert all(x in j for x in ("Moonlit Phoenix","Butterfly Glow","Moonlight","length:88","const phoenix="))
  assert all(x in j for x in ("audio.startSessionAudio()", "audio.stopSessionAudio()", "api('/api/breathing/preferences'","api('/api/breathing/sessions'", "phaseCuesEnabled:false","requestAnimationFrame(tick)","homeLotus.style.setProperty('--breath'"))
  for tab in ('protocol','sound','pace','words','visual'):assert 'data-drawer="'+tab+'"' in h
