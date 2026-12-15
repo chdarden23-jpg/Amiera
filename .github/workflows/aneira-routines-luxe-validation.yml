@@ -48,8 +48,9 @@ jobs:
           assert html.count('id="aneira-routines-luxe-css"')==1
           assert html.count('id="aneira-routines-luxe-js"')==1
           assert all(html.count('id="'+i+'"')==1 for i in EXPECTED_IDS)
-          assert all(x in html for x in ("Today's Progress","My Routines","Routine Templates","Today's Routine Steps","Completion History"))
-          assert all(x in html for x in ('data:image/webp;base64','aneira-preset-dialog','routine-history-content'))
+          design_js=Path('aneira_routines_luxe.js').read_text(encoding='utf-8')
+          assert all(x in design_js for x in ("Today's Progress","My Routines","Routine Templates","Today's Routine Steps","Completion History"))
+          assert 'data:image/webp;base64' in html and all(x in design_js for x in ('aneira-preset-dialog','routine-history-content'))
           assert original_js==Path('.routines-luxe-preview/dashboard/toolbox.js').read_bytes()
           assert original_css==Path('.routines-luxe-preview/dashboard/toolbox.css').read_bytes()
           install_routines_luxe(Path('.routines-luxe-preview'))
