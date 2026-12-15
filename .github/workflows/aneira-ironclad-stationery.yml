@@ -156,7 +156,9 @@ jobs:
                 const outer=stage.getBoundingClientRect(),inner=cover.getBoundingClientRect();
                 return {vHeight:innerHeight,vWidth:innerWidth,stage:outer.toJSON(),
                   cover:inner.toJSON(),visibility:getComputedStyle(stage).display,
-                  bodyH:document.body.getBoundingClientRect().height};
+                  bodyH:document.body.getBoundingClientRect().height,
+                  msgText:document.querySelector('#message').textContent,
+                  msg:document.querySelector('#message').getBoundingClientRect().toJSON()};
               });
               console.log('MOBILE_COVER_LAYOUT',width,JSON.stringify(coverLayout));
               assert.ok(coverLayout.stage.height>=coverLayout.vHeight-3,JSON.stringify(coverLayout));

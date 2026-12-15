@@ -1048,6 +1048,11 @@ body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-pill{
   width:100%!important;align-items:stretch!important;justify-content:stretch!important;
   overflow:hidden!important
  }
+ /* The empty status element carries a fixed height in the packed stylesheet.
+    Keep error messages visible; collapse only the empty initial status. */
+ body.aneira-luxe-diary:not(.diary-opened) .diary-world:has(#diary-cover-stage:not([hidden]))>#message:empty{
+  display:none!important;height:0!important;margin:0!important;padding:0!important
+ }
  body.aneira-luxe-diary:not(.diary-opened) .diary-cover-stage:not([hidden]) .diary-cover{
   box-sizing:border-box!important;display:block!important;flex:1 1 auto!important;
   min-width:0!important;max-width:100%!important;
