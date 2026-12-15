@@ -42,4 +42,12 @@ jobs:
                       print('HTML_HEAD',repr(s[:2000]),flush=True)
                   if name.endswith('rumination_hub.js'):
                       print('JS_HEAD',repr(s[:1800]),flush=True)
+                      for n in list(range(1,8))+list(range(136,186)):
+                          if n <= len(lines): print('JS_DETAIL',n,repr(lines[n-1][:2400]),flush=True)
+                  if name.endswith('rumination_hub.html'):
+                      for n in range(15,min(40,len(lines)+1)):
+                          print('HTML_DETAIL',n,repr(lines[n-1][:3200]),flush=True)
+                  if name.endswith('rumination_hub.py'):
+                      for n in range(275,min(338,len(lines)+1)):
+                          print('PY_DETAIL',n,repr(lines[n-1][:2200]),flush=True)
           PY
