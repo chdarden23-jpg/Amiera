@@ -32,8 +32,8 @@ _OBJECT_VOCABULARY = tuple(dict.fromkeys(item.lower() for item in _OBJECT_VOCABU
 
 
 def generate_concrete_objects(count: int) -> list[str]:
-    """Return exactly 60/100/200 distinct physical objects with no AI latency."""
-    if count not in (60, 100, 200):
+    """Return exactly 20/40/60 distinct physical objects with no AI latency."""
+    if count not in (20, 40, 60):
         raise ValueError('Unsupported Cognitive Shuffle duration')
     if len(_OBJECT_VOCABULARY) < 200:
         raise RuntimeError('Cognitive Shuffle vocabulary is incomplete')
