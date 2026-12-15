@@ -194,6 +194,58 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{content:"";pointer-events
 }
 @media(max-width:600px) and (max-height:760px){.breathing-hub .bb-lotus-stage{height:clamp(210px,35svh,285px)!important}.breathing-hub .bb-dock-pill{min-height:42px}.breathing-hub .bb-affirmation-line{min-height:32px}}
 @media(prefers-reduced-motion:reduce){.breathing-hub .bb-visual,.breathing-hub .bb-visual-lotus .lotus-breath-sphere{transition:none!important}}
+
+/* ANEIRA_BREATHING_ELITE_LAYOUT_V3: presentation-only responsive layout for all visual environments.
+   Keep the existing canvas, animation/audio state, and settings drawer untouched. */
+.breathing-hub .bb-shell{width:min(100%,1180px);max-width:none;margin-inline:auto;padding:clamp(6px,1.2vw,15px) clamp(7px,1.4vw,18px) calc(25px + env(safe-area-inset-bottom,0px))}
+.breathing-hub .bb-card-frame{width:100%;padding:3px}
+.breathing-hub .bb-sanctuary-card{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:0 clamp(6px,1.5vw,18px) clamp(12px,1.5vw,20px);overflow:visible}
+.breathing-hub .bb-lotus-stage{position:relative;width:100%;height:clamp(430px,64svh,850px)!important;min-height:60svh;max-height:none;flex:0 0 auto;margin:0 auto 7px;overflow:hidden;border-radius:clamp(13px,2vw,23px);background:radial-gradient(ellipse at 50% 44%,rgba(118,49,127,.28),transparent 68%),linear-gradient(145deg,#281038,#431b4b 51%,#200e30)}
+.breathing-hub .bb-visual{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.breathing-hub .bb-visual-lotus .lotus-stage{position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center;overflow:hidden}
+.breathing-hub .bb-visual-lotus .lotus-cinematic{top:50%;width:100%;height:100%;background-size:cover;background-position:center 52%;filter:saturate(1.14) brightness(1.08) drop-shadow(0 0 25px rgba(253,190,104,.33))}
+.breathing-hub .bb-visual-lotus .lotus-breath-sphere{top:50%;width:clamp(205px,64%,455px)!important;max-width:none!important;min-width:0;height:auto;aspect-ratio:1;box-shadow:inset 0 0 29px rgba(255,255,255,.74),inset 0 0 64px rgba(255,250,239,.35),0 0 25px rgba(255,255,255,.94),0 0 85px rgba(255,231,207,.5)!important}
+.breathing-hub .bb-visual-orb .bb-orb-core,.breathing-hub .bb-visual-halo .bb-halo-center,.breathing-hub .bb-visual-veil .bb-veil-core{top:50%;width:clamp(205px,59%,420px)!important;max-width:none!important;min-width:0}
+.breathing-hub .bb-phase-pill{flex:0 0 auto;align-self:center;max-width:95%;font-size:clamp(1.16rem,2.6vw,1.55rem);line-height:1.3;white-space:normal;text-align:center;padding:10px 18px;margin:6px auto 7px}
+.breathing-hub .bb-affirmation-line{display:block;flex:0 0 auto;align-self:center;width:min(100%,850px);max-width:100%;min-height:clamp(100px,13svh,175px);margin:7px auto 12px;padding:clamp(17px,2.8vw,29px) clamp(16px,3.5vw,39px);border-radius:17px;border:1px solid rgba(235,199,139,.47);background:linear-gradient(145deg,rgba(70,25,83,.82),rgba(40,13,54,.83));box-shadow:inset 0 1px rgba(255,232,192,.14),0 8px 25px rgba(12,3,21,.23);color:#fff8ef;font:italic 500 clamp(1.12rem,2.25vw,1.53rem)/1.48 Georgia,'Times New Roman',serif;text-align:center;overflow-wrap:anywhere;text-shadow:0 1px 10px rgba(0,0,0,.27)}
+.breathing-hub .bb-cta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:2px auto 13px}
+.breathing-hub .bb-btn-primary,.breathing-hub .bb-btn-secondary,.breathing-hub .bb-btn-stop{min-height:44px;padding:9px 18px;font-size:clamp(.96rem,1.6vw,1.09rem)}
+.breathing-hub .bb-progress-track{width:min(96%,900px);height:5px;margin:2px auto 14px}
+.breathing-hub .bb-dock{position:relative;inset:auto;order:10;align-self:stretch;width:100%;margin:15px 0 0;padding:10px 0 1px;opacity:1;filter:none;border-top:1px solid rgba(231,194,121,.35)}
+.breathing-hub .bb-pill-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.breathing-hub .bb-dock-pill{min-height:59px;padding:9px 8px;gap:4px}
+.breathing-hub .bb-dock-pill__kicker{font-size:clamp(.81rem,1.6vw,.95rem);line-height:1.24}
+.breathing-hub .bb-dock-pill__value{font-size:clamp(.85rem,1.6vw,1.02rem);line-height:1.28}
+.breathing-hub .bb-visual-pick{min-height:44px;font-size:clamp(.9rem,1.5vw,1.04rem)}
+.breathing-hub .bb-shell.is-focus-mode .bb-dock,.breathing-hub .bb-shell.is-focus-mode .bb-dock:not(.is-drawer-open){opacity:1;filter:none}
+@media (min-width:700px) and (max-height:850px){
+ .breathing-hub .bb-lotus-stage{height:max(60svh,420px)!important;min-height:60svh}
+}
+@media (max-width:699px){
+ .breathing-hub .bb-shell{padding:6px 6px calc(21px + env(safe-area-inset-bottom,0px))}
+ .breathing-hub .bb-sanctuary-card{padding:0 7px 14px}
+ .breathing-hub .bb-lotus-stage{height:max(62svh,400px)!important;min-height:60svh;margin-bottom:8px}
+ .breathing-hub .bb-visual-lotus .lotus-cinematic{width:100%;height:100%;background-size:cover}
+ .breathing-hub .bb-visual-lotus .lotus-breath-sphere{width:clamp(205px,71%,345px)!important}
+ .breathing-hub .bb-visual-orb .bb-orb-core,.breathing-hub .bb-visual-halo .bb-halo-center,.breathing-hub .bb-visual-veil .bb-veil-core{width:clamp(205px,66%,320px)!important}
+ .breathing-hub .bb-phase-pill{font-size:1.18rem;min-height:40px;margin:7px auto}
+ .breathing-hub .bb-affirmation-line{width:100%;min-height:126px;margin:8px 0 12px;padding:21px 16px;font-size:clamp(1.12rem,4.3vw,1.33rem);line-height:1.48}
+ .breathing-hub .bb-cta-row{gap:8px;margin-bottom:12px}
+ .breathing-hub .bb-dock{margin-top:15px;padding-top:12px}
+ .breathing-hub .bb-pill-bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .breathing-hub .bb-dock-pill{min-height:58px;padding:9px 8px;gap:3px}
+ .breathing-hub .bb-dock-pill__kicker{font-size:.86rem}
+ .breathing-hub .bb-dock-pill__value{font-size:.95rem}
+ .breathing-hub .bb-visual-pick{min-height:44px;margin-top:9px}
+}
+@media (max-width:699px) and (max-height:640px){
+ .breathing-hub .bb-lotus-stage{height:max(60svh,350px)!important;min-height:60svh}
+ .breathing-hub .bb-affirmation-line{min-height:116px}
+}
+@media (prefers-reduced-motion:reduce){
+ .breathing-hub .bb-visual-lotus .lotus-breath-sphere{transition:none!important}
+}
+
 """
     css += "\n" + "\n".join(sphere_rules) + "\n" + luxury_css + "\n" + restored_css
 
