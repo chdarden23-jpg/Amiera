@@ -663,6 +663,16 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
         "Unexpected breathing artwork CSS structure: raster removal incomplete",
         scrubbed_scene_backgrounds,
     )
+    # Complete the source-raster scrub when malformed legacy declarations lack
+    # a semicolon or closing brace. This removes pixels, not visual layers.
+    remaining_scene_rasters = re.compile(
+        r"background(?:-image)?\\s*:[^;{}]*(?:"
+        r"aneira_lotus_cinematic_blended\\.png|space_obsidian_orbit__"
+        r")[^;{}]*", re.IGNORECASE,
+    )
+    css, additional_scene_backgrounds = remaining_scene_rasters.subn(
+        "background:none!important;", css
+    )
     assert not re.search(
         r"background(?:-image)?\s*:[^;{}]*(?:"
         r"aneira_lotus_cinematic_blended\.png|space_obsidian_orbit__"
