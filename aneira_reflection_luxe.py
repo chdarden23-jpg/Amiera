@@ -1111,6 +1111,8 @@ body.aneira-luxe-diary[data-diary-view="write"] .diary-bar-lotus{
   margin:auto!important;background-size:contain!important;
   filter:drop-shadow(0 0 3px #e7ad54)!important;
 }
+body.aneira-luxe-diary[data-diary-view="write"] #diary-view-history,
+body.aneira-luxe-diary[data-diary-view="write"] #diary-view-write{display:none!important}
 body.aneira-luxe-diary[data-diary-view="write"] .diary-date{justify-content:end!important;min-width:0!important}
 body.aneira-luxe-diary[data-diary-view="write"] .diary-date input{
   box-sizing:border-box!important;width:100%!important;max-width:176px!important;
