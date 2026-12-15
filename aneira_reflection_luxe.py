@@ -1219,6 +1219,16 @@ body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-entries .diary-inde
 body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-right-lines{grid-column:2!important;border-radius:4px 14px 14px 5px!important;padding:0!important}
 body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-right-lines:before{content:''!important;position:absolute!important;inset:13% 8% 6%!important;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(7.5% - 1px),#9d815d 7.5%,transparent calc(7.5% + 1px))!important;opacity:.8!important}
 body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-right-lines:after{content:'❦'!important;position:absolute!important;right:10px!important;bottom:5px!important;font:34px Georgia,serif!important;color:#b78342!important}
+/* Final book finish: remove inherited grid pseudo-items and neon legacy button styles. */
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons:before,
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons:after{content:none!important;display:none!important}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons>button{align-self:stretch!important;justify-self:stretch!important}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons .diary-choice-pill{background:#f0d29a!important;background-image:linear-gradient(180deg,#ffefc7 0%,#e8bb75 100%)!important;filter:none!important;color:#54253f!important;border:1px solid #bf8e4c!important;box-shadow:0 3px 6px #38132b55!important}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-index:after{content:'❦'!important;position:absolute!important;left:8px!important;bottom:9px!important;color:#a16d3c!important;font:35px Georgia,serif!important;opacity:.8!important;pointer-events:none!important}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-right-lines{background:radial-gradient(ellipse at 45% 40%,#fff6de,#f4deb0 72%,#d8ac71)!important}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-right-lines:before{inset:10% 8% 6%!important}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-title{font-family:Georgia,serif!important;font-size:clamp(19px,5vw,34px)!important}
+
 @media(max-width:420px){body.aneira-luxe-diary[data-diary-view="choice"] .diary-choice-buttons{height:calc(100dvh - 118px)!important;min-height:430px!important}body.aneira-luxe-diary[data-diary-view="choice"] .diary-book-index{padding:15px 7px 9px!important}}
 
 '''
