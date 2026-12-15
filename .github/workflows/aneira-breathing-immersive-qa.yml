@@ -146,9 +146,9 @@ jobs:
                                           horizontalOverflow:document.documentElement.scrollWidth-innerWidth,
                                           activeId:visual.dataset.visual,
                                           sceneBackground:visual.querySelector('.bb-cinematic-art')?getComputedStyle(visual.querySelector('.bb-cinematic-art')).backgroundImage:"",
-                                          canonicalArtWidth:el('.bb-visual-lotus .lotus-cinematic').getBoundingClientRect().width,
-                                          homepageLotusBackground:getComputedStyle(el('.bb-visual-lotus .lotus-cinematic')).backgroundImage,
-                                          homepageLotusMask:getComputedStyle(el('.bb-visual-lotus .lotus-cinematic')).maskImage,
+                                          canonicalArtWidth:visual.querySelector('.lotus-cinematic').getBoundingClientRect().width,
+                                          homepageLotusBackground:getComputedStyle(visual.querySelector('.lotus-cinematic')).backgroundImage,
+                                          homepageLotusMask:getComputedStyle(visual.querySelector('.lotus-cinematic')).maskImage,
                                           canvasParent:el('#bbGlitterCanvas').parentElement.id};
                                   }""")
                                   assert metrics['stageH']>=max(290,.39*height),(device,scene,"stage",metrics)
