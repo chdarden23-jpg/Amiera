@@ -16,6 +16,7 @@ assert text.count(ORIGINAL_AUDIO_ENGINE)==1, "Live unpacked app does not contain
 assert "const consentLayer=" in text
 assert "fetch('/disengagement-chamber/api/modes')" in text
 paths=[getattr(route,"path","") for route in main.app.routes]
+print("ROUTE_INSPECTION total",len(paths),"first",paths[:55],"chamber",[path for path in paths if "disengagement" in path],flush=True)
 assert any(path.startswith("/disengagement-chamber") for path in paths)
 print("PASS full ANEIRA application startup installed historical Chamber AudioEngine")
 print("PASS Chamber router, consent, and mode loader still present")
