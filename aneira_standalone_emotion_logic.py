@@ -271,7 +271,7 @@ def install_standalone_emotion_logic(root: Path) -> None:
             p.write_text(content,encoding='utf-8')
 
     if MARKER not in backend:
-        router.write_text(backend.rstrip()+'\\n'+ROUTES,encoding='utf-8')
+        router.write_text(backend.rstrip()+'\n'+ROUTES,encoding='utf-8')
     else:
         assert "def standalone_emotion_logic" in backend
 
