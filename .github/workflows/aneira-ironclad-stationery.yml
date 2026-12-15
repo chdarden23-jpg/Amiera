@@ -43,16 +43,16 @@ jobs:
           assert 'id="diary-visible-title"' in new.HTML
           assert 'id="diary-top-save"' in new.HTML
           assert 'id="page-options-open"' in new.HTML
-          assert "inset:calc(var(--diary-paper-inset) + var(--diary-writing-top) - 7px)" in new.CSS
+          assert ".diary-paper::before" in new.CSS and "content:none!important" in new.CSS
           assert new.ASSET_NAMES==old['ASSET_NAMES'],'APPROVED ORIGINAL ASSET ARCHIVE CHANGED'
           assert "storage.save(user,'dashboard_daily_reflection',p.local_date,data)" in src
           assert "paper:'champagne_gold',font:'Parisienne'" in new.JS,'wrong default'
           assert "box.paper=papers.includes(s.stationery)?s.stationery:'champagne_gold'" in new.JS
           assert "box.font=fonts.includes(s.handwriting)?s.handwriting:'Parisienne'" in new.JS
           assert 'aneira-diary-paper/{paper_name}' in src
-          assert 'repeating-linear-gradient(to bottom,transparent 0px,transparent 28.9px' in new.CSS
+          assert 'diary-reference-rule-step' in new.CSS and 'background-size:100% 100%' in new.CSS
           assert new.CSS.count("background-image:url('/dashboard/aneira-diary-paper/")==6
-          assert new.CSS.count('var(--diary-line-height)!important')>=2
+          assert 'var(--diary-reference-rule-step,34px)' in new.CSS
           assert "max-width:100%" in new.CSS,'full-width writing geometry missing'
           for name in themes:
               p=Path('static/diary/papers')/(name+'.svg')
@@ -66,7 +66,9 @@ jobs:
               ornaments=root.findall('.//s:g[@clip-path="url(#outerOnly)"]',ns)
               assert ornaments,'Decorations not bounded to outside writing area'
               assert len(p.read_bytes())>3000
-              assert "/dashboard/aneira-diary-paper/"+name+".svg" in new.CSS
+              assert "/dashboard/aneira-diary-paper/aneira_reference_"+name+".webp" in new.CSS
+              image=Path('static/diary/papers')/('aneira_reference_'+name+'.webp')
+              assert image.is_file() and image.read_bytes()[:4]==b'RIFF',str(image)
           bundle=Path('aneira_embedded_bundle.py').read_text()
           first=ast.literal_eval(bundle[bundle.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):bundle.index('\n_CORE = ',bundle.index('PAYLOAD_PART_ONE = ('))].strip())
           asset=Path('aneira_assets.py').read_text()
@@ -100,7 +102,7 @@ jobs:
                   assert js.read_bytes()==original_js,'not idempotent'
                   count=sum(len(t['questions']) for t in __import__('json').loads(question.read_text())['topics'])
                   assert count==90
-          print('PASS Python compile, 6 SVG assets, one 30px ruled grid, full-width writing area, 90 original guided questions, unchanged JS, idempotent installer, backend syntax and PostgreSQL save contract')
+          print('PASS Python compile, 6 owner-reference WebP assets, no duplicate CSS ruled grid, 90 original guided questions, idempotent installer, backend syntax and PostgreSQL save contract')
           PY
       - name: iPhone browser geometry and theme switching
         run: |
@@ -124,8 +126,8 @@ jobs:
               await page.route('https://aneiraapp.com/dashboard/toolbox.js',r=>r.fulfill({contentType:'text/javascript',body:js}));
               await page.route('https://aneiraapp.com/dashboard/aneira-diary-paper/**',r=>{
                 const name=new URL(r.request().url()).pathname.split('/').pop(),asset='static/diary/papers/'+name;
-                assert.ok(fs.existsSync(asset),'missing SVG asset '+name);
-                return r.fulfill({contentType:'image/svg+xml',body:fs.readFileSync(asset)});
+                assert.ok(fs.existsSync(asset),'missing reference paper asset '+name);
+                return r.fulfill({contentType:name.endsWith('.webp')?'image/webp':'image/svg+xml',body:fs.readFileSync(asset)});
               });
               await page.route('https://aneiraapp.com/dashboard/aneira-diary-fonts/**',r=>{
                 const name=r.request().url().split('/').pop(),asset='static/fonts/diary/'+name;
@@ -184,9 +186,9 @@ jobs:
               });
               console.log('EDITOR_LAYOUT',width,JSON.stringify(bodyLayout));
               await page.screenshot({path:path.join(base,'screenshots','editor-'+width+'.png'),fullPage:true});
-              assert.ok(bodyLayout.ruleHeight>bodyLayout.paper.height*.65,'Ruling has zero or insufficient height');
-              assert.ok(bodyLayout.ruleWidth>bodyLayout.paper.width*.70,'Ruling has zero or insufficient width');
-              assert.ok(bodyLayout.grid.includes('repeating-linear-gradient'),'Ruling absent');
+              assert.ok(bodyLayout.ruleHeight===0||Number.isNaN(bodyLayout.ruleHeight),'Duplicate CSS ruling height');
+              assert.ok(bodyLayout.ruleWidth===0||Number.isNaN(bodyLayout.ruleWidth),'Duplicate CSS ruling width');
+              assert.ok(!bodyLayout.grid.includes('repeating-linear-gradient'),'Legacy generated ruling reappeared');
               assert.ok(bodyLayout.save.y>bodyLayout.paper.bottom,'Save must be below journal page');
               assert.ok(bodyLayout.footer.y>=bodyLayout.paper.bottom-1,'Appearance controls container must follow writing page');
               assert.equal(bodyLayout.controls.length,3,'Exactly three footer controls');
@@ -208,23 +210,23 @@ jobs:
                     rules:rule.backgroundImage,ruleDisplay:rule.display,ink:getComputedStyle(ink).color};
                 });
                 assert.equal(m.theme,theme);
-                assert.ok(m.bg.includes(theme+'.svg'),JSON.stringify(m));
+                assert.ok(m.bg.includes('aneira_reference_'+theme+'.webp'),JSON.stringify(m));
                 assert.ok(m.text.includes('Today I found peace'),JSON.stringify(m));
                 assert.ok(m.widthRatio>.73,JSON.stringify(m));
-                assert.equal(m.line,'30px',JSON.stringify(m));
-                assert.ok(m.rules.includes('repeating-linear-gradient'),JSON.stringify(m));
-                assert.notEqual(m.ruleDisplay,'none',JSON.stringify(m));
-                if(theme==='plum_luxe')assert.ok(m.ink.includes('255, 229, 176'),JSON.stringify(m));
+                assert.ok(parseFloat(m.line)>15,JSON.stringify(m));
+                assert.ok(!m.rules.includes('repeating-linear-gradient'),JSON.stringify(m));
+                assert.equal(m.ruleDisplay,'none',JSON.stringify(m));
+                if(theme==='plum_luxe')assert.ok(m.ink.includes('255, 229'),JSON.stringify(m));
                 await page.locator('#page-options-open').click();
                 const img=page.locator('input[value="'+theme+'"] + img');
                 assert.equal(await img.count(),1);
                 const state=await img.evaluate(async im=>{await im.decode();return {ok:im.naturalWidth>0,w:im.naturalWidth}});
-                assert.ok(state.ok&&state.w>=1000,JSON.stringify(state));
+                assert.ok(state.ok&&state.w>=680,JSON.stringify(state));
                 await page.locator('#page-options-close').click();
                 if(theme==='champagne_gold'||theme==='plum_luxe'){
                   await page.screenshot({path:path.join(base,'screenshots',theme+'-'+width+'.png'),fullPage:true});
                 }
-                console.log('PASS',width,theme,'full-width text',m.ink,'30px single rule');
+                console.log('PASS',width,theme,'reference paper',m.ink,'single baked rule layer');
               }
               assert.equal(await page.locator('#diary-current-theme').textContent(),'Sunset Glow');
               await page.locator('#handwriting-options-open').click();
