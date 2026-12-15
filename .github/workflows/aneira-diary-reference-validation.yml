@@ -134,7 +134,7 @@ jobs:
                 await page.locator('#page-options-open').click();
                 assert.equal(await page.locator('#diary-theme-pane').isVisible(),true,'Theme button should show images');
                 assert.equal(await page.locator('#diary-font-pane').isVisible(),false,'Font options must stay hidden');
-                await page.locator('input[name="diary-stationery"][value="'+theme+'"]').check({force:true});
+                await page.locator('#stationery-grid label:has(input[value="'+theme+'"])').click();
                 assert.equal(await page.locator('#page-options').evaluate(el=>el.open),false,'Theme picker did not close');
                 let details=await page.locator('.diary-paper:visible').first().evaluate(el=>({theme:el.dataset.stationery,bg:getComputedStyle(el).backgroundImage}));
                 assert.equal(details.theme,theme);
@@ -148,7 +148,7 @@ jobs:
               await page.locator('#handwriting-options-open').click();
               assert.equal(await page.locator('#diary-font-pane').isVisible(),true,'Handwriting button did not open font options');
               assert.equal(await page.locator('#diary-theme-pane').isVisible(),false,'Handwriting button showed theme images');
-              await page.locator('input[name="diary-handwriting"][value="Caveat"]').check({force:true});
+              await page.locator('.diary-font-list label:has(input[value="Caveat"])').click();
               assert.equal(await page.locator('#page-options').evaluate(el=>el.open),false);
               assert((await page.locator('.diary-ink:visible').first().evaluate(el=>getComputedStyle(el).fontFamily)).includes('AneiraCaveat'),'Font selection did not update writer');
               // Writing must use the complete paper width and line-height must match printed asset rule spacing.
