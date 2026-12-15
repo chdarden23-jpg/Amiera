@@ -171,8 +171,7 @@ class CheckInV2Tests(unittest.TestCase):
         self.assertNotEqual(stressed["grounding_text"], hopeful["grounding_text"])
 
     def test_08_rendered_js_uses_separate_safe_text_nodes(self):
-        script = (Path(__file__).resolve().parents[1] /
-                  "dashboard" / "daily_checkin.js").read_text()
+        script = Path(affirm.__file__).resolve().with_name("daily_checkin.js").read_text()
         self.assertIn("ANEIRA_AFFIRMATION_V2_RENDER", script)
         self.assertIn("Daily Mirror", script)
         self.assertIn("Grounding Affirmation", script)
