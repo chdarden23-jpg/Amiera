@@ -112,6 +112,41 @@ CSS = r"""
     height: 96px !important;
   }
 }
+
+/* Final typography override: uniform restrained script matching the
+   small Rumination Hub title, not the oversized decorative variants. */
+@media (max-width: 700px) {
+  .aneira-member-home #tools .am-tile-grid {
+    grid-auto-rows: 82px !important;
+    gap: 7px !important;
+  }
+  .aneira-member-home #tools .am-tile-grid > a,
+  .aneira-member-home #tools .am-small-tile {
+    height: 82px !important;
+    max-height: 82px !important;
+    min-height: 0 !important;
+    padding: 6px 7px !important;
+    overflow: hidden !important;
+    font-size: 14px !important;
+    line-height: 1.15 !important;
+  }
+  .aneira-member-home #tools .am-tile-grid > a :is(.am-rumination-title,.am-tile-title,.am-tile-script),
+  .aneira-member-home #tools .am-small-tile.am-emotion-logic-tile,
+  .aneira-member-home #tools .am-small-tile:not(.am-emotion-logic-tile) {
+    font-size: 14px !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+  .aneira-member-home #tools .am-tile-grid > a .am-rumination-title {
+    font-size: 14px !important;
+  }
+  .aneira-member-home #tools .am-tile-grid > a :is(.am-rumination-subtitle,.am-tile-subtitle,small) {
+    font-size: 10px !important;
+    line-height: 1.12 !important;
+  }
+}
 """
 
 def install_home_surgical_polish(root: Path) -> None:
