@@ -23,7 +23,7 @@ def add_desktop_layout(html: str, name: str) -> str:
     # Remove invented compound brand labels from text nodes only.
     # Preserve ANEIRA, functional tool headings, all attributes and scripts.
     html = re.sub(
-        r'(?i)(?P<left>>[\\s]*)ANEIRA[\\s]*[•·/][\\s]*[A-Z][A-Z0-9 &;.,:–—/-]{2,74}(?=[\\s]*<)',
+        r'(?i)(?P<left>>[\s]*)ANEIRA[\s]*[•·/][\s]*[A-Z][A-Z0-9 &;.,:–—/-]{2,74}(?=[\s]*<)',
         lambda m: m.group('left') + 'ANEIRA', html,
     )
     if not _HTML.search(html):
