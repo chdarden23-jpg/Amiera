@@ -59,6 +59,59 @@ CSS = r"""
     gap: clamp(6px, 1.25vw, 12px);
   }
 }
+
+/* Mobile repair: cap the actual tile height and contain ornamental script. */
+@media (max-width: 700px) {
+  .aneira-member-home #tools .am-tile-grid {
+    grid-auto-rows: 96px !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  .aneira-member-home #tools .am-tile-grid > a,
+  .aneira-member-home #tools .am-small-tile {
+    height: 96px !important;
+    min-height: 0 !important;
+    max-height: 96px !important;
+    padding: 7px 5px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    line-height: 1.08 !important;
+  }
+  .aneira-member-home #tools .am-tile-grid > a,
+  .aneira-member-home #tools .am-tile-grid > a :is(.am-rumination-title,.am-tile-title,.am-tile-script),
+  .aneira-member-home #tools .am-small-tile.am-emotion-logic-tile {
+    font-size: 17px !important;
+    line-height: 1.1 !important;
+    letter-spacing: 0 !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    text-align: center !important;
+  }
+  .aneira-member-home #tools .am-tile-grid > a :is(small,span:not(.am-rumination-title):not(.am-tile-title):not(.am-tile-script)) {
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+  }
+  .aneira-member-home #tools .am-tile-grid > a .am-rumination-title {
+    font-size: 17px !important;
+  }
+  .aneira-member-home #tools .am-tile-grid > a :is(.am-rumination-subtitle,.am-tile-subtitle) {
+    font-size: 10px !important;
+    line-height: 1.12 !important;
+  }
+  .aneira-member-home #hubs .am-hub-grid {
+    align-content: start !important;
+    grid-auto-rows: 96px !important;
+  }
+  .aneira-member-home #hubs .am-hub-grid > a {
+    min-height: 0 !important;
+    height: 96px !important;
+  }
+}
 """
 
 def install_home_surgical_polish(root: Path) -> None:
