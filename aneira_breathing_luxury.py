@@ -362,20 +362,23 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{
 /* Exact homepage treatment: full luminous volume, never a traced outline. */
 .breathing-hub .bb-home-lotus .lotus-breath-sphere{
   border:0!important;
+  /* An opaque, self-luminous sphere. No screen blend: screen was washing the
+     entire ball into the already-bright lotus image. */
   background:
-    radial-gradient(circle at 33% 25%,rgba(255,255,255,.96) 0%,rgba(255,249,218,.89) 10%,rgba(255,225,155,.77) 24%,rgba(248,178,117,.55) 42%,rgba(219,107,171,.33) 62%,rgba(150,60,164,.15) 78%,transparent 100%)!important;
+    radial-gradient(ellipse 36% 27% at 33% 25%,rgba(255,255,255,.98) 0%,rgba(255,255,244,.7) 44%,transparent 100%),
+    radial-gradient(circle at 43% 37%,#ffffff 0%,#fffef0 13%,#fff5c4 31%,#ffda8c 48%,#edaa89 66%,#ae579c 84%,#63256f 100%)!important;
   box-shadow:
     inset -17px -24px 35px rgba(159,67,146,.24),
     inset 12px 14px 35px rgba(255,255,239,.56),
     0 0 27px 9px rgba(255,224,152,.50),
     0 0 75px 23px rgba(238,158,154,.34),
     0 0 125px 38px rgba(203,96,183,.18)!important;
-  opacity:.97!important;mix-blend-mode:screen!important;
+  opacity:1!important;mix-blend-mode:normal!important;isolation:isolate!important;
 }
 .breathing-hub .bb-home-lotus .lotus-breath-sphere::before{
   inset:5%!important;border:0!important;opacity:.95!important;
   background:radial-gradient(circle at 35% 29%,rgba(255,255,255,.9),rgba(255,248,199,.27) 24%,transparent 65%)!important;
-  filter:blur(7px)!important;
+  filter:blur(3px)!important;
 }
 .breathing-hub .bb-home-lotus .lotus-breath-sphere::after{
   inset:12%!important;border:0!important;opacity:.8!important;
