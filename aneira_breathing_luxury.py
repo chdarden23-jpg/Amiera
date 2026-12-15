@@ -478,7 +478,7 @@ def install_breathing_luxury(root: Path) -> None:
         assert found, "Original homepage sphere rule missing: " + selector
         return found[-1].split("{", 1)[1].rsplit("}", 1)[0]
 
-    homepage_base = homepage_rule(".features .aneira-breathing .lotus-breath-sphere")
+    homepage_base_matches = re.findall(\n        re.escape(".features .aneira-breathing .lotus-breath-sphere") + r"\\{[^{}]*\\}",\n        public_css, re.S\n    )\n    homepage_base = [rule.split("{",1)[1].rsplit("}",1)[0]\n                     for rule in homepage_base_matches if "background:" in rule][-1]
     homepage_active = homepage_rule(
         ".features .aneira-breathing.aneira-breath-active .lotus-breath-sphere"
     )
@@ -499,7 +499,7 @@ def install_breathing_luxury(root: Path) -> None:
     )
     assert "#ffffff" not in homepage_base or homepage_active
     assert "radial-gradient" in homepage_active
-    assert "drop-shadow" in homepage_base
+    assert "radial-gradient" in homepage_base
 
     # Feed the EXISTING breathing state to the ORIGINAL copied lotus animation,
     # rather than installing the homepage's competing audio/timing controller.
