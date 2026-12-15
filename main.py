@@ -150,6 +150,10 @@ def _start_aneira():
         _target.write_bytes(_original_bytes)
         if _chamber_hashlib.sha256(_target.read_bytes()).digest() != _chamber_hashlib.sha256(_original_bytes).digest():
             raise RuntimeError('Historical Disengagement Chamber hash mismatch: '+_entry['name'])
+    # Restore the original Disengagement Chamber audio AFTER the historical file extraction.
+    # This preserves the page, routes, Sanctuary styling, and geometry animation.
+    from aneira_disengagement_original import restore_original_chamber_audio
+    restore_original_chamber_audio(root)
     from aneira_standalone_emotion_logic import install_standalone_emotion_logic
     install_standalone_emotion_logic(root)
     from aneira_home_surgical_polish import install_home_surgical_polish
