@@ -327,3 +327,35 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
    margin-top:auto;
  }
 }
+
+
+/* FINAL MOBILE BALANCE: do not turn missing routine rows into a giant empty
+   Today's Steps panel. Distribute free height across the dashboard sections. */
+@media(max-width:600px) {
+ body.aneira-routines-luxe .aneira-routine-dashboard {
+   min-height:100dvh;
+   height:auto;
+   justify-content:space-between;
+   row-gap:clamp(8px,1.2dvh,16px);
+ }
+ body.aneira-routines-luxe .ar-today {
+   flex:0 0 auto;
+   min-height:0;
+   display:block;
+ }
+ body.aneira-routines-luxe .ar-list {
+   flex:none;
+   height:auto;
+   min-height:0;
+ }
+ body.aneira-routines-luxe .ar-footer-art {
+   flex:none;
+   margin-top:0;
+ }
+ body.aneira-routines-luxe #routine-list {
+   gap:clamp(7px,1.05dvh,12px);
+ }
+ body.aneira-routines-luxe .ar-routine-details>summary {
+   height:clamp(42px,5.8dvh,54px);
+ }
+}
