@@ -70,6 +70,9 @@ jobs:
               assert '#rb-panel-logic .rb-logic-card' in CSS
               assert "return FileResponse(HERE/'emotion_logic_standalone.html'" in backend
               assert '    _user(request)' in backend
+              ix=backend.find("return FileResponse(HERE/'rumination_hub.js'")
+              print('DEBUG_ROUTER_FINAL_JS_ENDPOINT:',repr(backend[ix:ix+210]),flush=True)
+              print('DEBUG_ROUTER_TAIL:',repr(backend[-560:]),flush=True)
               compile(backend,'dashboard/rumination_hub.py','exec')
               assert {name:(dash/name).read_bytes() for name in protected}==protected
               outputs={p:(dash/p).read_bytes() for p in [
