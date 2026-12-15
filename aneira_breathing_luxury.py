@@ -285,6 +285,79 @@ body.breathing-hub:has(#bbDrawer:not([hidden]))::after{
  .breathing-hub .bb-lotus-stage{height:clamp(330px,55svh,510px)!important}
  .breathing-hub .bb-home-lotus .lotus-breath-sphere{width:min(38vw,42svh,370px)!important}
 }
+/* ANEIRA breathing elite interaction system: visual consistency across all menus. */
+.breathing-hub .bb-drawer-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 15px!important}
+.breathing-hub .bb-option-grid{display:grid!important;gap:10px!important}
+.breathing-hub .bb-option-card{
+ min-height:76px!important;padding:14px 17px!important;border-radius:20px!important;
+ background:linear-gradient(132deg,rgba(96,44,109,.88),rgba(41,13,60,.94))!important;
+ border:1.5px solid rgba(230,178,111,.69)!important;
+ box-shadow:inset 0 1px 0 rgba(255,240,205,.15),0 8px 20px rgba(11,2,22,.18),0 0 12px rgba(235,184,123,.11)!important;
+ transition:border-color .2s ease,box-shadow .2s ease,background .2s ease,transform .2s ease!important;
+ cursor:pointer!important;
+}
+.breathing-hub .bb-option-card:hover,.breathing-hub .bb-option-card.is-selected{
+ background:linear-gradient(135deg,rgba(135,75,136,.94),rgba(55,21,75,.98))!important;
+ border:2px solid #ffe0a2!important;
+ box-shadow:inset 0 1px 0 rgba(255,244,218,.25),0 0 0 2px rgba(226,180,111,.16),0 0 24px rgba(237,173,103,.25)!important;
+}
+.breathing-hub .bb-option-card:focus-visible,.breathing-hub .bb-chip:focus-visible,
+.breathing-hub .bb-btn-primary:focus-visible,.breathing-hub .bb-btn-secondary:focus-visible,
+.breathing-hub .bb-btn-stop:focus-visible,.breathing-hub .bb-drawer-close:focus-visible{
+ outline:3px solid #ffe4a7!important;outline-offset:3px!important;
+}
+.breathing-hub .bb-option-name{
+ display:inline-block;font:500 clamp(1.04rem,2vw,1.18rem)/1.3 Georgia,serif!important;color:#ffdfaa!important;
+}
+.breathing-hub .bb-option-sub{font:400 clamp(.85rem,1.5vw,.97rem)/1.48 system-ui,sans-serif!important;color:#f5e8ef!important;opacity:1!important;margin-top:5px!important}
+.breathing-hub .bb-option-badge{float:right;padding:4px 10px!important;font-size:.72rem!important;border-radius:999px!important;
+ background:rgba(235,195,126,.15);border:1px solid rgba(250,215,147,.38);color:#ffdf9e!important}
+.breathing-hub .bb-chip-row{display:flex!important;flex-wrap:wrap!important;gap:9px!important;margin:13px 0!important}
+.breathing-hub .bb-chip{
+ appearance:none!important;min-height:42px!important;padding:9px 15px!important;border-radius:999px!important;
+ border:1px solid rgba(238,190,119,.77)!important;color:#fff0d3!important;
+ background:linear-gradient(140deg,rgba(92,44,105,.82),rgba(38,15,55,.91))!important;
+ font-weight:500!important;box-shadow:inset 0 1px 0 rgba(255,239,203,.14),0 0 9px rgba(232,181,126,.09)!important;
+}
+.breathing-hub .bb-chip.is-selected{
+ color:#30142f!important;border-color:#ffe3a5!important;
+ background:linear-gradient(180deg,#fff0c1,#edc579 58%,#d29a45)!important;
+ box-shadow:0 0 16px rgba(245,196,123,.34)!important;
+}
+.breathing-hub .bb-control-row{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:14px!important;padding:15px 2px!important;
+ border-bottom:1px solid rgba(238,191,120,.28)!important;
+ color:#fff0de!important;
+}
+.breathing-hub .bb-control-label{font:400 clamp(.87rem,1.5vw,1rem)/1.4 system-ui,sans-serif!important}
+.breathing-hub .bb-control-row input[type="range"]{accent-color:#edc47c!important;min-width:105px}
+.breathing-hub .bb-control-row input[type="checkbox"]{accent-color:#e9bc73!important;width:20px;height:20px}
+.breathing-hub .bb-safety-whisper{font:400 .83rem/1.52 system-ui,sans-serif!important;color:#f1dce6!important;opacity:.94!important}
+.breathing-hub .bb-summary-strip{color:#ebc88c!important;font-size:.8rem!important;text-align:center!important}
+.breathing-hub .bb-notice{max-width:850px;margin:8px auto;color:#ffe8c0!important;text-align:center!important}
+.breathing-hub .bb-visual-pick{
+ min-height:44px!important;border-radius:999px!important;
+ background:linear-gradient(160deg,rgba(111,54,119,.78),rgba(44,12,62,.92))!important;
+ border:1.5px solid rgba(245,197,122,.88)!important;
+ box-shadow:inset 0 1px rgba(255,245,209,.20),0 0 14px rgba(223,168,112,.18)!important;
+}
+.breathing-hub .bb-dock-pill.is-active{
+ background:linear-gradient(145deg,rgba(130,65,136,.95),rgba(61,22,79,.95))!important;
+ border-color:#ffdda3!important;box-shadow:0 0 17px rgba(229,177,113,.21)!important;
+}
+.breathing-hub .bb-drawer-close{min-height:39px!important;padding:7px 16px!important;border-radius:999px!important;
+ background:rgba(52,20,67,.91)!important;border:1.5px solid #f0cb8c!important;color:#ffe8b7!important}
+.breathing-hub .bb-btn-primary,.breathing-hub .bb-btn-secondary,.breathing-hub .bb-btn-stop{transition:filter .18s ease,box-shadow .18s ease!important}
+.breathing-hub .bb-btn-primary:hover,.breathing-hub .bb-btn-secondary:hover,.breathing-hub .bb-btn-stop:hover{filter:brightness(1.10)!important}
+@media(max-width:699px){
+ .breathing-hub .bb-dock-pill{border-radius:14px!important}
+ .breathing-hub .bb-option-card{min-height:65px!important;padding:12px 14px!important}
+ .breathing-hub .bb-option-sub{font-size:.84rem!important}
+ .breathing-hub .bb-drawer{max-height:73svh!important}
+ .breathing-hub .bb-chip{min-height:40px!important;padding:8px 13px!important}
+}
+
 @media(prefers-reduced-motion:reduce){
  .breathing-hub .bb-home-lotus .lotus-cinematic,.breathing-hub .bb-home-lotus .lotus-breath-sphere{transition:none!important}
 }
