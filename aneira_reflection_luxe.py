@@ -1043,13 +1043,13 @@ body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-pill{
  body.aneira-luxe-diary:not(.diary-opened) .diary-cover-stage:not([hidden]){
   display:flex!important;align-items:center!important;justify-content:center!important;
   box-sizing:border-box!important;width:100%!important;
-  height:min(84dvh,calc((100vw - 8px)*1.5),780px)!important;max-height:min(84dvh,calc((100vw - 8px)*1.5),780px)!important;
+  height:100dvh!important;max-height:100dvh!important;
   min-height:0!important;overflow:hidden!important
  }
  body.aneira-luxe-diary:not(.diary-opened) .diary-cover-stage:not([hidden]) .diary-cover{
   box-sizing:border-box!important;display:block!important;
   flex:none!important;aspect-ratio:550/825!important;
-  width:auto!important;height:100%!important;max-width:100%!important;
+  width:auto!important;height:min(96dvh,calc((100vw - 8px)*1.5),780px)!important;max-width:100%!important;
   background-size:100% 100%!important;
  }
  body.aneira-luxe-diary:not(.diary-opened) .diary-world:has(#diary-cover-stage:not([hidden]))>#message:empty{
@@ -1058,7 +1058,7 @@ body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-pill{
  /* The choice spread previously used a 97dvh height PLUS its gold frame,
     which left a hard horizontal stroke at the viewport's lower edge. */
  body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons{
-  height:min(79dvh,700px)!important;
+  height:min(94dvh,1000px)!important;
   border-bottom:0!important;
   box-shadow:0 0 12px #ffdb8b7a!important;
  }
