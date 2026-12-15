@@ -717,7 +717,7 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
   opacity:.7!important;pointer-events:none!important;z-index:30!important;
 }
 @media(max-width:700px){
- .breathing-hub .bb-lotus-stage{height:52svh!important;min-height:310px!important;max-height:480px!important}
+ .breathing-hub .bb-lotus-stage{height:max(60svh,350px)!important;min-height:60svh!important;max-height:none!important}
  .breathing-hub .bb-lotus-stage .bb-visual-lotus .lotus-breath-sphere{
    width:min(69vw,39svh,310px)!important;max-width:310px!important;
  }
