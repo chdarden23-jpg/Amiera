@@ -73,7 +73,7 @@ HTML = r'''<!doctype html>
 <dialog id="page-options" class="diary-options-dialog" aria-label="Page Options">
  <div class="diary-options-inner"><button type="button" id="page-options-close" class="diary-dialog-close" aria-label="Return to journal">×</button>
  <div class="diary-options-flourish" aria-hidden="true">✦　❀　✦</div><h2>Daily Reflection Diary</h2>
- <h3>Choose Your Page</h3>
+ <section id="diary-theme-pane" class="diary-options-pane" aria-label="Page themes"><h3>Choose Your Page</h3>
  <div id="stationery-grid" class="diary-stationery-grid">
   <label><input type="radio" name="diary-stationery" value="champagne_gold" checked><img src="/dashboard/aneira-diary-paper/aneira_reference_champagne_gold.webp?rev=reference-2" alt="Champagne Gold lined stationery"><span>Champagne Gold</span></label>
   <label><input type="radio" name="diary-stationery" value="rose_champagne"><img src="/dashboard/aneira-diary-paper/aneira_reference_rose_champagne.webp?rev=reference-2" alt="Rose Champagne lined stationery"><span>Rose Champagne</span></label>
@@ -82,7 +82,7 @@ HTML = r'''<!doctype html>
   <label><input type="radio" name="diary-stationery" value="sapphire_royale"><img src="/dashboard/aneira-diary-paper/aneira_reference_sapphire_royale.webp?rev=reference-2" alt="Sapphire Royale lined stationery"><span>Sapphire Royale</span></label>
   <label><input type="radio" name="diary-stationery" value="sunset_glow"><img src="/dashboard/aneira-diary-paper/aneira_reference_sunset_glow.webp?rev=reference-2" alt="Sunset Glow lined stationery"><span>Sunset Glow</span></label>
  </div>
- <div class="diary-options-flourish" aria-hidden="true">✦　❀　✦</div><h3>Choose Your Handwriting</h3>
+ </section><section id="diary-font-pane" class="diary-options-pane" aria-label="Handwriting styles" hidden><h3>Choose Your Handwriting</h3>
  <div class="diary-font-list">
   <label><input type="radio" name="diary-handwriting" value="Caveat"><b>Caveat</b><span style="font-family:'AneiraCaveat'">Today I found a little peace.</span></label>
   <label><input type="radio" name="diary-handwriting" value="Dancing Script"><b>Dancing Script</b><span style="font-family:'AneiraDancingScript'">Today I found a little peace.</span></label>
@@ -91,6 +91,7 @@ HTML = r'''<!doctype html>
   <label><input type="radio" name="diary-handwriting" value="Parisienne" checked><b>Parisienne</b><span style="font-family:'AneiraParisienne'">Today I found a little peace.</span></label>
   <label><input type="radio" name="diary-handwriting" value="Marck Script"><b>Marck Script</b><span style="font-family:'AneiraMarckScript'">Today I found a little peace.</span></label>
  </div>
+ </section>
  </div>
 </dialog>
 <p id="message" role="status" aria-live="polite"></p>
@@ -173,14 +174,23 @@ if(mode==='reflections'){
  const getPages=box=>Array.from(box.element.querySelectorAll('.diary-paper'));
  const textarea=page=>page.querySelector('.diary-ink');
  const allText=box=>getPages(box).map(p=>textarea(p).value).join('');
- const syncReferenceRule=paper=>{const h=paper.getBoundingClientRect().height;
-  if(h>10){const theme=paper.dataset.stationery;
-   const ratio=theme==='champagne_gold'?.0615:theme==='plum_luxe'?.056:theme==='rose_champagne'?.054: .056;
-   paper.style.setProperty('--diary-reference-rule-step',Math.max(18,Math.round(h*ratio))+'px');
-  }};
+ const DIARY_RULE_GEOMETRY={
+  champagne_gold:{first:141,step:55,height:906},plum_luxe:{first:144,step:50,height:906},
+  rose_champagne:{first:182,step:49,height:910},emerald_gold:{first:176,step:53,height:910},
+  sapphire_royale:{first:175,step:53,height:910},sunset_glow:{first:173,step:52,height:910}
+ };
+ const syncReferenceRule=paper=>{
+  const h=paper.getBoundingClientRect().height;
+  if(h<40)return;
+  const spec=DIARY_RULE_GEOMETRY[paper.dataset.stationery]||DIARY_RULE_GEOMETRY.champagne_gold;
+  const step=h*spec.step/spec.height;
+  const inkTop=h*spec.first/spec.height-step*.74;
+  paper.style.setProperty('--diary-rule-step',step.toFixed(3)+'px');
+  paper.style.setProperty('--diary-ink-top',Math.max(0,inkTop).toFixed(3)+'px');
+ };
  const applyAppearance=box=>{updateDiaryChrome(box);for(const [i,p] of getPages(box).entries()){
-   requestAnimationFrame(()=>syncReferenceRule(p));
-   p.dataset.stationery=box.paper;p.style.setProperty('--handwriting',"'Aneira"+box.font.replace(/[^A-Za-z]/g,'')+"', cursive");
+   p.dataset.stationery=box.paper;
+   requestAnimationFrame(()=>syncReferenceRule(p));p.style.setProperty('--handwriting',"'Aneira"+box.font.replace(/[^A-Za-z]/g,'')+"', cursive");
    p.querySelector('.diary-paper-date').textContent='';
    p.querySelector('.diary-page-number').textContent=String(i+1).padStart(2,'0');
    const q=p.querySelector('.ref-question-full');q.hidden=box.mode==='free'||i>0;
@@ -333,16 +343,23 @@ if(mode==='reflections'){
   if(r.checked&&activeBox){setMode(activeBox,r.value);applyAppearance(activeBox);repaginate(activeBox);}
  }));
  dateInput.addEventListener('change',()=>loadDay());form.addEventListener('submit',save);
- $('page-options-open').addEventListener('click',()=>{if(!activeBox)return;
-  setActive(activeBox);dialog.showModal();});
- $('handwriting-options-open').addEventListener('click',()=>{$('page-options-open').click();});
+ const showDiaryOptions=pane=>{
+  if(!activeBox)return;
+  setActive(activeBox);
+  const themePane=$('diary-theme-pane'),fontPane=$('diary-font-pane');
+  themePane.hidden=pane!=='theme';fontPane.hidden=pane!=='font';
+  dialog.setAttribute('aria-label',pane==='font'?'Choose Your Handwriting':'Choose Your Page Theme');
+  if(!dialog.open)dialog.showModal();
+ };
+ $('page-options-open').addEventListener('click',()=>showDiaryOptions('theme'));
+ $('handwriting-options-open').addEventListener('click',()=>showDiaryOptions('font'));
  $('page-options-close').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
  document.querySelectorAll('input[name="diary-stationery"]').forEach(r=>r.addEventListener('change',()=>{
-  if(r.checked&&activeBox&&papers.includes(r.value)){activeBox.paper=r.value;applyAppearance(activeBox);repaginate(activeBox);}
+  if(r.checked&&activeBox&&papers.includes(r.value)){activeBox.paper=r.value;applyAppearance(activeBox);repaginate(activeBox);dialog.close();}
  }));
  document.querySelectorAll('input[name="diary-handwriting"]').forEach(r=>r.addEventListener('change',()=>{
-  if(r.checked&&activeBox&&fonts.includes(r.value)){activeBox.font=r.value;applyAppearance(activeBox);repaginate(activeBox);}
+  if(r.checked&&activeBox&&fonts.includes(r.value)){activeBox.font=r.value;applyAppearance(activeBox);repaginate(activeBox);dialog.close();}
  }));
  const setMemberName=(name)=>{
   const clean=typeof name==='string'?name.trim():'';
@@ -1078,379 +1095,82 @@ body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-pill{
 }
 
 
-/* ANEIRA REFERENCE-LOCKED DIARY WRITE SURFACE — reconstructed from owner references.
-   ONE clean full-size page asset per theme. No thumbnail stretching, pseudo ruled
-   overlays, nested writing textarea backgrounds, inset white rectangles or pink slabs. */
-body.aneira-luxe-diary[data-diary-view="write"]{
-  background:#290718!important;color:#ffebc3!important;overflow-x:hidden!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .top,
-body.aneira-luxe-diary[data-diary-view="write"] .tool-nav{display:none!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-world{
-  box-sizing:border-box!important;width:100%!important;max-width:980px!important;
-  display:flex!important;flex-direction:column!important;margin:0 auto!important;
-  min-height:100dvh!important;height:100dvh!important;overflow:hidden!important;
-  padding:calc(4px + env(safe-area-inset-top,0px)) 12px calc(7px + env(safe-area-inset-bottom,0px))!important;
-  gap:5px!important;background:linear-gradient(125deg,#290718,#420f2f 57%,#250719)!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-view-bar{
-  box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr) 65px minmax(0,1fr)!important;
-  flex:0 0 43px!important;width:100%!important;min-height:43px!important;
-  align-items:center!important;gap:5px!important;padding:0 4px!important;margin:0!important;
-  border:0!important;background:none!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] #diary-back-to-choices{
-  display:block!important;min-width:0!important;min-height:37px!important;max-width:100%!important;
-  border:0!important;background:transparent!important;box-shadow:none!important;
-  color:#f8d79a!important;font:600 clamp(13px,3.6vw,20px) Georgia,serif!important;
-  text-align:left!important;padding:0!important;text-decoration:underline!important;
-  white-space:nowrap!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-bar-lotus{
-  display:block!important;position:relative!important;width:59px!important;height:40px!important;
-  margin:auto!important;background-size:contain!important;
-  filter:drop-shadow(0 0 3px #e7ad54)!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] #diary-view-history,
-body.aneira-luxe-diary[data-diary-view="write"] #diary-view-write{display:none!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-date{justify-content:end!important;min-width:0!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-date input{
-  box-sizing:border-box!important;width:100%!important;max-width:176px!important;
-  min-width:0!important;min-height:34px!important;height:34px!important;
-  border:1px solid #c78a3f!important;border-radius:999px!important;
-  padding:3px 7px!important;background:linear-gradient(#fff3d5,#f5d2a3)!important;
-  color:#35112e!important;text-align:center!important;font:600 clamp(10px,2.9vw,14px) Georgia,serif!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-spread:not([hidden]){
-  display:flex!important;flex-direction:column!important;flex:1 1 auto!important;
-  min-height:0!important;min-width:0!important;width:100%!important;
-  gap:0!important;margin:0!important;overflow:hidden!important;filter:none!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-spread .diary-editor-leaf:not([hidden]){
-  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
-  flex:1 1 auto!important;min-width:0!important;min-height:0!important;height:auto!important;
-  max-height:none!important;overflow:hidden!important;gap:6px!important;
-  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;filter:none!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-editor-head{
-  box-sizing:border-box!important;display:flex!important;order:1!important;flex:0 0 43px!important;
-  height:43px!important;min-height:0!important;margin:0!important;padding:0 2px!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-visible-title-wrap{width:100%!important;display:block!important}
-body.aneira-luxe-diary[data-diary-view="write"] #diary-visible-title{
-  box-sizing:border-box!important;display:block!important;width:100%!important;min-height:43px!important;
-  height:43px!important;max-height:43px!important;padding:5px 17px!important;
-  border:1px solid #d6a259!important;border-radius:999px!important;
-  background:linear-gradient(145deg,#ffe4b4,#fff0d4 54%,#f7d29c)!important;
-  color:#43132e!important;font:italic 500 clamp(16px,4.35vw,23px) Georgia,serif!important;
-  box-shadow:0 0 5px #e5ae6888!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-editor-controls{
-  box-sizing:border-box!important;display:flex!important;order:0!important;flex:0 0 39px!important;
-  min-height:39px!important;height:39px!important;margin:0!important;padding:0 3px!important;
-  background:transparent!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-modes{
-  box-sizing:border-box!important;display:grid!important;grid-template-columns:1fr 1fr!important;
-  width:100%!important;min-height:0!important;margin:0!important;padding:0!important;
-  gap:7px!important;align-items:center!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-modes label{
-  box-sizing:border-box!important;display:flex!important;min-width:0!important;gap:7px!important;
-  align-items:center!important;justify-content:center!important;white-space:nowrap!important;
-  color:#ffe5ae!important;font:600 clamp(11px,3.1vw,18px) Georgia,serif!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-modes input{
-  box-sizing:border-box!important;appearance:none!important;display:inline-block!important;
-  margin:0!important;width:23px!important;height:23px!important;min-width:23px!important;
-  border:2px solid #dbae60!important;border-radius:6px!important;background:transparent!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-modes input:checked{
-  background:#ffe2a5!important;box-shadow:0 0 7px #f4bc72!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-modes input:checked:after{
-  content:'✓'!important;display:block!important;color:#581631!important;
-  text-align:center!important;font:bold 21px/20px Georgia,serif!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] #ref-form{
-  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
-  flex:1 1 auto!important;order:2!important;min-height:0!important;
-  min-width:0!important;overflow:hidden!important;margin:0!important;padding:0!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-entries{
-  display:flex!important;flex-direction:column!important;flex:1 1 auto!important;
-  width:100%!important;min-height:0!important;overflow:auto!important;scrollbar-width:thin!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-entry:not([hidden]){
-  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
-  flex:1 1 auto!important;width:100%!important;min-height:0!important;min-width:0!important;
-  padding:0!important;margin:0!important;background:transparent!important;border:0!important;
-}
+/* ANEIRA DIARY UNIFIED EDITOR V4 — the sole owner of final diary/choice geometry.
+   Reference assets and APIs unchanged. No translating interactive hit targets. */
+body.aneira-luxe-diary .diary-options-dialog .diary-options-pane[hidden]{display:none!important}
+body.aneira-luxe-diary .diary-options-dialog{box-sizing:border-box;width:min(96vw,680px)!important;max-height:87dvh!important;overflow:auto!important;background:linear-gradient(150deg,#48152f,#2d0b28)!important;color:#ffeac1!important;border:2px solid #dfb36c!important;border-radius:20px!important;padding:15px!important}
+body.aneira-luxe-diary .diary-options-dialog h2,body.aneira-luxe-diary .diary-options-dialog h3{color:#ffe3ac!important;font:italic 500 clamp(22px,5vw,29px) Georgia,serif!important;text-align:center!important;margin:5px 0 12px!important}
+body.aneira-luxe-diary .diary-options-dialog .diary-options-pane{margin-top:12px!important}
+body.aneira-luxe-diary .diary-stationery-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px 7px!important}
+body.aneira-luxe-diary .diary-stationery-grid label{display:flex!important;flex-direction:column!important;align-items:center!important;min-width:0!important;cursor:pointer!important;position:relative!important}
+body.aneira-luxe-diary .diary-stationery-grid img{display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;aspect-ratio:720/835!important;object-fit:fill!important;border:2px solid #ca9c51!important;border-radius:11px!important}
+body.aneira-luxe-diary .diary-stationery-grid label:after{display:none!important;content:none!important}
+body.aneira-luxe-diary .diary-stationery-grid span{position:relative!important;transform:none!important;margin-top:3px!important;border-radius:9px!important;padding:3px!important;font:600 clamp(10px,2.6vw,14px) Georgia,serif!important;text-align:center!important;color:#421a30!important;background:#ffedc9!important}
+body.aneira-luxe-diary .diary-font-list{display:flex!important;flex-direction:column!important;gap:8px!important}
+body.aneira-luxe-diary .diary-font-list label{display:grid!important;grid-template-columns:22px minmax(80px,1fr) minmax(0,1.5fr)!important;align-items:center!important;gap:6px!important;background:#fff3d8!important;color:#42172d!important;padding:8px!important;border:1px solid #d0a366!important;border-radius:12px!important;min-height:48px!important;cursor:pointer!important}
+body.aneira-luxe-diary .diary-font-list input{width:19px!important;height:19px!important;accent-color:#8b3055!important}
+body.aneira-luxe-diary .diary-font-list span{font-size:clamp(15px,4vw,25px)!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important}
+body.aneira-luxe-diary .diary-options-dialog .diary-dialog-close{z-index:9!important;position:absolute!important;top:0!important;right:0!important;cursor:pointer!important}
+body.aneira-luxe-diary[data-diary-view="write"]{height:100dvh!important;min-height:100dvh!important;overflow:hidden!important;background:#300a26!important}
+body.aneira-luxe-diary[data-diary-view="write"] .top,body.aneira-luxe-diary[data-diary-view="write"] .tool-nav{display:none!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-world{display:flex!important;flex-direction:column!important;width:100%!important;max-width:980px!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box!important;padding:calc(env(safe-area-inset-top,0px) + 3px) 7px calc(env(safe-area-inset-bottom,0px) + 5px)!important;margin:0 auto!important;gap:4px!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-spread:not([hidden]){display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;width:100%!important;max-width:none!important;gap:0!important;overflow:hidden!important;filter:none!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-view-bar{display:grid!important;grid-template-columns:minmax(0,1fr) 55px minmax(0,1fr)!important;align-items:center!important;flex:0 0 39px!important;min-height:39px!important;width:100%!important;padding:0 4px!important;gap:4px!important;margin:0!important}
+body.aneira-luxe-diary[data-diary-view="write"] #diary-back-to-choices{display:inline-block!important;min-width:0!important;padding:0!important;color:#ffe2ac!important;font:600 clamp(13px,3.8vw,18px) Georgia,serif!important;text-align:left!important;background:none!important;border:0!important;box-shadow:none!important}
+body.aneira-luxe-diary[data-diary-view="write"] #diary-view-history,body.aneira-luxe-diary[data-diary-view="write"] #diary-view-write{display:none!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-bar-lotus{width:45px!important;height:37px!important;background-size:contain!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-date{justify-content:flex-end!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-date input{box-sizing:border-box!important;max-width:160px!important;width:100%!important;min-width:0!important;min-height:32px!important;background:#ffefd1!important;color:#39152d!important;border:1px solid #c99750!important;border-radius:999px!important;padding:2px 5px!important;font:600 clamp(10px,2.9vw,13px) Georgia,serif!important;text-align:center!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-editor-leaf:not([hidden]){box-sizing:border-box!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-width:0!important;min-height:0!important;max-height:none!important;width:100%!important;overflow:hidden!important;padding:0!important;margin:0!important;gap:4px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-editor-controls{display:flex!important;box-sizing:border-box!important;order:0!important;flex:0 0 35px!important;min-height:35px!important;margin:0!important;padding:0 3px!important;align-items:center!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-modes{box-sizing:border-box!important;display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important;gap:4px!important;margin:0!important;padding:0!important;align-items:center!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-modes label{display:flex!important;justify-content:center!important;align-items:center!important;min-width:0!important;gap:6px!important;color:#ffe7bb!important;white-space:nowrap!important;font:600 clamp(11px,3.1vw,16px) Georgia,serif!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-modes input{box-sizing:border-box!important;appearance:auto!important;accent-color:#f4d09b!important;width:21px!important;height:21px!important;margin:0!important;flex:none!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-editor-head{box-sizing:border-box!important;display:flex!important;order:1!important;flex:0 0 39px!important;height:39px!important;min-height:0!important;margin:0!important;padding:0 2px!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-visible-title-wrap{display:block!important;width:100%!important;min-width:0!important}
+body.aneira-luxe-diary[data-diary-view="write"] #diary-visible-title{box-sizing:border-box!important;display:block!important;width:100%!important;height:39px!important;min-height:39px!important;max-height:39px!important;border:1px solid #d5a054!important;border-radius:999px!important;background:#ffebc8!important;color:#491b3c!important;padding:5px 17px!important;font:italic 500 clamp(15px,4.4vw,21px) Georgia,serif!important}
+body.aneira-luxe-diary[data-diary-view="write"] #ref-form{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;order:2!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-entries{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-width:0!important;min-height:0!important;overflow:auto!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-entry:not([hidden]){display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;min-width:0!important;width:100%!important;margin:0!important;padding:0!important}
 body.aneira-luxe-diary[data-diary-view="write"] .diary-entry-title-label{display:none!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-guided{
-  box-sizing:border-box!important;flex:0 0 auto!important;margin:0 0 6px!important;
-  display:flex!important;flex-direction:column!important;gap:3px!important;
-}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-guided{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;gap:3px!important;margin:0 0 4px!important}
 body.aneira-luxe-diary[data-diary-view="write"] .diary-entry.is-free .diary-guided{display:none!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-selectors{
-  display:none!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-  gap:4px!important;margin:0!important;
-}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-selectors{display:none!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
 body.aneira-luxe-diary[data-diary-view="write"] .diary-guided.show-question-options .diary-selectors{display:grid!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-guided .diary-selectors select{
-  box-sizing:border-box!important;width:100%!important;min-height:39px!important;
-  background:#fff2d9!important;color:#42182f!important;border:1px solid #cf9e4e!important;
-  border-radius:10px!important;font:13px Georgia,serif!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-guided-prompt{
-  box-sizing:border-box!important;display:flex!important;align-items:center!important;
-  flex:0 0 auto!important;min-height:54px!important;margin:0!important;
-  padding:8px 12px!important;border:1px solid #d2a251!important;border-radius:16px!important;
-  box-shadow:0 0 6px #e5b35b80!important;
-  background:linear-gradient(100deg,#511333,#6d1b43 52%,#501130)!important;
-  color:#ffedc9!important;text-align:center!important;
-  font:italic 500 clamp(12px,3.2vw,18px)/1.26 Georgia,serif!important;
-  cursor:pointer!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-guided-prompt::before{
-  content:'❁'!important;display:inline-block!important;color:#d6a65c!important;
-  font-size:24px!important;margin:0 10px 0 2px!important;flex:none!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-guided-prompt::after{content:none!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-pages{
-  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
-  flex:1 1 auto!important;min-height:0!important;min-width:0!important;
-  gap:9px!important;overflow:auto!important;padding:3px!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper{
-  --ink-color:#3f1633;--placeholder-color:#865f72;
-  box-sizing:border-box!important;position:relative!important;display:flex!important;
-  flex-direction:column!important;flex:1 0 100%!important;min-width:0!important;
-  min-height:0!important;height:100%!important;max-height:none!important;
-  padding:11% 7.3% 6%!important;margin:0!important;overflow:hidden!important;
-  border:0!important;border-radius:18px!important;
-  background-image:url('/dashboard/aneira-diary-paper/aneira_reference_champagne_gold.webp?rev=reference-2-reference')!important;
-  background-position:center!important;background-repeat:no-repeat!important;
-  background-size:100% 100%!important;
-  box-shadow:0 0 8px #dba65a!important;color:var(--ink-color)!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="rose_champagne"]{background-image:url('/dashboard/aneira-diary-paper/aneira_reference_rose_champagne.webp?rev=reference-2-reference')!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="plum_luxe"]{--ink-color:#ffe5bb;--placeholder-color:#d7b29c;background-image:url('/dashboard/aneira-diary-paper/aneira_reference_plum_luxe.webp?rev=reference-2-reference')!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="emerald_gold"]{--ink-color:#ffe5b9;--placeholder-color:#dabd91;background-image:url('/dashboard/aneira-diary-paper/aneira_reference_emerald_gold.webp?rev=reference-2-reference')!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="sapphire_royale"]{--ink-color:#ffebc4;--placeholder-color:#dcbf91;background-image:url('/dashboard/aneira-diary-paper/aneira_reference_sapphire_royale.webp?rev=reference-2-reference')!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="sunset_glow"]{--ink-color:#48142d;--placeholder-color:#995b5f;background-image:url('/dashboard/aneira-diary-paper/aneira_reference_sunset_glow.webp?rev=reference-2-reference')!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper::before,
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper::after{content:none!important;display:none!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper-head{
-  display:flex!important;justify-content:flex-end!important;min-height:0!important;
-  position:absolute!important;top:5%!important;right:8%!important;left:auto!important;
-  z-index:1!important;background:none!important;border:0!important;
-  font:italic 600 15px Georgia,serif!important;color:var(--ink-color)!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper-date,
-body.aneira-luxe-diary[data-diary-view="write"] .ref-question-full{display:none!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper .diary-ink{
-  box-sizing:border-box!important;display:block!important;position:relative!important;
-  z-index:2!important;flex:1 1 auto!important;min-height:0!important;
-  width:100%!important;height:100%!important;max-width:100%!important;
-  padding:0!important;margin:0!important;overflow:auto!important;resize:none!important;
-  background:transparent!important;border:0!important;border-radius:0!important;
-  box-shadow:none!important;outline-offset:1px!important;
-  color:var(--ink-color)!important;font-family:var(--handwriting)!important;
-  font-size:clamp(19px,4.7vw,31px)!important;line-height:clamp(26px,5.5dvh,44px)!important;
-  letter-spacing:.005em!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important;
-}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-guided .diary-selectors select{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:36px!important;background:#fff0d4!important;color:#471a36!important;border:1px solid #d5a257!important;border-radius:9px!important;font:12px Georgia,serif!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-guided-prompt{display:flex!important;align-items:center!important;min-height:50px!important;padding:7px 10px!important;margin:0!important;background:#59183e!important;color:#ffe9c9!important;border:1px solid #d2a354!important;border-radius:14px!important;font:italic 500 clamp(12px,3.3vw,18px)/1.25 Georgia,serif!important;text-align:center!important;cursor:pointer!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-guided-prompt:before{content:'❁'!important;margin-right:8px!important;color:#dfb265!important;font-size:19px!important;flex:none!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-guided-prompt:after{content:none!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-pages{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;min-width:0!important;width:100%!important;gap:7px!important;overflow:auto!important;padding:0!important;margin:0!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper{box-sizing:border-box!important;position:relative!important;display:block!important;flex:0 0 100%!important;align-self:stretch!important;width:100%!important;min-width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important;border-radius:14px!important;background-position:center!important;background-repeat:no-repeat!important;background-size:100% 100%!important;box-shadow:0 0 6px #be9048!important;container-type:normal!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper{--ink-color:#471d38;--placeholder-color:#825873;background-image:url('/dashboard/aneira-diary-paper/aneira_reference_champagne_gold.webp?rev=reference-2')!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="rose_champagne"]{--ink-color:#421a39;--placeholder-color:#936979;background-image:url('/dashboard/aneira-diary-paper/aneira_reference_rose_champagne.webp?rev=reference-2')!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="plum_luxe"]{--ink-color:#ffe8bf;--placeholder-color:#eccd9f;background-image:url('/dashboard/aneira-diary-paper/aneira_reference_plum_luxe.webp?rev=reference-2')!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="emerald_gold"]{--ink-color:#ffe9c5;--placeholder-color:#e8cda2;background-image:url('/dashboard/aneira-diary-paper/aneira_reference_emerald_gold.webp?rev=reference-2')!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="sapphire_royale"]{--ink-color:#ffedc6;--placeholder-color:#d9c29c;background-image:url('/dashboard/aneira-diary-paper/aneira_reference_sapphire_royale.webp?rev=reference-2')!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="sunset_glow"]{--ink-color:#4b2338;--placeholder-color:#92647d;background-image:url('/dashboard/aneira-diary-paper/aneira_reference_sunset_glow.webp?rev=reference-2')!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper:before,body.aneira-luxe-diary[data-diary-view="write"] .diary-paper:after{display:none!important;content:none!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper-head,body.aneira-luxe-diary[data-diary-view="write"] .ref-question-full{display:none!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-paper .diary-ink{box-sizing:border-box!important;display:block!important;position:absolute!important;z-index:2!important;left:6%!important;right:5%!important;top:var(--diary-ink-top,75px)!important;bottom:5.2%!important;width:89%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:auto!important;resize:none!important;background:transparent!important;border:0!important;outline-offset:0!important;color:var(--ink-color)!important;font-family:var(--handwriting)!important;font-size:clamp(22px,5.8vw,29px)!important;line-height:var(--diary-rule-step,40px)!important;letter-spacing:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
 body.aneira-luxe-diary[data-diary-view="write"] .diary-paper .diary-ink::placeholder{color:var(--placeholder-color)!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls{
-  box-sizing:border-box!important;display:grid!important;order:3!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr)!important;
-  flex:0 0 46px!important;min-height:46px!important;height:46px!important;
-  gap:5px!important;padding:2px 0 0!important;margin:0!important;
-  border:0!important;background:none!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>button{
-  box-sizing:border-box!important;display:flex!important;align-items:center!important;
-  justify-content:center!important;gap:4px!important;height:42px!important;
-  min-height:42px!important;max-height:42px!important;min-width:0!important;
-  padding:4px 5px!important;margin:0!important;border:1px solid #d9a255!important;
-  border-radius:999px!important;background:transparent!important;
-  color:#ffe4b8!important;box-shadow:none!important;text-align:center!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>button#diary-top-save{
-  background:linear-gradient(165deg,#fff1bb,#f5ce79 55%,#dda34a)!important;
-  color:#3a1432!important;border-color:#f5cd7a!important;
-  font:600 clamp(10px,3.1vw,17px) Georgia,serif!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-control-glyph{
-  flex:none!important;font-size:clamp(14px,4vw,23px)!important;margin:0!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-control-copy{
-  display:flex!important;flex-direction:column!important;min-width:0!important;
-  font:600 clamp(10px,2.7vw,15px)/1.05 Georgia,serif!important;text-align:left!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-control-copy small{
-  font:400 clamp(9px,2.5vw,13px)/1.12 Georgia,serif!important;color:#ffdaa5!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-stationery-grid label::after{content:none!important;display:none!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-stationery-grid img{
-  aspect-ratio:1000/1600!important;object-fit:fill!important;border-radius:12px!important;
-}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls{box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.08fr)!important;order:3!important;flex:0 0 43px!important;width:100%!important;height:43px!important;min-height:43px!important;gap:5px!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:40px!important;max-height:40px!important;height:40px!important;margin:0!important;padding:3px!important;border:1px solid #d1a45e!important;border-radius:999px!important;background:#471535!important;color:#ffe5b3!important;cursor:pointer!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>button#diary-top-save{background:#ffe0a1!important;color:#411b38!important;font:600 clamp(11px,3.1vw,16px) Georgia,serif!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-control-glyph{font-size:clamp(13px,3.9vw,19px)!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-control-copy{display:flex!important;flex-direction:column!important;gap:0!important;font:600 clamp(10px,2.7vw,14px)/1.05 Georgia,serif!important}
+body.aneira-luxe-diary[data-diary-view="write"] .diary-control-copy small{color:#f9d49b!important;font:400 clamp(9px,2.4vw,12px)/1.05 Georgia,serif!important}
 body.aneira-luxe-diary[data-diary-view="write"] .diary-world>#message:empty{display:none!important}
-
-/* Owner-reference theme chooser: accurate miniature previews and compact scrolling. */
-body.aneira-luxe-diary .diary-options-dialog{
-  box-sizing:border-box!important;width:min(96vw,680px)!important;
-  max-height:85dvh!important;padding:12px 12px 16px!important;
-  border:1px solid #dbab58!important;border-radius:20px!important;
-  background:linear-gradient(145deg,#430f32,#270b22)!important;
-  color:#ffebbf!important;box-shadow:0 0 22px #ca943b77!important;
-}
-body.aneira-luxe-diary .diary-options-dialog h2,
-body.aneira-luxe-diary .diary-options-dialog h3{
-  color:#ffe4ae!important;margin:4px 0 9px!important;
-  font:italic 500 clamp(19px,5vw,28px) Georgia,serif!important;
-}
-body.aneira-luxe-diary .diary-stationery-grid{
-  grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  gap:9px 7px!important;
-}
-body.aneira-luxe-diary .diary-stationery-grid label{
-  min-width:0!important;gap:0!important;
-}
-body.aneira-luxe-diary .diary-stationery-grid img{
-  width:100%!important;height:auto!important;aspect-ratio:720/835!important;
-  object-fit:fill!important;border:1px solid #d2a45a!important;
-  border-radius:12px!important;box-shadow:0 1px 7px #170a18aa!important;
-}
-body.aneira-luxe-diary .diary-stationery-grid label::after{
-  display:none!important;content:none!important;
-}
-body.aneira-luxe-diary .diary-stationery-grid span{
-  transform:translateY(-5px)!important;
-  padding:3px 4px!important;font:600 clamp(9px,2.5vw,13px) Georgia,serif!important;
-}
-body.aneira-luxe-diary .diary-options-flourish{color:#ddb162!important;font-size:18px!important}
-body.aneira-luxe-diary .diary-font-list label{min-height:38px!important}
-body.aneira-luxe-diary .diary-paper .diary-ink{
-  line-height:var(--diary-reference-rule-step,34px)!important;
-}
-
-@media(max-width:600px){
- body.aneira-luxe-diary[data-diary-view="write"] .diary-world{padding:2px 7px 4px!important;gap:3px!important}
- body.aneira-luxe-diary[data-diary-view="write"] .diary-view-bar{flex-basis:40px!important;min-height:40px!important;height:40px!important}
- body.aneira-luxe-diary[data-diary-view="write"] .diary-spread .diary-editor-leaf:not([hidden]){gap:4px!important}
- body.aneira-luxe-diary[data-diary-view="write"] .diary-editor-head{flex-basis:39px!important;height:39px!important}
- body.aneira-luxe-diary[data-diary-view="write"] #diary-visible-title{height:39px!important;min-height:39px!important;max-height:39px!important}
- body.aneira-luxe-diary[data-diary-view="write"] .diary-editor-controls{flex-basis:35px!important;min-height:35px!important;height:35px!important}
- body.aneira-luxe-diary[data-diary-view="write"] .diary-guided-prompt{min-height:54px!important}
- body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls{flex-basis:44px!important;height:44px!important;min-height:44px!important}
- body.aneira-luxe-diary[data-diary-view="write"] .diary-bottom-controls>button{height:41px!important;min-height:41px!important;max-height:41px!important}
-}
-
-
-/* ANEIRA DIARY PAPER EDGE-TO-EDGE HOTFIX 2026-12-14.
-   ONLY page image sizing and protected writing-area alignment.
-   The six existing approved assets, fonts, prompts, toolbar and save API remain intact. */
-body.aneira-luxe-diary[data-diary-view="write"] .diary-pages {
-  width:100%!important;min-width:0!important;
-  padding:0!important;margin:0!important;
-  align-items:stretch!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper {
-  box-sizing:border-box!important;
-  width:100%!important;min-width:100%!important;max-width:100%!important;
-  flex:0 0 100%!important;
-  align-self:stretch!important;
-  background-color:transparent!important;
-  background-position:center center!important;
-  background-size:100% 100%!important;
-  background-repeat:no-repeat!important;
-  border:0!important;
-  margin:0!important;
-  overflow:hidden!important;
-  padding:11% 7.3% 6%!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper .diary-ink {
-  box-sizing:border-box!important;
-  width:100%!important;max-width:100%!important;
-  min-width:0!important;
-  margin:0!important;padding:0!important;
-  background:transparent!important;
-}
-
-
-/* ANEIRA_DUAL_REPAIR_20261215 — ONLY writing-rule alignment and opening-book contrast/controls.
-   The approved mode order, title, stationery art, fonts, saved entries, and APIs are not changed. */
-
-/* Writing page: fill the full available width without altering the font.
-   Use the PAPER height as the reference for line spacing: the image already
-   has ruled lines, so the text baselines must track those same printed lines. */
-body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper{
- width:100%!important;min-width:100%!important;max-width:100%!important;
- flex:0 0 100%!important;align-self:stretch!important;
- margin:0!important;border:0!important;background-size:100% 100%!important;
- container-type:size!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper .diary-ink{
- width:100%!important;max-width:100%!important;margin:0!important;
- font-family:var(--handwriting)!important;
- line-height:6.10cqh!important;
- background:transparent!important;
-}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="rose_champagne"] .diary-ink{line-height:5.4cqh!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="plum_luxe"] .diary-ink{line-height:5.6cqh!important}
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="emerald_gold"] .diary-ink,
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="sapphire_royale"] .diary-ink,
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper[data-stationery="sunset_glow"] .diary-ink{line-height:5.6cqh!important}
-/* The top pen baseline was displaced from the first printed rule by the
-   prior 11%-of-width padding. Correct only that offset. */
-body.aneira-luxe-diary[data-diary-view="write"] .diary-pages>.diary-paper{
- padding:calc(11% + 22px) 7.3% 6%!important;
-}
-/* Number belongs inside the unornamented writing corner. */
-body.aneira-luxe-diary[data-diary-view="write"] .diary-paper-head{
- top:6%!important;right:12%!important;
-}
-
-/* Opening book: REMOVE the forced 1.27 brightness and the white color wash.
-   Keep the two illustrated page assets and 50/50 spread, and move buttons
-   into the gap just BELOW the artwork so the index entries are visible. */
-body.aneira-luxe-diary:has(#diary-choice:not([hidden])) #diary-choice{
- overflow:visible!important;
-}
-body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons{
- grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
- height:min(calc(100dvh - 102px),850px)!important;
- min-height:0!important;
- margin:0 auto 60px!important;
- overflow:visible!important;
-}
-body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons button{
- filter:brightness(.88) contrast(1.08) saturate(.94)!important;
- padding:0 4px!important;align-items:flex-end!important;
- background-image:url('/dashboard/aneira-diary-assets/index.webp')!important;
- background-position:center!important;background-size:100% 100%!important;
- background-repeat:no-repeat!important;
- background-blend-mode:normal!important;
- box-shadow:none!important;overflow:visible!important;
-}
-body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons button+button{
- background-image:url('/dashboard/aneira-diary-assets/champagne_gold.webp')!important;
-}
-body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-pill{
- position:relative!important;transform:translateY(calc(100% + 8px))!important;
- min-width:0!important;width:96%!important;min-height:43px!important;
- max-height:43px!important;padding:5px 6px!important;
- background:linear-gradient(#fff4d6,#e6b86b)!important;
- box-shadow:0 2px 6px #240a1e77!important;
- font:600 clamp(12px,3.2vw,16px)/1 Georgia,serif!important;
-}
-@media(max-width:600px){
- body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons{
-  height:calc(100dvh - 95px)!important;margin-bottom:53px!important;
- }
-}
+/* Opening book artwork stays intact. Buttons are real native clickable elements;
+   their images end before the actual visible pill, not a translated child. */
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .top,body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .tool-nav,body.aneira-luxe-diary:has(#diary-choice:not([hidden])) #diary-choice>h1,body.aneira-luxe-diary:has(#diary-choice:not([hidden])) #diary-choice>p{display:none!important}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-world{box-sizing:border-box!important;width:100%!important;max-width:970px!important;padding:5px 7px 7px!important;margin:0 auto!important}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) #diary-choice{box-sizing:border-box!important;width:100%!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons{box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:2px!important;width:100%!important;max-width:100%!important;height:min(86dvh,850px)!important;min-height:0!important;margin:0 auto!important;padding:0!important;overflow:visible!important;background:linear-gradient(90deg,#54233e,#ffdc85 50%,#54233e)!important;border:2px solid #e8b66c!important;border-radius:17px!important;box-shadow:0 3px 16px #180714b0!important}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons button{box-sizing:border-box!important;position:relative!important;display:block!important;min-width:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:none!important;transform:none!important;cursor:pointer!important;overflow:visible!important;touch-action:manipulation!important}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons button:before{content:''!important;position:absolute!important;inset:0 0 60px!important;display:block!important;pointer-events:none!important;background-image:url('/dashboard/aneira-diary-assets/index.webp')!important;background-size:100% 100%!important;background-repeat:no-repeat!important;border-radius:13px 2px 2px 13px!important;filter:brightness(.91) contrast(1.05)!important}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons button+button:before{background-image:url('/dashboard/aneira-diary-assets/champagne_gold.webp')!important;border-radius:2px 13px 13px 2px!important}
+body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons .diary-choice-pill{box-sizing:border-box!important;position:absolute!important;left:3%!important;right:3%!important;bottom:6px!important;width:94%!important;min-width:0!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding:7px 3px!important;transform:none!important;border-radius:999px!important;border:1px solid #c99948!important;background:linear-gradient(#ffeec7,#e3b363)!important;color:#4c1d3b!important;display:flex!important;align-items:center!important;justify-content:center!important;pointer-events:none!important;white-space:normal!important;text-align:center!important;font:600 clamp(11px,3vw,17px)/1.1 Georgia,serif!important;box-shadow:0 2px 6px #1b071a78!important}
+@media(max-width:600px){body.aneira-luxe-diary:has(#diary-choice:not([hidden])) .diary-choice-buttons{height:calc(100dvh - 105px)!important}}
 
 '''
 
