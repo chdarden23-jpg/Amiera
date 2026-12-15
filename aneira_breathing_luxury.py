@@ -531,7 +531,7 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
 
     assert "ANEIRA_BREATHING_IMMERSIVE_V4" in css
     assert "active_white_lighting" not in css
-    assert "rgba(255,255,255,calc(.45 + var(--breath,0)*.48))" in css
+    assert "rgba(255,255,255,calc(.45 + var(--breath-light,.72)*.48))" in css
     assert "/recovery-studio/sleep-breathing-suite/phoenix.webp" in css
     assert "/recovery-studio/sleep-breathing-suite/butterfly.webp" in css
     assert "bb-cinematic-butterfly" in html and "bb-cinematic-phoenix" in html
