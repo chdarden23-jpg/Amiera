@@ -177,6 +177,7 @@ jobs:
                   ruleWidth:parseFloat(rules.width),ruleTop:parseFloat(rules.top),
                   grid:rules.backgroundImage,save:save.toJSON(),title:title.toJSON(),
                   footer:document.querySelector('.diary-bottom-controls').getBoundingClientRect().toJSON(),
+                  controls:[...document.querySelectorAll('.diary-bottom-controls>button')].map(x=>({id:x.id,rect:x.getBoundingClientRect().toJSON()})),
                   dateVisible:document.querySelector('#ref-date').getBoundingClientRect().width>0,
                   nav:getComputedStyle(document.querySelector('nav.tool-nav')).display,
                   scroll:document.documentElement.scrollWidth}
@@ -187,7 +188,10 @@ jobs:
               assert.ok(bodyLayout.ruleWidth>bodyLayout.paper.width*.70,'Ruling has zero or insufficient width');
               assert.ok(bodyLayout.grid.includes('repeating-linear-gradient'),'Ruling absent');
               assert.ok(bodyLayout.save.y>bodyLayout.paper.bottom,'Save must be below journal page');
-              assert.ok(bodyLayout.footer.y>bodyLayout.paper.bottom,'Appearance controls must be below writing');
+              assert.ok(bodyLayout.footer.y>=bodyLayout.paper.bottom-1,'Appearance controls container must follow writing page');
+              assert.equal(bodyLayout.controls.length,3,'Exactly three footer controls');
+              assert.ok(bodyLayout.controls.every(b=>Math.abs(b.rect.y-bodyLayout.controls[0].rect.y)<3),'Footer controls must share a single row');
+              assert.ok(bodyLayout.controls[0].rect.x<bodyLayout.controls[1].rect.x&&bodyLayout.controls[1].rect.x<bodyLayout.controls[2].rect.x,'Footer must be Theme | Handwriting | Save');
               assert.ok(bodyLayout.title.y<bodyLayout.paper.y,'Title must precede writing page');
               assert.ok(bodyLayout.dateVisible,'Date missing from journal header');
               assert.equal(bodyLayout.nav,'none','Unwanted tab navigation in editor');
