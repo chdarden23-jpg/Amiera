@@ -401,7 +401,7 @@ body.breathing-hub{overflow-x:clip;min-height:100svh}
     sync_anchor = "s.expand=Math.min(1,Math.max(0,x));"
     assert js.count(sync_anchor) == 1
     js = js.replace(sync_anchor,
-        sync_anchor + "\\n  stage.style.setProperty('--breath',s.expand.toFixed(4));", 1)
+        sync_anchor + "\n  stage.style.setProperty('--breath',s.expand.toFixed(4));", 1)
 
     # ANEIRA PHASE CHIME REMOVAL: retain ambient soundscapes and voice assets,
     # but disable the musical inhale/exhale boundary chimes permanently.
