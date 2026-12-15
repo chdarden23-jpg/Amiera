@@ -304,3 +304,26 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
  body.aneira-routines-luxe .ar-history>summary {height:43px;}
  body.aneira-routines-luxe .ar-footer-art {height:40px;}
 }
+
+
+/* MOBILE VIEWPORT DISTRIBUTION: use the existing empty routine area as the
+   flexible spacer, not a blank strip beneath the decorative footer.
+   Keep all existing artwork, typography, rows and interactions unchanged. */
+@media (max-width:600px) {
+ body.aneira-routines-luxe .aneira-routine-dashboard {
+   min-height:100dvh;
+   display:flex;
+   flex-direction:column;
+ }
+ body.aneira-routines-luxe .ar-today {
+   flex:1 0 auto;
+   display:flex;
+   flex-direction:column;
+ }
+ body.aneira-routines-luxe .ar-list {
+   flex:1 0 auto;
+ }
+ body.aneira-routines-luxe .ar-footer-art {
+   margin-top:auto;
+ }
+}
