@@ -156,6 +156,10 @@ def install_home_surgical_polish(root: Path) -> None:
     if not html_path.is_file() or not css_path.is_file():
         raise RuntimeError("ANEIRA home polish: canonical dashboard HTML/CSS not found")
     html = html_path.read_text(encoding="utf-8")
+    if 'data-approved-home-master="20261216"' in html:
+        from aneira_home_master import install_home_master
+        install_home_master(root)
+        return
     for rejected_copy in ("Make room for clarity.", "Personal insights and tracking"):
         html = html.replace(rejected_copy, "")
     css = css_path.read_text(encoding="utf-8")
@@ -218,3 +222,6 @@ def install_home_surgical_polish(root: Path) -> None:
     if "ANEIRA_MEMBER_HOME_CROWN_JEWEL_20261216" not in live_css:
         css_path.write_text(live_css.rstrip() + "\n" + (assets / "crown-home.css").read_text(encoding="utf-8"),encoding="utf-8")
 
+    # Layer in the approved raster artwork only after the existing home UI is installed.
+    from aneira_home_master import install_home_master
+    install_home_master(root)

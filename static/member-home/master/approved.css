@@ -1,0 +1,57 @@
+/* ANEIRA_APPROVED_ART_MASTER_20261216: separate approved decorative assets
+   and the existing live controls. No shared overrides. */
+html[data-aneira-layout="dashboard-index"]:has(body.aneira-member-home .am-master-stage){
+  background:radial-gradient(ellipse at 50% 0%,#3D1247,#1B0821 75%)!important;
+}
+html[data-aneira-layout="dashboard-index"] body.aneira-member-home:has(.am-master-stage){
+  background:transparent!important;
+  color:#FFF5E3;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-shell:has(.am-master-stage){
+  max-width:1024px!important;width:100%!important;padding:0 0 14px!important;margin:0 auto!important;
+}
+.aneira-member-home .am-master-stage{
+  isolation:isolate;position:relative;aspect-ratio:2/3;container-type:inline-size;
+  overflow:hidden;width:100%;line-height:1;
+}
+.aneira-member-home .am-master-stage .am-master-art,
+.aneira-member-home .am-master-stage .am-master-link{
+  position:absolute;display:block;box-sizing:border-box;margin:0;padding:0;
+}
+.aneira-member-home .am-master-stage .am-master-art{pointer-events:none;object-fit:fill;max-width:none!important}
+.aneira-member-home .am-master-stage .am-master-link{z-index:2;color:inherit;text-decoration:none;outline-offset:-2px}
+.aneira-member-home .am-master-stage .am-master-link:focus-visible{outline:2px solid #FFF2BA!important;outline-offset:-2px!important;border-radius:11px}
+.aneira-member-home .am-master-stage .am-master-sr,
+html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-shell:has(.am-master-stage) .am-bottom-grid>.am-panel>h2{
+  position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;
+  overflow:hidden!important;white-space:nowrap!important;clip-path:inset(50%)!important;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage #am-affirmation{
+  position:absolute!important;z-index:1;left:15.625%;right:15.52734375%;
+  top:15.0390625%;height:8.919270833333%;margin:0!important;padding:0!important;
+  min-height:0!important;max-height:none!important;overflow:auto!important;overscroll-behavior:contain;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  text-align:center!important;color:#3C1338!important;
+  font:700 4.04cqw/1.06 Georgia,"Times New Roman",serif!important;
+  display:block!important;align-content:center;overflow-wrap:anywhere;white-space:normal!important;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage #am-affirmation .am-daily-part,
+html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage #am-affirmation .am-daily-part-text{
+  display:block;background:transparent!important;border:0!important;box-shadow:none!important;
+  margin:0!important;padding:0!important;color:inherit!important;font:inherit!important;text-align:inherit!important;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage #am-affirmation .am-daily-part-heading,
+html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage #am-affirmation .am-daily-ground-lead{
+  font:600 2cqw/1.1 Georgia,serif!important;margin:0!important;padding:0!important;
+}
+.aneira-member-home .am-master-streak #am-checkin-streak-count{
+  display:block;position:absolute;top:50.2%;left:20%;width:60%;text-align:center;margin:0;
+  font:600 8.15cqw/.93 Georgia,"Times New Roman",serif;
+  color:#FFF0B3;text-shadow:0 .12cqw .14cqw #834828;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-shell:has(.am-master-stage) :is(.am-bottom-grid,#personal-records){
+  margin-inline:clamp(8px,2.8vw,28px)!important;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-shell:has(.am-master-stage) .am-bottom-grid{
+  margin-top:0!important;
+}
