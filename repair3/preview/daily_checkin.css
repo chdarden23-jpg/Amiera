@@ -386,39 +386,31 @@ html body .checkin-shell #result .panel-heading h2 {
     var(--checkin-opt-rim) border-box;
 }
 
-/* Antique-gold presentation frame, affirmation only. No new DOM or controls. */
+
+/* Carved gilt frame: engraved vine rails and raised acanthus corner relief.
+   Only drawn around the existing result. Decorative and pointer-inert. */
 html[data-aneira-layout] body .checkin-shell #result:not([hidden]),
 html body .checkin-shell #result:not([hidden]) {
-  --affirmation-frame-rim:linear-gradient(133deg,#8D5A27 0%,#D4A45C 7%,#FFF0BF 17%,#B47D36 31%,#855522 43%,#F5D591 57%,#BB8540 68%,#785020 84%,#E3B66B 94%,#FFF0B5 100%);
+  --gilt-ornament: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22144%22%20height%3D%22144%22%20viewBox%3D%220%200%20144%20144%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22gold%22%20x2%3D%22.48%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23fff0b6%22%2F%3E%3Cstop%20offset%3D%22.23%22%20stop-color%3D%22%23dab268%22%2F%3E%3Cstop%20offset%3D%22.46%22%20stop-color%3D%22%2384521e%22%2F%3E%3Cstop%20offset%3D%22.59%22%20stop-color%3D%22%23deaf59%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23ffe6a5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2386521c%22%2F%3E%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22dark%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23a87536%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%234d2e15%22%2F%3E%3Cstop%20offset%3D%22.71%22%20stop-color%3D%22%2370481e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23513117%22%2F%3E%3C%2FlinearGradient%3E%0A%3Cpath%20id%3D%22rail%22%20d%3D%22M45%2012H99%22%2F%3E%3Cpath%20id%3D%22vine%22%20d%3D%22M46%2014q6-8%2013%200t13%200t13%200t13%200%22%2F%3E%0A%3Cpath%20id%3D%22leaf%22%20d%3D%22M0%200Q4-6%2013-4Q9-1%207%203Q4%205%200%200Z%22%2F%3E%0A%3Cg%20id%3D%22railArt%22%3E%0A%3Cuse%20href%3D%22%23rail%22%20stroke%3D%22%2335200e%22%20stroke-width%3D%2220%22%2F%3E%3Cuse%20href%3D%22%23rail%22%20stroke%3D%22url%28%23dark%29%22%20stroke-width%3D%2217%22%2F%3E%0A%3Cpath%20d%3D%22M45%204H99M45%2019H99%22%20stroke%3D%22%23d7ae67%22%20stroke-width%3D%221.7%22%2F%3E%0A%3Cpath%20d%3D%22M45%207H99M45%2022H99%22%20stroke%3D%22%239d6830%22%20stroke-width%3D%221%22%2F%3E%0A%3Cuse%20href%3D%22%23vine%22%20fill%3D%22none%22%20stroke%3D%22%2324150a%22%20stroke-width%3D%223.7%22%20transform%3D%22translate%280%201.7%29%22%2F%3E%3Cuse%20href%3D%22%23vine%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gold%29%22%20stroke-width%3D%222.2%22%2F%3E%0A%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate%2846%2013%29%20scale%28.66%20.79%29%22%20fill%3D%22url%28%23gold%29%22%20stroke%3D%22%23513015%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2217%22%20r%3D%221.15%22%20fill%3D%22%23e7bf76%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate%2859%2013%29%20scale%28.66%20.79%29%22%20fill%3D%22url%28%23gold%29%22%20stroke%3D%22%23513015%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2267%22%20cy%3D%2217%22%20r%3D%221.15%22%20fill%3D%22%23e7bf76%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate%2872%2013%29%20scale%28.66%20.79%29%22%20fill%3D%22url%28%23gold%29%22%20stroke%3D%22%23513015%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2217%22%20r%3D%221.15%22%20fill%3D%22%23e7bf76%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate%2885%2013%29%20scale%28.66%20.79%29%22%20fill%3D%22url%28%23gold%29%22%20stroke%3D%22%23513015%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2293%22%20cy%3D%2217%22%20r%3D%221.15%22%20fill%3D%22%23e7bf76%22%2F%3E%3C%2Fg%3E%0A%3Cg%20id%3D%22corner%22%3E%0A%3Cpath%20d%3D%22M3%2048V26Q3%203%2026%203H48V22H29Q22%2022%2022%2030V48Z%22%20fill%3D%22url%28%23dark%29%22%20stroke%3D%22%23422510%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M6%2048V26Q6%206%2026%206H48M19%2048V30Q19%2019%2030%2019H48%22%20fill%3D%22none%22%20stroke%3D%22%23dbb36b%22%20stroke-width%3D%221.7%22%2F%3E%0A%3Cpath%20d%3D%22M11%2047V29Q10%2021%2017%2016Q24%2010%2030%2011H47%22%20fill%3D%22none%22%20stroke%3D%22%23edd192%22%20stroke-width%3D%221.2%22%2F%3E%0A%3Cpath%20d%3D%22M9%2044Q8%2028%2018%2019Q28%209%2044%209Q35%2013%2029%2021Q36%2020%2041%2024Q29%2023%2024%2030Q27%2033%2025%2041Q22%2035%2017%2034Q12%2036%209%2044Z%22%20fill%3D%22url%28%23gold%29%22%20stroke%3D%22%233b210f%22%20stroke-width%3D%221.25%22%2F%3E%0A%3Cpath%20d%3D%22M7%2026Q2%2016%2012%2010Q19%205%2026%208Q21%2012%2015%2013Q10%2018%207%2026ZM11%2028Q10%2017%2021%2014Q29%2010%2037%2014Q29%2016%2024%2021Q20%2025%2011%2028ZM23%2031Q30%2025%2038%2030Q32%2030%2029%2036Q23%2037%2023%2031Z%22%20fill%3D%22url%28%23gold%29%22%20stroke%3D%22%23674019%22%20stroke-width%3D%221%22%2F%3E%0A%3Cpath%20d%3D%22M12%2043Q12%2017%2040%2012M17%2032Q25%2017%2038%2022M19%2027Q26%2025%2032%2030%22%20fill%3D%22none%22%20stroke%3D%22%23f3d697%22%20stroke-width%3D%221.05%22%20opacity%3D%22.92%22%2F%3E%0A%3Cpath%20d%3D%22M14%2034C18%2025%2025%2026%2028%2031C31%2036%2024%2040%2022%2035C21%2033%2024%2032%2025%2034M26%2018C33%2014%2038%2016%2039%2020C39%2024%2034%2026%2032%2022C31%2020%2034%2019%2035%2020%22%20fill%3D%22none%22%20stroke%3D%22%233b2513%22%20stroke-width%3D%223.9%22%20stroke-linecap%3D%22round%22%20transform%3D%22translate%28.6%201%29%22%2F%3E%0A%3Cpath%20d%3D%22M14%2034C18%2025%2025%2026%2028%2031C31%2036%2024%2040%2022%2035C21%2033%2024%2032%2025%2034M26%2018C33%2014%2038%2016%2039%2020C39%2024%2034%2026%2032%2022C31%2020%2034%2019%2035%2020%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gold%29%22%20stroke-width%3D%222.65%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M7%2020Q7%2010%2018%207M10%2024Q12%2013%2025%2011%22%20fill%3D%22none%22%20stroke%3D%22%23fff0bb%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Ccircle%20cx%3D%2219%22%20cy%3D%2220%22%20r%3D%223.3%22%20fill%3D%22%2357330f%22%2F%3E%3Ccircle%20cx%3D%2218.7%22%20cy%3D%2219.5%22%20r%3D%222.15%22%20fill%3D%22%23f0cc7e%22%2F%3E%3Cpath%20d%3D%22M17.6%2019.7q0-1.5%201.7-1.2%22%20fill%3D%22none%22%20stroke%3D%22%23fff0ba%22%20stroke-width%3D%22.72%22%2F%3E%0A%3C%2Fg%3E%3C%2Fdefs%3E%3Cuse%20href%3D%22%23railArt%22%20transform%3D%22rotate%280%2072%2072%29%22%2F%3E%3Cuse%20href%3D%22%23railArt%22%20transform%3D%22rotate%2890%2072%2072%29%22%2F%3E%3Cuse%20href%3D%22%23railArt%22%20transform%3D%22rotate%28180%2072%2072%29%22%2F%3E%3Cuse%20href%3D%22%23railArt%22%20transform%3D%22rotate%28270%2072%2072%29%22%2F%3E%3Cuse%20href%3D%22%23corner%22%20transform%3D%22rotate%280%2072%2072%29%22%2F%3E%3Cuse%20href%3D%22%23corner%22%20transform%3D%22rotate%2890%2072%2072%29%22%2F%3E%3Cuse%20href%3D%22%23corner%22%20transform%3D%22rotate%28180%2072%2072%29%22%2F%3E%3Cuse%20href%3D%22%23corner%22%20transform%3D%22rotate%28270%2072%2072%29%22%2F%3E%3C%2Fsvg%3E");
   background:
     radial-gradient(ellipse at 3% 0%,#FFF1CBEF 0%,#FFF1CB00 57%) padding-box,
     radial-gradient(ellipse at 100% 100%,#CE88B897 0%,#CE88B800 70%) padding-box,
     linear-gradient(151deg,#FFF6E4 0%,#F7DEE9 48%,#E5C1DC 100%) padding-box,
-    var(--affirmation-frame-rim) border-box!important;
-  border-width:5px!important;
-  padding:16px 14px 12px;
-  box-shadow:inset 0 0 0 1px #FFF2C9,inset 0 0 0 2px #AC773E91,
-    inset 0 -5px 16px #985B9229,0 0 0 1px #E7C387,0 0 0 3px #754819,
-    0 0 25px #E2AF5A62,0 21px 54px #160B2378!important;
-}
-html body .checkin-shell #result:not([hidden])::before {
-  content:"";
-  position:absolute;
-  inset:4px;
-  border:1px solid #BD884F94;
-  border-radius:13px;
-  box-shadow:inset 0 0 0 1px #FFF3CCC4;
-  pointer-events:none;
+    linear-gradient(155deg,#8C5A2B,#D8AC67 33%,#5C3719 78%,#C28F43) border-box!important;
+  border-radius:17px;
+  overflow:auto;
+  box-shadow:0 0 0 5px #482D19,0 0 0 7px #B4864E,0 14px 48px #1209189C,0 0 33px #E4AF584D!important;
+  padding:28px 24px 24px;
 }
 html body .checkin-shell #result:not([hidden])::after {
   content:"";
   position:absolute;
-  inset:3px 12px;
-  border-radius:14px;
-  background:
-    radial-gradient(ellipse at 0 0,#FFF4CE 0 2px,#B88142 2.4px 3.2px,transparent 3.7px) left top/12px 12px no-repeat,
-    radial-gradient(ellipse at 100% 0,#FFF4CE 0 2px,#B88142 2.4px 3.2px,transparent 3.7px) right top/12px 12px no-repeat,
-    radial-gradient(ellipse at 0 100%,#FFF4CE 0 2px,#B88142 2.4px 3.2px,transparent 3.7px) left bottom/12px 12px no-repeat,
-    radial-gradient(ellipse at 100% 100%,#FFF4CE 0 2px,#B88142 2.4px 3.2px,transparent 3.7px) right bottom/12px 12px no-repeat;
+  inset:0;
+  border:36px solid transparent;
+  border-image-source:var(--gilt-ornament);
+  border-image-slice:48;
+  border-image-width:36px;
+  border-image-repeat:round;
   pointer-events:none;
 }
+html body .checkin-shell #result:not([hidden]) .close-result{z-index:2}
