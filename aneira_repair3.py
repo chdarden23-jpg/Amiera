@@ -28,3 +28,10 @@ def install_daily_checkin(root: Path) -> None:
             raise RuntimeError(f"Repair #3 aborted: preview missing: {filename}")
     for filename in FILES:
         (dashboard / filename).write_bytes((HERE / "repair3" / "preview" / filename).read_bytes())
+
+    # The deployed app serves /static from the extracted runtime, not the repo.
+    # Publish only this page's locally hosted font and adjacent license.
+    font_path = Path(root) / "static" / "fonts" / "checkin"
+    font_path.mkdir(parents=True, exist_ok=True)
+    for asset in ("cormorant-garamond-600.woff2", "OFL.txt"):
+        (font_path / asset).write_bytes((HERE / "static" / "fonts" / "checkin" / asset).read_bytes())

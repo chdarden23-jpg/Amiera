@@ -172,3 +172,125 @@ html body .choice-dialog {
   background:radial-gradient(ellipse at 50% 0%,#FFFFFF 0%,#FFFDF9 34%,#FDF2F5 72%,#F9E6EC 100%) padding-box,linear-gradient(132deg,#FFFBEA,#E7BE68 32%,#B98736 58%,#FFF3C7) border-box;
   box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px #b9823b27,0 18px 44px #16041c7a;
 }
+
+
+/* Daily Check-In only: layered rose/champagne light and a compact phone form. */
+@font-face {
+  font-family:"ANEIRA Cormorant Garamond";
+  src:url("/static/fonts/checkin/cormorant-garamond-600.woff2") format("woff2");
+  font-style:normal;font-weight:600;font-display:swap;
+}
+html:has(.checkin-shell),html[data-aneira-layout]:has(.checkin-shell),body:has(.checkin-shell) {
+  background:
+    radial-gradient(ellipse at 12% 11%,#FFF3DCC9 0%,transparent 36%),
+    radial-gradient(ellipse at 88% 26%,#EEAAC7A8 0%,transparent 53%),
+    radial-gradient(ellipse at 18% 80%,#DC9BBB70 0%,transparent 58%),
+    linear-gradient(157deg,#F4D1DE 0%,#F8E6ED 41%,#E9C2D7 73%,#FFF0D8 100%)!important;
+}
+.checkin-shell {
+  --checkin-opt-ivory:
+    radial-gradient(ellipse at 0% 0%,#FFFDF1D9 0%,#FFFDF100 49%),
+    radial-gradient(ellipse at 100% 100%,#D99BBE52 0%,#D99BBE00 68%),
+    linear-gradient(152deg,#FFF7EC 0%,#F8E4EA 45%,#EDCBDE 100%);
+  --checkin-opt-rim:linear-gradient(134deg,#FFF9DA 0%,#F3D184 19%,#B8893B 43%,#FFF0B8 68%,#BE8E42 100%);
+  --checkin-opt-shadow:inset 0 1px 0 #FFF7E8,inset 0 -2px 5px #9D527B26,0 2px 6px #87533228,0 7px 17px -5px #A965854F;
+}
+html[data-aneira-layout] body .checkin-shell .panel:not(#result),
+html body .checkin-shell .panel:not(#result),
+html[data-aneira-layout] body .checkin-shell #result:not([hidden]),
+html body .checkin-shell #result:not([hidden]) {
+  background:var(--checkin-opt-ivory) padding-box,var(--checkin-opt-rim) border-box!important;
+  background-clip:padding-box,padding-box,padding-box,border-box!important;
+  background-origin:padding-box,padding-box,padding-box,border-box!important;
+}
+html[data-aneira-layout] body .checkin-shell .app-title h1,html body .checkin-shell .app-title h1,
+html[data-aneira-layout] body .checkin-shell .panel h2,html body .checkin-shell .panel h2,
+html body .choice-dialog h2 {
+  font-family:"ANEIRA Cormorant Garamond",Georgia,serif!important;font-weight:600!important;
+}
+.checkin-shell .app-head {
+  background:radial-gradient(ellipse at 18% 4%,#FFEFCCB3,transparent 61%),
+    linear-gradient(120deg,#FDF0DE94,#EAC0D54D 62%,#F6D2D761);
+}
+html[data-aneira-layout] body .checkin-shell .field :is(input,textarea,select),
+html body .checkin-shell .field :is(input,textarea,select) {
+  background:linear-gradient(156deg,#FFFCF4 0%,#FBEBF1 56%,#F3DAE7 100%) padding-box,var(--checkin-opt-rim) border-box!important;
+}
+.checkin-shell .meter {
+  background:linear-gradient(160deg,#FFF5DE 0%,#F8E2E9 66%,#F1D5E4 100%) padding-box,var(--checkin-opt-rim) border-box;
+}
+html[data-aneira-layout] body .checkin-shell #submit,html body .checkin-shell #submit {
+  background:linear-gradient(179deg,#FFF8D2 0%,#FBE09D 22%,#E8B861 55%,#C08B37 100%) padding-box,var(--checkin-opt-rim) border-box!important;
+  box-shadow:inset 0 1px 0 #FFFCEB,inset 0 -2px 4px #8A5E1859,0 3px 8px #B9853B5E,0 0 15px #F5CC8066!important;
+}
+.checkin-shell .close-result {background:linear-gradient(154deg,#FFFDF6,#F4DBE5);}
+@media(max-width:700px) {
+  .checkin-shell{gap:4px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .checkin-shell .app-head{padding:3px 6px;gap:7px}
+  .checkin-shell .brand-label{line-height:1.12}
+  html body .checkin-shell .app-title h1{font-size:26px!important;line-height:1!important;margin-top:1px}
+  .checkin-shell .patterns-btn{padding-block:3px!important;min-height:27px}
+  #daily-form,.primary-grid,.checkin-shell .focus-panel,.checkin-shell .reflection-panel{gap:4px}
+  html[data-aneira-layout] body .checkin-shell .panel:not(#result),html body .checkin-shell .panel:not(#result){padding:5px 6px}
+  .checkin-shell .panel-heading{margin-bottom:1px;gap:3px}
+  html body .checkin-shell .panel:not(#result) h2{font-size:17px!important;line-height:1.02!important}
+  .checkin-shell .hint{line-height:1.1;margin-top:1px}
+  .checkin-shell .chips{gap:3px}
+  .checkin-shell .chip,.checkin-shell .option-trigger{min-height:28px;padding-block:3px!important}
+  .checkin-shell .focus-chips{grid-template-rows:repeat(2,minmax(28px,auto))}
+  .checkin-shell .field{line-height:1.15}
+  .checkin-shell .field :is(input,textarea,select){margin-top:2px;padding-block:4px!important}
+  .checkin-shell .field textarea,.checkin-shell .reflection-panel textarea{min-height:37px!important;height:37px;line-height:1.2!important}
+  .checkin-shell .meters{gap:2px}
+  .checkin-shell .meter{grid-template-rows:auto 17px;padding-block:2px}
+  .checkin-shell .sleep :is(input,select){min-height:30px}
+  .checkin-shell .submit-area{gap:4px}
+  html body .checkin-shell #submit{min-height:38px;padding:5px 13px}
+}
+
+@media(max-width:700px) {
+  html:has(.checkin-shell){-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html[data-aneira-layout] body .checkin-shell .field :is(input,textarea,select),
+  html body .checkin-shell .field :is(input,textarea,select){padding:4px 6px!important;margin-top:2px}
+  html body .checkin-shell .field textarea{line-height:1.2!important}
+  html body .checkin-shell #other-feeling{height:42px;min-height:42px!important}
+  .checkin-shell .field textarea{resize:vertical}
+}
+@media(max-width:430px) and (max-height:700px) {
+  .checkin-shell{gap:3px}
+  .checkin-shell .app-head{padding-block:1px}
+  .checkin-shell .app-back{width:31px;height:31px}
+  html body .checkin-shell .app-title h1{font-size:24px!important}
+  #daily-form,.primary-grid{gap:3px}
+  html[data-aneira-layout] body .checkin-shell .panel:not(#result),html body .checkin-shell .panel:not(#result){padding-block:4px;gap:2px}
+  .checkin-shell .feelings-content,.checkin-shell .chips{gap:2px}
+  .checkin-shell .chip,.checkin-shell .option-trigger{min-height:27px}
+  .checkin-shell .focus-chips{grid-template-rows:repeat(2,minmax(27px,auto))}
+  .checkin-shell .focus-panel>.field{margin-top:1px}
+  html body .checkin-shell .panel:not(#result) h2{font-size:16px!important}
+  html body .checkin-shell .reflection-panel h2{text-wrap:balance}
+  .checkin-shell .sleep :is(input,select){min-height:28px}
+  .checkin-shell #custom-focus,.checkin-shell #reflection{height:34px;min-height:34px!important}
+  html body .checkin-shell #submit{min-height:38px}
+}
+@media(max-width:430px) and (max-height:630px) {
+  html body .checkin-shell .focus-panel .panel-heading>div{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+  html body .checkin-shell .focus-panel .panel-heading .hint{margin:0}
+  .checkin-shell .app-head{padding-block:0}
+  .checkin-shell .submit-area{margin-top:-1px}
+  html body .checkin-shell #submit{min-height:36px}
+}
+@media(max-width:430px) and (max-height:630px) {
+  .checkin-shell{padding-bottom:max(2px,env(safe-area-inset-bottom))}
+}
+
+/* Paint the canvas only once so the bottom of the form has no color seam. */
+body:has(.checkin-shell){background:transparent!important}
+/* The shared responsive stylesheet is loaded after this file; keep overrides local. */
+@media(max-width:430px) and (max-height:700px) {
+  html[data-aneira-layout] body .checkin-shell .chip {min-height:27px}
+  html[data-aneira-layout] body .checkin-shell #submit {min-height:38px;padding:5px 13px}
+}
+@media(max-width:430px) and (max-height:630px) {
+  html[data-aneira-layout] body .checkin-shell #submit {min-height:36px}
+}
