@@ -49,6 +49,16 @@ class AneiraCognitiveIntelligenceEngine:
         "organizing", "reshaping", "rearranging", "reset", "calm", "hopeful", "peace",
     }
 
+    MOOD_NEED_INFERENCE: Dict[str, str] = {
+        "anxious": "Nervous System Reset", "stressed": "Nervous System Reset",
+        "overwhelmed": "Nervous System Reset", "tense": "Nervous System Reset",
+        "tired": "Relief", "drained": "Relief", "exhausted": "Relief",
+        "focused": "Momentum", "motivated": "Momentum", "driven": "Momentum",
+        "confident": "Decisiveness", "calm": "Grounding", "peaceful": "Grounding",
+        "grateful": "Grounding", "happy": "Grounding", "hopeful": "Focus",
+        "excited": "Focus",
+    }
+
     NEED_TEMPLATES: Dict[str, str] = {
         "Mental Clarity": "My mind is clear and steady as I focus on {anchor}.",
         "Hard Boundary": "I protect my peace with calm boundaries while honoring {anchor}.",
@@ -140,10 +150,26 @@ class AneiraCognitiveIntelligenceEngine:
         return f"{', '.join(clean[:-1])}, and {clean[-1]}"
 
     @classmethod
+    def _infer_need(cls, data: FullCheckInPayload) -> str:
+        explicit_needs = [n.strip() for n in data.needs if n and n.strip()]
+        if explicit_needs:
+            return explicit_needs[0]
+        if data.stress_level >= 7:
+            return "Nervous System Reset"
+        if data.clarity_level <= 4:
+            return "Mental Clarity"
+        for mood in data.moods:
+            inferred = cls.MOOD_NEED_INFERENCE.get(mood.strip().lower())
+            if inferred:
+                return inferred
+        if data.energy_level >= 7:
+            return "Momentum"
+        return "Grounding"
+
+    @classmethod
     def synthesize(cls, data: FullCheckInPayload) -> Dict[str, Any]:
         moods = [m.strip() for m in data.moods if m and m.strip()]
-        needs = [n.strip() for n in data.needs if n and n.strip()]
-        primary_need = needs[0] if needs else "Grounding"
+        primary_need = cls._infer_need(data)
 
         feeling_clause = cls._second_person_clause(data.feeling_freestyle)
         forward_clause = cls._second_person_clause(data.looking_forward_to)
@@ -151,10 +177,12 @@ class AneiraCognitiveIntelligenceEngine:
 
         focus_parts = [f.strip().lower() for f in data.focus_areas if f and f.strip()]
         specific = cls._clean(data.specific_focus).lower()
-        if specific and specific not in focus_parts:
+        if specific and focus_parts:
+            focus_label = f"{specific} ({cls._join_list(focus_parts[:2])})"
+        elif specific:
             focus_label = specific
         else:
-            focus_label = cls._join_list(focus_parts[:2])
+            focus_label = cls._join_list(focus_parts[:3])
 
         tokens = set(
             re.findall(
@@ -162,48 +190,47 @@ class AneiraCognitiveIntelligenceEngine:
                 f"{' '.join(moods)} {data.feeling_freestyle} {data.looking_forward_to}".lower(),
             )
         )
-        high_load = data.stress_level >= 7 or bool(tokens & cls.HIGH_LOAD_WORDS)
+        high_load = data.stress_level >= 6 or bool(tokens & cls.HIGH_LOAD_WORDS)
         high_drive = data.clarity_level >= 6 or data.energy_level >= 6 or bool(tokens & cls.DRIVE_WORDS)
-        low_rest = data.sleep_hours < 6.5 or cls._clean(data.sleep_quality).lower() in {"poor", "fair", "low"}
 
-        mood_text = cls._join_list(moods[:3])
-        need_text = cls._join_list(needs[:2]) or "grounding"
+        mood_text = cls._join_list(moods[:4])
+        sleep_quality_clean = cls._clean(data.sleep_quality).lower() or "steady"
 
         if mood_text and feeling_clause:
-            s1 = f"You are moving through a {mood_text} state while {feeling_clause}."
+            s1 = f"You are moving through a {mood_text} state today while {feeling_clause}."
         elif feeling_clause:
             s1 = f"Right now, you are {feeling_clause}."
         elif mood_text:
-            s1 = f"You are balancing {mood_text} energy today with clear self-awareness."
+            s1 = f"You are showing up with {mood_text} energy and clear self-awareness today."
         else:
             s1 = "You are checking in with steady self-awareness and clear intention today."
 
         focus_phrase = f" across {focus_label}" if focus_label else ""
+        biometric_context = (
+            f"with {data.clarity_level}/10 mental clarity, {data.energy_level}/10 energy, "
+            f"and {data.physical_well_being}/10 physical steadiness after {data.sleep_hours:g} hours of {sleep_quality_clean} sleep"
+        )
+
         if high_load and high_drive:
             s2 = (
-                f"Even with real stress on your plate, your {data.clarity_level}/10 mental clarity and "
-                f"{data.energy_level}/10 energy are channeling that momentum{focus_phrase} toward {need_text}."
+                f"Even while holding {data.stress_level}/10 stress, you are pairing {biometric_context} "
+                f"to channel your focus{focus_phrase} toward {primary_need.lower()}."
             )
         elif high_load:
             s2 = (
-                f"Carrying that weight takes real strength, and honoring {need_text}{focus_phrase} "
-                f"gives your body and mind room to steady."
+                f"Carrying {data.stress_level}/10 stress takes real bandwidth, and honoring {primary_need.lower()}{focus_phrase} "
+                f"{biometric_context} gives your nervous system space to reset."
             )
         else:
             s2 = (
-                f"With {data.clarity_level}/10 clarity and {data.physical_well_being}/10 physical steadiness, "
-                f"centering on {need_text}{focus_phrase} keeps your energy aligned with what matters most."
+                f"Operating {biometric_context}, centering on {primary_need.lower()}{focus_phrase} "
+                f"keeps your momentum intentional and grounded."
             )
 
         if forward_clause:
-            rest_note = (
-                f" Especially after {data.sleep_hours:g} hours of {cls._clean(data.sleep_quality).lower() or 'steady'} rest, looking "
-                if low_rest
-                else " Looking "
-            )
-            s3 = f"{rest_note.lstrip()}ahead to {forward_clause} gives today a grounding, restorative anchor."
+            s3 = f"Looking ahead to {forward_clause} anchors your day in something restorative and meaningful."
         else:
-            s3 = "Taking today one deliberate step at a time keeps your momentum steady and protected."
+            s3 = "Taking today one deliberate priority at a time keeps your energy aligned and protected."
 
         daily_mirror = f"{s1} {s2} {s3}"
 
@@ -221,6 +248,7 @@ class AneiraCognitiveIntelligenceEngine:
         grounding_affirmation = cls._compact_affirmation(raw_affirmation)
 
         return {
+            "ok": True,
             "daily_mirror": daily_mirror,
             "grounding_affirmation": grounding_affirmation,
             "affirmation": grounding_affirmation,
@@ -286,13 +314,16 @@ def compose_daily(*args: Any, **kwargs: Any) -> Dict[str, Any]:
     mirror = result["daily_mirror"]
     grounding = result["grounding_affirmation"]
     # Preserve the existing persistence contract and readable historical record.
-    return dict(result, mirror_text=mirror, lead_in="Grounding Affirmation",
+    # Stable identifiers for the existing save transaction; no legacy synthesis.
+    identity = hashlib.sha256((payload.user_id + "|" + payload.entry_date).encode("utf-8")).hexdigest()[:20]
+    return dict(result, mirror_id="MIR-" + identity, grounding_id="GRD-" + identity,
+                theme=result["primary_need"], mirror_text=mirror, lead_in="Grounding Affirmation",
                 grounding_text=grounding,
                 full_text=mirror + "\n\nGrounding Affirmation\n" + grounding,
                 affirmation_version=3)
 
 
-_JS_RENDER_V3 = r"""/* ANEIRA_AFFIRMATION_V3_RENDER */
+_JS_RENDER_V3 = r"""/* ANEIRA_AFFIRMATION_V2_RENDER: compatible renderer contract. ANEIRA_AFFIRMATION_V3_RENDER */
 function renderAffirmation(raw){
   const el=$('affirmation');
   let mirror='',grounding='',value='';
@@ -331,8 +362,8 @@ def _prepare_renderer(root: Path):
         raise RuntimeError("Daily Check-In fill renderer changed.")
     script = script.replace(anchor, _JS_RENDER_V3 + anchor, 1)
     for old, new in (
-        ("$('affirmation').textContent=record.affirmation;", "renderAffirmation(record.affirmation);"),
-        ("$('affirmation').textContent=data.affirmation;", "renderAffirmation(data.affirmation);"),
+        ("$('affirmation').textContent=record.affirmation;", "renderAffirmation(record.daily_mirror && record.grounding_affirmation ? record : record.affirmation);"),
+        ("$('affirmation').textContent=data.affirmation;", "renderAffirmation(data.daily_mirror && data.grounding_affirmation ? data : data.affirmation);"),
     ):
         if script.count(old) != 1:
             raise RuntimeError("Daily Check-In affirmation rendering contract changed.")
