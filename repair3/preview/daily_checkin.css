@@ -294,3 +294,94 @@ body:has(.checkin-shell){background:transparent!important}
 @media(max-width:430px) and (max-height:630px) {
   html[data-aneira-layout] body .checkin-shell #submit {min-height:36px}
 }
+
+/* Check-In and its existing result: matching rose-violet and champagne lighting.
+   Keep distances, touch targets, flow, and submission behavior from the mobile pass. */
+html:has(.checkin-shell),html[data-aneira-layout]:has(.checkin-shell) {
+  background:
+    radial-gradient(ellipse at 8% 3%,#FFF4DADF 0%,#FFF4DA00 44%),
+    radial-gradient(ellipse at 97% 36%,#CB85B785 0%,#CB85B700 53%),
+    radial-gradient(ellipse at 9% 92%,#AC6EB184 0%,#AC6EB100 52%),
+    linear-gradient(145deg,#E5ABD0 0%,#F7DCE4 29%,#D9ADD0 69%,#F9E5C8 100%)!important;
+}
+.checkin-shell {
+  --checkin-opt-ivory:
+    radial-gradient(ellipse at 2% 0%,#FFF3D5DE 0%,#FFF3D500 48%),
+    radial-gradient(ellipse at 100% 100%,#BA78B557 0%,#BA78B500 71%),
+    linear-gradient(147deg,#FFF4E8 0%,#F4DCE9 48%,#DEBAD8 100%);
+  --checkin-opt-rim:linear-gradient(132deg,#FFFCDF 0%,#FBE3A5 17%,#B8873C 39%,#FFE9A9 63%,#C99A53 82%,#FFF2CB 100%);
+  --checkin-opt-shadow:inset 0 1px 0 #FFFAEA,inset 0 -3px 8px #743E7A25,0 2px 5px #57305321,0 8px 19px -7px #69386760;
+}
+.checkin-shell .app-head {
+  background:
+    radial-gradient(ellipse at 8% 12%,#FFF4D9E6 0%,#FFF4D900 55%),
+    linear-gradient(119deg,#FFF0D36B 0%,#F9DFE88C 55%,#D7A4CA85 100%);
+}
+html[data-aneira-layout] body .checkin-shell .field :is(input,textarea,select),
+html body .checkin-shell .field :is(input,textarea,select) {
+  background:linear-gradient(151deg,#FFF8E8 0%,#F8E7EE 52%,#EBD0E7 100%) padding-box,var(--checkin-opt-rim) border-box!important;
+}
+.checkin-shell .meter {
+  background:linear-gradient(157deg,#FFF1D6 0%,#F7DFE8 57%,#E8CADF 100%) padding-box,var(--checkin-opt-rim) border-box;
+}
+html[data-aneira-layout] body .checkin-shell .chip:not([aria-pressed="true"]),
+html body .checkin-shell .chip:not([aria-pressed="true"]) {
+  background:linear-gradient(171deg,#FFF8E9 0%,#FAEAF1 43%,#E9CFE8 100%) padding-box,var(--checkin-opt-rim) border-box!important;
+}
+html[data-aneira-layout] body .checkin-shell .chip[aria-pressed="true"],
+html body .checkin-shell .chip[aria-pressed="true"] {
+  background:linear-gradient(168deg,#F6C1CE 0%,#D173A4 25%,#AA4C83 61%,#773263 100%) padding-box,var(--checkin-opt-rim) border-box!important;
+}
+body:has(.checkin-shell #result:not([hidden]))::before {
+  background:
+    radial-gradient(ellipse at 11% 12%,#713C86A6 0%,#713C8600 51%),
+    radial-gradient(ellipse at 91% 88%,#A555A177 0%,#A555A100 54%),
+    linear-gradient(149deg,#211030E8 0%,#361844E0 49%,#190D29ED 100%);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+html[data-aneira-layout] body .checkin-shell #result:not([hidden]),
+html body .checkin-shell #result:not([hidden]) {
+  background:
+    radial-gradient(ellipse at 3% 0%,#FFF1CBEF 0%,#FFF1CB00 57%) padding-box,
+    radial-gradient(ellipse at 100% 100%,#CE88B897 0%,#CE88B800 70%) padding-box,
+    linear-gradient(151deg,#FFF6E4 0%,#F7DEE9 48%,#E5C1DC 100%) padding-box,
+    var(--checkin-opt-rim) border-box!important;
+  box-shadow:inset 0 1px 0 #FFF8E9,inset 0 0 0 1px #FFF0C288,inset 0 -5px 16px #985B9229,
+    0 0 28px #F0BE7A46,0 21px 54px #160B236F!important;
+  padding:20px 18px 16px;
+}
+html[data-aneira-layout] .checkin-shell #result .panel-heading,
+html body .checkin-shell #result .panel-heading{margin:3px 20px 5px}
+html[data-aneira-layout] .checkin-shell #result .panel-heading h2,
+html body .checkin-shell #result .panel-heading h2 {
+  font:600 clamp(16px,4.6vw,21px)/1.08 "ANEIRA Cormorant Garamond",Georgia,serif!important;
+  letter-spacing:.012em;text-transform:none;color:#65345D!important;
+  text-wrap:balance;
+}
+.checkin-shell #result #affirmation {color:#321B37;line-height:1.5}
+.checkin-shell #result #affirmation .aneira-v2-label {
+  font:600 clamp(24px,6.8vw,31px)/1.06 "ANEIRA Cormorant Garamond",Georgia,serif;
+  color:#3A1744;margin:0 0 6px;
+}
+.checkin-shell #result #affirmation .aneira-v2-label:nth-child(3) {
+  border:0;padding-top:12px;
+  background:linear-gradient(90deg,#CF9F4C00,#CF9F4C 25%,#F0C676 50%,#CF9F4C 75%,#CF9F4C00) top center/92% 1px no-repeat;
+}
+.checkin-shell #result #affirmation .aneira-v2-text{color:#321B37;font-weight:400;margin-bottom:11px}
+.checkin-shell #result #affirmation .aneira-v2-text:last-child {
+  border:1px solid transparent;
+  background:
+    radial-gradient(ellipse at 4% 0%,#FFF8DECF 0%,#FFF8DE00 59%) padding-box,
+    linear-gradient(145deg,#FDF0EB 0%,#F4D9E9 51%,#E6C2E2 100%) padding-box,
+    var(--checkin-opt-rim) border-box;
+  box-shadow:inset 0 1px 0 #FFF4E5,inset 0 -3px 8px #A262A01D,0 4px 13px #75416E23;
+  font-weight:500;margin-bottom:0;
+}
+.checkin-shell #result .close-result{
+  background:linear-gradient(150deg,#FFF6DE 0%,#F7E3EC 53%,#DEB6D9 100%);
+  box-shadow:inset 0 1px 0 #FFF8E7,0 2px 6px #77326329;color:#411D49
+}
+.checkin-shell #result .affirmation-actions a:first-child {
+  background:linear-gradient(155deg,#FFFAE9 0%,#F7E3EE 57%,#E5C4E3 100%) padding-box,
+    var(--checkin-opt-rim) border-box;
+}
