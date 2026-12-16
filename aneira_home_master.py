@@ -95,3 +95,6 @@ def install_home_master(root: Path):
     if new!=html:html_path.write_text(new,encoding="utf-8")
     if "ANEIRA_APPROVED_ART_MASTER_20261216" not in css:
         css_path.write_text(css.rstrip()+"\n"+(source/"approved.css").read_text(encoding="utf-8"),encoding="utf-8")
+    # Install the approved lower artwork after the unchanged upper presentation.
+    from aneira_home_lower_master import install_home_lower_master
+    install_home_lower_master(Path(root))
