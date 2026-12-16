@@ -84,3 +84,91 @@ html[data-aneira-layout] .checkin-shell #result .panel-heading h2,.checkin-shell
 @media(max-width:700px){.date-line{display:none}.checkin-shell{padding:max(5px,env(safe-area-inset-top)) 7px max(8px,env(safe-area-inset-bottom));gap:5px}.checkin-shell .app-head{padding:6px 7px}.summary-row{gap:4px}#daily-form,.primary-grid{gap:5px}html[data-aneira-layout] body .checkin-shell .panel,body .checkin-shell .panel{padding:8px 6px;gap:3px;border-radius:14px}.panel-heading{margin-bottom:3px}.hint{font-size:10px}.chips{gap:3px}.checkin-shell .chip{min-height:29px}.focus-chips{grid-template-rows:repeat(2,minmax(29px,auto))}.focus-panel>.field{margin-top:4px}.meters{gap:3px}.meter{padding:3px 4px}.field{font-size:11px}.checkin-shell .field :is(input,select,textarea){padding:7px 6px!important}}
 @media(max-width:360px){.checkin-shell .streak,.checkin-shell .streak .micro,.checkin-shell .streak strong{font-size:11px!important}.checkin-shell #focus :is(.chip,.option-trigger){font-size:11.5px!important;padding-inline:1px!important;letter-spacing:-.06em}.checkin-shell .patterns-btn{font-size:11px!important;padding-inline:6px}.summary,.streak{gap:3px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ANEIRA Daily Check-In optical restoration — light sister, surface only.
+   Preserve grid, control dimensions, dialog behavior and all functional rules. */
+.checkin-shell {
+  --checkin-opt-rim:linear-gradient(132deg,#FFFBEA 0%,#FCE7A6 17%,#BE8B36 43%,#FFF3C7 70%,#D0A14A 100%);
+  --checkin-opt-ivory:radial-gradient(ellipse 100% 80% at 48% -8%,#FFFFFF 0%,#FFFCF8 37%,#FDF0F3 79%,#F9E7EC 100%);
+  --checkin-opt-shadow:inset 0 1px 0 #ffffff, inset 0 -2px 4px #b9823b27, 0 2px 5px #9a6a3f26, 0 8px 22px -6px #8e3d5a35;
+}
+/* Match the existing page-scoped important declarations and beat the later
+   shared panel rules. Do not touch the common responsive/desktop files. */
+html[data-aneira-layout] body .checkin-shell .panel:not(#result),
+html body .checkin-shell .panel:not(#result) {
+  isolation:isolate;
+  background:var(--checkin-opt-ivory) padding-box,var(--checkin-opt-rim) border-box!important;
+  border:1.5px solid transparent!important;
+  box-shadow:var(--checkin-opt-shadow)!important;
+}
+html body .checkin-shell .panel:not(#result)::before {
+  content:"";position:absolute;inset:1px 1px auto;height:42%;
+  border-radius:inherit;
+  background:linear-gradient(180deg,#ffffffa8 0%,#fff9ec35 52%,#ffffff00 100%);
+  pointer-events:none;z-index:-1;
+}
+html body .checkin-shell .panel:not(#result)::after {
+  content:"";position:absolute;left:14%;right:14%;bottom:1px;height:1px;
+  background:linear-gradient(90deg,transparent,#e7bd6b80,transparent);
+  pointer-events:none;z-index:-1;
+}
+html[data-aneira-layout] body .checkin-shell .app-title h1,
+html body .checkin-shell .app-title h1 {
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-weight:500!important;
+  text-shadow:0 1px 0 #ffffff,0 2px 9px #c9963b24;
+}
+html[data-aneira-layout] body .checkin-shell .panel h2,
+html body .checkin-shell .panel h2 {
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-weight:500!important;
+}
+html[data-aneira-layout] body .checkin-shell .chip,
+html body .checkin-shell .chip,
+html body .choice-dialog .chip {
+  position:relative;isolation:isolate;
+  background:linear-gradient(177deg,#FFFFFF 0%,#FFFDFA 23%,#FDF1F5 60%,#F2DCE5 100%) padding-box,linear-gradient(132deg,#FFFBEA,#FCE7A6 18%,#BE8B36 43%,#FFF3C7 72%,#D0A14A) border-box!important;
+  box-shadow:inset 0 1px 0 #ffffff,inset 0 -2px 3px #b8799838,0 2px 4px #8e3d5a26!important;
+}
+html body .checkin-shell .chip::before,
+html body .choice-dialog .chip::before,
+html body .checkin-shell #submit::before,
+html body .checkin-shell .option-trigger::before {
+  content:"";position:absolute;inset:1px 3px auto;height:44%;border-radius:999px;
+  background:linear-gradient(180deg,#ffffff8c 0%,#ffffff00 100%);
+  pointer-events:none;z-index:-1;
+}
+html[data-aneira-layout] body .checkin-shell .chip[aria-pressed=true],
+html body .checkin-shell .chip[aria-pressed=true],
+html body .choice-dialog .chip[aria-pressed=true] {
+  background:linear-gradient(178deg,#F8B2C1 0%,#E7839B 24%,#C54B69 60%,#A83252 100%) padding-box,linear-gradient(132deg,#FFFBEA,#E7BE68 32%,#B98736 58%,#FFF3C7) border-box!important;
+  box-shadow:inset 0 1px 0 #fff2f5cc,inset 0 -2px 4px #84223c73,0 3px 8px #b8426047!important;
+  color:#fff!important;
+}
+html[data-aneira-layout] body .checkin-shell :is(.patterns-btn,.option-trigger),
+html body .checkin-shell :is(.patterns-btn,.option-trigger) {
+  position:relative;isolation:isolate;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFFDF9 26%,#F7E8CE 100%) padding-box,var(--checkin-opt-rim) border-box!important;
+  box-shadow:inset 0 1px 0 #ffffff,inset 0 -2px 3px #c9963b24,0 2px 6px #b8893430!important;
+}
+html[data-aneira-layout] body .checkin-shell .field :is(input,textarea,select),
+html body .checkin-shell .field :is(input,textarea,select) {
+  background:linear-gradient(180deg,#FFFEFC 0%,#FFFDF9 56%,#FAEEF0 100%) padding-box,var(--checkin-opt-rim) border-box!important;
+  box-shadow:inset 0 2px 5px #5c2a4416,inset 0 -1px 0 #ffffff,0 1px 0 #ffffffc0!important;
+}
+html[data-aneira-layout] body .checkin-shell #submit,
+html body .checkin-shell #submit {
+  position:relative;isolation:isolate;
+  background:linear-gradient(180deg,#FFF0B9 0%,#FCE7A6 19%,#E7BE68 48%,#C9963B 100%) padding-box,var(--checkin-opt-rim) border-box!important;
+  box-shadow:inset 0 1.5px 0 #fffceef0,inset 0 -2px 4px #8a5e188c,0 3px 6px #996a3030,0 8px 18px -4px #c9963b65!important;
+  font-weight:600!important;
+}
+html[data-aneira-layout] body .checkin-shell #result:not([hidden]),
+html body .checkin-shell #result:not([hidden]) {
+  background:var(--checkin-opt-ivory) padding-box,var(--checkin-opt-rim) border-box!important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px #b9823b27,0 18px 44px #16041c7a!important;
+}
+html body .choice-dialog {
+  background:radial-gradient(ellipse at 50% 0%,#FFFFFF 0%,#FFFDF9 34%,#FDF2F5 72%,#F9E6EC 100%) padding-box,linear-gradient(132deg,#FFFBEA,#E7BE68 32%,#B98736 58%,#FFF3C7) border-box;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px #b9823b27,0 18px 44px #16041c7a;
+}
