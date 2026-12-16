@@ -108,6 +108,13 @@ jobs:
                               assert r.status==200,('Logic page',r.status)
                               assert p.locator('#el-title').is_visible()
                               assert p.locator('#el-form').is_visible()
+                              assert p.locator('#el-thought').get_attribute('placeholder') == 'What thought do you need a reality Check on right now? Give me the thought and any important background information.'
+                              assert p.locator('#el-analyze').text_content().strip() == 'Reality Check'
+                              assert p.locator('.el-approved-portrait').evaluate('(img) => img.complete && img.naturalWidth === 420')
+                              assert p.evaluate("async () => { await document.fonts.ready; return [...document.fonts].some(f => f.family.includes('ANEIRA Reality Cormorant') && f.status === 'loaded'); }")
+                              assert p.locator('#el-title').evaluate("(el) => getComputedStyle(el).fontFamily.includes('ANEIRA Reality Cormorant')")
+                              assert p.locator('#el-analyze').evaluate("(el) => getComputedStyle(el).backgroundImage.includes('linear-gradient')")
+                              assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
                               assert p.locator('[href="/dashboard/"]').count()==1
                               assert p.locator('link[href="/dashboard/emotion_logic_base.css"]').count()==1
                               assert p.locator('link[href="/dashboard/rumination_hub.css"]').count()==0
@@ -121,6 +128,7 @@ jobs:
                               p.locator('#el-new').click()
                               assert p.locator('#el-output').is_hidden()
                               assert p.locator('#el-thought').input_value()==''
+                              assert p.locator('#el-analyze').text_content().strip() == 'Reality Check'
                               assert not errors,('Standalone Logic JS errors',width,errors)
                               p.close()
                               print('BROWSER_PASS',width,height,'Rumination two tools and independent Logic analyze/Vault/new',flush=True)

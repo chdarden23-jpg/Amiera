@@ -70,7 +70,7 @@ jobs:
               assert "gemini-3.8-flash" in backend
               assert "gemini-2.5-flash" not in backend
               assert "FERNET" in backend
-              assert 'State the emotion you' in (dash/'emotion_logic_standalone.html').read_text()
+              assert 'What thought do you need a reality Check on right now? Give me the thought and any important background information.' in (dash/'emotion_logic_standalone.html').read_text()
               assert 'rb-logic-card' in (dash/'emotion_logic_standalone.html').read_text()
               assert 'class="emotion-logic-tool emotion-logic-standalone"' in PAGE
               assert 'emotion_logic_base.css' in PAGE and 'emotion_logic_standalone.css' in PAGE

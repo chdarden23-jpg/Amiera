@@ -20,21 +20,21 @@ PAGE = """<!doctype html>
 <body class="emotion-logic-tool emotion-logic-standalone">
 <div class="rb-shell">
 <header class="el-top">
- <a class="el-back" href="/dashboard/" aria-label="Return to My ANEIRA">‹ <span>My ANEIRA</span></a>
- <strong class="el-wordmark">ANEIRA</strong>
+ <a class="el-back" href="/dashboard/" aria-label="Return to My ANEIRA">HOME</a>
+ <strong class="el-wordmark"><span class="el-lotus" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 64 48" width="40" height="32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M32 42C16 31 21 15 32 3c11 12 16 28 0 39Z"/><path d="M31 42C12 40 5 27 8 14c12 3 20 13 23 28Z"/><path d="M33 42c19-2 26-15 23-28-12 3-20 13-23 28Z"/><path d="M32 42C17 47 8 44 2 34c13-4 23 0 30 8Z"/><path d="M32 42c15 5 24 2 30-8-13-4-23 0-30 8Z"/></svg></span>ANEIRA</strong>
 </header>
 <div class="el-rule" aria-hidden="true"></div>
 <main id="rb-panel-logic">
 <section class="rb-card rb-logic-card" aria-labelledby="el-title">
  <div class="rb-atelier-heading">
-  <div class="rb-eyebrow">ANEIRA</div>
+  <img class="el-approved-portrait" src="/static/emotion-logic/approved-portrait.webp" width="420" height="241" alt="ANEIRA smiling, with black curly hair and a red pullover hoodie" fetchpriority="high">
   <h1 id="el-title">Emotion vs. Logic</h1>
  </div>
  <form id="el-form">
   <label for="el-thought" class="el-visually-hidden">State the emotion and any background information</label>
   <textarea id="el-thought" required minlength="1" maxlength="20000" rows="6"
-   placeholder="State the emotion you're feeling. Include background information as needed."></textarea>
-  <button class="rb-primary el-submit" id="el-analyze" type="submit">Strip to Objective Logic <span aria-hidden="true">→</span></button>
+   placeholder="What thought do you need a reality Check on right now? Give me the thought and any important background information."></textarea>
+  <button class="rb-primary el-submit" id="el-analyze" type="submit">Reality Check</button>
  </form>
 </section>
 <section id="el-output" class="rb-result" aria-label="Emotion versus logic analysis" hidden>
@@ -175,6 +175,35 @@ body.emotion-logic-tool.emotion-logic-standalone{
  border-color:rgba(197,160,89,.76)!important;
 }
 .emotion-logic-standalone .el-footer{justify-content:center}
+/* Approved Reality Check entry artwork and scoped visual presentation. */
+@font-face{font-family:'ANEIRA Reality Cormorant';src:url('/static/emotion-logic/cormorant-garamond-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;}
+html:has(body.emotion-logic-standalone),body.emotion-logic-tool.emotion-logic-standalone{
+ background:radial-gradient(ellipse at 73% 35%, rgba(110,34,126,.28), transparent 66%),linear-gradient(145deg,#1A0727,#290C38 60%,#1A0727)!important;
+ color:#FAF8F5!important;
+}
+.emotion-logic-standalone .rb-shell{box-sizing:border-box;width:min(100%,620px)!important;max-width:620px!important;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px))!important;margin:0 auto!important;}
+.emotion-logic-standalone .el-top{padding:0 5.2%;min-height:clamp(48px,12.7vw,80px);background:linear-gradient(145deg,#26062E,#2D1E3E 60%,#1A0727);}
+.emotion-logic-standalone .el-wordmark{order:-1;display:flex;align-items:center;gap:.42em;color:#FAF8F5;font:600 clamp(22px,5.2vw,35px)/1 'ANEIRA Reality Cormorant';letter-spacing:.12em;text-shadow:none;}
+.emotion-logic-standalone .el-lotus{display:inline-flex;align-items:center;color:#E6BA65;}
+.emotion-logic-standalone .el-lotus svg{width:1.6em;height:1.2em;display:block;}
+.emotion-logic-standalone .el-back{color:#E5BF75;font:600 clamp(13px,3vw,20px)/1 'ANEIRA Reality Cormorant';}
+.emotion-logic-standalone .el-back:first-letter{font-size:inherit;}
+.emotion-logic-standalone .el-rule{margin:0;height:1px;background:linear-gradient(90deg,#C5A059,#E5BF75,#C5A059);}
+.emotion-logic-standalone #rb-panel-logic{padding:0!important;margin:0!important;}
+.emotion-logic-standalone #rb-panel-logic .rb-logic-card{padding:0 4% 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;}
+.emotion-logic-standalone #rb-panel-logic .rb-logic-card::before,.emotion-logic-standalone #rb-panel-logic .rb-logic-card::after{display:none!important;}
+.emotion-logic-standalone #rb-panel-logic .rb-atelier-heading{margin:0 -4.35% 3.8%!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:center;}
+.emotion-logic-standalone #rb-panel-logic .el-approved-portrait{display:block;width:100%;height:auto;aspect-ratio:420/241;object-fit:contain;margin:0;border:0;mask-image:linear-gradient(to bottom,#000 0%,#000 93%,transparent 100%);}
+.emotion-logic-standalone #el-title{position:relative;font:600 clamp(30px,9.2vw,55px)/1.04 'ANEIRA Reality Cormorant'!important;color:#FAF8F5!important;margin:0!important;white-space:nowrap;letter-spacing:-.025em;text-shadow:0 1px 12px #26062E;}
+.emotion-logic-standalone #el-title::after{content:'';display:block;margin:3% auto 0;width:78%;height:2px;background:linear-gradient(90deg,transparent,#E5BF75,#FFF0B3,#E5BF75,transparent);box-shadow:0 0 9px rgba(229,191,117,.45);}
+.emotion-logic-standalone #el-form{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,5.4vw,34px);margin:0!important;}
+.emotion-logic-standalone #rb-panel-logic #el-thought{box-sizing:border-box;width:100%;min-height:clamp(205px,55vw,340px);height:clamp(205px,55vw,340px);margin:0!important;padding:6.5%;resize:vertical;border:2px solid #E5BF75!important;border-radius:clamp(16px,4.6vw,32px)!important;background:radial-gradient(ellipse at 53% 42%,rgba(110,34,126,.28),transparent 66%),linear-gradient(145deg,#2F0E3D,#370E46 60%,#26062E)!important;color:#FAF8F5!important;box-shadow:0 0 15px rgba(229,191,117,.28),inset 0 0 15px rgba(110,34,126,.24)!important;font:400 clamp(16px,4.1vw,25px)/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;caret-color:#FAF8F5;}
+.emotion-logic-standalone #el-thought::placeholder{color:#FAF8F5!important;opacity:1;font:italic 600 clamp(19px,4.8vw,30px)/1.2 'ANEIRA Reality Cormorant';}
+.emotion-logic-standalone #rb-panel-logic #el-analyze{width:78%!important;min-height:clamp(48px,13.5vw,80px);margin:0!important;border:1px solid #FFE6A4!important;border-radius:999px!important;background:linear-gradient(180deg,#FFF0B3,#E9B64B 49%,#C28A29)!important;color:#241027!important;box-shadow:0 0 17px rgba(229,191,117,.35)!important;font:600 clamp(21px,5.4vw,36px)/1 'ANEIRA Reality Cormorant'!important;text-transform:uppercase;}
+.emotion-logic-standalone .el-footer{display:none;}
+.emotion-logic-standalone #el-output,.emotion-logic-standalone #el-status{margin-left:4%;margin-right:4%;}
+@media(min-width:760px){.emotion-logic-standalone .rb-shell{width:min(620px,max(420px,57vh))!important;}.emotion-logic-standalone #el-title{font-size:clamp(38px,5.2vh,54px)!important;}.emotion-logic-standalone #rb-panel-logic #el-thought{height:clamp(220px,30vh,300px);min-height:220px;}.emotion-logic-standalone #el-thought::placeholder{font-size:clamp(22px,3.2vh,30px);}.emotion-logic-standalone .el-top{min-height:clamp(53px,7.4vh,80px);}.emotion-logic-standalone #rb-panel-logic #el-analyze{min-height:60px;}}
+
 """
 
 JS = r"""/* ANEIRA_STANDALONE_EMOTION_LOGIC_IRONCLAD_20261215
@@ -218,7 +247,7 @@ form.addEventListener('submit',async e=>{
   save.disabled=false;save.textContent='Save to Vault';
   output.hidden=false;
  }catch(error){message(error.message||'Analysis unavailable.');}
- finally{submit.disabled=false;submit.textContent='Strip to Objective Logic →';}
+ finally{submit.disabled=false;submit.textContent='Reality Check';}
 });
 save.addEventListener('click',async()=>{
  if(!entryId)return;
@@ -278,6 +307,14 @@ TILE_STYLE = r"""
 def install_standalone_emotion_logic(root: Path) -> None:
     root=Path(root)
     dashboard=root/'dashboard'
+    # Publish only the approved standalone-page artwork and existing licensed typeface.
+    assets = Path(__file__).resolve().parent / 'static'
+    target = root / 'static' / 'emotion-logic'
+    target.mkdir(parents=True, exist_ok=True)
+    for asset in ('approved-portrait.webp',):
+        (target / asset).write_bytes((assets / 'emotion-logic' / asset).read_bytes())
+    for asset in ('cormorant-garamond-600.woff2', 'OFL.txt'):
+        (target / asset).write_bytes((assets / 'fonts' / 'checkin' / asset).read_bytes())
     router=dashboard/'rumination_hub.py'
     index=dashboard/'index.html'
     home_style=dashboard/'member_home.css'
