@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Dict, List
 
-MARKER = "ANEIRA_CHECKIN_COGNITIVE_ENGINE_V3"
+MARKER = "ANEIRA_CHECKIN_COGNITIVE_ENGINE_V4"
 
 
 @dataclass
@@ -35,19 +35,8 @@ class FullCheckInPayload:
 
 
 class AneiraCognitiveIntelligenceEngine:
-    MAX_AFFIRMATION_CHARS = 145
-
-    HIGH_LOAD_WORDS = {
-        "overwhelmed", "stressed", "stress", "anxious", "heavy", "drained",
-        "exhausted", "tired", "frustrated", "tense", "pressure", "burnout",
-        "scattered", "foggy", "restless", "guarded", "hurt", "sad", "grief",
-    }
-
-    DRIVE_WORDS = {
-        "driven", "focused", "clarity", "clear", "ready", "determined",
-        "motivated", "productive", "steady", "strong", "building", "fixing",
-        "organizing", "reshaping", "rearranging", "reset", "calm", "hopeful", "peace",
-    }
+    MAX_AFFIRMATION_CHARS = 105
+    MAX_MIRROR_CHARS = 190
 
     MOOD_NEED_INFERENCE: Dict[str, str] = {
         "anxious": "Nervous System Reset", "stressed": "Nervous System Reset",
@@ -59,14 +48,14 @@ class AneiraCognitiveIntelligenceEngine:
         "excited": "Focus",
     }
 
-    NEED_TEMPLATES: Dict[str, str] = {
+    NEED_AFFIRMATIONS: Dict[str, str] = {
         "Mental Clarity": "My mind is clear and steady as I focus on {anchor}.",
         "Hard Boundary": "I protect my peace with calm boundaries while honoring {anchor}.",
         "Nervous System Reset": "I slow my breath, release tension, and ground myself for {anchor}.",
         "Momentum": "One deliberate step at a time carries me steadily toward {anchor}.",
-        "Decisiveness": "I trust my clarity, choose my next step, and move toward {anchor}.",
+        "Decisiveness": "I trust my clarity and move deliberately toward {anchor}.",
         "Relief": "I give myself permission to exhale and step lightly into {anchor}.",
-        "Grounding": "My calm focus today supports {anchor} and what matters most.",
+        "Grounding": "My calm focus today supports {anchor}.",
         "Focus": "I anchor my energy on one clear priority as I move toward {anchor}.",
     }
 
@@ -78,30 +67,6 @@ class AneiraCognitiveIntelligenceEngine:
         return re.sub(r"\s+", " ", ascii_only).strip().rstrip(".!? ")
 
     @classmethod
-    def _second_person_clause(cls, raw_text: str) -> str:
-        text = cls._clean(raw_text)
-        if not text:
-            return ""
-        text = re.sub(
-            r"^(the\s+feeling\s+after|feeling\s+after|i\s+am|i'm|im|"
-            r"i\s+feel\s+like\s+i'm|i\s+feel\s+like\s+i\s+am|i\s+feel|feeling|"
-            r"today\s+i'm|today\s+i\s+am|just|really)\s+",
-            "",
-            text,
-            flags=re.IGNORECASE,
-        )
-        for pattern, repl in [
-            (r"\bI'm\b", "you are"), (r"\bI am\b", "you are"),
-            (r"\bI've\b", "you have"), (r"\bI have\b", "you have"),
-            (r"\bI'll\b", "you will"), (r"\bI will\b", "you will"),
-            (r"\bI\b", "you"), (r"\bmy\b", "your"),
-            (r"\bmine\b", "yours"), (r"\bmyself\b", "yourself"),
-            (r"\bme\b", "you"),
-        ]:
-            text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
-        return (text[0].lower() + text[1:]) if text else ""
-
-    @classmethod
     def _first_person_anchor(cls, raw_text: str) -> str:
         text = cls._clean(raw_text)
         if not text:
@@ -109,45 +74,35 @@ class AneiraCognitiveIntelligenceEngine:
         text = re.sub(
             r"^(the\s+feeling\s+after|i\s+am\s+looking\s+forward\s+to|"
             r"i'm\s+looking\s+forward\s+to|looking\s+forward\s+to|"
-            r"i\s+want\s+to|getting\s+to|to)\s+",
-            "",
-            text,
-            flags=re.IGNORECASE,
+            r"i\s+want\s+to|getting\s+to|to)\s+", "", text, flags=re.IGNORECASE,
         )
         text = re.sub(r"\byour\b", "my", text, flags=re.IGNORECASE)
         text = re.sub(r"\byou\b", "I", text, flags=re.IGNORECASE)
-        if len(text) > 56:
-            text = text[:56].rsplit(" ", 1)[0].rstrip(",;:")
+        # Keep user-entered punctuation from creating extra sentences.
+        text = re.split(r"[.!?](?:\s|$)", text, maxsplit=1)[0]
+        if len(text) > 54:
+            text = text[:54].rsplit(" ", 1)[0].rstrip(",;:")
         return (text[0].lower() + text[1:]) if text else "what matters most today"
 
     @classmethod
-    def _compact_affirmation(cls, text: str) -> str:
-        cleaned = re.sub(
-            r"\b(GROUNDING\s+AFFIRMATION|DAILY\s+AFFIRMATION)\s*:?\s*",
-            "",
-            text,
-            flags=re.IGNORECASE,
-        ).strip()
-        cleaned = re.sub(r"\s+", " ", cleaned)
-        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", cleaned) if s.strip()]
-        compact = " ".join(sentences[:2]) if sentences else cleaned
-        if len(compact) <= cls.MAX_AFFIRMATION_CHARS:
-            return compact
-        if sentences and len(sentences[0]) <= cls.MAX_AFFIRMATION_CHARS:
-            return sentences[0]
-        trimmed = compact[: cls.MAX_AFFIRMATION_CHARS - 1].rsplit(" ", 1)[0].rstrip(",;:")
-        return f"{trimmed}."
-
-    @staticmethod
-    def _join_list(items: List[str]) -> str:
-        clean = [i.strip().lower() for i in items if i and str(i).strip()]
-        if not clean:
+    def _second_person_phrase(cls, raw_text: str) -> str:
+        text = cls._clean(raw_text)
+        if not text:
             return ""
-        if len(clean) == 1:
-            return clean[0]
-        if len(clean) == 2:
-            return f"{clean[0]} and {clean[1]}"
-        return f"{', '.join(clean[:-1])}, and {clean[-1]}"
+        text = re.sub(
+            r"^(the\s+feeling\s+after|feeling\s+after|i\s+am|i'm|im|"
+            r"i\s+feel|feeling|just|really|looking\s+forward\s+to)\s+",
+            "", text, flags=re.IGNORECASE,
+        )
+        for pattern, repl in [
+            (r"\bI'm\b", "you are"), (r"\bI am\b", "you are"),
+            (r"\bI\b", "you"), (r"\bmy\b", "your"), (r"\bme\b", "you"),
+        ]:
+            text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
+        text = re.split(r"[.!?](?:\s|$)", text, maxsplit=1)[0]
+        if len(text) > 58:
+            text = text[:58].rsplit(" ", 1)[0].rstrip(",;:")
+        return (text[0].lower() + text[1:]) if text else ""
 
     @classmethod
     def _infer_need(cls, data: FullCheckInPayload) -> str:
@@ -167,91 +122,71 @@ class AneiraCognitiveIntelligenceEngine:
         return "Grounding"
 
     @classmethod
+    def extract_homepage_affirmation(cls, stored_text: str) -> str:
+        if not stored_text:
+            return ""
+        text = str(stored_text).strip()
+        match = re.search(r"(?:Grounding\s+Affirmation\s*:?|Ground in this affirmation for the day:|Carry this with you today:|Anchor your day with this:)\s*(.+)$", text, flags=re.IGNORECASE | re.DOTALL)
+        if match:
+            text = match.group(1).strip()
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+        single = sentences[-1] if len(sentences) > 1 and len(sentences[-1]) <= cls.MAX_AFFIRMATION_CHARS else (sentences[0] if sentences else text)
+        if len(single) > cls.MAX_AFFIRMATION_CHARS:
+            single = single[: cls.MAX_AFFIRMATION_CHARS - 1].rsplit(" ", 1)[0].rstrip(",;:") + "."
+        return single
+
+    @classmethod
     def synthesize(cls, data: FullCheckInPayload) -> Dict[str, Any]:
-        moods = [m.strip() for m in data.moods if m and m.strip()]
+        moods = [cls._clean(m).lower() for m in data.moods if m and m.strip()]
         primary_need = cls._infer_need(data)
-
-        feeling_clause = cls._second_person_clause(data.feeling_freestyle)
-        forward_clause = cls._second_person_clause(data.looking_forward_to)
         anchor = cls._first_person_anchor(data.looking_forward_to)
-
-        focus_parts = [f.strip().lower() for f in data.focus_areas if f and f.strip()]
+        forward_phrase = cls._second_person_phrase(data.looking_forward_to)
         specific = cls._clean(data.specific_focus).lower()
-        if specific and focus_parts:
-            focus_label = f"{specific} ({cls._join_list(focus_parts[:2])})"
-        elif specific:
-            focus_label = specific
+        focus_list = [cls._clean(f).lower() for f in data.focus_areas if f and f.strip()]
+        focus_label = specific or (", ".join(focus_list[:2]) if focus_list else "")
+        focus_label = re.split(r"[.!?](?:\s|$)", focus_label, maxsplit=1)[0]
+        if len(moods) >= 2:
+            mood_summary = f"{moods[0]} and {moods[1]}"
+        elif len(moods) == 1:
+            mood_summary = moods[0]
         else:
-            focus_label = cls._join_list(focus_parts[:3])
-
-        tokens = set(
-            re.findall(
-                r"[a-z]+",
-                f"{' '.join(moods)} {data.feeling_freestyle} {data.looking_forward_to}".lower(),
-            )
-        )
-        high_load = data.stress_level >= 6 or bool(tokens & cls.HIGH_LOAD_WORDS)
-        high_drive = data.clarity_level >= 6 or data.energy_level >= 6 or bool(tokens & cls.DRIVE_WORDS)
-
-        mood_text = cls._join_list(moods[:4])
-        sleep_quality_clean = cls._clean(data.sleep_quality).lower() or "steady"
-
-        if mood_text and feeling_clause:
-            s1 = f"You are moving through a {mood_text} state today while {feeling_clause}."
-        elif feeling_clause:
-            s1 = f"Right now, you are {feeling_clause}."
-        elif mood_text:
-            s1 = f"You are showing up with {mood_text} energy and clear self-awareness today."
+            mood_summary = "grounded"
+        if data.clarity_level >= 7 and data.stress_level >= 6:
+            state_phrase = "sharp mental clarity alongside active tension"
+        elif data.clarity_level >= 7:
+            state_phrase = "steady clarity and balanced energy"
+        elif data.stress_level >= 6:
+            state_phrase = "heightened stress that calls for a measured pace"
         else:
-            s1 = "You are checking in with steady self-awareness and clear intention today."
-
-        focus_phrase = f" across {focus_label}" if focus_label else ""
-        biometric_context = (
-            f"with {data.clarity_level}/10 mental clarity, {data.energy_level}/10 energy, "
-            f"and {data.physical_well_being}/10 physical steadiness after {data.sleep_hours:g} hours of {sleep_quality_clean} sleep"
-        )
-
-        if high_load and high_drive:
-            s2 = (
-                f"Even while holding {data.stress_level}/10 stress, you are pairing {biometric_context} "
-                f"to channel your focus{focus_phrase} toward {primary_need.lower()}."
-            )
-        elif high_load:
-            s2 = (
-                f"Carrying {data.stress_level}/10 stress takes real bandwidth, and honoring {primary_need.lower()}{focus_phrase} "
-                f"{biometric_context} gives your nervous system space to reset."
-            )
+            state_phrase = "a calm, measured rhythm"
+        focus_tail = f" across {focus_label}" if focus_label else ""
+        need = primary_need.lower()
+        if len(need) > 35 or re.search(r"[.!?]", need):
+            need = "what you need today"
+        s1 = f"You are meeting today with {mood_summary} energy and {state_phrase}{focus_tail}."
+        if forward_phrase:
+            s2 = f"Centering on {need} while looking ahead to {forward_phrase} keeps your day anchored."
         else:
-            s2 = (
-                f"Operating {biometric_context}, centering on {primary_need.lower()}{focus_phrase} "
-                f"keeps your momentum intentional and grounded."
-            )
-
-        if forward_clause:
-            s3 = f"Looking ahead to {forward_clause} anchors your day in something restorative and meaningful."
-        else:
-            s3 = "Taking today one deliberate priority at a time keeps your energy aligned and protected."
-
-        daily_mirror = f"{s1} {s2} {s3}"
-
-        template = cls.NEED_TEMPLATES.get(
-            primary_need,
-            "My calm focus today supports {anchor} and what matters most.",
-        )
-        raw_affirmation = template.format(anchor=anchor)
-        if len(raw_affirmation) > cls.MAX_AFFIRMATION_CHARS:
-            raw_affirmation = cls.NEED_TEMPLATES.get(
-                primary_need,
-                "My calm focus today supports what matters most, one steady step at a time.",
-            ).format(anchor="what matters most today")
-
-        grounding_affirmation = cls._compact_affirmation(raw_affirmation)
-
+            s2 = f"Centering on {need} one clear priority at a time keeps your momentum steady."
+        daily_mirror = f"{s1} {s2}"
+        if len(daily_mirror) > cls.MAX_MIRROR_CHARS:
+            daily_mirror = f"{s1} Honoring {need} today keeps your energy steady and protected."
+        # Enforce the actual hard cap without cutting a sentence or a word.
+        if len(daily_mirror) > cls.MAX_MIRROR_CHARS:
+            s1 = f"You are meeting today with {mood_summary} energy and {state_phrase}."
+            s2 = f"Honoring {need} today keeps your energy steady."
+            daily_mirror = f"{s1} {s2}"
+        if len(daily_mirror) > cls.MAX_MIRROR_CHARS or re.search(r"[.!?]", mood_summary):
+            daily_mirror = f"You are moving through today with {state_phrase}. Honoring {need} keeps your priorities clear."
+        template = cls.NEED_AFFIRMATIONS.get(primary_need, "My calm focus today supports {anchor}.")
+        affirmation = template.format(anchor=anchor)
+        if len(affirmation) > cls.MAX_AFFIRMATION_CHARS or len(re.findall(r"[.!?]", affirmation)) != 1:
+            affirmation = template.format(anchor="what matters most today")
+        if len(affirmation) > cls.MAX_AFFIRMATION_CHARS:
+            affirmation = affirmation[: cls.MAX_AFFIRMATION_CHARS - 1].rsplit(" ", 1)[0].rstrip(",;:") + "."
         return {
-            "ok": True,
-            "daily_mirror": daily_mirror,
-            "grounding_affirmation": grounding_affirmation,
-            "affirmation": grounding_affirmation,
+            "ok": True, "daily_mirror": daily_mirror,
+            "grounding_affirmation": affirmation, "affirmation": affirmation,
             "primary_need": primary_need,
         }
 
@@ -312,16 +247,16 @@ def compose_daily(*args: Any, **kwargs: Any) -> Dict[str, Any]:
     )
     result = AneiraCognitiveIntelligenceEngine.synthesize(payload)
     mirror = result["daily_mirror"]
-    grounding = result["grounding_affirmation"]
+    grounding = AneiraCognitiveIntelligenceEngine.extract_homepage_affirmation(result["grounding_affirmation"])
     # Preserve the existing persistence contract and readable historical record.
     # Stable identifiers for the existing save transaction; no legacy synthesis.
     identity = hashlib.sha256((payload.user_id + "|" + payload.entry_date).encode("utf-8")).hexdigest()[:20]
-    return dict(result, mirror_id="ai-mirror-" + identity, grounding_id="ai-ground-" + identity,
+    return dict(result, affirmation=grounding, grounding_affirmation=grounding, mirror_id="ai-mirror-" + identity, grounding_id="ai-ground-" + identity,
                 checkin_date=payload.entry_date, theme=result["primary_need"].lower().replace(" ", "_"),
                 mirror_text=mirror, lead_in="Grounding Affirmation",
                 grounding_text=grounding,
                 full_text=mirror + "\n\nGrounding Affirmation\n" + grounding,
-                affirmation_version=3)
+                affirmation_version=4)
 
 
 _JS_RENDER_V3 = r"""/* ANEIRA_AFFIRMATION_V2_RENDER: compatible renderer contract. ANEIRA_AFFIRMATION_V3_RENDER */
@@ -375,7 +310,52 @@ def _prepare_renderer(root: Path):
     if script.count(old_parser) != 1:
         raise RuntimeError("Daily Check-In submit parser contract changed.")
     script = script.replace(old_parser, new_parser, 1)
+    # Match the real 1..10 slider range; update after reopening saved values.
+    script = script.replace("(Number(slider.value)*10)+'%'", "((Number(slider.value)-Number(slider.min))/(Number(slider.max)-Number(slider.min))*100)+'%'")
+    script = script.replace("$(id+'-out').textContent=record[id]+'/10';", "$(id+'-out').textContent=record[id]+'/10';$(id).dispatchEvent(new Event('input'));")
     return path, script
+
+
+def _prepare_persistence(root: Path):
+    """Adapt only the two Daily Check-In functions; preserve the existing transaction."""
+    router = Path(root) / "dashboard" / "router.py"
+    source = router.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    targets = {"_save_checkin_and_affirmation", "universal_checkin_save"}
+    functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in targets]
+    if {n.name for n in functions} != targets:
+        raise RuntimeError("Daily Check-In persistence contract changed.")
+    class SeparateFields(ast.NodeTransformer):
+        def visit_Dict(self, node):
+            self.generic_visit(node)
+            for i, key in enumerate(node.keys):
+                if isinstance(key, ast.Constant) and key.value == "affirmation":
+                    value = node.values[i]
+                    if "full_text" in ast.unparse(value):
+                        node.values[i] = ast.parse("affirmation['grounding_affirmation']", mode="eval").body
+                        existing = {k.value for k in node.keys if isinstance(k, ast.Constant)}
+                        for name in ("daily_mirror", "grounding_affirmation"):
+                            if name not in existing:
+                                node.keys.append(ast.Constant(name))
+                                node.values.append(ast.parse("affirmation[" + repr(name) + "]", mode="eval").body)
+            return node
+    lines = source.splitlines(keepends=True)
+    for node in sorted(functions, key=lambda n: n.lineno, reverse=True):
+        if node.name == "_save_checkin_and_affirmation":
+            args = [arg.arg for arg in node.args.args]
+            if len(args) < 4 or args[2:4] != ["record", "affirmation"]:
+                raise RuntimeError("Daily Check-In transaction parameter contract changed.")
+            insertion = ast.parse("record = dict(record, affirmation=affirmation['grounding_affirmation'], daily_mirror=affirmation['daily_mirror'], grounding_affirmation=affirmation['grounding_affirmation'])").body[0]
+            at = 1 if ast.get_docstring(node) is not None else 0
+            node.body.insert(at, insertion)
+        node = SeparateFields().visit(node)
+        # Preserve decorators already present above def.
+        node.decorator_list = []
+        ast.fix_missing_locations(node)
+        lines[node.lineno-1:node.end_lineno] = [ast.unparse(node) + "\n"]
+    modified = "".join(lines)
+    ast.parse(modified)
+    return router, modified
 
 
 def install_checkin_freehand_affirmation(root: Path) -> None:
@@ -397,5 +377,7 @@ def install_checkin_freehand_affirmation(root: Path) -> None:
     modified = "".join(lines[:start]) + replacement + "".join(lines[definition.end_lineno:])
     ast.parse(modified)
     js_path, script = _prepare_renderer(root)
+    router, router_source = _prepare_persistence(root)
     target.write_text(modified, encoding="utf-8")
     js_path.write_text(script, encoding="utf-8")
+    router.write_text(router_source, encoding="utf-8")
