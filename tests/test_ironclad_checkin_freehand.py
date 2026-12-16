@@ -1,7 +1,7 @@
 """ANEIRA two-output Daily Check-In contract tests on ephemeral PostgreSQL.
 
 All identities and entries are synthetic. Preserves the existing encrypted
-storage and same-date retrieval behavior. This suite covers the V2 replacement,
+storage and same-date retrieval behavior. This suite covers the V4 concise replacement,
 including when the member did not type freehand feelings.
 """
 from __future__ import annotations
@@ -60,86 +60,61 @@ class CheckInV2Tests(unittest.TestCase):
             row = conn.execute("SELECT current_database() AS database_name").fetchone()
             assert row["database_name"], "Expected a real PostgreSQL session."
 
-    def test_01_gemini_creates_two_distinct_outputs(self):
-        member_text = "I'm overwhelmed at work and exhausted after my double shift."
-        mirror = ("You are carrying a heavy workload and your energy is stretched. "
-                  "Today calls for choosing priorities rather than meeting every demand.")
-        grounding = ("I can protect my attention and make meaningful progress "
-                     "without trying to solve everything.")
-        with patch.object(affirm, "_aneira_pre_freehand_compose_daily",
-                          return_value=base_response()):
-            with patch.object(affirm, "_aneira_two_part_gemini",
-                              return_value=(mirror, grounding)) as call:
-                result = affirm.compose_daily(
-                    self.user, checkin(member_text), "2026-12-14")
-        call.assert_called_once()
-        context = call.call_args.args[0]
-        self.assertEqual(context["member_words"], member_text)
-        self.assertIn("Work", context["focus"])
-        self.assertEqual(result["mirror_text"], mirror)
-        self.assertEqual(result["grounding_text"], grounding)
-        self.assertEqual(result["lead_in"], "Grounding Affirmation")
-        self.assertEqual(result["affirmation_version"], 2)
-        self.assertIn("\n\nGROUNDING AFFIRMATION\n", result["full_text"])
-        self.assertNotIn("Ground in this affirmation", result["full_text"])
-
-    def test_02_freehand_fallback_returns_grammatical_two_parts(self):
-        with patch.object(affirm, "_aneira_pre_freehand_compose_daily",
-                          return_value=base_response()):
-            with patch.object(affirm, "_aneira_two_part_gemini", return_value=None):
-                result = affirm.compose_daily(
-                    self.user, checkin("ugh work nonstop tired af"), "2026-12-14")
-        self.assertIn("Work", result["mirror_text"])
-        self.assertTrue(result["grounding_text"].startswith("I "))
-        self.assertNotIn("ugh", result["grounding_text"])
+    def test_01_revised_engine_returns_two_distinct_outputs(self):
+        result = affirm.compose_daily(self.user, checkin("I'm overwhelmed at work."), "2026-12-14")
+        self.assertEqual(result["affirmation_version"], 4)
+        self.assertEqual(result["daily_mirror"], result["mirror_text"])
+        self.assertEqual(result["grounding_affirmation"], result["grounding_text"])
+        self.assertEqual(result["affirmation"], result["grounding_text"])
+        self.assertNotEqual(result["mirror_text"], result["grounding_text"])
+        self.assertLessEqual(len(result["mirror_text"]), 190)
+        self.assertLessEqual(len(result["grounding_text"]), 105)
+        self.assertEqual(len(result["mirror_text"].split(". ")), 2)
         self.assertNotIn("/10", result["mirror_text"])
+        self.assertNotIn("Grounding Affirmation", result["affirmation"])
+        self.assertIn("\n\nGrounding Affirmation\n", result["full_text"])
+        self.assertTrue(result["mirror_id"])
+        self.assertTrue(result["grounding_id"])
+        self.assertEqual(result["checkin_date"], "2026-12-14")
+
+    def test_02_mood_need_inference(self):
+        result = affirm.compose_daily(self.user, checkin("", feelings=["Hopeful"], stress=2), "2026-12-14")
+        self.assertEqual(result["primary_need"], "Focus")
+        self.assertIn("hopeful", result["mirror_text"])
+        self.assertIn("finishing my report", result["grounding_text"])
 
     def test_03_blank_freehand_still_generates_both_parts(self):
-        with patch.object(affirm, "_aneira_pre_freehand_compose_daily",
-                          return_value=base_response()):
-            with patch.object(affirm, "_aneira_two_part_gemini", return_value=None):
-                result = affirm.compose_daily(self.user, checkin(" \n "), "2026-12-14")
-        self.assertEqual(result["affirmation_version"], 2)
+        result = affirm.compose_daily(self.user, checkin(" \n "), "2026-12-14")
         self.assertTrue(result["mirror_text"])
         self.assertTrue(result["grounding_text"])
-        self.assertNotIn("Ground in this affirmation", result["full_text"])
+        self.assertLessEqual(len(result["mirror_text"]), 190)
+        self.assertLessEqual(len(result["grounding_text"]), 105)
 
-    def test_04_invalid_llm_output_replaced_not_displayed(self):
-        invalid_mirror = "You selected stress 7/10 and physical well-being 6/10."
-        invalid_grounding = "Ground in this affirmation for the day:"
-        with patch.object(affirm, "_aneira_pre_freehand_compose_daily",
-                          return_value=base_response()):
-            with patch.object(affirm, "_aneira_two_part_gemini",
-                              return_value=(invalid_mirror, invalid_grounding)):
-                result = affirm.compose_daily(self.user, checkin(""), "2026-12-14")
-        self.assertNotIn("/10", result["mirror_text"])
-        self.assertNotIn("Ground in this affirmation", result["full_text"])
-        self.assertTrue(result["grounding_text"].startswith("I "))
+    def test_04_long_input_cannot_break_hard_caps(self):
+        from aneira_checkin_freehand import compose_daily
+        result = compose_daily({
+            "user_id": "synthetic", "moods": ["Motivated", "Happy"],
+            "specific_focus": "a very long focus " * 15,
+            "looking_forward_to": "finishing my report and " * 50,
+            "energy_level": 9, "clarity_level": 10, "stress_level": 6,
+        })
+        self.assertLessEqual(len(result["daily_mirror"]), 190)
+        self.assertLessEqual(len(result["grounding_affirmation"]), 105)
+        self.assertEqual(len(result["daily_mirror"].split(". ")), 2)
+        self.assertNotIn("/10", result["daily_mirror"])
+        self.assertEqual(result["grounding_affirmation"].count("."), 1)
+        self.assertTrue(result["grounding_affirmation"].endswith("."))
 
-    def test_05_gemini_response_contract_parses_two_fields(self):
-        mirror = ("You have a demanding day ahead, and your check-in shows that "
-                  "choosing one priority matters more than clearing the entire list.")
-        grounding = ("I can focus on what counts without taking responsibility "
-                     "for every unfinished demand.")
-        response = {"candidates": [{"content": {"parts": [
-            {"text": json.dumps({"mirror_text": mirror,
-                                 "grounding_text": grounding})}
-        ]}}]}
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "synthetic-test-key"}, clear=False):
-            with patch.object(affirm.urllib.request, "urlopen",
-                              return_value=io.BytesIO(json.dumps(response).encode())):
-                generated = affirm._aneira_two_part_gemini(
-                    affirm._aneira_v2_context(checkin("A lot to do at work")))
-        self.assertEqual(generated, (mirror, grounding))
+    def test_05_legacy_homepage_extraction(self):
+        from aneira_checkin_freehand import AneiraCognitiveIntelligenceEngine
+        text = "You are facing a demanding day. You can choose a priority.\n\nGROUNDING AFFIRMATION\nI choose one clear step."
+        self.assertEqual(AneiraCognitiveIntelligenceEngine.extract_homepage_affirmation(text), "I choose one clear step.")
 
     def test_06_postgres_atomic_save_and_reopen(self):
         day = "2026-12-14"
         freehand = "I feel nervous about work and need to focus."
         check = checkin(freehand)
-        with patch.object(affirm, "_aneira_pre_freehand_compose_daily",
-                          return_value=base_response(day)):
-            with patch.object(affirm, "_aneira_two_part_gemini", return_value=None):
-                generated = affirm.compose_daily(self.user, check, day)
+        generated = affirm.compose_daily(self.user, check, day)
         stamp = time.time()
         record_id = uuid.uuid4().hex
         record = {**check.model_dump(), "universal_version": 1,
@@ -148,8 +123,10 @@ class CheckInV2Tests(unittest.TestCase):
         saved = _save_checkin_and_affirmation(
             self.user, record_id, record, generated, day, stamp)
         self.assertEqual(saved["full_text"], generated["full_text"])
-        self.assertEqual(storage.load(self.user, "dashboard_checkin", record_id)
-                         ["other_feeling"], freehand)
+        persisted = storage.load(self.user, "dashboard_checkin", record_id)
+        self.assertEqual(persisted["other_feeling"], freehand)
+        self.assertEqual(persisted["affirmation"], generated["grounding_affirmation"])
+        self.assertEqual(persisted["daily_mirror"], generated["daily_mirror"])
         self.assertEqual(storage.load(self.user, original.KIND, day)
                          ["full_text"], generated["full_text"])
         reopened = affirm.load_daily(self.user, day)
@@ -157,27 +134,26 @@ class CheckInV2Tests(unittest.TestCase):
         self.assertEqual(reopened["grounding_text"], generated["grounding_text"])
         self.assertEqual(reopened["full_text"], generated["full_text"])
 
-    def test_07_different_checkins_do_not_get_same_fallback(self):
-        with patch.object(affirm, "_aneira_pre_freehand_compose_daily",
-                          return_value=base_response()):
-            with patch.object(affirm, "_aneira_two_part_gemini", return_value=None):
-                stressed = affirm.compose_daily(
-                    self.user, checkin("", feelings=["Stressed"],
-                                       focus=["Work"], stress=9), "2026-12-14")
-                hopeful = affirm.compose_daily(
-                    self.user, checkin("", feelings=["Hopeful"],
-                                       focus=["Health"], stress=2), "2026-12-14")
+    def test_07_different_checkins_generate_distinct_outputs(self):
+        stressed = affirm.compose_daily(
+            self.user, checkin("", feelings=["Stressed"],
+                               focus=["Work"], stress=9), "2026-12-14")
+        hopeful = affirm.compose_daily(
+            self.user, checkin("", feelings=["Hopeful"],
+                               focus=["Health"], stress=2), "2026-12-14")
         self.assertNotEqual(stressed["mirror_text"], hopeful["mirror_text"])
         self.assertNotEqual(stressed["grounding_text"], hopeful["grounding_text"])
 
     def test_08_rendered_js_uses_separate_safe_text_nodes(self):
-        script = Path(affirm.__file__).resolve().with_name("daily_checkin.js").read_text()
+        dashboard = Path(affirm.__file__).resolve().parent
+        script = (dashboard / "daily_checkin.js").read_text()
         self.assertIn("ANEIRA_AFFIRMATION_V2_RENDER", script)
         self.assertIn("Daily Mirror", script)
         self.assertIn("Grounding Affirmation", script)
         self.assertIn("paragraph.textContent=body", script)
-        self.assertIn("renderAffirmation(data.affirmation)", script)
-        self.assertIn("renderAffirmation(record.affirmation)", script)
+        self.assertIn("renderAffirmation(data.daily_mirror", script)
+        self.assertIn("renderAffirmation(record.daily_mirror", script)
+        self.assertIn("ANEIRA_HOME_AFFIRMATION_TEXT_ONLY_V4", (dashboard / "member_home.js").read_text())
 
 
 if __name__ == "__main__":
