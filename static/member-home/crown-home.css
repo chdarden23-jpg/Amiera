@@ -102,13 +102,13 @@ html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-crown-daily .
 html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-jewel-streak>span,
 html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-jewel-streak>strong{
   position:absolute;left:50%;transform:translate(-50%,-50%);margin:0!important;white-space:nowrap;
-  color:#FFF4D2!important;text-shadow:0 1px 2px #22082A!important;
+  color:#FFFAE8!important;text-shadow:0 1px 2px #1A0624,0 0 5px #FFF0BC77!important;
 }
 html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-jewel-streak>span{
-  top:48%;font:600 clamp(8px,2.2vw,10px)/1 var(--am-heading)!important;letter-spacing:.025em
+  top:43.5%;font:600 clamp(10px,2.9vw,13px)/1 var(--am-heading)!important;letter-spacing:.045em
 }
 html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-jewel-streak>strong{
-  top:63%;font:600 clamp(23px,6.3vw,34px)/1 var(--am-heading)!important;
+  top:65.5%;font:600 clamp(28px,8.3vw,39px)/1 var(--am-heading)!important;
 }
 html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-jewel-streak:focus-visible{outline-offset:2px!important;border-radius:34%!important}
 
@@ -164,3 +164,4 @@ html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-crown-affirma
   text-align:center!important;
 }
 html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-topbar .am-lotus-img{mix-blend-mode:multiply}
+

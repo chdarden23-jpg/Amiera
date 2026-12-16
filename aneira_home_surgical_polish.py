@@ -195,6 +195,8 @@ def install_home_surgical_polish(root: Path) -> None:
             raise RuntimeError("ANEIRA home polish: expected the existing streak, tools, and affirmation")
         start, end = streaks[0].span()
         jewel = streaks[0].group().replace('class="am-streak-tile"', 'class="am-streak-tile am-jewel-streak"', 1)
+        # Use the shorter visible label; retain the accessible name and live count ID.
+        jewel = jewel.replace(">Check-In Streak</span>", ">Streak</span>", 1)
         html = html[:start] + html[end:]
         # Place after the two first-row tools and before the two second-row
         # tools so keyboard order follows the visual clusters.
@@ -205,7 +207,7 @@ def install_home_surgical_polish(root: Path) -> None:
         html = html[:point] + jewel + html[point:]
         html = html.replace('class="am-panel am-affirmation-top"', 'class="am-panel am-affirmation-top am-crown-affirmation"', 1)
         html = html.replace('class="am-panel am-daily"', 'class="am-panel am-daily am-crown-daily"', 1)
-        html = re.sub(r'(/dashboard/member_home\.css)(?:\?[^"]*)?',r'\1?v=aneira-crown-jewel-20261216',html,count=1)
+        html = re.sub(r'(/dashboard/member_home\.css)(?:\?[^"]*)?',r'\1?v=aneira-crown-jewel-20261216b',html,count=1)
         html_path.write_text(html,encoding="utf-8")
 
     assets = Path(__file__).with_name("static") / "member-home"
@@ -215,3 +217,4 @@ def install_home_surgical_polish(root: Path) -> None:
     live_css = css_path.read_text(encoding="utf-8")
     if "ANEIRA_MEMBER_HOME_CROWN_JEWEL_20261216" not in live_css:
         css_path.write_text(live_css.rstrip() + "\n" + (assets / "crown-home.css").read_text(encoding="utf-8"),encoding="utf-8")
+
