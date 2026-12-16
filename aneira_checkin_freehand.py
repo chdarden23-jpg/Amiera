@@ -326,30 +326,39 @@ def _prepare_persistence(root: Path):
     if {n.name for n in functions} != targets:
         raise RuntimeError("Daily Check-In persistence contract changed.")
     class SeparateFields(ast.NodeTransformer):
+        def __init__(self, affirmation_name):
+            self.affirmation_name = affirmation_name
+
         def visit_Dict(self, node):
             self.generic_visit(node)
             for i, key in enumerate(node.keys):
                 if isinstance(key, ast.Constant) and key.value == "affirmation":
                     value = node.values[i]
                     if "full_text" in ast.unparse(value):
-                        node.values[i] = ast.parse("affirmation['grounding_affirmation']", mode="eval").body
+                        node.values[i] = ast.parse(self.affirmation_name + "['grounding_affirmation']", mode="eval").body
                         existing = {k.value for k in node.keys if isinstance(k, ast.Constant)}
                         for name in ("daily_mirror", "grounding_affirmation"):
                             if name not in existing:
                                 node.keys.append(ast.Constant(name))
-                                node.values.append(ast.parse("affirmation[" + repr(name) + "]", mode="eval").body)
+                                node.values.append(ast.parse(self.affirmation_name + "[" + repr(name) + "]", mode="eval").body)
             return node
     lines = source.splitlines(keepends=True)
     for node in sorted(functions, key=lambda n: n.lineno, reverse=True):
+        affirmation_name = "affirmation"
         if node.name == "_save_checkin_and_affirmation":
-            args = [arg.arg for arg in node.args.args]
-            if len(args) < 4 or args[2:4] != ["record", "affirmation"]:
-                raise RuntimeError("Daily Check-In transaction parameter contract changed.")
-            insertion = ast.parse("record = dict(record, affirmation=affirmation['grounding_affirmation'], daily_mirror=affirmation['daily_mirror'], grounding_affirmation=affirmation['grounding_affirmation'])").body[0]
+            args = [arg.arg for arg in node.args.posonlyargs + node.args.args]
+            if len(args) < 6:
+                raise RuntimeError("Daily Check-In transaction parameter count changed.")
+            # Existing caller passes user, record ID, check-in record, generated
+            # affirmation, date and timestamp. Bind to actual declared parameter names.
+            record_name, affirmation_name = args[2:4]
+            insertion = ast.parse(
+                f"{record_name} = dict({record_name}, affirmation={affirmation_name}['grounding_affirmation'], "
+                f"daily_mirror={affirmation_name}['daily_mirror'], grounding_affirmation={affirmation_name}['grounding_affirmation'])"
+            ).body[0]
             at = 1 if ast.get_docstring(node) is not None else 0
             node.body.insert(at, insertion)
-        node = SeparateFields().visit(node)
-        # Preserve decorators already present above def.
+        node = SeparateFields(affirmation_name).visit(node)
         node.decorator_list = []
         ast.fix_missing_locations(node)
         lines[node.lineno-1:node.end_lineno] = [ast.unparse(node) + "\n"]
