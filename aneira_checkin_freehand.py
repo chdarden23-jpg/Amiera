@@ -358,6 +358,46 @@ def _prepare_persistence(root: Path):
     return router, modified
 
 
+_HOME_AFFIRMATION_RENDER = r"""
+/* ANEIRA_HOME_AFFIRMATION_TEXT_ONLY_V4 — no layout or navigation changes. */
+(()=>{
+ const marker=/(?:Grounding\s+Affirmation\s*:?|Ground in this affirmation for the day:|Carry this with you today:|Anchor your day with this:)\s*([\s\S]+)$/i;
+ function extractHomepageAffirmation(raw){
+   let text=String(raw||'').trim();
+   const match=text.match(marker);
+   if(match)text=match[1].trim();
+   const sentences=text.split(/(?<=[.!?])\s+/).filter(Boolean);
+   let single=sentences.length>1&&sentences[sentences.length-1].length<=105?sentences[sentences.length-1]:(sentences[0]||text);
+   if(single.length>105){const segment=single.slice(0,104);single=(segment.lastIndexOf(' ')>0?segment.slice(0,segment.lastIndexOf(' ')):segment).replace(/[,;: ]+$/,'')+'.';}
+   return single;
+ }
+ function normalizeCrown(){
+   const title=[...document.querySelectorAll('h1,h2,h3,h4,h5,span,strong,p,div')].find(el=>!el.children.length&&el.textContent.trim().toLowerCase()==='your daily affirmation');
+   if(!title)return;
+   let scope=title.parentElement;
+   for(let depth=0;scope&&depth<4;depth++,scope=scope.parentElement){
+     if(scope===document.body||scope.matches('main,#tools,#hubs'))break;
+     const nodes=[...scope.querySelectorAll('p,span,div,blockquote')].filter(el=>el!==title&&!el.children.length&&el.textContent.trim());
+     const marked=nodes.filter(el=>marker.test(el.textContent));
+     if(marked.length===1){const el=marked[0],next=extractHomepageAffirmation(el.textContent);if(next!==el.textContent.trim())el.textContent=next;return;}
+     const named=nodes.filter(el=>/(?:affirmation[-_ ]?(?:text|copy|value|body)|(?:daily|today)[-_ ]?affirmation|affirmation$)/i.test(el.id+' '+el.className)&&el.textContent.trim().length>105&&/^(?:I\b|My\b|One deliberate\b)/i.test(el.textContent.trim()));
+     if(named.length===1){const el=named[0],next=extractHomepageAffirmation(el.textContent);if(next!==el.textContent.trim())el.textContent=next;return;}
+   }
+ }
+ function start(){normalizeCrown();new MutationObserver(normalizeCrown).observe(document.body,{childList:true,subtree:true,characterData:true});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+"""
+
+
+def _prepare_home_affirmation(root: Path):
+    path = Path(root) / "dashboard" / "member_home.js"
+    script = path.read_text(encoding="utf-8")
+    if "ANEIRA_HOME_AFFIRMATION_TEXT_ONLY_V4" not in script:
+        script += "\n" + _HOME_AFFIRMATION_RENDER
+    return path, script
+
+
 def install_checkin_freehand_affirmation(root: Path) -> None:
     """Install one compose function into the generated runtime, without reading the bundle."""
     target = Path(root) / "dashboard" / "affirmation_intelligence.py"
@@ -378,6 +418,8 @@ def install_checkin_freehand_affirmation(root: Path) -> None:
     ast.parse(modified)
     js_path, script = _prepare_renderer(root)
     router, router_source = _prepare_persistence(root)
+    home_path, home_script = _prepare_home_affirmation(root)
     target.write_text(modified, encoding="utf-8")
     js_path.write_text(script, encoding="utf-8")
     router.write_text(router_source, encoding="utf-8")
+    home_path.write_text(home_script, encoding="utf-8")
