@@ -72,7 +72,15 @@ jobs:
                 assert.deepEqual(z.overlaps,[],'focus controls overlap at '+width+'×'+height+': '+z.overlaps.join('; '));
                 assert(z.withinPanel,'focus content escaped its panel at '+width+'×'+height);
                 assert(z.horizontalOverflow<=1,'horizontal overflow '+z.horizontalOverflow);
-                assert((await p.locator('#focus button').count())===7);
+                assert.equal(await p.locator('#focus button[data-focus]').count(),7,'preserve seven focus selections');
+                assert.equal(await p.locator('#focus button.focus-open').count(),1,'preserve More options');
+                assert.equal(await p.locator('#focus button').count(),8,'preserve four-column geometry with all eight controls');
+                const labelFit=await p.locator('#focus button').evaluateAll(buttons=>buttons.map(button=>{
+                  const range=document.createRange();range.selectNodeContents(button);
+                  const content=range.getBoundingClientRect(), rect=button.getBoundingClientRect();
+                  return {label:button.textContent.trim(),fits:content.left>=rect.left-.5&&content.right<=rect.right+.5,nowrap:getComputedStyle(button).whiteSpace==='nowrap'};
+                }));
+                assert(labelFit.every(x=>x.fits&&x.nowrap),'focus labels must fit one line: '+JSON.stringify(labelFit));
                 assert((await p.locator('#feelings .featured-feelings button').count())===10);
                 assert((await p.locator('.primary-grid .panel').count())===2);
                 await p.screenshot({path:'/tmp/checkin-'+width+'-'+height+'.png',fullPage:true});
