@@ -181,6 +181,8 @@ def _start_aneira():
     _aneira_restore_shuffle_protocol(_vault_stage)
     from aneira_vault_brand_voice_repair import install_brand_voice_repair as _aneira_restore_brand_voice
     _aneira_restore_brand_voice(_vault_stage)
+    from aneira_reality_check_live import install_live_reality_check
+    install_live_reality_check(_vault_stage)
     from aneira_golden_vault.router import install as _aneira_install_golden_vault
     _aneira_install_golden_vault(mod.app, mod.storage, mod.membership)
     return mod.app
