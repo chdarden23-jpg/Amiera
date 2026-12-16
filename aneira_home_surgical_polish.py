@@ -183,3 +183,35 @@ def install_home_surgical_polish(root: Path) -> None:
         css_path.write_text(css.rstrip() + "\n" + CSS + "\n", encoding="utf-8")
     if html != html_path.read_text(encoding="utf-8"):
         html_path.write_text(html, encoding="utf-8")
+
+    # Move the existing streak anchor, not a copy. Its href, ID, live region,
+    # and member_home.js data source stay exactly as they were.
+    if 'am-jewel-streak' not in html:
+        streaks = list(re.finditer(
+            r'<a\b(?=[^>]*\bclass="am-streak-tile")[^>]*>.*?</a>', html, re.S
+        ))
+        nav_open = '<nav class="am-toolbox-nav" aria-label="Daily Toolbox">'
+        if len(streaks) != 1 or html.count(nav_open) != 1 or html.count('id="am-affirmation"') != 1:
+            raise RuntimeError("ANEIRA home polish: expected the existing streak, tools, and affirmation")
+        start, end = streaks[0].span()
+        jewel = streaks[0].group().replace('class="am-streak-tile"', 'class="am-streak-tile am-jewel-streak"', 1)
+        html = html[:start] + html[end:]
+        # Place after the two first-row tools and before the two second-row
+        # tools so keyboard order follows the visual clusters.
+        nav = re.search(re.escape(nav_open) + r'(.*?)</nav>', html, re.S)
+        links = list(re.finditer(r'<a\b[^>]*>.*?</a>', nav.group(1), re.S))
+        if len(links) != 5: raise RuntimeError("ANEIRA home polish: Daily Tools count changed")
+        point = nav.start(1) + links[1].end()
+        html = html[:point] + jewel + html[point:]
+        html = html.replace('class="am-panel am-affirmation-top"', 'class="am-panel am-affirmation-top am-crown-affirmation"', 1)
+        html = html.replace('class="am-panel am-daily"', 'class="am-panel am-daily am-crown-daily"', 1)
+        html = re.sub(r'(/dashboard/member_home\.css)(?:\?[^"]*)?',r'\1?v=aneira-crown-jewel-20261216',html,count=1)
+        html_path.write_text(html,encoding="utf-8")
+
+    assets = Path(__file__).with_name("static") / "member-home"
+    target = Path(root) / "static" / "member-home"
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "check-in-jewel.webp").write_bytes((assets / "check-in-jewel.webp").read_bytes())
+    live_css = css_path.read_text(encoding="utf-8")
+    if "ANEIRA_MEMBER_HOME_CROWN_JEWEL_20261216" not in live_css:
+        css_path.write_text(live_css.rstrip() + "\n" + (assets / "crown-home.css").read_text(encoding="utf-8"),encoding="utf-8")
