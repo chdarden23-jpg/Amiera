@@ -22,10 +22,19 @@ def add_desktop_layout(html: str, name: str) -> str:
     """Normalize viewport and edge chrome without overriding page-specific artwork."""
     # Remove invented compound brand labels from text nodes only.
     # Preserve ANEIRA, functional tool headings, all attributes and scripts.
-    html = re.sub(
-        r'(?i)(?P<left>>[\s]*)ANEIRA[\s]*[•·/][\s]*[A-Z][A-Z0-9 &;.,:–—/-]{2,74}(?=[\s]*<)',
-        lambda m: m.group('left') + 'ANEIRA', html,
-    )
+    if name == "dashboard-daily-checkin":
+        # Preserve the approved Daily Check-In eyebrow, including its word spacing.
+        html = re.sub(
+            r'(<span\b[^>]*class=["\']brand-label["\'][^>]*>)([^<]*?)DAILY\s*TOOLS(\s*</span>)',
+            lambda m: m.group(1) + m.group(2) + 'DAILY TOOLS' + m.group(3),
+            html,
+            flags=re.IGNORECASE,
+        )
+    else:
+        html = re.sub(
+            r'(?i)(?P<left>>[\s]*)ANEIRA[\s]*[•·/][\s]*[A-Z][A-Z0-9 &;.,:–—/-]{2,74}(?=[\s]*<)',
+            lambda m: m.group('left') + 'ANEIRA', html,
+        )
     if not _HTML.search(html):
         return html
     # A second installer pass must leave approved HTML byte-for-byte unchanged.
