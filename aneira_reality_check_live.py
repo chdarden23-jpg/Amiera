@@ -55,6 +55,26 @@ body:has(#emotionText) #analysis .outline-button{background:linear-gradient(145d
 body:has(#emotionText) #emotionStatus:empty{display:none}
 body:has(#emotionText) #emotionStatus{width:92%;margin:12px auto}
 @media(min-width:760px){body:has(#emotionText)>main,body:has(#emotionText)>.topbar{width:min(620px,max(420px,57vh))}body:has(#emotionText) #emotionText{min-height:200px;height:clamp(200px,30vh,300px)}}
+@keyframes aneiraBreathe {
+  0%, 100% {
+    transform: scale(1) translateY(0);
+    filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.35));
+  }
+  50% {
+    transform: scale(1.018) translateY(-2px);
+    filter: drop-shadow(0 0 24px rgba(192, 132, 252, 0.65));
+  }
+}
+.rc-approved-portrait {
+  animation: aneiraBreathe 5.5s ease-in-out infinite;
+  will-change: transform, filter;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-approved-portrait {
+    animation: none;
+  }
+}
+
 """
 
 def _once(source, old, new):
