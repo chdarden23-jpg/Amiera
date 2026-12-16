@@ -285,7 +285,7 @@ def compose_daily(*args: Any, **kwargs: Any) -> Dict[str, Any]:
     if len(args) >= 2:
         raw.update(_mapping(args[1]))
         member = _mapping(args[0])
-        raw.setdefault("user_id", member.get("user_id", member.get("id", "")))
+        raw.setdefault("user_id", member.get("user_id", member.get("id", args[0] if isinstance(args[0], (int, str)) else "")))
         if len(args) >= 3:
             raw.setdefault("entry_date", str(args[2]))
     elif args:
@@ -316,8 +316,9 @@ def compose_daily(*args: Any, **kwargs: Any) -> Dict[str, Any]:
     # Preserve the existing persistence contract and readable historical record.
     # Stable identifiers for the existing save transaction; no legacy synthesis.
     identity = hashlib.sha256((payload.user_id + "|" + payload.entry_date).encode("utf-8")).hexdigest()[:20]
-    return dict(result, mirror_id="MIR-" + identity, grounding_id="GRD-" + identity,
-                theme=result["primary_need"], mirror_text=mirror, lead_in="Grounding Affirmation",
+    return dict(result, mirror_id="ai-mirror-" + identity, grounding_id="ai-ground-" + identity,
+                checkin_date=payload.entry_date, theme=result["primary_need"].lower().replace(" ", "_"),
+                mirror_text=mirror, lead_in="Grounding Affirmation",
                 grounding_text=grounding,
                 full_text=mirror + "\n\nGrounding Affirmation\n" + grounding,
                 affirmation_version=3)
@@ -368,6 +369,12 @@ def _prepare_renderer(root: Path):
         if script.count(old) != 1:
             raise RuntimeError("Daily Check-In affirmation rendering contract changed.")
         script = script.replace(old, new, 1)
+    # The browser must handle HTTP failures before attempting JSON parsing.
+    old_parser = "const data=await r.json();if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Check-in could not be saved');"
+    new_parser = """let data;try{data=await r.json();}catch(parseError){throw Error(r.ok?'Invalid check-in response.':'Check-in could not be saved (HTTP '+r.status+').');}if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Check-in could not be saved');if(!data||typeof data!=='object')throw Error('Invalid check-in response.');"""
+    if script.count(old_parser) != 1:
+        raise RuntimeError("Daily Check-In submit parser contract changed.")
+    script = script.replace(old_parser, new_parser, 1)
     return path, script
 
 
