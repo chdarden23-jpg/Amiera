@@ -22,7 +22,11 @@ def add_desktop_layout(html: str, name: str) -> str:
     """Normalize viewport and edge chrome without overriding page-specific artwork."""
     # Remove invented compound brand labels from text nodes only.
     # Preserve ANEIRA, functional tool headings, all attributes and scripts.
-    if name == "dashboard-daily-checkin":
+    # Repair the exact compound label in visible HTML text, never attributes or URLs.
+    if name in {"dashboard-index", "dashboard-daily-checkin", "dashboard-daily-check-in"}:
+        html = re.sub(r'(?<=>)([^<>]*?)\bDailyCheck-In\b(?=[^<>]*<)',
+                      lambda m: m.group(1) + "Daily Check-In", html)
+    if name in {"dashboard-daily-checkin", "dashboard-daily-check-in"}:
         # Preserve the approved Daily Check-In eyebrow, including its word spacing.
         html = re.sub(
             r'(<span\b[^>]*class=["\']brand-label["\'][^>]*>)([^<]*?)DAILY\s*TOOLS(\s*</span>)',
