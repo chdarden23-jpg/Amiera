@@ -220,31 +220,34 @@ html[data-aneira-layout] :is(.am-small-tile,.bb-option-card,.rb-card) { min-widt
  html[data-aneira-layout] .rumination-hub .rb-card { background-color:#2D1E3E !important; }
 }
 
-/* Public homepage feature typography only. Keep brand surfaces and artwork unchanged. */
+/* Compact independent columns for the public homepage on phones. */
 html[data-aneira-layout="static-public-landing"] .aneira-mobile-copy-break {
   display: none;
 }
 @media (max-width: 767px) {
+  html[data-aneira-layout="static-public-landing"] .features .aneira-hero-heading {
+    margin-bottom: 12px !important;
+  }
   html[data-aneira-layout="static-public-landing"] .features .aneira-editorial-grid {
-    column-gap: clamp(9px, 2.7vw, 16px) !important;
-    row-gap: clamp(10px, 2.9vw, 16px) !important;
+    display: block;
+    column-count: 2;
+    column-gap: clamp(11px, 3vw, 20px) !important;
+    margin-bottom: 8px;
   }
   html[data-aneira-layout="static-public-landing"] .features .aneira-editorial-feature {
+    break-inside: avoid;
+    page-break-inside: avoid;
     align-items: baseline;
-    gap: clamp(4px, 1.2vw, 7px) !important;
-    font-size: clamp(13.5px, 3.55vw, 17px) !important;
-    line-height: 1.21 !important;
+    gap: 5px !important;
+    margin: 0 0 7px;
+    font: 400 clamp(13.5px, 3.62vw, 17px)/1.23 Georgia, "Times New Roman", serif !important;
   }
   html[data-aneira-layout="static-public-landing"] .features .aneira-feature-star {
-    flex-basis: 14px;
+    flex: 0 0 11px;
+    font-size: 12px;
   }
   html[data-aneira-layout="static-public-landing"] .features .aneira-editorial-feature > span:last-child {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-}
-@media (min-width: 365px) and (max-width: 767px) {
-  html[data-aneira-layout="static-public-landing"] .aneira-mobile-copy-break {
-    display: inline;
   }
 }
