@@ -1,20 +1,7 @@
-# ANEIRA betrayal recovery release intake — review only
+# Betrayal recovery — isolated release branch
 
-This commit is a release-intake checkpoint, **not** the manufactured technology or an active production integration. The original repaired package remains authoritative. Do not merge or deploy this branch as an implementation.
+The original eight source files and original audio manifest have been transferred by exact Git blob hash. The current production narration revision 0d7927a38a79e4e61c902a12d74a42c3b2ea75df is the basis; only the Stillness Key-adjacent bootstrap call and two dependencies are added to existing application files. The neutral temporary bubble label is Betrayal Recovery, route /betrayal-recovery, pending final branding.
 
-Target production branch: `aneira-postgres-migration`.
-Observed production source head: `f429fe541df487495775ad6c235ff87a583efe51`.
-The complete binary-inclusive patch is `ANEIRA_Betrayal_Release.patch.gz` (downloaded separately from the ChatGPT handoff).
-SHA-256: `56166001eac923a59f70408ec181f5f3c46d6dab4417032f81bb0463216f75f9`.
+The original synthesis engine reproduced 18/18 WAVs with exact SHA-256 on the local Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0 environment. The review-only CI workflow recreates them, verifies every source blob and all waveform hashes, runs local synthetic-member integration and Stillness Key regression tests, and commits verified media only to this branch. If any checksum or test fails no audio release commit is made.
 
-The patch contains the exact repaired 26-file release overlay, 17 original stereo WAVs, original Python engines, and a two-file bootstrap/dependency modification. It uses the neutral provisional label "Betrayal Recovery" and inserts a link beside the original Stillness Key at /betrayal-recovery. The four-channel reference and MP4 research materials are preserved in the separate repaired archive. The proposed final branded name remains unapproved.
-
-From a clean checkout of this review branch, place the downloaded patch outside the repository:
-```sh
-python release_preflight/verify_and_import.py /absolute/path/ANEIRA_Betrayal_Release.patch.gz
-python release_preflight/verify_and_import.py /absolute/path/ANEIRA_Betrayal_Release.patch.gz --apply
-```
-
-The preflight checks the precise patch digest, branch, existing source blob IDs and Git apply compatibility. It will not push, deploy or overwrite existing content. Run the authoritative package tests and full ANEIRA regression suite after applying. Actual PostgreSQL, member authentication, network/CSP, Safari/mobile layout, Render memory and deployment verification are still required. No therapeutic efficacy claim is made.
-
-Local prior verification: 11 adapter tests passed, five isolated Chromium groups passed, binary patch reapplied and all 26 included payload files verified byte-identical. The full remote checkout and live member environment were not available. This branch deliberately does not modify existing application code, requirements, homepage, Stillness Key, production configuration or Render.
+The complete original repaired archive and MP4 remain in the ChatGPT handoff. The separate four-channel research reference is not served to members. No efficacy claims. Review branch must not be deployed as a production release until actual end-to-end member, database, Safari, accessibility and production regression verification is complete. No production credentials or deployment in this workflow.

@@ -154,6 +154,8 @@ def _start_aneira():
     # This preserves the page, routes, Sanctuary styling, and geometry animation.
     from aneira_disengagement_original import restore_original_chamber_audio
     restore_original_chamber_audio(root)
+    from aneira_chamber_narration import install_chamber_narration
+    install_chamber_narration(root)
     from aneira_standalone_emotion_logic import install_standalone_emotion_logic
     install_standalone_emotion_logic(root)
     from aneira_home_surgical_polish import install_home_surgical_polish
@@ -191,6 +193,8 @@ def _start_aneira():
     _aneira_install_goal_tracker(mod.app, mod.storage, mod.membership)
     from stillness_key_integration import install as _aneira_install_stillness_key
     _aneira_install_stillness_key(mod.app, mod.storage, mod.membership, root)
+    from betrayal_recovery.integration import install as _aneira_install_betrayal_recovery
+    _aneira_install_betrayal_recovery(mod.app, mod.storage, mod.membership, root, approved_name='Betrayal Recovery')
     return mod.app
 app=_start_aneira()
 

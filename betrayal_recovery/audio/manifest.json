@@ -1,0 +1,510 @@
+[
+  {
+    "name": "convergence_regular",
+    "family": "hybrid",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.17151402325510423,
+    "rms": 0.06500000239789523,
+    "rms_dbfs": -23.74173254671438,
+    "crest_db": 8.427725235261626,
+    "centroid_hz": 243.74767760818176,
+    "dominant_hz_by_channel": [
+      220.0,
+      220.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      3.2425916319101893e-09,
+      -1.2398144474521738e-09
+    ],
+    "filename": "convergence_regular.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "convergence_jitter",
+    "family": "hybrid",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "jitter",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.18854335154271065,
+    "rms": 0.06499999102084503,
+    "rms_dbfs": -23.74173406701911,
+    "crest_db": 9.24995852349377,
+    "centroid_hz": 243.37042062645423,
+    "dominant_hz_by_channel": [
+      220.0,
+      220.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      -9.63240455336689e-09,
+      -1.3669749035637631e-09
+    ],
+    "filename": "convergence_jitter.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "convergence_flat",
+    "family": "hybrid",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.15713980529190955,
+    "rms": 0.0649999949747302,
+    "rms_dbfs": -23.74173353866505,
+    "crest_db": 7.667457752375765,
+    "centroid_hz": 243.6090022843412,
+    "dominant_hz_by_channel": [
+      220.0,
+      220.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      -6.389812921549683e-09,
+      2.0568203782328485e-08
+    ],
+    "filename": "convergence_flat.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "convergence_mono",
+    "family": "hybrid",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "mono",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.15967284157841732,
+    "rms": 0.06499999959573058,
+    "rms_dbfs": -23.74173292116504,
+    "crest_db": 7.806354004655274,
+    "centroid_hz": 243.76503221710678,
+    "dominant_hz_by_channel": [
+      220.0,
+      220.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      -1.3542588579986323e-08,
+      -1.3542588579986323e-08
+    ],
+    "filename": "convergence_mono.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "tuning_432",
+    "family": "harmonic",
+    "carrier": 216,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.11871700186162908,
+    "rms": 0.06500005739381345,
+    "rms_dbfs": -23.741725197664284,
+    "crest_db": 5.2319836013444565,
+    "centroid_hz": 262.71720625867925,
+    "dominant_hz_by_channel": [
+      216.0,
+      216.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      3.018153426720016e-07,
+      3.018153426720016e-07
+    ],
+    "filename": "tuning_432.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "tuning_440",
+    "family": "harmonic",
+    "carrier": 220,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.1184728537858211,
+    "rms": 0.06499993609645932,
+    "rms_dbfs": -23.741741406517885,
+    "crest_db": 5.214118404730784,
+    "centroid_hz": 267.58047413458723,
+    "dominant_hz_by_channel": [
+      220.0,
+      220.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      -1.0808638772898579e-08,
+      -1.0808638772898579e-08
+    ],
+    "filename": "tuning_440.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "tone_528",
+    "family": "tone",
+    "carrier": 528,
+    "rate": 0.18,
+    "depth": 0,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.09494308297982726,
+    "rms": 0.06500018207161526,
+    "rms_dbfs": -23.741708537116097,
+    "crest_db": 3.2909751364561846,
+    "centroid_hz": 528.0001876681329,
+    "dominant_hz_by_channel": [
+      528.0,
+      528.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      1.144444105345005e-09,
+      1.144444105345005e-09
+    ],
+    "filename": "tone_528.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "tone_520",
+    "family": "tone",
+    "carrier": 520,
+    "rate": 0.18,
+    "depth": 0,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.09494308297982726,
+    "rms": 0.06499993131026874,
+    "rms_dbfs": -23.74174204609274,
+    "crest_db": 3.291008645432827,
+    "centroid_hz": 520.0002059173103,
+    "dominant_hz_by_channel": [
+      520.0,
+      520.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      2.7975300353038265e-09,
+      2.7975300353038265e-09
+    ],
+    "filename": "tone_520.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "binaural_6",
+    "family": "beat",
+    "carrier": 223,
+    "rate": 6,
+    "depth": 0,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.09494308297982726,
+    "rms": 0.0649999099512796,
+    "rms_dbfs": -23.741744900278107,
+    "crest_db": 3.2910114996181954,
+    "centroid_hz": 223.00030604810692,
+    "dominant_hz_by_channel": [
+      220.0,
+      226.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      5.404319386314212e-10,
+      -4.482406079286035e-09
+    ],
+    "filename": "binaural_6.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "binaural_zero",
+    "family": "beat",
+    "carrier": 223,
+    "rate": 0,
+    "depth": 0,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.09494308297982726,
+    "rms": 0.06500006101830152,
+    "rms_dbfs": -23.74172471332775,
+    "crest_db": 3.2909913126678356,
+    "centroid_hz": 223.00020265005253,
+    "dominant_hz_by_channel": [
+      223.0,
+      223.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      4.132714824869876e-10,
+      4.132714824869876e-10
+    ],
+    "filename": "binaural_zero.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "monaural_6",
+    "family": "monaural",
+    "carrier": 223,
+    "rate": 6,
+    "depth": 0,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.13425092318491164,
+    "rms": 0.06499998743611579,
+    "rms_dbfs": -23.74173454604323,
+    "crest_db": 6.30008016274651,
+    "centroid_hz": 223.00029119149502,
+    "dominant_hz_by_channel": [
+      226.0,
+      226.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      -4.383856725776921e-08,
+      -4.383856725776921e-08
+    ],
+    "filename": "monaural_6.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "ritual_modal",
+    "family": "modal",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.31998657185583057,
+    "rms": 0.05722968842452091,
+    "rms_dbfs": -24.84757237027521,
+    "crest_db": 14.950207443468482,
+    "centroid_hz": 288.0706084613686,
+    "dominant_hz_by_channel": [
+      220.0,
+      220.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      -9.091972614676721e-09,
+      -1.1889502650009228e-08
+    ],
+    "filename": "ritual_modal.wav",
+    "target_group_rms": 0.05722969098324116,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "ritual_harmonic",
+    "family": "modal",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "harmonic",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.2739341410565508,
+    "rms": 0.057229694233124594,
+    "rms_dbfs": -24.84757148868928,
+    "crest_db": 13.600494744097025,
+    "centroid_hz": 268.5423997817712,
+    "dominant_hz_by_channel": [
+      220.0,
+      220.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      -3.1154311756575087e-09,
+      1.69441307819924e-08
+    ],
+    "filename": "ritual_harmonic.wav",
+    "target_group_rms": 0.05722969098324116,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "granular_field",
+    "family": "grain",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.19943845942564165,
+    "rms": 0.06499998993845586,
+    "rms_dbfs": -23.74173421165779,
+    "crest_db": 9.737912427155074,
+    "centroid_hz": 381.38224483147985,
+    "dominant_hz_by_channel": [
+      441.0,
+      220.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      -3.083641061634816e-09,
+      -1.3097526983420204e-08
+    ],
+    "filename": "granular_field.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "spectral_field",
+    "family": "spectral",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.31998657185583057,
+    "rms": 0.06151989685894371,
+    "rms_dbfs": -24.219688026430674,
+    "crest_db": 14.322323099623945,
+    "centroid_hz": 377.4847117729092,
+    "dominant_hz_by_channel": [
+      90.5,
+      92.5
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      -3.8466037985236215e-09,
+      -8.042898851397252e-09
+    ],
+    "filename": "spectral_field.wav",
+    "target_group_rms": 0.06151990594520158,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "fm_wavetable",
+    "family": "fm",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.1511886959440901,
+    "rms": 0.0650000061712093,
+    "rms_dbfs": -23.741732042489964,
+    "crest_db": 7.332118464652346,
+    "centroid_hz": 260.7188088140559,
+    "dominant_hz_by_channel": [
+      220.0,
+      220.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      9.219133071216209e-10,
+      -2.075894446640821e-08
+    ],
+    "filename": "fm_wavetable.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "plucked_field",
+    "family": "pluck",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 2,
+    "peak": 0.31998657185583057,
+    "rms": 0.017740411572705197,
+    "rms_dbfs": -35.02072617748004,
+    "crest_db": 25.123361250673316,
+    "centroid_hz": 1614.5699762990262,
+    "dominant_hz_by_channel": [
+      219.5,
+      219.5
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      1.109474979908687e-08,
+      1.4559872229172485e-08
+    ],
+    "filename": "plucked_field.wav",
+    "target_group_rms": 0.01774041563115601,
+    "format": "PCM16 stereo"
+  },
+  {
+    "name": "spatial_foa",
+    "family": "foa",
+    "carrier": 220.0,
+    "rate": 0.18,
+    "depth": 0.22,
+    "seed": 81,
+    "mode": "regular",
+    "seconds": 20.0,
+    "channels": 4,
+    "peak": 0.22580645161290322,
+    "rms": 0.06500000318355255,
+    "rms_dbfs": -23.74173244172773,
+    "crest_db": 10.816459365327411,
+    "centroid_hz": 243.76499614755832,
+    "dominant_hz_by_channel": [
+      220.0,
+      220.0,
+      220.0,
+      220.0
+    ],
+    "clipped_samples": 0,
+    "dc_by_channel": [
+      -4.387035737082878e-09,
+      -9.759565009480793e-09,
+      1.2175613676365486e-08,
+      -6.4851832636196135e-09
+    ],
+    "filename": "spatial_foa.wav",
+    "target_group_rms": 0.065,
+    "format": "PCM16; FOA ACN/SN3D W,Y,Z,X"
+  }
+]
