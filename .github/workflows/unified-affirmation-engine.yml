@@ -1,4 +1,4 @@
-name: Unified affirmation audit and tests
+name: Unified affirmation engine verification
 on:
   push:
     branches: [feature/unified-affirmation-engine-20261217]
@@ -6,36 +6,39 @@ on:
 permissions:
   contents: read
 jobs:
-  affirmation:
+  engine:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - name: Inspect original runtime and execute isolated tests
-        run: |
-          python - <<'PY'
-          import ast,base64,zipfile,io,pathlib
-          def literal(filename,name):
-              t=ast.parse(pathlib.Path(filename).read_text())
-              return next(ast.literal_eval(n.value) for n in t.body if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id==name for x in n.targets))
-          buf=io.BytesIO()
-          for part in (literal('aneira_embedded_bundle.py','PAYLOAD_PART_ONE'),literal('aneira_assets.py','PAYLOAD_PART_TWO')):
-              for i in range(0,len(part),65535): buf.write(base64.b85decode(part[i:i+65535]))
-          with zipfile.ZipFile(buf) as z:
-              z.extractall('.runtime')
-              print('AFFIRMATION FILES',*[n for n in z.namelist() if 'affirm' in n.lower()],sep='\n')
-          for p in pathlib.Path('.runtime').rglob('*'):
-              if not p.is_file(): continue
-              name=str(p)
-              if ('dashboard/affirmation_' in name or 'dashboard/router.py' in name or 'dashboard/daily_affirmation_engine.py' in name) and p.suffix in ('.py','.html','.js','.css'):
-                  print('SOURCE START',name)
-                  print(p.read_text()[:55000])
-                  print('SOURCE END',name)
-          PY
-          if [ -f tests/test_unified_affirmations.py ]; then
-            pip install -r requirements.txt
-            PYTHONPATH=.runtime:. python -m pytest -q tests/test_unified_affirmations.py
-          fi
+          python-version: '3.12'
+      - run: python -m pip install fastapi pydantic pytest
+      - run: node --check unified_affirmation_ui/app.js
+      - run: python -m py_compile aneira_unified_affirmations.py main.py
+      - run: python -m pytest -q tests/test_unified_affirmations.py
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: isolated_test_only
+          POSTGRES_DB: aneira_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test_user -d aneira_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ANEIRA_CI_POSTGRES_DSN: postgresql://test_user:isolated_test_only@localhost:5432/aneira_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt playwright pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m release_preflight.unified_affirmation_qa
