@@ -1,0 +1,125 @@
+/* ANEIRA_PATTERNS_CHECKIN_FINISH: approved Check-In art, live Patterns content. */
+@media screen {
+ html:has(body.pattern-luxe) {background:#1a0a18}
+ body.pattern-luxe {
+  --report-ink:#38102e;
+  --report-sub:#653056;
+  --report-gilt:linear-gradient(155deg,#fff5c2 0%,#b17620 18%,#fff1a9 33%,#a25b16 52%,#f8d98d 71%,#a66425 88%,#fff1b9 100%);
+  --report-glass:
+    radial-gradient(ellipse at 22% 2%,rgba(255,247,227,.94),transparent 70%) padding-box,
+    radial-gradient(ellipse at 91% 28%,rgba(252,203,228,.55),transparent 72%) padding-box,
+    linear-gradient(155deg,rgba(255,240,214,.58),rgba(222,151,196,.30)) padding-box,
+    url("glass.webp") center/100% 100% padding-box;
+  margin:0;background:transparent;color:var(--report-ink);
+ }
+ body.pattern-luxe main {
+  --frame-v:clamp(9px,3.38vw,23px);
+  width:min(100%,709px);max-width:709px;position:relative;isolation:isolate;
+  margin:0 auto;padding:calc(clamp(40px,12.13vw,86px) + 9px) calc(var(--frame-v) + 8px) calc(clamp(64px,19.17vw,136px) + 10px);
+  background:
+   url("left.webp") left center/var(--frame-v) 100% no-repeat,
+   url("right.webp") right center/var(--frame-v) 100% no-repeat,
+   radial-gradient(ellipse at 76% 9%,#fce8e395,transparent 52%),
+   radial-gradient(ellipse at 12% 73%,#cc88b6a6,transparent 72%),
+   linear-gradient(165deg,#f5cedd,#f7e2ed 28%,#ddb1d2 73%,#ebbbe4);
+ }
+ body.pattern-luxe main::before,body.pattern-luxe main::after {
+  content:"";display:block;position:absolute;inset-inline:0;z-index:0;
+  width:100%;height:auto;margin:0;padding:0;pointer-events:none;
+  border:0;border-radius:0;mask-image:none;-webkit-mask-image:none;
+ }
+ body.pattern-luxe main::before{
+  top:0;aspect-ratio:709/128;background:url("top.webp") center/100% 100% no-repeat;
+ }
+ body.pattern-luxe main::after{
+  bottom:0;aspect-ratio:709/178;background:url("bottom.webp") center/100% 100% no-repeat;
+ }
+ body.pattern-luxe main> :not(style){position:relative;z-index:1}
+ .pattern-luxe .top{gap:6px;align-items:center}
+ .pattern-luxe .top a{font:700 clamp(11px,2.6vw,14px)/1.15 Arial,sans-serif;color:var(--report-ink);text-decoration:none}
+ .pattern-luxe .top a:hover{text-decoration:underline;text-underline-offset:3px}
+ .pattern-luxe .top .brand{color:#68173d;font-weight:700;letter-spacing:.16em;text-shadow:0 1px #fff4ec}
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main h1{
+  color:#36102e;font-style:normal;font-size:clamp(25px,6.8vw,43px);
+  letter-spacing:-.045em;text-shadow:0 1px 1px #fff7ef;margin:.22em 0 .12em;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main h1+p{font:500 clamp(11px,2.75vw,14px)/1.31 Arial,sans-serif;color:var(--report-sub)}
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .am-export-actions{margin:11px 0 15px}
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .am-export-actions button{
+  min-height:32px; min-width:105px;padding:6px 14px;
+  color:#36102e;font:700 clamp(11px,2.7vw,14px)/1.1 Georgia,serif;text-shadow:0 1px #fff3c9;
+  border:1px solid transparent;border-radius:999px;
+  background:url("gold.webp") center/100% 100% padding-box,var(--report-gilt) border-box;
+  box-shadow:inset 0 0 0 1px #ffdf9e,0 2px 0 #a16225,0 5px 8px #762f4970,0 0 10px #ffdc9478;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main a:focus-visible,html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main button:focus-visible{outline:2px solid #742c64;outline-offset:3px}
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .pattern-sections{gap:16px}
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section{
+  margin-top:6px;padding:19px clamp(9px,2.8vw,19px) 12px;
+  border:2px solid transparent!important;border-radius:clamp(15px,4vw,24px);
+  background:var(--report-glass),var(--report-gilt) border-box!important;
+  box-shadow:inset 0 0 0 1px #fff3de,inset 0 0 10px #fff1d2b3,0 2px 0 #ad713b,0 5px 10px #8d3e6c5e,0 0 8px #ffdf96ab!important;
+  backdrop-filter:none!important;color:var(--report-ink);
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section::after{
+  inset:2px;border:1px solid #fff1cbe0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px #d8986455;opacity:.8;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section>h2,.pattern-luxe .overview-intro h2{
+   color:#38102e;font-style:normal;letter-spacing:-.025em;text-shadow:0 1px #fff4e0;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .section-ribbon{
+   top:-11px;padding:5px 11px 4px;left:11px;color:#fff1ed;font-weight:700;text-shadow:0 1px #66143e;
+   border:1px solid transparent!important;
+   background:linear-gradient(180deg,#ec9eb7,#b95984 34%,#7f2555 65%,#641e49 86%,#c9709c) padding-box,var(--report-gilt) border-box;
+   box-shadow:inset 0 1px #ffd9cf,0 3px 6px #7e35405e;
+ }
+ .pattern-luxe .section-subtitle,.pattern-luxe .overview-intro p{color:#642f53}
+ .pattern-luxe .overview-intro,.pattern-luxe .fact,.pattern-luxe .sleep-line>div:not(.bars),.pattern-luxe .row,.pattern-luxe .finding-lines p{
+   border-color:#bf7b9670;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(.metric-box,.sleep-line,.analysis-card,.finding-lines,.activity-row,.activity-count) {
+   border:1px solid transparent!important;
+   background:
+    radial-gradient(ellipse at 25% 4%,#fff6e9 5%,#fff6e900 80%) padding-box,
+    linear-gradient(148deg,#faedf1,#f8dfeb 52%,#eac2de) padding-box,
+    var(--report-gilt) border-box!important;
+   color:var(--report-ink);backdrop-filter:none!important;
+   box-shadow:inset 0 1px #fff7e7,inset 0 -1px #d592b44d,0 2px 4px #9d528d38!important;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(.fact strong,.metric,.sleep-line strong,.activity-count,.activity-row h3,.analysis-card h3,.sleep-line h3){
+   color:#491937;font-style:normal;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(.row,.row strong,.finding-lines p,.insight-copy,.activity-row p,.fact span,.sleep-line span){
+   color:#502647;
+ }
+ .pattern-luxe .row::before, .pattern-luxe .bar{
+   background:linear-gradient(90deg,#c6588c,#f4a0b6 42%,#edbd72);
+   box-shadow:inset 0 1px #ffebdf,0 1px 2px #87355b30;
+ }
+ .pattern-luxe .report-page-break::before,.pattern-luxe .report-page-break::after{
+  border-color:#c99456;background:linear-gradient(90deg,transparent,#fff0c9,transparent);
+ }
+ .pattern-luxe .section-lotus,.pattern-luxe .report-page-break span {mix-blend-mode:multiply}
+ @media(max-width:470px){
+  body.pattern-luxe main{padding-inline:calc(var(--frame-v) + 6px)}
+  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .metric-grid{gap:4px}
+  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .metric-box h3{height:auto;min-height:24px;font-size:9px}
+  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section{padding-inline:9px}
+  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .row span,html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .fact{overflow-wrap:anywhere}
+  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .section-subtitle{font-size:10px}
+  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .insight-copy{font-size:10.5px}
+  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .finding-lines p{font-size:10.5px;line-height:1.27}
+ }
+}
+
+@media print {
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe {background:white!important;color:#38102e!important}
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main {max-width:none;width:100%;padding:0;}
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main::before,
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main::after {display:none!important}
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(.report-section,.metric-box,.analysis-card){
+  background:#fff8f5!important;color:#38102e!important;box-shadow:none!important;
+  border:1px solid #aa758e!important;backdrop-filter:none!important;
+ }
+}
