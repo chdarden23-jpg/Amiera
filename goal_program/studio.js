@@ -227,7 +227,7 @@
    const match=allGoals().find(g=>String(g.id)===String(id));
    if(!match){stamp('Goal not found. Reload your goals.');return;}
    state.selected=match.id;
-   window.dispatchEvent(new CustomEvent('aneira:edit-goal',{detail:{id:String(match.id)}}));
+   window.dispatchEvent(new CustomEvent('aneira:goal-edit',{detail:{id:String(match.id)}}));
    if(!$('editor').open)stamp('The goal editor is loading. Select Edit Goal again.');
  }
  function askDelete(id){
