@@ -47,6 +47,8 @@ def test_checkin_opt_in_excludes_private_text_fields():
     plan=make_preview(request,[],private)
     assert plan['checkin_context']['used'] is True
     assert plan['checkin_context']['values']=={'energy':3,'stress':8,'clarity':5}
+    assert plan['checkin_context']['suggests_lower_load'] is True
+    assert 'shorter member-approved' in plan['checkin_context']['guidance']
     assert 'private text' not in str(plan)
 
 
@@ -64,6 +66,7 @@ def test_goal_first_assisted_planner_access_and_member_owned_api():
     assert 'id="studio-plan-create-routine"' in HTML
     assert 'data-room="goals" aria-current="page"' in HTML
     assert 'id="studio-plan-checkin"' in HTML
+    assert 'id="studio-plan-checkin-guidance"' in HTML
     assert 'Create Supporting Routine' in HTML
     assert 'Approve and Create Goal' in HTML
     assert 'class="studio-footer-art"' in HTML
