@@ -80,6 +80,101 @@ def _replace_presentation(html):
         raise RuntimeError("Approved visual overlay would alter live identifiers")
     return result
 
+
+# Color only the interiors of the fourteen existing tool buttons. Keep the
+# actual glyphs, ornaments, gold borders and original raster files intact.
+TOOL_SURFACE_JS = r"""
+(function () {
+  'use strict';
+  const stage = document.querySelector('.am-master-stage[data-approved-home-master="20261216"]');
+  if (!stage) return;
+  const groups = {
+    'daily-left': [0,416,[[55,478,397,543,32,0,[[489,527]]],[50,568,400,644,36,0,[[579,626]]]]],
+    'daily-right': [617,416,[[633,475,975,542,32,0,[[477,537]]],[631,568,975,644,36,0,[[575,635]]]]],
+    'patterns': [0,659,[[298,669,725,725,27,0,[[670,710]]]]],
+    'core': [0,740,[
+      [50,815,274,922,25,1,[[817,890]]],
+      [301,814,520,920,25,1,[[815,888]]],
+      [50,943,274,1035,25,1,[[959,1000]]],
+      [301,942,522,1145,24,1,[[944,982],[1014,1040],[1045,1073],[1076,1104],[1107,1138]],[944,982]],
+      [50,1060,276,1230,25,1,[[1061,1131],[1154,1189],[1190,1221]],[1061,1131]],
+      [301,1169,522,1281,23,1,[[1170,1210],[1236,1270]]],
+      [51,1256,282,1360,25,1,[[1259,1335]]]
+    ]],
+    'hubs-lotus': [542,740,[[560,815,762,928,25,2,[[838,879]]],[787,815,977,929,25,2,[[817,916]]]]]
+  };
+  const low = [[239,190,192],[227,167,175],[203,134,160]];
+  const high = [[255,250,232],[253,232,218],[243,208,202]];
+  const ink = [66,15,64];
+  const clamp = (x) => Math.max(0,Math.min(1,x));
+  const inSpan = (y,span) => span && y>=span[0] && y<=span[1];
+  function paint(img, group) {
+    if (!img.naturalWidth || img.dataset.surfacePainted) return;
+    const [ox,oy,rects] = group;
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext('2d',{willReadFrequently:true});
+    if (!ctx) return;
+    ctx.drawImage(img,0,0);
+    const frame = ctx.getImageData(0,0,canvas.width,canvas.height);
+    const d = frame.data;
+    for (const [x,y,X,Y,rad,t,spans,gspan] of rects) {
+      const w=X-x,h=Y-y;
+      for (let j=0;j<h;j++) for (let i=0;i<w;i++) {
+        const px=x-ox+i,py=y-oy+j;
+        if (px<0 || py<0 || px>=canvas.width || py>=canvas.height) continue;
+        const qx=Math.max(rad-i,i-(w-1-rad),0);
+        const qy=Math.max(rad-j,j-(h-1-rad),0);
+        const mask=clamp((rad-Math.hypot(qx,qy))/1.5);
+        if (!mask) continue;
+        const k=(py*canvas.width+px)*4,r=d[k],g=d[k+1],b=d[k+2];
+        const u=i/(w-1),v=j/(h-1);
+        const lum=clamp((Math.max(r,b)-35)/175);
+        const light=clamp(.15+.48*lum+.30*(1-v)+.12*(1-u));
+        const title=inSpan(y+j,gspan);
+        const text=spans.some(span=>inSpan(y+j,span));
+        const gold=title?0:clamp((g-b-8)/58)*clamp((r-105)/85)*.78;
+        const goldcolor=[Math.min(255,r+24),Math.min(255,g+30),Math.min(255,b+45)];
+        const white=clamp((g-83)/120)*clamp((b-60)/100)*clamp((g/(r+1)-.40)/.35);
+        const goldink=title?clamp((g-70)/125)*clamp((r-95)/110):0;
+        const alpha=text?clamp(Math.max(white,goldink)*1.28):0;
+        for(let c=0;c<3;c++){
+          const surface=(low[t][c]+(high[t][c]-low[t][c])*light)*(1-gold)+goldcolor[c]*gold;
+          const next=surface*(1-alpha)+ink[c]*alpha;
+          d[k+c]=d[k+c]*(1-mask)+next*mask;
+        }
+      }
+    }
+    ctx.putImageData(frame,0,0);
+    // Render the recolored pixels in the same existing image geometry, without
+    // modifying the asset file, link, button label or any other DOM element.
+    canvas.className=img.className;
+    canvas.style.cssText=img.style.cssText;
+    canvas.setAttribute('aria-hidden','true');
+    canvas.dataset.surfacePainted='1';
+    img.replaceWith(canvas);
+  }
+  for(const [key,group] of Object.entries(groups)){
+    const img=stage.querySelector('img.am-master-art[src$="/'+key+'.webp"]');
+    if (!img) continue;
+    const apply=()=>{try{paint(img,group);}catch(error){console.error('ANEIRA tool surface:',key,error);}};
+    if(img.complete && img.naturalWidth) apply();
+    else img.addEventListener('load',apply,{once:true});
+  }
+})();
+"""
+
+TOOL_SURFACE_CSS = r"""
+/* ANEIRA_TOOL_SURFACE_20261216: preserve canvas dimensions and lower spacing. */
+.aneira-member-home .am-master-stage canvas.am-master-art {
+  pointer-events:none; object-fit:fill; max-width:none!important;
+}
+html:not([data-aneira-account-view]) .aneira-member-home .am-lower-master {
+  padding-top:12px;
+}
+"""
+
 def install_home_master(root: Path):
     source=Path(__file__).with_name("static")/"member-home"/"master"
     target=Path(root)/"static"/"member-home"/"master"
@@ -92,9 +187,19 @@ def install_home_master(root: Path):
     html=html_path.read_text(encoding="utf-8")
     css=css_path.read_text(encoding="utf-8")
     new=html if 'data-approved-home-master="20261216"' in html else _replace_presentation(html)
+    script = '<script defer src="/static/member-home/master/tool-surfaces.js"></script>'
+    if script not in new:
+        if new.count('</head>') != 1:
+            raise RuntimeError("ANEIRA tool surfaces: unexpected head")
+        new = new.replace('</head>', script + '</head>', 1)
+    (target / "tool-surfaces.js").write_text(TOOL_SURFACE_JS, encoding="utf-8")
     if new!=html:html_path.write_text(new,encoding="utf-8")
     if "ANEIRA_APPROVED_ART_MASTER_20261216" not in css:
-        css_path.write_text(css.rstrip()+"\n"+(source/"approved.css").read_text(encoding="utf-8"),encoding="utf-8")
+        css = css.rstrip()+"\n"+(source/"approved.css").read_text(encoding="utf-8")
+    if "ANEIRA_TOOL_SURFACE_20261216" not in css:
+        css = css.rstrip()+"\n"+TOOL_SURFACE_CSS
+    if css != css_path.read_text(encoding="utf-8"):
+        css_path.write_text(css,encoding="utf-8")
     # Install the approved lower artwork after the unchanged upper presentation.
     from aneira_home_lower_master import install_home_lower_master
     install_home_lower_master(Path(root))
