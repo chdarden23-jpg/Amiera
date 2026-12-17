@@ -189,6 +189,8 @@ def _start_aneira():
     _aneira_install_reality_check(mod.app, mod.storage, mod.membership)
     from aneira_goal_tracker_live import install as _aneira_install_goal_tracker
     _aneira_install_goal_tracker(mod.app, mod.storage, mod.membership)
+    from stillness_key_integration import install as _aneira_install_stillness_key
+    _aneira_install_stillness_key(mod.app, mod.storage, mod.membership, root)
     return mod.app
 app=_start_aneira()
 
