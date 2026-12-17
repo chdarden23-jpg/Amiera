@@ -38,3 +38,12 @@ class DailyInput(BaseModel):
     off_intervention:bool=False
     consent:bool
 
+
+class AdaptiveInput(ProfileInput):
+    completed:list[str]=Field(default_factory=list,max_length=8)
+    willing:bool=True
+
+class RenderInput(BaseModel):
+    model_config=ConfigDict(extra='forbid',strict=True)
+    condition:str
+    segment:int=Field(ge=1,le=8)
