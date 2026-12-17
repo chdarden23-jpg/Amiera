@@ -13,6 +13,41 @@ import httpx
 import uvicorn
 from playwright.sync_api import sync_playwright
 
+def prepare_verified_database(dsn, directory):
+    """Build a real synthetic SQLite application snapshot, then migrate and reconcile it."""
+    import subprocess
+    import sys
+    from migration import migrate, snapshot
+    import psycopg
+    directory=Path(directory)
+    main_path=directory/"aneira.sqlite3"
+    education_path=directory/"aneira_education.sqlite3"
+    env=dict(os.environ, ANEIRA_DB_BACKEND="sqlite", ANEIRA_DATABASE=str(main_path))
+    env.pop("ANEIRA_POSTGRES_DSN",None)
+    env.pop("DATABASE_URL",None)
+    env["ANEIRA_MIGRATION_MODE"]="off"
+    subprocess.run([sys.executable,"-c", 
+        "import main; from fastapi.testclient import TestClient; "
+        "c=TestClient(main.app); c.__enter__(); "
+        "assert c.get('/health').status_code==200; c.__exit__(None,None,None)"],
+        env=env,check=True,timeout=120)
+    if not main_path.is_file() or not education_path.is_file():
+        raise RuntimeError("Expected actual SQLite app and education databases: "+str(list(directory.iterdir())))
+    m=directory/"main_snapshot.sqlite3"
+    e=directory/"education_snapshot.sqlite3"
+    snapshot.snapshot(main_path,m)
+    snapshot.snapshot(education_path,e)
+    report=migrate.inspect_both(m,e)
+    manifest={"format":"aneira-sqlite-backup-v1","sources":{
+        k:{"sha256":v["sha256"],"tables":{t:{"count":x["count"],"digest":x["digest"]} for t,x in v["tables"].items()}}
+        for k,v in report.items()}}
+    migrate.verify_manifest(report,manifest)
+    verified=migrate.copy_to_pg(report,m,e,dsn,"public",create_schema=False)
+    assert verified and all(v["digest_match"] for v in verified.values())
+    with psycopg.connect(dsn) as conn:
+        assert conn.execute("SELECT status FROM aneira_migration_control WHERE id=1").fetchone()==("verified",)
+    print(f"PASS canonical migration of {len(verified)} synthetic tables",flush=True)
+
 def run():
     dsn=os.environ.get("ANEIRA_CI_POSTGRES_DSN", "")
     if not dsn.startswith("postgresql://test_user:") or "@localhost:5432/aneira_test" not in dsn:
@@ -24,6 +59,7 @@ def run():
         os.environ["ANEIRA_ENCRYPTION_KEY"]=Fernet.generate_key().decode()
         os.environ["ANEIRA_INSECURE_LOCAL"]="1"
         os.environ.pop("ANEIRA_DEMO_MODE",None)
+        prepare_verified_database(dsn,d)
         import main
         import sys
         mod=sys.modules["aneira_app_membership"]
