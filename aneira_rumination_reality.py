@@ -12,17 +12,18 @@ NAV_CSS = """
   margin:0 auto 12px; padding:4px; border:1px solid #b68d6a;
   border-radius:19px; background:linear-gradient(130deg,#301335,#241029);
 }
-.rumination-tool-nav a {
+.rumination-tool-nav :is(a,button) {
   box-sizing:border-box; display:flex; align-items:center; justify-content:center;
   text-align:center; overflow-wrap:anywhere; padding:8px 5px; min-width:0; min-height:44px;
   border:1px solid transparent; border-radius:14px; text-decoration:none;
+  background:transparent; cursor:pointer;
   color:#efd9c0; font:600 clamp(12px,3.65vw,16px)/1.18 Georgia,serif;
 }
-.rumination-tool-nav a[aria-current=page] {
+.rumination-tool-nav a[aria-current=page],.rumination-tool-nav button[aria-expanded=true] {
   color:#fff5e7; border-color:#d5ab72;
   background:linear-gradient(145deg,#58315f,#3d1b48);
 }
-.rumination-tool-nav a:focus-visible,.rumination-reality-next:focus-visible {
+.rumination-tool-nav :is(a,button):focus-visible,.rumination-reality-next:focus-visible {
   outline:2px solid #ffe7b3; outline-offset:1px;
 }
 .rumination-reality-next {
@@ -38,6 +39,11 @@ NAV_CSS = """
   color:#e6ca9e; font:600 11px/1.4 Georgia,serif;
   letter-spacing:.13em; text-align:center; margin:1px 0 5px;
 }
+#briefing:not([open]) {display:none}
+#briefing {width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0}
+#briefing .briefing {max-height:min(100%,950px)}
+#briefing .briefing-actions {position:static;background:none;margin:0}
+#briefingCancel {display:block;margin:8px auto 0;min-height:44px}
 @media(max-width:540px) {
   body:has(#panel-shuffle)>main {padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px));}
   body:has(#panel-shuffle) .hero.hero-tight {padding:9px 0 8px;margin:0 auto 8px;}
@@ -77,18 +83,60 @@ def install(extraction):
     old_dashboard_shortcut = vault / "static" / "dashboard-card.js"
     html = template.read_text(encoding="utf-8")
     nav = ('<nav class="rumination-tool-nav" aria-label="Rumination Hub tools">'
-           f'<a href="{HUB}" aria-current="page">Cognitive Shuffle</a>'
+           '<button type="button" id="protocolOpen" aria-haspopup="dialog" aria-controls="briefing" aria-expanded="false">Cognitive Shuffle</button>'
            f'<a href="{REALITY}">Emotion vs. Logic</a></nav>')
     html = _pattern(html,r'<nav class="tabs" aria-label="Rumination tools">.*?</nav>',nav)
     html = _pattern(html,r'<section class="tool-panel reflection-panel" id="panel-reflection" hidden>.*?</section>\s*(?=<div class="status" id="status")',"")
     html = _pattern(html,r'<button id="unpack" class="outline-button">.*?</button>',
                     f'<a class="outline-button rumination-reality-next" href="{REALITY}">EMOTION VS. LOGIC</a>')
-    html = _pattern(html,r'<div class="brief-stage"><strong>02 · Guided Reflection</strong>.*?</div>',
-                    '<div class="brief-stage"><strong>02 · Emotion vs. Logic</strong><span>Use Reality Check to separate what you feel from what the facts show.</span></div>')
+    html = _pattern(html,r'{% block topbar %}.*?{% endblock %}',"")
+    html = _once(html,'id="panel-shuffle">','id="panel-shuffle" hidden>')
+    html = _pattern(html,r'<div class="brief-stage"><strong>02 · Guided Reflection</strong>.*?</div>',"")
+    html = _pattern(html,r'<div class="briefing-backdrop" id="briefing">.*?</div>\s*{% endblock %}',
+                    lambda m: m.group(0).replace(
+                        '<div class="briefing-backdrop" id="briefing">',
+                        '<dialog class="briefing-backdrop" id="briefing" aria-labelledby="briefingTitle">',1
+                    ).replace(
+                        'class="briefing" role="dialog" aria-modal="true" aria-labelledby="briefingTitle"',
+                        'class="briefing"',1
+                    ).replace(
+                        'RUMINATION HUB · CLINICAL LOOP INTERRUPTION','COGNITIVE SHUFFLE',1
+                    ).replace(
+                        'id="briefingTitle">Protocol Briefing','id="briefingTitle" tabindex="-1" autofocus>Before You Begin',1
+                    ).replace(
+                        'ENTER RUMINATION HUB <span aria-hidden="true">→</span></button>',
+                        'Enter Cognitive Shuffle</button><button type="button" class="text-button" id="briefingCancel">Back to Rumination Hub</button>',1
+                    ).replace('</div>\n{% endblock %}','</dialog>\n{% endblock %}',1))
     js = controller.read_text(encoding="utf-8")
     start = js.index("function showTab(name)")
-    end = js.index("$('protocolOpen').addEventListener",start)
-    js = js[:start]+js[end:]
+    end = js.index("function displayTime",start)
+    js = js[:start]+"""
+const briefing=$('briefing'), shuffle=$('protocolOpen'), panel=$('panel-shuffle');
+function openShuffleBriefing(){
+ if(briefing.open)return;
+ briefing.showModal();
+ $('briefingTitle').focus({preventScroll:true});
+ briefing.querySelector('.briefing').scrollTop=0;
+}
+shuffle.addEventListener('click',openShuffleBriefing);
+$('briefingCancel').addEventListener('click',()=>briefing.close());
+briefing.addEventListener('close',()=>{
+ if(panel.hidden)shuffle.focus();
+ else if(!$('vaultStart').disabled)$('vaultStart').focus();
+});
+$('briefingEnter').addEventListener('click',()=>{
+ panel.hidden=false;
+ shuffle.setAttribute('aria-expanded','true');
+ briefing.close();
+ if(!$('vaultStart').disabled)$('vaultStart').focus();
+ prefetchObjects();
+});
+if(location.hash==='#cognitive-shuffle'){
+ history.replaceState(history.state,'',location.pathname+location.search);
+ openShuffleBriefing();
+}
+"""+js[end:]
+    js = _once(js,"\nprefetchObjects();\n","\n")
     start = js.index("$('unpack').addEventListener")
     end = js.index("document.addEventListener('visibilitychange'",start)
     js = js[:start]+js[end:]
