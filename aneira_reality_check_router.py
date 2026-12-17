@@ -8,12 +8,13 @@ import uuid
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
 from aneira_reality_check_live import CSS
+from aneira_rumination_reality import HUB, REALITY, NAV_CSS
 from aneira_reality_check_engine import analyze, RealityCheckUnavailable
 
 ROOT = Path(__file__).resolve().parent
@@ -36,6 +37,7 @@ def install(app, storage, membership):
     shutil.copytree(ROOT / "reality_check_ui/static", assets, dirs_exist_ok=True)
     (assets / "reality-check.css").write_text(
         CSS.replace("/rumination-assets/", "/reality-check-assets/"), encoding="utf-8")
+    (assets / "rumination-navigation.css").write_text(NAV_CSS, encoding="utf-8")
     artwork = ROOT / "static/reality-master"
     for name in ("header", "portrait", "title", "input", "button"):
         shutil.copyfile(artwork / f"{name}.webp", assets / f"reality-master-{name}.webp")
@@ -58,11 +60,15 @@ def install(app, storage, membership):
                 raise HTTPException(403, "Cross-site request rejected")
         return uid
 
-    @router.get("/emotion-vs-logic", response_class=HTMLResponse)
-    @router.get("/emotion-vs-logic/", response_class=HTMLResponse)
-    @router.get("/emotion-versus-logic", response_class=HTMLResponse)
+    @router.get(REALITY, response_class=HTMLResponse)
     def emotion_page(request: Request, uid: int = Depends(current_member)):
-        return templates.TemplateResponse(request, "emotion.html", {})
+        return templates.TemplateResponse(request, "emotion.html", {"hub_path": HUB, "reality_path": REALITY})
+
+    @router.get("/emotion-vs-logic")
+    @router.get("/emotion-vs-logic/")
+    @router.get("/emotion-versus-logic")
+    def legacy_emotion_url(uid: int = Depends(current_member)):
+        return RedirectResponse(REALITY, status_code=307)
 
     @router.post("/api/emotion-vs-logic")
     def analyze_emotion(payload: EmotionRequest, uid: int = Depends(current_member)):
@@ -92,8 +98,9 @@ def install(app, storage, membership):
         return {"analysis_id": analysis_id, "trigger": row[0], **json.loads(row[1]), "saved": bool(row[2])}
 
     # Older FastAPI flattens included routes; newer FastAPI keeps nested routers.
-    # Delete only the retired POST at startup so no older handler can reappear.
-    retired = "/api/emotion-vs-logic/{analysis_id}/save"
+    # Retire only these write routes; preserve stored history and reads.
+    retired = {"/api/emotion-vs-logic/{analysis_id}/save", "/api/rumination/reflection"}
+    retired.update("/api/rumination/reflection/" + name for name in ("unload", "facts", "sort", "actions", "close"))
 
     def remove_retired(routes, prefix=""):
         for route in tuple(routes):
@@ -101,7 +108,7 @@ def install(app, storage, membership):
             if child is not None:
                 context = getattr(route, "include_context", None)
                 remove_retired(child.routes, prefix + getattr(context, "prefix", ""))
-            elif prefix + (getattr(route, "path", "") or "") == retired and "POST" in (getattr(route, "methods", None) or ()):
+            elif prefix + (getattr(route, "path", "") or "") in retired and "POST" in (getattr(route, "methods", None) or ()):
                 routes.remove(route)
 
     remove_retired(app.router.routes)

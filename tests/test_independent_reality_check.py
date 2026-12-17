@@ -29,7 +29,7 @@ def test_exact_approved_page_and_artwork():
             expected = (old/"templates"/name).read_text().replace("/rumination-assets/", "/reality-check-assets/")
             actual = (Path("reality_check_ui/templates")/name).read_text()
             if name == "emotion.html":
-                assert expected.split('<section class="emotion-entry"')[0].split('{% block body %}', 1)[1] == actual.split('<section class="emotion-entry"')[0].split('{% block body %}', 1)[1]
+                assert expected.split('<section class="emotion-entry"')[0].split('{% block body %}', 1)[1] == ("\n<div class=\"rc-master\"" + actual.split('<div class="rc-master"', 1)[1].split('<section class="emotion-entry"')[0])
                 assert actual.index('class="rc-writing-panel"') < actual.index('id="emotionText"') < actual.index('id="analysis"') < actual.index('class="rc-submit-strip"')
                 assert 'id="realityResponse"' in actual
                 assert "analysis-card" not in actual
@@ -67,19 +67,20 @@ def test_journal_model_and_plain_response(monkeypatch,tmp_path):
     assert result["response"] == "You want certainty, but silence is not proof of rejection. Act on what you know, not what you fear."
     assert result["objective_reality"] == result["response"]
     assert "ATTACHMENT PULL:" not in engine.SYSTEM
-    assert "No mandatory headings" in engine.SYSTEM
-    assert "ZERO SYCOPHANCY" in calls[1][1]["systemInstruction"]["parts"][0]["text"]
+    assert "No numbered sections, no headers" in engine.SYSTEM
+    assert "Do not automatically agree with the user" in calls[-1][1]["systemInstruction"]["parts"][0]["text"]
+    reality_system=calls[-1][1]["systemInstruction"]
     journal_result=reply("Help me think through my options.", [], "Freestyle", mode="freestyle")
     assert journal_result["angle"] == "gemini"
-    assert calls[2][1]["systemInstruction"] != calls[1][1]["systemInstruction"]
-    assert calls[2][1]["generationConfig"] == {"temperature": 0.65, "maxOutputTokens": 1024}
+    assert calls[-1][1]["systemInstruction"] != reality_system
+    assert calls[-1][1]["generationConfig"] == {"temperature": 0.65, "maxOutputTokens": 1024}
 
 
 def test_unstructured_response_is_not_discarded(monkeypatch):
     monkeypatch.setattr(engine,"_generate",lambda *a,**k:_reply("Missing a reply is not evidence of rejection."))
     r=engine.analyze("I am worried after a missed message.","Wednesday")
     assert r["objective_reality"]=="Missing a reply is not evidence of rejection."
-    assert set(r)==set(engine.KEYS)|{"response"}
+    assert set(r)==set(engine.KEYS)|{"response","needs_context","cognitive_mode"}
 
 def test_optional_search_failure_still_answers(monkeypatch):
     calls=[]
@@ -87,11 +88,14 @@ def test_optional_search_failure_still_answers(monkeypatch):
         calls.append(payload)
         if "tools" in payload:
             raise engine.RealityCheckUnavailable("Search unavailable")
+        if payload.get("generationConfig",{}).get("responseMimeType")=="application/json":
+            return _reply(json.dumps({"has_context":True,"research_questions":["What are the general requirements for a residential eviction notice?"]}))
         return _reply("A landlord's threat is not itself a court order.")
     monkeypatch.setattr(engine,"_generate",generate)
     r=engine.analyze("My landlord says he will evict me tomorrow.","Wednesday")
-    assert len(calls)==2
-    assert "tomorrow" not in str(calls[0])
+    research=[call for call in calls if "tools" in call]
+    assert len(research)==1
+    assert "tomorrow" not in str(research[0])
     assert "court order" in r["objective_reality"]
 
 def test_routes_render_persist_and_keep_other_tools(monkeypatch,tmp_path):
@@ -117,8 +121,10 @@ def test_routes_render_persist_and_keep_other_tools(monkeypatch,tmp_path):
     payload={"trigger":"I feel concerned about a decision.","time_of_day":"Wednesday"}
     assert client.post("/api/emotion-vs-logic",json=payload).status_code==401
     client.cookies.set("aneira_session","test")
-    page=client.get("/emotion-vs-logic")
-    assert page.status_code==200
+    old=client.get("/emotion-vs-logic",follow_redirects=False)
+    assert old.status_code==307 and old.headers["location"]=="/rumination-hub/emotion-vs-logic"
+    page=client.get(old.headers["location"])
+    assert page.status_code==200 and 'aria-label="Rumination Hub tools"' in page.text
     assert "rc-portrait-motion" in page.text and "/reality-check-assets/" in page.text
     assert 'id="realityResponse"' in page.text and 'class="analysis-card"' not in page.text
     assert 'id="saveEmotion"' not in page.text
@@ -132,10 +138,10 @@ def test_routes_render_persist_and_keep_other_tools(monkeypatch,tmp_path):
     assert all(data[k]==v for k,v in result.items())
     rid=data["analysis_id"]
     assert client.get("/api/emotion-vs-logic/"+rid).json()["response"]=="Here is a direct answer."
-    assert client.post("/api/emotion-vs-logic/"+rid+"/save").json()["saved"]
+    assert client.post("/api/emotion-vs-logic/"+rid+"/save").status_code==404
     with connect() as db:
         assert db.execute("SELECT count(*) FROM aneira_emotion_logic_sessions").fetchone()[0]==1
-        assert db.execute("SELECT count(*) FROM aneira_rumination_vault").fetchone()[0]==1
+        assert db.execute("SELECT count(*) FROM aneira_rumination_vault").fetchone()[0]==0
     assert client.get("/rumination-hub").json()=={"original":True}
 
 def test_unavailable_is_503_not_canned(monkeypatch,tmp_path):

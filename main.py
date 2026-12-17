@@ -162,6 +162,8 @@ def _start_aneira():
     install_standalone_emotion_logic(root)
     from aneira_home_surgical_polish import install_home_surgical_polish
     install_home_surgical_polish(root)
+    from aneira_rumination_reality import update_home_description as _aneira_update_rumination_description
+    _aneira_update_rumination_description(root)
     core = _CORE + "\nfrom aneira_desktop import add_desktop_layout\nANEIRA_REGISTRATION_HTML = add_desktop_layout(ANEIRA_REGISTRATION_HTML, 'create-account')\n"
     from aneira_signup_firstname import patch_signup_core, verify_signup_patch
     core=patch_signup_core(core)
@@ -191,6 +193,8 @@ def _start_aneira():
     _aneira_restore_shuffle_protocol(_vault_stage)
     from aneira_vault_brand_voice_repair import install_brand_voice_repair as _aneira_restore_brand_voice
     _aneira_restore_brand_voice(_vault_stage)
+    from aneira_rumination_reality import install as _aneira_move_reality_check
+    _aneira_move_reality_check(_vault_stage)
     from aneira_golden_vault.router import install as _aneira_install_golden_vault
     _aneira_install_golden_vault(mod.app, mod.storage, mod.membership)
     from aneira_reality_check_router import install as _aneira_install_reality_check
