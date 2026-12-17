@@ -318,6 +318,9 @@ def install(app,storage,membership):
     from aneira_aai.goal_planner import install_goal_planner
     install_goal_planner(router, storage, member, protect)
 
+    from aneira_aai.structured_drafts import install_structured_drafts
+    install_structured_drafts(router, storage, member, protect)
+
     from aneira_aai.bridge import install_achievement_intelligence
     install_achievement_intelligence(router, storage, member, protect, record)
 
