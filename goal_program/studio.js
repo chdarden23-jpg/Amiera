@@ -7,7 +7,7 @@
  const $ = id => document.getElementById(id);
  const today = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
  const elt = (tag, text, cls) => {const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e;};
- const state = {legacy:null,ai:null,selected:null,room:'today',busy:false};
+ const state = {legacy:null,ai:null,selected:null,room:'goals',filter:'all',busy:false};
  const fallback = 'Define one observable next action';
  function stamp(text){$('studio-error').textContent=text||'';}
  async function request(path, method='GET', payload) {
@@ -26,9 +26,9 @@
    if(patterns)$('studio-patterns-portal').append(patterns);
  }
  function navigate(room){
-   if(!['today','strategy','results'].includes(room))return;
+   if(!['goals','strategy','results'].includes(room))return;
    state.room=room;
-   for(const key of ['today','strategy','results']) {
+   for(const key of ['goals','strategy','results']) {
      const sec=$('studio-'+key),btn=document.querySelector('.studio-rooms [data-room="'+key+'"]');
      sec.hidden=key!==room;
      if(key===room)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
@@ -68,65 +68,56 @@
    return {name:'Recorded result',value:'Not yet measured',
      note:'No outcome measurement has been recorded. Set the target and record the actual value in the measurement controls.'};
  }
- function primary(g){
-   if(!g)return {headline:'Establish your first objective',action:'Define the outcome you want to achieve.',
-      reason:'Create a goal and list the actions you already know. Your first approved milestones will become the starting strategy.',step:null,focus:null};
-   const r=report(g),steps=milestones(g),next=eligibleSteps(g)[0]||null;
-   const focus=(state.ai?.focus_actions||[]).find(x=>String(x.goal_id)===String(g.id));
-   const s=numberSummary(g);
-   if(g.record.status!=='active')return {headline:'Review this objective',action:'Review the recorded plan and its status.',
-      reason:'This objective is not currently active. Its milestone and outcome history remain available.',step:null,focus:null};
-   if(r.next_step_blocked&&steps.length&&!next){
-     const waiting=steps.filter(s=>!s.done);
-     const missing=waiting.flatMap(s=>(deps(g)[s.id]||[]).filter(id=>!doneSet(g).has(String(id))));
-     const names=[...new Set(missing)].map(id=>steps.find(s=>String(s.id)===String(id))?.title).filter(Boolean);
-     return {headline:'A prerequisite is blocking progress',action:'Review your outstanding prerequisites.',
-       reason:names.length?'Required first: '+names.join(', ')+'.':r.next_step_blocked,step:null,focus:null};
-   }
-   if(next){
-     const title=next.title||'Review this milestone';
-     const low=Boolean(state.ai?.checkin_suggests_lower_load&&g.record?.low_capacity_step_label);
-     const action=low?g.record.low_capacity_step_label:title;
-     let reason='This is the next incomplete milestone in your recorded strategy for '+g.record.title+'.';
-     const affected=steps.filter(s=>(deps(g)[s.id]||[]).map(String).includes(String(next.id))&&!s.done);
-     if(affected.length)reason+=' Finishing it unlocks '+affected.map(s=>s.title).join(' and ')+'.';
-     else if(g.record?.target_date)reason+=' Your target date is '+datestr(g.record.target_date)+'.';
-     if(low)reason+=' Your check-in indicated a lower workload; this uses your own saved alternative action.';
-     return {headline:'Your next move',action,reason,step:next,focus};
-   }
-   if(steps.length&&s.completed===s.total)return {headline:'Milestones complete',action:'Review the recorded result for this objective.',
-     reason:'All '+s.total+' milestones are checked. Confirm the actual target outcome in My Results before treating the objective as achieved.',step:null,focus:null};
-   if(focus&&focus.title&&focus.title!==fallback)return {headline:'Your next move',action:focus.title,
-     reason:'This action is listed in your approved goal plan.'+
-       (r.linked_routines?.length?' Linked routines: '+r.linked_routines.map(v=>v.name||'Routine').join(', ')+'.':''),step:null,focus};
-   return {headline:'Complete your execution plan',action:'Add the first specific milestone to this objective.',
-     reason:'The goal currently has no actionable milestone. Add one in the existing goal editor so ANEIRA can prioritize it.',step:null,focus:null};
- }
+
  function set(id,text){const e=$(id);if(e)e.textContent=String(text??'');}
- function displayToday(g){
-   const s=numberSummary(g),p=primary(g),r=report(g),record=g?.record||{};
-   set('studio-today-heading',record.title||'Your first objective');
-   set('studio-goal-count',s.total?s.completed+' of '+s.total+' milestones complete':'No milestones established');
-   set('studio-recommendation-title',p.headline);
-   set('studio-next-action',p.action);set('studio-reason',p.reason);
-   $('studio-meter-fill').style.width=s.percent+'%';
-   document.querySelector('.studio-meter').setAttribute('aria-valuenow',String(s.percent));
-   set('studio-routine-signal',r.linked_routines?.length?
-        r.linked_routines.map(x=>x.name||'Routine').join(' · '):
-        g?'No routine linked to this goal':'Create an objective to link a routine');
-   set('studio-checkin-signal',state.ai?.member_checkin_available?
-        (state.ai?.checkin_suggests_lower_load?'Entered · saved alternative actions can be considered':'Entered · considered in daily planning'):
-        'Not entered today · standard plan used');
-   const outcome=outcomeDescription(g);
-   set('studio-evidence-signal',g?
-       s.completed+' of '+s.total+' milestones · '+(r.metric_type==='milestones'?'outcome not separately measured':outcome.value):
-       'No goal history yet');
-   set('studio-explanation',g?
-       'ANEIRA selects an eligible action from your saved milestones and their dependencies. Your linked routine completion and optional check-in inform the recommendation. Priority scores are internal estimates; the objective is not marked achieved solely from checkoffs.':
-       'Add an objective and milestones to begin. Daily Check-In is optional. ANEIRA will not invent goals or actions.');
-   set('studio-primary-action',!g?'Create your first goal':
-       p.step?'Review this milestone':s.total&&s.completed===s.total?'Review results':'Open your strategy');
-   $('studio-primary-action').dataset.action=!g?'new':s.total&&s.completed===s.total?'results':'strategy';
+ function goalStatus(g){
+   const status=g?.record?.status||g?.section||'active';
+   if(status==='someday'||status==='paused')return 'planned';
+   if(['active','completed','archived'].includes(status))return status;
+   return 'planned';
+ }
+ function displayGoals(){
+   const goals=allGoals(),active=goals.filter(g=>goalStatus(g)==='active').length;
+   const planned=goals.filter(g=>goalStatus(g)==='planned').length;
+   const completed=goals.filter(g=>goalStatus(g)==='completed').length;
+   set('studio-goals-summary',goals.length?
+      goals.length+' saved goal'+(goals.length===1?'':'s')+' · '+active+' active · '+planned+' planned · '+completed+' completed':
+      'No goals saved. Create your first goal to establish a plan and milestones.');
+   const list=$('studio-goals-list');list.replaceChildren();
+   const filtered=goals.filter(g=>state.filter==='all'||goalStatus(g)===state.filter);
+   if(!filtered.length){
+     list.append(elt('p',goals.length?'No goals in this category. Select another filter.':
+          'Create a goal, define your result, and add the milestones necessary to achieve it.','studio-empty'));
+     return;
+   }
+   const rank={active:0,planned:1,completed:2,archived:3};
+   filtered.sort((a,b)=>(rank[goalStatus(a)]??4)-(rank[goalStatus(b)]??4));
+   for(const g of filtered){
+     const r=g.record||{},m=numberSummary(g),card=elt('article',undefined,'studio-goal-entry');
+     const top=elt('div',undefined,'studio-goal-entry-head');
+     const caption=elt('p',goalStatus(g).toUpperCase()+' GOAL','studio-label');
+     const title=elt('h3',r.title||'Untitled goal','studio-goal-name');
+     title.title=r.title||'Untitled goal';
+     const heading=elt('div');heading.append(caption,title);
+     top.append(heading);card.append(top);
+     const metrics=elt('div',undefined,'studio-goal-entry-meta');
+     metrics.append(elt('span',m.total?m.completed+' of '+m.total+' milestones completed':'Milestones not established'));
+     if(r.target_date)metrics.append(elt('span','Target: '+datestr(r.target_date)));
+     card.append(metrics);
+     const track=elt('div',undefined,'studio-goal-entry-progress');
+     track.setAttribute('role','progressbar');track.setAttribute('aria-label','Milestone completion');
+     track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');
+     track.setAttribute('aria-valuenow',String(m.percent));
+     const bar=elt('span');bar.style.width=m.percent+'%';track.append(bar);card.append(track);
+     const controls=elt('div',undefined,'studio-goal-entry-actions');
+     const plan=elt('button','Open Goal Plan','studio-secondary');plan.type='button';
+     plan.addEventListener('click',()=>{chooseGoal(g.id);navigate('strategy');});
+     const edit=elt('button','Edit Goal','studio-text-action');edit.type='button';
+     edit.addEventListener('click',()=>editGoal(g.id));
+     const remove=elt('button','Delete','studio-text-action');remove.type='button';
+     remove.addEventListener('click',()=>askDelete(g.id));
+     controls.append(plan,edit,remove);card.append(controls);list.append(card);
+   }
  }
  function statusOf(g,step,eligible,completed){
    if(step.done)return ['COMPLETED',''];
@@ -140,6 +131,7 @@
  }
  function displayStrategy(g){
    const record=g?.record||{},steps=milestones(g),finished=doneSet(g),eligible=new Set(eligibleSteps(g).map(s=>String(s.id))),r=report(g);
+   $('studio-edit-goal').hidden=!g;$('studio-delete-goal').hidden=!g;
    set('studio-strategy-goal',record.title||'Create an objective');
    set('studio-strategy-description',record.description||'Define your intended result and the actions needed to reach it.');
    const desc=$('studio-strategy-description'),more=$('studio-description-expand');
@@ -200,7 +192,7 @@
    set('studio-review-title',headline);set('studio-review-body',detail);
  }
  function render(){
-   const g=chosen();displayToday(g);displayStrategy(g);displayResults(g);
+   const g=chosen();displayGoals();displayStrategy(g);displayResults(g);
  }
  async function refresh(){
    if(state.busy)return;state.busy=true;stamp('');
@@ -219,16 +211,33 @@
    finally{state.busy=false;}
  }
  function chooseGoal(id){state.selected=id;render();}
- function openEditor(){
-   const b=$('new');if(!b){stamp('Goal editor unavailable.');return;}
-   if(!state.selected){b.click();return;}
-   navigate('strategy');$('studio-management').open=true;
-   const goal=chosen();const tab=goal?.section||'active';
-   const button=document.querySelector('#tabs [data-tab="'+tab+'"]');
-   if(button)button.click();
-   const box=$('goals');
-   let found=[...box.querySelectorAll('.panel')].find(el=>el.querySelector('h2')?.textContent===goal?.record?.title);
-   if(found){found.scrollIntoView({block:'nearest'});}else{box.scrollIntoView({block:'nearest'});}
+
+ function editGoal(id){
+   const match=allGoals().find(g=>String(g.id)===String(id));
+   if(!match){stamp('Goal not found. Reload your goals.');return;}
+   state.selected=match.id;
+   window.dispatchEvent(new CustomEvent('aneira:edit-goal',{detail:{id:String(match.id)}}));
+   if(!$('editor').open)stamp('The goal editor is loading. Select Edit Goal again.');
+ }
+ function askDelete(id){
+   const goal=allGoals().find(g=>String(g.id)===String(id));
+   if(!goal){stamp('Goal not found. Reload your goals.');return;}
+   $('studio-delete-dialog').dataset.goalId=String(goal.id);
+   set('studio-delete-name',goal.record?.title||'Untitled goal');
+   set('studio-delete-error','');
+   $('studio-delete-dialog').showModal();
+ }
+ async function confirmDelete(){
+   const dialog=$('studio-delete-dialog'),gid=dialog.dataset.goalId;
+   if(!gid)return;
+   const button=$('studio-delete-confirm');button.disabled=true;
+   try{
+     await request('/api/goal-tracker/'+encodeURIComponent(gid),'DELETE');
+     dialog.close();dialog.dataset.goalId='';state.selected=null;
+     await refresh();navigate('goals');
+     stamp('Goal deleted. Daily Routines and Check-In records are unchanged.');
+   }catch(e){set('studio-delete-error',e.message||'Unable to delete this goal.');}
+   finally{button.disabled=false;}
  }
  async function completeMilestone(){
    const g=chosen(),stepId=$('studio-complete-milestone').dataset.stepId;
@@ -264,10 +273,16 @@
    routes();
    document.querySelectorAll('.studio-rooms [data-room]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.room)));
    document.querySelectorAll('[data-studio-room]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();navigate(el.dataset.studioRoom)}));
-   $('studio-primary-action').addEventListener('click',()=>{
-     const action=$('studio-primary-action').dataset.action;
-     if(action==='new')$('new').click();else navigate(action==='results'?'results':'strategy');
-   });
+   $('studio-goals-create').addEventListener('click',()=>$('new').click());
+   document.querySelectorAll('[data-studio-filter]').forEach(button=>button.addEventListener('click',()=>{
+     state.filter=button.dataset.studioFilter;
+     document.querySelectorAll('[data-studio-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+     displayGoals();
+   }));
+   $('studio-edit-goal').addEventListener('click',()=>{if(state.selected)editGoal(state.selected);});
+   $('studio-delete-goal').addEventListener('click',()=>{if(state.selected)askDelete(state.selected);});
+   $('studio-delete-cancel').addEventListener('click',()=>$('studio-delete-dialog').close());
+   $('studio-delete-confirm').addEventListener('click',confirmDelete);
    $('studio-goal-picker').addEventListener('change',e=>chooseGoal(e.target.value));
    $('studio-create-goal').addEventListener('click',()=>{$('new').click();});
    $('studio-description-expand').addEventListener('click',()=>{const node=$('studio-strategy-description');const clamped=node.classList.toggle('studio-description-clamped');$('studio-description-expand').textContent=clamped?'Read full objective details':'Collapse objective details';$('studio-description-expand').setAttribute('aria-expanded',String(!clamped));});
