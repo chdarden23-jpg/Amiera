@@ -1,0 +1,52 @@
+<!-- Approved decorative artwork; all actual controls remain native HTML. -->
+<template id="aneira-session-masters">
+  <section id="master-free" class="sm-sheet" aria-label="Freestyle Journaling">
+    <div class="sm-top sm-free-top">
+      <button class="sm-hit sm-free-back" type="button" data-sm-action="hub"><span class="sr">Sessions</span></button>
+      <button class="sm-hit sm-free-history" type="button" data-sm-action="history"><span class="sr">History</span></button>
+      <button class="sm-hit sm-free-settings" type="button" data-sm-action="settings" aria-expanded="false"><span class="sr">Conversation settings</span></button>
+      <button class="sm-hit sm-free-portrait" type="button" data-sm-action="portrait"><span class="sr">View ANEIRA’s portrait</span></button>
+      <span class="sr">ANEIRA. I’m here, Queen… What’s on your mind today?</span>
+    </div>
+    <div id="master-free-options"></div>
+    <div id="master-free-paper" class="sm-paper sm-free-paper"></div>
+    <div class="sm-foot sm-free-foot">
+      <button class="sm-hit sm-free-new" type="button" data-sm-action="free-new"><span class="sr">New Journal</span></button>
+      <button class="sm-hit sm-free-save" type="button" data-sm-action="free-save"><span class="sr">Finish &amp; Save</span></button>
+    </div>
+    <div id="master-free-finish"></div>
+  </section>
+  <section id="master-prompted" class="sm-sheet" aria-label="Prompted journaling" hidden>
+    <div class="sm-top sm-guided-top">
+      <button class="sm-hit sm-back" type="button" data-sm-action="hub"><span class="sr">Sessions Hub</span></button>
+      <h1 class="sr">Guided Journaling</h1>
+      <div id="master-topic-slot" class="sm-topic"></div>
+      <select id="master-prompt-select" class="sm-prompt-select" aria-label="Choose a Prompt">
+        <option value="">Select a prompt</option>
+      </select>
+      <label id="master-match-slot" class="sm-checkin" for="match"><span class="sr">Consider my latest Daily Check-In</span></label>
+      <button type="button" class="sm-hit sm-different" data-sm-action="different"><span class="sr">Different Question</span></button>
+    </div>
+    <div class="sm-top sm-gratitude-top">
+      <button class="sm-hit sm-back" type="button" data-sm-action="hub"><span class="sr">Sessions Hub</span></button>
+      <h1 class="sr">Gratitude Journaling</h1>
+      <button class="sm-hit sm-gratitude-new" type="button" data-sm-action="prompt-new"><span class="sr">New Journal</span></button>
+    </div>
+    <div class="sm-prompt-panel">
+      <div id="master-question" aria-live="polite"></div>
+      <button class="sm-hit sm-choose" type="button" data-sm-action="choose"><span class="sr">Choose for Me</span></button>
+    </div>
+    <div class="sm-paper sm-prompt-paper">
+      <label class="sr" for="master-entry">Your journal response</label>
+      <textarea id="master-entry" maxlength="12000" aria-describedby="master-question"></textarea>
+      <div id="master-old-entry" hidden aria-label="Previously saved journal"></div>
+    </div>
+    <div class="sm-foot sm-guided-foot">
+      <button class="sm-hit sm-guided-new" type="button" data-sm-action="prompt-new"><span class="sr">New Journal</span></button>
+      <button class="sm-hit sm-guided-save" type="button" data-sm-action="prompt-save"><span class="sr">Finish &amp; Save</span></button>
+    </div>
+    <div class="sm-foot sm-gratitude-foot">
+      <button class="sm-hit sm-gratitude-save" type="button" data-sm-action="prompt-save"><span class="sr">Finish &amp; Save</span></button>
+    </div>
+  </section>
+</template>

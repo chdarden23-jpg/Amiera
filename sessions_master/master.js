@@ -1,0 +1,163 @@
+"use strict";
+(() => {
+  const by = id => document.getElementById(id);
+  const modeList = by("mode-list");
+  if (!modeList || !by("aneira-session-masters")) return;
+  const body = document.body;
+  body.dataset.sessionsMaster = "hub";
+  const styleButtons = [...modeList.querySelectorAll("[data-mode]")];
+  const copy = {
+    freestyle:["Freestyle Journaling","Conversational & Interactive","A back-and-forth journaling conversation that follows your lead."],
+    guided:["Guided Journaling","Prompted Journaling","Thoughtful prompts focused on specific topics."],
+    gratitude:["Gratitude Journaling","Prompted Journaling","A meaningful gratitude prompt, selected for you."]
+  };
+  const art=document.createElement("img");
+  art.src="/interactive-journaling/design/hub.jpg"; art.alt=""; art.width=864; art.height=1536;
+  modeList.prepend(art);
+  const headline=document.createElement("h1");
+  headline.className="sr"; headline.textContent="Sessions Hub · Interactive Journaling";
+  modeList.prepend(headline);
+  for (const mode of Object.keys(copy)) {
+    const button=styleButtons.find(b=>b.dataset.mode===mode);
+    button.replaceChildren();
+    const label=document.createElement("span");
+    label.className="sr";
+    label.textContent=copy[mode].join(". ");
+    button.append(label);
+    modeList.append(button);
+  }
+  by("session").prepend(by("aneira-session-masters").content.cloneNode(true));
+  const free=by("master-free"), prompted=by("master-prompted");
+  const buttons=[...prompted.querySelectorAll("[data-sm-action]")];
+  const topic=by("topic"), match=by("match"), entry=by("master-entry");
+  const options=by("master-prompt-select"), question=by("master-question");
+  const settings=document.querySelector(".freestyle-tools-disclosure");
+  const thread=by("thread"), replyForm=by("reply-form");
+  by("master-free-paper").append(thread,replyForm);
+  by("master-free-options").append(settings,by("freestyle-resume"));
+  by("master-free-finish").append(by("takeaway-wrap"));
+  by("master-topic-slot").append(topic);
+  topic.setAttribute("aria-label","Choose a Topic");
+  by("master-match-slot").append(match);
+  match.setAttribute("aria-label","Consider my latest Daily Check-In");
+  topic.removeAttribute("aria-describedby");
+  const notice=by("notice");
+  let activeMode = "hub", shownId=null, shownPrompt="";
+  function syncPrompt(s, prefer="") {
+    const choices=[...new Set((s.turns||[]).filter(t=>t.role==="assistant"&&t.text).map(t=>t.text))];
+    const selected=s.journal_entry?.prompt || (prefer&&choices.includes(prefer)?prefer:null) || choices.at(-1) || "";
+    const start=document.createElement("option"); start.value="";start.textContent="Select a prompt";
+    const items=choices.map(q=>{const o=document.createElement("option");o.value=q;o.textContent=q;return o});
+    options.replaceChildren(start,...items);
+    options.value=activeMode==="guided"&&!s.completed?"":selected;
+    shownPrompt=selected;
+    question.textContent=selected;
+    question.classList.toggle("is-empty",!selected);
+  }
+  function renderMaster(s) {
+    activeMode=modeOf(s);body.dataset.sessionsMaster=activeMode;
+    by("setup").hidden=true;by("session").hidden=false;
+    free.hidden=activeMode!=="freestyle";prompted.hidden=activeMode==="freestyle";
+    if (activeMode==="freestyle") {
+      const form=by("reply-form");
+      form.hidden=!!s.completed;
+      by("reply").placeholder="Write whatever is on your mind...";
+      free.classList.toggle("has-turns",(s.turns||[]).length>0);
+      return;
+    }
+    const fresh=shownId!==s.id;
+    if (fresh) {
+      shownId=s.id;
+      entry.value=s.journal_entry?.response||"";
+    }
+    if (activeMode==="guided") topic.value=s.topic;
+    syncPrompt(s);
+    entry.readOnly=!!s.completed;
+    topic.disabled=!!s.completed;
+    match.disabled=!!s.completed;
+    options.disabled=!!s.completed||!shownPrompt;
+    const old=by("master-old-entry");
+    if (s.completed&&!s.journal_entry) {
+      const turns=s.turns || [];
+      // Preserve readable historical transcripts instead of collapsing old entries.
+      const parts=turns.map(t=>{const p=document.createElement("p");p.textContent=t.text;return p});
+      if(s.takeaway){const p=document.createElement("p");p.textContent=s.takeaway;parts.push(p)}
+      old.replaceChildren(...parts);old.hidden=false;entry.hidden=true;
+    } else {old.hidden=true;entry.hidden=false}
+    buttons.filter(b=>["different","choose","prompt-save"].includes(b.dataset.smAction)).forEach(b=>b.disabled=!!s.completed);
+  }
+  function freshGuided() {
+    current=null;
+    activeMode="guided";body.dataset.sessionsMaster="guided";
+    by("setup").hidden=true;by("session").hidden=false;
+    free.hidden=true;prompted.hidden=false;
+    shownId=null;shownPrompt="";
+    topic.disabled=false;match.disabled=false;
+    if(![...topic.options].some(o=>o.value==="")){const placeholder=new Option("Choose a topic","");placeholder.disabled=true;topic.prepend(placeholder)}
+    topic.value="";
+    entry.hidden=false;entry.readOnly=false;entry.value="";
+    by("master-old-entry").hidden=true;
+    options.replaceChildren(new Option("Select a prompt",""));options.disabled=true;
+    buttons.filter(b=>["different","choose","prompt-save"].includes(b.dataset.smAction)).forEach(b=>b.disabled=true);
+    question.textContent="";question.classList.add("is-empty");
+  }
+  async function startPrompt(mode) {
+    const payload={mode,prompted:true,checkin_match:mode==="guided"&&match.checked};
+    if(mode==="guided"){if(!topic.value)return;payload.topic=topic.value}
+    const opened=await api("/api/interactive-journaling/sessions",{method:"POST",body:JSON.stringify(payload)});
+    render(opened);
+  }
+  async function refreshPrompt() {
+    if(!current||current.completed)return;
+    const path="/api/interactive-journaling/sessions/"+encodeURIComponent(current.id);
+    const updated=await api(path+(activeMode==="guided"?"/new-prompt":"/choose-prompt"),{
+      method:"POST",body:JSON.stringify({prompted:true,checkin_match:activeMode==="guided"&&match.checked})
+    });
+    render(updated);
+  }
+  async function savePrompt() {
+    if(!current||current.completed||!shownPrompt)return;
+    if(!entry.value.trim()){entry.focus();return}
+    const url="/api/interactive-journaling/sessions/"+encodeURIComponent(current.id)+"/complete";
+    render(await api(url,{method:"POST",body:JSON.stringify({journal_text:entry.value,selected_prompt:shownPrompt})}));
+    await history();
+  }
+  topic.addEventListener("change",()=>{
+    if(busy)return;
+    if(entry.value.trim()&&!entry.readOnly&&current&&current.topic!==topic.value&&!confirm("Start a new topic and discard this unsaved draft?")){
+      topic.value=current.topic;return;
+    }
+    run(()=>startPrompt("guided"));
+  });
+  options.addEventListener("change",()=>{if(options.value){shownPrompt=options.value;question.textContent=shownPrompt}});
+  match.addEventListener("change",()=>{if(activeMode==="guided"&&current&&!current.completed)run(refreshPrompt)});
+  document.addEventListener("aneira:journal-render",e=>renderMaster(e.detail));
+  document.addEventListener("aneira:journal-hub",()=>{
+    activeMode="hub";body.dataset.sessionsMaster="hub";shownId=null;shownPrompt="";entry.value="";
+    prompted.hidden=true;free.hidden=true;
+  });
+  modeList.addEventListener("click",e=>{
+    const control=e.target.closest("[data-mode]");
+    if(!control || control.dataset.mode==="freestyle" || busy)return;
+    e.stopPropagation();
+    if(control.dataset.mode==="guided")freshGuided();
+    else run(()=>startPrompt("gratitude"));
+  },true);
+  by("session").addEventListener("click",e=>{
+    const button=e.target.closest("[data-sm-action]");if(!button||busy)return;
+    const action=button.dataset.smAction;
+    if((action==="hub"||action==="prompt-new")&&activeMode!=="freestyle"&&entry.value.trim()&&!entry.readOnly&&!confirm("Leave this unsaved draft?"))return;
+    if(action==="hub"){showModeChoices();return}
+    if(action==="history"){showHistoryPanel();return}
+    if(action==="settings"){settings.open=!settings.open;button.setAttribute("aria-expanded",String(settings.open));return}
+    if(action==="portrait"){by("portrait-open").click();return}
+    if(action==="free-new"){by("freestyle-new").click();return}
+    if(action==="free-save"){by("complete").click();return}
+    if(action==="prompt-new"){if(activeMode==="guided")freshGuided();else run(()=>startPrompt("gratitude"));return}
+    if(action==="different"||action==="choose"){run(refreshPrompt);return}
+    if(action==="prompt-save"){run(savePrompt)}
+  });
+  // Native composer, settings, and saved history remain mounted for Freestyle.
+  // Prompted sessions must never send their writing through the chat composer.
+  replyForm.addEventListener("submit",e=>{if(activeMode!=="freestyle"){e.preventDefault();e.stopImmediatePropagation()}},true);
+})();

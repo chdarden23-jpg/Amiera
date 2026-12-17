@@ -1,0 +1,38 @@
+def _guided_checkin_context(checkin):
+    if not isinstance(checkin, dict):
+        return {}
+    context = {}
+    for key in ('energy', 'stress', 'clarity', 'physical', 'sleep_hours'):
+        value = checkin.get(key)
+        if type(value) in (int, float) and 0 <= value <= (24 if key == 'sleep_hours' else 10):
+            context[key] = value
+    for key in ('feelings', 'focus'):
+        values = checkin.get(key)
+        if isinstance(values, list):
+            safe = [v for v in values if isinstance(v, str) and v.replace('-', '').replace(' ', '').isalpha() and len(v) <= 25]
+            if safe:
+                context[key] = safe[:12]
+    if checkin.get('sleep_quality') in ('Poor', 'Fair', 'Good', 'Excellent'):
+        context['sleep_quality'] = checkin['sleep_quality']
+    return context
+
+def _prompted_guided_question(topic, previous, checkin=None):
+    request = ("Return one standalone reflective journal question about the member's chosen topic. "
+               "Ask a question only, without an introduction or conversational reply. "
+               "Do not repeat a previous question or disclose any check-in scores. "
+               "Chosen topic: " + topic + ".")
+    if previous:
+        request += "\nPrevious questions, for avoiding repeats only: " + json.dumps(previous[-8:], ensure_ascii=False)
+    context = _guided_checkin_context(checkin)
+    if context:
+        request += "\nOptional latest Daily Check-In context for choosing a relevant question: " + json.dumps(context, ensure_ascii=False)
+    question = reply(request, [], topic, mode='guided')['text']
+    used = {' '.join(q.casefold().split()) for q in previous}
+    if ' '.join(question.casefold().split()) in used:
+        raise JournalAIUnavailable('A different question was not available. Please try again.')
+    return question
+
+class PromptRefresh(BaseModel):
+    prompted: bool = False
+    checkin_match: bool = False
+
