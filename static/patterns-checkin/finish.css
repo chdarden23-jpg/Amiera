@@ -123,3 +123,57 @@
   border:1px solid #aa758e!important;backdrop-filter:none!important;
  }
 }
+
+/* ANEIRA_PATTERNS_PANEL_DEPTH: glass face, cut bevel, and reflected light.
+   Keep the original section geometry, outer frame and all report actions. */
+@media screen {
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe {
+  --panel-bevel:linear-gradient(177deg,#fff6cf 0%,#ffedaf 8%,#b27736 22%,#f7cf83 33%,#fff1b1 48%,#ba7641 63%,#8a4a2e 77%,#e4b565 92%,#fff0b2 100%);
+  --panel-face:
+   linear-gradient(180deg,rgba(255,248,223,.93),rgba(255,242,221,.18) 11%,transparent 25%,transparent 69%,rgba(195,97,161,.19) 90%,rgba(255,235,206,.56)) padding-box,
+   radial-gradient(ellipse 66% 74% at 11% 6%,#fff6e6 2%,rgba(255,243,224,.75) 38%,transparent 94%) padding-box,
+   radial-gradient(ellipse 82% 105% at 92% 110%,rgba(195,94,161,.53),rgba(239,177,211,.60) 49%,transparent 100%) padding-box,
+   url("glass.webp") center/100% 100% padding-box;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section{
+  isolation:isolate;
+  background:var(--panel-face),var(--panel-bevel) border-box!important;
+  box-shadow:
+    inset 0 1px 0 #fff8da,
+    inset 2px 0 8px #b776426d,
+    inset -2px -4px 9px #8e487b68,
+    inset 0 -9px 14px #b9669647,
+    0 1px 0 #a96b37,
+    1px 4px 0 #a86643a8,
+    1px 10px 12px -5px #6d2c566e,
+    0 0 13px #ffdeb19c!important;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section::before{
+  content:"";position:absolute;inset:2px;z-index:-1;pointer-events:none;
+  border-radius:inherit;
+  background:
+   radial-gradient(ellipse 60% 140% at 0% 56%,rgba(255,240,206,.39),transparent 61%),
+   url("radiance.webp") right bottom/100% 55% no-repeat;
+  opacity:.89;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section:nth-child(even)::before {
+  transform:scaleX(-1);
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section::after{
+  border-top-color:#fff9df;border-left-color:#ffebbe;border-right-color:#ffdf9fbf;border-bottom-color:#fff0c899;
+  box-shadow:inset 0 1px #fff8e7,inset 0 -1px #7e386b50;
+ }
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(.metric-box,.sleep-line,.analysis-card,.finding-lines,.activity-row,.activity-count){
+  background:
+   linear-gradient(178deg,rgba(255,252,237,.9) 0%,rgba(255,248,232,.20) 20%,transparent 49%,rgba(190,108,162,.19) 90%,rgba(255,238,214,.76)) padding-box,
+   radial-gradient(ellipse 68% 96% at 98% 99%,rgba(196,110,168,.39),transparent 89%) padding-box,
+   url("radiance.webp") bottom right/100% 52% no-repeat padding-box,
+   linear-gradient(151deg,#fff2e6,#f5d5e7 57%,#e5abd0) padding-box,
+   var(--panel-bevel) border-box!important;
+  box-shadow:
+   inset 0 1px 0 #fff8e1,
+   inset 0 -3px 5px #9c487e56,
+   0 1px 0 #b37957,
+   1px 4px 7px -2px #783d675e!important;
+ }
+}

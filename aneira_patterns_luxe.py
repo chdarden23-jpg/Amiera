@@ -511,7 +511,7 @@ def install_patterns_luxe(root: Path) -> None:
     artwork = Path(__file__).with_name("static") / "patterns-checkin"
     publish = Path(root) / "static" / "patterns-checkin"
     publish.mkdir(parents=True, exist_ok=True)
-    for name in ("top", "bottom", "left", "right", "glass", "gold"):
+    for name in ("top", "bottom", "left", "right", "glass", "gold", "radiance"):
         file = name + ".webp"
         (publish / file).write_bytes((artwork / file).read_bytes())
     (publish / "finish.css").write_bytes((artwork / "finish.css").read_bytes())
@@ -519,4 +519,4 @@ def install_patterns_luxe(root: Path) -> None:
     if update.count("</head>") != 1:
         raise RuntimeError("Patterns presentation: expected exactly one head")
     html_path.write_text(update.replace("</head>",
-        '<link rel="stylesheet" href="/static/patterns-checkin/finish.css?v=20261216"></head>', 1), encoding="utf-8")
+        '<link rel="stylesheet" href="/static/patterns-checkin/finish.css?v=20261216-depth"></head>', 1), encoding="utf-8")
