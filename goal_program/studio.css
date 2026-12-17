@@ -174,3 +174,39 @@ body.aai-match.studio-live .studio-optional-input p{font:14px/1.46 Georgia,serif
 body.aai-match.studio-live details>summary{list-style:none}
 body.aai-match.studio-live details>summary::-webkit-details-marker{display:none}
 body.aai-match.studio-live details>summary::marker{content:""}
+
+/* Member-approved assisted goal planning: same original burgundy / rose /
+   antique-gold / cream system, Georgia serif, no decorative icons. */
+body.aai-match.studio-live .studio-goal-entry-actions{display:flex;flex-direction:column;gap:8px;flex:0 1 210px;min-width:0}
+body.aai-match.studio-live .studio-goal-entry-actions button{width:100%;max-width:100%;white-space:normal;min-height:44px}
+body.aai-match.studio-live .studio-planner-dialog{width:min(94vw,640px);max-height:88svh;overflow-y:auto;overscroll-behavior:contain;border:2px solid #c68e43;border-radius:22px;box-shadow:0 6px 26px #38102766;padding:18px clamp(13px,4vw,25px);background:radial-gradient(ellipse at 12% 2%,#fffdf8,#f6dfd4 70%,#efc9c3);color:#5f143c;font:15px/1.45 Georgia,serif}
+body.aai-match.studio-live .studio-planner-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#5f143c;margin:0 0 9px}
+body.aai-match.studio-live .studio-planner-head h2{font:italic 700 clamp(22px,5.7vw,32px)/1.12 Georgia,serif;color:#5f143c;margin:0;min-width:0;overflow-wrap:anywhere}
+body.aai-match.studio-live .studio-planner-head button{flex:0 0 auto}
+body.aai-match.studio-live .studio-planner-intro{font:15px/1.47 Georgia,serif;margin:5px 0 17px;color:#76364f}
+body.aai-match.studio-live .studio-planner-dialog label:not(.studio-planner-opt):not(.studio-plan-link){display:grid;gap:5px;margin:0 0 13px;font:700 14px/1.35 Georgia,serif;color:#67153e}
+body.aai-match.studio-live .studio-planner-dialog textarea,body.aai-match.studio-live .studio-planner-dialog input:not([type=checkbox]),body.aai-match.studio-live .studio-planner-dialog select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;border:1px solid #b98b8c;border-radius:12px;background:#fffaf1;color:#451a39;padding:11px;font:15px/1.4 Georgia,serif}
+body.aai-match.studio-live .studio-planner-dialog textarea{resize:vertical}
+body.aai-match.studio-live .studio-plan-pair{display:grid;grid-template-columns:1fr 1fr;gap:11px;min-width:0}
+body.aai-match.studio-live .studio-planner-dialog .studio-planner-opt{display:flex;align-items:flex-start;gap:10px;font:14px/1.4 Georgia,serif;margin:7px 0}
+body.aai-match.studio-live .studio-planner-opt input{flex:0 0 auto;width:18px;height:18px;margin-top:1px}
+body.aai-match.studio-live .studio-planner-info{font:13px/1.5 Georgia,serif;color:#7f5364;margin:7px 0 14px}
+body.aai-match.studio-live .studio-plan-wide{display:block;width:100%;min-height:47px;margin:12px 0 5px;font-size:16px}
+body.aai-match.studio-live #studio-plan-preview{border-top:1px solid #bd905e;margin-top:19px;padding-top:16px}
+body.aai-match.studio-live #studio-plan-preview h3{font:italic 700 23px/1.2 Georgia,serif;color:#67153e;margin:0 0 6px}
+body.aai-match.studio-live #studio-plan-preview>p{font:14px/1.5 Georgia,serif;color:#733f55}
+body.aai-match.studio-live #studio-plan-routine-links{padding:13px 12px;border:1px solid #c68e43;border-radius:13px;margin:13px 0 12px;background:#fff5e8}
+body.aai-match.studio-live #studio-plan-routine-links legend{font:700 15px Georgia,serif;color:#64113c;padding:0 5px}
+body.aai-match.studio-live .studio-plan-link{display:flex;align-items:center;gap:9px;font:14px/1.4 Georgia,serif;margin:8px 0}
+body.aai-match.studio-live .studio-plan-link input{width:17px;height:17px;flex:0 0 auto}
+body.aai-match.studio-live .studio-plan-new-routine{border-top:1px solid #cda27c;border-bottom:1px solid #cda27c;padding:14px 0;margin:15px 0}
+body.aai-match.studio-live .studio-plan-new-routine summary{font:italic 700 17px Georgia,serif;color:#64113c;cursor:pointer}
+body.aai-match.studio-live .studio-plan-new-routine p{font:14px/1.45 Georgia,serif;margin:9px 0}
+body.aai-match.studio-live #studio-plan-status,body.aai-match.studio-live #studio-plan-routine-status{font:700 14px/1.4 Georgia,serif;color:#8b2b4c;overflow-wrap:anywhere}
+@media(max-width:520px){
+ body.aai-match.studio-live .studio-goal-entry-actions{width:100%;flex:auto}
+ body.aai-match.studio-live .studio-plan-pair{grid-template-columns:1fr;gap:0}
+ body.aai-match.studio-live .studio-planner-dialog{max-height:calc(100dvh - 28px);padding:15px 13px}
+ body.aai-match.studio-live .studio-planner-head h2{flex:1 1 170px}
+ body.aai-match.studio-live .studio-planner-head button{min-height:39px}
+}
