@@ -31,7 +31,7 @@ def mocked_gemini(payload,**kwargs):
             "milestones":[{"id":"m1","title":"Verify "+title,"due_date":None,"depends_on":[],"weight":2,
                            "actions":[{"id":"a1","title":"Record actual evidence for "+title,"depends_on":[],"estimated_minutes":15,"variants":[]}]}],
             "measurements":[{"name":"Verified result","kind":"binary","baseline":0,"target":1,"unit":"confirmation"}],
-            "existing_routine_ids":[],"new_routines":[],"constraints":[],"resources":[],"barriers":[],"contingencies":[],
+            "existing_routine_ids":[],"new_routines":[{"name":"Daily evidence practice for "+title,"steps":["Review today’s priority","Record a daily result"]}],"constraints":[],"resources":[],"barriers":[],"contingencies":[],
             "strategy":"Measure a real result for "+title}
     return {"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":json.dumps(result)}]}}]}
 
@@ -109,13 +109,46 @@ def run():
                                 page.get_by_role("button",name="Develop my strategy").click()
                                 page.get_by_label("What specific result would demonstrate Build a synthetic achievement?").fill("Verified result")
                                 page.get_by_role("button",name="Continue developing my plan").click()
+                                expect(page.get_by_label("Create Daily evidence practice for Build a synthetic achievement in Daily Check-Off")).to_be_checked()
                                 page.get_by_role("button",name="Approve my achievement plan").click()
                                 page.wait_for_url("**/achievement-center/goals/*")
                                 expect(page.locator("#page-title")).to_have_text("Build a synthetic achievement")
                                 gid=page.url.rsplit("/",1)[1]
-                                page.get_by_role("link",name="Open milestone").click()
-                                expect(page.get_by_role("button",name="Complete action",exact=True)).to_be_visible()
-                                page.get_by_role("button",name="Complete action",exact=True).click()
+                                page.goto(url+"/daily-routines",wait_until="networkidle")
+                                goal_action="Record actual evidence for Build a synthetic achievement"
+                                expect(page.get_by_role("checkbox",name="Complete "+goal_action)).to_be_visible()
+                                expect(page.locator("#routine-list")).to_contain_text("Daily evidence practice for Build a synthetic achievement")
+                                page.get_by_label("Progress for "+goal_action).select_option("50")
+                                with httpx.Client(base_url=url,cookies={"aneira_session":users[0][1]},headers={"Origin":url}) as member:
+                                    for _ in range(40):
+                                        report=member.get("/api/achievement/goals/"+gid).json()
+                                        if report["milestones"][0]["actions"][0]["progress"]==50:break
+                                        time.sleep(.1)
+                                    else:raise AssertionError("Partial goal action did not flow back")
+                                    routine=next(x for x in member.get("/api/private-dashboard/routines").json()["routines"] if x["name"]=="Daily evidence practice for Build a synthetic achievement")
+                                page.locator("#routine-list .routine-item").filter(has_text=routine["name"]).locator("summary").click()
+                                page.locator("#routine-list .routine-item").filter(has_text=routine["name"]).locator("input[type=checkbox]").first.check()
+                                with httpx.Client(base_url=url,cookies={"aneira_session":users[0][1]},headers={"Origin":url}) as member:
+                                    for _ in range(40):
+                                        report=member.get("/api/achievement/goals/"+gid).json()
+                                        if report["routine_execution_today"][0]["completed_today"]==1:break
+                                        time.sleep(.1)
+                                    else:raise AssertionError("Routine checkoff did not flow back")
+                                    assert report["routine_execution_today"][0]["partial_today"] is True
+                                    assert report["routine_steps_completed"]==1
+                                    aid=report["milestones"][0]["actions"][0]["id"]
+                                page.get_by_role("checkbox",name="Complete "+goal_action).check()
+                                expect(page.get_by_role("checkbox",name="Complete "+goal_action)).to_be_disabled()
+                                with httpx.Client(base_url=url,cookies={"aneira_session":users[0][1]},headers={"Origin":url}) as member:
+                                    report=member.get("/api/achievement/goals/"+gid).json()
+                                    assert report["milestones"][0]["actions"][0]["done"] is True
+                                    mid=report["milestones"][0]["id"]
+                                    assert report["execution_percent"]==100
+                                with httpx.Client(base_url=url,cookies={"aneira_session":users[1][1]},headers={"Origin":url}) as other:
+                                    assert other.get("/api/achievement/daily-checkoff",params={"local_date":date.today().isoformat()}).json()["goals"]==[]
+                                    assert other.post("/api/achievement/daily-checkoff/"+aid,json={"local_date":date.today().isoformat(),"progress":100,"request_id":"unowned-test"}).status_code==404
+                                page.goto(url+"/achievement-center/goals/"+gid+"/milestones/"+mid,wait_until="networkidle")
+                                print("PASS actual Daily Check-Off: approved goal and routine appear, partial action, routine checkoff and action completion flow back, account isolation",flush=True)
                                 page.get_by_label("Completion evidence").fill("Verified synthetic milestone")
                                 page.get_by_role("button",name="Complete milestone",exact=True).click()
                                 expect(page.locator("#page-content")).to_contain_text("Completed")
