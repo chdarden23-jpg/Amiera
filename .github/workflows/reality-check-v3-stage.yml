@@ -1,0 +1,38 @@
+name: Reality Check v3 isolated package verification
+on:
+  push:
+    branches:
+      - aneira-reality-check-v3-verify
+permissions:
+  contents: read
+jobs:
+  package-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.3'
+      - name: Install existing dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Repack Golden Vault with exact engine
+        run: python .reality-check-v3-stage/repack.py
+      - name: Verify packed engine
+        run: |
+          python --version
+          env -u GEMINI_API_KEY -u GOOGLE_API_KEY python -m pytest -q tests/test_reality_check_engine.py
+      - name: Export verified package for production commit
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path("aneira_golden_vault_payload.txt").read_text(encoding="ascii").strip()
+          print("RCV3_PAYLOAD_BEGIN")
+          for i in range(0,len(s),2000):
+              print("RCV3_DATA:"+s[i:i+2000])
+          print("RCV3_PAYLOAD_END")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-reality-check-v3-payload
+          path: aneira_golden_vault_payload.txt
+          retention-days: 1
