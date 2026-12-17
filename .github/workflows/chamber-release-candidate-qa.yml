@@ -1,0 +1,107 @@
+name: Chamber exact release candidate QA
+on:
+  push:
+    branches: [qa/chamber-release-20261217]
+permissions:
+  contents: read
+jobs:
+  release-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements.txt playwright
+      - run: python -m release_preflight.build_audio
+      - run: python -m playwright install --with-deps chromium
+      - name: Source and narration integrity
+        run: |
+          python - <<'PY'
+          import ast, base64, zlib, hashlib, json, tempfile
+          from pathlib import Path
+          from aneira_chamber_narration import install_chamber_narration, SOURCE, CONTROLLER
+          tree=ast.parse(Path("main.py").read_text())
+          archive=next(ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="_historical_chamber" for t in n.targets))
+          expected={"disengagement_engine.py":(6655,"25e3aa1b"),"templates/disengagement_chamber.html":(1616,"c9daca19"),"static/css/disengagement_chamber.css":(2615,"91b004b9"),"static/js/disengagement_engine.js":(8083,"20dd05a7")}
+          assert len(archive)==4
+          with tempfile.TemporaryDirectory() as d:
+              root=Path(d)
+              for item in archive:
+                  raw=zlib.decompress(base64.b64decode(item["compressed"]),-15)
+                  assert (len(raw),f"{zlib.crc32(raw)&0xffffffff:08x}")==expected[item["name"]],item["name"]
+                  p=root/item["name"]
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  p.write_bytes(raw)
+                  print("PASS original",item["name"],hashlib.sha256(raw).hexdigest())
+              install_chamber_narration(root)
+              assert (root/"static/js"/CONTROLLER).read_bytes()==(SOURCE/CONTROLLER).read_bytes()
+              assert len(list((SOURCE/"audio").glob("*.mp3")))==25
+              print("PASS actual installer, original source checks, manifest and bounded overlay")
+          PY
+      - name: Application regression tests
+        run: python -m pytest -q
+      - name: Real application startup and browser audio playback (synthetic account)
+        run: |
+          python - <<'PY'
+          import os, tempfile, time, threading, sys, json
+          from pathlib import Path
+          from cryptography.fernet import Fernet
+          import uvicorn, httpx
+          from playwright.sync_api import sync_playwright, expect
+          with tempfile.TemporaryDirectory() as d:
+              os.environ.update(ANEIRA_DB_BACKEND="sqlite",ANEIRA_DATABASE=str(Path(d)/"aneira.sqlite3"),ANEIRA_ENCRYPTION_KEY=Fernet.generate_key().decode(),ANEIRA_INSECURE_LOCAL="1",ANEIRA_MIGRATION_MODE="off")
+              for key in ("ANEIRA_POSTGRES_DSN","DATABASE_URL","ANEIRA_DEMO_MODE"): os.environ.pop(key,None)
+              import main
+              mod=sys.modules["aneira_app_membership"]
+              server=uvicorn.Server(uvicorn.Config(main.app,host="127.0.0.1",port=8765,log_level="warning"))
+              thread=threading.Thread(target=server.run,daemon=True);thread.start()
+              url="http://127.0.0.1:8765"
+              try:
+                  for _ in range(120):
+                      try:
+                          if httpx.get(url+"/health",timeout=1).status_code==200:break
+                      except httpx.HTTPError:pass
+                      if not thread.is_alive():raise RuntimeError("startup failed")
+                      time.sleep(.25)
+                  else:raise RuntimeError("health unavailable")
+                  email="chamber-release-ci@example.invalid";password="Synthetic-only-4132"
+                  mod.storage.register(email,password);token=mod.storage.login(email,password);uid=int(mod.storage.identify(token))
+                  with mod.storage.connect() as db:
+                      db.execute("INSERT OR IGNORE INTO aneira_complimentary_memberships(user_id,created_at,granted_by) VALUES(?,?,?)",(uid,time.time(),uid))
+                  manifest=json.loads(Path("chamber_narration/manifest.json").read_text())
+                  clips=[k.split("/")[-1] for k in manifest if k.endswith(".mp3")]
+                  with httpx.Client(base_url=url,cookies={"aneira_session":token}) as client:
+                      response=client.get("/disengagement-chamber/api/modes")
+                      assert response.status_code==200,response.text
+                      modes=response.json()["modes"]
+                      assert len(modes)==6
+                      assert {f"{k}-{i+1}.mp3" for k,v in modes.items() for i in range(len(v["steps"]))}==set(clips)
+                      for clip in clips:
+                          r=client.get("/disengagement-chamber/api/narration/"+clip)
+                          assert r.status_code==200 and r.content and r.headers["content-type"].startswith("audio/"),clip
+                      assert client.get("/static/js/disengagement_engine.js").content==Path("chamber_narration/disengagement_engine.js").read_bytes()
+                  with sync_playwright() as p:
+                      browser=p.chromium.launch(headless=True,args=["--autoplay-policy=no-user-gesture-required"])
+                      context=browser.new_context()
+                      context.add_cookies([{"name":"aneira_session","value":token,"url":url}])
+                      page=context.new_page()
+                      page.add_init_script("""(() => { const A=window.Audio; window.__qaAudio=[]; window.Audio=function(...args){const a=new A(...args);window.__qaAudio.push(a);return a}; const C=window.AudioContext||window.webkitAudioContext;if(C){window.__qaContexts=[];window.AudioContext=class extends C{constructor(...args){super(...args);window.__qaContexts.push(this)}}} })()""")
+                      page.goto(url+"/disengagement-chamber",wait_until="domcontentloaded")
+                      expect(page.locator(".mode")).to_have_count(6)
+                      page.locator("#sound").check();page.locator("#voice").check()
+                      for i in range(6):
+                          page.locator(".mode").nth(i).click()
+                          page.locator("#start").click()
+                          page.wait_for_function("window.__qaAudio.some(a=>!a.paused&&a.currentTime>0.1)&&window.__qaContexts.some(c=>c.state==='running')",timeout=15000)
+                          page.locator("#stop").click()
+                          page.wait_for_function("window.__qaAudio.every(a=>a.paused)",timeout=5000)
+                          print("PASS combined synthesized/narration playback and stop, mode",i)
+                      for clip in clips:
+                          page.evaluate("""async (clip)=>{const a=new Audio('/disengagement-chamber/api/narration/'+clip);await a.play();const start=performance.now();while(a.currentTime<.1&&performance.now()-start<5000)await new Promise(r=>setTimeout(r,50));const ok=a.currentTime>=.1;a.pause();a.removeAttribute('src');a.load();if(!ok)throw Error('No playback '+clip)}""",clip)
+                          print("PASS real MP3 playback",clip)
+                      browser.close()
+              finally:
+                  server.should_exit=True;thread.join(timeout=10)
+          PY
