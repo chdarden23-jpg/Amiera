@@ -305,3 +305,10 @@ html[data-aneira-layout="static-public-landing"] .pricing {
     margin-block: 6px 0;
   }
 }
+
+/* The organization link remains centered after removing the public trial offer. */
+html[data-aneira-layout="static-public-landing"] .pricing .aneira-membership-links {
+  grid-template-columns: minmax(0, 1fr) !important;
+  max-width: 460px;
+  margin-inline: auto;
+}

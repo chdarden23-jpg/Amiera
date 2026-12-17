@@ -235,3 +235,24 @@ async def _aneira_luxury_fresh_assets(request: _AneiraRedirectRequest, call_next
         response.headers["Pragma"] = "no-cache"
         response.headers["Expires"] = "0"
     return response
+
+# Close new consumer trials without revoking existing membership or trial access.
+# Keep the original activation implementation available for a future organization demo flow.
+from fastapi.responses import JSONResponse as _AneiraTrialJSONResponse
+
+@app.middleware("http")
+async def _aneira_close_consumer_trial(request: _AneiraRedirectRequest, call_next):
+    path = request.url.path.rstrip("/")
+    if request.method == "POST" and path == "/api/membership/trial":
+        return _AneiraTrialJSONResponse(
+            {"detail": "The 24-hour consumer trial is no longer offered."},
+            status_code=410,
+            headers={"Cache-Control": "no-store"},
+        )
+    if request.method in ("GET", "HEAD") and path in ("/membership", "/membership/index.html"):
+        return _AneiraRedirectResponse(
+            "/create-account",
+            status_code=302,
+            headers={"Cache-Control": "no-store"},
+        )
+    return await call_next(request)

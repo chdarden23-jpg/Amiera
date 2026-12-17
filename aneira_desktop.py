@@ -76,6 +76,11 @@ def add_desktop_layout(html: str, name: str) -> str:
     if not _HTML.search(html):
         return html
     if name == "static-public-landing":
+        html = html.replace(
+            '<a class="aneira-trial-link" href="/membership/#startTrial">Free 24-Hour Trial</a>',
+            "",
+            1,
+        )
         head_end = _HEAD_END.search(html)
         if head_end:
             head, rest = html[:head_end.start()], html[head_end.start():]
