@@ -82,22 +82,51 @@ def _once(source, old, new):
         raise RuntimeError('Reality Check template anchor changed: ' + old[:100])
     return source.replace(old, new, 1)
 
+MASTER_PLACEHOLDER = (
+    "What thought do you need a reality check on right now? "
+    "Give me the thought and any important background information."
+)
+
+
+def _master_image(name, height, classes="", extra=""):
+    return (
+        f'<img class="rc-decoration {classes}" src="/rumination-assets/reality-master-{name}.webp" '
+        f'alt="" width="1039" height="{height}" draggable="false" {extra}>'
+    )
+
+
 def install_live_reality_check(stage):
     root = Path(stage) / 'aneira_golden_vault'
     template = root / 'templates' / 'emotion.html'
     static = root / 'static'
     repo = Path(__file__).resolve().parent
+    artwork = repo / 'static' / 'reality-master'
     source = template.read_text(encoding='utf-8')
-    source = _once(source, '{% block body %}', '{% block head %}<link rel="stylesheet" href="/rumination-assets/reality-check.css">{% endblock %}\n{% block body %}')
+    source = _once(source, '{% block body %}',
+        '{% block head %}<link rel="stylesheet" href="/rumination-assets/reality-check.css">'
+        '<link rel="stylesheet" href="/rumination-assets/reality-master.css?v=20261216">{% endblock %}\n{% block body %}')
     start = source.index('<section class="hero">')
     end = source.index('</section>', start) + len('</section>')
-    assert '<h1>Emotion vs. Logic</h1>' in source[start:end]
-    source = source[:start] + '<section class="hero"><img class="rc-approved-portrait" src="/rumination-assets/reality-check-portrait.webp" width="865" height="527" alt="ANEIRA smiling with thick black curls and a red pullover hoodie" fetchpriority="high"><h1>Emotion vs. Logic</h1></section>' + source[end:]
-    source = _once(source, '<label for="emotionText">What is pulling your thoughts right now?</label>', '<label for="emotionText" class="sr-only">What thought do you need a reality Check on right now? Give me the thought and any important background information.</label>')
-    source = _once(source, 'Describe the trigger, what you know happened, and the conclusion you keep returning to.', 'What thought do you need a reality Check on right now? Give me the thought and any important background information.')
-    source = _once(source, 'EXAMINE THE PATTERN', 'REALITY CHECK')
+    if '<h1>Emotion vs. Logic</h1>' not in source[start:end]:
+        raise RuntimeError('Reality Check hero heading changed')
+    hero = ('<div class="rc-master" data-approved-reality-master="20261216"><section class="hero">'
+        '<div class="rc-portrait-window" role="img" aria-label="ANEIRA with black curls and a red pullover hoodie">'
+        + _master_image('portrait', 504, 'rc-portrait-still', 'fetchpriority="high"')
+        + _master_image('portrait', 504, 'rc-portrait-motion', 'aria-hidden="true"') + '</div>'
+        + _master_image('title', 169)
+        + '<h1 class="rc-title-sr">Emotion vs. Logic</h1></section>')
+    source = source[:start] + hero + source[end:]
+    source = _once(source, '<section class="emotion-entry">',
+        '<section class="emotion-entry">' + _master_image('input', 391) + _master_image('button', 342))
+    source = _once(source, '<label for="emotionText">What is pulling your thoughts right now?</label>',
+        f'<label for="emotionText" class="sr-only rc-input-label">{MASTER_PLACEHOLDER}</label>')
+    source = _once(source, 'Describe the trigger, what you know happened, and the conclusion you keep returning to.',
+        MASTER_PLACEHOLDER)
+    source = _once(source, 'EXAMINE THE PATTERN</button></section>', 'REALITY CHECK</button></section></div>')
     template.write_text(source, encoding='utf-8')
     (static / 'reality-check.css').write_text(CSS, encoding='utf-8')
-    (static / 'reality-check-portrait.webp').write_bytes((repo / 'static' / 'emotion-logic' / 'live-approved-portrait.webp').read_bytes())
+    for name in ('header', 'portrait', 'title', 'input', 'button'):
+        (static / f'reality-master-{name}.webp').write_bytes((artwork / f'{name}.webp').read_bytes())
+    (static / 'reality-master.css').write_bytes((artwork / 'master.css').read_bytes())
     (static / 'reality-check-cormorant.woff2').write_bytes((repo / 'static' / 'fonts' / 'checkin' / 'cormorant-garamond-600.woff2').read_bytes())
     (static / 'reality-check-font-OFL.txt').write_bytes((repo / 'static' / 'fonts' / 'checkin' / 'OFL.txt').read_bytes())
