@@ -89,3 +89,6 @@ body.aai-match.studio-live button:focus-visible,body.aai-match.studio-live a:foc
 @media(min-width:650px){body.aai-match.studio-live .studio-main{padding-left:30px;padding-right:30px}body.aai-match.studio-live .studio-connection{font-size:16px}body.aai-match.studio-live .studio-rooms button{font-size:20px}}
 @media(max-width:360px){body.aai-match.studio-live .studio-rooms{gap:18px}body.aai-match.studio-live .studio-rooms button{font-size:14px}body.aai-match.studio-live .studio-main{padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:no-preference){body.aai-match.studio-live .studio-room:not([hidden]){animation:studioEnter .18s ease}@keyframes studioEnter{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:none}}}
+
+body.aai-match.studio-live .studio-strategy-overview .studio-description-clamped{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.aai-match.studio-live #studio-description-expand{margin:3px 0 12px}
