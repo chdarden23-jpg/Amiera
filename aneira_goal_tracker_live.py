@@ -175,7 +175,7 @@ def install(app,storage,membership):
     @router.get('/goals/{asset}',include_in_schema=False)
     def static(asset:str,req:Request):
         member(req)
-        if asset not in ('tracker.css','tracker.js','aai.css','aai.js','studio.css','studio.js'):raise HTTPException(404)
+        if asset not in ('tracker.css','tracker.js','aai.css','aai.js','studio.css','studio.js','planner.js'):raise HTTPException(404)
         return FileResponse(HERE/asset,headers={'Cache-Control':'no-store'})
 
     @router.get('/api/goal-tracker')
