@@ -24,6 +24,7 @@ class SessionInput(BaseModel):
     after:float|None=Field(default=None,ge=0,le=10)
     adverse:bool=False
     condition:str|None=None
+    audio_rendering:str|None=None
     elapsed_seconds:float=Field(ge=0,le=7200)
     cognitive_result:CognitiveResult|None=None
 class DailyInput(BaseModel):
