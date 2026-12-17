@@ -15,7 +15,7 @@ MANIFEST=json.loads((HERE/'audio/manifest.json').read_text())
 VERSION='0.2.0'
 PREFIX='/betrayal-recovery'
 API='/api/betrayal-recovery'
-KINDS=('betrayal_recovery_session','betrayal_recovery_daily','betrayal_recovery_consent')
+KINDS=('betrayal_recovery_session','betrayal_recovery_daily','betrayal_recovery_consent','betrayal_recovery_latency')
 HANDLERS={'equity':e.equity_map,'dignity':e.dignity_reindex,'context':e.context_discrimination,'anchor':e.context_discrimination,'loop':e.checking_decision,'cognition':e.neutral_trial,'identity':e.identity_graph,'trust':e.trust_update}
 
 class Consent(BaseModel):
@@ -96,7 +96,7 @@ def install(app,storage,membership,root,*,approved_name=None):
         store(uid,KINDS[1],day,{**p.model_dump(exclude={'consent'}),'consent_version':VERSION});return {'saved':day}
     @router.get('/progress')
     def progress(uid:int=Depends(member)):
-        daily=sorted(data(uid,KINDS[1]),key=lambda r:r['date']);sessions=data(uid,KINDS[0]);return {**e.longitudinal(daily),'observations':daily,'session_count':len(sessions),'adverse_count':sum(s['adverse'] for s in sessions),'excluded_engines':sorted({s['engine'] for s in sessions if s['adverse']}),'cognitive_results':[{'created':s['created'],**s['cognitive_result']} for s in sessions if s.get('cognitive_result') is not None]}
+        daily=sorted(data(uid,KINDS[1]),key=lambda r:r['date']);sessions=data(uid,KINDS[0]);return {**e.longitudinal(daily),'observations':daily,'recovery_latency':e.kaplan_meier(data(uid,KINDS[3])),'session_count':len(sessions),'adverse_count':sum(s['adverse'] for s in sessions),'excluded_engines':sorted({s['engine'] for s in sessions if s['adverse']}),'cognitive_results':[{'created':s['created'],**s['cognitive_result']} for s in sessions if s.get('cognitive_result') is not None]}
     @router.delete('/data')
     def erase(uid:int=Depends(member)):
         for kind in KINDS:
@@ -105,7 +105,12 @@ def install(app,storage,membership,root,*,approved_name=None):
     @router.post('/measure/hrv')
     def hrv(p:dict,uid:int=Depends(opted)):return call(e.rmssd,**p)
     @router.post('/measure/latency')
-    def latency(p:dict,uid:int=Depends(opted)):return call(e.recovery_latency,**p)
+    def latency(p:dict,uid:int=Depends(opted)):
+        save=p.pop('save',False)
+        if type(save) is not bool:raise HTTPException(422,'Invalid save preference')
+        result=call(e.recovery_latency,**p)
+        if save:store(uid,KINDS[3],str(uuid4()),{**result,'created':datetime.now(timezone.utc).isoformat()})
+        return result
     @router.post('/measure/feedback')
     def feedback(p:dict,uid:int=Depends(opted)):return call(e.feedback_controller,**p)
     app.include_router(router)
