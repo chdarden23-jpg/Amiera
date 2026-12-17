@@ -276,3 +276,6 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
   }
 }
 
+
+/* Goal actions are canonical Achievement Center records, shown in the existing execution workspace. */
+.ar-goal-actions[hidden]{display:none!important}.ar-goal-actions{display:grid;gap:9px;margin:0 0 12px;min-width:0}.ar-goal-heading{font:600 19px Garamond,Georgia,serif;color:#71364f;margin:0 0 2px;text-align:center}.ar-goal-steps{padding:5px 12px 9px;display:grid;gap:7px}.ar-goal-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 7px;border-bottom:1px solid #c5a05944;padding:7px 0;align-items:center}.ar-goal-row:last-child{border:0}.ar-goal-check{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-height:44px;font-size:14px;color:#57364e;overflow-wrap:anywhere}.ar-goal-check input{accent-color:#8c2d38;width:20px;height:20px;flex:none}.ar-goal-meta{color:#795469;font-size:11px;overflow-wrap:anywhere}.ar-goal-row select{min-height:36px;border:1px solid #c5a059;border-radius:9px;color:#57364e;background:#fffaf3;padding:4px 8px}.ar-goal-row input:checked+span{text-decoration:line-through}

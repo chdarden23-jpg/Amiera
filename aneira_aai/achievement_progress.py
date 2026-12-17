@@ -159,6 +159,13 @@ def portfolio(storage, uid, today, available_minutes=None):
                     for r in checkoffs if r["data"].get("completed") and r["data"].get("routine_id") in routine_links
                     and parse_day(r["data"].get("local_date")) and parse_day(r["data"].get("local_date"))<=today}
         execution_days=sorted({k[2] for k in check_keys})
+        routine_execution=[]
+        for rid in routine_links:
+            ids={s.get("id") for s in routine_ids[rid].get("steps",[]) if s.get("id")}
+            done_today={k[1] for k in check_keys if k[0]==rid and k[2]==today.isoformat()} & ids
+            routine_execution.append({"id":rid,"name":routine_ids[rid].get("name"),"completed_today":len(done_today),"total_steps":len(ids),
+                                      "partial_today":bool(done_today and done_today!=ids)})
+
         actionable=[]
         for m in steps:
             graph.append({"from":gid,"to":m["id"],"relationship":"contains_milestone"})
@@ -195,7 +202,7 @@ def portfolio(storage, uid, today, available_minutes=None):
                         "milestones_total":len(steps),"execution_percent":weighted_execution,
                         "next_milestone":next((m for m in steps if m["eligible"]),None),
                         "eligible_actions":actionable,"recommendations":notes,"barriers":b,
-                        "routine_steps_completed":len(check_keys),"routine_execution_days":execution_days,
+                        "routine_steps_completed":len(check_keys),"routine_execution_days":execution_days,"routine_execution_today":routine_execution,
                         "linked_routines":[{"id":rid,"name":routine_ids[rid].get("name"),"shared_goal_count":len(linked[rid])} for rid in routine_links],
                         "checkin_context_available":bool(current),"forecast":legacy_goal.get("forecast"),
                         "divergence":legacy_goal.get("divergence"),"weekly_review":legacy_goal.get("weekly_review")})
