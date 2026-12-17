@@ -142,6 +142,9 @@
    const record=g?.record||{},steps=milestones(g),finished=doneSet(g),eligible=new Set(eligibleSteps(g).map(s=>String(s.id))),r=report(g);
    set('studio-strategy-goal',record.title||'Create an objective');
    set('studio-strategy-description',record.description||'Define your intended result and the actions needed to reach it.');
+   const desc=$('studio-strategy-description'),more=$('studio-description-expand');
+   desc.classList.add('studio-description-clamped');more.hidden=String(record.description||'').length<180;
+   more.setAttribute('aria-expanded','false');more.textContent='Read full objective details';
    set('studio-strategy-target',g?
       (record.target_date?'Target date: '+datestr(record.target_date):'No target date set')+
       (record.category?' · '+record.category:''):
@@ -267,6 +270,7 @@
    });
    $('studio-goal-picker').addEventListener('change',e=>chooseGoal(e.target.value));
    $('studio-create-goal').addEventListener('click',()=>{$('new').click();});
+   $('studio-description-expand').addEventListener('click',()=>{const node=$('studio-strategy-description');const clamped=node.classList.toggle('studio-description-clamped');$('studio-description-expand').textContent=clamped?'Read full objective details':'Collapse objective details';$('studio-description-expand').setAttribute('aria-expanded',String(!clamped));});
    $('studio-complete-milestone').addEventListener('click',completeMilestone);
    const old=$('goals');let timer=null;
    if(old){
