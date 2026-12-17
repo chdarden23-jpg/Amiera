@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, ConfigDict
 
 from .structured_planning import generate, InvalidPlan, PlanningUnavailable
+from .approval import approve_draft, save_draft_revision
 
 KIND = "dashboard_goal_achievement_draft"
 
@@ -57,6 +58,13 @@ class DraftRevision(BaseModel):
     model_config = ConfigDict(extra="forbid")
     revision: str = Field(min_length=1, max_length=4000)
     version: int = Field(ge=1)
+
+
+class DraftApproval(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: int = Field(ge=1)
+    existing_routine_ids: list[str] = Field(default_factory=list, max_length=100)
+    new_routine_indices: list[int] = Field(default_factory=list, max_length=30)
 
 
 def install_structured_drafts(router: APIRouter, storage: Any, member: Any, protect: Any) -> None:
@@ -123,7 +131,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         uid = member(request)
         protect(request)
         row = read(uid, draft_id)
-        if row["version"] != payload.version:
+        if row.get("approved_goal_id") or row["version"] != payload.version:
             raise HTTPException(409, "This draft changed. Reopen the latest version.")
         previous = row["response"]
         if previous["status"] != "questions":
@@ -142,9 +150,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             raise HTTPException(422, "This draft has reached its conversation limit.")
         updated = {**row, "answers": answers, "version": row["version"] + 1}
         updated["response"] = calculate(uid, updated)
-        if read(uid, draft_id)["version"] != payload.version:
-            raise HTTPException(409, "This draft changed. Reopen the latest version.")
-        storage.save(uid, KIND, draft_id, updated)
+        save_draft_revision(storage, uid, draft_id, payload.version, updated)
         return response(draft_id, updated)
 
     @router.post("/api/achievement/goals/draft/{draft_id}/revise")
@@ -152,13 +158,18 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         uid = member(request)
         protect(request)
         row = read(uid, draft_id)
-        if row["version"] != payload.version:
+        if row.get("approved_goal_id") or row["version"] != payload.version:
             raise HTTPException(409, "This draft changed. Reopen the latest version.")
         if not payload.revision.strip():
             raise HTTPException(422, "Enter the change you want.")
         updated = {**row, "version": row["version"] + 1}
         updated["response"] = calculate(uid, updated, payload.revision.strip())
-        if read(uid, draft_id)["version"] != payload.version:
-            raise HTTPException(409, "This draft changed. Reopen the latest version.")
-        storage.save(uid, KIND, draft_id, updated)
+        save_draft_revision(storage, uid, draft_id, payload.version, updated)
         return response(draft_id, updated)
+
+    @router.post("/api/achievement/goals/draft/{draft_id}/approve")
+    def approve(draft_id: str, payload: DraftApproval, request: Request):
+        uid = member(request)
+        protect(request)
+        return approve_draft(storage, uid, draft_id, payload.version,
+                             payload.existing_routine_ids, payload.new_routine_indices)
