@@ -220,15 +220,31 @@ html[data-aneira-layout] :is(.am-small-tile,.bb-option-card,.rb-card) { min-widt
  html[data-aneira-layout] .rumination-hub .rb-card { background-color:#2D1E3E !important; }
 }
 
-/* Public homepage only: keep the existing two columns and balance longer titles. */
+/* Public homepage feature typography only. Keep brand surfaces and artwork unchanged. */
+html[data-aneira-layout="static-public-landing"] .aneira-mobile-copy-break {
+  display: none;
+}
 @media (max-width: 767px) {
+  html[data-aneira-layout="static-public-landing"] .features .aneira-editorial-grid {
+    column-gap: clamp(9px, 2.7vw, 16px) !important;
+    row-gap: clamp(10px, 2.9vw, 16px) !important;
+  }
   html[data-aneira-layout="static-public-landing"] .features .aneira-editorial-feature {
     align-items: baseline;
-    gap: clamp(5px, 1.5vw, 8px) !important;
+    gap: clamp(4px, 1.2vw, 7px) !important;
+    font-size: clamp(13.5px, 3.55vw, 17px) !important;
+    line-height: 1.21 !important;
+  }
+  html[data-aneira-layout="static-public-landing"] .features .aneira-feature-star {
+    flex-basis: 14px;
   }
   html[data-aneira-layout="static-public-landing"] .features .aneira-editorial-feature > span:last-child {
     min-width: 0;
-    text-wrap: balance;
     overflow-wrap: anywhere;
+  }
+}
+@media (min-width: 365px) and (max-width: 767px) {
+  html[data-aneira-layout="static-public-landing"] .aneira-mobile-copy-break {
+    display: inline;
   }
 }

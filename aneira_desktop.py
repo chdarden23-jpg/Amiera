@@ -16,27 +16,28 @@ _LANDING_DESCRIPTION = "Sleep sounds, personalized affirmations, habit tracking,
 _LANDING_TITLE_TAG = re.compile(r"<title\b[^>]*>[^<]*</title\s*>", re.IGNORECASE)
 _LANDING_DESCRIPTION_TAG = re.compile(r'<meta\s+name="description"\s+content="[^"]*"\s*/?>', re.IGNORECASE)
 _LANDING_HEADLINE = "Your entire toolkit for $7"
-_LANDING_FEATURES = (
-    "Sleep & Soundscapes",
-    "Intelligent Goals, Habits & Routines",
-    "Personalized Daily Affirmations",
-    "Interactive Journaling",
-    "Mood Tracking & Pattern Intelligence",
-    "Guided Breathing & Breathwork",
-    "Overthinking & Rumination Interruption",
-    "Nervous System & Emotional Regulation",
-    "Grief & Loss Recovery",
-    "Betrayal & Heartbreak Recovery",
-    "Trauma Bond & Emotional Disengagement",
-    "Domestic Violence & Coercive Control",
+_LANDING_FEATURE_LINES = (
+    ("Sleep & Soundscapes",),
+    ("Intelligent Goals,", "Habits & Routines",),
+    ("Personalized Daily", "Affirmations",),
+    ("Interactive Journaling",),
+    ("Mood Tracking &", "Pattern Intelligence",),
+    ("Guided Breathing", "& Breathwork",),
+    ("Overthinking &", "Rumination Interruption",),
+    ("Nervous System &", "Emotional Regulation",),
+    ("Grief & Loss Recovery",),
+    ("Betrayal &", "Heartbreak Recovery",),
+    ("Trauma Bond &", "Emotional Disengagement",),
+    ("Domestic Violence &", "Coercive Control",),
 )
+_LANDING_FEATURES = tuple(" ".join(parts) for parts in _LANDING_FEATURE_LINES)
 _LANDING_HEADING_TAG = re.compile(
     r'(<h2 class="aneira-toolkit-title">)[^<]*(</h2>)'
 )
 _LANDING_FEATURE_ITEM = (
     r'<div class="aneira-editorial-feature">'
     r'<span class="aneira-feature-star" aria-hidden="true">✦</span>'
-    r'<span>[^<]*</span></div>'
+    r'<span>(?:[^<]|<br class="aneira-mobile-copy-break">)*</span></div>'
 )
 _LANDING_FEATURE_LIST = re.compile(
     r'(<div class="aneira-editorial-grid" aria-label="ANEIRA membership features">)'
@@ -88,8 +89,8 @@ def add_desktop_layout(html: str, name: str) -> str:
         items = "".join(
             '<div class="aneira-editorial-feature">'
             '<span class="aneira-feature-star" aria-hidden="true">✦</span>'
-            f'<span>{escape(label)}</span></div>'
-            for label in _LANDING_FEATURES
+            '<span>' + ' <br class="aneira-mobile-copy-break">'.join(map(escape, parts)) + '</span></div>'
+            for parts in _LANDING_FEATURE_LINES
         )
         html = _LANDING_FEATURE_LIST.sub(lambda m: m[1] + items, html, count=1)
     theme_tag = _CHECKIN_THEME_TAG if name in {"dashboard-daily-checkin", "dashboard-daily-check-in"} else _THEME_TAG
