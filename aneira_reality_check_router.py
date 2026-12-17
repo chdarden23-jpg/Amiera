@@ -17,9 +17,16 @@ from aneira_reality_check_live import CSS
 from aneira_reality_check_engine import analyze, RealityCheckUnavailable
 
 ROOT = Path(__file__).resolve().parent
+class HistoryTurn(BaseModel):
+    role: str = Field(pattern="^(user|model|assistant)$")
+    text: str = Field(min_length=1, max_length=24000)
+
+
 class EmotionRequest(BaseModel):
-    trigger: str = Field(min_length=15, max_length=8000)
+    trigger: str = Field(min_length=2, max_length=8000)
     time_of_day: str = Field(min_length=2, max_length=80)
+    history: list[HistoryTurn] = Field(default_factory=list, max_length=12)
+
 
 def install(app, storage, membership):
     router = APIRouter()
@@ -61,7 +68,11 @@ def install(app, storage, membership):
     def analyze_emotion(payload: EmotionRequest, uid: int = Depends(current_member)):
         # Sync route executes in FastAPI's worker pool, as Freestyle Journaling does.
         try:
-            result = analyze(payload.trigger, payload.time_of_day)
+            trigger = payload.trigger.strip()
+            if len(trigger) < 2:
+                raise HTTPException(422, "Enter a thought or reply.")
+            turns = [turn.model_dump() for turn in payload.history]
+            result = analyze(trigger, payload.time_of_day, turns)
         except RealityCheckUnavailable as exc:
             raise HTTPException(503, str(exc)) from None
         item_id = str(uuid.uuid4())
@@ -80,20 +91,10 @@ def install(app, storage, membership):
             raise HTTPException(404, "Analysis not found")
         return {"analysis_id": analysis_id, "trigger": row[0], **json.loads(row[1]), "saved": bool(row[2])}
 
-    @router.post("/api/emotion-vs-logic/{analysis_id}/save")
-    def save_emotion(analysis_id: str, uid: int = Depends(current_member)):
-        # Preserve existing saved records and explicit user-requested tool links.
-        with connect() as db:
-            row = db.execute("SELECT trigger,time_of_day,analysis_json,saved FROM aneira_emotion_logic_sessions WHERE id=? AND user_id=?",
-                             (analysis_id, uid)).fetchone()
-            if row is None:
-                raise HTTPException(404, "Analysis not found")
-            if not row[3]:
-                db.execute("INSERT INTO aneira_rumination_vault VALUES (?,?,?,?,?)",
-                    (str(uuid.uuid4()), uid, "emotion_vs_logic", json.dumps({"trigger":row[0],
-                    "time_of_day":row[1],"analysis":json.loads(row[2])},ensure_ascii=False), time.time()))
-                db.execute("UPDATE aneira_emotion_logic_sessions SET saved=1 WHERE id=? AND user_id=?", (analysis_id,uid))
-        return {"saved":True,"analysis_id":analysis_id}
+    @router.post("/api/emotion-vs-logic/{analysis_id}/save", include_in_schema=False)
+    def save_emotion_retired(analysis_id: str, uid: int = Depends(current_member)):
+        # Shadow the older router's identical path without writing to the Vault.
+        raise HTTPException(410, "Saving to the Vault is no longer available here.")
 
     # Supersede only the former Reality Check paths, leaving every other route intact.
     prior = list(app.router.routes)
