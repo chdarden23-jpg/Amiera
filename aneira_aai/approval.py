@@ -80,11 +80,12 @@ def make_goal(uid, draft_id, plan, linked, now, checkin_authorized):
     steps = []
     for m in plan["milestones"]:
         steps.append({"id": mid[m["id"]], "title": m["title"], "done": False,
-                      "completed_at": None, "due_date": m["due_date"],
+                      "completed_at": None, "due_date": m["due_date"], "weight": m.get("weight") or 1,
+                      "completion_criteria":m.get("completion_criteria"),
                       "depends_on": [mid[d] for d in m["depends_on"]],
                       "actions": [{"id": aid[a["id"]], "title": a["title"], "progress": 0,
-                                   "done": False, "completed_at": None,
-                                   "depends_on": [aid[d] for d in a["depends_on"]]}
+                                   "done": False, "completed_at": None, "estimated_minutes":a.get("estimated_minutes"),
+                                   "variants":a.get("variants",[]), "depends_on": [aid[d] for d in a["depends_on"]]}
                                   for a in m["actions"]]})
     metrics = [{**m, "id": key_for(uid, draft_id, "metric", str(i))}
                for i, m in enumerate(plan["measurements"])]
@@ -100,7 +101,7 @@ def make_goal(uid, draft_id, plan, linked, now, checkin_authorized):
            "target": primary["target"] if primary else None,
            "unit": primary["unit"] if primary else "",
            "dependencies": {m["id"]: m["depends_on"] for m in steps},
-           "weights": {}, "revision": 1, "primary_metric_id": primary["id"] if primary else None}
+           "weights": {m["id"]:m.get("weight") or 1 for m in steps}, "revision": 1, "primary_metric_id": primary["id"] if primary else None}
     goal = {"scope": "mainstream", "title": plan["goal_title"], "description": plan["success_criteria"],
             "category": "", "goal_type": "milestone", "status": "active", "steps": steps,
             "target_date": plan["target_date"], "checkpoint_date": None,
