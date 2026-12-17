@@ -39,8 +39,10 @@ def install_checkin_master(root: Path) -> None:
     if MARKER not in html:
         html = _once(html, '<main class="checkin-shell">', f'<main class="checkin-shell" {MARKER}>'+_art('form'))
         html = _once(html, 'aria-label="Daily affirmation" hidden>', 'aria-label="Daily affirmation" hidden>'+_art('mirror'))
+        html = _once(html, '<form id="daily-form">', '<form id="daily-form"><div class="checkin-fields">')
+        html = _once(html, '<div class="submit-area">', '</div><div class="submit-area">')
         # The art contains the approved fixed labels. Native labels remain accessible.
-        html = _once(html, 'href="/dashboard/daily-check-in.css"', 'href="/dashboard/daily-check-in.css?v=aneira-approved-checkin-master-20261216"')
+        html = _once(html, 'href="/dashboard/daily-check-in.css"', 'href="/dashboard/daily-check-in.css?v=aneira-checkin-fluid-20261217"')
         html_file.write_text(html, encoding='utf-8')
     css = css_file.read_text(encoding='utf-8')
     if CSS_MARKER not in css:
