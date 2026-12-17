@@ -15,6 +15,41 @@ def _digest(data):
     return sha256(data).hexdigest()
 
 
+
+def _apply_narration_only(original, reference):
+    """Apply exactly four audited voice edits to the historical controller."""
+    old_voice = b"function speechCancel(){if('speechSynthesis'in window)speechSynthesis.cancel()}function speak(t){speechCancel();if(!els.voice.checked||!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(t);u.rate=.88;u.pitch=.96;u.volume=Math.min(1,Number(els.volume.value)/100+.15);speechSynthesis.speak(u)}\n"
+    new_voice = b"""// Prerecorded ANEIRA narration. This player is independent of the soundscape AudioEngine.
+const narration=new Audio();narration.preload='auto';let narrationKey='';
+function speechCancel(reset=true){narration.pause();if(reset){narrationKey='';if(narration.hasAttribute('src')){narration.removeAttribute('src');narration.load()}}}
+function speak(){
+ if(!els.voice.checked)return;
+ const key=modeId+'-'+(step+1);
+ if(narrationKey!==key){
+  speechCancel();narrationKey=key;narration.src='/disengagement-chamber/api/narration/'+key+'.mp3';
+ }else if(narration.ended){return}
+ narration.volume=Math.min(1,Number(els.volume.value)/100+.15);
+ narration.play().catch(()=>{});
+}
+"""
+    edits = (
+        (old_voice, new_voice),
+        (b"speak(s.text);clearTimeout(timer);", b"speak();clearTimeout(timer);"),
+        (b"state='paused';clearTimeout(timer);speechCancel();audio.stop();",
+         b"state='paused';clearTimeout(timer);speechCancel(false);audio.stop();"),
+        (b"els.volume.addEventListener('input',()=>audio.volume());",
+         b"els.volume.addEventListener('input',()=>{audio.volume();narration.volume=Math.min(1,Number(els.volume.value)/100+.15)});"),
+    )
+    candidate = original
+    for old, new in edits:
+        if candidate.count(old) != 1:
+            raise RuntimeError("Historical Chamber narration anchor changed.")
+        candidate = candidate.replace(old, new, 1)
+    if candidate != reference:
+        raise RuntimeError("Chamber controller contains unexpected non-narration changes.")
+    return candidate
+
+
 def install_chamber_narration(runtime_root):
     root = Path(runtime_root)
     controller = root / "static" / "js" / CONTROLLER
@@ -52,7 +87,7 @@ def install_chamber_narration(runtime_root):
     )
     if hook in route_source:
         raise RuntimeError("Chamber narration route was already installed.")
-    controller.write_bytes(update)
+    controller.write_bytes(_apply_narration_only(original, update))
     template.write_bytes(html.replace(ref, new_ref, 1))
     routes.write_bytes(route_source + hook)
 
