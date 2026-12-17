@@ -23,8 +23,9 @@ html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage.
   color:#FFF0A0;
 }
 
-/* ANEIRA_GARAMOND_VIEWPORT_20261216 — fill the actual phone viewport.
-   Keep the approved art and typography at their original aspect ratios. */
+/* ANEIRA_GARAMOND_VIEWPORT_20261216 — preserve the reference's paired rows
+   and uninterrupted tool groups; let the header, plaque and lotus use the
+   extra phone height rather than inserting bands inside those groups. */
 .aneira-member-home .am-garamond-master .am-fit-seam{display:none}
 @media (max-width:700px) and (orientation:portrait){
  .aneira-member-home .am-master-stage.am-garamond-master{
@@ -32,16 +33,21 @@ html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage.
   --mh-viewport:100svh;
   --mh-viewport:100dvh;
   --mh-surplus:max(0px,calc(var(--mh-viewport) - var(--mh-natural)));
-  --mh-header-extra:min(20px,var(--mh-surplus));
-  --mh-rest:calc(var(--mh-surplus) - var(--mh-header-extra));
+  --mh-header-extra:calc(var(--mh-surplus)*.055);
+  --mh-plaque-extra:calc(var(--mh-surplus)*.215);
+  --mh-gap-daily:calc(var(--mh-surplus)*.125);
+  --mh-gap-core:calc(var(--mh-surplus)*.13);
+  --mh-gap-support:calc(var(--mh-surplus)*.125);
+  --mh-gap-lotus:calc(var(--mh-surplus)*.10);
+  --mh-lotus-extra:calc(var(--mh-surplus)*.25);
   --mh-band-0:0px;
   --mh-band-1:var(--mh-header-extra);
-  --mh-band-2:calc(var(--mh-header-extra) + var(--mh-rest)*.13);
-  --mh-band-3:calc(var(--mh-header-extra) + var(--mh-rest)*.28);
-  --mh-band-4:calc(var(--mh-header-extra) + var(--mh-rest)*.47);
-  --mh-band-5:calc(var(--mh-header-extra) + var(--mh-rest)*.59);
-  --mh-band-6:calc(var(--mh-header-extra) + var(--mh-rest)*.79);
-  --mh-band-7:var(--mh-surplus);
+  --mh-band-2:calc(var(--mh-band-1) + var(--mh-plaque-extra) + var(--mh-gap-daily));
+  --mh-band-3:var(--mh-band-2);
+  --mh-band-4:calc(var(--mh-band-3) + var(--mh-gap-core));
+  --mh-band-5:var(--mh-band-4);
+  --mh-band-6:calc(var(--mh-band-5) + var(--mh-gap-support));
+  --mh-band-7:calc(var(--mh-band-6) + var(--mh-gap-lotus));
   height:max(var(--mh-natural),var(--mh-viewport));aspect-ratio:auto;
  }
  .aneira-member-home .am-garamond-master :is(.am-master-art,.am-master-link){
@@ -51,39 +57,38 @@ html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage.
  .aneira-member-home .am-garamond-master .am-fit-header{
   position:absolute;inset:0 0 auto;z-index:3;
   height:calc(6.6729323308cqw + var(--mh-header-extra));
-  background:radial-gradient(ellipse at 52% 85%,#39102e,#200820 74%);
  }
- .aneira-member-home .am-garamond-master .am-fit-header .am-master-art{
-  top:calc(var(--mh-header-extra)*.5)!important;
- }
+ .aneira-member-home .am-garamond-master .am-fit-header .am-master-art,
  .aneira-member-home .am-garamond-master .am-fit-header .am-master-link{
   top:0!important;height:100%!important;
  }
- .aneira-member-home .am-garamond-master .am-fit-seam{
+ .aneira-member-home .am-garamond-master .am-master-art[src$="/plaque.webp"]{
+  height:calc(var(--mh-size) + var(--mh-plaque-extra))!important;
+ }
+ .aneira-member-home .am-garamond-master .am-master-art[src$="/lotus.webp"]{
+  height:calc(var(--mh-size) + var(--mh-lotus-extra))!important;
+ }
+ .aneira-member-home .am-garamond-master .am-fit-seam:is([src$="/after-plaque.webp"],[src$="/after-pattern.webp"],[src$="/after-core.webp"],[src$="/before-lotus.webp"]){
   display:block;position:absolute;left:0;width:100%;max-width:none;
-  top:calc(var(--mh-seam-start) + var(--mh-shift) - .3px);
-  height:calc(var(--mh-rest)*var(--mh-fraction) + .6px);
+  top:calc(var(--mh-seam-start) + var(--mh-gap-start) - .3px);
+  height:calc(var(--mh-gap) + .6px);
   object-fit:fill;pointer-events:none;
+
+ }
+ .aneira-member-home .am-garamond-master .am-fit-seam[src$="/after-plaque.webp"]{
+  --mh-gap-start:calc(var(--mh-band-1) + var(--mh-plaque-extra));--mh-gap:var(--mh-gap-daily);
+ }
+ .aneira-member-home .am-garamond-master .am-fit-seam[src$="/after-pattern.webp"]{
+  --mh-gap-start:var(--mh-band-3);--mh-gap:var(--mh-gap-core);
+ }
+ .aneira-member-home .am-garamond-master .am-fit-seam[src$="/after-core.webp"]{
+  --mh-gap-start:var(--mh-band-5);--mh-gap:var(--mh-gap-support);
+ }
+ .aneira-member-home .am-garamond-master .am-fit-seam[src$="/before-lotus.webp"]{
+  --mh-gap-start:var(--mh-band-6);--mh-gap:var(--mh-gap-lotus);
  }
  html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage.am-garamond-master #am-affirmation{
-  top:calc(17.2255639098cqw + var(--mh-band-1))!important;
-  height:11.4594924812cqw!important;
- }
-}
-
-@media (max-width:700px) and (orientation:portrait){
- .aneira-member-home .am-garamond-master .am-fit-seam:not([src$="/after-core-first.webp"]){
-  /* Fade the sampled edges into the background, never stretch a gold
-     reflection into a vertical stripe. The core row seam retains its frame. */
-  -webkit-mask-image:linear-gradient(to bottom,#000 0,transparent 5px,transparent calc(100% - 5px),#000 100%);
-  mask-image:linear-gradient(to bottom,#000 0,transparent 5px,transparent calc(100% - 5px),#000 100%);
- }
-}
-@media (max-width:700px) and (orientation:portrait){
- .aneira-member-home .am-garamond-master .am-fit-seam[src$="/after-core-first.webp"]{
-  -webkit-mask-image:linear-gradient(to right,#000 0 3.1%,transparent 3.7% 96.3%,#000 96.9% 100%),
-                     linear-gradient(to bottom,#000 0,transparent 5px,transparent calc(100% - 5px),#000 100%);
-  mask-image:linear-gradient(to right,#000 0 3.1%,transparent 3.7% 96.3%,#000 96.9% 100%),
-             linear-gradient(to bottom,#000 0,transparent 5px,transparent calc(100% - 5px),#000 100%);
+  top:calc(17.2255639098cqw + var(--mh-band-1) + var(--mh-plaque-extra)*.42)!important;
+  height:calc(11.4594924812cqw + var(--mh-plaque-extra)*.43)!important;
  }
 }

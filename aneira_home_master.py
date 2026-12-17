@@ -162,7 +162,7 @@ def install_home_master(root: Path):
                             +(source/"layout.css").read_text(encoding="utf-8"), encoding="utf-8")
     html = html_path.read_text(encoding="utf-8")
     new, changed = re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',
-                          r'\1?v=20261216-garamond-viewport', html, count=1)
+                          r'\1?v=20261216-garamond-reference-fit', html, count=1)
     if changed != 1:
         raise RuntimeError("Expected member homepage stylesheet")
     if new != html:
