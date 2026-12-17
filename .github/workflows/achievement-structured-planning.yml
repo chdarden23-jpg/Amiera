@@ -8,32 +8,25 @@ permissions:
 jobs:
   structured-planning:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: aneira_test
+          POSTGRES_PASSWORD: isolated_test_only
+          POSTGRES_DB: aneira_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aneira_test -d aneira_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ANEIRA_CI_POSTGRES_DSN: postgresql://aneira_test:isolated_test_only@localhost:5432/aneira_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install fastapi pydantic httpx pytest
-      - run: python -m py_compile aneira_aai/structured_planning.py aneira_aai/structured_drafts.py aneira_goal_tracker_live.py
-      - run: python -m pytest -q tests/test_structured_planning.py tests/test_structured_drafts.py
-
-      - name: Inspect canonical storage and routine transaction contracts
-        run: |
-          python - <<'PY'
-          import ast, base64, io, pathlib, zipfile
-          def literal(path, start, end=None):
-              tree = ast.parse(pathlib.Path(path).read_text())
-              for node in tree.body:
-                  if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == start for t in node.targets):
-                      return ast.literal_eval(node.value)
-              raise ValueError(start)
-          a=literal('aneira_embedded_bundle.py','PAYLOAD_PART_ONE')
-          b=literal('aneira_assets.py','PAYLOAD_PART_TWO')
-          with zipfile.ZipFile(io.BytesIO(base64.b85decode(a)+base64.b85decode(b))) as archive:
-              for filename, names in [('storage.py', {'save','load','list_records','connect','_encrypt','_decrypt','encrypt','decrypt','_cipher','_fernet','seal','unseal'}), ('dashboard/router.py', {'routine_save','save_routine','create_routine','universal_routine_save','_save_checkin_and_affirmation'})]:
-                  source=archive.read(filename).decode()
-                  for node in ast.parse(source).body:
-                      if isinstance(node, (ast.FunctionDef,ast.AsyncFunctionDef)) and (node.name in names or 'routine' in node.name and 'save' in node.name):
-                          print(filename, node.name)
-                          print(ast.get_source_segment(source,node))
-          PY
+      - run: python -m pip install fastapi pydantic httpx pytest cryptography 'psycopg[binary,pool]'
+      - run: python -m py_compile aneira_aai/structured_planning.py aneira_aai/structured_drafts.py aneira_aai/approval.py aneira_goal_tracker_live.py
+      - run: python -m pytest -q tests/test_structured_planning.py tests/test_structured_drafts.py tests/test_aai_core.py tests/test_aai_bridge.py
