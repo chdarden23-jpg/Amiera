@@ -99,7 +99,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
         if report is None:raise HTTPException(404,"Goal not found.")
         return report
 
-    def page(req):
+    def page(req:Request):
         member(req)
         return FileResponse(HERE/"index.html",headers={"Cache-Control":"no-store"})
 
@@ -116,7 +116,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     @router.get("/achievement-center/assets/{asset}",include_in_schema=False)
     def assets(asset:str,req:Request):
         member(req)
-        if asset not in ("center.css","center.js","approved-header.webp","approved-divider.webp","approved-wave.webp"):
+        if asset not in ("center.css","center.js","approved-reference.webp"):
             raise HTTPException(404)
         file=HERE/asset
         if not file.is_file():raise HTTPException(404)

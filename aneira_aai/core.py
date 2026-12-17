@@ -446,7 +446,9 @@ def build_snapshot(*, goals: list[Mapping], routines: list[Mapping], checkoffs: 
         associated_routine_dates = set().union(*(routine_day_history.get(rid, set()) for rid in related_ids))
         used_dates = sorted(manual_action_dates | associated_routine_dates)
         last_action_days = (today - used_dates[-1]).days if used_dates else None
-        observations = _observations(gid, measurements_by_goal, today)
+        primary_metric_id = config.get("primary_metric_id")
+        primary_observations = {gid: [o for o in measurements_by_goal.get(gid, []) if not o.get("metric_id") or o.get("metric_id") == primary_metric_id]}
+        observations = _observations(gid, primary_observations, today)
         latest = observations[-1] if observations else None
         if kind == MetricKind.MILESTONES.value:
             outcome = weighted_milestones(raw_steps, config.get("weights", {}))

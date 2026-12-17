@@ -6,7 +6,7 @@ import time
 import uuid
 from typing import Literal
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from aneira_goal_engine import (
     AneiraGoalEngine, CheckInSignal, DailyGoalLog, Goal, GoalStatus, GoalType,
@@ -161,7 +161,7 @@ def install(app,storage,membership):
     @router.get('/goals',include_in_schema=False)
     def page(req:Request):
         member(req)
-        return FileResponse(HERE/'index.html',headers={'Cache-Control':'no-store'})
+        return RedirectResponse('/achievement-center',status_code=307)
 
     @router.get('/goals/approved-art/{asset}',include_in_schema=False)
     def original_routines_art(asset:str,req:Request):
@@ -210,6 +210,8 @@ def install(app,storage,membership):
     def save(gid,p,req):
         uid=member(req);protect(req)
         previous=record(uid,gid) if gid else {}
+        if gid and (previous.get('achievement_plan') or {}).get('draft_id'):
+            raise HTTPException(409,'Use Achievement Center to edit this structured plan.')
         gid=gid or uuid.uuid4().hex
         title=p.title.strip()
         if not title or any(not s.strip() for s in p.steps):raise HTTPException(422,'Enter a goal title and nonempty steps.')
@@ -252,6 +254,8 @@ def install(app,storage,membership):
         status=p.status
         source='manual'
         if p.step_id:
+            if (obj.get('achievement_plan') or {}).get('draft_id'):
+                raise HTTPException(409,'Use the Achievement Center milestone workspace to record verified completion.')
             step=next((s for s in obj.get('steps',[]) if s.get('id')==p.step_id),None)
             if step is None:raise HTTPException(404,'Goal step not found')
             if p.done:
