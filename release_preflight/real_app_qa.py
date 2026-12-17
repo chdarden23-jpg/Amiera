@@ -112,6 +112,13 @@ def run():
                         rows=cur.fetchall()
                         assert (users[0][0],"betrayal_recovery_session",1) in rows,rows
                         assert (users[1][0],"betrayal_recovery_daily",1) in rows,rows
+                for values in ([9,4,3,2],[9,8,7,6]):
+                    measured=a.post(api+"/measure/latency",json={"times":[0,30,60,90],"values":values,"threshold":4,"dwell":60,"save":True})
+                    assert measured.status_code==200,measured.text
+                curve=a.get(api+"/progress").json()["recovery_latency"]
+                assert sum(x["recovered"] for x in curve)==1 and sum(x["censored"] for x in curve)==1,curve
+                assert b.get(api+"/progress").json()["recovery_latency"]==[]
+                print("PASS original Kaplan-Meier estimator wired to member-scoped observed and censored latency",flush=True)
                 assert a.delete(api+"/data").status_code==200
                 assert a.get(api+"/progress").json()["session_count"]==0
                 assert len(b.get(api+"/progress").json()["observations"])==1
@@ -141,6 +148,9 @@ def run():
                             page.locator("#toolLinks a").filter(has_text="Cognitive Reentry").click()
                             page.wait_for_url("**/betrayal-recovery/tool/cognition")
                             expect(page.locator("#engine")).to_have_value("cognition")
+                            expect(page.locator("#condition")).to_have_value("spectral_field")
+                            expect(page.locator("#pageTitle")).to_have_text("Cognitive Reentry")
+                            expect(page.locator("body")).not_to_contain_text("Valkyrie experimental technology")
                             # Exercise actual controls and observe HTTP responses/DOM state.
                             # No wait_for_function or evaluated strings: retain strict CSP.
                             with page.expect_response(lambda r: r.url.endswith(api+"/consent") and r.request.method=="POST") as granted:

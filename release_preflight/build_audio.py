@@ -35,14 +35,14 @@ EXPECTED = {
 }
 SOURCE_GIT_BLOBS = {
     "__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-    "integration.py": "b910b77b5b826773a9076c7b830c83d338bb0a20",
+    "integration.py": "f5d05c57dba40f33dc009a9ac52ee475951ae87c",
     "recovery_engine.py": "e668c7b503057f20dc025fc253e842d277edd3e6",
     "schemas.py": "f64f82df0be01098e8eb1778562cc8fc8da89320",
     "signal_engine.py": "433a6dd07baefce853f05e3fee4081bb7e96587c",
     "audio/manifest.json": "1db0fc5e1b2e2cf83bd189b102fb00e95adceae2",
-    "web/index.html": "bb4ce08aaea069cde8b5bee09350590698fe2ded",
-    "web/lab.css": "1d0bfd5204c9166ec05bb5c8e2d3d609c50a546f",
-    "web/lab.js": "cef914cdfa6af8afa0c25b0efcd7f64f92cff528"
+    "web/index.html": "84fbf3117702b8e9cc4ced2130cb759a958786ac",
+    "web/lab.css": "310a7072423d42ccdc93cf6c179061ae7e285df0",
+    "web/lab.js": "e148ec8fcc64af9fbc6e081b3280fc364146aaf6"
 }
 
 def sha(path):
