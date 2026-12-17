@@ -187,7 +187,8 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
 def generate(provider: Callable[[str, str], str], *, goal: str,
              answers: Mapping[str, str], routines: list[dict],
              checkin: Mapping[str, Any] | None, checkin_authorized: bool,
-             today: date) -> dict:
+             today: date, prior: Mapping[str, Any] | None = None,
+             revision: str | None = None) -> dict:
     """Only accept member-scoped routines supplied by the authenticated caller."""
     goal = string(goal, "goal", 1200)
     require(len(answers) <= 40, "too many answers")
@@ -204,7 +205,8 @@ def generate(provider: Callable[[str, str], str], *, goal: str,
             if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= maximum:
                 selected[key] = value
     data = json.dumps({"goal": goal, "answers": clean_answers, "routines": clean_routines,
-                       "checkin": selected, "current_date": today.isoformat()}, ensure_ascii=False)
+                       "checkin": selected, "current_date": today.isoformat(),
+                       "prior_validated_response": prior, "member_revision": revision}, ensure_ascii=False)
     try:
         raw = provider(SYSTEM_PROMPT, data)
     except Exception as exc:
