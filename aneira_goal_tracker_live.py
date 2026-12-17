@@ -287,6 +287,10 @@ def install(app,storage,membership):
             'dashboard_goal_aai_barrier',
             'dashboard_goal_aai_decision',
             'dashboard_goal_aai_version',
+            'dashboard_goal_achievement_execution',
+            'dashboard_goal_achievement_history',
+            'dashboard_goal_achievement_recommendation',
+            'dashboard_goal_achievement_routine_proposal',
         )
         related={}
         for kind in dependent_kinds:
@@ -323,6 +327,9 @@ def install(app,storage,membership):
 
     from aneira_aai.bridge import install_achievement_intelligence
     install_achievement_intelligence(router, storage, member, protect, record)
+
+    from aneira_aai.achievement_center import install_center
+    install_center(router, storage, member, protect, record, create, delete_goal)
 
     owners,old=target[0]
     owners.remove(old)
