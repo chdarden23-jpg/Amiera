@@ -81,7 +81,7 @@ def run():
                 with sync_playwright() as playwright:
                     browser=playwright.chromium.launch()
                     try:
-                        for width,height in ((375,812),(390,844),(430,932),(1440,900)):
+                        for width,height in ((320,568),(375,667),(390,844),(430,932),(1440,900)):
                             ctx=browser.new_context(viewport={"width":width,"height":height},accept_downloads=True,permissions=["clipboard-read","clipboard-write"])
                             ctx.add_cookies([{"name":"aneira_session","value":users[0][1],"url":url}])
                             page=ctx.new_page();errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
@@ -91,17 +91,31 @@ def run():
                             assert page.locator("a").count()==1
                             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                             assert page.get_by_text("Mental Clarity",exact=True).count()==0
+                            assert page.locator(".lux-panel[open]").count()==0
+                            if width<=800:
+                                assert page.locator("#panel-vault").bounding_box()["y"]+page.locator("#panel-vault").bounding_box()["height"]<=height
+                                assert page.locator("#affirmation-app").evaluate("(e)=>e.scrollHeight<=e.clientHeight+1")
+                            page.locator("#summary-feelings").click()
+                            assert page.locator(".lux-panel[open]").count()==1
+                            page.locator("#summary-feelings").click()
+                            assert page.locator(".lux-panel[open]").count()==0
                             if width==390:
+                                page.locator("#summary-feelings").click()
                                 page.locator("#feelings button").filter(has_text="Overwhelmed").click()
                                 page.locator("#feelings button").filter(has_text="Exhausted").click()
+                                page.locator("#feeling-text").fill("A demanding transition")
+                                page.locator("#summary-needs").click()
+                                expect(page.locator("#selection-feelings")).to_contain_text("Overwhelmed")
                                 page.locator("#needs button").filter(has_text="Self-belief").click()
                                 page.locator("#needs button").filter(has_text="Self-respect").click()
+                                page.locator("#summary-desired").click()
                                 page.locator("#desired button").filter(has_text="I want to feel strong").click()
                                 page.locator("#desired button").filter(has_text="I want to feel confident").click()
-                                page.locator("#feeling-text").fill("A demanding transition")
+                                assert page.locator(".lux-panel[open]").count()==1
                                 page.locator("#generate").click()
                                 expect(page.locator("#results")).to_be_visible(timeout=15000)
                                 assert page.locator("#cards .ai-card").count()==3
+                                assert page.locator("#results").get_attribute("open") is not None
                                 assert page.locator("#feelings [aria-pressed=true]").count()==2
                                 assert calls[-1]["feeling_text"]=="A demanding transition"
                                 first=page.locator("#cards .ai-card-copy").first.inner_text()
@@ -110,6 +124,7 @@ def run():
                                 page.locator("#cards").get_by_role("button",name="Save to Vault").first.click()
                                 expect(page.locator("#cards").get_by_role("button",name="Saved",exact=True)).to_be_visible()
                                 expect(page.locator("#vault .ai-card")).to_have_count(3)
+                                expect(page.locator("#vault-count")).to_have_text("3 saved affirmations")
                                 page.locator("#cards").get_by_role("button",name="Copy",exact=True).first.click()
                                 expect(page.locator("#status")).to_have_text("Affirmation copied.")
                                 with page.expect_download() as d:
@@ -135,6 +150,6 @@ def run():
                             assert not errors,errors
                             ctx.close()
                     finally:browser.close()
-            print("PASS four responsive viewport checks",flush=True)
+            print("PASS five responsive viewport checks and collapsed mobile fit",flush=True)
         finally:server.should_exit=True;thread.join(timeout=10)
 if __name__=="__main__":run()

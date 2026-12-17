@@ -1,7 +1,7 @@
 name: Unified affirmation engine verification
 on:
   push:
-    branches: [feature/unified-affirmation-engine-20261217]
+    branches: [feature/unified-affirmation-engine-20261217, feature/affirmations-mobile-luxury-20261217]
   workflow_dispatch:
 permissions:
   contents: read
