@@ -1,13 +1,9 @@
-"""Independent ANEIRA Reality Check; journal-compatible Gemini transport."""
+"""Independent ANEIRA Reality Check; shared Freestyle Journaling Gemini transport."""
 from __future__ import annotations
 
 import json
 import logging
-import os
 import re
-import time
-import urllib.error
-import urllib.request
 
 from aneira_reality_check_policy import (
     SYSTEM_GOVERNANCE_DIRECTIVE, BANNED_GOVERNANCE_PHRASES,
@@ -16,58 +12,20 @@ from aneira_reality_check_policy import (
 
 log = logging.getLogger(__name__)
 KEYS = ("attachment_pull", "cognitive_trap", "objective_reality", "logic_anchor")
-PRIMARY_MODEL = "gemini-3.5-flash-lite"
-FALLBACK_MODEL = "gemini-3.1-flash-lite"
-API = "https://generativelanguage.googleapis.com/v1beta/models/"
-
 class RealityCheckUnavailable(RuntimeError):
     pass
 
-# Same model selection, API key header, endpoint and text extraction as
-# the existing Freestyle Journaling integration. Separate system instructions.
+
 def _generate(payload, *, timeout=25, retry=True):
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not key:
-        raise RealityCheckUnavailable("Reality Check is temporarily unavailable.")
-    model = os.environ.get("ANEIRA_JOURNAL_GEMINI_MODEL", PRIMARY_MODEL).strip()
-    if model == "gemini-2.5-flash-lite":
-        model = PRIMARY_MODEL
-    if model not in (PRIMARY_MODEL, FALLBACK_MODEL):
-        raise RealityCheckUnavailable("Reality Check model configuration is unavailable.")
-    models = [model] + ([FALLBACK_MODEL] if model == PRIMARY_MODEL else [])
-    for candidate_model in models:
-        req = urllib.request.Request(
-            API + candidate_model + ":generateContent",
-            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            headers={"Content-Type": "application/json", "x-goog-api-key": key},
-            method="POST",
-        )
-        missing = False
-        for attempt in range(2 if retry else 1):
-            try:
-                with urllib.request.urlopen(req, timeout=timeout) as response:
-                    data = json.load(response)
-                if not isinstance(data, dict):
-                    raise ValueError("Invalid provider response")
-                return data
-            except urllib.error.HTTPError as exc:
-                log.warning("Reality Check Gemini HTTP %s model=%s", exc.code, candidate_model)
-                if exc.code == 404:
-                    missing = True
-                    break
-                if retry and attempt == 0 and exc.code in (429, 500, 502, 503, 504):
-                    time.sleep(.8)
-                    continue
-                raise RealityCheckUnavailable("Reality Check is temporarily unavailable. Please retry.") from None
-            except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
-                log.warning("Reality Check transport failure: %s", type(exc).__name__)
-                if retry and attempt == 0:
-                    time.sleep(.8)
-                    continue
-                raise RealityCheckUnavailable("Reality Check is temporarily unavailable. Please retry.") from None
-        if not missing:
-            break
-    raise RealityCheckUnavailable("Reality Check is temporarily unavailable. Please retry.")
+    # Same actual provider function as Freestyle; no shared prompt, history,
+    # storage, or intelligence policy.
+    from interactive_journal_engine import JournalAIUnavailable, _generate_journal_payload
+
+    try:
+        return _generate_journal_payload(payload, timeout=timeout, retry=retry)
+    except JournalAIUnavailable:
+        raise RealityCheckUnavailable("Reality Check is temporarily unavailable. Please retry.") from None
+
 
 def _text(data):
     candidates = data.get("candidates") or []

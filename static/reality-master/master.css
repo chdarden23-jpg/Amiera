@@ -1,4 +1,4 @@
-/* Scoped to the approved Emotion vs. Logic entry artwork; results retain their existing style. */
+/* Scoped to the approved Emotion vs. Logic artwork and shared writing/reply panel. */
 html:has(#emotionText):has(.rc-master),body:has(#emotionText):has(.rc-master){
  margin:0!important;padding:0!important;max-width:100%;min-height:100%;
  background:#210326!important;
@@ -73,18 +73,47 @@ body:has(#emotionText):has(.rc-master) .rc-master .rc-title-sr::after{display:no
 body:has(#emotionText):has(.rc-master) .rc-master .emotion-entry {
  display:block;position:relative;width:100%;min-height:0;padding:0;margin:0;gap:0;
 }
+/* Extend the original surface vertically without stretching its corners. */
+.rc-master .rc-writing-panel {
+ display:flex; flex-direction:column; position:relative; box-sizing:border-box;
+ width:100%; min-width:0; min-height:clamp(220px,60cqw,350px);
+ padding:clamp(20px,6cqw,42px) 12.8% clamp(22px,6.5cqw,45px);
+ border:solid transparent; border-width:0;
+ border-image:url('/rumination-assets/reality-master-input.webp') 170 125 125 125 fill;
+ border-image-width:16.36cqw 12.03cqw 12.03cqw 12.03cqw;
+}
 body:has(#emotionText):has(.rc-master) .rc-master #emotionText {
- display:block;position:absolute;left:13.67%;top:8.46%;width:73.2%;height:35.3%;min-height:0;max-height:none;
- margin:0!important;padding:0!important;box-sizing:border-box;resize:none;overflow:auto;overscroll-behavior:contain;
+ display:block;position:static;width:100%;height:auto;flex:1 0 auto;
+ min-height:168px;max-height:none;
+ margin:0!important;padding:1px 0!important;box-sizing:border-box;resize:none;overflow:auto;overscroll-behavior:contain;
  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
- color:#400f36!important;caret-color:#400f36;font:500 max(16px,4.15cqw)/1.19 Georgia,"Times New Roman",serif;
+ color:#400f36!important;caret-color:#400f36;font:400 clamp(16px,3.65cqw,20px)/1.55 system-ui,-apple-system,Segoe UI,sans-serif;
 }
 body:has(#emotionText):has(.rc-master) .rc-master #emotionText::placeholder{
- font:italic 600 4.43cqw/1.16 Georgia,"Times New Roman",serif;color:#47133f;opacity:1;
+ color:#75556b;opacity:1;font:inherit;
 }
 body:has(#emotionText):has(.rc-master) .rc-master #emotionText:focus-visible{outline:1px solid #94487e;outline-offset:5px}
+body:has(#emotionText):has(.rc-master) .rc-writing-panel:has(#analysis:not([hidden])) #emotionText{
+ flex:0 0 auto;min-height:0;height:6.7em;
+}
+.rc-master .rc-writing-panel #analysis[hidden]{display:none!important}
+.rc-master .rc-writing-panel #analysis{
+ display:block;box-sizing:border-box;width:100%;margin:12px 0 0;padding:12px 0 3px;
+ max-height:clamp(230px,50svh,500px);overflow:auto;overscroll-behavior:contain;
+ border:0;border-top:1px solid #a87364;border-radius:0;background:none;box-shadow:none;
+}
+.rc-master #analysis:focus-visible{outline:1px solid #94487e;outline-offset:3px}
+.rc-master #realityResponse {
+ white-space:pre-wrap;overflow-wrap:anywhere;color:#400f36;
+ font:400 clamp(16px,3.65cqw,20px)/1.55 system-ui,-apple-system,Segoe UI,sans-serif;
+}
+.rc-master .rc-submit-strip{position:relative;}
+.rc-master #emotionStatus{
+ position:absolute;top:55%;left:8%;width:84%;margin:0;text-align:center;
+ color:#fff1dd;font:500 14px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;
+}
 body:has(#emotionText):has(.rc-master) .rc-master #analyzeEmotion {
- display:flex;position:absolute;left:12.6%;top:56.95%;width:74.9%;height:20.3%;min-height:0;
+ display:flex;position:absolute;left:12.6%;top:7.72%;width:74.9%;height:43.51%;min-height:0;
  margin:0;padding:0;box-sizing:border-box;color:transparent!important;text-shadow:none;
  background:transparent!important;border:0!important;border-radius:999px!important;box-shadow:none!important;
 }

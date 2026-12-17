@@ -17,7 +17,11 @@ $('analyzeEmotion').addEventListener('click',async()=>{
  try{
    const result=await post('/api/emotion-vs-logic',{trigger,time_of_day:timeContext()});
    $('realityResponse').textContent=result.response || result.objective_reality || '';
-   $('analysis').hidden=false;note('');$('analysis').scrollIntoView({behavior:'smooth',block:'start'});
+   const panel=$('analysis');
+   panel.hidden=false;panel.scrollTop=0;note('');
+   panel.focus({preventScroll:true});
+   const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+   panel.scrollIntoView({behavior,block:'nearest'});
  }catch(e){note(e.message)}finally{b.disabled=false;b.setAttribute('aria-busy','false')}
 });
 })();

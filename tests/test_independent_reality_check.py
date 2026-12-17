@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.error import HTTPError
+import urllib.request
 
 import pytest
 from fastapi import FastAPI
@@ -28,7 +29,8 @@ def test_exact_approved_page_and_artwork():
             expected = (old/"templates"/name).read_text().replace("/rumination-assets/", "/reality-check-assets/")
             actual = (Path("reality_check_ui/templates")/name).read_text()
             if name == "emotion.html":
-                assert expected.split('<section id="analysis"')[0] == actual.split('<section id="analysis"')[0]
+                assert expected.split('<section class="emotion-entry"')[0].split('{% block body %}', 1)[1] == actual.split('<section class="emotion-entry"')[0].split('{% block body %}', 1)[1]
+                assert actual.index('class="rc-writing-panel"') < actual.index('id="emotionText"') < actual.index('id="analysis"') < actual.index('class="rc-submit-strip"')
                 assert 'id="realityResponse"' in actual
                 assert "analysis-card" not in actual
                 assert "The Emotional &amp; Attachment Pull" not in actual
@@ -41,9 +43,15 @@ def test_exact_approved_page_and_artwork():
 def _reply(text):
     return {"candidates":[{"content":{"parts":[{"text":text}]}}]}
 
-def test_journal_model_and_plain_response(monkeypatch):
+def test_journal_model_and_plain_response(monkeypatch,tmp_path):
+    from cryptography.fernet import Fernet
+    monkeypatch.setenv("ANEIRA_ENCRYPTION_KEY", Fernet.generate_key().decode())
+    monkeypatch.setenv("ANEIRA_DATABASE", str(tmp_path / "transport.sqlite"))
+    monkeypatch.setenv("ANEIRA_DB_BACKEND", "sqlite")
     monkeypatch.setenv("GEMINI_API_KEY","synthetic-test")
     monkeypatch.delenv("ANEIRA_JOURNAL_GEMINI_MODEL",raising=False)
+    import main  # Stage and install the exact application journal engine.
+    from interactive_journal_engine import reply
     calls=[]
     def request(req,timeout):
         body=json.loads(req.data)
@@ -51,7 +59,7 @@ def test_journal_model_and_plain_response(monkeypatch):
         if len(calls)==1:
             raise HTTPError(req.full_url,404,"model missing",None,None)
         return io.BytesIO(json.dumps(_reply("You want certainty, but silence is not proof of rejection. Act on what you know, not what you fear.")).encode())
-    monkeypatch.setattr(engine.urllib.request,"urlopen",request)
+    monkeypatch.setattr(urllib.request,"urlopen",request)
     result=engine.analyze("They haven't replied and I feel worried.","Wednesday")
     assert "gemini-3.5-flash-lite" in calls[0][0]
     assert "gemini-3.1-flash-lite" in calls[1][0]
@@ -61,6 +69,11 @@ def test_journal_model_and_plain_response(monkeypatch):
     assert "ATTACHMENT PULL:" not in engine.SYSTEM
     assert "No mandatory headings" in engine.SYSTEM
     assert "ZERO SYCOPHANCY" in calls[1][1]["systemInstruction"]["parts"][0]["text"]
+    journal_result=reply("Help me think through my options.", [], "Freestyle", mode="freestyle")
+    assert journal_result["angle"] == "gemini"
+    assert calls[2][1]["systemInstruction"] != calls[1][1]["systemInstruction"]
+    assert calls[2][1]["generationConfig"] == {"temperature": 0.65, "maxOutputTokens": 1024}
+
 
 def test_unstructured_response_is_not_discarded(monkeypatch):
     monkeypatch.setattr(engine,"_generate",lambda *a,**k:_reply("Missing a reply is not evidence of rejection."))

@@ -162,6 +162,8 @@ def _start_aneira():
     from aneira_signup_firstname import patch_signup_core, verify_signup_patch
     core=patch_signup_core(core)
     verify_signup_patch(core)
+    from aneira_journal_transport_install import install_journal_transport
+    install_journal_transport(root)
     (root/'main.py').write_text(core,encoding='utf-8')
     sys.path.insert(0,str(root))
     spec=importlib.util.spec_from_file_location('aneira_app_membership',root/'main.py')
