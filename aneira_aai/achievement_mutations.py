@@ -184,7 +184,7 @@ def update_action(store,uid,aid,changes,delete=False):
                 a["depends_on"]=changes["depends_on"]
             if "estimated_minutes" in changes:
                 v=changes["estimated_minutes"]
-                if type(v) is not int or not 1<=v<=1440:raise HTTPException(422,"Invalid duration.")
+                if v is not None and (type(v) is not int or not 1<=v<=1440):raise HTTPException(422,"Invalid duration.")
                 a["estimated_minutes"]=v
             if "progress" in changes:
                 v=changes["progress"]
