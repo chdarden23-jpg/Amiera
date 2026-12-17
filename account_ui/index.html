@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf6ed"><title>My Account | ANEIRA</title>
+<link rel="stylesheet" href="/member-account-static/account.css">
+<script defer src="/member-account-static/account.js"></script>
+</head>
+<body>
+<main class="account" id="account">
+<a class="home" href="/dashboard/">Home</a>
+<header><h1>My Account</h1><p>Manage your account, membership, preferences and more.</p></header>
+<section class="directory" aria-label="Intelligent tool directory">
+<form id="directory-form" action="" method="post">
+<label for="directory-query">What are you looking for right now?</label>
+<div class="search"><input id="directory-query" name="query" required maxlength="2000" placeholder="Tell us what you need…" autocomplete="off"><button type="submit">Find</button></div>
+<p class="status" aria-live="polite"></p>
+</form>
+<div id="directory-results"></div>
+</section>
+<div class="sections">
+<details id="personal-profile"><summary><span><strong>Personal Profile</strong><small>Update your information and password.</small></span></summary>
+<div class="panel"><form id="profile-form" action="" method="post">
+<label>Full name<input name="full_name" autocomplete="name" maxlength="120"></label>
+<label>Registered email address<input name="email" type="email" autocomplete="email" readonly></label>
+<label>Preferred name<input name="preferred_name" autocomplete="nickname" maxlength="120"></label>
+<button type="submit">Save Profile</button><p class="status" aria-live="polite"></p></form>
+<form id="password-form" action="" method="post">
+<h2>Change Password</h2>
+<label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label>
+<label>New password<input type="password" name="new_password" autocomplete="new-password" required></label>
+<button type="submit">Change Password</button><p class="status" aria-live="polite"></p></form>
+</div></details>
+<details id="membership-information"><summary><span><strong>Membership Information</strong><small>View your plan, billing and renewal details.</small></span></summary><div class="panel" id="billing-panel" aria-live="polite"></div></details>
+<details id="my-progress"><summary><span><strong>My Progress &amp; Achievements</strong><small>Track your activity, streaks and milestones.</small></span></summary><div class="panel" id="progress-panel" aria-live="polite"></div></details>
+<details id="my-library"><summary><span><strong>My Library &amp; Favorites</strong><small>Access your saved journals, affirmations and more.</small></span></summary><div class="panel" id="library-panel" aria-live="polite"></div></details>
+<details id="personalization"><summary><span><strong>Personalization &amp; Preferences</strong><small>Customize your experience, voice and appearance.</small></span></summary>
+<div class="panel"><form id="preferences-form" action="" method="post">
+<label>My Account appearance<select name="theme"><option value="classic">Ivory &amp; Champagne</option><option value="contrast">High Contrast</option></select></label>
+<div id="voice-preferences" hidden>
+<label class="check"><input name="voice_enabled" type="checkbox">Enable voice playback</label>
+<label>Playback speed<input name="playback_rate" type="number" min=".75" max="1.2" step=".01" required></label>
+</div>
+<div id="conversation-preferences" hidden>
+<label>Conversation style<select name="style"></select></label>
+<label>Response detail<select name="detail"></select></label>
+<label class="check"><input name="memory_enabled" type="checkbox">Remember conversation context</label>
+</div>
+<button type="submit">Save Preferences</button><p class="status" aria-live="polite"></p></form></div></details>
+<details id="notifications"><summary><span><strong>Notifications &amp; Reminders</strong><small>Manage your check-ins, routines and alerts.</small></span></summary><div class="panel" id="reminders-panel" aria-live="polite"></div></details>
+<details id="privacy-security"><summary><span><strong>Privacy &amp; Security</strong><small>Control your data, update security and more.</small></span></summary>
+<div class="panel"><a class="action" href="/api/member-account/export" download="aneira-account-data.json">Export My Data</a>
+<div id="sessions-panel"></div><div id="delete-panel"></div>
+</div></details>
+<details id="help-support"><summary><span><strong>Help &amp; Support</strong><small>Get answers, contact support or provide feedback.</small></span></summary><div class="panel" id="support-panel" aria-live="polite"></div></details>
+<details id="member-benefits"><summary><span><strong>Member Benefits</strong><small>Access exclusive features and member perks.</small></span></summary><div class="panel" id="benefits-panel" aria-live="polite"></div></details>
+<details id="legal-information"><summary><span><strong>Legal Information</strong><small>View our terms, privacy policy and subscription terms.</small></span></summary><div class="panel" id="legal-panel" aria-live="polite"></div></details>
+</div>
+<form id="logout-form" action="/api/logout" method="post"><button class="signout" type="submit">Sign Out</button><p class="status" aria-live="polite"></p></form>
+</main>
+</body></html>

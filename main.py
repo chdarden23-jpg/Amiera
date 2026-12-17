@@ -201,6 +201,8 @@ def _start_aneira():
     _aneira_install_stillness_key(mod.app, mod.storage, mod.membership, root)
     from betrayal_recovery.integration import install as _aneira_install_betrayal_recovery
     _aneira_install_betrayal_recovery(mod.app, mod.storage, mod.membership, root, approved_name='Betrayal Recovery')
+    from aneira_member_account import install_account
+    install_account(mod)
     return mod.app
 app=_start_aneira()
 
