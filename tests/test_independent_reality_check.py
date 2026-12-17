@@ -25,7 +25,15 @@ def test_exact_approved_page_and_artwork():
         install_live_reality_check(stage)
         old = stage / "aneira_golden_vault"
         for name in ["base.html", "emotion.html"]:
-            assert (old/"templates"/name).read_text().replace("/rumination-assets/", "/reality-check-assets/") == (Path("reality_check_ui/templates")/name).read_text()
+            expected = (old/"templates"/name).read_text().replace("/rumination-assets/", "/reality-check-assets/")
+            actual = (Path("reality_check_ui/templates")/name).read_text()
+            if name == "emotion.html":
+                assert expected.split('<section id="analysis"')[0] == actual.split('<section id="analysis"')[0]
+                assert 'id="realityResponse"' in actual
+                assert "analysis-card" not in actual
+                assert "The Emotional &amp; Attachment Pull" not in actual
+            else:
+                assert actual == expected
         assert (old/"static/vault.css").read_text().replace("/rumination-assets/", "/reality-check-assets/") == Path("reality_check_ui/static/vault.css").read_text()
         assert "aneiraBreathe" in CSS
         assert "rcPortraitBreathe" in (old/"static/reality-master.css").read_text()
@@ -42,21 +50,23 @@ def test_journal_model_and_plain_response(monkeypatch):
         calls.append((req.full_url, body))
         if len(calls)==1:
             raise HTTPError(req.full_url,404,"model missing",None,None)
-        return io.BytesIO(json.dumps(_reply("ATTACHMENT PULL: You want certainty.\nCOGNITIVE TRAP: Silence is not proof.\nOBJECTIVE REALITY: No reply is not a verdict.\nLOGIC ANCHOR: Act on evidence.")).encode())
+        return io.BytesIO(json.dumps(_reply("You want certainty, but silence is not proof of rejection. Act on what you know, not what you fear.")).encode())
     monkeypatch.setattr(engine.urllib.request,"urlopen",request)
     result=engine.analyze("They haven't replied and I feel worried.","Wednesday")
     assert "gemini-3.5-flash-lite" in calls[0][0]
     assert "gemini-3.1-flash-lite" in calls[1][0]
     assert "responseSchema" not in calls[1][1]["generationConfig"]
-    assert all(result.values())
-    assert result["logic_anchor"]=="Act on evidence."
+    assert result["response"] == "You want certainty, but silence is not proof of rejection. Act on what you know, not what you fear."
+    assert result["objective_reality"] == result["response"]
+    assert "ATTACHMENT PULL:" not in engine.SYSTEM
+    assert "No mandatory headings" in engine.SYSTEM
     assert "ZERO SYCOPHANCY" in calls[1][1]["systemInstruction"]["parts"][0]["text"]
 
 def test_unstructured_response_is_not_discarded(monkeypatch):
     monkeypatch.setattr(engine,"_generate",lambda *a,**k:_reply("Missing a reply is not evidence of rejection."))
     r=engine.analyze("I am worried after a missed message.","Wednesday")
     assert r["objective_reality"]=="Missing a reply is not evidence of rejection."
-    assert set(r)==set(engine.KEYS)
+    assert set(r)==set(engine.KEYS)|{"response"}
 
 def test_optional_search_failure_still_answers(monkeypatch):
     calls=[]
@@ -64,7 +74,7 @@ def test_optional_search_failure_still_answers(monkeypatch):
         calls.append(payload)
         if "tools" in payload:
             raise engine.RealityCheckUnavailable("Search unavailable")
-        return _reply("OBJECTIVE REALITY: A landlord's threat is not itself a court order.")
+        return _reply("A landlord's threat is not itself a court order.")
     monkeypatch.setattr(engine,"_generate",generate)
     r=engine.analyze("My landlord says he will evict me tomorrow.","Wednesday")
     assert len(calls)==2
@@ -87,7 +97,7 @@ def test_routes_render_persist_and_keep_other_tools(monkeypatch,tmp_path):
         db.execute("CREATE TABLE aneira_rumination_vault (id TEXT PRIMARY KEY,user_id INTEGER,source TEXT,content_json TEXT,created_at REAL)")
     storage=SimpleNamespace(connect=connect,identify_profile=lambda cookie:{"id":1,"role":"member"} if cookie=="test" else None)
     membership=SimpleNamespace(access=lambda uid:{"active":True})
-    result=dict(zip(engine.KEYS,["Emotion","Trap","Evidence","Anchor"]))
+    result={**dict.fromkeys(engine.KEYS,""),"objective_reality":"Here is a direct answer.","response":"Here is a direct answer."}
     monkeypatch.setattr(router,"analyze",lambda *a:result)
     router.install(app,storage,membership)
     client=TestClient(app)
@@ -97,6 +107,10 @@ def test_routes_render_persist_and_keep_other_tools(monkeypatch,tmp_path):
     page=client.get("/emotion-vs-logic")
     assert page.status_code==200
     assert "rc-portrait-motion" in page.text and "/reality-check-assets/" in page.text
+    assert 'id="realityResponse"' in page.text and 'class="analysis-card"' not in page.text
+    assert 'id="saveEmotion"' not in page.text
+    script=client.get("/reality-check-assets/emotion.js").text
+    assert "result.response" in script and "anchorBreathing" not in script
     assert client.get("/reality-check-assets/reality-master-portrait.webp").content==Path("static/reality-master/portrait.webp").read_bytes()
     assert client.get("/reality-check-assets/reality-check.css").status_code==200
     response=client.post("/api/emotion-vs-logic",json=payload)
@@ -104,7 +118,7 @@ def test_routes_render_persist_and_keep_other_tools(monkeypatch,tmp_path):
     data=response.json()
     assert all(data[k]==v for k,v in result.items())
     rid=data["analysis_id"]
-    assert client.get("/api/emotion-vs-logic/"+rid).json()["logic_anchor"]=="Anchor"
+    assert client.get("/api/emotion-vs-logic/"+rid).json()["response"]=="Here is a direct answer."
     assert client.post("/api/emotion-vs-logic/"+rid+"/save").json()["saved"]
     with connect() as db:
         assert db.execute("SELECT count(*) FROM aneira_emotion_logic_sessions").fetchone()[0]==1

@@ -29,7 +29,9 @@ def install(app, storage, membership):
     shutil.copytree(ROOT / "reality_check_ui/static", assets, dirs_exist_ok=True)
     (assets / "reality-check.css").write_text(
         CSS.replace("/rumination-assets/", "/reality-check-assets/") +
-        "\n#analysis article[hidden]{display:none!important}\n", encoding="utf-8")
+        "\n#analysis[hidden]{display:none!important}\n" +
+        "#analysis{display:block;margin:20px auto 32px;width:88%;padding:0;background:none;border:0;box-shadow:none}\n" +
+        "#realityResponse{white-space:pre-wrap;overflow-wrap:anywhere;font:400 clamp(16px,4.1cqw,23px)/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:#FAF8F5}\n", encoding="utf-8")
     artwork = ROOT / "static/reality-master"
     for name in ("header", "portrait", "title", "input", "button"):
         shutil.copyfile(artwork / f"{name}.webp", assets / f"reality-master-{name}.webp")
