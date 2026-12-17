@@ -16,3 +16,24 @@ jobs:
       - run: python -m pip install fastapi pydantic httpx pytest
       - run: python -m py_compile aneira_aai/structured_planning.py aneira_aai/structured_drafts.py aneira_goal_tracker_live.py
       - run: python -m pytest -q tests/test_structured_planning.py tests/test_structured_drafts.py
+
+      - name: Inspect canonical storage and routine transaction contracts
+        run: |
+          python - <<'PY'
+          import ast, base64, io, pathlib, zipfile
+          def literal(path, start, end=None):
+              tree = ast.parse(pathlib.Path(path).read_text())
+              for node in tree.body:
+                  if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == start for t in node.targets):
+                      return ast.literal_eval(node.value)
+              raise ValueError(start)
+          a=literal('aneira_embedded_bundle.py','PAYLOAD_PART_ONE')
+          b=literal('aneira_assets.py','PAYLOAD_PART_TWO')
+          with zipfile.ZipFile(io.BytesIO(base64.b85decode(a)+base64.b85decode(b))) as archive:
+              for filename, names in [('storage.py', {'save','load','list_records','connect','_encrypt','_decrypt','encrypt','decrypt','_cipher','_fernet','seal','unseal'}), ('dashboard/router.py', {'routine_save','save_routine','create_routine','universal_routine_save','_save_checkin_and_affirmation'})]:
+                  source=archive.read(filename).decode()
+                  for node in ast.parse(source).body:
+                      if isinstance(node, (ast.FunctionDef,ast.AsyncFunctionDef)) and (node.name in names or 'routine' in node.name and 'save' in node.name):
+                          print(filename, node.name)
+                          print(ast.get_source_segment(source,node))
+          PY
