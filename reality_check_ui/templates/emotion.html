@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Emotion vs. Logic · ANEIRA{% endblock %}
+{% block head %}<link rel="stylesheet" href="/reality-check-assets/reality-check.css">{% endblock %}
+{% block body %}
+<section class="hero"><img class="rc-approved-portrait" src="/reality-check-assets/reality-check-portrait.webp" width="865" height="527" alt="ANEIRA smiling with thick black curls and a red pullover hoodie" fetchpriority="high"><h1>Emotion vs. Logic</h1></section>
+<section class="emotion-entry"><label for="emotionText" class="sr-only">What thought do you need a reality Check on right now? Give me the thought and any important background information.</label><textarea rows="6" maxlength="8000" id="emotionText" placeholder="What thought do you need a reality Check on right now? Give me the thought and any important background information."></textarea><button id="analyzeEmotion" class="gold-button">REALITY CHECK</button></section>
+<section id="analysis" class="analysis-grid" hidden><article class="analysis-card"><span>01</span><h2>The Emotional &amp; Attachment Pull</h2><p id="attachment_pull"></p></article><article class="analysis-card"><span>02</span><h2>The Untrue Story / Cognitive Trap</h2><p id="cognitive_trap"></p></article><article class="analysis-card"><span>03</span><h2>Verifiable Objective Reality</h2><p id="objective_reality"></p></article><article class="analysis-card"><span>04</span><h2>Tailored Logic Anchor</h2><p id="logic_anchor"></p></article><div class="analysis-actions"><button id="saveEmotion" class="gold-button">SAVE TO VAULT</button><button id="anchorBreathing" class="outline-button">ANCHOR IN BREATHING BUBBLE</button><button id="unpackEmotion" class="outline-button">UNPACK IN GUIDED REFLECTION</button></div></section>
+<div id="emotionStatus" class="status" role="status" aria-live="polite"></div>
+{% endblock %}
+{% block scripts %}<script defer src="/reality-check-assets/emotion.js"></script>{% endblock %}
