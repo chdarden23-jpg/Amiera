@@ -20,3 +20,18 @@ output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#FAF8F5}c
 #clock,#status{min-height:1.5em}#result{line-height:1.65}#engineControl[hidden]{display:none}
 @media(max-width:450px){main{padding:20px 14px}main>section{padding:16px}#toolLinks{gap:9px}#toolLinks a{min-height:72px;padding:10px}#ratings{gap:8px 12px}.row{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Separate member landing and individual session views, using ANEIRA palette. */
+#hubBack{display:block;text-align:center;color:#E5BF75;margin:0 0 20px;font:500 18px Garamond,Georgia,serif}
+#hubBack[hidden]{display:none}body[data-view="tool"] #toolLinks{display:none}body[data-view="tool"] #ratings,body[data-view="tool"] #recommend,body[data-view="tool"] #selection>details>p:not(#status){display:none}
+#toolLinks a{min-height:100px;background:radial-gradient(ellipse at 50% 0%,#6A337A66,transparent 68%),linear-gradient(145deg,#38113E,#210F2C);border-radius:28px;box-shadow:0 10px 26px #11051B77,inset 0 1px 1px #E6BA6577;color:#FFF1E8}
+#toolLinks a:nth-child(4n+2),#toolLinks a:nth-child(4n+3){background:linear-gradient(145deg,#FFF1E8,#F7F1E7 60%,#E6D2BA);color:#3B1242}
+#toolLinks a:focus-visible{outline:2px solid #FFF0B3;outline-offset:4px}
+#selection,#trackingPanel,#measurePanel{background:linear-gradient(145deg,#301138,#210F2C);box-shadow:0 5px 20px #11051B55}
+#selection details,#trackingPanel details,#measurePanel details{margin:0}
+#selection summary,#trackingPanel summary,#measurePanel summary{text-align:center}
+#domainMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+#domainMetrics>div{padding:12px;border:1px solid #C5A05966;border-radius:14px;background:#F7F1E7;color:#3B1242;overflow-wrap:anywhere}
+#domainMetrics strong{font:500 19px Garamond,Georgia,serif;display:block}
+#field{border:1px solid #E6BA65;border-radius:22px;box-shadow:0 8px 30px #14091D88}
+@media(max-width:450px){#toolLinks a{min-height:88px;font-size:20px}#domainMetrics{grid-template-columns:1fr}}

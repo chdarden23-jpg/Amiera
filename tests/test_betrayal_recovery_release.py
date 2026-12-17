@@ -118,3 +118,60 @@ def test_real_app_bootstrap(monkeypatch,tmp_path):
     assert a.post(API+'/sessions',json={'engine':'equity','consent':True,'before':7.,'after':5.,'elapsed_seconds':20.}).status_code==200
     b=TestClient(main.app,cookies={'aneira_session':'2'})
     assert b.get(API+'/progress').json()['session_count']==0
+
+
+def test_adaptive_state_and_no_imputed_outcomes(clients):
+    a,b,*_=clients; grant(a); grant(b)
+    ratings={k:0. for k in e.DIMENSIONS}
+    ratings.update(reactivity=8.,injustice=7.,cognition=6.)
+    p={'ratings':ratings,'audio':True,'motion':True,'consent':True,'willing':True}
+    r=a.post(API+'/adaptive/next',json=p)
+    assert r.status_code==200,r.text
+    assert r.json()['sequence'][0]['id']=='anchor'
+    assert r.json()['sequence'][0]['motion'] is False
+    assert a.post(API+'/sessions',json={'engine':'anchor','consent':True,'before':8.,'after':None,'elapsed_seconds':20.}).status_code==200
+    assert a.post(API+'/sessions',json={'engine':'equity','consent':True,'before':7.,'after':5.,'elapsed_seconds':20.,'adverse':True}).status_code==200
+    d=a.post(API+'/adaptive/next',json={**p,'completed':['anchor']}).json()
+    assert d['sequence'][0]['id']=='cognition'
+    assert d['observations']['anchor']['paired_observations']==0
+    assert d['observations']['anchor']['median_immediate_change'] is None
+    assert d['observations']['equity']['adverse']==1
+    assert b.post(API+'/adaptive/next',json=p).json()['observations']['anchor']['sessions']==0
+    assert a.post(API+'/adaptive/next',json={**p,'willing':False}).json()['sequence']==[]
+    assert a.post(API+'/adaptive/next',json={**p,'current_danger':True}).json()['sequence']==[]
+    assert a.post(API+'/adaptive/next',json={**p,'completed':['not-an-engine']}).status_code==422
+
+def test_generated_original_dsp_and_rate_gate(clients):
+    from io import BytesIO
+    import numpy as np
+    from scipy.io import wavfile
+    a,b,*_=clients
+    payload={'condition':'convergence_regular','segment':1}
+    assert a.post(API+'/audio/render',json=payload).status_code==403
+    grant(a)
+    assert a.post(API+'/audio/render',json={**payload,'segment':0}).status_code==422
+    assert a.post(API+'/audio/render',json={**payload,'condition':'spatial_foa'}).status_code==422
+    r=a.post(API+'/audio/render',json=payload)
+    assert r.status_code==200,r.text[:100]
+    assert r.headers['X-ANEIRA-Seed']=='82'
+    fs,x=wavfile.read(BytesIO(r.content))
+    assert fs==48000 and x.shape==(960000,2) and x.dtype==np.int16
+    assert np.max(np.abs(x.astype(float))/32767)<=.32+1/32767
+    assert np.all(x[0]==0) and np.all(x[-1]==0)
+    assert r.content!=a.get(PREFIX+'/audio/convergence_regular.wav').content
+    assert a.post(API+'/audio/render',json={**payload,'segment':2}).status_code==429
+    assert a.post(API+'/consent',json={'granted':False}).status_code==200
+    assert a.post(API+'/audio/render',json=payload).status_code==403
+
+def test_multidomain_followup_no_zero_imputation(clients):
+    from datetime import date,timedelta
+    a,b,*_=clients;grant(a);grant(b)
+    for i in (0,1,2,3,10,11,12,13):
+        payload={'date':(date(2026,1,1)+timedelta(days=i)).isoformat(),'distress':7. if i<4 else 4.,'function':3. if i<4 else 6.,'off_intervention':i>=10,'consent':True}
+        assert a.post(API+'/daily',json=payload).status_code==200
+    d=a.get(API+'/progress').json()['domains']
+    assert d['all']['metrics']['distress']['change']==-3
+    assert d['all']['metrics']['function']['change']==3
+    assert d['all']['metrics']['sleep_hours']['observations']==0
+    assert d['off_intervention']['metrics']['function']['change'] is None
+    assert b.get(API+'/progress').json()['domains']['all']['days']==0

@@ -5,9 +5,10 @@ from uuid import uuid4
 from urllib.parse import urlsplit
 import json, re, html
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from . import recovery_engine as e
-from .schemas import ProfileInput, SessionInput, DailyInput
+from .schemas import ProfileInput, SessionInput, DailyInput, AdaptiveInput, RenderInput
+from . import adaptive_session as adaptive
 from pydantic import BaseModel, ConfigDict
 
 HERE=Path(__file__).resolve().parent
@@ -67,6 +68,20 @@ def install(app,storage,membership,root,*,approved_name=None):
     @router.post('/recommend')
     def recommend(p:ProfileInput,uid:int=Depends(opted)):
         d=p.model_dump(); excluded=d.pop('excluded_engines'); history=data(uid,KINDS[0])+[{'engine':k,'adverse':True} for k in excluded];return call(e.recommend,call(e.Profile,**d),history)
+    @router.post('/adaptive/next')
+    def adaptive_next(p:AdaptiveInput,uid:int=Depends(opted)):
+        d=p.model_dump();excluded=d.pop('excluded_engines');completed=d.pop('completed');willing=d.pop('willing')
+        history=data(uid,KINDS[0])
+        # User-supplied exclusions affect options but are not counted as observed outcomes.
+        result=call(adaptive.next_decision,call(e.Profile,**d),history,list(dict.fromkeys(completed+excluded)),willing)
+        return result
+    @router.post('/audio/render')
+    def render_audio(p:RenderInput,uid:int=Depends(opted)):
+        if p.condition not in {c['name'] for c in MANIFEST if c['channels']==2}:raise HTTPException(422,'Unknown stereo condition')
+        try:
+            wav,meta=adaptive.guarded_render(uid,p.condition,p.segment,MANIFEST)
+        except adaptive.RenderBusy:raise HTTPException(429,'Signal renderer busy; retry shortly')
+        return Response(wav,media_type='audio/wav',headers={'Cache-Control':'no-store','X-ANEIRA-Seed':str(meta['seed']),'X-ANEIRA-Peak':str(meta['peak'])})
     @router.post('/exercise/progression/level')
     def progression(p:dict,uid:int=Depends(opted)):return {'level':call(e.next_level,**p)}
     @router.post('/exercise/{engine}')
@@ -96,7 +111,7 @@ def install(app,storage,membership,root,*,approved_name=None):
         store(uid,KINDS[1],day,{**p.model_dump(exclude={'consent'}),'consent_version':VERSION});return {'saved':day}
     @router.get('/progress')
     def progress(uid:int=Depends(member)):
-        daily=sorted(data(uid,KINDS[1]),key=lambda r:r['date']);sessions=data(uid,KINDS[0]);return {**e.longitudinal(daily),'observations':daily,'recovery_latency':e.kaplan_meier(data(uid,KINDS[3])),'session_count':len(sessions),'adverse_count':sum(s['adverse'] for s in sessions),'excluded_engines':sorted({s['engine'] for s in sessions if s['adverse']}),'cognitive_results':[{'created':s['created'],**s['cognitive_result']} for s in sessions if s.get('cognitive_result') is not None]}
+        daily=sorted(data(uid,KINDS[1]),key=lambda r:r['date']);sessions=data(uid,KINDS[0]);return {**e.longitudinal(daily),'observations':daily,'domains':adaptive.daily_domains(daily),'recovery_latency':e.kaplan_meier(data(uid,KINDS[3])),'session_count':len(sessions),'adverse_count':sum(s['adverse'] for s in sessions),'excluded_engines':sorted({s['engine'] for s in sessions if s['adverse']}),'cognitive_results':[{'created':s['created'],**s['cognitive_result']} for s in sessions if s.get('cognitive_result') is not None]}
     @router.delete('/data')
     def erase(uid:int=Depends(member)):
         for kind in KINDS:

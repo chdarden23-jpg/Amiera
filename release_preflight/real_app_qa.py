@@ -166,6 +166,16 @@ def run():
                             expect(page.locator("#clock")).to_contain_text(re.compile(r"Audio-clock elapsed (?:0\.[2-9][0-9]|[1-9][0-9]*\.[0-9]{2})s"),timeout=20000)
                             page.locator("#stop").click()
                             expect(page.locator("#clock")).to_have_text("Stopped")
+                            if browser_type.name=="chromium" and width==390:
+                                page.locator("#blocks").select_option("3")
+                                with page.expect_response(lambda r:r.url.endswith(api+"/audio/render"),timeout=35000) as rendered:
+                                    page.locator("#play").click()
+                                assert rendered.value.ok and rendered.value.body()[:4]==b"RIFF"
+                                assert rendered.value.headers.get("x-aneira-seed")=="82"
+                                expect(page.locator("#clock")).to_contain_text(re.compile(r"Audio-clock elapsed 2[0-9]\.[0-9]{2}s"),timeout=35000)
+                                page.locator("#stop").click()
+                                expect(page.locator("#clock")).to_have_text("Stopped")
+                                print("PASS real browser original DSP continuation, scheduled transition and stop",flush=True)
                             with page.expect_response(lambda r: r.url.endswith(api+"/consent") and r.request.method=="POST") as revoked:
                                 page.locator("#consent").uncheck()
                             assert revoked.value.ok and revoked.value.json()["granted"] is False

@@ -34,15 +34,16 @@ EXPECTED = {
     "spatial_foa.wav": "2ad758ccd132fade6adc830b058b0feec64e48b87d6a518026fe402e637d7066"
 }
 SOURCE_GIT_BLOBS = {
+    "adaptive_session.py": "5cc82203eb8cdf9330eb57de6e05e5c41a2766bf",
     "__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-    "integration.py": "f5d05c57dba40f33dc009a9ac52ee475951ae87c",
+    "integration.py": "4e88039f0200b67c0c036a8047e5b179b22f9fe8",
     "recovery_engine.py": "e668c7b503057f20dc025fc253e842d277edd3e6",
-    "schemas.py": "f64f82df0be01098e8eb1778562cc8fc8da89320",
+    "schemas.py": "ab21dae775ec009f7ce31620a0056daae4fb87da",
     "signal_engine.py": "433a6dd07baefce853f05e3fee4081bb7e96587c",
     "audio/manifest.json": "1db0fc5e1b2e2cf83bd189b102fb00e95adceae2",
-    "web/index.html": "84fbf3117702b8e9cc4ced2130cb759a958786ac",
-    "web/lab.css": "310a7072423d42ccdc93cf6c179061ae7e285df0",
-    "web/lab.js": "e148ec8fcc64af9fbc6e081b3280fc364146aaf6"
+    "web/index.html": "ee1222a08bf10589f3a442fc63664efea120424b",
+    "web/lab.css": "5e209bf5947f4a7d8e16801e1ef49f9d436a950d",
+    "web/lab.js": "7e90e706edae227152c020589b59b66e7a2ea9f8"
 }
 
 def sha(path):

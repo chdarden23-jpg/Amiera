@@ -1,0 +1,45 @@
+name: ANEIRA Valkyrie runtime validation
+on:
+  push:
+    branches: [aneira-valkyrie-runtime-qa]
+    paths:
+      - 'release_preflight/real_app_qa.py'
+      - '.github/workflows/aneira-valkyrie-runtime-qa.yml'
+      - 'betrayal_recovery/**'
+permissions:
+  contents: read
+jobs:
+  real-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_secret_only_for_ephemeral_ci
+          POSTGRES_DB: aneira_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test_user -d aneira_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: python -m pip install -r requirements.txt numpy==2.3.5 scipy==1.17.0 playwright
+      - run: python -m release_preflight.build_audio
+      - run: node --check betrayal_recovery/web/lab.js
+      - run: python -m pytest -q tests/test_stillness_key.py tests/test_betrayal_recovery_release.py
+      - name: Verify preserved research module hashes
+        run: |
+          test "$(git hash-object release_preflight/research/experiments.py)" = 6db779b054ffd2cd647cdb63a170644d80aa8197
+          test "$(git hash-object release_preflight/research/hardware_sim.py)" = 23c14458df9c5663b164503b3cc5f8642567f40b
+      - run: python -m playwright install --with-deps chromium webkit
+      - name: Actual application HTTP and synthetic PostgreSQL + browser navigation
+        env:
+          ANEIRA_CI_POSTGRES_DSN: postgresql://test_user:test_secret_only_for_ephemeral_ci@localhost:5432/aneira_test
+        run: python -m release_preflight.real_app_qa
