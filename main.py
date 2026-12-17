@@ -198,9 +198,9 @@ def _start_aneira():
     from aneira_goal_tracker_live import install as _aneira_install_goal_tracker
     _aneira_install_goal_tracker(mod.app, mod.storage, mod.membership)
     from stillness_key_integration import install as _aneira_install_stillness_key
-    _aneira_install_stillness_key(mod.app, mod.storage, mod.membership, root)
+    _aneira_install_stillness_key(mod.app, mod.storage, mod.membership, root, admin_only=True)
     from betrayal_recovery.integration import install as _aneira_install_betrayal_recovery
-    _aneira_install_betrayal_recovery(mod.app, mod.storage, mod.membership, root, approved_name='Betrayal Recovery')
+    _aneira_install_betrayal_recovery(mod.app, mod.storage, mod.membership, root, approved_name='Betrayal Recovery', admin_only=True)
     from aneira_member_account import install_account
     install_account(mod)
     return mod.app

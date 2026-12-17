@@ -325,7 +325,7 @@ def installed_engine_catalog():
     return recovery + grief_tools + grief_assessments + grief_chapters + soundscapes
 
 
-def install_directory(router: APIRouter, member, origin, *, section_ids=None, account_path="/my-account", catalog=None):
+def install_directory(router: APIRouter, member, origin, *, section_ids=None, account_path="/my-account", catalog=None, hide_private_previews=False):
     """Install one authenticated route using the account page's existing guards.
 
     section_ids is an explicit mapping from catalog ID to a rendered fragment
@@ -336,6 +336,8 @@ def install_directory(router: APIRouter, member, origin, *, section_ids=None, ac
     registered_sections = section_ids or {}
     base = "/" + account_path.strip("/")
     installed = (*CATALOG, *installed_engine_catalog()) if catalog is None else tuple(catalog)
+    if hide_private_previews:
+        installed = tuple(item for item in installed if not item.url.startswith(("/stillness-key", "/betrayal-recovery")))
     entries = (*installed, *(replace(item, url=base + "#" + registered_sections[item.id])
                            for item in ACCOUNT_SECTIONS if item.id in registered_sections))
     directory = Directory(entries)

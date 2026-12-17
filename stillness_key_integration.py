@@ -67,13 +67,15 @@ class PersistentHub(sk.StillnessKeyHub):
         return snapshot.get_longitudinal_summary(user_id)
 
 
-def install(app, storage, membership, root):
+def install(app, storage, membership, root, *, admin_only=False):
     sk.hub_engine = PersistentHub(storage)
 
     def member(request):
         profile = storage.identify_profile(request.cookies.get("aneira_session"))
-        if not profile:
+        if not profile or profile.get("disabled"):
             raise HTTPException(401, "Sign in required")
+        if admin_only and profile.get("role") != "admin":
+            raise HTTPException(403, "Administrator preview only")
         uid = int(profile["id"])
         if profile["role"] != "admin" and not membership.access(uid)["active"]:
             raise HTTPException(403, "Active membership required")
@@ -101,6 +103,8 @@ def install(app, storage, membership, root):
         try:
             uid = member(request)
         except HTTPException as exc:
+            if admin_only and exc.status_code == 403:
+                raise
             return RedirectResponse("/login" if exc.status_code == 401 else "/create-account", status_code=303)
         html = (HERE / "templates" / "stillness_key.html").read_text(encoding="utf-8")
         return HTMLResponse(html.replace("__STILLNESS_MEMBER_ID__", str(uid)))
@@ -113,6 +117,11 @@ def install(app, storage, membership, root):
     # A new link only: no existing raster art, click target, or layout rule is rewritten.
     home = Path(root) / "dashboard" / "index.html"
     html = home.read_text(encoding="utf-8")
+    if admin_only:
+        updated = re.sub(r'<a\b[^>]*\bid="stillness-key-nav"[^>]*>.*?</a>', '', html, flags=re.S)
+        if updated != html:
+            home.write_text(updated, encoding="utf-8")
+        return
     if 'id="stillness-key-nav"' not in html:
         match = re.search(r'(<section id="hubs" aria-label="Specialized Support Hubs">.*?</section>)', html, re.S)
         if not match:

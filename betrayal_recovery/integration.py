@@ -40,11 +40,12 @@ def add_home_link(root, approved_name):
     new=link.replace('id="stillness-key-nav"','id="betrayal-recovery-nav"').replace('href="/stillness-key"','href="'+PREFIX+'"').replace('left:3%;','right:3%;').replace('The Stillness Key',html.escape(approved_name))
     point=existing[0].end(); home.write_text(before[:point]+new+before[point:],encoding='utf-8')
 
-def install(app,storage,membership,root,*,approved_name=None):
+def install(app,storage,membership,root,*,approved_name=None,admin_only=False):
     router=APIRouter(prefix=API)
     def member(request:Request):
         profile=storage.identify_profile(request.cookies.get('aneira_session'))
         if not profile or profile.get('disabled'):raise HTTPException(401,'Sign in required')
+        if admin_only and profile.get('role')!='admin':raise HTTPException(403,'Administrator preview only')
         uid=int(profile['id'])
         if profile['role']!='admin' and not membership.access(uid)['active']:raise HTTPException(403,'Active membership required')
         if request.method not in ('GET','HEAD','OPTIONS'):
@@ -136,7 +137,9 @@ def install(app,storage,membership,root,*,approved_name=None):
     app.include_router(router)
     def page(request):
         try:member(request)
-        except HTTPException as exc:return RedirectResponse('/login' if exc.status_code==401 else '/create-account',303)
+        except HTTPException as exc:
+            if admin_only and exc.status_code==403:raise
+            return RedirectResponse('/login' if exc.status_code==401 else '/create-account',303)
         name=html.escape(approved_name or 'Betrayal Recovery')
         return HTMLResponse((HERE/'web/index.html').read_text().replace('__HUB_NAME__',name),headers={'Cache-Control':'no-store'})
     @app.get(PREFIX,include_in_schema=False)
@@ -156,4 +159,9 @@ def install(app,storage,membership,root,*,approved_name=None):
     def audio(name:str,uid:int=Depends(opted)):
         if name not in {c['filename'] for c in MANIFEST if c['channels']==2}:raise HTTPException(404)
         return FileResponse(HERE/'audio'/name,media_type='audio/wav')
-    if approved_name:add_home_link(root,approved_name)
+    if admin_only:
+        home=Path(root)/'dashboard/index.html'
+        before=home.read_text(encoding='utf-8')
+        after=re.sub(r'<a\b[^>]*\bid="betrayal-recovery-nav"[^>]*>.*?</a>', '', before, flags=re.S)
+        if after!=before:home.write_text(after,encoding='utf-8')
+    elif approved_name:add_home_link(root,approved_name)

@@ -15,7 +15,7 @@ from typing import Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from aneira_admin_billing import BillingUnverified, StripeMemberships, TERMINAL, _id
@@ -230,7 +230,20 @@ def install_account(runtime):
     def account(request: Request):
         if not storage.identify(request.cookies.get("aneira_session")):
             return RedirectResponse("/login",status_code=303)
-        return FileResponse(ROOT/"index.html",media_type="text/html")
+        profile = storage.identify_profile(request.cookies.get("aneira_session"))
+        if not profile or profile.get("disabled"):
+            return RedirectResponse("/login",status_code=303)
+        if profile.get("role") == "admin":
+            page = (ROOT/"index.html").read_text(encoding="utf-8")
+            anchor = '</div>\n<form id="logout-form"'
+            previews = ('<details id="administrator-previews"><summary><span><strong>Administrator Previews</strong>'
+                        '<small>Private tools awaiting publication.</small></span></summary>'
+                        '<div class="panel"><a class="action" href="/stillness-key">The Stillness Key</a>'
+                        '<a class="action" href="/betrayal-recovery">Betrayal Recovery</a></div></details>\n')
+            if page.count(anchor) != 1:
+                raise RuntimeError("Administrator preview account anchor changed")
+            return HTMLResponse(page.replace(anchor, previews + anchor, 1),headers={"Cache-Control":"no-store"})
+        return FileResponse(ROOT/"index.html",media_type="text/html",headers={"Cache-Control":"no-store"})
 
     @router.get("/member-account-static/{asset}",include_in_schema=False)
     def static(asset: str):
@@ -446,7 +459,7 @@ def install_account(runtime):
     sections={"profile":"personal-profile","membership":"membership-information","progress":"my-progress",
               "library":"my-library","preferences":"personalization","reminders":"notifications","privacy":"privacy-security",
               "support":"help-support","benefits":"member-benefits","legal":"legal-information","signout":"sign-out"}
-    install_directory(router,member,origin,section_ids=sections)
+    install_directory(router,member,origin,section_ids=sections,hide_private_previews=True)
     install_billing(router,member,origin)
     install_records(router,member,origin)
     install_reminders(router,member,origin,app=app,store=reminder_store)
