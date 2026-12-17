@@ -254,3 +254,49 @@ html[data-aneira-layout="dashboard-grief-hub"] button[type=submit].action.second
 html[data-aneira-layout="dashboard-grief-hub"] button[type=submit].action.danger{
   background:var(--grief-action) !important;color:#fff6ec !important;border-color:#d49a64 !important;
 }
+
+/* Dimensional finish: curved reflected light, champagne centers and rose depth.
+   Pure paint: no sizing, type, reading order or control behavior changes. */
+html[data-aneira-layout="dashboard-grief-hub"]{
+  --grief-cream:
+    radial-gradient(ellipse 107% 68% at 17% -19%,#fffefa 40%,#fff8ecab 61%,transparent 71%),
+    radial-gradient(ellipse 88% 76% at 97% 102%,#eab8af95 0%,#f6cfc755 55%,transparent 94%),
+    radial-gradient(ellipse 86% 70% at 4% 32%,#fff7e8 0%,transparent 91%),
+    linear-gradient(151deg,#fff9ed 2%,#fceada 53%,#f7d6c9 100%);
+  --grief-metal:linear-gradient(142deg,#fff8d2 3%,#e8bb70 26%,#a66b28 44%,#fff2bc 60%,#e7b96b 81%,#b87935 99%);
+  --grief-action:
+    radial-gradient(ellipse 110% 96% at 14% -48%,#efb4c7aa 36%,#e884a477 60%,transparent 67%),
+    radial-gradient(ellipse at 89% 110%,#450827 0%,transparent 78%),
+    linear-gradient(161deg,#ac3b64 0%,#791440 51%,#570b31 100%);
+  --grief-gold:
+    radial-gradient(ellipse 105% 90% at 26% -43%,#fff7d9 46%,#fff0ba8a 66%,transparent 70%),
+    linear-gradient(180deg,#ffe8a5 0%,#efbc61 47%,#d29b40 76%,#ae6f1e 100%);
+  --grief-depth:inset 0 1px 0 #fffef9,inset 0 -2px 4px #b0773c24,0 2px 4px #9d582e30,0 8px 16px #a4555640;
+}
+html[data-aneira-layout="dashboard-grief-hub"] .app{
+  background:
+    radial-gradient(ellipse 112% 48% at 13% 44%,#fff5e9 0%,transparent 75%),
+    radial-gradient(ellipse 95% 24% at 100% 9%,#ef9db080 0%,transparent 93%),
+    radial-gradient(ellipse 118% 33% at 4% 100%,#eea8b3a6 0%,transparent 89%),
+    linear-gradient(166deg,#f7c4c9 0%,#fae1db 30%,#fff0e3 51%,#f3cbd4 100%);
+}
+html[data-aneira-layout="dashboard-grief-hub"] body .panel.acute{
+  box-shadow:inset 0 0 0 2px #fff9e3,inset 0 -3px 6px #c1844855,0 7px 16px #a2574f46 !important;
+}
+html[data-aneira-layout="dashboard-grief-hub"] .chapter{
+  background:radial-gradient(ellipse at 5% 0%,#fffdf5,transparent 76%),linear-gradient(153deg,#fffbf1,#f8dece);
+}
+html[data-aneira-layout="dashboard-grief-hub"] .sheet-header{
+  background:
+    radial-gradient(ellipse 105% 82% at 12% -16%,#fffcee 24%,#fff4dc90 61%,transparent 75%),
+    radial-gradient(ellipse at 95% 100%,#df95a269,transparent 87%),
+    linear-gradient(152deg,#fff0d9,#f5c6cb);
+  box-shadow:inset 0 1px #fff9e6,0 2px 4px #8f49252c;
+}
+html[data-aneira-layout="dashboard-grief-hub"] :is(.field input:not([type=checkbox]),.field textarea,.field select,.question select){
+  background:radial-gradient(ellipse at 7% -32%,#fffef9,transparent 70%),linear-gradient(145deg,#fffdf3,#f8dfd2);
+  box-shadow:inset 0 2px 6px #915b4229,inset 0 -1px #fff9e7;
+}
+html[data-aneira-layout="dashboard-grief-hub"] :is(.wave-quick,.tab.active,.action.danger){
+  box-shadow:inset 0 1px #ffddbf9c,inset 0 -2px 5px #3c062a85,0 3px 8px #84294246;
+}
