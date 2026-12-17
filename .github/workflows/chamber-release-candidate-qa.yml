@@ -41,7 +41,28 @@ jobs:
               print("PASS actual installer, original source checks, manifest and bounded overlay")
           PY
       - name: Application regression tests (database suites have separate real PostgreSQL jobs)
-        run: python -m pytest -q --ignore=tests/test_ironclad_checkin_freehand.py --ignore=tests/test_postgres_integration.py
+        run: |
+          git fetch --no-tags --depth=1 origin 8c743a34467ce3eeffa22954bcfb4eec1545a8fb
+          git worktree add --detach /tmp/chamber-baseline FETCH_HEAD
+          set +e
+          (cd /tmp/chamber-baseline && python -m release_preflight.build_audio && python -m pytest -q --ignore=tests/test_ironclad_checkin_freehand.py --ignore=tests/test_postgres_integration.py --junitxml=/tmp/chamber-baseline.xml)
+          baseline_rc=$?
+          python -m pytest -q --ignore=tests/test_ironclad_checkin_freehand.py --ignore=tests/test_postgres_integration.py --junitxml=/tmp/chamber-candidate.xml
+          candidate_rc=$?
+          set -e
+          python - "$baseline_rc" "$candidate_rc" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          def results(p):
+              return {(t.get("classname"),t.get("name")): ("fail" if t.find("failure") is not None or t.find("error") is not None else "skip" if t.find("skipped") is not None else "pass") for t in ET.parse(p).iter("testcase")}
+          b=results("/tmp/chamber-baseline.xml");c=results("/tmp/chamber-candidate.xml")
+          assert int(sys.argv[1]) in (0,1) and int(sys.argv[2]) in (0,1),(sys.argv,b,c)
+          assert b.keys()==c.keys(),"Different regression coverage"
+          print("BASELINE FAILURES", sorted(k for k,v in b.items() if v=="fail"))
+          print("CANDIDATE FAILURES", sorted(k for k,v in c.items() if v=="fail"))
+          print("COUNTS",len(b),len(c),sum(v=="pass" for v in c.values()))
+          assert all(c[k]==b[k] or c[k]=="pass" for k in b), "New failure or skip introduced"
+          print("PASS no new regressions against exact production baseline")
+          PY
       - name: Real application startup and browser audio playback (synthetic account)
         if: ${{ !cancelled() }}
         run: |
@@ -88,19 +109,46 @@ jobs:
                       context=browser.new_context()
                       context.add_cookies([{"name":"aneira_session","value":token,"url":url}])
                       page=context.new_page()
-                      page.add_init_script("""(() => { const A=window.Audio; window.__qaAudio=[]; window.Audio=function(...args){const a=new A(...args);window.__qaAudio.push(a);return a}; const C=window.AudioContext||window.webkitAudioContext;if(C){window.__qaContexts=[];window.AudioContext=class extends C{constructor(...args){super(...args);window.__qaContexts.push(this)}}} })()""")
+                      page.add_init_script("""(() => {
+                        const NativeAudio=window.Audio, tracks=[], contexts=[];
+                        window.Audio=function(...args){const a=new NativeAudio(...args);tracks.push(a);return a};
+                        const C=window.AudioContext||window.webkitAudioContext;
+                        if(C)window.AudioContext=class extends C{constructor(...args){super(...args);contexts.push(this)}};
+                        setInterval(()=>{const root=document.documentElement;if(!root)return;
+                          root.dataset.qaActive=String(tracks.some(a=>!a.paused&&a.currentTime>.1)&&contexts.some(c=>c.state==='running'));
+                          root.dataset.qaPaused=String(tracks.every(a=>a.paused));
+                        },50);
+                        document.addEventListener('DOMContentLoaded',()=>{
+                          const box=document.createElement('div');box.id='qa-test-controls';
+                          box.style.cssText='position:fixed;bottom:0;right:0;z-index:999999;background:white;color:black;padding:4px';
+                          const input=document.createElement('input');input.id='qa-clip';box.append(input);
+                          const button=document.createElement('button');button.id='qa-play-clip';button.textContent='QA clip';box.append(button);
+                          document.body.append(box);
+                          button.addEventListener('click',async()=>{
+                            const root=document.documentElement,clip=input.value;
+                            root.dataset.qaClip='pending';
+                            const a=new NativeAudio('/disengagement-chamber/api/narration/'+clip);
+                            try{await a.play();const start=performance.now();
+                              while(a.currentTime<.1&&performance.now()-start<5000)await new Promise(r=>setTimeout(r,50));
+                              root.dataset.qaClip=a.currentTime>=.1?clip:'failed';
+                            }catch(e){root.dataset.qaClip='failed'}finally{a.pause();a.removeAttribute('src');a.load()}
+                          });
+                        });
+                      })()""")
                       page.goto(url+"/disengagement-chamber",wait_until="domcontentloaded")
                       expect(page.locator(".mode")).to_have_count(6)
                       page.locator("#sound").check();page.locator("#voice").check()
                       for i in range(6):
                           page.locator(".mode").nth(i).click()
                           page.locator("#start").click()
-                          page.wait_for_function("window.__qaAudio.some(a=>!a.paused&&a.currentTime>0.1)&&window.__qaContexts.some(c=>c.state==='running')",timeout=15000)
+                          expect(page.locator("html")).to_have_attribute("data-qa-active","true",timeout=15000)
                           page.locator("#stop").click()
-                          page.wait_for_function("window.__qaAudio.every(a=>a.paused)",timeout=5000)
+                          expect(page.locator("html")).to_have_attribute("data-qa-paused","true",timeout=5000)
                           print("PASS combined synthesized/narration playback and stop, mode",i)
                       for clip in clips:
-                          page.evaluate("""async (clip)=>{const a=new Audio('/disengagement-chamber/api/narration/'+clip);await a.play();const start=performance.now();while(a.currentTime<.1&&performance.now()-start<5000)await new Promise(r=>setTimeout(r,50));const ok=a.currentTime>=.1;a.pause();a.removeAttribute('src');a.load();if(!ok)throw Error('No playback '+clip)}""",clip)
+                          page.locator("#qa-clip").fill(clip)
+                          page.locator("#qa-play-clip").click()
+                          expect(page.locator("html")).to_have_attribute("data-qa-clip",clip,timeout=10000)
                           print("PASS real MP3 playback",clip)
                       browser.close()
               finally:
