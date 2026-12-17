@@ -2,6 +2,7 @@
 Frontend presentation only: no route, data, JavaScript, or feature changes.
 """
 import re
+from html import escape
 from pathlib import Path
 
 _STYLESHEET = Path(__file__).with_name("aneira_desktop.css")
@@ -10,6 +11,10 @@ _RESPONSIVE_LINK = '<link rel="stylesheet" href="/static/aneira_responsive.css">
 _DESKTOP_LINK = '<link rel="stylesheet" href="/static/aneira_desktop.css" media="(min-width: 1200px)">'
 _VIEWPORT_TAG = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
 _THEME_TAG = '<meta name="theme-color" content="#2D1E3E">'
+_LANDING_TITLE = "ANEIRA | Sleep, Self-Care, Habits & Personal Growth"
+_LANDING_DESCRIPTION = "Sleep sounds, personalized affirmations, habit tracking, smart goals, interactive journaling and tools for overthinking. One app. Membership from $7/month."
+_LANDING_TITLE_TAG = re.compile(r"<title\b[^>]*>[^<]*</title\s*>", re.IGNORECASE)
+_LANDING_DESCRIPTION_TAG = re.compile(r'<meta\s+name="description"\s+content="[^"]*"\s*/?>', re.IGNORECASE)
 _CHECKIN_THEME_TAG = '<meta name="theme-color" content="#F4CFDD">'
 _HTML = re.compile(r"<html\b[^>]*>", re.IGNORECASE)
 _HEAD_END = re.compile(r"</head\s*>", re.IGNORECASE)
@@ -42,6 +47,14 @@ def add_desktop_layout(html: str, name: str) -> str:
         )
     if not _HTML.search(html):
         return html
+    if name == "static-public-landing":
+        head_end = _HEAD_END.search(html)
+        if head_end:
+            head, rest = html[:head_end.start()], html[head_end.start():]
+            head = _LANDING_TITLE_TAG.sub(lambda _: f"<title>{escape(_LANDING_TITLE)}</title>", head, count=1)
+            description = f'<meta name="description" content="{escape(_LANDING_DESCRIPTION)}">'
+            head = _LANDING_DESCRIPTION_TAG.sub(lambda _: description, head, count=1)
+            html = head + rest
     theme_tag = _CHECKIN_THEME_TAG if name in {"dashboard-daily-checkin", "dashboard-daily-check-in"} else _THEME_TAG
     # A second installer pass must leave approved HTML byte-for-byte unchanged.
     if (all(tag in html for tag in (_VIEWPORT_TAG, theme_tag, _RESPONSIVE_LINK, _DESKTOP_LINK))
