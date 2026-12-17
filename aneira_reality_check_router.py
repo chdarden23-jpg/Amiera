@@ -19,13 +19,13 @@ from aneira_reality_check_engine import analyze, RealityCheckUnavailable
 ROOT = Path(__file__).resolve().parent
 class HistoryTurn(BaseModel):
     role: str = Field(pattern="^(user|model|assistant)$")
-    text: str = Field(min_length=1, max_length=24000)
+    text: str = Field(min_length=1)
 
 
 class EmotionRequest(BaseModel):
     trigger: str = Field(min_length=2, max_length=8000)
     time_of_day: str = Field(min_length=2, max_length=80)
-    history: list[HistoryTurn] = Field(default_factory=list, max_length=12)
+    history: list[HistoryTurn] = Field(default_factory=list)
 
 
 def install(app, storage, membership):
@@ -91,17 +91,26 @@ def install(app, storage, membership):
             raise HTTPException(404, "Analysis not found")
         return {"analysis_id": analysis_id, "trigger": row[0], **json.loads(row[1]), "saved": bool(row[2])}
 
-    @router.post("/api/emotion-vs-logic/{analysis_id}/save", include_in_schema=False)
-    def save_emotion_retired(analysis_id: str, uid: int = Depends(current_member)):
-        # Shadow the older router's identical path without writing to the Vault.
-        raise HTTPException(410, "Saving to the Vault is no longer available here.")
+    # Older FastAPI flattens included routes; newer FastAPI keeps nested routers.
+    # Delete only the retired POST at startup so no older handler can reappear.
+    retired = "/api/emotion-vs-logic/{analysis_id}/save"
+
+    def remove_retired(routes, prefix=""):
+        for route in tuple(routes):
+            child = getattr(route, "original_router", None)
+            if child is not None:
+                context = getattr(route, "include_context", None)
+                remove_retired(child.routes, prefix + getattr(context, "prefix", ""))
+            elif prefix + (getattr(route, "path", "") or "") == retired and "POST" in (getattr(route, "methods", None) or ()):
+                routes.remove(route)
+
+    remove_retired(app.router.routes)
 
     # Supersede only the former Reality Check paths, leaving every other route intact.
     prior = list(app.router.routes)
     app.include_router(router)
     added = app.router.routes[len(prior):]
     owned = {"/emotion-vs-logic", "/emotion-vs-logic/", "/emotion-versus-logic",
-             "/api/emotion-vs-logic", "/api/emotion-vs-logic/{analysis_id}",
-             "/api/emotion-vs-logic/{analysis_id}/save"}
+             "/api/emotion-vs-logic", "/api/emotion-vs-logic/{analysis_id}"}
     app.router.routes[:] = added + [r for r in prior if getattr(r, "path", None) not in owned]
     app.mount("/reality-check-assets", StaticFiles(directory=str(assets)), name="aneira-independent-reality-check-assets")

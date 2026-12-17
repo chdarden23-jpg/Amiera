@@ -26,7 +26,7 @@ $('analyzeEmotion').addEventListener('click',async()=>{
  if(trigger.length<2){note('Enter a thought or reply.');return}
  b.disabled=true;b.setAttribute('aria-busy','true');note('Thinking…');
  try{
-   const result=await post('/api/emotion-vs-logic',{trigger,time_of_day:timeContext(),history:history.slice(-12)});
+   const result=await post('/api/emotion-vs-logic',{trigger,time_of_day:timeContext(),history});
    const reply=result.response || result.objective_reality || '';
    if(!reply.trim())throw Error('Reality Check did not return an answer. Please retry.');
    history.push({role:'user',text:trigger},{role:'model',text:reply});
