@@ -37,12 +37,13 @@ def test_unique_required_old_and_new_dom_ids():
     doc = Elements()
     doc.feed(HTML)
     required = (
-        "studio", "studio-today", "studio-strategy", "studio-results",
+        "studio", "studio-goals", "studio-strategy", "studio-results",
         "studio-goal-picker", "studio-legacy-portal",
         "studio-legacy-tools", "studio-intelligence-portal",
         "studio-patterns-portal", "studio-description-expand",
         "studio-milestone-list", "studio-complete-milestone",
-        "studio-primary-action", "studio-results-outcome",
+        "studio-goals-create", "studio-goals-list", "studio-goals-summary",
+        "studio-delete-dialog", "studio-delete-confirm", "studio-edit-goal", "studio-delete-goal", "studio-results-outcome",
         "tabs", "status", "goals", "patterns", "report",
         "aai-today", "aai-intelligence", "aai-content", "aai-message",
         "editor", "form", "new", "close", "routines", "save", "form-status"
@@ -107,7 +108,7 @@ def test_live_script_syntax():
 
 
 def test_real_member_navigation_and_progress():
-    for state in ("today", "strategy", "results"):
+    for state in ("goals", "strategy", "results"):
         assert 'id="studio-' + state + '"' in HTML
     assert "data-studio-room=\"strategy\"" in HTML
     assert "data-studio-tool=\"routines\"" in HTML
@@ -118,3 +119,43 @@ def test_real_member_navigation_and_progress():
     assert "new MutationObserver" in JS
     assert "studio-description-clamped" in CSS
     assert "window.scrollTo" in JS
+
+def test_goal_first_information_hierarchy_and_mobile_layout():
+    assert 'data-room="goals" aria-current="page"' in HTML
+    assert 'data-room="today"' not in HTML
+    assert 'id="studio-goals-create"' in HTML
+    assert 'id="studio-goals-list"' in HTML
+    assert 'data-studio-filter="all" aria-pressed="true"' in HTML
+    assert 'Create New Goal' in HTML
+    assert 'Edit Goal &amp; Milestones' in HTML
+    assert 'Delete Goal Permanently' in HTML
+    assert 'Define your goals. Organize the milestones.' in HTML
+    assert HTML.count('class="studio-footer-art"') == 1
+    assert 'aai-approved-footer' not in HTML
+    assert 'grid-template-columns:repeat(3,minmax(0,1fr))' in CSS
+    assert 'overflow-x:hidden' in CSS
+    assert 'min-width:0' in CSS
+    assert 'font-family:Georgia' in CSS
+    assert 'function displayGoals()' in JS
+    assert "room:'goals',filter:'all'" in JS
+    assert "room:'today'" not in JS
+
+
+def test_permanent_goal_deletion_is_explicit_and_member_scoped():
+    assert "@router.delete('/api/goal-tracker/{gid}')" in ROUTE
+    assert "uid=member(req)" in ROUTE
+    assert "protect(req)" in ROUTE
+    assert "saved=record(uid,gid)" in ROUTE
+    assert "storage.erase(uid,GOAL,gid)" in ROUTE
+    assert "dashboard_goal_aai_measurement" in ROUTE
+    assert "dashboard_goal_aai_version" in ROUTE
+    assert "storage.erase(uid,kind,key)" in ROUTE
+    assert "storage.erase(uid,ROUTINE" not in ROUTE
+    assert "storage.erase(uid,CHECKIN" not in ROUTE
+    assert "askDelete(g.id)" in JS
+    assert "confirmDelete()" in JS
+    assert "'DELETE'" in JS
+    assert "studio-delete-dialog" in JS
+    assert "aneira:goal-edit" in JS
+    tracker=(ROOT/"goal_program"/"tracker.js").read_text(encoding="utf8")
+    assert "window.addEventListener('aneira:goal-edit'" in tracker

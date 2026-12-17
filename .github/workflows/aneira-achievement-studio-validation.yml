@@ -22,11 +22,12 @@ jobs:
       - name: Install authenticated engine dependencies
         run: python -m pip install --disable-pip-version-check fastapi pydantic httpx pytest
       - name: Compile the integration
-        run: python -m py_compile aneira_goal_tracker_live.py aneira_aai/core.py aneira_aai/bridge.py
+        run: python -m py_compile aneira_goal_tracker_live.py aneira_aai/core.py aneira_aai/bridge.py aneira_aai/goal_planner.py
       - name: Test JavaScript syntax
         run: |
           node --check goal_program/studio.js
+          node --check goal_program/planner.js
           node --check goal_program/tracker.js
           node --check goal_program/aai.js
       - name: Verify previous AAI and new Studio contracts
-        run: python -m pytest -q tests/test_aai_core.py tests/test_aai_bridge.py tests/test_aai_art.py tests/test_aai_installer.py tests/test_achievement_studio_live.py
+        run: python -m pytest -q tests/test_aai_core.py tests/test_aai_bridge.py tests/test_aai_art.py tests/test_aai_installer.py tests/test_achievement_studio_live.py tests/test_goal_deletion_contract.py tests/test_goal_planning_assistant.py

@@ -85,5 +85,12 @@
   delete body.routine;
   try{await call(current?'/'+encodeURIComponent(current):'',current?'PUT':'POST',body);dialog.close();await refresh();status.textContent='Goal saved.';}catch(e){$('form-status').textContent=e.message}finally{$('save').disabled=false}
  };
+ window.addEventListener('aneira:goals-refresh',()=>{refresh().catch(e=>{status.textContent=e.message;});});
+ window.addEventListener('aneira:goal-create',()=>{if(model)open(null);});
+ window.addEventListener('aneira:goal-edit',event=>{
+   const id=String(event.detail?.id||'');
+   const goal=model?.goals?.find(g=>String(g.id)===id);
+   if(goal){open(goal);}else{status.textContent='Goal unavailable. Refresh and try again.';}
+ });
  refresh().catch(e=>{status.textContent=e.message;$('capacity').textContent='';});
 })();
