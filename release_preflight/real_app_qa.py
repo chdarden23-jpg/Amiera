@@ -1,0 +1,128 @@
+"""Real ANEIRA HTTP + disposable PostgreSQL + Chromium/WebKit release QA.
+
+No production connection or real member data. All records are synthetic.
+"""
+import os
+import tempfile
+import time
+import threading
+from pathlib import Path
+
+from cryptography.fernet import Fernet
+import httpx
+import uvicorn
+from playwright.sync_api import sync_playwright
+
+def run():
+    dsn=os.environ.get("ANEIRA_CI_POSTGRES_DSN", "")
+    if not dsn.startswith("postgresql://test_user:") or "@localhost:5432/aneira_test" not in dsn:
+        raise RuntimeError("Only the disposable CI PostgreSQL service is authorized")
+    with tempfile.TemporaryDirectory() as d:
+        os.environ["ANEIRA_POSTGRES_DSN"]=dsn
+        os.environ["ANEIRA_DB_BACKEND"]="postgres"
+        os.environ["ANEIRA_DATABASE"]=str(Path(d)/"isolated.sqlite")
+        os.environ["ANEIRA_ENCRYPTION_KEY"]=Fernet.generate_key().decode()
+        os.environ["ANEIRA_INSECURE_LOCAL"]="1"
+        os.environ.pop("ANEIRA_DEMO_MODE",None)
+        import main
+        import sys
+        mod=sys.modules["aneira_app_membership"]
+        config=uvicorn.Config(main.app,host="127.0.0.1",port=8765,log_level="warning")
+        server=uvicorn.Server(config)
+        thread=threading.Thread(target=server.run,daemon=True)
+        thread.start()
+        try:
+            url="http://127.0.0.1:8765"
+            for _ in range(120):
+                try:
+                    if httpx.get(url+"/health",timeout=1).status_code==200:break
+                except httpx.HTTPError:pass
+                if not thread.is_alive():raise RuntimeError("ANEIRA boot failed")
+                time.sleep(.25)
+            else:raise RuntimeError("ANEIRA health did not become ready")
+            users=[]
+            for index in range(3):
+                email=f"betrayal-ci-{index}@example.invalid"
+                password="Synthetic-test-only-4132"
+                mod.storage.register(email,password)
+                token=mod.storage.login(email,password)
+                uid=int(mod.storage.identify(token))
+                if index<2:
+                    with mod.storage.connect() as db:
+                        db.execute("INSERT OR IGNORE INTO aneira_complimentary_memberships(user_id,created_at,granted_by) VALUES(?,?,?)",(uid,time.time(),uid))
+                    assert mod.membership.access(uid)["active"] is True
+                users.append((uid,token))
+            def client(index):
+                return httpx.Client(base_url=url,cookies={"aneira_session":users[index][1]},headers={"Origin":url,"X-Betrayal-Opt-In":"true"},timeout=15)
+            api="/api/betrayal-recovery"
+            with client(0) as a,client(1) as b,client(2) as inactive:
+                assert inactive.get(api+"/catalog").status_code==403
+                for c in (a,b):
+                    res=c.post(api+"/consent",json={"granted":True})
+                    assert res.status_code==200,res.text
+                res=a.post(api+"/sessions",json={"engine":"equity","before":7.,"after":4.,"elapsed_seconds":30.,"consent":True})
+                assert res.status_code==200,res.text
+                res=b.post(api+"/daily",json={"date":"2026-12-17","distress":6.,"consent":True})
+                assert res.status_code==200,res.text
+                assert a.get(api+"/progress").json()["session_count"]==1
+                assert b.get(api+"/progress").json()["session_count"]==0
+                assert a.get(api+"/progress").json()["observations"]==[]
+                assert b.get(api+"/progress").json()["observations"][0]["distress"]==6
+                import psycopg
+                with psycopg.connect(dsn) as conn:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT user_id,kind,count(*) FROM records WHERE kind LIKE 'betrayal_recovery_%%' GROUP BY user_id,kind ORDER BY user_id,kind")
+                        rows=cur.fetchall()
+                        assert (users[0][0],"betrayal_recovery_session",1) in rows,rows
+                        assert (users[1][0],"betrayal_recovery_daily",1) in rows,rows
+                assert a.delete(api+"/data").status_code==200
+                assert a.get(api+"/progress").json()["session_count"]==0
+                assert len(b.get(api+"/progress").json()["observations"])==1
+                print("PASS real PostgreSQL member isolation, persistence, consent and deletion",flush=True)
+            with sync_playwright() as p:
+                for browser_type in (p.chromium,p.webkit):
+                    browser=browser_type.launch(headless=True)
+                    try:
+                        for width,height in ((390,844),(1440,900)):
+                            context=browser.new_context(viewport={"width":width,"height":height})
+                            context.add_cookies([{"name":"aneira_session","value":users[0][1],"url":url}])
+                            page=context.new_page()
+                            page.goto(url+"/dashboard/",wait_until="domcontentloaded")
+                            left=page.locator("#stillness-key-nav")
+                            right=page.locator("#betrayal-recovery-nav")
+                            left.wait_for(state="visible")
+                            right.wait_for(state="visible")
+                            l=left.bounding_box();r=right.bounding_box()
+                            assert l and r and l["x"]+l["width"]<=r["x"]+1,(browser_type.name,width,l,r)
+                            assert abs(l["y"]+l["height"]-r["y"]-r["height"])<=3,(l,r)
+                            assert l["x"]>=-1 and r["x"]+r["width"]<=width+1,(l,r)
+                            assert left.get_attribute("href")=="/stillness-key"
+                            right.click()
+                            page.wait_for_url("**/betrayal-recovery")
+                            page.locator("#toolLinks a").last.wait_for()
+                            assert page.locator("#toolLinks a").count()==8
+                            page.locator("#toolLinks a").filter(has_text="Cognitive Reentry").click()
+                            page.wait_for_url("**/betrayal-recovery/tool/cognition")
+                            page.wait_for_function("document.getElementById('engine').value==='cognition'")
+                            page.locator("#consent").check()
+                            page.wait_for_function("consentReady===true")
+                            page.locator("#audio").check()
+                            page.locator("#motion").check()
+                            page.locator("#condition").select_option("convergence_regular")
+                            page.locator("#play").click()
+                            page.wait_for_function("source!==null && ctx.state==='running'",timeout=20000)
+                            page.wait_for_function("document.getElementById('clock').textContent.includes('Audio-clock')")
+                            page.locator("#stop").click()
+                            page.wait_for_function("source===null")
+                            page.locator("#consent").uncheck()
+                            page.wait_for_function("!consentReady")
+                            print(f"PASS {browser_type.name} {width}x{height}: real homepage adjacent bubbles, navigation, tool selection, actual WAV playback and stop",flush=True)
+                            context.close()
+                    finally:
+                        browser.close()
+        finally:
+            server.should_exit=True
+            thread.join(timeout=10)
+
+if __name__=="__main__":
+    run()
