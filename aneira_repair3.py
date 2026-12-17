@@ -35,3 +35,7 @@ def install_daily_checkin(root: Path) -> None:
     font_path.mkdir(parents=True, exist_ok=True)
     for asset in ("cormorant-garamond-600.woff2", "OFL.txt"):
         (font_path / asset).write_bytes((HERE / "static" / "fonts" / "checkin" / asset).read_bytes())
+
+    # Keep the original validation and runtime engine; swap only these screens' artwork.
+    from aneira_checkin_master import install_checkin_master
+    install_checkin_master(Path(root))

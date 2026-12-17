@@ -1,0 +1,176 @@
+/* ANEIRA_CHECKIN_MASTER_20261216: decorative artwork mapped to the existing native controls. */
+html:has(.checkin-shell[data-checkin-master]),html:has(.checkin-shell[data-checkin-master]) body {
+ background:#180b19!important;min-height:100%!important;padding:0!important;margin:0!important;
+}
+html body .checkin-shell[data-checkin-master] {
+ position:relative!important;display:block!important; box-sizing:border-box!important;
+ container-type:inline-size; width:min(100%,709px,46.15svh)!important;
+ max-width:none!important;min-height:0!important;height:auto!important;aspect-ratio:709/1536!important;
+ margin:0 auto!important;padding:0!important;overflow:visible!important;transform:none!important;
+ background:none!important;color:#32102d!important;font-family:Arial,sans-serif!important;
+}
+@media(max-height:580px) {
+ html body .checkin-shell[data-checkin-master] {width:min(100%,340px)!important}
+}
+@media(min-width:760px) {
+ html body .checkin-shell[data-checkin-master] {width:min(100%,600px,46.15svh)!important; margin-inline:auto!important}
+}
+html body .checkin-shell[data-checkin-master] .ack-art {position:absolute;inset:0;z-index:0;pointer-events:none;user-select:none;}
+html body .checkin-shell[data-checkin-master] .ack-art img {display:block;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:0!important;border:0!important}
+html body .checkin-shell[data-checkin-master] :is(.app-head,.summary-row,.summary,.streak,.streak>span:not(.streak-glow),#daily-form,.primary-grid,.panel:not(#result),#feelings,.feelings-content,.featured-feelings,.focus-chips,.submit-area,.sleep,.meters,.field) {
+ display:contents!important;
+}
+html body .checkin-shell[data-checkin-master] :is(.streak .micro,.app-title,.app-monogram,.streak-glow,.date-line,.panel:not(#result) .panel-heading) {
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important; white-space:nowrap!important;
+}
+html body .checkin-shell[data-checkin-master] .field {font-size:0!important; color:transparent!important}
+html body .checkin-shell[data-checkin-master] :is(.app-back,#patterns,.feelings-open,.focus-open,#submit),
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) :is(#close-result,.affirmation-actions a) {
+ display:flex!important;box-sizing:border-box!important;z-index:2!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;
+ margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ text-shadow:none!important;cursor:pointer!important;transform:none!important;
+}
+html body .checkin-shell[data-checkin-master] :is(.app-back,#patterns,.feelings-open,.focus-open,#submit)::before,
+html body .checkin-shell[data-checkin-master] :is(.app-back,#patterns,.feelings-open,.focus-open,#submit)::after,
+html body .checkin-shell[data-checkin-master] :is(.app-back,#patterns,.feelings-open,.focus-open,#submit) span {opacity:0!important}
+html body .checkin-shell[data-checkin-master] :is(.app-back,#patterns,.feelings-open,.focus-open,#submit):focus-visible,
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) :is(#close-result,.affirmation-actions a):focus-visible {
+ outline:2px solid #6f204b!important;outline-offset:-3px!important;
+}
+html body .checkin-shell[data-checkin-master] #submit:disabled{background:rgba(25,5,24,.28)!important;cursor:wait!important}
+html body .checkin-shell[data-checkin-master] :is(#streak,#status,#other-feeling,#sleep-hours,#sleep-quality,#custom-focus,#reflection) {
+ z-index:2!important;display:block!important;box-sizing:border-box!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ color:#291029!important;font:700 3.35cqw/1.13 Arial,sans-serif!important;
+}
+html body .checkin-shell[data-checkin-master] #streak {font-size:4.05cqw!important;display:flex!important;align-items:center}
+html body .checkin-shell[data-checkin-master] #status {color:#401534!important;font-size:2.8cqw!important;overflow:auto}
+html body .checkin-shell[data-checkin-master] #status:empty{display:none!important}
+html body .checkin-shell[data-checkin-master] #other-feeling {font-size:3.5cqw!important;font-weight:600!important}
+html body .checkin-shell[data-checkin-master] #other-feeling::placeholder{color:#7B6175!important;opacity:1!important}
+html body .checkin-shell[data-checkin-master] :is(#custom-focus,#reflection)::placeholder{color:transparent}
+html body .checkin-shell[data-checkin-master] :is(#other-feeling,#custom-focus,#reflection){resize:none!important;overflow:auto!important}
+html body .checkin-shell[data-checkin-master] :is(#sleep-hours,#sleep-quality) {text-align:center!important;appearance:none!important;font-size:3.55cqw!important}
+html body .checkin-shell[data-checkin-master] #sleep-hours::-webkit-inner-spin-button {appearance:none}
+html body .checkin-shell[data-checkin-master] :is(#other-feeling,#custom-focus,#reflection,#sleep-quality,#sleep-hours):focus-visible,
+html body .checkin-shell[data-checkin-master] .chip:focus-visible {outline:2px solid #6f204b!important;outline-offset:1px!important}
+html body .checkin-shell[data-checkin-master] :is(#feelings,#focus) .chip {
+ position:absolute;z-index:2!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;
+ background:none!important;box-shadow:none!important;text-shadow:none!important;color:transparent!important;
+ font:700 3.13cqw/1.06 Arial,sans-serif!important; letter-spacing:-.02em!important;
+ cursor:pointer!important;transform:none!important;
+}
+html body .checkin-shell[data-checkin-master] :is(#feelings,#focus) .chip::before,html body .checkin-shell[data-checkin-master] :is(#feelings,#focus) .chip::after {display:none!important}
+/* Use the actual selected and unselected source materials only when a control differs from the reference. */
+html body .checkin-shell[data-checkin-master] :is(#feelings,#focus) .chip[aria-pressed="true"]{
+ background:url('/static/checkin-master/active.webp') 0 0/100% 100% no-repeat!important;color:#fff4f6!important;
+}
+html body .checkin-shell[data-checkin-master] #feelings .chip:is([data-feeling="Happy"],[data-feeling="Peaceful"],[data-feeling="Motivated"],[data-feeling="Grateful"],[data-feeling="Focused"])[aria-pressed="true"] {
+ background:transparent!important;color:transparent!important;
+}
+html body .checkin-shell[data-checkin-master] #feelings .chip:is([data-feeling="Happy"],[data-feeling="Peaceful"],[data-feeling="Motivated"],[data-feeling="Grateful"],[data-feeling="Focused"])[aria-pressed="false"] {
+ background:url('/static/checkin-master/inactive.webp') 0 0/100% 100% no-repeat!important;color:#28112a!important;
+}
+html body .checkin-shell[data-checkin-master] .meter {
+ display:block!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ z-index:2!important;box-sizing:border-box!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:none!important
+}
+html body .checkin-shell[data-checkin-master] .meter .meter-name {
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;
+}
+html body .checkin-shell[data-checkin-master] .meter :is(.meter-ring,.meter-ring-inner,strong){display:contents!important}
+html body .checkin-shell[data-checkin-master] .meter :is(.meter-ring,.meter-ring-inner)::before,html body .checkin-shell[data-checkin-master] .meter :is(.meter-ring,.meter-ring-inner)::after{display:none!important}
+html body .checkin-shell[data-checkin-master] .meter output{
+ position:absolute!important;top:17%!important;right:3.8%!important;left:auto!important;bottom:auto!important;
+ color:#291029!important;background:none!important;font:700 3.45cqw/1 Arial,sans-serif!important;
+}
+html body .checkin-shell[data-checkin-master] .meter input[type=range]{
+ position:absolute!important;top:54%!important;left:3%!important;right:auto!important;bottom:auto!important;width:93%!important;height:43%!important;
+ display:block!important;box-sizing:border-box!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;
+ appearance:none!important;opacity:1!important;touch-action:pan-y;cursor:pointer
+}
+html body .checkin-shell[data-checkin-master] .meter input[type=range]::-webkit-slider-runnable-track{
+ height:1.95cqw;border-radius:999px;
+ background:url('/static/checkin-master/meter-fill.webp') left center/var(--pct,55%) 100% no-repeat,url('/static/checkin-master/meter-empty.webp') center/100% 100% no-repeat;
+}
+html body .checkin-shell[data-checkin-master] .meter input[type=range]::-moz-range-track{
+ height:1.95cqw;border-radius:999px;
+ background:url('/static/checkin-master/meter-fill.webp') left center/var(--pct,55%) 100% no-repeat,url('/static/checkin-master/meter-empty.webp') center/100% 100% no-repeat;
+}
+html body .checkin-shell[data-checkin-master] .meter input[type=range]::-webkit-slider-thumb{
+ appearance:none;width:5.45cqw;height:5.45cqw;margin-top:-1.75cqw;border:0;border-radius:50%;
+ background:url('/static/checkin-master/thumb.webp') center/100% 100% no-repeat;
+}
+html body .checkin-shell[data-checkin-master] .meter input[type=range]::-moz-range-thumb{
+ width:5.45cqw;height:5.45cqw;border:0;border-radius:50%;
+ background:url('/static/checkin-master/thumb.webp') center/100% 100% no-repeat;
+}
+body:has(.checkin-shell[data-checkin-master] #result:not([hidden]))::before{
+ background:#180919!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) {
+ position:fixed!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;
+ container-type:inline-size;display:block!important;box-sizing:border-box!important;
+ width:min(100vw,75svh,820px)!important;max-width:none!important;height:auto!important;max-height:none!important;
+ aspect-ratio:1086/1448!important;z-index:30!important;overflow:hidden!important;
+ margin:0!important;padding:0!important; border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;
+}
+html body .checkin-shell[data-checkin-master] #result:not([hidden])::before,html body .checkin-shell[data-checkin-master] #result:not([hidden])::after {display:none!important}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) .panel-heading,html body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation > .aneira-v2-label {
+ position:absolute!important; width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;
+}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) .affirmation-actions,html body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation:has(.aneira-v2-text){display:contents!important}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation > .aneira-v2-text,html body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation:not(:has(.aneira-v2-text)){
+ z-index:1!important;display:block!important;align-content:center;box-sizing:border-box!important;
+ margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+ color:#390F32!important;font:700 3.72cqw/1.12 Georgia,"Times New Roman",serif!important;text-align:center!important;
+ overflow:auto!important;overscroll-behavior:contain;overflow-wrap:anywhere;
+}
+/* In the modal state, only its approved backdrop is shown, not the form scrim. */
+html body .checkin-shell[data-checkin-master]:has(#result:not([hidden])) > :not(#result) {visibility:hidden!important}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) {visibility:visible!important}
+
+html body .checkin-shell[data-checkin-master] .app-back{position:absolute!important;left:4.654442877%!important;top:6.119791667%!important;width:9.026798307%!important;height:4.231770833%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #patterns{position:absolute!important;left:58.956276446%!important;top:11.328125000%!important;width:37.658674189%!important;height:4.427083333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] .feelings-open{position:absolute!important;left:5.218617772%!important;top:40.494791667%!important;width:42.736248237%!important;height:3.841145833%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] .focus-open{position:absolute!important;left:72.778561354%!important;top:61.458333333%!important;width:22.566995769%!important;height:3.776041667%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #submit{position:absolute!important;left:38.222849083%!important;top:84.700520833%!important;width:58.392101551%!important;height:6.250000000%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #streak{position:absolute!important;left:34.837799718%!important;top:12.174479167%!important;width:21.297602257%!important;height:2.669270833%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #other-feeling{position:absolute!important;left:7.193229901%!important;top:46.809895833%!important;width:38.645980254%!important;height:4.036458333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #sleep-hours{position:absolute!important;left:53.455571227%!important;top:47.395833333%!important;width:15.655853315%!important;height:3.645833333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #sleep-quality{position:absolute!important;left:71.791255289%!important;top:47.460937500%!important;width:17.771509168%!important;height:3.645833333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #custom-focus{position:absolute!important;left:7.052186178%!important;top:67.708333333%!important;width:85.190409027%!important;height:3.385416667%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #reflection{position:absolute!important;left:7.616361072%!important;top:77.539062500%!important;width:84.062059238%!important;height:4.882812500%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #status{position:absolute!important;left:6.488011283%!important;top:85.286458333%!important;width:30.183356841%!important;height:4.882812500%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] .meter:nth-child(1){position:absolute!important;left:52.186177715%!important;top:19.791666667%!important;width:42.877291961%!important;height:5.729166667%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] .meter:nth-child(2){position:absolute!important;left:52.186177715%!important;top:25.781250000%!important;width:42.877291961%!important;height:5.729166667%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] .meter:nth-child(3){position:absolute!important;left:52.186177715%!important;top:31.835937500%!important;width:42.877291961%!important;height:5.729166667%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] .meter:nth-child(4){position:absolute!important;left:52.186177715%!important;top:37.825520833%!important;width:42.877291961%!important;height:5.729166667%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #feelings [data-feeling="Happy"]{position:absolute!important;left:5.500705219%!important;top:22.851562500%!important;width:20.874471086%!important;height:3.255208333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #feelings [data-feeling="Calm"]{position:absolute!important;left:27.080394922%!important;top:22.851562500%!important;width:20.874471086%!important;height:3.255208333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #feelings [data-feeling="Peaceful"]{position:absolute!important;left:5.500705219%!important;top:26.432291667%!important;width:20.874471086%!important;height:3.255208333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #feelings [data-feeling="Hopeful"]{position:absolute!important;left:27.080394922%!important;top:26.432291667%!important;width:20.874471086%!important;height:3.255208333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #feelings [data-feeling="Motivated"]{position:absolute!important;left:5.500705219%!important;top:30.013020833%!important;width:20.874471086%!important;height:3.255208333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #feelings [data-feeling="Grateful"]{position:absolute!important;left:27.080394922%!important;top:30.013020833%!important;width:20.874471086%!important;height:3.255208333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #feelings [data-feeling="Confident"]{position:absolute!important;left:5.500705219%!important;top:33.593750000%!important;width:20.874471086%!important;height:3.255208333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #feelings [data-feeling="Focused"]{position:absolute!important;left:27.080394922%!important;top:33.593750000%!important;width:20.874471086%!important;height:3.255208333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #feelings [data-feeling="Excited"]{position:absolute!important;left:5.500705219%!important;top:37.174479167%!important;width:20.874471086%!important;height:3.255208333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #feelings [data-feeling="Content"]{position:absolute!important;left:27.080394922%!important;top:37.174479167%!important;width:20.874471086%!important;height:3.255208333%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #focus [data-focus="Work"]{position:absolute!important;left:5.500705219%!important;top:58.268229167%!important;width:21.438645980%!important;height:3.190104167%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #focus [data-focus="Relationships"]{position:absolute!important;left:27.926657264%!important;top:58.268229167%!important;width:21.438645980%!important;height:3.190104167%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #focus [data-focus="Health"]{position:absolute!important;left:50.352609309%!important;top:58.268229167%!important;width:21.438645980%!important;height:3.190104167%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #focus [data-focus="Finances"]{position:absolute!important;left:72.778561354%!important;top:58.268229167%!important;width:21.438645980%!important;height:3.190104167%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #focus [data-focus="Rest"]{position:absolute!important;left:5.500705219%!important;top:61.783854167%!important;width:21.438645980%!important;height:3.190104167%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #focus [data-focus="Self-Care"]{position:absolute!important;left:27.926657264%!important;top:61.783854167%!important;width:21.438645980%!important;height:3.190104167%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #focus [data-focus="Family"]{position:absolute!important;left:50.352609309%!important;top:61.783854167%!important;width:21.438645980%!important;height:3.190104167%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) #close-result{position:absolute!important;left:82.596685083%!important;top:8.080110497%!important;width:7.826887661%!important;height:5.801104972%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) .affirmation-actions a:first-child{position:absolute!important;left:12.799263352%!important;top:69.820441989%!important;width:34.990791897%!important;height:6.284530387%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) .affirmation-actions a:last-child{position:absolute!important;left:49.907918969%!important;top:69.820441989%!important;width:36.003683241%!important;height:6.284530387%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation > .aneira-v2-text:nth-child(2){position:absolute!important;left:13.812154696%!important;top:30.524861878%!important;width:71.823204420%!important;height:12.776243094%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation > .aneira-v2-text:nth-child(4){position:absolute!important;left:14.825046041%!important;top:56.077348066%!important;width:68.692449355%!important;height:10.911602210%!important;right:auto!important;bottom:auto!important;}
+html body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation:not(:has(.aneira-v2-text)){position:absolute!important;left:14.548802947%!important;top:30.662983425%!important;width:70.994475138%!important;height:12.500000000%!important;right:auto!important;bottom:auto!important;}
