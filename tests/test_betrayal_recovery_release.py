@@ -175,3 +175,33 @@ def test_multidomain_followup_no_zero_imputation(clients):
     assert d['all']['metrics']['sleep_hours']['observations']==0
     assert d['off_intervention']['metrics']['function']['change'] is None
     assert b.get(API+'/progress').json()['domains']['all']['days']==0
+
+
+def test_distinct_context_workflows_and_graph(clients):
+    a,*_=clients;grant(a)
+    anchor=a.post(API+'/exercise/anchor',json={'features':['present_fact'],'focus':'date'}).json()
+    assert anchor['workflow']=='present_context_anchor' and anchor['orientation_focus']=='date'
+    context=a.post(API+'/exercise/context',json={'features':['present_fact','unknown'],'comparisons':{'location':'changed','time':'unchanged'}}).json()
+    assert context['workflow']=='temporal_context_update'
+    assert context['reported_differences']==['location'] and context['reported_continuities']==['time']
+    assert 'communication' in context['unresolved_context']
+    assert a.post(API+'/exercise/context',json={'features':['current_danger'],'comparisons':{}}).json()['route']=='current_safety_priority'
+    assert a.post(API+'/exercise/context',json={'features':['present_fact'],'comparisons':{'made_up':'changed'}}).status_code==422
+    graph=a.post(API+'/exercise/identity',json={'nodes':['coding','write','planning','schedule'],'edges':[['coding','write'],['planning','schedule']]}).json()
+    assert graph['linked_nodes']==2 and graph['graph']['coding']==['write']
+
+def test_exact_foa_source_and_rendering_provenance(clients):
+    import hashlib
+    from io import BytesIO
+    from scipy.io import wavfile
+    a,*_=clients
+    assert a.get(PREFIX+'/audio/spatial-reference').status_code==403
+    grant(a)
+    r=a.get(PREFIX+'/audio/spatial-reference')
+    assert r.status_code==200 and hashlib.sha256(r.content).hexdigest()=='2ad758ccd132fade6adc830b058b0feec64e48b87d6a518026fe402e637d7066'
+    fs,x=wavfile.read(BytesIO(r.content))
+    assert fs==48000 and x.shape==(960000,4)
+    p={'engine':'anchor','consent':True,'before':5.,'elapsed_seconds':20.,'condition':'spatial_foa'}
+    assert a.post(API+'/sessions',json=p).status_code==422
+    assert a.post(API+'/sessions',json={**p,'audio_rendering':'generic_hrtf'}).status_code==200
+    assert a.post(API+'/sessions',json={**p,'condition':'convergence_regular','audio_rendering':'generic_hrtf'}).status_code==422

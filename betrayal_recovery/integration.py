@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Resp
 from . import recovery_engine as e
 from .schemas import ProfileInput, SessionInput, DailyInput, AdaptiveInput, RenderInput
 from . import adaptive_session as adaptive
+from . import mechanism_workflows as workflows
 from pydantic import BaseModel, ConfigDict
 
 HERE=Path(__file__).resolve().parent
@@ -17,7 +18,7 @@ VERSION='0.2.0'
 PREFIX='/betrayal-recovery'
 API='/api/betrayal-recovery'
 KINDS=('betrayal_recovery_session','betrayal_recovery_daily','betrayal_recovery_consent','betrayal_recovery_latency')
-HANDLERS={'equity':e.equity_map,'dignity':e.dignity_reindex,'context':e.context_discrimination,'anchor':e.context_discrimination,'loop':e.checking_decision,'cognition':e.neutral_trial,'identity':e.identity_graph,'trust':e.trust_update}
+HANDLERS={'equity':e.equity_map,'dignity':e.dignity_reindex,'context':workflows.temporal_context,'anchor':workflows.context_anchor,'loop':e.checking_decision,'cognition':e.neutral_trial,'identity':e.identity_graph,'trust':e.trust_update}
 
 class Consent(BaseModel):
     model_config=ConfigDict(extra='forbid',strict=True)
@@ -92,7 +93,11 @@ def install(app,storage,membership,root,*,approved_name=None):
     @router.post('/sessions')
     def session(p:SessionInput,uid:int=Depends(opted)):
         if not p.consent:raise HTTPException(403,'Consent required')
-        if p.engine not in e.CATALOG or (p.condition is not None and p.condition not in {c['name'] for c in MANIFEST if c['channels']==2}):raise HTTPException(422,'Unknown engine or playback condition')
+        if p.engine not in e.CATALOG or p.audio_rendering not in (None,'reference','generated','generic_hrtf'):raise HTTPException(422,'Unknown engine or rendering')
+        if p.condition=='spatial_foa':
+            if p.audio_rendering!='generic_hrtf':raise HTTPException(422,'Spatial rendering must be identified')
+        elif p.audio_rendering=='generic_hrtf' or (p.condition is not None and p.condition not in {c['name'] for c in MANIFEST if c['channels']==2}):
+            raise HTTPException(422,'Unknown playback condition')
         if p.cognitive_result is not None:
             cr=p.cognitive_result
             if p.engine!='cognition' or cr.task not in ('sequence','switch','language'):
@@ -142,8 +147,11 @@ def install(app,storage,membership,root,*,approved_name=None):
         return page(request)
     @app.get(PREFIX+'/assets/{name}',include_in_schema=False)
     def assets(name:str,uid:int=Depends(member)):
-        if name not in ('lab.js','lab.css'):raise HTTPException(404)
+        if name not in ('lab.js','lab.css','spatial.js'):raise HTTPException(404)
         return FileResponse(HERE/'web'/name,media_type='application/javascript' if name.endswith('.js') else 'text/css')
+    @app.get(PREFIX+'/audio/spatial-reference',include_in_schema=False)
+    def spatial_reference(uid:int=Depends(opted)):
+        return FileResponse(HERE.parent/'release_preflight/research_audio/spatial_foa.wav',media_type='audio/wav',headers={'Cache-Control':'no-store'})
     @app.get(PREFIX+'/audio/{name}',include_in_schema=False)
     def audio(name:str,uid:int=Depends(opted)):
         if name not in {c['filename'] for c in MANIFEST if c['channels']==2}:raise HTTPException(404)

@@ -176,11 +176,37 @@ def run():
                                 page.locator("#stop").click()
                                 expect(page.locator("#clock")).to_have_text("Stopped")
                                 print("PASS real browser original DSP continuation, scheduled transition and stop",flush=True)
+                            if width==390:
+                                page.locator("#condition").select_option("spatial_foa")
+                                expect(page.locator("#blocks")).to_have_value("1")
+                                with page.expect_response(lambda r:r.url.endswith("/audio/spatial-reference"),timeout=35000) as spatial:
+                                    page.locator("#play").click()
+                                assert spatial.value.ok and spatial.value.body()[:4]==b"RIFF"
+                                expect(page.locator("#details")).to_contain_text("Generic HRTF rendered stereo",timeout=45000)
+                                expect(page.locator("#clock")).to_contain_text(re.compile(r"Audio-clock elapsed (?:0\.[2-9][0-9]|[1-9][0-9]*\.[0-9]{2})s"),timeout=30000)
+                                page.locator("#stop").click()
+                                expect(page.locator("#clock")).to_have_text("Stopped")
+                                print(f"PASS {browser_type.name} actual four-channel source decoded to HRTF stereo and played",flush=True)
                             with page.expect_response(lambda r: r.url.endswith(api+"/consent") and r.request.method=="POST") as revoked:
                                 page.locator("#consent").uncheck()
                             assert revoked.value.ok and revoked.value.json()["granted"] is False
                             expect(page.locator("#consent")).not_to_be_checked()
                             print(f"PASS {browser_type.name} {width}x{height}: real homepage adjacent bubbles, navigation, tool selection, actual WAV playback and stop",flush=True)
+                            if browser_type.name=="chromium" and width==390:
+                                page.goto(url+"/betrayal-recovery/tool/identity",wait_until="domcontentloaded")
+                                expect(page.locator("#pageTitle")).to_have_text("Identity Evidence Graph")
+                                with page.expect_response(lambda r:r.url.endswith(api+"/consent") and r.request.method=="POST") as granted_again:
+                                    page.locator("#consent").check()
+                                assert granted_again.value.ok
+                                expect(page.locator("#consent")).to_be_enabled()
+                                page.locator("#skill").fill("coding")
+                                page.locator("#skillaction").fill("write")
+                                page.locator("#addIdentityPair").click()
+                                page.locator(".identity-pair [data-part=skill]").fill("planning")
+                                page.locator(".identity-pair [data-part=action]").fill("schedule")
+                                page.locator("#runExercise").click()
+                                expect(page.locator("#result")).to_contain_text("linked nodes: 2")
+                                print("PASS actual browser multi-edge identity graph",flush=True)
                             context.close()
                     finally:
                         browser.close()
