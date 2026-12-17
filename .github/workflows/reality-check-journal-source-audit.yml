@@ -1,0 +1,47 @@
+name: Reality Check journal source audit
+on: [push]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: |
+          python - <<'PY'
+          import ast, base64, io, zipfile, tarfile, pathlib, re
+          p=pathlib.Path('aneira_embedded_bundle.py').read_text()
+          one=ast.literal_eval(p[p.index('PAYLOAD_PART_ONE = (')+len('PAYLOAD_PART_ONE = '):p.index('\n_CORE = ')].strip())
+          p=pathlib.Path('aneira_assets.py').read_text()
+          two=ast.literal_eval(p[p.index('PAYLOAD_PART_TWO = (')+len('PAYLOAD_PART_TWO = '):].strip())
+          buf=io.BytesIO()
+          for s in (one,two):
+              for i in range(0,len(s),65535): buf.write(base64.b85decode(s[i:i+65535]))
+          with zipfile.ZipFile(buf) as z:
+              for n in z.namelist():
+                  if not n.endswith('.py'): continue
+                  if 'interactive_journal' in n.lower() or 'freestyle' in n.lower():
+                      s=z.read(n).decode()
+                      print('SOURCE',n,len(s))
+                      a=ast.parse(s)
+                      lines=s.splitlines()
+                      for node in ast.walk(a):
+                          if isinstance(node,(ast.Import,ast.ImportFrom)): print(ast.get_source_segment(s,node))
+                          if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)) and re.search('gemini|generate|freestyle|respond|turn|model|provider|chat|_user|request',node.name,re.I):
+                              print('\n'.join(lines[node.lineno-1:node.end_lineno])[:14000])
+              print('OTHER GEMINI SOURCE NAMES')
+              for n in z.namelist():
+                  if n.endswith('.py') and re.search('gemini|llm|conversation|journal',n,re.I): print(n)
+          with tarfile.open(fileobj=io.BytesIO(base64.b64decode(pathlib.Path('aneira_golden_vault_payload.txt').read_text().strip())),mode='r:xz') as t:
+              for n in ['aneira_golden_vault/router.py','aneira_golden_vault/templates/emotion.html','aneira_golden_vault/templates/base.html']:
+                  print('VAULT_SOURCE',n)
+                  s=t.extractfile(n).read().decode()
+                  if n.endswith('router.py'):
+                      print(s[:11000])
+                      i=s.index('async def analyze_emotion')
+                      print(s[i-120:i+4800])
+                  else: print(s)
+          PY
