@@ -74,6 +74,7 @@ def install(extraction):
     template = vault / "templates" / "hub.html"
     controller = vault / "static" / "hub.js"
     css = vault / "static" / "vault.css"
+    old_dashboard_shortcut = vault / "static" / "dashboard-card.js"
     html = template.read_text(encoding="utf-8")
     nav = ('<nav class="rumination-tool-nav" aria-label="Rumination Hub tools">'
            f'<a href="{HUB}" aria-current="page">Cognitive Shuffle</a>'
@@ -96,6 +97,14 @@ def install(extraction):
     template.write_text(html,encoding="utf-8")
     controller.write_text(js,encoding="utf-8")
     css.write_text(css.read_text(encoding="utf-8")+"\n"+NAV_CSS,encoding="utf-8")
+    if old_dashboard_shortcut.exists():
+        source = old_dashboard_shortcut.read_text(encoding="utf-8")
+        if "installCard" in source and "/emotion-vs-logic" in source:
+            old_dashboard_shortcut.write_text(
+                "/* Reality Check is under Rumination Hub; no dashboard shortcut. */\n",
+                encoding="utf-8",
+            )
+
 
 
 def update_home_description(runtime_root):

@@ -45,7 +45,7 @@ DESCRIPTIONS = {
     "sleep": ("66 immersive soundscapes with a custom mixer to create your ideal sleep, rest or focus environment.",),
     "affirmations": ("AI-generated, personalized affirmations designed for your current mood, goals and life situation.",),
     "sessions": ("Interactive Journaling: Freestyle • Guided • Gratitude",),
-    "rumination": ("Cognitive Shuffle & Guided Reflection to interrupt overthinking and gain perspective.",),
+    "rumination": ("Cognitive Shuffle & Emotion vs. Logic to interrupt overthinking and gain perspective.",),
     "emotion-logic": ("A True Reality Check to separate emotion from fact, gain clarity and make empowered decisions.",),
     "disengagement": ("Release, redirect and detach from what no longer serves your peace, boundaries or growth.",),
     "grief": ("Compassionate, intelligent support for processing loss, managing emotions and navigating your healing journey.",),
@@ -78,6 +78,23 @@ def _link(entry):
         description = f'<span class="{display}">{description}</span>'
     return (f'<a class="am-master-link" data-master-link="{key}" style="{_box(rect)}" href="{url}">'
             f'<span class="am-master-sr">{escape(name)}</span>{description}</a>')
+
+
+
+def _core_second_row():
+    # This artwork band originally included a third, redundant Reality Check tile.
+    # Keep the original perimeter, but render the two remaining controls as live text.
+    rumination = "Cognitive Shuffle & Emotion vs. Logic to interrupt overthinking and gain perspective."
+    disengagement = DESCRIPTIONS["disengagement"][0]
+    options = (
+        ("rumination", "/rumination", "Rumination Hub", rumination),
+        ("disengagement", "/disengagement-chamber", "Disengagement Chamber", disengagement),
+    )
+    return ('<div class="am-home-core-pair" style="'+_box((36,927,1029,1089))+'">'
+            + "".join(f'<a class="am-home-core-card" data-master-link="{key}" href="{url}">'
+                      f'<strong>{escape(label)}</strong><span>{escape(description)}</span></a>'
+                      for key, url, label, description in options)
+            + "</div>")
 
 
 def _replace_presentation(html):
@@ -122,7 +139,7 @@ def _replace_presentation(html):
         + f'<a class="am-master-link am-master-streak" style="{_box((446,380,617,573))}" '
         + 'href="/dashboard/daily-check-in" aria-label="Check-In Streak">' + streak.group() + "</a>"
         + "".join(map(_link, LINKS[4:7])) + "</nav>"
-        + '<section id="tools" aria-label="Core Tools">' + "".join(map(_link, LINKS[7:14])) + "</section>"
+        + '<section id="tools" aria-label="Core Tools">' + "".join(map(_link, LINKS[7:11])) + _core_second_row() + "</section>"
         + '<section id="hubs" aria-label="Specialized Support Hubs">' + "".join(map(_link, LINKS[14:])) + "</section>"
         + "</div>"
     )
@@ -162,6 +179,17 @@ def install_home_master(root: Path):
     css_path = root / "dashboard" / "member_home.css"
     html = html_path.read_text(encoding="utf-8")
     new = html if "am-horizontal-master" in html else _replace_presentation(html)
+    if 'data-master-link="emotion-logic"' in new:
+        old_links = r'<a\b(?=[^>]*\bdata-master-link="(?:rumination|emotion-logic|disengagement)")[^>]*>.*?</a>'
+        matches = list(re.finditer(old_links, new, re.S))
+        if len(matches) != 3:
+            raise RuntimeError("Expected the original three Core Tools shortcuts")
+        start, end = matches[0].start(), matches[-1].end()
+        if "".join(m.group() for m in matches) != new[start:end]:
+            raise RuntimeError("Core Tools shortcuts must be adjacent")
+        new = new[:start] + _core_second_row() + new[end:]
+    if 'data-master-link="emotion-logic"' in new:
+        raise RuntimeError("Reality Check must be reached through the home Rumination Hub")
     new = _match_reality_check_screen(new)
     if new != html:
         html_path.write_text(new, encoding="utf-8")
@@ -177,7 +205,7 @@ def install_home_master(root: Path):
                             +(source/"layout.css").read_text(encoding="utf-8"), encoding="utf-8")
     html = html_path.read_text(encoding="utf-8")
     new, changed = re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',
-                          r'\1?v=20261216-garamond-edge-fit', html, count=1)
+                          r'\1?v=20261216-garamond-core-pair', html, count=1)
     if changed != 1:
         raise RuntimeError("Expected member homepage stylesheet")
     if new != html:

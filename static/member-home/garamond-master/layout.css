@@ -104,3 +104,33 @@ html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage.
   height:calc(11.4594924812cqw + var(--mh-plaque-extra)*.43)!important;
  }
 }
+
+/* Only the second Core Tools row changes: two controls, no Reality Check tile. */
+.aneira-member-home .am-garamond-master .am-home-core-pair{
+ position:absolute;z-index:2;box-sizing:border-box;display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:.9cqw;
+ padding:.24cqw .66cqw .35cqw;
+ background:linear-gradient(100deg,#250b28,#2a0d2e 52%,#240b26);
+}
+.aneira-member-home .am-garamond-master a.am-home-core-card{
+ position:static;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ box-sizing:border-box;min-width:0;min-height:0;gap:.4cqw;padding:.45cqw 1.1cqw;
+ border:.36cqw solid #e3a951;border-radius:3.6cqw;
+ color:#260f24;text-align:center;text-decoration:none;
+ background:radial-gradient(ellipse at 53% 70%,#fff4de 2%,#ffe3cd 53%,#f6bac7 100%);
+ box-shadow:inset 0 .33cqw .42cqw #fff7e8,inset 0 -.38cqw .5cqw #df986880,0 .24cqw .3cqw #150519;
+ font:700 clamp(8px,1.91cqw,20px)/1.03 "ANEIRA EB Garamond",Garamond,serif;
+}
+.aneira-member-home .am-garamond-master .am-home-core-card strong{
+ font-size:clamp(10px,2.72cqw,29px);line-height:.96;max-width:100%;
+}
+.aneira-member-home .am-garamond-master .am-home-core-card span{max-width:96%;text-wrap:balance}
+.aneira-member-home .am-garamond-master .am-home-core-card:focus-visible{
+ outline:2px solid #fff0b3;outline-offset:2px;
+}
+@media(max-width:700px) and (orientation:portrait){
+ .aneira-member-home .am-garamond-master .am-home-core-pair{
+  top:calc(var(--mh-start) + var(--mh-shift))!important;
+  height:var(--mh-size)!important;
+ }
+}
