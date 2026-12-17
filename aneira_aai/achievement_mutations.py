@@ -1,7 +1,7 @@
 """Transactional milestone, action, measurement and lifecycle operations."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 import time
 import uuid
@@ -40,6 +40,9 @@ def locate(tx,kind,item):
 
 def validate_goal_graph(g):
     steps=g.get("steps",[])
+    old=(g.get("aai") or {}).get("dependencies",{})
+    for m in steps:
+        m.setdefault("depends_on",old.get(m["id"],[]))
     ms={m["id"]:m.get("depends_on",[]) for m in steps}
     ac={a["id"]:a.get("depends_on",[]) for m in steps for a in m.get("actions",[])}
     if len(ms)!=len(steps) or len(ac)!=sum(len(m.get("actions",[])) for m in steps):
@@ -239,7 +242,7 @@ def record_measurement(store,uid,gid,metric_id,value,local_date,request_id,note)
         if previous:
             if any(previous.get(k)!=v for k,v in row.items()):raise HTTPException(409,"Measurement request ID conflict.")
             return {"saved":True,"already_saved":True}
-        tx.put(MEASUREMENT,key,{**row,"recorded_at":time.time()})
+        tx.put(MEASUREMENT,key,{**row,"recorded_at":datetime.now(timezone.utc).isoformat()})
         return {"saved":True,"event_id":key}
 
 
@@ -262,3 +265,21 @@ def complete_goal(store,uid,gid,verification):
                             "verification":evidence,"metrics":reports,"strategy":(g.get("achievement_plan") or {}).get("strategy")})
         save_goal(tx,gid,g,"goal_completed")
         return {"saved":True,"goal_id":gid}
+
+def delete_goal_atomic(store,uid,gid):
+    with transaction(store,uid) as tx:
+        g=goal_in(tx,gid)
+        for rid in g.get("linked_routine_ids") or ([g["routine_id"]] if g.get("routine_id") else []):
+            r=tx.get(ROUTINE,rid)
+            if not owned(r):continue
+            links=dict(r.get("links") or {})
+            links["goal_ids"]=[x for x in links.get("goal_ids",[]) if x!=gid]
+            tx.put(ROUTINE,rid,{**r,"links":links})
+        for kind in ("dashboard_goal_update",MEASUREMENT,BARRIER,"dashboard_goal_aai_decision",VERSION,HISTORY,
+                     "dashboard_goal_achievement_execution","dashboard_goal_achievement_recommendation",
+                     "dashboard_goal_achievement_routine_proposal","dashboard_goal_achievement_draft"):
+            for key,row in tx.list(kind).items():
+                if owned(row) and (row.get("goal_id")==gid or row.get("approved_goal_id")==gid):
+                    tx.erase(kind,key)
+        tx.erase(GOAL,gid)
+        return {"deleted":True,"goal_id":gid}

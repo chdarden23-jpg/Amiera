@@ -128,7 +128,7 @@ def portfolio(storage, uid, today, available_minutes=None):
     linked=defaultdict(list)
     for row in goals:
         if row["data"].get("status")=="active":
-            for rid in row["data"].get("linked_routine_ids",[]):
+            for rid in row["data"].get("linked_routine_ids") or ([row["data"]["routine_id"]] if row["data"].get("routine_id") else []):
                 if rid in routine_ids:linked[rid].append(row["key"])
     # Preserve legacy metric projections, never mix observations from separate metrics.
     primary_by_goal={g["key"]:(g["data"].get("aai") or {}).get("primary_metric_id") for g in goals}
@@ -146,7 +146,7 @@ def portfolio(storage, uid, today, available_minutes=None):
         metrics=metric_state(g,obs,today)
         b=[{**r["data"],"id":r["key"]} for r in barriers if r["data"].get("goal_id")==gid]
         active_barriers=[r for r in b if not r.get("resolved_at")]
-        routine_links=[rid for rid in g.get("linked_routine_ids",[]) if rid in routine_ids]
+        routine_links=[rid for rid in (g.get("linked_routine_ids") or ([g["routine_id"]] if g.get("routine_id") else [])) if rid in routine_ids]
         allowed_checkins=checks if (g.get("achievement_plan") or {}).get("checkin_opt_in") else []
         allowed_fields=("local_date","entry_date","energy","energy_level","stress","stress_level","clarity","clarity_level","sleep_hours","physical_well_being")
         relevant=[{k:v for k,v in r["data"].items() if k in allowed_fields} for r in allowed_checkins]
@@ -170,7 +170,7 @@ def portfolio(storage, uid, today, available_minutes=None):
                     duration=a.get("estimated_minutes")
                     impact=sum(a["id"] in other.get("depends_on",[]) for ms in steps for other in ms.get("actions",[]))
                     candidate={"goal_id":gid,"action_id":a["id"],"title":a["title"],"milestone_id":m["id"],
-                               "duration_minutes":duration,"unlocks_actions":impact,"goal_priority":g.get("priority",3),
+                               "duration_minutes":duration,"variants":a.get("variants",[]),"unlocks_actions":impact,"goal_priority":g.get("priority",3),
                                "due_date":m.get("due_date") or g.get("target_date"),
                                "reason":"Prerequisites are complete; this action advances an unfinished milestone."}
                     actionable.append(candidate)
@@ -187,9 +187,12 @@ def portfolio(storage, uid, today, available_minutes=None):
             notes.append({"kind":"barriers","title":"Resolve recorded barriers before adding workload.",
                           "reason":", ".join(f"{k}: {v}" for k,v in repeated.items())})
         complete=sum(bool(m.get("done")) for m in steps)
+        weights=[decimal(m.get("weight") or (g.get("aai") or {}).get("weights",{}).get(m["id"]) or 1) or Decimal(1) for m in steps]
+        weights=[w if w>0 else Decimal(1) for w in weights]
+        weighted_execution=float(sum((w*Decimal(str(m["execution_percent"])) for w,m in zip(weights,steps)),Decimal(0))/sum(weights)) if weights else None
         reports.append({"goal_id":gid,"title":g.get("title"),"status":g.get("status","active"),
                         "goal":g,"milestones":steps,"metrics":metrics,"milestones_completed":complete,
-                        "milestones_total":len(steps),"execution_percent":sum(m["execution_percent"] for m in steps)/len(steps) if steps else None,
+                        "milestones_total":len(steps),"execution_percent":weighted_execution,
                         "next_milestone":next((m for m in steps if m["eligible"]),None),
                         "eligible_actions":actionable,"recommendations":notes,"barriers":b,
                         "routine_steps_completed":len(check_keys),"routine_execution_days":execution_days,
@@ -202,8 +205,14 @@ def portfolio(storage, uid, today, available_minutes=None):
     if available_minutes is not None:
         for a in candidates:
             mins=a["duration_minutes"]
-            if isinstance(mins,int) and 0<mins<=available_minutes-used:
+            remaining=available_minutes-used
+            if isinstance(mins,int) and 0<mins<=remaining:
                 selected.append(a);used+=mins
+            elif remaining>0:
+                variants=[v for v in a.get("variants",[]) if isinstance(v.get("estimated_minutes"),int) and 0<v["estimated_minutes"]<=remaining]
+                if variants:
+                    v=max(variants,key=lambda x:x["estimated_minutes"])
+                    selected.append({**a,"title":v["title"],"duration_minutes":v["estimated_minutes"],"variant":True,"reason":"Member-approved alternative fits available time; full action remains incomplete until verified."});used+=v["estimated_minutes"]
     current=next((r for r in sorted(reports,key=lambda r:(-int(r["goal"].get("priority") or 3),r["goal"].get("target_date") or "9999-12-31")) if r["status"]=="active"),None)
     return {"date":today.isoformat(),"goals":reports,"graph":graph,"prioritized_actions":candidates,
             "capacity_allocation":{"available_minutes":available_minutes,"allocated_minutes":used,"actions":selected},

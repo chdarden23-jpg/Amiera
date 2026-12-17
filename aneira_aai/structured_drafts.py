@@ -104,7 +104,8 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
 
     def response(draft_id, row):
         return {"draft_id": draft_id, "version": row["version"],
-                "generation_source": "gemini", "response": row["response"]}
+                "generation_source": "gemini", "response": row["response"],
+                "approved_goal_id":row.get("approved_goal_id")}
 
     @router.post("/api/achievement/goals/draft")
     def start(payload: DraftInput, request: Request):

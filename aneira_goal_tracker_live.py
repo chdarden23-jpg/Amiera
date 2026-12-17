@@ -283,6 +283,9 @@ def install(app,storage,membership):
         uid=member(req)
         protect(req)
         saved=record(uid,gid)
+        if (saved.get("achievement_plan") or {}).get("draft_id"):
+            from aneira_aai.achievement_mutations import delete_goal_atomic
+            return delete_goal_atomic(storage,uid,gid)
         if not callable(getattr(storage,'erase',None)):
             raise HTTPException(503,'Goal deletion is unavailable on this storage adapter')
         dependent_kinds=(

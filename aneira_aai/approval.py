@@ -41,6 +41,9 @@ class RecordTransaction:
         rows = self.conn.execute(sql, (self.uid, kind)).fetchall()
         return {r["item_key"]: json.loads(self.storage.FERNET.decrypt(bytes(r["payload"]))) for r in rows}
 
+    def erase(self,kind,key):
+        self.conn.execute("DELETE FROM records WHERE user_id=? AND kind=? AND item_key=?", (self.uid,kind,key))
+
     def put(self, kind, key, data):
         encoded = self.storage.FERNET.encrypt(json.dumps(data, ensure_ascii=False, allow_nan=False).encode())
         self.conn.execute("INSERT INTO records(user_id,kind,item_key,payload,updated) VALUES(?,?,?,?,?) "
