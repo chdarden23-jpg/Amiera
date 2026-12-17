@@ -156,6 +156,8 @@ def install_home_surgical_polish(root: Path) -> None:
     if not html_path.is_file() or not css_path.is_file():
         raise RuntimeError("ANEIRA home polish: canonical dashboard HTML/CSS not found")
     html = html_path.read_text(encoding="utf-8")
+    if 'data-member-home-champagne="20261217"' in html:
+        return
     if 'data-approved-home-master="20261216"' in html:
         from aneira_home_master import install_home_master
         install_home_master(root)

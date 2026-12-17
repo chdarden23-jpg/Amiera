@@ -178,6 +178,8 @@ def install_home_master(root: Path):
     html_path = root / "dashboard" / "index.html"
     css_path = root / "dashboard" / "member_home.css"
     html = html_path.read_text(encoding="utf-8")
+    if 'data-member-home-champagne="20261217"' in html:
+        return
     new = html if "am-horizontal-master" in html else _replace_presentation(html)
     if 'data-master-link="emotion-logic"' in new:
         old_links = r'<a\b(?=[^>]*\bdata-master-link="(?:rumination|emotion-logic|disengagement)")[^>]*>.*?</a>'
@@ -210,3 +212,6 @@ def install_home_master(root: Path):
         raise RuntimeError("Expected member homepage stylesheet")
     if new != html:
         html_path.write_text(new, encoding="utf-8")
+
+    from aneira_home_champagne import install_champagne
+    install_champagne(root, source)
