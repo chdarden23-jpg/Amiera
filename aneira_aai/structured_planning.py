@@ -28,14 +28,14 @@ facts, claim a completed outcome, or perform writes. Return a single JSON object
 For a question response: {"status":"questions","questions":[{"id":"q1","text":"..."}]}.
 For a proposal: {"status":"proposal","goal_title":"...","success_criteria":"...",
 "target_date":null,"milestones":[{"id":"m1","title":"...","due_date":null,
-"depends_on":[],"actions":[{"id":"a1","title":"...","depends_on":[]}]}],
+"depends_on":[],"weight":1,"completion_criteria":"...","actions":[{"id":"a1","title":"...","depends_on":[],"estimated_minutes":null,"variants":[]}]}],
 "measurements":[{"name":"...","kind":"increase","baseline":null,"target":null,
 "unit":"..."}],"existing_routine_ids":[],"new_routines":[{"name":"...","steps":["..."]}],
 "constraints":["..."],"resources":["..."],"barriers":["..."],"contingencies":["..."],
 "strategy":"..."}. Use ISO dates or null. Measurement kinds: increase, decrease,
 frequency, duration, binary, quality, consistency, maintenance, boundary, custom,
 composite. Null means unknown. IDs are draft-local identifiers; only existing routine
-IDs from supplied context may be referenced. No fabricated dates or numeric values."""
+IDs from supplied context may be referenced. No fabricated dates or numeric values. For actions, optional estimated_minutes is an estimate, and variants are objects with title and estimated_minutes. Include practical minimum-progress variants when relevant. Milestone weights are optional positive relative effort estimates. Explain which are estimates."""
 
 
 def require(condition: bool, message: str) -> None:
@@ -118,6 +118,7 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
     milestones = array(result.get("milestones"), "milestones", 100)
     require(bool(milestones), "missing milestones")
     graph, actions, dates = {}, {}, {}
+    combined = {}
     for m in milestones:
         m = obj(m, "milestone")
         key = string(m.get("id"), "milestone id", 80)
@@ -127,7 +128,13 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
         require(not (due and target_date and due > target_date), "milestone beyond target date")
         dates[key] = due
         graph[key] = [string(d, "dependency", 80) for d in array(m.get("depends_on"), "dependencies")]
+        weight = number(m.get("weight") if m.get("weight") is not None else 1)
+        require(weight is not None and 0 < weight <= 10000, "invalid milestone weight")
+        if m.get("completion_criteria") is not None:
+            string(m["completion_criteria"], "milestone completion criteria", 1200)
         steps = array(m.get("actions"), "actions", 100)
+        combined["gate:"+key] = ["end:"+d for d in graph[key]]
+        combined["end:"+key] = ["gate:"+key]
         require(bool(steps), "milestone requires actions")
         for a in steps:
             a = obj(a, "action")
@@ -135,8 +142,18 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
             require(aid not in actions, "duplicate action")
             string(a.get("title"), "action title", 260)
             actions[aid] = [string(d, "action dependency", 80) for d in array(a.get("depends_on"), "action dependencies")]
+            combined["action:"+aid] = ["gate:"+key] + ["action:"+d for d in actions[aid]]
+            combined["end:"+key].append("action:"+aid)
+            estimate=a.get("estimated_minutes")
+            require(estimate is None or type(estimate) is int and 1<=estimate<=1440, "invalid duration estimate")
+            for variant in array(a.get("variants",[]), "action variants", 12):
+                variant=obj(variant,"variant")
+                string(variant.get("title"),"variant title",260)
+                v=variant.get("estimated_minutes")
+                require(type(v) is int and 1<=v<=1440,"invalid variant duration")
     check_graph(graph, "milestones")
     check_graph(actions, "actions")
+    check_graph(combined, "achievement")
     for key, deps in graph.items():
         for dep in deps:
             require(not (dates[key] and dates[dep] and dates[dep] > dates[key]), "inconsistent milestone dates")
@@ -176,8 +193,8 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
     clean = {k: result.get(k) for k in fields}
     # Strip nested unrecognized fields as well.
     clean["milestones"] = [
-        {**{k: m.get(k) for k in ("id", "title", "due_date", "depends_on")},
-         "actions": [{k: a.get(k) for k in ("id", "title", "depends_on")} for a in m["actions"]]}
+        {**{k: m.get(k) for k in ("id", "title", "due_date", "depends_on", "weight", "completion_criteria")},
+         "actions": [{**{k: a.get(k) for k in ("id", "title", "depends_on", "estimated_minutes")}, "variants":[{k:v.get(k) for k in ("title","estimated_minutes")} for v in a.get("variants",[])]} for a in m["actions"]]}
         for m in milestones]
     clean["measurements"] = [{k: m.get(k) for k in ("name", "kind", "baseline", "target", "unit")} for m in metrics]
     clean["new_routines"] = [{k: r.get(k) for k in ("name", "steps")} for r in result["new_routines"]]
