@@ -30,7 +30,12 @@ def install(app, storage, membership):
     (assets / "reality-check.css").write_text(
         CSS.replace("/rumination-assets/", "/reality-check-assets/") +
         "\n#analysis article[hidden]{display:none!important}\n", encoding="utf-8")
-    shutil.copyfile(ROOT / "static/emotion-logic/live-approved-portrait.webp", assets / "reality-check-portrait.webp")
+    artwork = ROOT / "static/reality-master"
+    for name in ("header", "portrait", "title", "input", "button"):
+        shutil.copyfile(artwork / f"{name}.webp", assets / f"reality-master-{name}.webp")
+    (assets / "reality-master.css").write_text(
+        (artwork / "master.css").read_text(encoding="utf-8").replace("/rumination-assets/", "/reality-check-assets/"),
+        encoding="utf-8")
     shutil.copyfile(ROOT / "static/fonts/checkin/cormorant-garamond-600.woff2", assets / "reality-check-cormorant.woff2")
     shutil.copyfile(ROOT / "static/fonts/checkin/OFL.txt", assets / "reality-check-font-OFL.txt")
 

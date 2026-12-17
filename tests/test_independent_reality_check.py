@@ -28,6 +28,7 @@ def test_exact_approved_page_and_artwork():
             assert (old/"templates"/name).read_text().replace("/rumination-assets/", "/reality-check-assets/") == (Path("reality_check_ui/templates")/name).read_text()
         assert (old/"static/vault.css").read_text().replace("/rumination-assets/", "/reality-check-assets/") == Path("reality_check_ui/static/vault.css").read_text()
         assert "aneiraBreathe" in CSS
+        assert "rcPortraitBreathe" in (old/"static/reality-master.css").read_text()
 
 def _reply(text):
     return {"candidates":[{"content":{"parts":[{"text":text}]}}]}
@@ -95,8 +96,8 @@ def test_routes_render_persist_and_keep_other_tools(monkeypatch,tmp_path):
     client.cookies.set("aneira_session","test")
     page=client.get("/emotion-vs-logic")
     assert page.status_code==200
-    assert "rc-approved-portrait" in page.text and "/reality-check-assets/" in page.text
-    assert client.get("/reality-check-assets/reality-check-portrait.webp").content==Path("static/emotion-logic/live-approved-portrait.webp").read_bytes()
+    assert "rc-portrait-motion" in page.text and "/reality-check-assets/" in page.text
+    assert client.get("/reality-check-assets/reality-master-portrait.webp").content==Path("static/reality-master/portrait.webp").read_bytes()
     assert client.get("/reality-check-assets/reality-check.css").status_code==200
     response=client.post("/api/emotion-vs-logic",json=payload)
     assert response.status_code==200,response.text
