@@ -92,3 +92,70 @@ body.aai-match.studio-live button:focus-visible,body.aai-match.studio-live a:foc
 
 body.aai-match.studio-live .studio-strategy-overview .studio-description-clamped{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 body.aai-match.studio-live #studio-description-expand{margin:3px 0 12px}
+
+/* Goal-first workspace: preserve the owner's Georgia serif, rose/cream, burgundy,
+   antique gold and original ANEIRA banner/footer artwork. */
+body.aai-match.studio-live{overflow-x:hidden}
+body.aai-match.studio-live .studio-shell,body.aai-match.studio-live .studio-main{min-width:0;max-width:100%;overflow-wrap:anywhere}
+body.aai-match.studio-live .studio-main{padding-bottom:9px}
+body.aai-match.studio-live .studio-intro h1{font-size:clamp(26px,6.6vw,43px);line-height:1.14}
+body.aai-match.studio-live .studio-intro>p:last-child{font-size:clamp(13px,3.4vw,15px);line-height:1.45}
+body.aai-match.studio-live .studio-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:stretch;padding:2px 0 0}
+body.aai-match.studio-live .studio-rooms button{min-width:0;white-space:normal;font-size:clamp(12px,3.6vw,18px);line-height:1.2;padding:10px 2px;min-height:46px}
+body.aai-match.studio-live .studio-goals-head{padding:5px 6px 12px;display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap}
+body.aai-match.studio-live .studio-goals-head>div{flex:1 1 215px;min-width:0}
+body.aai-match.studio-live .studio-goals-head h2{font:italic 700 clamp(24px,6vw,35px)/1.13 Georgia,serif;color:#68133d;margin:5px 0}
+body.aai-match.studio-live .studio-goals-head p:not(.studio-label){font:14px/1.45 Georgia,serif;color:#783c54;margin:2px 0 5px}
+body.aai-match.studio-live .studio-goals-head .studio-primary{flex:0 0 auto}
+body.aai-match.studio-live .studio-goals-summary{padding:10px 6px;border-top:1px solid #d6ac7c;color:#6e2d48;font:700 13px/1.4 Georgia,serif}
+body.aai-match.studio-live .studio-goal-filters{display:flex;flex-wrap:wrap;gap:7px;margin:6px 2px 15px}
+body.aai-match.studio-live .studio-goal-filters button{border:1px solid #c68e43;background:#fff5e8;border-radius:999px;padding:8px 11px;min-height:39px;box-shadow:none;color:#65103d;font:700 13px Georgia,serif}
+body.aai-match.studio-live .studio-goal-filters button[aria-pressed="true"]{color:#fff4e8;background:linear-gradient(140deg,#861e4c,#540b34);border-color:#d7a457}
+body.aai-match.studio-live .studio-goals-list{display:grid;gap:11px;min-width:0}
+body.aai-match.studio-live .studio-goal-entry{border:1.5px solid #c68e43;border-radius:20px;background:radial-gradient(ellipse at 15% 0%,#fffdf7,transparent 75%),linear-gradient(135deg,#fff7ea,#f9e2d6);padding:16px 15px 13px;box-shadow:0 2px 7px #a35e7055;min-width:0}
+body.aai-match.studio-live .studio-goal-entry-head{display:block}
+body.aai-match.studio-live .studio-goal-name{font:italic 700 clamp(19px,4.8vw,25px)/1.22 Georgia,serif;color:#631039;overflow-wrap:anywhere;margin:5px 0 12px}
+body.aai-match.studio-live .studio-goal-entry-meta{display:flex;flex-wrap:wrap;gap:3px 15px;color:#763951;font:13px/1.4 Georgia,serif}
+body.aai-match.studio-live .studio-goal-entry-progress{height:8px;border:1px solid #c1934d;border-radius:20px;overflow:hidden;background:#fff7eb;margin:12px 0}
+body.aai-match.studio-live .studio-goal-entry-progress span{height:100%;display:block;border-radius:20px;background:linear-gradient(#ffe9aa,#dba047,#ae702c)}
+body.aai-match.studio-live .studio-goal-entry-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0}
+body.aai-match.studio-live .studio-goal-entry-actions button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:normal}
+body.aai-match.studio-live .studio-goal-entry-actions .studio-text-action{padding:9px 4px}
+body.aai-match.studio-live .studio-empty{padding:18px;border-top:1px solid #c68e43;border-bottom:1px solid #c68e43;font:15px/1.45 Georgia,serif}
+body.aai-match.studio-live .studio-goal-guide{padding:16px 7px 20px;border-top:1px solid #cf9a5f;margin-top:20px}
+body.aai-match.studio-live .studio-goal-guide h3{font:italic 700 23px/1.2 Georgia,serif;color:#631039;margin:0 0 12px}
+body.aai-match.studio-live .studio-goal-guide p{font:14px/1.5 Georgia,serif;color:#71374f;margin:6px 0}
+body.aai-match.studio-live .studio-goal-management-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 7px 15px}
+body.aai-match.studio-live .studio-goal-management-actions button{min-height:44px;max-width:100%;white-space:normal}
+body.aai-match.studio-live .studio-goal-management-actions .studio-text-action{padding:10px 6px}
+body.aai-match.studio-live .studio-delete-dialog{width:min(92vw,450px);max-height:80svh;overflow:auto;border:2px solid #c48d49;border-radius:21px;padding:24px 19px;background:linear-gradient(160deg,#fff8ec,#f7d9d1);color:#5f1039;font:16px/1.45 Georgia,serif}
+body.aai-match.studio-live .studio-delete-dialog h2{font:italic 700 27px/1.2 Georgia,serif;margin:0 0 13px;color:#5f1039}
+body.aai-match.studio-live .studio-delete-dialog p{font:15px/1.5 Georgia,serif;margin:10px 0}
+body.aai-match.studio-live .studio-delete-dialog #studio-delete-name{font-weight:700;overflow-wrap:anywhere}
+body.aai-match.studio-live .studio-delete-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+body.aai-match.studio-live .studio-delete-actions button{flex:1 1 160px;min-height:45px}
+body.aai-match.studio-live .studio-footer-art{margin:0;width:100%}
+body.aai-match.studio-live #studio-legacy-tools{display:none!important}
+body.aai-match.studio-live #studio-results-advanced #aai-intelligence,body.aai-match.studio-live #studio-results-patterns #patterns{display:block}
+body.aai-match.studio-live dialog#editor{width:min(94vw,585px);max-height:88svh;overflow:auto}
+body.aai-match.studio-live dialog#editor .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.aai-match.studio-live dialog#editor header{color:#5b103b}
+body.aai-match.studio-live .studio-strategy-tools>*{min-width:0}
+@media(max-width:520px){
+ body.aai-match.studio-live .studio-main{padding:11px 14px 8px}
+ body.aai-match.studio-live .studio-goals-head{display:block}
+ body.aai-match.studio-live .studio-goals-head .studio-primary{display:block;width:100%;margin:12px 0 4px}
+ body.aai-match.studio-live .studio-goal-entry{padding:14px 13px 12px}
+ body.aai-match.studio-live .studio-goal-entry-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px 8px}
+ body.aai-match.studio-live .studio-goal-entry-actions button:first-child{grid-column:1 / -1}
+ body.aai-match.studio-live .studio-goal-entry-actions .studio-text-action{border:1px solid #d6b09c;border-radius:12px;text-decoration:none;background:#fff7eb;font-size:13px}
+ body.aai-match.studio-live .studio-goal-management-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ body.aai-match.studio-live .studio-goal-management-actions button{min-width:0;font-size:13px}
+ body.aai-match.studio-live .studio-strategy-tools{display:grid;grid-template-columns:1fr;gap:9px}
+ body.aai-match.studio-live .studio-strategy-tools label{min-width:0}
+ body.aai-match.studio-live .studio-strategy-tools button{width:100%}
+ body.aai-match.studio-live .studio-connection{flex-wrap:wrap;gap:4px}
+ body.aai-match.studio-live .studio-connection strong,body.aai-match.studio-live .studio-connection span{flex:0 0 100%;text-align:left}
+ body.aai-match.studio-live .studio-review h3{font-size:21px}
+ body.aai-match.studio-live dialog#editor .pair{grid-template-columns:1fr}
+}
