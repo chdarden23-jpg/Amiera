@@ -99,7 +99,7 @@ def run():
                             assert page.locator(".approved-art img").evaluate("(e)=>e.complete && e.naturalWidth===921")
                             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),(w,h)
                             assert page.locator(".bottom-navigation").count()==1
-                            expect(page.locator("h1")).to_have_text("What would you like to achieve?")
+                            expect(page.locator("#home h1")).to_have_text("What would you like to achieve?")
                             page.screenshot(path=str(screenshots/f"home-{w}.png"),full_page=True)
                             if w==390:
                                 page.locator("#home-input").fill("Build a synthetic achievement")
