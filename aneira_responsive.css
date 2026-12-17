@@ -251,3 +251,57 @@ html[data-aneira-layout="static-public-landing"] .aneira-mobile-copy-break {
     overflow-wrap: anywhere;
   }
 }
+
+/* Public marketing page: brighter violet glows over the existing plum bases. */
+html[data-aneira-layout="static-public-landing"] .features {
+  background:
+    radial-gradient(ellipse 72% 58% at 76% 36%, rgba(154, 54, 204, .39), transparent 77%),
+    radial-gradient(ellipse 67% 48% at 17% 69%, rgba(120, 45, 184, .28), transparent 82%),
+    radial-gradient(ellipse at 73% 35%, rgba(110, 34, 126, .28), transparent 66%),
+    linear-gradient(145deg, #1a0727, #290c38 60%, #1a0727);
+}
+html[data-aneira-layout="static-public-landing"] .pricing {
+  background:
+    radial-gradient(ellipse 78% 68% at 73% 13%, rgba(144, 49, 193, .39), transparent 85%),
+    radial-gradient(ellipse at 50% 20%, rgba(115, 31, 140, .42), transparent 72%),
+    linear-gradient(150deg, #22092f, #330b47 60%, #1b0625);
+}
+@media (max-width: 767px) {
+  html[data-aneira-layout="static-public-landing"] .shell {
+    min-height: 0;
+  }
+  html[data-aneira-layout="static-public-landing"] .features {
+    padding-block: 12px 10px !important;
+  }
+  html[data-aneira-layout="static-public-landing"] .features .aneira-hero-heading {
+    margin-block: 1px 11px !important;
+  }
+  html[data-aneira-layout="static-public-landing"] .features .aneira-breathing {
+    min-height: 0 !important;
+  }
+  html[data-aneira-layout="static-public-landing"] .features .aneira-breathing .lotus-stage {
+    height: clamp(162px, 52vw, 245px) !important;
+    min-height: 0 !important;
+  }
+  html[data-aneira-layout="static-public-landing"] .features .aneira-breathing .lotus-breath-sphere {
+    width: min(58%, 205px) !important;
+  }
+  html[data-aneira-layout="static-public-landing"] .pricing {
+    margin-block: 0 !important;
+    padding-block: 13px max(16px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html[data-aneira-layout="static-public-landing"] .pricing .aneira-membership-links {
+    gap: 8px;
+    margin-top: 9px;
+  }
+  html[data-aneira-layout="static-public-landing"] .pricing .aneira-membership-links > a {
+    min-height: 44px !important;
+    padding-block: 7px !important;
+  }
+  html[data-aneira-layout="static-public-landing"] footer {
+    padding-block: 10px max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  html[data-aneira-layout="static-public-landing"] footer p {
+    margin-block: 6px 0;
+  }
+}

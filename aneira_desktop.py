@@ -15,7 +15,7 @@ _LANDING_TITLE = "ANEIRA | Sleep, Self-Care, Habits & Personal Growth"
 _LANDING_DESCRIPTION = "Sleep sounds, personalized affirmations, habit tracking, smart goals, interactive journaling and tools for overthinking. One app. Membership from $7/month."
 _LANDING_TITLE_TAG = re.compile(r"<title\b[^>]*>[^<]*</title\s*>", re.IGNORECASE)
 _LANDING_DESCRIPTION_TAG = re.compile(r'<meta\s+name="description"\s+content="[^"]*"\s*/?>', re.IGNORECASE)
-_LANDING_HEADLINE = "Your entire toolkit for $7"
+_LANDING_HEADLINE = "Your Entire Toolkit For $7"
 _LANDING_FEATURE_LINES = (
     ("Sleep & Soundscapes",),
     ("Intelligent Goals,", "Habits & Routines",),
