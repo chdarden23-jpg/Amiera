@@ -10,8 +10,10 @@ WIDTH, HEIGHT = 1064, 1478
 ART = (
     ("header", (0, 0, WIDTH, 71)),
     ("plaque", (0, 71, WIDTH, 340)),
-    ("daily", (0, 340, WIDTH, 708)),
-    ("core", (0, 708, WIDTH, 1099)),
+    ("daily-tools", (0, 340, WIDTH, 605)),
+    ("daily-pattern", (0, 605, WIDTH, 708)),
+    ("core-first", (0, 708, WIDTH, 927)),
+    ("core-second", (0, 927, WIDTH, 1099)),
     ("support", (0, 1099, WIDTH, 1293)),
     ("lotus", (0, 1293, WIDTH, HEIGHT)),
 )
@@ -51,9 +53,21 @@ DESCRIPTIONS = {
 }
 
 
+# The desktop composition is unchanged. Mobile adds space between these
+# exact artwork slices using rows from the same master, not scaled cards.
+BANDS = (71, 340, 605, 708, 927, 1099, 1293)
+SEAMS = (
+    ("after-plaque", 340, 1, "0.13"), ("after-daily", 605, 2, "0.15"),
+    ("after-pattern", 708, 3, "0.19"), ("after-core-first", 927, 4, "0.12"),
+    ("after-core", 1099, 5, "0.20"), ("before-lotus", 1293, 6, "0.21"),
+)
+
 def _box(rect):
     x, y, r, b = rect
-    return f"left:{x/WIDTH:.12%};top:{y/HEIGHT:.12%};width:{(r-x)/WIDTH:.12%};height:{(b-y)/HEIGHT:.12%}"
+    band = sum(y >= boundary for boundary in BANDS)
+    return (f"left:{x/WIDTH:.12%};top:{y/HEIGHT:.12%};width:{(r-x)/WIDTH:.12%};height:{(b-y)/HEIGHT:.12%};"
+            f"--mh-start:{y/WIDTH*100:.10f}cqw;--mh-size:{(b-y)/WIDTH*100:.10f}cqw;"
+            f"--mh-shift:var(--mh-band-{band})")
 
 
 def _link(entry):
@@ -82,15 +96,23 @@ def _replace_presentation(html):
     streak = re.search(r'<strong id="am-checkin-streak-count" aria-live="polite">.*?</strong>', section, re.S)
     if not affirmation or not streak:
         raise RuntimeError("Missing existing affirmation or streak")
-    art = "".join(
-        f'<img class="am-master-art" alt="" decoding="async" draggable="false" '
-        f'width="{WIDTH}" height="{rect[3]-rect[1]}" style="{_box(rect)}" '
-        f'src="/static/member-home/garamond-master/{key}.webp">' for key, rect in ART
+    def art(key, rect):
+        return (f'<img class="am-master-art" alt="" decoding="async" draggable="false" '
+                f'width="{WIDTH}" height="{rect[3]-rect[1]}" style="{_box(rect)}" '
+                f'src="/static/member-home/garamond-master/{key}.webp">')
+
+    separators = "".join(
+        f'<img class="am-fit-seam" alt="" draggable="false" '
+        f'style="--mh-seam-start:{y/WIDTH*100:.10f}cqw;--mh-shift:var(--mh-band-{previous});'
+        f'--mh-fraction:{fraction}" src="/static/member-home/garamond-master/{key}.webp">'
+        for key, y, previous, fraction in SEAMS
     )
     stage = (
         '<div class="am-master-stage am-horizontal-master am-garamond-master" data-approved-home-master="20261216">'
-        + art
-        + '<header class="am-master-header" aria-label="Member header">' + "".join(map(_link, LINKS[:2])) + "</header>"
+        + "".join(art(key, rect) for key, rect in ART[1:])
+        + separators
+        + '<header class="am-master-header am-fit-header" aria-label="Member header">'
+        + art(*ART[0]) + "".join(map(_link, LINKS[:2])) + "</header>"
         + '<section class="am-master-affirmation" aria-labelledby="am-affirmation-title"><div class="am-daily-content">'
         + '<h2 id="am-affirmation-title" class="am-master-sr">Your Daily Affirmation</h2>'
         + affirmation.group() + "</div></section>"
@@ -114,7 +136,7 @@ def install_home_master(root: Path):
     source = Path(__file__).with_name("static") / "member-home" / "garamond-master"
     target = root / "static" / "member-home" / "garamond-master"
     target.mkdir(parents=True, exist_ok=True)
-    for key, _ in ART:
+    for key in [part[0] for part in ART] + [seam[0] for seam in SEAMS]:
         name = key + ".webp"
         (target/name).write_bytes((source/name).read_bytes())
     for font_file in ("eb-garamond-700.woff2", "EB-Garamond-OFL.txt"):
@@ -123,6 +145,9 @@ def install_home_master(root: Path):
     css_path = root / "dashboard" / "member_home.css"
     html = html_path.read_text(encoding="utf-8")
     new = html if "am-horizontal-master" in html else _replace_presentation(html)
+    theme = '<meta name="theme-color" media="(max-width: 700px)" content="#200820">'
+    if theme not in new:
+        new = new.replace("</head>", theme + "</head>", 1)
     if new != html:
         html_path.write_text(new, encoding="utf-8")
 
@@ -131,13 +156,13 @@ def install_home_master(root: Path):
     install_home_lower_master(root)
 
     css = css_path.read_text(encoding="utf-8")
-    if "ANEIRA_GARAMOND_MASTER_20261216" not in css:
+    if "ANEIRA_GARAMOND_VIEWPORT_20261216" not in css:
         base = source.parent / "master" / "approved.css"
         css_path.write_text(css.rstrip()+"\n"+base.read_text(encoding="utf-8")+"\n"
                             +(source/"layout.css").read_text(encoding="utf-8"), encoding="utf-8")
     html = html_path.read_text(encoding="utf-8")
     new, changed = re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',
-                          r'\1?v=20261216-garamond-master', html, count=1)
+                          r'\1?v=20261216-garamond-viewport', html, count=1)
     if changed != 1:
         raise RuntimeError("Expected member homepage stylesheet")
     if new != html:
