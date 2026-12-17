@@ -9,18 +9,18 @@ W, H = 1024, 1536
 # Coordinates measured against the original supplied image. These regions are
 # only cosmetic; the targets below are the existing authenticated routes.
 CARDS = {
-    "checkin": ((41, 420, 429, 532), "/dashboard/daily-check-in", "Daily Check-In", ("Track your mood, sleep, focus and daily intentions.",)),
-    "checkoff": ((595, 420, 983, 532), "/daily-routines", "Daily Check-Off", ("Build, manage and complete your personalized routines and daily action items.",)),
-    "achievement": ((41, 545, 429, 658), "/achievement-center", "Achievement Center", ("Goal Setting • Routine Setting with Strategy", "Track progress and achieve results.")),
-    "reflection": ((595, 545, 983, 658), "/daily-reflections", "Daily Reflection Diary", ("Process your day, gain clarity and capture key insights.",)),
-    "breathing": ((40, 746, 505, 858), "/breathing", "Breathing Bubble", ("Interactive breathing with affirmations and acoustic-engineered soothing sounds to calm, reset and regulate.",)),
-    "sleep": ((518, 746, 985, 858), "/sleep-suite", "Sleep Suite / Soundscapes", ("66 immersive soundscapes with a custom mixer to create your ideal sleep, rest or focus environment.",)),
-    "affirmations": ((40, 869, 505, 983), "/affirmations", "Intelligent Affirmations", ("AI-generated, personalized affirmations designed for your current mood, goals and life situation.",)),
-    "sessions": ((518, 869, 985, 983), "/interactive-journaling", "Sessions Hub", ("Interactive Journaling", "Freestyle • Guided • Gratitude")),
-    "rumination": ((40, 995, 505, 1124), "/rumination-hub", "Rumination Hub", ("Cognitive Shuffle & Emotion vs. Logic", "Interrupt overthinking, separate emotion from fact, gain perspective and make empowered decisions.")),
-    "chamber": ((518, 995, 985, 1124), "/disengagement-chamber", "Disengagement Chamber", ("Release, redirect and detach from what no longer serves your peace, boundaries or growth.",)),
-    "grief": ((40, 1220, 503, 1343), "/grief-hub/", "Grief Hub", ("Compassionate, intelligent support for processing loss, managing emotions and navigating your healing journey.",)),
-    "dv": ((518, 1220, 985, 1343), "/dv-hub/", "Domestic Violence Hub", ("A safe, private space for education, validation, safety planning and emotionally intelligent support for those recovering from abuse.",)),
+    "checkin": ((41, 420, 429, 532), "/dashboard/daily-check-in", "Daily Check-In", ('Track your mood, sleep, focus', 'and daily intentions.')),
+    "checkoff": ((595, 420, 983, 532), "/daily-routines", "Daily Check-Off", ('Build, manage and complete', 'your personalized routines', 'and daily action items.')),
+    "achievement": ((41, 545, 429, 658), "/achievement-center", "Achievement Center", ('Goal Setting • Routine Setting', 'with Strategy', 'Track progress and achieve results.')),
+    "reflection": ((595, 545, 983, 658), "/daily-reflections", "Daily Reflection Diary", ('Process your day, gain clarity', 'and capture key insights.')),
+    "breathing": ((40, 746, 505, 858), "/breathing", "Breathing Bubble", ('Interactive breathing with affirmations', 'and acoustic-engineered soothing sounds', 'to calm, reset and regulate.')),
+    "sleep": ((518, 746, 985, 858), "/sleep-suite", "Sleep Suite / Soundscapes", ('66 immersive soundscapes with a custom', 'mixer to create your ideal sleep,', 'rest or focus environment.')),
+    "affirmations": ((40, 869, 505, 983), "/affirmations", "Intelligent Affirmations", ('AI-generated, personalized affirmations', 'designed for your current mood,', 'goals and life situation.')),
+    "sessions": ((518, 869, 985, 983), "/interactive-journaling", "Sessions Hub", ('Interactive Journaling', 'Freestyle • Guided • Gratitude')),
+    "rumination": ((40, 995, 505, 1124), "/rumination-hub", "Rumination Hub", ('Cognitive Shuffle & Emotion vs. Logic', 'Interrupt overthinking, separate emotion from fact,', 'gain perspective and make empowered decisions.')),
+    "chamber": ((518, 995, 985, 1124), "/disengagement-chamber", "Disengagement Chamber", ('Release, redirect and detach from what', 'no longer serves your peace, boundaries', 'or growth.')),
+    "grief": ((40, 1220, 503, 1343), "/grief-hub/", "Grief Hub", ('Compassionate, intelligent support', 'for processing loss, managing emotions', 'and navigating your healing journey.')),
+    "dv": ((518, 1220, 985, 1343), "/dv-hub/", "Domestic Violence Hub", ('A safe, private space for education, validation,', 'safety planning and emotionally intelligent', 'support for those recovering from abuse.')),
 }
 
 def _bounds(rect, start, end):
@@ -79,11 +79,13 @@ def install_champagne(root: Path, source: Path):
     if len(aff)!=1 or len(count)!=1 or not stage.rstrip().endswith('</div>'):
         raise RuntimeError("Missing approved member-home dynamic fields")
     html=html[:start]+_render(aff[0],count[0])+html[end:]
-    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261217-champagne',html,count=1)
+    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261217-champagne-proportional',html,count=1)
     if n!=1:
         raise RuntimeError("Missing member-home stylesheet")
+    # Let the browser keep device chrome outside the artwork; do not pad or stretch the header.
+    html=html.replace("initial-scale=1,viewport-fit=cover", "initial-scale=1",1)
     target=root/"static"/"member-home"/"garamond-master"
-    for name in ("champagne-reference.jpg","champagne-type-surfaces.svg"):
+    for name in ("champagne-reference.jpg","champagne-type-surfaces.svg","eb-garamond-variable.woff2"):
         (target/name).write_bytes((source/name).read_bytes())
     css_path.write_text(css_path.read_text(encoding="utf-8")+"\n"+(source/"champagne.css").read_text(encoding="utf-8"),encoding="utf-8")
     html_path.write_text(html,encoding="utf-8")
