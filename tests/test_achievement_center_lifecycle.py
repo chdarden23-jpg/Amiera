@@ -43,7 +43,7 @@ def test_full_center_lifecycle(tmp_path):
         assert c.get("/achievement-center"+path).status_code==401
     img=c.get("/achievement-center/assets/approved-reference.webp",headers=headers)
     assert img.status_code==200
-    assert hashlib.sha1(f"blob {len(img.content)}\\0".encode()+img.content).hexdigest()=="9c065ff742d2d2870183dedd88de4a3fc7a29452"
+    assert hashlib.sha256(img.content).hexdigest()=="1bafa2c238807b4aac9f546750966e4063e80f530ff210e72449eb8370ff0653"
     assert len(ok(get("/routines/presets"))["presets"])==20
     store.save("one","dashboard_daily_routine","r1",{"scope":"mainstream","name":"Budget","steps":[{"id":"s1","text":"Review balance"}],"links":{"goal_ids":[]}})
     store.save("one","dashboard_checkin","today",{"scope":"mainstream","local_date":date.today().isoformat(),"energy":2})
