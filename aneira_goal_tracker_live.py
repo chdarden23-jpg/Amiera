@@ -163,10 +163,19 @@ def install(app,storage,membership):
         member(req)
         return FileResponse(HERE/'index.html',headers={'Cache-Control':'no-store'})
 
+    @router.get('/goals/approved-art/{asset}',include_in_schema=False)
+    def original_routines_art(asset:str,req:Request):
+        member(req)
+        if asset not in ('banner','footer','lotus','manage','template','history'):
+            raise HTTPException(404)
+        from fastapi.responses import Response
+        from aneira_aai.art import approved_routines_art
+        return Response(approved_routines_art(asset),media_type='image/webp')
+
     @router.get('/goals/{asset}',include_in_schema=False)
     def static(asset:str,req:Request):
         member(req)
-        if asset not in ('tracker.css','tracker.js'):raise HTTPException(404)
+        if asset not in ('tracker.css','tracker.js','aai.css','aai.js'):raise HTTPException(404)
         return FileResponse(HERE/asset,headers={'Cache-Control':'no-store'})
 
     @router.get('/api/goal-tracker')
@@ -180,10 +189,7 @@ def install(app,storage,membership):
         presentations=[]
         for r in rows:
             g=machine.goals[r['key']]; raw=r['data']
-            if g.status==GoalStatus.ACTIVE and g.goal_id not in {c.goal_id for c in cards}:
-                # Existing active records remain editable in the drawer, without rewriting their saved status.
-                section='someday'
-            else:section=g.status.value
+            section='someday' if raw.get('status')=='paused' else g.status.value
             p,week=machine._calculate_progress(g,today)
             presentations.append({'id':g.goal_id,'section':section,'record':raw, 'goal_type':g.goal_type.value,
               'progress_percent':p,'week_hits':week,
@@ -227,7 +233,7 @@ def install(app,storage,membership):
             source=old or (unmatched.pop(0) if unmatched else {'id':uuid.uuid4().hex,'done':False,'completed_at':None})
             steps.append({**source,'title':step_title})
         now=time.time()
-        obj={**previous,**p.model_dump(mode='json'),'title':title,'status':('paused' if p.status=='paused' else state.status.value),'steps':steps,
+        obj={**previous,**p.model_dump(mode='json'),'title':title,'status':(p.status.value if isinstance(p.status,GoalStatus) else p.status),'steps':steps,
              'scope':SCOPE,'linked_routine_ids':new_ids,'routine_id':new_ids[0] if new_ids else None,
              'fallback':p.low_capacity_step_label,'created_at':previous.get('created_at') or now,'updated_at':now}
         if state.status==GoalStatus.COMPLETED:obj['completed_at']=previous.get('completed_at') or now
@@ -261,6 +267,9 @@ def install(app,storage,membership):
               'goal_log_status':status.value,'source':lg.source,'moved':status in (LogStatus.COMPLETED,LogStatus.LOW_CAPACITY),
               'note':lg.note,'timestamp':now})
         return {'saved':True}
+
+    from aneira_aai.bridge import install_achievement_intelligence
+    install_achievement_intelligence(router, storage, member, protect, record)
 
     owners,old=target[0]
     owners.remove(old)
