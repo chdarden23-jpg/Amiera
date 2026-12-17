@@ -49,7 +49,8 @@ body:has(.org-master) { margin:0; background:#220719; }
 .org-master .master-calc-meta strong { font-weight:400; }
 .org-master .continue-hit { top:74.55%;left:8.75%;width:82.9%;height:5.38%;border-radius:999px; }
 .org-master .master-details {
-  display:block; margin:0 3% 4%; padding:clamp(14px,3.4vw,29px);
+  display:block; box-sizing:border-box; width:94%; max-width:740px;
+  margin:0 auto 4%; padding:clamp(14px,3.4vw,29px);
   background:radial-gradient(ellipse at 86% 6%,#f5bbdb,transparent 69%),linear-gradient(140deg,#ffeacf,#fff4f0 48%,#edbed7);
   color:#3f0f2c;border:1px solid #e6ad55;border-radius:18px;
   box-shadow:inset 0 0 0 2px #fff3ce,0 0 20px #bd5b784d;
