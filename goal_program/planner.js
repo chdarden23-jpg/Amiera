@@ -69,6 +69,9 @@
      $('studio-plan-steps').value=plan.proposed_steps.join('\n');
      say('studio-plan-measurement','Measurement approach: '+(plan.measurement_suggestion||'Verify the actual result.'));
      say('studio-plan-method','Plan logic: '+(plan.generation_method||'Explainable planning suggestions.'));
+     say('studio-plan-checkin-guidance',plan.checkin_context?.used?
+          'Optional Check-In context: '+(plan.checkin_context.guidance||'Member-entered values are available.'):
+          'Daily Check-In is separate and was not used to generate this proposal.');
      const suggested=plan.new_routine_proposal||{};
      $('studio-plan-routine-name').value=suggested.name||'';
      $('studio-plan-routine-steps').value=(suggested.steps||[]).join('\n');
@@ -92,6 +95,15 @@
    const steps=$('studio-plan-routine-steps').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
    if(!name||name.length>120||steps.length===0||steps.some(x=>x.length>240)){
      say('studio-plan-routine-status','Enter a routine name and one or more actions, each under 240 characters.');return;
+   }
+   const already=state.routines.find(r=>String(r.name||'').toLowerCase()===name.toLowerCase());
+   if(already){
+     const match=[...$('studio-plan-matches').querySelectorAll('input')].find(x=>x.value===String(already.id));
+     if(match)match.checked=true;
+     state.createdRoutineId=String(already.id);
+     disabled('studio-plan-create-routine',true);
+     say('studio-plan-routine-status','An existing routine with this name was selected. No duplicate was created.');
+     return;
    }
    state.busy=true;disabled('studio-plan-create-routine',true);
    say('studio-plan-routine-status','');
