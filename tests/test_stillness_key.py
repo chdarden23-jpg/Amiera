@@ -86,8 +86,6 @@ def test_real_app_bootstrap(monkeypatch, tmp_path):
     import main
     import sys
     mod = sys.modules["aneira_app_membership"]
-    paths = {getattr(r, "path", "") for r in main.app.routes}
-    assert {"/stillness-key", "/api/stillness-key/config", "/api/stillness-key/session", "/api/stillness-key/history/{user_id}"} <= paths
     dashboard = Path(mod.__file__).parent / "dashboard" / "index.html"
     assert dashboard.read_text().count('href="/stillness-key"') == 1
     monkeypatch.setattr(mod.storage, "identify_profile", lambda token: {"id":1,"role":"admin"} if token=="test" else None)
@@ -95,3 +93,13 @@ def test_real_app_bootstrap(monkeypatch, tmp_path):
     c.cookies.set("aneira_session", "test")
     assert c.get("/stillness-key").status_code == 200
     assert c.get("/api/stillness-key/config").status_code == 200
+    store = Store()
+    monkeypatch.setattr(mod.storage, "save", store.save)
+    monkeypatch.setattr(mod.storage, "list_records", store.list_records)
+    payload = {"user_id":"1", "architecture":"ANEIRA-RF", "duration_seconds":600,
+               "pre_arousal_0_10":8, "post_arousal_0_10":3}
+    posted = c.post("/api/stillness-key/session", json=payload)
+    assert posted.status_code == 200, posted.text
+    history = c.get("/api/stillness-key/history/1")
+    assert history.status_code == 200 and history.json()["total_sessions"] == 1
+    assert c.get("/api/stillness-key/history/2").status_code == 403
