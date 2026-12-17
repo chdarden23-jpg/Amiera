@@ -212,6 +212,17 @@
  }
  function chooseGoal(id){state.selected=id;render();}
 
+ function createGoal(){
+   const start=()=>window.dispatchEvent(new Event('aneira:goal-create'));
+   start();
+   if(!$('editor').open){
+     setTimeout(()=>{
+       if($('editor').open)return;
+       start();
+       if(!$('editor').open)stamp('Goal editor unavailable. Reload the page and try again.');
+     },450);
+   }
+ }
  function editGoal(id){
    const match=allGoals().find(g=>String(g.id)===String(id));
    if(!match){stamp('Goal not found. Reload your goals.');return;}
@@ -234,6 +245,7 @@
    try{
      await request('/api/goal-tracker/'+encodeURIComponent(gid),'DELETE');
      dialog.close();dialog.dataset.goalId='';state.selected=null;
+     window.dispatchEvent(new Event('aneira:goals-refresh'));
      await refresh();navigate('goals');
      stamp('Goal deleted. Daily Routines and Check-In records are unchanged.');
    }catch(e){set('studio-delete-error',e.message||'Unable to delete this goal.');}
@@ -273,7 +285,7 @@
    routes();
    document.querySelectorAll('.studio-rooms [data-room]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.room)));
    document.querySelectorAll('[data-studio-room]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();navigate(el.dataset.studioRoom)}));
-   $('studio-goals-create').addEventListener('click',()=>$('new').click());
+   $('studio-goals-create').addEventListener('click',createGoal);
    document.querySelectorAll('[data-studio-filter]').forEach(button=>button.addEventListener('click',()=>{
      state.filter=button.dataset.studioFilter;
      document.querySelectorAll('[data-studio-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
@@ -284,7 +296,7 @@
    $('studio-delete-cancel').addEventListener('click',()=>$('studio-delete-dialog').close());
    $('studio-delete-confirm').addEventListener('click',confirmDelete);
    $('studio-goal-picker').addEventListener('change',e=>chooseGoal(e.target.value));
-   $('studio-create-goal').addEventListener('click',()=>{$('new').click();});
+   $('studio-create-goal').addEventListener('click',createGoal);
    $('studio-description-expand').addEventListener('click',()=>{const node=$('studio-strategy-description');const clamped=node.classList.toggle('studio-description-clamped');$('studio-description-expand').textContent=clamped?'Read full objective details':'Collapse objective details';$('studio-description-expand').setAttribute('aria-expanded',String(!clamped));});
    $('studio-complete-milestone').addEventListener('click',completeMilestone);
    const old=$('goals');let timer=null;
