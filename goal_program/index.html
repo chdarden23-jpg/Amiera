@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#560b34"><title>My Goals & Progress | ANEIRA</title>
 <link rel="stylesheet" href="/goals/tracker.css"><link rel="stylesheet" href="/goals/aai.css"><link rel="stylesheet" href="/goals/studio.css">
-<script src="/goals/tracker.js" defer></script><script src="/goals/aai.js" defer></script><script src="/goals/studio.js" defer></script></head>
+<script src="/goals/tracker.js" defer></script><script src="/goals/aai.js" defer></script><script src="/goals/studio.js" defer></script><script src="/goals/planner.js" defer></script></head>
 <body class="aai-match studio-live">
 <div class="studio-shell">
 <header class="studio-brand" aria-label="ANEIRA Daily Tools"><a class="studio-home" href="/dashboard/">Home</a><span class="sr-only">ANEIRA Daily Tools</span></header>
@@ -10,14 +10,14 @@
 <nav class="studio-rooms" aria-label="Goal management"><button type="button" data-room="goals" aria-current="page">My Goals</button><button type="button" data-room="strategy">Goal Plans</button><button type="button" data-room="results">Results</button></nav>
 <p id="studio-error" role="status" aria-live="polite"></p>
 <section class="studio-room" id="studio-goals" aria-labelledby="studio-goals-heading">
-<div class="studio-goals-head"><div><p class="studio-label">YOUR GOAL PORTFOLIO</p><h2 id="studio-goals-heading">Goals &amp; Milestones</h2><p>Every goal has its own plan, milestones, target and measurable progress.</p></div><button class="studio-primary" id="studio-goals-create" type="button">Create New Goal</button></div>
+<div class="studio-goals-head"><div><p class="studio-label">YOUR GOAL PORTFOLIO</p><h2 id="studio-goals-heading">Goals &amp; Milestones</h2><p>Every goal has its own plan, milestones, target and measurable progress.</p></div><div class="studio-goal-entry-actions"><button class="studio-primary" id="studio-goals-plan" type="button">Plan a Goal with ANEIRA</button><button class="studio-secondary" id="studio-goals-create" type="button">Create New Goal</button></div></div>
 <p class="studio-goals-summary" id="studio-goals-summary" aria-live="polite">Loading your goals</p>
 <div class="studio-goal-filters" role="group" aria-label="Filter goals"><button type="button" data-studio-filter="all" aria-pressed="true">All</button><button type="button" data-studio-filter="active" aria-pressed="false">Active</button><button type="button" data-studio-filter="planned" aria-pressed="false">Planned</button><button type="button" data-studio-filter="completed" aria-pressed="false">Completed</button><button type="button" data-studio-filter="archived" aria-pressed="false">Archived</button></div>
 <div id="studio-goals-list" class="studio-goals-list" aria-label="Your saved goals"></div>
 <section class="studio-goal-guide" aria-label="How goal management works"><h3>How the goal system works</h3><p><strong>Set the result.</strong> Define the achievement and its target.</p><p><strong>Build the strategy.</strong> Establish milestones, dependencies and supporting actions.</p><p><strong>Execute the plan.</strong> Use your milestones and link existing routines where useful.</p><p><strong>Measure the outcome.</strong> Compare recorded results with your target and revise your strategy.</p></section>
 </section>
 <section class="studio-room" id="studio-strategy" hidden aria-labelledby="studio-strategy-title"><div class="studio-room-head"><p class="studio-label">YOUR GOAL / YOUR EXECUTION ROADMAP</p><h2 id="studio-strategy-title">Goal Plan &amp; Milestones</h2><p>Define the outcome, sequence your milestones and execute the strategy. Routines are optional supporting actions.</p></div>
-<div class="studio-strategy-tools"><label for="studio-goal-picker">Select an objective</label><select id="studio-goal-picker"></select><button type="button" id="studio-create-goal" class="studio-secondary">Create New Goal</button></div><div class="studio-goal-management-actions"><button type="button" id="studio-edit-goal" class="studio-secondary">Edit Goal &amp; Milestones</button><button type="button" id="studio-delete-goal" class="studio-text-action">Delete Goal</button></div>
+<div class="studio-strategy-tools"><label for="studio-goal-picker">Select an objective</label><select id="studio-goal-picker"></select><button type="button" id="studio-create-goal" class="studio-secondary">Create New Goal</button><button type="button" id="studio-plan-from-strategy" class="studio-secondary">Plan with ANEIRA</button></div><div class="studio-goal-management-actions"><button type="button" id="studio-edit-goal" class="studio-secondary">Edit Goal &amp; Milestones</button><button type="button" id="studio-delete-goal" class="studio-text-action">Delete Goal</button></div>
 <section class="studio-strategy-overview"><p class="studio-label">GOAL DEFINITION &amp; TARGET</p><h3 id="studio-strategy-goal">Select a goal to see the plan</h3><p id="studio-strategy-description" class="studio-description-clamped"></p><button type="button" id="studio-description-expand" class="studio-text-action" hidden aria-expanded="false">Read full objective details</button><p id="studio-strategy-target"></p></section>
 <div id="studio-milestone-list" class="studio-milestones" aria-label="Your milestone roadmap"></div>
 <div class="studio-next-milestone" id="studio-milestone-next"><p class="studio-label">NEXT STEP IN THE GOAL PLAN</p><p id="studio-milestone-name">Select a goal</p><button type="button" id="studio-complete-milestone" class="studio-primary">Record milestone completion</button><p id="studio-milestone-response" role="status"></p></div>
@@ -56,4 +56,33 @@
 </details>
 <p id="form-status" role="status"></p>
 <button class="gold" id="save">Save Goal</button></form></dialog>
+<dialog id="studio-planner-dialog" aria-labelledby="studio-planner-title" class="studio-planner-dialog">
+<div class="studio-planner-head"><h2 id="studio-planner-title">ANEIRA Goal Planning Assistant</h2><button id="studio-planner-close" type="button" class="studio-secondary">Close</button></div>
+<p class="studio-planner-intro">Describe the result you want. ANEIRA prepares an editable milestone plan, identifies relevant saved routines and proposes a supporting routine. You choose what to keep.</p>
+<form id="studio-planner-form">
+<label>What goal do you want to achieve?<textarea id="studio-plan-goal" name="goal" minlength="8" maxlength="260" rows="2" placeholder="Describe the goal you want to accomplish" required></textarea></label>
+<label>What would demonstrate success?<textarea id="studio-plan-result" name="intended_result" maxlength="1200" rows="2" placeholder="Describe the specific, verifiable result"></textarea></label>
+<div class="studio-plan-pair"><label>Goal category<select id="studio-plan-category" name="category"><option value="">ANEIRA suggests a category</option><option value="financial">Finances</option><option value="business">Business</option><option value="learning">Learning and Education</option><option value="career">Career</option><option value="wellness">Wellness</option><option value="household">Household</option><option value="boundaries">Personal Boundaries</option><option value="general">Other</option></select></label><label>Target date (optional)<input id="studio-plan-target" name="target_date" type="date"></label></div>
+<label class="studio-planner-opt"><input type="checkbox" id="studio-plan-checkin" name="checkin_opt_in"> Use today's Daily Check-In numeric signals for optional planning context</label>
+<p class="studio-planner-info">Daily Check-In and Daily Routines / Daily Check-Off remain separate. No personal journal text is read.</p>
+<button class="studio-primary studio-plan-wide" id="studio-plan-generate" type="submit">Develop My Goal Plan</button>
+</form>
+<section id="studio-plan-preview" hidden aria-label="Review proposed goal plan">
+<h3>Review Your Proposed Plan</h3><p>No goal or routine is saved until you approve it.</p>
+<p id="studio-plan-method" class="studio-planner-info"></p>
+<label>Goal title<input id="studio-plan-edit-title" maxlength="260"></label>
+<label>Goal description<input id="studio-plan-edit-result" maxlength="1200"></label>
+<label>Milestones — edit each line<textarea id="studio-plan-steps" rows="8" maxlength="3600"></textarea></label>
+<p id="studio-plan-measurement" class="studio-planner-info"></p>
+<fieldset id="studio-plan-routine-links"><legend>Link Existing Routines (optional)</legend><div id="studio-plan-matches"></div></fieldset>
+<details class="studio-plan-new-routine"><summary>Build a New Supporting Routine (optional)</summary><p>This creates a routine in the existing Daily Routines / Daily Check-Off system.</p>
+<label>Routine name<input id="studio-plan-routine-name" maxlength="120"></label>
+<label>Routine actions — one per line<textarea id="studio-plan-routine-steps" rows="4"></textarea></label>
+<button type="button" class="studio-secondary" id="studio-plan-create-routine">Create Supporting Routine</button><p id="studio-plan-routine-status" role="status"></p>
+</details>
+<p id="studio-plan-review-notes" class="studio-planner-info"></p>
+<button type="button" class="studio-primary studio-plan-wide" id="studio-plan-save">Approve and Create Goal</button>
+</section>
+<p id="studio-plan-status" role="status" aria-live="polite"></p>
+</dialog>
 <dialog id="studio-delete-dialog" aria-labelledby="studio-delete-title" class="studio-delete-dialog"><h2 id="studio-delete-title">Delete This Goal?</h2><p id="studio-delete-name"></p><p>Deleting removes this goal, its milestones, goal-specific measurements and progress records. Your Daily Routines and Daily Check-In records remain unchanged.</p><p id="studio-delete-error" role="status"></p><div class="studio-delete-actions"><button type="button" id="studio-delete-cancel" class="studio-secondary">Cancel</button><button type="button" id="studio-delete-confirm" class="studio-primary">Delete Goal Permanently</button></div></dialog></body></html>
