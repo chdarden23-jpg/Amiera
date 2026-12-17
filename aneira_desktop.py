@@ -10,6 +10,7 @@ _RESPONSIVE_LINK = '<link rel="stylesheet" href="/static/aneira_responsive.css">
 _DESKTOP_LINK = '<link rel="stylesheet" href="/static/aneira_desktop.css" media="(min-width: 1200px)">'
 _VIEWPORT_TAG = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
 _THEME_TAG = '<meta name="theme-color" content="#2D1E3E">'
+_CHECKIN_THEME_TAG = '<meta name="theme-color" content="#F4CFDD">'
 _HTML = re.compile(r"<html\b[^>]*>", re.IGNORECASE)
 _HEAD_END = re.compile(r"</head\s*>", re.IGNORECASE)
 _TITLE_END = re.compile(r"</title\s*>", re.IGNORECASE)
@@ -41,8 +42,9 @@ def add_desktop_layout(html: str, name: str) -> str:
         )
     if not _HTML.search(html):
         return html
+    theme_tag = _CHECKIN_THEME_TAG if name in {"dashboard-daily-checkin", "dashboard-daily-check-in"} else _THEME_TAG
     # A second installer pass must leave approved HTML byte-for-byte unchanged.
-    if (all(tag in html for tag in (_VIEWPORT_TAG, _THEME_TAG, _RESPONSIVE_LINK, _DESKTOP_LINK))
+    if (all(tag in html for tag in (_VIEWPORT_TAG, theme_tag, _RESPONSIVE_LINK, _DESKTOP_LINK))
             and "data-aneira-layout=" in _HTML.search(html).group(0)):
         return html
 
@@ -56,7 +58,7 @@ def add_desktop_layout(html: str, name: str) -> str:
     for meta in (_VIEWPORT_META, _THEME_META, _RESPONSIVE_META, _DESKTOP_META):
         html = meta.sub("", html)
     insertion = "\n".join((
-        _VIEWPORT_TAG, _THEME_TAG, _RESPONSIVE_LINK, _DESKTOP_LINK
+        _VIEWPORT_TAG, theme_tag, _RESPONSIVE_LINK, _DESKTOP_LINK
     )) + "\n"
     position = _HEAD_END.search(html)
     if position:

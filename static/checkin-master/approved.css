@@ -163,3 +163,41 @@ html body .checkin-shell[data-checkin-master] .field textarea{
 @media(min-width:701px) and (max-height:950px){
  html body .checkin-shell[data-checkin-master]{gap:8px;padding-block:14px}
 }
+
+/* Final approved finish: blush edge-to-edge, quiet writing copy, readable gold rims. */
+html[data-aneira-layout]:has(.checkin-shell[data-checkin-master]),
+html:has(.checkin-shell[data-checkin-master]) body{
+  background-color:#F4CFDD!important;
+}
+html:has(.checkin-shell[data-checkin-master]){
+  --checkin-rim-visible:linear-gradient(145deg,#fce1a4 0%,#cb974e 21%,#9d5e24 41%,#fff0b4 64%,#b87933 84%,#e3b56d 100%);
+  --checkin-bubble-polish:inset 0 1px 0 #fff6eaaa,inset 0 -1px 0 #a4612958,0 1px 3px #96532845;
+}
+html body .checkin-shell[data-checkin-master] .field :is(#other-feeling,#custom-focus,#reflection,#sleep-hours,#sleep-quality){
+  font-size:13px!important;line-height:1.32!important;font-weight:400!important;
+}
+html body .checkin-shell[data-checkin-master] .field :is(#other-feeling,#custom-focus,#reflection)::placeholder{
+  color:#80536c!important;font-family:inherit!important;font-size:inherit!important;
+  font-weight:400!important;line-height:inherit!important;opacity:1!important;
+}
+html[data-aneira-layout] body .checkin-shell[data-checkin-master] :is(.chip,.option-trigger,.patterns-btn,.app-back):not([aria-pressed="true"]),
+html[data-aneira-layout] body .choice-dialog :is(.chip,.choice-close):not([aria-pressed="true"]){
+  border:1.5px solid transparent!important;
+  background:var(--checkin-blush) padding-box,var(--checkin-rim-visible) border-box!important;
+  box-shadow:var(--checkin-bubble-polish)!important;
+}
+html[data-aneira-layout] body .checkin-shell[data-checkin-master] .chip[aria-pressed="true"],
+html[data-aneira-layout] body .choice-dialog .chip[aria-pressed="true"]{
+  border:1.5px solid transparent!important;
+  background:var(--checkin-chosen) padding-box,var(--checkin-rim-visible) border-box!important;
+  box-shadow:var(--checkin-bubble-polish),inset 0 -3px 6px #6d1f5175!important;
+}
+html[data-aneira-layout] body .checkin-shell[data-checkin-master] #submit,
+html[data-aneira-layout] body .choice-dialog .choice-done{
+  border:1.5px solid transparent!important;background:var(--metal) padding-box,var(--checkin-rim-visible) border-box!important;
+  box-shadow:var(--checkin-bubble-polish),0 2px 5px #925b334a!important;
+}
+html body .checkin-shell[data-checkin-master] .field :is(#other-feeling,#custom-focus,#reflection,#sleep-hours,#sleep-quality){
+  border:1.5px solid transparent!important;
+  background:linear-gradient(151deg,#FFF8E8 0%,#F8E7EE 52%,#EBD0E7 100%) padding-box,var(--checkin-rim-visible) border-box!important;
+}
