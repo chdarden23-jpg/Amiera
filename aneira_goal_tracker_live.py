@@ -268,6 +268,53 @@ def install(app,storage,membership):
               'note':lg.note,'timestamp':now})
         return {'saved':True}
 
+    @router.delete('/api/goal-tracker/{gid}')
+    def delete_goal(gid: str, req: Request):
+        """Delete only this member's verified mainstream goal and goal-owned evidence.
+
+        The independent Daily Routine and Daily Check-In records are never erased.
+        Auxiliary goal evidence is removed before the goal record, so retries can
+        safely finish cleanup if an underlying store operation fails.
+        """
+        uid=member(req)
+        protect(req)
+        saved=record(uid,gid)
+        if not callable(getattr(storage,'erase',None)):
+            raise HTTPException(503,'Goal deletion is unavailable on this storage adapter')
+        dependent_kinds=(
+            UPDATE,
+            'dashboard_goal_aai_measurement',
+            'dashboard_goal_aai_barrier',
+            'dashboard_goal_aai_decision',
+            'dashboard_goal_aai_version',
+        )
+        related={}
+        for kind in dependent_kinds:
+            related[kind]=[
+                row['key'] for row in _scoped(storage.list_records(uid,kind))
+                if row['data'].get('goal_id')==gid and row.get('key')
+            ]
+        routines={
+            r['key']:r['data'] for r in _scoped(storage.list_records(uid,ROUTINE))
+        }
+        for rid in _routine_ids(saved):
+            routine=routines.get(rid)
+            if not routine:
+                continue
+            links=routine.get('links')
+            if not isinstance(links,dict):
+                continue
+            ids=links.get('goal_ids')
+            if not isinstance(ids,list) or gid not in ids:
+                continue
+            new_links={**links,'goal_ids':[x for x in ids if x!=gid]}
+            storage.save(uid,ROUTINE,rid,{**routine,'links':new_links})
+        for kind,keys in related.items():
+            for key in keys:
+                storage.erase(uid,kind,key)
+        storage.erase(uid,GOAL,gid)
+        return {'deleted':True,'goal_id':gid}
+
     from aneira_aai.bridge import install_achievement_intelligence
     install_achievement_intelligence(router, storage, member, protect, record)
 
