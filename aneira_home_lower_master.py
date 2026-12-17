@@ -47,10 +47,10 @@ ACCOUNT_CSS = r"""
 /* ANEIRA_ACCOUNT_RELOCATION_20261216 — presentation relocation only; original images unchanged. */
 .aneira-member-home .am-account-nav { display:none; }
 .aneira-member-home .am-lower-viewport {
-  width:min(80%, 680px); margin-inline:auto; overflow:hidden;
+  width:51.5%; margin-inline:auto; overflow:hidden;
 }
 .aneira-member-home .am-lower-viewport .am-lower-display {
-  width:200%; max-width:none; container-type:inline-size;
+  width:194.1747572815534%; max-width:none; container-type:inline-size;
 }
 html:not([data-aneira-account-view]) .aneira-member-home .am-lower-master #personal-records,
 html:not([data-aneira-account-view]) .aneira-member-home .am-lower-master .am-lower-foot,
@@ -65,7 +65,11 @@ html[data-aneira-account-view] .aneira-member-home .am-account-nav {
 }
 html[data-aneira-account-view] .aneira-member-home .am-account-nav h1 {margin:0;font:400 clamp(24px,5vw,36px)/1.2 Georgia,serif;}
 html[data-aneira-account-view] .aneira-member-home .am-account-nav a {color:inherit;font:400 18px/1.2 Georgia,serif;}
-html[data-aneira-account-view] .aneira-member-home .am-lower-viewport .am-lower-display { transform:translateX(-50%); }
+/* Show each original board at its original scale, without the adjacent lotus or other board. */
+html:not([data-aneira-account-view]) .aneira-member-home .am-lower-viewport .am-lower-headings {clip-path:inset(0 54.5% 0 0);}
+html[data-aneira-account-view] .aneira-member-home .am-lower-viewport {width:48.5%;}
+html[data-aneira-account-view] .aneira-member-home .am-lower-viewport .am-lower-display {width:206.1855670103093%; transform:translateX(-51.5%);}
+html[data-aneira-account-view] .aneira-member-home .am-lower-viewport .am-lower-headings {clip-path:inset(0 0 0 57%);}
 html[data-aneira-account-view] .aneira-member-home .am-lower-master #am-activity,
 html[data-aneira-account-view] .aneira-member-home .am-lower-master .am-bottom-grid > .am-panel:has(#am-activity) {display:none!important;}
 html[data-aneira-account-view] .aneira-member-home .am-lower-master #personal-records {margin-top:12px!important;}
