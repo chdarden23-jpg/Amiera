@@ -153,3 +153,52 @@ body[data-sessions-master] textarea:focus-visible { box-shadow:inset 0 0 0 1px #
 
 body[data-sessions-master] #master-prompt-select:disabled { opacity:.68; }
 body[data-sessions-master] section.sm-sheet { margin:0; }
+
+/* Restore the native Home and History navigation on the Sessions Hub only. */
+body[data-sessions-master=hub] {
+  min-height:100svh;
+  background:radial-gradient(ellipse at 66% 18%,#641341 0%,transparent 57%),
+             linear-gradient(156deg,#3d0b2c,#260920 70%,#180619);
+}
+body[data-sessions-master=hub] > main {
+  width:min(100%,550px);
+  margin-inline:auto;
+}
+body[data-sessions-master=hub] > main > header {
+  display:flex !important;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:calc(7px + env(safe-area-inset-top,0px)) 14px 7px;
+  margin:0;
+  min-height:50px;
+  border:0;
+  background:linear-gradient(172deg,#4e1135,#290a22 68%,#451033);
+}
+body[data-sessions-master=hub] > main > header .heading {display:contents;}
+body[data-sessions-master=hub] > main > header .heading > div {display:none;}
+body[data-sessions-master=hub] > main > header :is(.back,#history-toggle) {
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  min-width:62px;
+  justify-content:center;
+  margin:0;
+  padding:4px 12px;
+  border:1px solid #d6ac64;
+  border-radius:999px;
+  color:#fff0d4;
+  background:linear-gradient(160deg,#631f4e,#361029 64%,#4a1734);
+  box-shadow:inset 0 1px 0 #ebc68052;
+  font:600 15px/1.2 Georgia,serif;
+  text-decoration:none;
+}
+body[data-sessions-master=hub] > main > header :is(.back,#history-toggle):focus-visible {
+  outline:2px solid #fff4ce;
+  outline-offset:2px;
+}
+@media (min-width:760px) and (min-height:620px) {
+  body[data-sessions-master=hub] > main {
+    width:min(550px,calc((100svh - 57px) * .5625));
+  }
+}

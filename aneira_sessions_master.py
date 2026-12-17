@@ -19,8 +19,10 @@ def install_sessions_master(root: Path) -> None:
     # the new visual controls alongside them, using the same existing IDs and handlers.
     html=root/'interactive_journal.html'
     page=html.read_text()
-    link='<link rel="stylesheet" href="/interactive-journaling/design/master.css?v=1217a">'
-    page=_replace(page,'</head>',link+'<script defer src="/interactive-journaling/design/master.js?v=1217a"></script>\n</head>')
+    link='<link rel="stylesheet" href="/interactive-journaling/design/master.css?v=1217b">'
+    page=_replace(page,'</head>',link+'<script defer src="/interactive-journaling/design/master.js?v=1217b"></script>\n</head>')
+    page=_replace(page,'>← Core Tools</a>','>Home</a>')
+    page=_replace(page,'aria-controls="history-panel">Sessions</button>','aria-controls="history-panel">Journal History</button>')
     page=_replace(page,'</main>',(assets/'controls.html').read_text()+'\n</main>')
     html.write_text(page,encoding='utf-8')
     # Small hook points; all provider, free conversation, audio, and history code stays native.
@@ -28,6 +30,9 @@ def install_sessions_master(root: Path) -> None:
     src=js.read_text()
     src=_replace(src,'  updateSessionControls(s);\n}', '  updateSessionControls(s);\n  document.dispatchEvent(new CustomEvent("aneira:journal-render", {detail:s}));\n}')
     src=_replace(src,"  $('notice').textContent='';\n}\nasync function begin", "  $('notice').textContent='';\n  document.dispatchEvent(new Event('aneira:journal-hub'));\n}\nasync function begin")
+    src=_replace(src,"    $('history-toggle').setAttribute('aria-expanded',String(show));",
+                 "    $('history-toggle').setAttribute('aria-expanded',String(show));\n"
+                 "    if(show&&document.body.dataset.sessionsMaster==='hub')showHistoryPanel();")
     js.write_text(src,encoding='utf-8')
     routes=root/'interactive_journal_routes.py'
     api=routes.read_text()
@@ -48,11 +53,15 @@ def sessions_master_asset(asset:str,user:int=Depends(member)):
     api=_replace(api,"    elif mode=='guided':first=opening(topic,checkin)",
     """    elif mode=='guided':
         first=opening(topic,checkin)
-        if p.prompted and _guided_checkin_context(checkin):
-            try:first=_prompted_guided_question(topic,[],checkin)
-            except JournalAIUnavailable:
-                # Keep the existing native topic opening and do not mark fallback personalized.
-                checkin=None""")
+        if p.prompted:
+            guided_choices, guided_personalized, guided_unavailable = _guided_initial_choices(topic, checkin)
+            first=guided_choices[0]""")
+    api=_replace(api,"    persist(user,s);return s\n@router.get('/api/interactive-journaling/sessions/{sid}')",
+    """    if mode=='guided' and p.prompted:
+        s.update(guided_prompt_choices=guided_choices, guided_prompt_unavailable=guided_unavailable,
+                 guided_context_opt_in=p.checkin_match, checkin_matched=guided_personalized)
+    persist(user,s);return s
+@router.get('/api/interactive-journaling/sessions/{sid}')""")
     api=_replace(api,"def new_prompt(sid:str,request:Request,user:int=Depends(member)):","def new_prompt(sid:str,request:Request,p:PromptRefresh|None=None,user:int=Depends(member)):")
     api=_replace(api,"    # Preserve the original Guided behavior and valid alternating Gemini history.",
     """    if p and p.prompted:
@@ -60,12 +69,26 @@ def sessions_master_asset(asset:str,user:int=Depends(member)):
         if p.checkin_match:
             rows=storage.list_records(user,'dashboard_checkin')
             if rows:checkin=rows[0].get('data')
-        previous=[t['text'] for t in s['turns'] if t.get('role')=='assistant']
-        try:question=_prompted_guided_question(s['topic'],previous,checkin)
-        except JournalAIUnavailable as exc:raise HTTPException(503,str(exc))
-        s['turns'].append({'role':'assistant','text':question,'angle':'opening','at':now})
+        reset=p.reset_choices or bool(s.get('guided_context_opt_in',False)) != p.checkin_match
+        previous=[] if reset else list(s.get('guided_prompt_choices') or [t['text'] for t in s['turns'] if t.get('role')=='assistant'])
+        try:
+            original=opening(s['topic'])
+            keep_original=not _guided_checkin_context(checkin) and original not in previous
+            questions=_guided_prompt_batch(s['topic'],previous+([original] if keep_original else []),checkin)
+            if keep_original:questions=[original]+questions
+        except JournalAIUnavailable as exc:
+            if not reset:
+                raise HTTPException(503,str(exc)) from None
+            questions=[opening(s['topic'])]
+            unavailable=True
+        else:
+            unavailable=False
+        s['guided_prompt_choices']=previous+questions
+        s['guided_prompt_unavailable']=unavailable
+        s['guided_context_opt_in']=p.checkin_match
+        s['checkin_matched']=bool(_guided_checkin_context(checkin)) and not unavailable
+        s['guided_next_prompt']=questions[0]
         s['updated_at']=now
-        s['checkin_matched']=bool(_guided_checkin_context(checkin))
         persist(user,s);return s
     # Preserve the original Guided behavior and valid alternating Gemini history.""")
     api=_replace(api,"class Finish(BaseModel):takeaway:str=Field(default='',max_length=5000)",
@@ -81,6 +104,8 @@ def sessions_master_asset(asset:str,user:int=Depends(member)):
             if not p.journal_text.strip():
                 raise HTTPException(422,'Write a response before saving.')
             available={t['text'] for t in s['turns'] if t.get('role')=='assistant' and t.get('text')}
+            if s.get('mode')=='guided' and 'guided_prompt_choices' in s:
+                available=set(s['guided_prompt_choices'])
             if not p.selected_prompt or p.selected_prompt not in available:
                 raise HTTPException(422,'Choose a question from this journal.')
             stamp=time.time()

@@ -16,23 +16,74 @@ def _guided_checkin_context(checkin):
         context['sleep_quality'] = checkin['sleep_quality']
     return context
 
-def _prompted_guided_question(topic, previous, checkin=None):
-    request = ("Return one standalone reflective journal question about the member's chosen topic. "
-               "Ask a question only, without an introduction or conversational reply. "
-               "Do not repeat a previous question or disclose any check-in scores. "
-               "Chosen topic: " + topic + ".")
-    if previous:
-        request += "\nPrevious questions, for avoiding repeats only: " + json.dumps(previous[-8:], ensure_ascii=False)
+def _guided_prompt_key(value):
+    return ' '.join(value.casefold().split()).rstrip('?').strip()
+
+
+def _guided_prompt_batch(topic, previous, checkin=None):
+    # Reuse the native transport and credential/model configuration. Guided
+    # questions are generated together, not treated as chat messages or turns.
+    from interactive_journal_engine import _generate_journal_payload, _journal_system_for
     context = _guided_checkin_context(checkin)
+    instruction = _journal_system_for(topic, mode='guided') + (
+        "\nThis is a Guided chooser bank of independent alternatives. Only one selected "
+        "question is shown at a time; this is not a conversational turn. Apply the usual "
+        "Guided governing instructions to each individual question. Return a JSON array "
+        "of exactly six distinct standalone questions on the selected topic. Each "
+        "question should approach a different aspect of that topic and be immediately "
+        "usable as a written journaling prompt. Do not give advice, assumptions, "
+        "diagnoses or commentary. Use the optional Daily Check-In only for relevance; "
+        "never quote or give check-in scores. Do not repeat supplied prior questions."
+    )
+    contents = {'topic': topic, 'previous_questions': previous[-24:]}
     if context:
-        request += "\nOptional latest Daily Check-In context for choosing a relevant question: " + json.dumps(context, ensure_ascii=False)
-    question = reply(request, [], topic, mode='guided')['text']
-    used = {' '.join(q.casefold().split()) for q in previous}
-    if ' '.join(question.casefold().split()) in used:
-        raise JournalAIUnavailable('A different question was not available. Please try again.')
-    return question
+        contents['optional_daily_checkin'] = context
+    data = _generate_journal_payload({
+        'systemInstruction': {'parts': [{'text': instruction}]},
+        'contents': [{'role': 'user', 'parts': [{'text': json.dumps(contents, ensure_ascii=False)}]}],
+        'generationConfig': {
+            'temperature': 0.65, 'maxOutputTokens': 1200, 'responseMimeType': 'application/json',
+            'responseSchema': {'type': 'ARRAY', 'items': {'type': 'STRING'}},
+        },
+    })
+    seen = {_guided_prompt_key(q) for q in previous}
+    options = []
+    try:
+        items = data['candidates'][0]['content']['parts']
+        raw = ''.join(part.get('text', '') for part in items if not part.get('thought', False))
+        values = json.loads(raw)
+        if not isinstance(values, list):
+            raise ValueError
+    except (KeyError, IndexError, ValueError, TypeError, AttributeError):
+        raise JournalAIUnavailable('More questions are temporarily unavailable. Try Different Question again.') from None
+    for value in values:
+        if not isinstance(value, str):
+            continue
+        question = ' '.join(value.split())
+        key = _guided_prompt_key(question)
+        if not (12 <= len(question) <= 360 and question.endswith('?')) or key in seen:
+            continue
+        options.append(question)
+        seen.add(key)
+        if len(options) == 6:
+            break
+    if len(options) < 2:
+        raise JournalAIUnavailable('More questions are temporarily unavailable. Try Different Question again.')
+    return options
+
+
+def _guided_initial_choices(topic, checkin):
+    try:
+        original = opening(topic)
+        contextual = bool(_guided_checkin_context(checkin))
+        options = _guided_prompt_batch(topic, [] if contextual else [original], checkin)
+        return options if contextual else [original] + options, contextual, False
+    except JournalAIUnavailable:
+        # Never mislabel the pre-existing opening as personalized or generated.
+        return [opening(topic)], False, True
+
 
 class PromptRefresh(BaseModel):
     prompted: bool = False
     checkin_match: bool = False
-
+    reset_choices: bool = False

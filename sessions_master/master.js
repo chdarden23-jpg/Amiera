@@ -44,12 +44,14 @@
   const notice=by("notice");
   let activeMode = "hub", shownId=null, shownPrompt="";
   function syncPrompt(s, prefer="") {
-    const choices=[...new Set((s.turns||[]).filter(t=>t.role==="assistant"&&t.text).map(t=>t.text))];
-    const selected=s.journal_entry?.prompt || (prefer&&choices.includes(prefer)?prefer:null) || choices.at(-1) || "";
+    const guided=s.mode==="guided" && Array.isArray(s.guided_prompt_choices);
+    const choices=[...new Set(guided?s.guided_prompt_choices:(s.turns||[]).filter(t=>t.role==="assistant"&&t.text).map(t=>t.text))];
+    const selected=s.journal_entry?.prompt || (prefer&&choices.includes(prefer)?prefer:null)
+      || (guided?(s.guided_next_prompt||choices[0]):choices.at(-1)) || "";
     const start=document.createElement("option"); start.value="";start.textContent="Select a prompt";
     const items=choices.map(q=>{const o=document.createElement("option");o.value=q;o.textContent=q;return o});
     options.replaceChildren(start,...items);
-    options.value=activeMode==="guided"&&!s.completed?"":selected;
+    options.value=selected;
     shownPrompt=selected;
     question.textContent=selected;
     question.classList.toggle("is-empty",!selected);
@@ -70,8 +72,13 @@
       shownId=s.id;
       entry.value=s.journal_entry?.response||"";
     }
-    if (activeMode==="guided") topic.value=s.topic;
+    if (activeMode==="guided") {
+      topic.value=s.topic;
+      if(typeof s.guided_context_opt_in==="boolean")match.checked=s.guided_context_opt_in;
+    }
     syncPrompt(s);
+    if(activeMode==="guided"&&s.guided_prompt_unavailable&&!s.completed)
+      notice.textContent="More questions are temporarily unavailable. Try Different Question again.";
     entry.readOnly=!!s.completed;
     topic.disabled=!!s.completed;
     match.disabled=!!s.completed;
@@ -92,7 +99,7 @@
     by("setup").hidden=true;by("session").hidden=false;
     free.hidden=true;prompted.hidden=false;
     shownId=null;shownPrompt="";
-    topic.disabled=false;match.disabled=false;
+    topic.disabled=false;match.disabled=false;match.checked=false;
     if(![...topic.options].some(o=>o.value==="")){const placeholder=new Option("Choose a topic","");placeholder.disabled=true;topic.prepend(placeholder)}
     topic.value="";
     entry.hidden=false;entry.readOnly=false;entry.value="";
@@ -101,19 +108,43 @@
     buttons.filter(b=>["different","choose","prompt-save"].includes(b.dataset.smAction)).forEach(b=>b.disabled=true);
     question.textContent="";question.classList.add("is-empty");
   }
+  async function withGuidedLoading(action) {
+    question.setAttribute("aria-busy","true");
+    question.classList.remove("is-empty");
+    question.textContent="Loading questions…";
+    try{return await action()}
+    finally{
+      question.removeAttribute("aria-busy");
+      if(question.textContent==="Loading questions…"){
+        question.textContent=shownPrompt;
+        question.classList.toggle("is-empty",!shownPrompt);
+      }
+    }
+  }
   async function startPrompt(mode) {
     const payload={mode,prompted:true,checkin_match:mode==="guided"&&match.checked};
     if(mode==="guided"){if(!topic.value)return;payload.topic=topic.value}
-    const opened=await api("/api/interactive-journaling/sessions",{method:"POST",body:JSON.stringify(payload)});
-    render(opened);
+    const open=async()=>render(await api("/api/interactive-journaling/sessions",{method:"POST",body:JSON.stringify(payload)}));
+    if(mode==="guided")await withGuidedLoading(open);
+    else await open();
   }
-  async function refreshPrompt() {
+  async function refreshPrompt(resetChoices=false) {
     if(!current||current.completed)return;
+    if(activeMode==="guided"&&!resetChoices&&Array.isArray(current.guided_prompt_choices)){
+      const choices=current.guided_prompt_choices;
+      const idx=choices.indexOf(shownPrompt);
+      if(idx>=0&&idx<choices.length-1){
+        shownPrompt=choices[idx+1];
+        options.value=shownPrompt;question.textContent=shownPrompt;
+        return;
+      }
+    }
     const path="/api/interactive-journaling/sessions/"+encodeURIComponent(current.id);
-    const updated=await api(path+(activeMode==="guided"?"/new-prompt":"/choose-prompt"),{
-      method:"POST",body:JSON.stringify({prompted:true,checkin_match:activeMode==="guided"&&match.checked})
-    });
-    render(updated);
+    const fetch=async()=>render(await api(path+(activeMode==="guided"?"/new-prompt":"/choose-prompt"),{
+      method:"POST",body:JSON.stringify({prompted:true,checkin_match:activeMode==="guided"&&match.checked,reset_choices:resetChoices})
+    }));
+    if(activeMode==="guided")await withGuidedLoading(fetch);
+    else await fetch();
   }
   async function savePrompt() {
     if(!current||current.completed||!shownPrompt)return;
@@ -130,7 +161,7 @@
     run(()=>startPrompt("guided"));
   });
   options.addEventListener("change",()=>{if(options.value){shownPrompt=options.value;question.textContent=shownPrompt}});
-  match.addEventListener("change",()=>{if(activeMode==="guided"&&current&&!current.completed)run(refreshPrompt)});
+  match.addEventListener("change",()=>{if(activeMode==="guided"&&current&&!current.completed)run(()=>refreshPrompt(true))});
   document.addEventListener("aneira:journal-render",e=>renderMaster(e.detail));
   document.addEventListener("aneira:journal-hub",()=>{
     activeMode="hub";body.dataset.sessionsMaster="hub";shownId=null;shownPrompt="";entry.value="";
@@ -154,7 +185,7 @@
     if(action==="free-new"){by("freestyle-new").click();return}
     if(action==="free-save"){by("complete").click();return}
     if(action==="prompt-new"){if(activeMode==="guided")freshGuided();else run(()=>startPrompt("gratitude"));return}
-    if(action==="different"||action==="choose"){run(refreshPrompt);return}
+    if(action==="different"||action==="choose"){run(()=>refreshPrompt());return}
     if(action==="prompt-save"){run(savePrompt)}
   });
   // Native composer, settings, and saved history remain mounted for Freestyle.
