@@ -23,7 +23,7 @@ output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#FAF8F5}c
 
 /* Separate member landing and individual session views, using ANEIRA palette. */
 #hubBack{display:block;text-align:center;color:#E5BF75;margin:0 0 20px;font:500 18px Garamond,Georgia,serif}
-#hubBack[hidden]{display:none}body[data-view="tool"] #toolLinks{display:none}body[data-view="tool"] #ratings,body[data-view="tool"] #recommend,body[data-view="tool"] #selection>details>p{display:none}
+#hubBack[hidden]{display:none}body[data-view="tool"] #toolLinks{display:none}body[data-view="tool"] #ratings,body[data-view="tool"] #recommend,body[data-view="tool"] #selection>details>p:not(#status){display:none}
 #toolLinks a{min-height:100px;background:radial-gradient(ellipse at 50% 0%,#6A337A66,transparent 68%),linear-gradient(145deg,#38113E,#210F2C);border-radius:28px;box-shadow:0 10px 26px #11051B77,inset 0 1px 1px #E6BA6577;color:#FFF1E8}
 #toolLinks a:nth-child(4n+2),#toolLinks a:nth-child(4n+3){background:linear-gradient(145deg,#FFF1E8,#F7F1E7 60%,#E6D2BA);color:#3B1242}
 #toolLinks a:focus-visible{outline:2px solid #FFF0B3;outline-offset:4px}
