@@ -41,7 +41,7 @@
   $('capacity').textContent=model.capacity.rationale;
   const cards=new Map(model.cards.map(c=>[c.goal_id,c]));
   const list=model.goals.filter(g=>g.section===tab);
-  if(!list.length)root.append(node('p','No '+tab+' goals.','panel'));
+  if(!list.length)root.append(node('p','No '+(tab==='someday'?'planned':tab)+' goals.','panel'));
   for(const g of list){
    const r=g.record,c=cards.get(g.id),panel=node('article',undefined,'panel');
    const head=node('div',undefined,'goal-head');head.append(node('h2',r.title),button('Edit',()=>open(g)));panel.append(head);
@@ -65,7 +65,7 @@
     if(tab==='active'){
      const actions=node('div',undefined,'actions');actions.append(button('Log completion',()=>log(g,{status:'completed'}),'gold'));
      if(c?.can_toggle_low_capacity)actions.append(button('Log low-capacity step',()=>log(g,{status:'low_capacity'})));
-     actions.append(button('Pause for today',()=>log(g,{status:'paused'})));panel.append(actions);
+     actions.append(button('Defer action',()=>log(g,{status:'paused'})));panel.append(actions);
     }
    }
    root.append(panel);
