@@ -168,7 +168,7 @@ def add_action(store,uid,mid,title,depends_on,estimated_minutes):
         return {"saved":True,"action":a}
 
 
-def update_action(store,uid,aid,changes,delete=False):
+def update_action(store,uid,aid,changes,delete=False,execution_day=None):
     with transaction(store,uid) as tx:
         gid,g,m,a=locate(tx,"action",aid)
         if g.get("status")=="completed" or m.get("done"):raise HTTPException(409,"Completed milestone.")
@@ -198,7 +198,7 @@ def update_action(store,uid,aid,changes,delete=False):
                 event_key=uuid.uuid5(uuid.NAMESPACE_URL,f"achievement:{uid}:{aid}:{request_id}").hex
                 event={"scope":"mainstream","goal_id":gid,"milestone_id":m["id"],"action_id":aid,
                        "progress":v,"note":str(changes.get("note") or "")[:3000],"request_id":request_id,
-                       "local_date":date.today().isoformat()}
+                       "local_date":execution_day or date.today().isoformat()}
                 existing=tx.get("dashboard_goal_achievement_execution",event_key)
                 if existing:
                     if any(existing.get(k)!=event[k] for k in ("action_id","progress","note","request_id")):raise HTTPException(409,"Execution request ID conflict.")

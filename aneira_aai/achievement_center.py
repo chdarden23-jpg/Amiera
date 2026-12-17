@@ -187,6 +187,9 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     def action_complete(aid:str,changes:dict,req:Request):
         return update_action(storage,uid_write(req),aid,{"progress":100,"request_id":changes.get("request_id"),"note":changes.get("note","")})
 
+    from .daily_execution import install_daily_execution
+    install_daily_execution(router,storage,member,protect)
+
     @router.get("/api/achievement/routines")
     def routines(req:Request):
         return {"routines":scoped(storage,member(req),ROUTINE)}
