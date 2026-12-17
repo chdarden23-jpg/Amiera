@@ -19,8 +19,8 @@ def install_sessions_master(root: Path) -> None:
     # the new visual controls alongside them, using the same existing IDs and handlers.
     html=root/'interactive_journal.html'
     page=html.read_text()
-    link='<link rel="stylesheet" href="/interactive-journaling/design/master.css?v=1217b">'
-    page=_replace(page,'</head>',link+'<script defer src="/interactive-journaling/design/master.js?v=1217b"></script>\n</head>')
+    link='<link rel="stylesheet" href="/interactive-journaling/design/master.css?v=1217c">'
+    page=_replace(page,'</head>',link+'<script defer src="/interactive-journaling/design/master.js?v=1217c"></script>\n</head>')
     page=_replace(page,'>← Core Tools</a>','>Home</a>')
     page=_replace(page,'aria-controls="history-panel">Sessions</button>','aria-controls="history-panel">Journal History</button>')
     page=_replace(page,'</main>',(assets/'controls.html').read_text()+'\n</main>')
@@ -62,35 +62,51 @@ def sessions_master_asset(asset:str,user:int=Depends(member)):
                  guided_context_opt_in=p.checkin_match, checkin_matched=guided_personalized)
     persist(user,s);return s
 @router.get('/api/interactive-journaling/sessions/{sid}')""")
+    # Enforce mode on the server as well as in the composer. Older clients
+    # must not send prompted journal writing to the conversational provider.
+    api=_replace(api,"    origin(request);s=load(user,sid)\n    if s['completed']:raise HTTPException(409,'This session is complete')\n    message=p.message.strip()",
+                 "    origin(request);s=load(user,sid)\n"
+                 "    if s.get('mode')!='freestyle':raise HTTPException(409,'This journal is prompt-only. Use Finish & Save.')\n"
+                 "    if s['completed']:raise HTTPException(409,'This session is complete')\n    message=p.message.strip()")
+    api=_replace(api,"""    else:
+        try:next_turn=reply(message,candidate_turns,s['topic'],mode=s.get('mode','guided'),initial_prompt=s.get('initial_prompt',''))
+        except JournalAIUnavailable as exc:raise HTTPException(503,str(exc))
+""","")
     api=_replace(api,"def new_prompt(sid:str,request:Request,user:int=Depends(member)):","def new_prompt(sid:str,request:Request,p:PromptRefresh|None=None,user:int=Depends(member)):")
     api=_replace(api,"    # Preserve the original Guided behavior and valid alternating Gemini history.",
-    """    if p and p.prompted:
-        checkin=None
-        if p.checkin_match:
-            rows=storage.list_records(user,'dashboard_checkin')
-            if rows:checkin=rows[0].get('data')
-        reset=p.reset_choices or bool(s.get('guided_context_opt_in',False)) != p.checkin_match
-        previous=[] if reset else list(s.get('guided_prompt_choices') or [t['text'] for t in s['turns'] if t.get('role')=='assistant'])
-        try:
-            original=opening(s['topic'])
-            keep_original=not _guided_checkin_context(checkin) and original not in previous
-            questions=_guided_prompt_batch(s['topic'],previous+([original] if keep_original else []),checkin)
-            if keep_original:questions=[original]+questions
-        except JournalAIUnavailable as exc:
-            if not reset:
-                raise HTTPException(503,str(exc)) from None
-            questions=[opening(s['topic'])]
-            unavailable=True
-        else:
-            unavailable=False
-        s['guided_prompt_choices']=previous+questions
-        s['guided_prompt_unavailable']=unavailable
-        s['guided_context_opt_in']=p.checkin_match
-        s['checkin_matched']=bool(_guided_checkin_context(checkin)) and not unavailable
-        s['guided_next_prompt']=questions[0]
-        s['updated_at']=now
-        persist(user,s);return s
+    """    p=p or PromptRefresh()
+    checkin=None
+    if p.checkin_match:
+        rows=storage.list_records(user,'dashboard_checkin')
+        if rows:checkin=rows[0].get('data')
+    reset=p.reset_choices or bool(s.get('guided_context_opt_in',False)) != p.checkin_match
+    previous=[] if reset else list(s.get('guided_prompt_choices') or [t['text'] for t in s['turns'] if t.get('role')=='assistant'])
+    try:
+        original=opening(s['topic'])
+        keep_original=not _guided_checkin_context(checkin) and original not in previous
+        questions=_guided_prompt_batch(s['topic'],previous+([original] if keep_original else []),checkin)
+        if keep_original:questions=[original]+questions
+    except JournalAIUnavailable as exc:
+        if not reset:
+            raise HTTPException(503,str(exc)) from None
+        questions=[opening(s['topic'])]
+        unavailable=True
+    else:
+        unavailable=False
+    s['guided_prompt_choices']=previous+questions
+    s['guided_prompt_unavailable']=unavailable
+    s['guided_context_opt_in']=p.checkin_match
+    s['checkin_matched']=bool(_guided_checkin_context(checkin)) and not unavailable
+    s['guided_next_prompt']=questions[0]
+    s['updated_at']=now
+    persist(user,s);return s
     # Preserve the original Guided behavior and valid alternating Gemini history.""")
+    legacy_marker="    # Preserve the original Guided behavior and valid alternating Gemini history."
+    if api.count(legacy_marker)!=1:
+        raise RuntimeError('Unexpected legacy Guided refresh contract')
+    start=api.index(legacy_marker)
+    end=api.index("class Finish",start)
+    api=api[:start]+api[end:]
     api=_replace(api,"class Finish(BaseModel):takeaway:str=Field(default='',max_length=5000)",
     """class Finish(BaseModel):
     takeaway:str=Field(default='',max_length=5000)
@@ -103,8 +119,13 @@ def sessions_master_asset(asset:str,user:int=Depends(member)):
                 raise HTTPException(409,'Use the Freestyle conversation to write a reply')
             if not p.journal_text.strip():
                 raise HTTPException(422,'Write a response before saving.')
-            available={t['text'] for t in s['turns'] if t.get('role')=='assistant' and t.get('text')}
-            if s.get('mode')=='guided' and 'guided_prompt_choices' in s:
+            old_openers=[t['text'] for t in s['turns'] if t.get('role')=='assistant' and t.get('text')]
+            available={t['text'] for t in s['turns'] if t.get('role')=='assistant' and t.get('angle')=='opening' and t.get('text')}
+            if not available and old_openers:
+                available.add(old_openers[0])
+            if s.get('mode')=='gratitude' and s.get('initial_prompt'):
+                available.add(s['initial_prompt'])
+            if s.get('mode','guided')=='guided' and 'guided_prompt_choices' in s:
                 available=set(s['guided_prompt_choices'])
             if not p.selected_prompt or p.selected_prompt not in available:
                 raise HTTPException(422,'Choose a question from this journal.')

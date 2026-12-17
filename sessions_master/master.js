@@ -45,7 +45,11 @@
   let activeMode = "hub", shownId=null, shownPrompt="";
   function syncPrompt(s, prefer="") {
     const guided=s.mode==="guided" && Array.isArray(s.guided_prompt_choices);
-    const choices=[...new Set(guided?s.guided_prompt_choices:(s.turns||[]).filter(t=>t.role==="assistant"&&t.text).map(t=>t.text))];
+    const turns=(s.turns||[]).filter(t=>t.role==="assistant"&&t.text);
+    const openers=turns.filter(t=>t.angle==="opening").map(t=>t.text);
+    const original=s.mode==="gratitude"&&s.initial_prompt?[s.initial_prompt]
+      : (openers.length?openers:[turns[0]?.text].filter(Boolean));
+    const choices=[...new Set(guided?s.guided_prompt_choices:original)];
     const selected=s.journal_entry?.prompt || (prefer&&choices.includes(prefer)?prefer:null)
       || (guided?(s.guided_next_prompt||choices[0]):choices.at(-1)) || "";
     const start=document.createElement("option"); start.value="";start.textContent="Select a prompt";
