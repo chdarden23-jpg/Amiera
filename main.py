@@ -185,6 +185,8 @@ def _start_aneira():
     _aneira_install_golden_vault(mod.app, mod.storage, mod.membership)
     from aneira_reality_check_router import install as _aneira_install_reality_check
     _aneira_install_reality_check(mod.app, mod.storage, mod.membership)
+    from aneira_goal_tracker_live import install as _aneira_install_goal_tracker
+    _aneira_install_goal_tracker(mod.app, mod.storage, mod.membership)
     return mod.app
 app=_start_aneira()
 
