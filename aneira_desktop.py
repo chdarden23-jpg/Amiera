@@ -22,7 +22,7 @@ _LANDING_FEATURE_LINES = (
     ("Personalized Daily", "Affirmations",),
     ("Interactive Journaling",),
     ("Mood Tracking &", "Pattern Intelligence",),
-    ("Guided Breathing", "& Breathwork",),
+    ("Interactive Breathing Bubble", "with Affirmations",),
     ("Overthinking &", "Rumination Interruption",),
     ("Nervous System &", "Emotional Regulation",),
     ("Grief & Loss Recovery",),
