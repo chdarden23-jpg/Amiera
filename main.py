@@ -137,6 +137,8 @@ def _start_aneira():
     install_luxury_reflection_diary(root)
     from aneira_desktop import add_desktop_layout, install_desktop_layouts
     install_desktop_layouts(root)
+    from aneira_organization_masters import install_organization_masters
+    install_organization_masters(root)
     from aneira_grief_luxe import install_grief_luxe
     install_grief_luxe(root)
     # Restore the four verbatim Disengagement Chamber files from commit 2e44bd00.

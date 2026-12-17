@@ -1,0 +1,62 @@
+body:has(.org-master) { margin:0; background:#220719; }
+.org-master { width:min(100%,814px); margin-inline:auto; position:relative; container-type:inline-size; color:#fff5e6; }
+.org-master .master-panel[hidden], .org-master [hidden] { display:none !important; }
+.org-master main, .org-master form, .org-master .master-panel { margin:0; padding:0; width:100%; max-width:none; }
+.org-master .master-art { position:relative; width:100%; isolation:isolate; }
+.org-master .master-art > img { display:block; width:100%; height:auto; border:0; }
+.org-master .master-sr { position:absolute !important; width:1px !important; height:1px !important; margin:-1px !important; padding:0 !important; overflow:hidden !important; clip:rect(0,0,0,0) !important; clip-path:inset(50%) !important; white-space:nowrap !important; border:0 !important; }
+.org-master .master-hit {
+  position:absolute; display:block; margin:0; padding:0; appearance:none; border:0;
+  background:transparent; box-shadow:none; transform:none; color:transparent; cursor:pointer;
+  border-radius:4px; text-decoration:none; min-height:0; min-width:0; z-index:2;
+}
+.org-master .master-hit:is(:hover,:active) { background:transparent; border:0; box-shadow:none; transform:none; }
+.org-master :is(.master-hit,.master-count):focus-visible { outline:2px solid #fff8d7; outline-offset:2px; }
+.org-master-header,.org-master-nav { position:absolute; width:100%; left:0; z-index:4; margin:0; padding:0; background:none; }
+.org-master-header { top:0; height:15.35cqw; }
+.org-master .home-hit { left:7%;width:39%;top:2%;height:94%; }
+.org-master .signin-hit { left:66%;width:29%;top:18%;height:62%;border-radius:999px; }
+.org-master-nav { top:15.2cqw; height:8.65cqw; display:grid; grid-template-columns:1fr 1fr 1fr; padding-inline:5%; }
+.org-master[data-org-view="tools"] .org-master-nav { top:14.9cqw;height:8cqw; }
+.org-master[data-org-view="licensing"] .org-master-nav { top:15cqw;height:8.4cqw; }
+.org-master-nav .master-hit { position:relative;width:100%;height:100%; }
+.org-master .explore-hit { top:32.9%;left:7.45%;width:85%;height:5.65%;border-radius:999px; }
+.org-master .discover-hit { top:38.7%;left:15%;width:70%;height:3.9%; }
+.org-master .annual-hit { top:85.9%;left:7.1%;width:85.6%;height:6.3%;border-radius:999px; }
+.org-master .tier.master-hit { left:6%;width:88%;height:6.75%; }
+.org-master .team-hit { top:34.8%; }
+.org-master .workforce-hit { top:41.8%; }
+.org-master .enterprise-hit { top:48.9%; }
+.org-master .master-count {
+  position:absolute;left:66.4%;top:62.2%;width:23.7%;height:3.6%;
+  margin:0;padding:0;border:0;appearance:textfield;box-shadow:none;
+  background:transparent;color:#33051f;text-align:center;
+  font:700 clamp(16px,4.65cqw,38px)/1 Georgia,"Times New Roman",serif;
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.org-master .master-count::-webkit-inner-spin-button,.org-master .master-count::-webkit-outer-spin-button { appearance:none; margin:0; }
+.org-master .master-total {
+  position:absolute;left:8.75%;top:68.15%;width:53%;height:5%;
+  color:#ffe49b;text-shadow:0 1px 1px #210719;
+  font:400 8.85cqw/1.05 Georgia,"Times New Roman",serif;
+  font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;
+}
+.org-master .master-total.long-total { font-size:6.4cqw; }
+.org-master .master-calc-meta {
+  position:absolute;right:9.1%;top:68.9%;width:40%;text-align:right;color:#fff5e8;
+  font:400 2.83cqw/1.36 Arial,sans-serif;font-variant-numeric:tabular-nums;
+}
+.org-master .master-calc-meta strong { font-weight:400; }
+.org-master .continue-hit { top:74.55%;left:8.75%;width:82.9%;height:5.38%;border-radius:999px; }
+.org-master .master-details {
+  display:block; margin:0 3% 4%; padding:clamp(14px,3.4vw,29px);
+  background:radial-gradient(ellipse at 86% 6%,#f5bbdb,transparent 69%),linear-gradient(140deg,#ffeacf,#fff4f0 48%,#edbed7);
+  color:#3f0f2c;border:1px solid #e6ad55;border-radius:18px;
+  box-shadow:inset 0 0 0 2px #fff3ce,0 0 20px #bd5b784d;
+}
+.org-master .master-details :is(.field span,.agreement-heading,.consent,.signed-slot) { color:#3f0f2c; }
+.org-master .master-details input:not([type=checkbox]) { font-size:16px; }
+@media (max-width:500px) {
+  .org-master .master-details .fields-row { grid-template-columns:1fr; }
+}
+.org-master[data-org-view="tools"] { width:min(100%,816px); }

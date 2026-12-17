@@ -1,0 +1,90 @@
+<div class="org-master" data-org-view="overview">
+  <header class="org-master-header">
+    <a class="master-hit home-hit" href="/"><span class="master-sr">ANEIRA Organizational Access</span></a>
+    <a class="master-hit signin-hit" href="/login"><span class="master-sr">Member sign in</span></a>
+  </header>
+  <nav class="org-master-nav" role="tablist" aria-label="Organizational Access">
+    <button type="button" class="master-hit" role="tab" id="tab-overview" data-view="overview" aria-controls="panel-overview" aria-selected="true"><span class="master-sr">Overview</span></button>
+    <button type="button" class="master-hit" role="tab" id="tab-tools" data-view="tools" aria-controls="panel-tools" aria-selected="false" tabindex="-1"><span class="master-sr">Employee Tools</span></button>
+    <button type="button" class="master-hit" role="tab" id="tab-licensing" data-view="licensing" aria-controls="panel-licensing" aria-selected="false" tabindex="-1"><span class="master-sr">Licensing</span></button>
+  </nav>
+  <main>
+    <section id="panel-overview" class="master-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="-1">
+      <div class="master-art overview-art">
+        <img src="/static/org-access-approved/overview.jpg" width="814" height="1536" alt="" fetchpriority="high">
+        <div class="master-sr">
+          <p>FOR EMPLOYERS &amp; EAP PARTNERS</p>
+          <h1>Support the person. <em>Empower the employee.</em></h1>
+          <p>One digital benefit for everyday well-being, personal achievement and life’s most difficult moments.</p>
+        </div>
+        <button class="master-hit explore-hit" type="button" data-go-to="licensing"><span class="master-sr">Explore organizational licensing</span></button>
+        <button class="master-hit discover-hit" type="button" data-go-to="tools"><span class="master-sr">Discover the employee experience</span></button>
+        <div class="master-sr">
+          <p>A BENEFIT WITH EVERYDAY RELEVANCE</p>
+          <h2>Beyond conventional wellness content.</h2>
+          <h3>Specialized life-event support</h3>
+          <p>Grief, loss, betrayal, heartbreak, domestic violence and coercive control.</p>
+          <h3>Interactive emotional regulation</h3>
+          <p>Engineered soundscapes, guided breathing, rumination interruption and disengagement tools.</p>
+          <h3>Intelligent personal development</h3>
+          <p>Goal strategy, milestones, adaptive routines, journaling and personal progress insights.</p>
+          <p>12B working days lost globally each year to depression and anxiety.</p>
+          <p>World Health Organization · 2026</p>
+          <footer>Self-guided digital support for organizations and existing EAPs.</footer>
+        </div>
+      </div>
+    </section>
+    <section id="panel-tools" class="master-panel" role="tabpanel" aria-labelledby="tab-tools" tabindex="-1" hidden>
+      <div class="master-art tools-art">
+        <img src="/static/org-access-approved/tools.jpg" width="816" height="1536" alt="">
+        <div class="master-sr">
+          <p>THE EMPLOYEE EXPERIENCE</p>
+          <h1>One account. <em>Support for real life.</em></h1>
+          <p>Interactive tools for everyday use and specialized support when life becomes difficult.</p>
+          <h2>Rest, regulate &amp; refocus</h2>
+          <p>Tools for sleep, stress and emotional regulation.</p>
+          <p><strong>Sleep &amp; Soundscapes</strong> · Guided Breathing &amp; Breathwork · Stillness Key · Rumination Hub (Cognitive Shuffle, Guided Reflection) · Emotion vs. Logic Reality Check</p>
+          <h2>Grief, loss &amp; relationship recovery</h2>
+          <p>Dedicated educational and interactive support.</p>
+          <p><strong>Grief Hub</strong> · Domestic Violence &amp; Coercive Control Hub · Betrayal &amp; Heartbreak / The Unbroken Lens · Trauma Bond &amp; Emotional Disengagement / Disengagement Chamber</p>
+          <h2>Intelligent personal achievement</h2>
+          <p>Personalized goal strategies and practical daily action.</p>
+          <p><strong>Achievement Center</strong> · Goals &amp; Milestones · Strategy Center · Routines &amp; Habits · Routine Templates · Daily Check-Off · Progress &amp; Achievements</p>
+          <h2>Daily insight &amp; reflection</h2>
+          <p>Build self-awareness and recognize personal patterns.</p>
+          <p><strong>Daily Check-In</strong> · Mood &amp; Pattern Intelligence · Personalized Affirmations · Interactive Journaling (guided, freestyle, gratitude) · Daily Reflections · Education Center</p>
+        </div>
+        <button class="master-hit annual-hit" type="button" data-go-to="licensing"><span class="master-sr">View annual licensing</span></button>
+        <footer class="master-sr">Digital self-help and education, not counseling or emergency services.</footer>
+      </div>
+    </section>
+    <section id="panel-licensing" class="master-panel" role="tabpanel" aria-labelledby="tab-licensing" tabindex="-1" hidden>
+      <form id="orgCheckout" novalidate>
+        <div class="master-art licensing-art">
+          <img src="/static/org-access-approved/licensing.webp" width="814" height="1536" alt="">
+          <div class="master-sr">
+            <p>ANNUAL ORGANIZATIONAL LICENSING</p>
+            <h1>One benefit. <em>Transparent pricing.</em></h1>
+            <p>Choose the tier that fits your organization. Annual access for each licensed employee.</p>
+            <p>ORGANIZATION SIZE</p><p>PER EMPLOYEE / YEAR</p>
+            <h2>CALCULATE YOUR ANNUAL INVESTMENT</h2>
+          </div>
+          <button type="button" class="tier master-hit team-hit" data-tier="team" aria-pressed="false"><span class="master-sr">Team Access. 10–49 employees. $48. $4 monthly equivalent</span></button>
+          <button type="button" class="tier master-hit workforce-hit" data-tier="workforce" aria-pressed="true"><span class="master-sr">Workforce Access. 50–499 employees. $36. $3 monthly equivalent</span></button>
+          <button type="button" class="tier master-hit enterprise-hit" data-tier="enterprise" aria-pressed="false"><span class="master-sr">Enterprise &amp; EAP. 500+ employees. $24. $2 monthly equivalent</span></button>
+          <label class="master-sr" for="licenseCount">Number of employees</label>
+          <input class="master-count" id="licenseCount" name="seats" type="number" inputmode="numeric" min="10" step="1" max="1000000" value="100" required>
+          <output id="annualTotal" class="master-total" for="licenseCount" aria-live="polite"></output>
+          <div class="master-calc-meta">
+            <strong id="selectedPlan"></strong>
+            <div id="masterCalcFormula"><span id="masterCalcSeats"></span> × <span id="selectedRate"></span> per year</div>
+          </div>
+          <button class="master-hit continue-hit" type="button" id="orgMasterContinue" aria-controls="orgMasterDetails" aria-expanded="false"><span class="master-sr">Continue to organization details</span></button>
+          <div class="master-sr"><p>Billed annually. Review the licensing agreement before checkout.</p><p>10 employee minimum · Annual billing</p></div>
+        </div>
+        <section id="orgMasterDetails" class="checkout master-details" aria-label="Organization details" hidden>__EXISTING_DETAILS__</section>
+      </form>
+    </section>
+  </main>
+</div>
+__EXISTING_DIALOG__
