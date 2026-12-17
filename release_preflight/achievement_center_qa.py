@@ -1,0 +1,144 @@
+"""Real ANEIRA startup, authenticated PostgreSQL and browser smoke tests.
+
+All accounts and goal data are synthetic. The Gemini transport is explicitly
+mocked in this test; real live Gemini behavior requires a production smoke test.
+"""
+import hashlib
+import json
+import os
+import sys
+import tempfile
+import threading
+import time
+from datetime import date,timedelta
+from pathlib import Path
+from unittest.mock import patch
+from cryptography.fernet import Fernet
+import httpx
+import uvicorn
+from playwright.sync_api import sync_playwright, expect
+from release_preflight.real_app_qa import prepare_verified_database
+
+
+def mocked_gemini(payload,**kwargs):
+    source=json.loads(payload["contents"][0]["parts"][0]["text"])
+    title=source.get("goal","Synthetic goal")
+    if not source.get("answers"):
+        result={"status":"questions","questions":[{"id":"target","text":"What specific result would demonstrate "+title+"?"}]}
+    else:
+        result={"status":"proposal","goal_title":title,"success_criteria":next(iter(source["answers"].values())),
+            "target_date":(date.today()+timedelta(days=60)).isoformat(),
+            "milestones":[{"id":"m1","title":"Verify "+title,"due_date":None,"depends_on":[],"weight":2,
+                           "actions":[{"id":"a1","title":"Record actual evidence for "+title,"depends_on":[],"estimated_minutes":15,"variants":[]}]}],
+            "measurements":[{"name":"Verified result","kind":"binary","baseline":0,"target":1,"unit":"confirmation"}],
+            "existing_routine_ids":[],"new_routines":[],"constraints":[],"resources":[],"barriers":[],"contingencies":[],
+            "strategy":"Measure a real result for "+title}
+    return {"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":json.dumps(result)}]}}]}
+
+
+def run():
+    dsn=os.environ["ANEIRA_CI_POSTGRES_DSN"]
+    if not dsn.startswith("postgresql://test_user:") or "@localhost:5432/aneira_test" not in dsn:
+        raise RuntimeError("Only disposable CI database authorized")
+    with tempfile.TemporaryDirectory() as d:
+        os.environ.update(ANEIRA_POSTGRES_DSN=dsn,ANEIRA_DB_BACKEND="postgres",ANEIRA_DATABASE=str(Path(d)/"isolated.sqlite"),
+                          ANEIRA_ENCRYPTION_KEY=Fernet.generate_key().decode(),ANEIRA_INSECURE_LOCAL="1")
+        os.environ.pop("ANEIRA_DEMO_MODE",None)
+        prepare_verified_database(dsn,d)
+        import main
+        import interactive_journal_engine
+        mod=sys.modules["aneira_app_membership"]
+        server=uvicorn.Server(uvicorn.Config(main.app,host="127.0.0.1",port=8765,log_level="warning"))
+        thread=threading.Thread(target=server.run,daemon=True);thread.start()
+        url="http://127.0.0.1:8765"
+        try:
+            for _ in range(120):
+                try:
+                    if httpx.get(url+"/health",timeout=1).status_code==200:break
+                except httpx.HTTPError:pass
+                if not thread.is_alive():raise RuntimeError("ANEIRA startup failed")
+                time.sleep(.25)
+            else:raise RuntimeError("ANEIRA health unavailable")
+            users=[]
+            for i in range(2):
+                email=f"achievement-ci-{i}@example.invalid";password="Synthetic-achievement-4217"
+                mod.storage.register(email,password)
+                token=mod.storage.login(email,password);uid=int(mod.storage.identify(token))
+                with mod.storage.connect() as db:
+                    db.execute("INSERT OR IGNORE INTO aneira_complimentary_memberships(user_id,created_at,granted_by) VALUES(?,?,?)",(uid,time.time(),uid))
+                assert mod.membership.access(uid)["active"] is True
+                users.append((uid,token))
+            with patch.object(interactive_journal_engine,"_generate_journal_payload",mocked_gemini):
+                with httpx.Client(base_url=url,cookies={"aneira_session":users[0][1]},headers={"Origin":url},timeout=20) as c:
+                    art=c.get("/achievement-center/assets/approved-reference.webp")
+                    assert art.status_code==200
+                    assert hashlib.sha256(art.content).hexdigest()=="1bafa2c238807b4aac9f546750966e4063e80f530ff210e72449eb8370ff0653"
+                    assert c.get("/goals").status_code==307 and c.get("/goals").headers["location"]=="/achievement-center"
+                    assert c.get("/dashboard/daily-check-in").status_code==200
+                    assert c.get("/daily-routines").status_code in (200,307)
+                    assert len(c.get("/api/achievement/routines/presets").json()["presets"])==20
+                    for goal in ("Launch a subscription business","Save for a car","Learn Spanish","Renew a nursing license","Organize a kitchen","Improve sleep habits","Finish a novel"):
+                        x=c.post("/api/achievement/goals/draft",json={"goal":goal,"local_date":date.today().isoformat()})
+                        assert x.status_code==200,x.text
+                        draft=x.json();assert goal in draft["response"]["questions"][0]["text"]
+                        y=c.post("/api/achievement/goals/draft/"+draft["draft_id"]+"/respond",json={"version":1,"answers":{"target":"Verified synthetic outcome"}})
+                        assert y.status_code==200,y.text
+                        assert y.json()["response"]["goal_title"]==goal
+                    print("PASS actual app routing, exact artwork hash, original tool routes, 20 presets and seven mocked contextual planning scenarios",flush=True)
+                with sync_playwright() as p:
+                    browser=p.chromium.launch(headless=True)
+                    screenshots=Path("achievement-center-screenshots");screenshots.mkdir(exist_ok=True)
+                    try:
+                        for w,h in ((375,812),(390,844),(430,932),(1440,900)):
+                            ctx=browser.new_context(viewport={"width":w,"height":h})
+                            ctx.add_cookies([{"name":"aneira_session","value":users[0][1],"url":url}])
+                            page=ctx.new_page();errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+                            page.goto(url+"/achievement-center",wait_until="networkidle")
+                            expect(page.locator("#home")).to_be_visible()
+                            expect(page.locator(".approved-art img")).to_be_visible()
+                            assert page.locator(".approved-art img").evaluate("(e)=>e.complete && e.naturalWidth===921")
+                            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),(w,h)
+                            assert page.locator(".bottom-navigation").count()==1
+                            expect(page.locator("#home h1")).to_have_text("What would you like to achieve?")
+                            page.screenshot(path=str(screenshots/f"home-{w}.png"),full_page=True)
+                            if w==390:
+                                page.locator("#home-input").fill("Build a synthetic achievement")
+                                page.get_by_role("button",name="Create my goal",exact=True).click()
+                                page.wait_for_url("**/achievement-center/create-goal")
+                                expect(page.get_by_label("What would you like to achieve?")).to_have_value("Build a synthetic achievement")
+                                page.get_by_role("button",name="Develop my strategy").click()
+                                page.get_by_label("What specific result would demonstrate Build a synthetic achievement?").fill("Verified result")
+                                page.get_by_role("button",name="Continue developing my plan").click()
+                                page.get_by_role("button",name="Approve my achievement plan").click()
+                                page.wait_for_url("**/achievement-center/goals/*")
+                                expect(page.locator("#page-title")).to_have_text("Build a synthetic achievement")
+                                gid=page.url.rsplit("/",1)[1]
+                                page.get_by_role("link",name="Open milestone").click()
+                                expect(page.get_by_role("button",name="Complete action",exact=True)).to_be_visible()
+                                page.get_by_role("button",name="Complete action",exact=True).click()
+                                page.get_by_label("Completion evidence").fill("Verified synthetic milestone")
+                                page.get_by_role("button",name="Complete milestone",exact=True).click()
+                                expect(page.locator("#page-content")).to_contain_text("Completed")
+                                page.goto(url+"/achievement-center/progress/"+gid,wait_until="networkidle")
+                                page.get_by_label("Actual observed value").fill("1")
+                                page.get_by_role("button",name="Record measured result").click()
+                                expect(page.locator("#page-content")).to_contain_text("Current: 1")
+                                page.goto(url+"/achievement-center",wait_until="networkidle")
+                                expect(page.locator("#current-goal")).to_have_text("Build a synthetic achievement")
+                                page.screenshot(path=str(screenshots/"home-dynamic-390.png"),full_page=True)
+                                for path in ("/goals","/strategy","/strategy/"+gid,"/routines","/routines/create","/progress","/progress/"+gid,"/achievements","/reviews"):
+                                    page.goto(url+"/achievement-center"+path,wait_until="networkidle")
+                                    expect(page.locator("#destination")).to_be_visible()
+                                    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),path
+                                    assert page.locator(".bottom-navigation").count()==1
+                                with httpx.Client(base_url=url,cookies={"aneira_session":users[1][1]}) as other:
+                                    assert other.get("/api/achievement/goals/"+gid).status_code==404
+                            assert not errors,errors
+                            print(f"PASS actual Chromium {w}x{h} navigation, artwork load and responsive layout",flush=True)
+                            ctx.close()
+                    finally:browser.close()
+        finally:
+            server.should_exit=True;thread.join(timeout=10)
+
+
+if __name__=="__main__":run()
