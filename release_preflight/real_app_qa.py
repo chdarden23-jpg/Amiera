@@ -3,6 +3,7 @@
 No production connection or real member data. All records are synthetic.
 """
 import os
+import re
 import tempfile
 import time
 import threading
@@ -11,7 +12,7 @@ from pathlib import Path
 from cryptography.fernet import Fernet
 import httpx
 import uvicorn
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 def prepare_verified_database(dsn, directory):
     """Build a real synthetic SQLite application snapshot, then migrate and reconcile it."""
@@ -139,19 +140,26 @@ def run():
                             assert page.locator("#toolLinks a").count()==8
                             page.locator("#toolLinks a").filter(has_text="Cognitive Reentry").click()
                             page.wait_for_url("**/betrayal-recovery/tool/cognition")
-                            page.wait_for_function("document.getElementById('engine').value==='cognition'")
-                            page.locator("#consent").check()
-                            page.wait_for_function("consentReady===true")
+                            expect(page.locator("#engine")).to_have_value("cognition")
+                            # Exercise actual controls and observe HTTP responses/DOM state.
+                            # No wait_for_function or evaluated strings: retain strict CSP.
+                            with page.expect_response(lambda r: r.url.endswith(api+"/consent") and r.request.method=="POST") as granted:
+                                page.locator("#consent").check()
+                            assert granted.value.ok and granted.value.json()["granted"] is True
+                            expect(page.locator("#consent")).to_be_enabled()
                             page.locator("#audio").check()
                             page.locator("#motion").check()
                             page.locator("#condition").select_option("convergence_regular")
-                            page.locator("#play").click()
-                            page.wait_for_function("source!==null && ctx.state==='running'",timeout=20000)
-                            page.wait_for_function("document.getElementById('clock').textContent.includes('Audio-clock')")
+                            with page.expect_response(lambda r: r.url.endswith("/audio/convergence_regular.wav")) as wav:
+                                page.locator("#play").click()
+                            assert wav.value.ok and wav.value.body()[:4]==b"RIFF"
+                            expect(page.locator("#clock")).to_contain_text(re.compile(r"Audio-clock elapsed (?:0\.[2-9][0-9]|[1-9][0-9]*\.[0-9]{2})s"),timeout=20000)
                             page.locator("#stop").click()
-                            page.wait_for_function("source===null")
-                            page.locator("#consent").uncheck()
-                            page.wait_for_function("!consentReady")
+                            expect(page.locator("#clock")).to_have_text("Stopped")
+                            with page.expect_response(lambda r: r.url.endswith(api+"/consent") and r.request.method=="POST") as revoked:
+                                page.locator("#consent").uncheck()
+                            assert revoked.value.ok and revoked.value.json()["granted"] is False
+                            expect(page.locator("#consent")).not_to_be_checked()
                             print(f"PASS {browser_type.name} {width}x{height}: real homepage adjacent bubbles, navigation, tool selection, actual WAV playback and stop",flush=True)
                             context.close()
                     finally:
