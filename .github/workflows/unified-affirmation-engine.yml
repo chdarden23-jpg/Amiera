@@ -1,0 +1,41 @@
+name: Unified affirmation audit and tests
+on:
+  push:
+    branches: [feature/unified-affirmation-engine-20261217]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  affirmation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inspect original runtime and execute isolated tests
+        run: |
+          python - <<'PY'
+          import ast,base64,zipfile,io,pathlib
+          def literal(filename,name):
+              t=ast.parse(pathlib.Path(filename).read_text())
+              return next(ast.literal_eval(n.value) for n in t.body if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id==name for x in n.targets))
+          buf=io.BytesIO()
+          for part in (literal('aneira_embedded_bundle.py','PAYLOAD_PART_ONE'),literal('aneira_assets.py','PAYLOAD_PART_TWO')):
+              for i in range(0,len(part),65535): buf.write(base64.b85decode(part[i:i+65535]))
+          with zipfile.ZipFile(buf) as z:
+              z.extractall('.runtime')
+              print('AFFIRMATION FILES',*[n for n in z.namelist() if 'affirm' in n.lower()],sep='\n')
+          for p in pathlib.Path('.runtime').rglob('*'):
+              if not p.is_file(): continue
+              name=str(p)
+              if ('aneira_affirmations/' in name or 'affirmation_routes' in name or 'interactive_journal_engine.py' in name) and p.suffix in ('.py','.html','.js','.css'):
+                  print('SOURCE START',name)
+                  print(p.read_text()[:55000])
+                  print('SOURCE END',name)
+          PY
+          if [ -f tests/test_unified_affirmations.py ]; then
+            pip install -r requirements.txt
+            PYTHONPATH=.runtime:. python -m pytest -q tests/test_unified_affirmations.py
+          fi
