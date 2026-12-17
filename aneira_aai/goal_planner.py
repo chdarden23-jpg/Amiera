@@ -147,7 +147,27 @@ def make_preview(request: PlanRequest, routines: list[dict[str, Any]],
     if request.checkin_opt_in:
         allowed = ("energy","energy_level","stress","stress_level","clarity","clarity_level","sleep_hours")
         values = {key:checkin[key] for key in allowed if checkin and key in checkin and checkin[key] is not None}
+        def signal(*keys):
+            for key in keys:
+                try:
+                    value = float(values[key])
+                    if 0 <= value <= 10:
+                        return value
+                except (KeyError, TypeError, ValueError):
+                    continue
+            return None
+        energy=signal("energy","energy_level")
+        clarity=signal("clarity","clarity_level")
+        stress=signal("stress","stress_level")
+        lower_load=(energy is not None and energy <= 3) or (
+            clarity is not None and clarity <= 3) or (
+            stress is not None and stress >= 8)
+        guidance=("Consider a shorter member-approved goal action where available; the long-term milestones remain unchanged."
+                  if lower_load else
+                  "Self-reported daily context is available. It does not change a goal or routine without member approval.")
         checkin_support = {"used":bool(values),"values":values,
+                           "guidance":guidance,
+                           "suggests_lower_load":bool(lower_load),
                            "note":"Only selected numeric Check-In fields inform optional planning suggestions; no journal text is included."}
     return {
         "engine":"ANEIRA assisted goal-planning rules",
