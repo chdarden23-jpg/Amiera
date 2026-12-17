@@ -40,16 +40,20 @@
 <details id="patterns" class="panel"><summary>Goal Patterns</summary><div id="report"></div><a href="/dashboard/check-in-patterns">View Check-In Patterns</a></details>
 </div>
 <dialog id="editor"><form id="form"><header><h2 id="editor-heading">New Goal</h2><button type="button" id="close">Close</button></header>
-<label>Goal title<input name="title" maxlength="260" required></label>
-<div class="pair"><label>Goal type<select name="goal_type"><option value="milestone">Milestone</option><option value="rhythm">Rhythm</option><option value="boundary">Boundary</option></select></label><label>Category<input name="category" maxlength="160"></label></div>
-<label>Goal details<textarea name="description" maxlength="4000" rows="2"></textarea></label>
-<label>Steps, one per line<textarea name="steps" rows="3"></textarea></label>
-<label>Standard step<input name="full_step_label" maxlength="260"></label>
-<label>Low-capacity step<input name="low_capacity_step_label" maxlength="260"></label>
-<label>If–then plan<input name="if_then_rule" maxlength="3000"></label>
-<div class="pair"><label>Weekly target (days)<input name="weekly_target_days" type="number" min="1" max="7" value="4" required></label><label>Status<select name="status"><option value="active">Active</option><option value="someday">Planned</option><option value="paused">Paused</option><option value="completed">Completed</option><option value="archived">Archived</option></select></label></div>
-<div class="pair"><label>Target date<input name="target_date" type="date"></label><label>Checkpoint date<input name="checkpoint_date" type="date"></label></div>
-<fieldset id="routines"><legend>Linked Daily Routines</legend></fieldset>
+<p class="studio-editor-intro">Start with the result you want to achieve. Build the plan using clear milestones and a target date.</p>
+<label>Goal title<input name="title" maxlength="260" required placeholder="Name the goal you want to achieve"></label>
+<label>Goal description and intended result<textarea name="description" maxlength="4000" rows="3" placeholder="Describe the specific result you want"></textarea></label>
+<div class="pair"><label>Target date<input name="target_date" type="date"></label><label>Review date (optional)<input name="checkpoint_date" type="date"></label></div>
+<label>Milestones — one per line<textarea name="steps" rows="5" placeholder="List the achievements or steps in your plan"></textarea></label>
+<p class="studio-editor-help">Each line becomes an individual milestone. You can edit and complete milestones as the goal progresses.</p>
+<fieldset id="routines"><legend>Supporting Daily Routines (optional)</legend></fieldset>
+<details class="studio-editor-advanced"><summary>Advanced goal planning</summary>
+<div class="pair"><label>Goal type<select name="goal_type"><option value="milestone">Milestone</option><option value="rhythm">Consistency</option><option value="boundary">Boundary</option></select></label><label>Category<input name="category" maxlength="160"></label></div>
+<label>Primary action (optional)<input name="full_step_label" maxlength="260"></label>
+<label>Alternative action (optional)<input name="low_capacity_step_label" maxlength="260"></label>
+<label>If–then strategy (optional)<input name="if_then_rule" maxlength="3000"></label>
+<div class="pair"><label>Frequency target (days per week)<input name="weekly_target_days" type="number" min="1" max="7" value="4" required></label><label>Goal status<select name="status"><option value="active">Active</option><option value="someday">Planned</option><option value="paused">On Hold</option><option value="completed">Completed</option><option value="archived">Archived</option></select></label></div>
+</details>
 <p id="form-status" role="status"></p>
 <button class="gold" id="save">Save Goal</button></form></dialog>
 <dialog id="studio-delete-dialog" aria-labelledby="studio-delete-title" class="studio-delete-dialog"><h2 id="studio-delete-title">Delete This Goal?</h2><p id="studio-delete-name"></p><p>Deleting removes this goal, its milestones, goal-specific measurements and progress records. Your Daily Routines and Daily Check-In records remain unchanged.</p><p id="studio-delete-error" role="status"></p><div class="studio-delete-actions"><button type="button" id="studio-delete-cancel" class="studio-secondary">Cancel</button><button type="button" id="studio-delete-confirm" class="studio-primary">Delete Goal Permanently</button></div></dialog></body></html>
