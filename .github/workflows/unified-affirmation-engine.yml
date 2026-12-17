@@ -30,7 +30,7 @@ jobs:
           for p in pathlib.Path('.runtime').rglob('*'):
               if not p.is_file(): continue
               name=str(p)
-              if ('aneira_affirmations/' in name or 'affirmation_routes' in name or 'interactive_journal_engine.py' in name) and p.suffix in ('.py','.html','.js','.css'):
+              if ('dashboard/affirmation_' in name or 'dashboard/router.py' in name or 'dashboard/daily_affirmation_engine.py' in name) and p.suffix in ('.py','.html','.js','.css'):
                   print('SOURCE START',name)
                   print(p.read_text()[:55000])
                   print('SOURCE END',name)
