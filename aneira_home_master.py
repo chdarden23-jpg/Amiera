@@ -132,6 +132,23 @@ def _replace_presentation(html):
     return result
 
 
+def _match_reality_check_screen(html: str) -> str:
+    """Use the same edge-to-edge browser chrome as the Reality Check document."""
+    head = re.search(r"<head\b[^>]*>.*?</head\s*>", html, re.I | re.S)
+    if head is None:
+        raise RuntimeError("Member homepage head missing")
+    clean = re.sub(
+        r"""<meta\b(?=[^>]*\bname\s*=\s*["'](?:viewport|theme-color)["'])[^>]*>\s*""",
+        "", head.group(), flags=re.I,
+    )
+    edge = (
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+        '<meta name="theme-color" content="#140D1D">\n'
+    )
+    clean = re.sub(r"</head\s*>", edge + "</head>", clean, count=1, flags=re.I)
+    return html[:head.start()] + clean + html[head.end():]
+
+
 def install_home_master(root: Path):
     source = Path(__file__).with_name("static") / "member-home" / "garamond-master"
     target = root / "static" / "member-home" / "garamond-master"
@@ -145,9 +162,7 @@ def install_home_master(root: Path):
     css_path = root / "dashboard" / "member_home.css"
     html = html_path.read_text(encoding="utf-8")
     new = html if "am-horizontal-master" in html else _replace_presentation(html)
-    theme = '<meta name="theme-color" media="(max-width: 700px)" content="#200820">'
-    if theme not in new:
-        new = new.replace("</head>", theme + "</head>", 1)
+    new = _match_reality_check_screen(new)
     if new != html:
         html_path.write_text(new, encoding="utf-8")
 
@@ -162,7 +177,7 @@ def install_home_master(root: Path):
                             +(source/"layout.css").read_text(encoding="utf-8"), encoding="utf-8")
     html = html_path.read_text(encoding="utf-8")
     new, changed = re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',
-                          r'\1?v=20261216-garamond-reference-fit', html, count=1)
+                          r'\1?v=20261216-garamond-edge-fit', html, count=1)
     if changed != 1:
         raise RuntimeError("Expected member homepage stylesheet")
     if new != html:

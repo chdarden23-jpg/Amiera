@@ -28,10 +28,22 @@ html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage.
    extra phone height rather than inserting bands inside those groups. */
 .aneira-member-home .am-garamond-master .am-fit-seam{display:none}
 @media (max-width:700px) and (orientation:portrait){
+ /* Match Reality Check’s top/bottom canvas; never recolor the artwork. */
+ html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]):has(body.aneira-member-home .am-garamond-master){
+  min-height:100%;margin:0!important;padding:0!important;
+  color-scheme:dark;background:#210326!important;
+  --mh-safe-top:env(safe-area-inset-top,0px);
+ }
+ html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]) body.aneira-member-home:has(.am-garamond-master){
+  min-height:100%;margin:0!important;padding:0!important;
+ }
+ html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]) .aneira-member-home .am-shell:has(.am-garamond-master){
+  padding-block-start:var(--mh-safe-top,0px)!important;
+ }
  .aneira-member-home .am-master-stage.am-garamond-master{
   --mh-natural:138.9097744361vw;
-  --mh-viewport:100svh;
-  --mh-viewport:100dvh;
+  --mh-viewport:calc(100svh - var(--mh-safe-top,0px));
+  --mh-viewport:calc(100dvh - var(--mh-safe-top,0px));
   --mh-surplus:max(0px,calc(var(--mh-viewport) - var(--mh-natural)));
   --mh-header-extra:calc(var(--mh-surplus)*.055);
   --mh-plaque-extra:calc(var(--mh-surplus)*.215);
