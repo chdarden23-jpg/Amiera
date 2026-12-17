@@ -1,0 +1,30 @@
+/* ANEIRA_HORIZONTAL_MASTER_20261216 — owner artwork, member home only. */
+html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]) .aneira-member-home .am-shell:has(.am-horizontal-master){
+  max-width:1060px!important;
+  padding:0!important;
+}
+.aneira-member-home .am-master-stage.am-horizontal-master{
+  aspect-ratio:1060/1484;
+  margin:0!important;
+}
+html:not([data-aneira-account-view]) .aneira-member-home .am-shell:has(.am-horizontal-master) .am-lower-master{
+  display:none!important;
+}
+html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-master-stage.am-horizontal-master #am-affirmation{
+  left:15%;right:15%;top:15.38%;height:8.93%;
+  font:700 4.05cqw/1.045 Georgia,"Times New Roman",serif!important;
+  color:#331129!important;
+}
+.aneira-member-home .am-horizontal-master .am-master-streak #am-checkin-streak-count{
+  top:48.9%;left:16%;width:68%;font-size:6.5cqw;line-height:.93;
+  color:#FFF0A0;
+}
+.aneira-member-home .am-horizontal-master .am-sessions-description{
+  position:absolute;top:50%;bottom:2%;left:1%;right:1%;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  color:#34152e;text-align:center;
+  font:700 max(8.5px,1.82cqw)/1.02 Georgia,"Times New Roman",serif;
+  letter-spacing:-.015em;
+}
+.aneira-member-home .am-horizontal-master .am-sessions-description span{display:block;max-width:100%}
+.aneira-member-home .am-horizontal-master .am-sessions-description span:first-child{white-space:nowrap}
