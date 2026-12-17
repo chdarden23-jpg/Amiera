@@ -87,7 +87,7 @@ def test_real_app_bootstrap(monkeypatch, tmp_path):
     import sys
     mod = sys.modules["aneira_app_membership"]
     dashboard = Path(mod.__file__).parent / "dashboard" / "index.html"
-    assert dashboard.read_text().count('href="/stillness-key"') == 1
+    assert dashboard.read_text().count('href="/stillness-key"') == 0
     monkeypatch.setattr(mod.storage, "identify_profile", lambda token: {"id":1,"role":"admin"} if token=="test" else None)
     c = TestClient(main.app)
     c.cookies.set("aneira_session", "test")

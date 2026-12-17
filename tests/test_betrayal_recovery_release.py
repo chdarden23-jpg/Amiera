@@ -101,9 +101,10 @@ def test_real_app_bootstrap(monkeypatch,tmp_path):
     mod=sys.modules['aneira_app_membership']
     dashboard=Path(mod.__file__).parent/'dashboard/index.html'
     contents=dashboard.read_text()
-    assert contents.count('href="/stillness-key"')==1
-    assert contents.count('href="/betrayal-recovery"')==1
-    assert contents.index('id="stillness-key-nav"')<contents.index('id="betrayal-recovery-nav"')
+    assert contents.count('href="/stillness-key"')==0
+    assert contents.count('href="/betrayal-recovery"')==0
+    assert 'id="stillness-key-nav"' not in contents
+    assert 'id="betrayal-recovery-nav"' not in contents
     store=Store()
     monkeypatch.setattr(mod.storage,'identify_profile',lambda t:{'id':int(t),'role':'admin'} if t in ('1','2') else None)
     monkeypatch.setattr(mod.storage,'save',store.save)

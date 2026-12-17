@@ -2,7 +2,7 @@ name: Stillness Key smoke tests
 on:
   push:
     branches: [aneira-postgres-migration]
-    paths: ['stillness_key_engine.py','stillness_key_integration.py','templates/stillness_key.html','static/stillness_key.js','tests/test_stillness_key.py','.github/workflows/aneira-stillness-key.yml']
+    paths: ['stillness_key_engine.py','stillness_key_integration.py','templates/stillness_key.html','static/stillness_key.js','tests/test_stillness_key.py','tests/test_admin_private_previews.py','.github/workflows/aneira-stillness-key.yml']
 permissions:
   contents: read
 jobs:
@@ -18,4 +18,4 @@ jobs:
       - run: python -m py_compile main.py stillness_key_engine.py stillness_key_integration.py
       - run: node --check static/stillness_key.js
       - run: python stillness_key_engine.py
-      - run: python -m pytest -q tests/test_stillness_key.py
+      - run: python -m pytest -q tests/test_stillness_key.py tests/test_admin_private_previews.py
