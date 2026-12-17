@@ -167,3 +167,10 @@ body.aai-match.studio-live dialog#editor .studio-editor-advanced summary{font:it
 body.aai-match.studio-live dialog#editor label{font:700 14px/1.35 Georgia,serif;color:#63173d}
 body.aai-match.studio-live dialog#editor textarea,body.aai-match.studio-live dialog#editor input,body.aai-match.studio-live dialog#editor select{min-width:0;max-width:100%;font:15px/1.4 Georgia,serif}
 body.aai-match.studio-live dialog#editor textarea{resize:vertical}
+
+body.aai-match.studio-live .studio-optional-input{border-top:1px solid #d4aa8d;padding:12px 0 0;margin:13px 0 0;color:#6b294a}
+body.aai-match.studio-live .studio-optional-input summary{font:700 14px/1.4 Georgia,serif;color:#701742;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body.aai-match.studio-live .studio-optional-input p{font:14px/1.46 Georgia,serif;margin:10px 0}
+body.aai-match.studio-live details>summary{list-style:none}
+body.aai-match.studio-live details>summary::-webkit-details-marker{display:none}
+body.aai-match.studio-live details>summary::marker{content:""}
