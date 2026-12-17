@@ -219,3 +219,16 @@ html[data-aneira-layout] :is(.am-small-tile,.bb-option-card,.rb-card) { min-widt
  html[data-aneira-layout="dashboard-index"] .aneira-member-home .am-small-tile,
  html[data-aneira-layout] .rumination-hub .rb-card { background-color:#2D1E3E !important; }
 }
+
+/* Public homepage only: keep the existing two columns and balance longer titles. */
+@media (max-width: 767px) {
+  html[data-aneira-layout="static-public-landing"] .features .aneira-editorial-feature {
+    align-items: baseline;
+    gap: clamp(5px, 1.5vw, 8px) !important;
+  }
+  html[data-aneira-layout="static-public-landing"] .features .aneira-editorial-feature > span:last-child {
+    min-width: 0;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+}
