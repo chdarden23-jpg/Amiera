@@ -160,6 +160,175 @@ body:has(#panel-shuffle) #briefingCancel {font-family:var(--rumination-serif);fo
 
 """
 
+MOBILE_FIT_CSS = r"""
+
+/* ANEIRA_RUMINATION_MOBILE_FIT_20261218
+   Only the Golden Vault hub loads these rules. NAV_CSS is shared with
+   Emotion vs. Logic and must remain byte-for-byte unchanged. */
+@media (max-width: 700px) {
+  html:has(body #panel-shuffle) {background:#210326!important;}
+  body:has(#panel-shuffle) {
+    box-sizing:border-box; margin:0; min-height:100svh; min-height:100dvh;
+    display:flex; flex-direction:column;
+    padding:0 0 env(safe-area-inset-bottom,0px);
+    background:radial-gradient(ellipse at 73% 35%,rgba(110,34,126,.28),transparent 66%),
+      linear-gradient(145deg,#1A0727,#290C38 60%,#1A0727)!important;
+  }
+  body:has(#panel-shuffle)>.topbar {
+    flex:0 0 auto; width:100%; height:48px; min-height:48px;
+    padding:0 max(12px,env(safe-area-inset-right,0px)); margin:0;
+    background:linear-gradient(145deg,#26062E,#2D1E3E 60%,#1A0727)!important;
+    border-bottom:1px solid #E5BF75;
+  }
+  body:has(#panel-shuffle)>.topbar .brand {font-size:21px;line-height:1;}
+  body:has(#panel-shuffle)>.topbar .brand-mark svg {width:30px;height:24px;}
+  body:has(#panel-shuffle)>.topbar .home-link {font-size:13px;min-height:44px;display:flex;align-items:center;}
+  body:has(#panel-shuffle)>main {
+    box-sizing:border-box; flex:1 0 auto; width:calc(100% - 24px); max-width:620px;
+    padding:4px 0 8px!important; margin:0 auto; min-height:0;
+    display:flex;flex-direction:column;gap:4px;
+  }
+  body:has(#panel-shuffle[hidden])>main {justify-content:center;}
+  body:has(#panel-shuffle) main>.hero {
+    padding:4px 0!important; margin:0!important; flex:none;
+  }
+  body:has(#panel-shuffle) main>.hero h1 {
+    font-size:clamp(28px,7.6vw,40px);line-height:1.02;margin:3px 0;
+    color:#FAF8F5; text-shadow:0 1px 10px #26062E;
+  }
+  body:has(#panel-shuffle) main>.hero p {font-size:13px;line-height:1.25;margin:3px 0;}
+  body:has(#panel-shuffle) main>.hero .eyebrow {font-size:10px;line-height:1.2;}
+  body:has(#panel-shuffle[hidden]) main>.hero {margin-bottom:12px!important;}
+  body:has(#panel-shuffle[hidden]) main>.hero h1 {font-size:clamp(36px,10vw,48px);}
+  body:has(#panel-shuffle[hidden]) main>.hero p:not(.eyebrow) {font-size:15px;line-height:1.4;}
+  body:has(#panel-shuffle) main .rumination-tool-nav {
+    width:100%;margin:3px auto!important;gap:7px;flex:none;
+  }
+  body:has(#panel-shuffle) main .rumination-tool-nav :is(a,button) {
+    font-size:clamp(17px,4.7vw,23px);line-height:1.05;
+    min-height:44px;padding:5px 4px;border-radius:14px;
+  }
+  body:has(#panel-shuffle[hidden]) main .rumination-tool-nav :is(a,button) {min-height:64px;}
+  body:has(#panel-shuffle) #panel-shuffle:not([hidden]) {
+    display:flex;flex-direction:column;gap:4px;align-items:stretch;min-width:0;
+  }
+  body:has(#panel-shuffle) #panel-shuffle .vault-stage {
+    flex:none; width:min(56vw,29dvh,252px); max-width:100%;
+    margin:4px auto!important; aspect-ratio:1;
+  }
+  body:has(#panel-shuffle) #panel-shuffle .vault-word {gap:5px;}
+  body:has(#panel-shuffle) #panel-shuffle .vault-word>span {font-size:clamp(17px,5vw,26px);line-height:1.05;}
+  body:has(#panel-shuffle) #panel-shuffle .vault-word small {font-size:11px;letter-spacing:.15em;}
+  body:has(#panel-shuffle) #panel-shuffle .shuffle-command {
+    font:600 clamp(15px,4.1vw,19px)/1.15 var(--rumination-serif);
+    padding:5px 4px; margin:0 auto!important; width:100%;
+  }
+  body:has(#panel-shuffle) #panel-shuffle .vault-controls {
+    width:100%;margin:0 auto!important;padding:7px!important;border-radius:16px;
+  }
+  body:has(#panel-shuffle) #panel-shuffle .duration {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+  }
+  body:has(#panel-shuffle) #panel-shuffle .duration button {
+    min-width:0;min-height:44px;padding:3px 4px;font-size:15px;letter-spacing:0;
+  }
+  body:has(#panel-shuffle) #panel-shuffle .control-actions {
+    display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0!important;
+  }
+  body:has(#panel-shuffle) #panel-shuffle .control-actions :is(button,a) {
+    flex:1 1 auto;min-height:44px;min-width:0;padding:5px 7px;
+    font-size:15px;line-height:1.05;letter-spacing:0;border-radius:999px!important;
+  }
+  body:has(#panel-shuffle) #panel-shuffle #vaultStart {flex-basis:100%;}
+  body:has(#panel-shuffle) #panel-shuffle :is(.completion,.closure) {margin:3px 0;padding:5px 6px;}
+  body:has(#panel-shuffle) #panel-shuffle .completion h2 {font-size:20px;margin:3px 0;}
+  body:has(#panel-shuffle) #panel-shuffle .completion p {font-size:13px;line-height:1.25;margin:3px 0;}
+  body:has(#panel-shuffle) #status:empty {display:none;}
+  body:has(#panel-shuffle) #status {min-height:0;margin:3px auto;font-size:12px;line-height:1.2;}
+}
+/* Warning follows the actual Reality Check master palette and typography.
+   It is scoped to the hub's dialog; no changes to the independent Logic page. */
+body:has(#panel-shuffle) #briefing[open] {
+  display:flex;align-items:center;justify-content:center;
+  box-sizing:border-box;inset:0;width:100%;height:100%;height:100dvh;
+  max-width:none;max-height:none;margin:0;
+  padding:8px max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+  background:radial-gradient(ellipse at 73% 35%,rgba(110,34,126,.28),transparent 66%),
+      linear-gradient(145deg,#1A0727,#290C38 60%,#1A0727)!important;
+  backdrop-filter:none;overflow-y:auto;
+}
+body:has(#panel-shuffle) #briefing::backdrop {background:#210326;}
+body:has(#panel-shuffle) #briefing .briefing {
+  border:1px solid #E5BF75!important;border-radius:22px;
+  background:radial-gradient(ellipse at 73% 35%,rgba(110,34,126,.28),transparent 66%),
+    linear-gradient(145deg,#2F0E3D,#370E46 60%,#26062E)!important;
+  box-shadow:0 0 15px rgba(229,191,117,.28),inset 0 0 15px rgba(110,34,126,.24)!important;
+  color:#FAF8F5;
+}
+body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage,.briefing-instruction) {
+  background:linear-gradient(145deg,#fff9f0,#f7e9d7)!important;
+  color:#400f36!important;border:1px solid #E5BF75!important;
+  box-shadow:inset 0 1px 3px #fff6e9,0 4px 12px #21032666!important;
+}
+body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage) :is(p,strong,span) {color:#400f36!important;}
+body:has(#panel-shuffle) #briefing h2 {color:#FAF8F5;}
+body:has(#panel-shuffle) #briefing .gold-button {
+  background:linear-gradient(180deg,#FFF0B3,#E9B64B 49%,#C28A29)!important;
+  border:1px solid #FFE6A4!important;color:#241027!important;border-radius:999px!important;
+}
+@media(max-width:700px) {
+  body:has(#panel-shuffle) #briefing .briefing {
+    flex:none;width:100%;max-width:620px;max-height:none!important;
+    overflow:visible;padding:10px 11px!important;margin:auto;
+    font:13px/1.23 system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  body:has(#panel-shuffle) #briefing .briefing :is(p,h2,h3) {margin:3px 0;}
+  body:has(#panel-shuffle) #briefing .briefing .eyebrow {font-size:10px;line-height:1.1;}
+  body:has(#panel-shuffle) #briefing h2 {font-size:clamp(25px,7vw,34px);line-height:1.04;margin:3px 0 5px!important;}
+  body:has(#panel-shuffle) #briefing h3 {font-size:15px!important;line-height:1.08;letter-spacing:.02em;margin:6px 0 3px!important;}
+  body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage,.briefing-instruction) {
+    padding:5px 7px!important;margin:3px 0!important;border-radius:10px;
+    font:500 13px/1.23 system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  body:has(#panel-shuffle) #briefing .brief-stage {display:block;}
+  body:has(#panel-shuffle) #briefing :is(.brief-stage,.notice-row) strong {
+    display:inline;font:700 13px/1.23 system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  body:has(#panel-shuffle) #briefing .notice-row p {
+    display:inline;font-size:13px;line-height:1.23;margin:0;
+  }
+  body:has(#panel-shuffle) #briefing .notice-row strong::after,
+  body:has(#panel-shuffle) #briefing .brief-stage strong::after {content:" — ";}
+  body:has(#panel-shuffle) #briefing .briefing-actions {
+    position:static!important;display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+    padding:5px 0 0!important;margin:0!important;background:none!important;
+  }
+  body:has(#panel-shuffle) #briefing .briefing-actions .briefing-note {
+    flex-basis:100%;font-size:11px;line-height:1.2;margin:0!important;
+  }
+  body:has(#panel-shuffle) #briefing :is(#briefingEnter,#briefingCancel) {
+    flex:1 1 45%;width:auto;min-height:44px;padding:5px 7px!important;margin:0!important;
+    font:600 16px/1.05 var(--rumination-serif);letter-spacing:0;white-space:normal;
+  }
+  body:has(#panel-shuffle) #briefing #briefingCancel {
+    border:1px solid #E5BF75;border-radius:999px;background:#2F0E3D;color:#F6DDB0;
+  }
+}
+@media(max-width:700px) and (max-height:650px) {
+  body:has(#panel-shuffle) #panel-shuffle .vault-stage {width:min(49vw,25dvh,200px);}
+  body:has(#panel-shuffle) main>.hero h1 {font-size:27px;}
+  body:has(#panel-shuffle) main>.hero p {font-size:12px;}
+  body:has(#panel-shuffle) #briefing .briefing {padding:7px 8px!important;}
+  body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage,.briefing-instruction) {
+    padding:4px 5px!important;margin:2px 0!important;font-size:12px;line-height:1.18;
+  }
+  body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage) strong,
+  body:has(#panel-shuffle) #briefing .notice-row p {font-size:12px;line-height:1.18;}
+  body:has(#panel-shuffle) #briefing h3 {margin:4px 0 2px!important;}
+}
+"""
+
+
 def _once(source, old, new):
     if source.count(old) != 1:
         raise RuntimeError("Unexpected Rumination anchor: " + old[:90])
@@ -244,7 +413,7 @@ if(location.hash==='#cognitive-shuffle'){
     garamond = Path(__file__).resolve().parent / "static" / "fonts" / "checkin" / "cormorant-garamond-600.woff2"
     if garamond.is_file():
         (vault / "static" / "rumination-garamond.woff2").write_bytes(garamond.read_bytes())
-    css.write_text(css.read_text(encoding="utf-8")+"\n"+NAV_CSS,encoding="utf-8")
+    css.write_text(css.read_text(encoding="utf-8")+"\n"+NAV_CSS+"\n"+MOBILE_FIT_CSS,encoding="utf-8")
     if old_dashboard_shortcut.exists():
         source = old_dashboard_shortcut.read_text(encoding="utf-8")
         if "installCard" in source and "/emotion-vs-logic" in source:
