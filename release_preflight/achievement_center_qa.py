@@ -141,7 +141,7 @@ def run():
                                 page.locator("#home-input").fill("Build a synthetic achievement")
                                 page.get_by_role("button",name="Create my goal",exact=True).click()
                                 page.wait_for_url("**/achievement-center/create-goal")
-                                expect(page.get_by_label("What would you like to achieve?")).to_have_value("Build a synthetic achievement")
+                                expect(page.locator("#destination").get_by_role("textbox",name="What would you like to achieve?",exact=True)).to_have_value("Build a synthetic achievement")
                                 page.get_by_role("button",name="Develop my strategy").click()
                                 page.get_by_label("What specific result would demonstrate Build a synthetic achievement?").fill("Verified result")
                                 page.get_by_role("button",name="Continue developing my plan").click()
