@@ -35,11 +35,11 @@ For a proposal: {"status":"proposal","goal_title":"...","success_criteria":"..."
 "depends_on":[],"weight":1,"completion_criteria":"...","actions":[{"id":"a1","title":"...","depends_on":[],"estimated_minutes":null,"variants":[]}]}],
 "measurements":[{"name":"...","kind":"increase","baseline":null,"target":null,
 "unit":"..."}],"existing_routine_ids":[],"new_routines":[{"name":"...","steps":["..."]}],
-"constraints":["..."],"resources":["..."],"barriers":["..."],"contingencies":["..."],
+"constraints":["..."],"tips":["..."],"resources":["..."],"barriers":["..."],"contingencies":["..."],
 "strategy":"..."}. Use ISO dates or null. Measurement kinds: increase, decrease,
 frequency, duration, binary, quality, consistency, maintenance, boundary, custom,
 composite. Null means unknown. IDs are draft-local identifiers; only existing routine
-IDs from supplied context may be referenced. No fabricated dates or numeric values. For actions, optional estimated_minutes is an estimate, and variants are objects with title and estimated_minutes. Include practical minimum-progress variants when relevant. Milestone weights are optional positive relative effort estimates. Explain which are estimates.
+Separate mandatory requirements or actual limits into constraints; put optional practical advice in tips, resources into concrete things the member will need, and likely obstacles in barriers. Do not treat a maximum budget as a goal to exhaust; use an explicit spending boundary and track spending, not a decrease-to-zero target for budget remaining. Distinguish member active effort minutes from external waiting and elapsed project duration. Do not claim unverified licensing requirements. IDs from supplied context may be referenced. No fabricated dates or numeric values. For actions, optional estimated_minutes is an estimate, and variants are objects with title and estimated_minutes. Include practical minimum-progress variants when relevant. Milestone weights are optional positive relative effort estimates. Explain which are estimates.
 
 MANDATORY STRATEGIC REASONING CONTRACT:
 The member's stated objective is authoritative. Preserve its actual outcome, domain, and scope.
@@ -271,13 +271,14 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
                 require(t > b, "increase target must exceed baseline")
             if kind == "decrease":
                 require(t < b, "decrease target must be below baseline")
-    for field in ("constraints", "resources", "barriers", "contingencies"):
+    result.setdefault("tips", [])
+    for field in ("constraints", "tips", "resources", "barriers", "contingencies"):
         for item in array(result.get(field), field):
             string(item, field)
     # Retain only the reviewed top-level fields; no model-supplied write metadata.
     fields = ("goal_title", "success_criteria", "target_date", "milestones", "measurements",
               "existing_routine_ids", "new_routines", "constraints", "resources", "barriers",
-              "contingencies", "strategy")
+              "contingencies", "tips", "strategy")
     clean = {k: result.get(k) for k in fields}
     # Strip nested unrecognized fields as well.
     clean["milestones"] = [
