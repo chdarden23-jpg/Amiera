@@ -825,9 +825,36 @@ def install_breathing_luxury(root: Path) -> None:
             "I am free to soften my shoulders and unclench my jaw.",
             "I am returning to myself with every comfortable breath.",
         ],
+        'tenderness': [
+            'Holding my heart',
+            'Present here',
+            'Softening the ache',
+            'I meet myself kindly',
+            'Room to feel',
+            'Wave after wave',
+            'Allowed to go slow',
+            'Warm and steady',
+            'I can take my time',
+            'Caring for myself',
+            'Quiet shelter',
+            'One soft exhale',
+        ],
+        'clarity': [
+            'Clear and centered',
+            'Anchored here',
+            'Letting noise fade',
+            'Steady rhythm',
+            'Calm focus',
+            'Moving with grace',
+            'Gathering calm',
+            'Balanced and still',
+            'Releasing urgency',
+            'Present and whole',
+            'Grounded center',
+            'Ready when I am',
+        ],
     }
-    # The remaining deck IDs already display the Safety lines. Preserve that
-    # existing wording and use the same clip for the same visible sentence.
+    # Tenderness and Quiet Clarity restore the existing deck phrases in order.
     from hashlib import sha256
     from shutil import copyfile
     import json
@@ -844,12 +871,8 @@ def install_breathing_luxury(root: Path) -> None:
             raise RuntimeError("Mismatched Breathing Bubble recording: " + key)
         copyfile(asset, destination / asset.name)
     narrator_js = (narration_dir / "player.js").read_text(encoding="utf-8")
-    # Other original deck IDs are preserved and receive complete first-person
-    # sentences derived from their existing names, not disjointed phase fragments.
-    affirmation_js = (
-        "const ANEIRA_FIRST_PERSON_AFFIRMATIONS="
-        + repr(affirmation_lines).replace("'", '"') + ";"
-    )
+    # The selector, session display, and narration share one ordered catalog.
+    affirmation_js = "const ANEIRA_BREATH_AFFIRMATIONS=" + json.dumps(affirmation_lines,ensure_ascii=False) + ";"
     old_words = (
         "function words(key){const e=$('bbAffirmationLine');"
         "if(!s.prefs.affirmations_enabled){e.classList.add('is-hidden');return;}"
@@ -860,16 +883,17 @@ def install_breathing_luxury(root: Path) -> None:
         "e.textContent=key==='exhale'?pair.exhale:key==='hold_full'||key==='hold_empty'?pair.hold:pair.inhale;}"
     )
     assert js.count(old_words) == 1, "Original affirmation renderer changed"
-    new_words = """function affirmationClip(id,index){
- const deck=Object.hasOwn(ANEIRA_FIRST_PERSON_AFFIRMATIONS,id)?id:'safety';
- return deck+'-'+(index%ANEIRA_FIRST_PERSON_AFFIRMATIONS[deck].length+1);
+    new_words = """function affirmationLine(id,index){
+ const deck=Object.prototype.hasOwnProperty.call(ANEIRA_BREATH_AFFIRMATIONS,id)?id:'safety';
+ const lines=ANEIRA_BREATH_AFFIRMATIONS[deck],i=index%lines.length;
+ return {clip:deck+'-'+(i+1),text:lines[i]};
 }
+function affirmationClip(id,index){return affirmationLine(id,index).clip;}
 const bbNarrator=createAffirmationNarrator(audio,notice,()=>s.status==='running',affirmationClip);
 function words(key){
  const e=$('bbAffirmationLine'),id=s.prefs.affirmation_deck_id;
- const lines=ANEIRA_FIRST_PERSON_AFFIRMATIONS[id]||ANEIRA_FIRST_PERSON_AFFIRMATIONS.safety;
  if(!s.prefs.affirmations_enabled)e.classList.add('is-hidden');
- else{e.classList.remove('is-hidden');e.textContent=lines[s.affirmationIndex%lines.length];}
+ else{e.classList.remove('is-hidden');e.textContent=affirmationLine(id,s.affirmationIndex).text;}
  if(s.status==='running')bbNarrator.sync(id,s.affirmationIndex,s.cycles);
 }"""
     js = js.replace(old_words, affirmation_js + "\n" + narrator_js + "\n" + new_words, 1)
@@ -895,7 +919,7 @@ function words(key){
  root.appendChild(replay);
 """)
     narration_edit("s.prefs.affirmation_deck_id=d.id;s.prefs.affirmations_enabled=true;label();drawWords();",
-                   "s.prefs.affirmation_deck_id=d.id;s.prefs.affirmations_enabled=true;words(s.phases[s.index]?.key||'settle_in');label();drawWords();")
+                   "if(s.prefs.affirmation_deck_id!==d.id)s.affirmationIndex=0;s.prefs.affirmation_deck_id=d.id;s.prefs.affirmations_enabled=true;words(s.phases[s.index]?.key||'settle_in');label();drawWords();")
     narration_edit("s.status='paused';root.classList", "s.status='paused';bbNarrator.stop();root.classList")
     narration_edit("s.status='completed';root.classList", "s.status='completed';bbNarrator.stop();root.classList")
     narration_edit("s.status='running';s.sessionLogged=false;", "s.status='running';bbNarrator.stop();s.sessionLogged=false;")
@@ -903,11 +927,11 @@ function words(key){
     narration_edit("window.addEventListener('pagehide',()=>{audio.stopSessionAudio();",
                    "window.addEventListener('pagehide',()=>{bbNarrator.stop();audio.stopSessionAudio();")
     narration_edit("if(document.hidden){if(s.status==='running')pause();}", "if(document.hidden){bbNarrator.stop();if(s.status==='running')pause();}")
-    # Show complete sentences in the selector, not the former inhale/exhale fragments.
+    # Preview the category’s first line exactly as it will appear in the session.
     original_preview = "d.pairs[0].inhale+' → '+d.pairs[0].exhale"
     assert js.count(original_preview)==1
     js=js.replace(original_preview,
-        "(ANEIRA_FIRST_PERSON_AFFIRMATIONS[d.id]||ANEIRA_FIRST_PERSON_AFFIRMATIONS.safety)[0]",1)
+        "affirmationLine(d.id,0).text",1)
     # All particles must rise in BOTH visual environments, including while idle.
     # The previous renderer moved particles DOWN on exhale, making the shimmer
     # look intermittent. Keep the existing canvas, particle pool, and scheduler.
@@ -916,7 +940,7 @@ function words(key){
     js=js.replace(original_drift,"p.y-=p.v*(.52+rate*.48)*dt;",1)
     # More visible sparkle, without adding new canvas layers.
     # Keep the original sparkle radius; the brighter canvas is sufficient.
-    assert "ANEIRA_FIRST_PERSON_AFFIRMATIONS" in js
+    assert "ANEIRA_BREATH_AFFIRMATIONS" in js
     assert "p.y-=p.v*" in js
 
     js = "/* " + MARKER + " */\n" + js

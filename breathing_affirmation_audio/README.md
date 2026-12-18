@@ -1,8 +1,8 @@
 # Breathing Bubble prerecorded affirmations
 
-These recordings cover the eight unique sentences already displayed by the
-Breathing Bubble. The existing Tenderness and Quiet Clarity decks reference
-the Safety text and recordings, as they did for display before narration.
+These recordings cover each category’s own existing affirmations. The current
+Safety & Grounding and Release & Unwind sentences are unchanged. Tenderness
+and Quiet Clarity use their original phrases in the source catalog’s order.
 
 The audio was rendered offline using Kokoro v1.0 (`af_heart`, English US,
 speed 0.96), then encoded as mono 24 kHz MP3. No model, voice credentials,

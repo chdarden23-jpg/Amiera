@@ -30,5 +30,101 @@
   "release-4": {
     "text": "I am returning to myself with every comfortable breath.",
     "sha256": "df413c22ec54692be31de2b3d9e92489432454d23bc23f17383f58ea6578bbb1"
+  },
+  "tenderness-1": {
+    "text": "Holding my heart",
+    "sha256": "ae39b7a333dab17ea04c060458e23d5783b622e6407bf861946e39606d640ff0"
+  },
+  "tenderness-2": {
+    "text": "Present here",
+    "sha256": "357fb6620131af146b1181e4eabf6636c33f986b721a9c0e29cd3cc0c0223f27"
+  },
+  "tenderness-3": {
+    "text": "Softening the ache",
+    "sha256": "d8fd15e6941191f8b6fe3b7713a94e5c28fd17c898bb516d376073b83c6d9de3"
+  },
+  "tenderness-4": {
+    "text": "I meet myself kindly",
+    "sha256": "ac6a58a1684669dc9ddcc41b4ce027f975e7957c5213a3ba6a64da6b886fef7b"
+  },
+  "tenderness-5": {
+    "text": "Room to feel",
+    "sha256": "a243b0dac43e04b722fef44209a4f9c2d2926c7fc0379351c7699ab44aee7f71"
+  },
+  "tenderness-6": {
+    "text": "Wave after wave",
+    "sha256": "0d96c12249fc22fc2c10ecfc6089c2267d2e6e22e0ca9ea2657229c7026dd4b1"
+  },
+  "tenderness-7": {
+    "text": "Allowed to go slow",
+    "sha256": "51c93e180b8afb597b29e7289c327b89a2ed7d33605ed50b3289c0caf1e9b5e3"
+  },
+  "tenderness-8": {
+    "text": "Warm and steady",
+    "sha256": "e6567ef466a6bf5bfa4b3b4f58977d278eb737da08b5f22eaad5000a0a360294"
+  },
+  "tenderness-9": {
+    "text": "I can take my time",
+    "sha256": "89f2125d3895782563d575775f92c710d99de992cb0b42f38c0200863c1905f5"
+  },
+  "tenderness-10": {
+    "text": "Caring for myself",
+    "sha256": "a09627fe99dc0573efb70f7f67c41ebb0ef8f123da63b8da30ee3a1502cad185"
+  },
+  "tenderness-11": {
+    "text": "Quiet shelter",
+    "sha256": "0149dec4c7be9872a32e011030096808e43fbf08640554032c11a3c7d6711df3"
+  },
+  "tenderness-12": {
+    "text": "One soft exhale",
+    "sha256": "f53893051c392976b35ba045b91aff2c8e68b6dbac646ece81071a022e45d282"
+  },
+  "clarity-1": {
+    "text": "Clear and centered",
+    "sha256": "658102b3aad5304fb7333d037c0bd34335849462d94b630cb8d9dfb7a362959c"
+  },
+  "clarity-2": {
+    "text": "Anchored here",
+    "sha256": "1833c5e1aa4107b851853d4d1f99843426e6f9d6b68b108b022218ffe6146cbc"
+  },
+  "clarity-3": {
+    "text": "Letting noise fade",
+    "sha256": "7deadf8789ce18f38b67c28ad11a1a548c3671e4e9b31ffe5fc5be79c669c7fb"
+  },
+  "clarity-4": {
+    "text": "Steady rhythm",
+    "sha256": "ffc4ab33b9ab95aaef67269373456fa8aa4399027fae5d99b0a5302ef0883ddb"
+  },
+  "clarity-5": {
+    "text": "Calm focus",
+    "sha256": "0b9ee37705209dec44f43f1041c8dd3575f7f5e93ead072acd4914929042ed03"
+  },
+  "clarity-6": {
+    "text": "Moving with grace",
+    "sha256": "28257bc4e70ad3863b8b706cd556d1cb54b03f3325053640adef7d98630e07ae"
+  },
+  "clarity-7": {
+    "text": "Gathering calm",
+    "sha256": "824cdb0781b641ab4f4f6638c144dd2f077b1acd29a35421f4bb930627bf48de"
+  },
+  "clarity-8": {
+    "text": "Balanced and still",
+    "sha256": "81f0630ba8cd7800c3edfd84f11de3e23c1fd13a5371e8e9b7fa655603fce0f8"
+  },
+  "clarity-9": {
+    "text": "Releasing urgency",
+    "sha256": "6332d48c84175f6a32731d29a9e65204428f155d72558075adc81a3a9437a520"
+  },
+  "clarity-10": {
+    "text": "Present and whole",
+    "sha256": "ee7eef00c5290489490b92eb18dba2ed0ee896c2030cbcf22702fa580bd2df27"
+  },
+  "clarity-11": {
+    "text": "Grounded center",
+    "sha256": "90cacf44381e7160ef50f04ae2c01496b108fbf68b0ae35342916b1b67b3da75"
+  },
+  "clarity-12": {
+    "text": "Ready when I am",
+    "sha256": "d6fc25b72186bf174aba3ea82558612302f84f1ff1ace1b543a07d9175647613"
   }
 }
