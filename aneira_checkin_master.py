@@ -1,4 +1,5 @@
 """Install owner-supplied Check-In artwork without replacing live controls or logic."""
+import re
 from pathlib import Path
 from hashlib import sha256
 from PIL import Image
@@ -24,10 +25,40 @@ def _once(html, original, replacement):
     return html.replace(original, replacement, 1)
 
 
+def verify_daily_checkin_integrity(css_payload: str, artwork: bytes) -> bool:
+    """Fail the release if the original asset or the single-frame layout changes."""
+    if sha256(artwork).hexdigest() != LOCKED_SHA256:
+        raise RuntimeError("Daily Check-In source image fingerprint changed")
+    required = (
+        "100dvh", "env(safe-area-inset-top", "env(safe-area-inset-bottom",
+        "aspect-ratio:2/3", "width:min(100%,calc(var(--dc-usable) * 2 / 3))",
+        "#dc-locked > .dc-master", "#dc-locked #submit", "#dc-locked #patterns",
+    )
+    missing = [token for token in required if token not in css_payload]
+    if missing:
+        raise RuntimeError(f"Daily Check-In layout contract missing: {missing}")
+    compact = "".join(css_payload.split())
+    rules = re.sub(r"/\*.*?\*/", "", compact, flags=re.S)
+    vertical_distribution = any(
+        "justify-content:space-between" in declarations and
+        ("flex-direction:column" in declarations or ".checkin-inner-stack" in selector)
+        for selector, declarations in re.findall(r"([^{}]+)\{([^{}]*)\}", rules)
+    )
+    if vertical_distribution or any(token in compact for token in (
+        ".dc-fitted-art", "--dc-extra", "--dc-gap-",
+        "background-size:100%100%", "min-height:var(--dc-usable)",
+    )):
+        raise RuntimeError("Daily Check-In must not stretch the artwork or its card spacing")
+    return True
+
+
 def install_checkin_master(root: Path) -> None:
     source = Path(__file__).with_name('static') / DIR
     target = root / 'static' / DIR
     target.mkdir(parents=True, exist_ok=True)
+    original = (source / LOCKED_ASSET).read_bytes()
+    locked_css = (source / "daily-check-in-locked.css").read_text(encoding="utf-8")
+    verify_daily_checkin_integrity(locked_css, original)
     # Reassemble the approved source tiles losslessly; no scaling, recoloring or
     # alterations to their pixels. This prevents independent tile-paint races.
     width, bounds = MIRROR
@@ -42,9 +73,6 @@ def install_checkin_master(root: Path) -> None:
                 complete.paste(tile.convert("RGBA"), (0, start))
         complete.save(target / "mirror-complete.png", format="PNG", compress_level=3,
                       **({"icc_profile": profile} if profile else {}))
-    original = (source / LOCKED_ASSET).read_bytes()
-    if sha256(original).hexdigest() != LOCKED_SHA256:
-        raise RuntimeError("Daily Check-In source image fingerprint changed")
     (target / LOCKED_ASSET).write_bytes(original)
     html_file = root / 'dashboard' / 'daily_checkin.html'
     css_file = root / 'dashboard' / 'daily_checkin.css'
@@ -53,16 +81,14 @@ def install_checkin_master(root: Path) -> None:
         html = _once(html, '<main class="checkin-shell">',
                      f'<main id="dc-locked" {LOCKED_MARKER}>'
                      f'<img class="dc-master" alt="" aria-hidden="true" width="1024" height="1536" '
-                     f'decoding="sync" fetchpriority="high" draggable="false" src="/static/{DIR}/{LOCKED_ASSET}">'
-                     '<div class="dc-fitted-art" aria-hidden="true">'
-                     '<i></i><b></b><i></i><b></b><i></i><b></b><i></i></div>')
+                     f'decoding="sync" fetchpriority="high" draggable="false" src="/static/{DIR}/{LOCKED_ASSET}">')
         html = _once(html, 'aria-label="Daily affirmation" hidden>',
                      'aria-label="Daily affirmation" hidden>'+_art())
         html = _once(html, '<section id="result"', f'</main><div class="checkin-shell dc-mirror-host" {MARKER}><section id="result"')
         html = _once(html, '</main><dialog id="feelings-dialog"', '</div><dialog id="feelings-dialog"')
-        html = _once(html, 'href="/dashboard/daily-check-in.css"', 'href="/dashboard/daily-check-in.css?v=aneira-checkin-source-grid-20261218"')
+        html = _once(html, 'href="/dashboard/daily-check-in.css"', 'href="/dashboard/daily-check-in.css?v=aneira-checkin-tight-frame-20261218"')
         html = _once(html, 'name="theme-color" content="#21102f"', 'name="theme-color" content="#38091f"')
         html = _once(html, '</head>', '<link rel="preload" as="image" href="/static/checkin-master/mirror-complete.png"></head>')
         html_file.write_text(html, encoding='utf-8')
     css_file.write_text((source / 'existing-mirror-only.css').read_text(encoding='utf-8') +
-                        '\n' + (source / 'daily-check-in-locked.css').read_text(encoding='utf-8'), encoding='utf-8')
+                        '\n' + locked_css, encoding='utf-8')
