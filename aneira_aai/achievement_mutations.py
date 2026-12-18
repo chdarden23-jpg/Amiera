@@ -275,7 +275,11 @@ def delete_goal_atomic(store,uid,gid):
             links=dict(r.get("links") or {})
             links["goal_ids"]=[x for x in links.get("goal_ids",[]) if x!=gid]
             tx.put(ROUTINE,rid,{**r,"links":links})
-        for kind in ("dashboard_goal_update",MEASUREMENT,BARRIER,"dashboard_goal_aai_decision",VERSION,HISTORY,
+        draft_id=(g.get("achievement_plan") or {}).get("draft_id")
+        if draft_id:
+            for key,row in tx.list("dashboard_goal_draft_refinement").items():
+                if owned(row) and row.get("draft_id")==draft_id:tx.erase("dashboard_goal_draft_refinement",key)
+        for kind in ("dashboard_goal_research_library","dashboard_goal_update",MEASUREMENT,BARRIER,"dashboard_goal_aai_decision",VERSION,HISTORY,
                      "dashboard_goal_achievement_execution","dashboard_goal_achievement_recommendation",
                      "dashboard_goal_achievement_routine_proposal","dashboard_goal_achievement_draft"):
             for key,row in tx.list(kind).items():
