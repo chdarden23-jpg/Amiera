@@ -35,6 +35,7 @@ def safe_goal_context(report):
             "target_date":g.get("target_date"),"priority":g.get("priority",3),
             "strategy":(g.get("achievement_plan") or {}).get("strategy"),
             "evidence_report":(g.get("achievement_plan") or {}).get("evidence_report",{}),
+            "saved_research":report.get("saved_research",[]),
             "native_current_forecasts":observed_goal_forecasts(report.get("metrics",[])),
             "constraints":(g.get("achievement_plan") or {}).get("constraints",[]),
             "resources":(g.get("achievement_plan") or {}).get("resources",[]),

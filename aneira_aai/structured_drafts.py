@@ -6,13 +6,15 @@ No second API key, model configuration, or transport is introduced.
 from __future__ import annotations
 
 import uuid
+import json
+from copy import deepcopy
 from datetime import date
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, ConfigDict
 
-from .structured_planning import generate, InvalidPlan, PlanningUnavailable
+from .structured_planning import generate, validate_response, InvalidPlan, PlanningUnavailable
 from .approval import approve_draft, save_draft_revision
 from .goal_research import automatic_research
 
@@ -111,7 +113,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             return generate(gemini_provider, goal=row["goal"], answers=row["answers"],
                             routines=routines, checkin=checkin,
                             checkin_authorized=row["checkin_opt_in"], today=date.today(),
-                            prior=row.get("response"), revision=revision if revision is not None else row.get("member_revision"),
+                            prior={**row["response"],"saved_research":row.get("research_library",[])} if row.get("response") else None, revision=revision if revision is not None else row.get("member_revision"),
                             research=row.get("public_research"), researcher=research)
         except PlanningUnavailable:
             raise HTTPException(503, "ANEIRA could not reach the planning service. Your answers are still here. Select Continue to retry. No goal or routine was changed.") from None
@@ -123,7 +125,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         visible={k:v for k,v in row["response"].items() if k not in ("research_topics","evidence_report","analysis_requests")}
         return {"draft_id": draft_id, "version": row["version"],
                 "generation_source": "gemini", "response": visible,
-                "approved_goal_id":row.get("approved_goal_id")}
+                "approved_goal_id":row.get("approved_goal_id"), "research_library":row.get("research_library",[])}
 
     @router.post("/api/achievement/goals/draft")
     def start(payload: DraftInput, request: Request):
@@ -200,6 +202,121 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         updated["response"] = calculate(uid, updated, payload.revision.strip())
         save_draft_revision(storage, uid, draft_id, payload.version, updated)
         return response(draft_id, updated)
+
+    # A proposed revision is separate from the member's saved draft.
+    # Each independently selectable group is revalidated together before commit.
+    groups = {
+        "strategy": ("strategy", "success_criteria"),
+        "schedule": ("target_date", "milestones"),
+        "measurements": ("measurements",),
+        "routines": ("existing_routine_ids", "new_routines"),
+        "guidance": ("constraints", "resources", "barriers", "contingencies", "tips"),
+    }
+
+    def editable(uid, draft_id, version):
+        row = read(uid, draft_id)
+        if row.get("approved_goal_id") or row["version"] != version or row["response"].get("status") != "proposal":
+            raise HTTPException(409, "Reopen the latest unapproved plan.")
+        return row
+
+    def checked(uid, row, proposal):
+        routines, _ = get_context(uid, row)
+        try:
+            validated = validate_response(json.dumps(proposal, ensure_ascii=False), {r["id"] for r in routines}, date.today())
+        except InvalidPlan as exc:
+            raise HTTPException(422, "These changes conflict with a deadline, dependency, or plan requirement. Review the selection.") from exc
+        if validated["status"] != "proposal":
+            raise HTTPException(422, "A complete proposal is required.")
+        return {**proposal, **validated}
+
+    @router.post("/api/achievement/goals/draft/{draft_id}/refinement")
+    def refinement(draft_id: str, payload: DraftRevision, request: Request):
+        uid = member(request)
+        protect(request)
+        row = editable(uid, draft_id, payload.version)
+        prior = {**row["response"],"tips":row["response"].get("tips",[])}
+        work = deepcopy(row)
+        work["response"] = calculate(uid, work, "Refine only the requested parts of the existing proposal. Preserve all unaffected fields, IDs, actions, and dependencies. Do not change the member goal title. Member request: " + payload.revision.strip())
+        candidate = checked(uid, row, work["response"])
+        if candidate["goal_title"] != prior["goal_title"]:
+            candidate["goal_title"] = prior["goal_title"]
+        changes = {name: {k: candidate[k] for k in keys} for name,keys in groups.items() if any(candidate[k]!=prior[k] for k in keys)}
+        if not changes:
+            return {"changes": {}, "version": row["version"]}
+        token = uuid.uuid4().hex
+        storage.save(uid, "dashboard_goal_draft_refinement", token, {"scope":"mainstream","draft_id":draft_id,"version":row["version"],"changes":changes})
+        return {"id":token,"changes":changes,"version":row["version"]}
+
+    @router.post("/api/achievement/goals/draft/{draft_id}/apply-refinement")
+    def apply_refinement(draft_id: str, payload: dict, request: Request):
+        uid=member(request)
+        protect(request)
+        row=editable(uid,draft_id,payload.get("version"))
+        token=payload.get("id")
+        if not isinstance(token,str): raise HTTPException(422,"Choose a proposed revision.")
+        saved=storage.load(uid,"dashboard_goal_draft_refinement",token)
+        if not saved or saved.get("scope")!="mainstream" or saved.get("draft_id")!=draft_id or saved.get("version")!=row["version"]:
+            raise HTTPException(409,"This revision is no longer current.")
+        selected=payload.get("selected")
+        if not isinstance(selected,list) or not selected or any(not isinstance(x,str) or x not in saved["changes"] for x in selected):
+            raise HTTPException(422,"Select the proposed changes you want.")
+        plan=deepcopy(row["response"])
+        for name in selected: plan.update(saved["changes"][name])
+        updated={**row,"response":checked(uid,row,plan),"version":row["version"]+1}
+        save_draft_revision(storage,uid,draft_id,row["version"],updated)
+        return response(draft_id,updated)
+
+    @router.post("/api/achievement/goals/draft/{draft_id}/daily-preview")
+    def edit_daily_preview(draft_id: str, payload: dict, request: Request):
+        uid=member(request)
+        protect(request)
+        row=editable(uid,draft_id,payload.get("version"))
+        plan=deepcopy(row["response"])
+        # No client authority over goal identity, measurements or research.
+        edits=payload.get("milestones")
+        if not isinstance(edits,list) or len(edits)!=len(plan["milestones"]):
+            raise HTTPException(422,"Review the current milestone actions.")
+        for m,edit in zip(plan["milestones"],edits):
+            if not isinstance(edit,dict) or edit.get("id")!=m["id"] or not isinstance(edit.get("actions"),list):
+                raise HTTPException(422,"Milestone changed. Reopen the latest draft.")
+            previous={a["id"]:a for a in m["actions"]}
+            revised=[]
+            for a in edit["actions"]:
+                if not isinstance(a,dict): raise HTTPException(422,"Invalid action.")
+                old=previous.get(a.get("id"))
+                revised.append({**(old or {"id":uuid.uuid4().hex,"depends_on":[],"variants":[]}),"title":a.get("title"),"estimated_minutes":a.get("estimated_minutes")})
+            m["actions"]=revised
+        plan["new_routines"]=payload.get("new_routines")
+        updated={**row,"response":checked(uid,row,plan),"version":row["version"]+1}
+        save_draft_revision(storage,uid,draft_id,row["version"],updated)
+        return response(draft_id,updated)
+
+    @router.post("/api/achievement/goals/draft/{draft_id}/discussion")
+    def discussion(draft_id: str, payload: DraftRevision, request: Request):
+        uid=member(request)
+        protect(request)
+        row=editable(uid,draft_id,payload.version)
+        from .achievement_strategy import ask_json
+        from .achievement_mutations import validate_text
+        answer=ask_json('Discuss the member-owned draft and answer their question. Do not mutate any plan or invent external facts. Return JSON {"answer":"..."} only.', {"question":payload.revision,"plan":row["response"],"research":row.get("research_library",[])})
+        return {"answer":validate_text(answer.get("answer"),"discussion response",12000)}
+
+    @router.post("/api/achievement/goals/draft/{draft_id}/research-library")
+    def draft_research_library(draft_id: str, payload: DraftRevision, request: Request):
+        uid=member(request)
+        protect(request)
+        row=editable(uid,draft_id,payload.version)
+        try:
+            raw=gemini_provider('Return JSON {"topics":["lowercase generic public research topic"]}. Extract up to two public subject queries. Omit names of individuals, private businesses, personal facts, addresses and identifiers. Return only JSON.',json.dumps({"request":payload.revision,"goal":row["goal"]},ensure_ascii=False))
+            topics=json.loads(raw).get("topics",[])
+            if not isinstance(topics,list): raise ValueError("topics")
+            report=automatic_research(topics)
+        except (ValueError,TypeError,RuntimeError,PlanningUnavailable) as exc:
+            raise HTTPException(503,"Research unavailable. Your plan is unchanged.") from exc
+        record={"id":uuid.uuid4().hex,"request":payload.revision,"report":report,"date":date.today().isoformat()}
+        updated={**row,"research_library":[*row.get("research_library",[]),record],"version":row["version"]+1}
+        save_draft_revision(storage,uid,draft_id,row["version"],updated)
+        return response(draft_id,updated)
 
     @router.post("/api/achievement/goals/draft/{draft_id}/approve")
     def approve(draft_id: str, payload: DraftApproval, request: Request):

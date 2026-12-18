@@ -104,7 +104,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
         locked=req.url.path=="/achievement-center/goals" and req.query_params.get("status")=="active"
         home=req.url.path.rstrip("/") == "/achievement-center"
         html=(HERE/"index.html").read_text(encoding="utf-8")
-        version="tablet-fit-20261218-v8"
+        version="achievement-collaboration-20261218-v1"
         for asset in ("center.css","home-v2.css","locked-goals.css","viewport-fit.css","center.js","locked-goals.js"):
             html=html.replace("/achievement-center/assets/"+asset, "/achievement-center/assets/"+asset+"?v="+version,1)
         if locked:
@@ -170,6 +170,46 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
                 if item.get("note"):updates.append({"date":item.get("local_date") or "","text":item["note"]})
         return {"original_goal":draft.get("goal"),"answers":list((draft.get("answers") or {}).values()),
                 "routines":routines,"updates":updates}
+
+    RESEARCH_KIND="dashboard_goal_research_library"
+
+    def research_records(uid,gid):
+        report=find(uid,gid)
+        draft_id=(report["goal"].get("achievement_plan") or {}).get("draft_id")
+        draft=storage.load(uid,"dashboard_goal_achievement_draft",draft_id) if draft_id else None
+        original=list(draft.get("research_library",[])) if draft and draft.get("approved_goal_id")==gid else []
+        initial=draft.get("public_research") if draft and draft.get("approved_goal_id")==gid else None
+        if initial and (initial.get("sources") or initial.get("grounded_discovery_leads")):
+            original.insert(0,{"id":"initial","request":"Initial planning research","report":initial,"date":draft.get("local_date","")})
+        return original+[r["data"] for r in scoped(storage,uid,RESEARCH_KIND) if r["data"].get("goal_id")==gid]
+
+    @router.get("/api/achievement/goals/{gid}/research-library")
+    def goal_research_library(gid:str,req:Request):
+        return {"records":research_records(member(req),gid)}
+
+    @router.post("/api/achievement/goals/{gid}/research-library")
+    def research_goal(gid:str,p:Question,req:Request):
+        uid=uid_write(req)
+        report=find(uid,gid)
+        from .goal_research import automatic_research
+        topics=ask_json('Return JSON {"topics":["lowercase generic public topic"]}. Extract up to two generic public research queries. Exclude private facts, names, private business names, addresses and identifiers.',{"request":p.question,"goal":report["title"]}).get("topics")
+        if not isinstance(topics,list):raise HTTPException(502,"No valid research subjects returned.")
+        result=automatic_research(topics)
+        record={"scope":"mainstream","id":uuid.uuid4().hex,"goal_id":gid,"request":p.question,"date":date.today().isoformat(),"report":result}
+        with transaction(storage,uid) as tx:
+            goal_in(tx,gid)
+            tx.put(RESEARCH_KIND,record["id"],record)
+        return {"records":research_records(uid,gid)}
+
+    @router.get("/api/achievement/goals/{gid}/document")
+    def goal_document(gid:str,req:Request,kind:str="overview"):
+        uid=member(req)
+        report=find(uid,gid)
+        if kind not in ("overview","research"):raise HTTPException(422,"Choose overview or research.")
+        from .achievement_documents import document_pdf
+        from fastapi.responses import Response
+        data=document_pdf(report,overview(gid,req),research_records(uid,gid),kind)
+        return Response(data,media_type="application/pdf",headers={"Content-Disposition":f'attachment; filename="aneira-{kind}.pdf"',"Cache-Control":"no-store"})
 
     @router.post("/api/achievement/goals/{gid}/notes")
     def add_note(gid:str,changes:dict,req:Request):
@@ -315,13 +355,13 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     @router.post("/api/achievement/strategy/consult")
     def consultation(p:Question,req:Request):
         uid=uid_write(req)
-        return consult([find(uid,p.goal_id)] if p.goal_id else data(uid)["goals"],p.question)
+        return consult([{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)}] if p.goal_id else data(uid)["goals"],p.question)
 
     @router.post("/api/achievement/strategy/reassess")
     def reassessment(p:Question,req:Request):
         uid=uid_write(req)
         if not p.goal_id:raise HTTPException(422,"Select a goal for the proposed change.")
-        return reassess(storage,uid,find(uid,p.goal_id),p.question)
+        return reassess(storage,uid,{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)},p.question)
 
     @router.post("/api/achievement/recommendations/{pid}/approve")
     def accept(pid:str,req:Request):

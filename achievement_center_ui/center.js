@@ -21,7 +21,7 @@
  function panelLabel(el){return el.dataset.screenLabel||el.querySelector('h2,h3,summary,button[type=submit]')?.textContent||'';}
  function refreshDeck(){
    if(!engine||!deck)return;
-   if(root.dataset.machine==='single'){deck.hidden=true;return;}
+   if(['single','overview'].includes(root.dataset.machine)){deck.hidden=true;for(const el of root.querySelectorAll('[data-ac-off]'))el.removeAttribute('data-ac-off');return;}
    const previous=panels[activePanel],prior=previous?.label;panels=[];tracked=new Set();
    const standalone=el=>el.matches('section,form,details,[data-screen-label]');
    function add(label,items){if(items.length)panels.push({label:label||$('page-title').textContent||'Workspace',items:[...new Set(items)]});}
@@ -38,7 +38,7 @@
        if(standalone(el)){
          flush();
          const name=panelLabel(el)||label;
-         const nested=el.matches('section')&&[...el.children].some(standalone);
+         const nested=el.matches('section')&&!el.hasAttribute('data-ac-atomic')&&[...el.children].some(standalone);
          if(nested)split(el,[...context,el],name);
          else add(parent!==root&&label&&label!==name?label+' — '+name:name,[...context,el]);
        }else plain.push(el);
@@ -96,7 +96,7 @@
  }
  function machineCard(name){const s=section(root,name);s.classList.add('ac-machine-card');return s;}
  function singleScreen(t){title(t);root.dataset.machine='single';deck.hidden=true;root.scrollTop=0;}
- function showPlan(container,draft){
+ function showPlan(container,draft,returnToApproval=false){
   currentDraft.id=draft.draft_id;currentDraft.version=draft.version;currentDraft.plan=draft.response;
   if(draft.approved_goal_id){try{sessionStorage.removeItem('aneira-achievement-draft');}catch(_){}location.assign(base+'/goals/'+esc(draft.approved_goal_id));return;}
   try{sessionStorage.setItem('aneira-achievement-draft',draft.draft_id);}catch(_){}
@@ -125,17 +125,102 @@
   const summary=machineCard('Goal & strategy');append(summary,h(r.goal_title,3),p(r.success_criteria),p(r.target_date?'Target date: '+r.target_date:'Target date not set'),h('Your strategy',3),p(r.strategy));
   for(const [i,m] of r.milestones.entries()){const s=machineCard('Milestone '+(i+1)+': '+m.title);append(s,p(m.due_date?'Due '+m.due_date:'No deadline set','muted'));if(m.completion_criteria)append(s,p(m.completion_criteria));for(const act of m.actions){append(s,p(act.title+(act.estimated_minutes?' · Estimated '+act.estimated_minutes+' minutes':'')));if(act.variants?.length)append(s,list(act.variants.map(v=>v.title+' · '+v.estimated_minutes+' min')));}}
   const metric=machineCard('How you will measure achievement');for(const m of r.measurements)append(metric,p(m.name+' — '+m.kind+(m.baseline!==null?' · Baseline '+m.baseline:'')+(m.target!==null?' · Target '+m.target+' '+m.unit:'')));
-  for(const [key,label] of [['constraints','Constraints'],['resources','Resources'],['barriers','Potential barriers'],['contingencies','Alternative strategies']]){if(r[key]?.length)append(machineCard(label),list(r[key]));}
-  const revisionCard=machineCard('Revise your strategy');
-  const revise=form(revisionCard,'Revise this strategy',async()=>{show('Revising your proposal…');const x=await send('/goals/draft/'+esc(currentDraft.id)+'/revise',{version:currentDraft.version,revision:revision.value.trim()});show('');showPlan(root,x);});const revision=field(revise.f,'What would you like to change?','textarea','',true);revision.maxLength=4000;revise.finish();
-  const approvalCard=machineCard('Supporting routines & approval');const links=[],created=[];
-  const approve=form(approvalCard,'Approve my achievement plan',async()=>{show('Saving your approved achievement plan…');const result=await send('/goals/draft/'+esc(currentDraft.id)+'/approve',{version:currentDraft.version,existing_routine_ids:links.filter(x=>x[1].checked).map(x=>x[0]),new_routine_indices:created.filter(x=>x[1].checked).map(x=>x[0])});if(!result.goal_id)throw new Error('Goal approval was not confirmed.');try{sessionStorage.removeItem('aneira-achievement-draft');}catch(_){}location.assign(base+'/goals/'+esc(result.goal_id));});
-  append(approve.f,p('Approved actions and selected supporting routines appear in Daily Check-Off. Uncheck a routine if you do not want to link or create it.','muted'));
-  const existing=node('div');approve.f.append(existing);
-  for(const [i,routine] of (r.new_routines||[]).entries()){const detail=node('details');append(detail,node('summary','Routine steps: '+routine.name),list(routine.steps));created.push([i,checkbox(approve.f,'Create '+routine.name+' in Daily Check-Off',true)]);approve.f.append(detail);}
-  approve.finish();
-  async function loadExisting(){if(!(r.existing_routine_ids||[]).length)return;approve.b.disabled=true;existing.replaceChildren(p('Loading your existing routines…'));try{const x=await read('/routines');if(!approvalCard.isConnected)return;const names=new Map(x.routines.map(r=>[r.key,r.data.name]));existing.replaceChildren();links.length=0;for(const id of r.existing_routine_ids)links.push([id,checkbox(existing,'Link '+(names.get(id)||id),true)]);approve.b.disabled=false;}catch(e){if(!approvalCard.isConnected)return;existing.replaceChildren(p(e.message||'Could not load routines.'),btn('Retry loading routines',loadExisting));}}
-  loadExisting();refreshDeck();activatePanel(0);
+  for(const [key,label] of [['constraints','Requirements and limits'],['tips','Tips for Success'],['resources',"What You'll Need"],['barriers','What Could Get in Your Way'],['contingencies','Your Backup Plan']]){if(r[key]?.length)append(machineCard(label),list(r[key]));}
+  const approvalCard=machineCard("Let's Finalize Your Plan");approvalCard.id='ac-finalize';approvalCard.setAttribute('data-ac-atomic','');
+  const links=[],created=[];
+  const content=node('div');approvalCard.append(content);
+  const labels={strategy:'Goal and strategy',schedule:'Timeline, milestones and actions',measurements:'Success measurements',routines:'Supporting routines',guidance:'Requirements, resources and alternatives'};
+  const path='/goals/draft/'+esc(currentDraft.id);
+  const requestOptions=["Add more milestones","Break my steps down further","Adjust my timeline","Adjust my daily commitment","Explore another strategy","Add or change supporting routines","Discuss my plan with ANEIRA","Research something for me","Review and customize my Daily Check-Off"];
+  function back(){content.replaceChildren();content.append(menu,approve.f);}
+  function closeButton(){return btn('Back to final approval',back);}
+  function renderResearch(parent,records){
+    for(const item of records||[]){
+      const box=node('div',null,{class:'ac-change'});
+      append(box,h(item.request,3),p(item.date,'muted'));
+      const report=item.report||{};
+      for(const source of [...(report.sources||[]),...(report.grounded_discovery_leads||[])]){
+        const title=source.title||'Source';const link=/^https:\/\//i.test(source.url||'')?node('a',title,{href:source.url,target:'_blank',rel:'noopener noreferrer'}):p(title);
+        append(box,link,p(source.kind||'Retrieved source','muted'),p(source.text||''));
+      }
+      if(!report.sources?.length&&!report.grounded_discovery_leads?.length)box.append(p('No source findings returned.'));
+      if(report.limitations?.length)box.append(list(report.limitations));
+      parent.append(box);
+    }
+  }
+  function reviewProposal(result){
+    content.replaceChildren(h('Review proposed changes',3),p('Only selected groups will be applied. Connected deadlines and actions are reviewed together.'));
+    if(!Object.keys(result.changes||{}).length){append(content,p('No changes were proposed.'),closeButton());return;}
+    const formBox=node('div');const selected=[];
+    for(const [key,change] of Object.entries(result.changes)){
+      const card=node('div',null,{class:'ac-change'});const check=checkbox(card,labels[key]||key,true);selected.push([key,check]);
+      for(const [name,value] of Object.entries(change)){
+        if(JSON.stringify(value)===JSON.stringify(r[name]))continue;
+        const detail=node('details',null,{open:''});append(detail,node('summary',name.replaceAll('_',' ')));
+        const readable=(v)=>{
+          if(name==='milestones')return (v||[]).map(m=>m.title+(m.due_date?' — '+m.due_date:'')+'\n'+(m.actions||[]).map(a=>a.title+(a.estimated_minutes?' ('+a.estimated_minutes+' min)':'')).join('\n')).join('\n\n');
+          if(name==='new_routines')return (v||[]).map(x=>x.name+'\n'+x.steps.join('\n')).join('\n\n');
+          if(Array.isArray(v))return v.map(x=>typeof x==='string'?x:JSON.stringify(x)).join('\n');
+          return v??'Not set';
+        };
+        const old=p(readable(r[name]));old.style.whiteSpace='pre-wrap';const fresh=p(readable(value));fresh.style.whiteSpace='pre-wrap';
+        append(detail,h('Current',4),old,h('Proposed',4),fresh);card.append(detail);
+      }
+      formBox.append(card);
+    }
+    append(content,formBox,btn('Apply selected changes',async()=>{const keys=selected.filter(x=>x[1].checked).map(x=>x[0]);if(!keys.length)throw new Error('Select at least one change.');const x=await send(path+'/apply-refinement',{version:currentDraft.version,id:result.id,selected:keys});showPlan(root,x,true);},true),closeButton());
+  }
+  function refine(option){
+    content.replaceChildren(h(option,3));
+    const isResearch=option==='Research something for me',isDiscussion=option==='Discuss my plan with ANEIRA';
+    const f=form(content,isResearch?'Research and save findings':isDiscussion?'Ask ANEIRA':'Review My Requested Changes',async()=>{
+      const value=input.value.trim();if(!value)throw new Error('Tell ANEIRA what you need.');
+      show(isResearch?'Finding public sources…':'Reviewing your request…');
+      if(isResearch){const x=await send(path+'/research-library',{version:currentDraft.version,revision:value});showPlan(root,x,true);return;}
+      if(isDiscussion){const x=await send(path+'/discussion',{version:currentDraft.version,revision:value});answer.replaceChildren(h('ANEIRA',4),p(x.answer));return;}
+      const x=await send(path+'/refinement',{version:currentDraft.version,revision:(option==='Anything else'?value:option+': '+value).slice(0,4000)});reviewProposal(x);
+    });
+    const input=field(f.f,isResearch?'What would you like ANEIRA to research?':isDiscussion?'What would you like to discuss?':'What would you like to change?','textarea','',true);input.maxLength=3800;f.finish();const answer=node('div');append(content,answer,closeButton());
+    if(isResearch)renderResearch(content,draft.research_library||[]);
+  }
+  function previewDaily(){
+    content.replaceChildren(h('Review My Daily Check-Off',3),p('Review the planned actions by milestone. Their dependencies determine when they become available. Edit proposed routines here; existing linked routines stay unchanged.'));
+    const edits=structuredClone(r.milestones),routines=structuredClone(r.new_routines||[]);
+    const area=node('div');
+    function render(){
+      area.replaceChildren();
+      for(const m of edits){
+        const block=node('div',null,{class:'ac-change'});append(block,h(m.title,4));
+        for(const act of m.actions){
+          const row=node('div');const name=field(row,'Action','text',act.title,true);name.maxLength=260;name.addEventListener('input',()=>act.title=name.value);
+          const mins=field(row,'Estimated minutes','number',act.estimated_minutes??'');mins.min=1;mins.max=1440;mins.addEventListener('input',()=>act.estimated_minutes=mins.value?Number(mins.value):null);
+          row.append(btn('Remove action',()=>{m.actions=m.actions.filter(a=>a!==act);render();}));block.append(row);
+        }
+        block.append(btn('Add action',()=>{m.actions.push({title:'',estimated_minutes:null});render();}));area.append(block);
+      }
+      for(const routine of routines){
+        const block=node('div',null,{class:'ac-change'});const name=field(block,'Routine name','text',routine.name,true);name.maxLength=120;name.addEventListener('input',()=>routine.name=name.value);
+        const steps=field(block,'Routine steps — one per line','textarea',routine.steps.join('\n'),true);steps.addEventListener('input',()=>routine.steps=steps.value.split(/\r?\n/));
+        block.append(btn('Remove proposed routine',()=>{routines.splice(routines.indexOf(routine),1);render();}));area.append(block);
+      }
+      area.append(btn('Add supporting routine',()=>{routines.push({name:'',steps:['']});render();}));
+      if(existingInfo.length){const block=node('div');append(block,h('Existing routines proposed for linking',4));for(const x of existingInfo)append(block,h(x.name,4),list(x.steps));area.append(block);}
+    }
+    append(content,area,btn('Save Daily Check-Off changes',async()=>{
+      const x=await send(path+'/daily-preview',{version:currentDraft.version,milestones:edits.map(m=>({id:m.id,actions:m.actions.map(a=>({id:a.id,title:a.title.trim(),estimated_minutes:a.estimated_minutes??null}))})),new_routines:routines.map(x=>({name:x.name.trim(),steps:x.steps.map(s=>s.trim()).filter(Boolean)}))});showPlan(root,x,true);
+    },true),closeButton());render();
+  }
+  const menu=node('div',null,{class:'ac-final-menu'});append(menu,p('Would you like to make any adjustments before we get started?'));
+  const choices=actions();for(const option of requestOptions)choices.append(btn(option,()=>option.startsWith('Review and customize')?previewDaily():refine(option)));
+  append(menu,choices,btn('Anything else you would like to change?',()=>refine('Anything else')));
+  if(draft.research_library?.length){const d=node('details');append(d,node('summary','Saved research ('+draft.research_library.length+')'));renderResearch(d,draft.research_library);menu.append(d);}
+  const approve=form(content,'Approve my achievement plan',async()=>{show('Saving your approved achievement plan…');const result=await send(path+'/approve',{version:currentDraft.version,existing_routine_ids:links.filter(x=>x[1].checked).map(x=>x[0]),new_routine_indices:created.filter(x=>x[1].checked).map(x=>x[0])});if(!result.goal_id)throw new Error('Goal approval was not confirmed.');try{sessionStorage.removeItem('aneira-achievement-draft');}catch(_){}location.assign(base+'/goals/'+esc(result.goal_id));});
+  append(approve.f,h('Supporting routines',3),p('Approved actions and selected supporting routines appear in Daily Check-Off. Uncheck any routine you do not want to link or create.','muted'));
+  const existing=node('div'),existingInfo=[];approve.f.append(existing);
+  for(const [i,routine] of (r.new_routines||[]).entries()){const detail=node('details',null,{open:''});append(detail,node('summary','Routine steps: '+routine.name),list(routine.steps));created.push([i,checkbox(approve.f,'Create '+routine.name+' in Daily Check-Off',true)]);approve.f.append(detail);}
+  approve.finish();back();
+  async function loadExisting(){if(!(r.existing_routine_ids||[]).length)return;approve.b.disabled=true;existing.replaceChildren(p('Loading your existing routines…'));try{const x=await read('/routines');if(!approvalCard.isConnected)return;const names=new Map(x.routines.map(r=>[r.key,r.data]));existing.replaceChildren();links.length=0;existingInfo.length=0;for(const id of r.existing_routine_ids){const data=names.get(id);links.push([id,checkbox(existing,'Link '+(data?.name||id),true)]);if(data)existingInfo.push({name:data.name,steps:(data.steps||[]).map(s=>s.text)});}approve.b.disabled=false;}catch(e){if(!approvalCard.isConnected)return;existing.replaceChildren(p(e.message||'Could not load routines.'),btn('Retry loading routines',loadExisting));}}
+  loadExisting();refreshDeck();if(returnToApproval)choosePanel(approvalCard);else activatePanel(0);
  }
  async function createGoal(){
   title('Create My Goal');let initial='';try{initial=sessionStorage.getItem('aneira-achievement-intake')||'';}catch(_){}
@@ -160,7 +245,14 @@
  function overviewValue(container,label,value){if(value===null||value===undefined||value==='')return;append(container,h(label,3),Array.isArray(value)?list(value.map(x=>typeof x==='string'?x:JSON.stringify(x))):p(typeof value==='boolean'?(value?'Yes':'No'):value));}
  async function goalReport(gid,view){
   const r=await read('/goals/'+esc(gid)+'?local_date='+today());const g=r.goal;
-  title(view==='overview'?'Goal Overview':view==='notes'?'Goal Notes':'Daily Check-Off Steps');append(root,a('Back to My Current Goals',base+'/goals?status=active'),h(r.title));
+  title(view==='overview'?'Goal Overview':view==='research'?'Research & Documents':view==='notes'?'Goal Notes':'Daily Check-Off Steps');append(root,a('Back to My Current Goals',base+'/goals?status=active'),h(r.title));
+  if(view==='research'){
+   const page=section(root,'Research and documents');page.setAttribute('data-ac-atomic','');
+   const path='/goals/'+esc(gid)+'/research-library';const listArea=node('div');
+   function render(records){listArea.replaceChildren();if(!records.length)listArea.append(p('No research saved yet.'));for(const item of records){const d=node('details');append(d,node('summary',item.request),p(item.date,'muted'));const report=item.report||{};for(const s of [...(report.sources||[]),...(report.grounded_discovery_leads||[])]){append(d,/^https:\/\//i.test(s.url||'')?node('a',s.title||'Source',{href:s.url,target:'_blank',rel:'noopener noreferrer'}):p(s.title),p(s.kind||'Retrieved source','muted'),p(s.text||''));}if(report.limitations?.length)d.append(list(report.limitations));listArea.append(d);}}
+   const f=form(page,'Research and save findings',async()=>{const x=await send(path,{question:question.value.trim(),goal_id:gid});render(x.records);question.value='';});const question=field(f.f,'What would you like ANEIRA to research?','textarea',new URLSearchParams(location.search).get('topic')||'',true);question.maxLength=4000;f.finish();
+   const download=actions();append(download,a('Download Goal Overview PDF',api+'/goals/'+esc(gid)+'/document'),a('Download Research PDF',api+'/goals/'+esc(gid)+'/document?kind=research'));append(page,download,listArea);render((await read(path)).records);return;
+  }
   if(view==='notes'){
    const notes=section(root,'Saved notes');for(const n of g.member_notes||[]){append(notes,p(new Date(n.created_at*1000).toLocaleString(),'muted'),p(n.text));}if(!(g.member_notes||[]).length)notes.append(p('No notes yet.'));
    const f=form(root,'Save note',async()=>{await send('/goals/'+esc(gid)+'/notes',{text:note.value.trim()});await goalReport(gid,view);});const note=field(f.f,'New note','textarea','',true);note.maxLength=4000;f.finish();return;
@@ -171,11 +263,13 @@
    for(const act of items){const s=section(root,act.title);append(s,p(act.milestone||''),meter(act.progress));if(act.eligible)append(s,btn('Complete action',async()=>{await send('/daily-checkoff/'+esc(act.id),{progress:100,local_date:today(),request_id:uid()});await goalReport(gid,view);},true));else s.append(p(act.completed?'Completed':'Not currently eligible'));}
    append(root,a('Open Daily Check-Off','/daily-routines'));return;
   }
+  root.dataset.machine='overview';root.scrollTop=0;refreshDeck();
+  append(root,a('Download Goal Overview PDF',api+'/goals/'+esc(gid)+'/document'));
   const extra=await read('/goals/'+esc(gid)+'/overview');const initial=section(root,'Original goal and intake');
   overviewValue(initial,'Created',g.created_at?new Date(g.created_at*1000).toLocaleDateString():null);overviewValue(initial,'Original goal',extra.original_goal||g.title);overviewValue(initial,'Success criteria',g.description);overviewValue(initial,'Target date',g.target_date);overviewValue(initial,'Status',goalStatus(r));
   if(extra.answers?.length){const s=section(root,'Questions and answers');for(const entry of extra.answers){const i=entry.indexOf('\nMember answer: ');if(i<0){s.append(p(entry));continue;}append(s,h(entry.slice(0,i),3),p(entry.slice(i+'\nMember answer: '.length)));}}else initial.append(p('No saved intake questions for this goal.','muted'));
   const plan=g.achievement_plan||{};const planSection=section(root,'Approved strategy');
-  for(const [key,label] of [['strategy','Strategy'],['constraints','Constraints'],['resources','Resources'],['barriers','Potential barriers'],['contingencies','Alternative strategies'],['checkin_opt_in','Daily Check-In authorization']])overviewValue(planSection,label,plan[key]);
+  for(const [key,label] of [['strategy','Strategy'],['constraints','Requirements and limits'],['tips','Tips for Success'],['resources',"What You'll Need"],['barriers','What Could Get in Your Way'],['contingencies','Your Backup Plan'],['checkin_opt_in','Daily Check-In authorization']])overviewValue(planSection,label,plan[key]);
   const progressSection=section(root,'Milestones and progress');append(progressSection,p(r.milestones_completed+' of '+r.milestones_total+' milestones complete'),meter(r.execution_percent));
   for(const m of r.milestones||[]){append(progressSection,h(m.title,3),p((m.done?'Completed':'In progress')+(m.due_date?' · '+m.due_date:'')),m.completion_criteria?p(m.completion_criteria):null);for(const a of m.actions||[])append(progressSection,p(a.title+' · '+(a.done?'Completed':(a.progress||0)+'%')));}
   const rs=section(root,'Linked routines and daily check-off steps');for(const rr of extra.routines||[]){append(rs,h(rr.name,3),list(rr.steps||[]));}if(!extra.routines?.length)rs.append(p('No linked routines.'));for(const m of r.milestones||[])for(const a of m.actions||[])append(rs,p(a.title+' · '+(a.done?'Completed':'Not completed')));
@@ -189,10 +283,10 @@
   const render=()=>{area.replaceChildren();const rows=x.goals.filter(g=>filter.value==='all'||g.status===filter.value);if(!rows.length)area.append(p('No goals in this view.'));for(const r of rows){const s=line();append(s,h(r.title),p(r.status+' · '+r.milestones_completed+' of '+r.milestones_total+' milestones complete'),r.next_milestone?p('Next: '+r.next_milestone.title):null,goalLink(r));area.append(s);}};filter.addEventListener('change',render);render();
  }
  async function goalWorkspace(gid){
-  const view=new URLSearchParams(location.search).get('view');if(['overview','notes','daily'].includes(view))return goalReport(gid,view);
+  const view=new URLSearchParams(location.search).get('view');if(['overview','notes','daily','research'].includes(view))return goalReport(gid,view);
   const r=await read('/goals/'+esc(gid)+'?local_date='+today());title(r.title);const g=r.goal;
   append(root,p(g.description),p('Status: '+r.status+(g.target_date?' · Target '+g.target_date:'')),p('Milestones '+r.milestones_completed+' / '+r.milestones_total),meter(r.execution_percent));
-  const nav=actions();append(nav,a('Review my strategy',base+'/strategy/'+esc(gid)),a('Reassess My Goal',base+'/strategy/'+esc(gid)+'?view=reassess'),a('View measured progress',base+'/progress/'+esc(gid)),a('View Overview',base+'/goals/'+esc(gid)+'?view=overview'),a('Add / View Notes',base+'/goals/'+esc(gid)+'?view=notes'),a('Daily Check-Off Steps',base+'/goals/'+esc(gid)+'?view=daily'));root.append(nav);
+  const nav=actions();append(nav,a('Review my strategy',base+'/strategy/'+esc(gid)),a('Reassess My Goal',base+'/strategy/'+esc(gid)+'?view=reassess'),a('View measured progress',base+'/progress/'+esc(gid)),a('View Overview',base+'/goals/'+esc(gid)+'?view=overview'),a('Research & Documents',base+'/goals/'+esc(gid)+'?view=research'),a('Add / View Notes',base+'/goals/'+esc(gid)+'?view=notes'),a('Daily Check-Off Steps',base+'/goals/'+esc(gid)+'?view=daily'));root.append(nav);
   if(g.achievement_plan?.strategy)append(section(root,'Approved strategy'),p(g.achievement_plan.strategy));
   const ms=section(root,'Milestones & implementation');ms.id='goal-milestones';
   for(const m of r.milestones){const item=line();append(item,h(m.title,3),p((m.done?'Completed':m.blocked?'Waiting for prerequisites':m.overdue?'Overdue':'In progress')+(m.due_date?' · '+m.due_date:'')),meter(m.execution_percent),a('Open milestone',base+'/goals/'+esc(gid)+'/milestones/'+esc(m.id)));ms.append(item);}
@@ -211,6 +305,7 @@
  async function milestone(gid,mid){
   const r=await read('/goals/'+esc(gid));const m=r.milestones.find(x=>x.id===mid);if(!m)throw new Error('Milestone not found.');title(m.title);append(root,a('Back to '+r.title,base+'/goals/'+esc(gid)),p(m.done?'Completed':m.blocked?'Waiting for prerequisites':'In progress'),meter(m.execution_percent));
   if(m.completion_criteria)root.append(p(m.completion_criteria));
+  const tools=section(root,'Work on this milestone');append(tools,a('Research this for me',base+'/goals/'+esc(gid)+'?view=research&topic='+esc('Research requirements and practical resources for '+m.title)),a('Discuss or refine with ANEIRA',base+'/strategy/'+esc(gid)),a('Download achievement document',api+'/goals/'+esc(gid)+'/document'));
   for(const act of m.actions||[]){const s=section(root,act.title);append(s,p(act.done?'Completed':act.eligible?'Available':'Waiting for prerequisites'),meter(act.progress||0));if(act.estimated_minutes)append(s,p('Estimated '+act.estimated_minutes+' minutes','muted'));if(act.variants?.length)append(s,list(act.variants.map(v=>v.title+' · '+v.estimated_minutes+' minutes')));
    if(!act.done&&!m.done){const row=actions();if(act.eligible)append(row,btn('Complete action',async()=>{await send('/actions/'+esc(act.id)+'/complete',{request_id:uid()});await milestone(gid,mid);},true));append(row,textbtn('Delete action',async()=>{if(confirm('Delete this unstarted action?')){await req(api+'/actions/'+esc(act.id),'DELETE');await milestone(gid,mid);}}));s.append(row);const f=form(s,'Record progress',async()=>{await send('/actions/'+esc(act.id),{progress:Number(percent.value),request_id:uid(),note:note.value},'PATCH');await milestone(gid,mid);});const percent=field(f.f,'Actual action progress (%)','number',act.progress||0,true);percent.min=0;percent.max=100;percent.step=1;const note=field(f.f,'Optional execution note','textarea');f.finish();
     const d=node('details');append(d,node('summary','Edit action'));s.append(d);const e=form(d,'Save action',async()=>{await send('/actions/'+esc(act.id),{title:name.value.trim(),estimated_minutes:minutes.value?Number(minutes.value):null},'PATCH');await milestone(gid,mid);});const name=field(e.f,'Action title','text',act.title,true),minutes=field(e.f,'Estimated minutes','number',act.estimated_minutes||'');minutes.min=1;minutes.max=1440;e.finish();}

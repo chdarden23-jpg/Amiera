@@ -113,7 +113,7 @@ def make_goal(uid, draft_id, plan, linked, now, checkin_authorized):
             "aai": aai, "achievement_plan": {
                 "draft_id": draft_id, "strategy": plan["strategy"],
                 "success_criteria": plan["success_criteria"], "measurements": metrics,
-                "constraints": plan["constraints"], "resources": plan["resources"],
+                "constraints": plan["constraints"], "tips":plan.get("tips",[]), "resources": plan["resources"],
                 "barriers": plan["barriers"], "contingencies": plan["contingencies"],
                 "checkin_opt_in": checkin_authorized, "version": 1}}
     return gid, goal

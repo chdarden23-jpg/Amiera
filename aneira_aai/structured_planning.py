@@ -35,11 +35,11 @@ For a proposal: {"status":"proposal","goal_title":"...","success_criteria":"..."
 "depends_on":[],"weight":1,"completion_criteria":"...","actions":[{"id":"a1","title":"...","depends_on":[],"estimated_minutes":null,"variants":[]}]}],
 "measurements":[{"name":"...","kind":"increase","baseline":null,"target":null,
 "unit":"..."}],"existing_routine_ids":[],"new_routines":[{"name":"...","steps":["..."]}],
-"constraints":["..."],"resources":["..."],"barriers":["..."],"contingencies":["..."],
+"constraints":["..."],"tips":["..."],"resources":["..."],"barriers":["..."],"contingencies":["..."],
 "strategy":"..."}. Use ISO dates or null. Measurement kinds: increase, decrease,
 frequency, duration, binary, quality, consistency, maintenance, boundary, custom,
-composite. Null means unknown. IDs are draft-local identifiers; only existing routine
-IDs from supplied context may be referenced. No fabricated dates or numeric values. For actions, optional estimated_minutes is an estimate, and variants are objects with title and estimated_minutes. Include practical minimum-progress variants when relevant. Milestone weights are optional positive relative effort estimates. Explain which are estimates.
+composite. Null means unknown. IDs are draft-local identifiers; only existing routine IDs from supplied context may be referenced.
+Separate mandatory requirements or actual limits into constraints; put optional practical advice in tips, resources into concrete things the member will need, and likely obstacles in barriers. Do not treat a maximum budget as a goal to exhaust; use an explicit spending boundary and track spending, not a decrease-to-zero target for budget remaining. Distinguish member active effort minutes from external waiting and elapsed project duration. Do not claim unverified licensing requirements. For a maximum spending limit, use a boundary measurement named total spending, target equal to the budget ceiling, boundary_direction "maximum", and baseline equal to known spending or null. Use "minimum" for a lower threshold. A boundary is a pass/fail condition, not progress toward exhausting the limit. No fabricated dates or numeric values. For actions, optional estimated_minutes is an estimate, and variants are objects with title and estimated_minutes. Include practical minimum-progress variants when relevant. Milestone weights are optional positive relative effort estimates. Explain which are estimates.
 
 MANDATORY STRATEGIC REASONING CONTRACT:
 The member's stated objective is authoritative. Preserve its actual outcome, domain, and scope.
@@ -266,25 +266,28 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
         b, t = number(m.get("baseline")), number(m.get("target"))
         if kind == "binary":
             require(all(x in (None, 0, 1) for x in (b, t)), "invalid binary measurement")
+        if kind == "boundary" and m.get("boundary_direction") is not None:
+            require(m["boundary_direction"] in ("minimum","maximum") and t is not None, "invalid boundary measurement")
         if b is not None and t is not None:
             if kind == "increase":
                 require(t > b, "increase target must exceed baseline")
             if kind == "decrease":
                 require(t < b, "decrease target must be below baseline")
-    for field in ("constraints", "resources", "barriers", "contingencies"):
+    result.setdefault("tips", [])
+    for field in ("constraints", "tips", "resources", "barriers", "contingencies"):
         for item in array(result.get(field), field):
             string(item, field)
     # Retain only the reviewed top-level fields; no model-supplied write metadata.
     fields = ("goal_title", "success_criteria", "target_date", "milestones", "measurements",
               "existing_routine_ids", "new_routines", "constraints", "resources", "barriers",
-              "contingencies", "strategy")
+              "contingencies", "tips", "strategy")
     clean = {k: result.get(k) for k in fields}
     # Strip nested unrecognized fields as well.
     clean["milestones"] = [
         {**{k: m.get(k) for k in ("id", "title", "due_date", "depends_on", "weight", "completion_criteria")},
          "actions": [{**{k: a.get(k) for k in ("id", "title", "depends_on", "estimated_minutes")}, "variants":[{k:v.get(k) for k in ("title","estimated_minutes")} for v in a.get("variants",[])]} for a in m["actions"]]}
         for m in milestones]
-    clean["measurements"] = [{k: m.get(k) for k in ("name", "kind", "baseline", "target", "unit")} for m in metrics]
+    clean["measurements"] = [{**{k: m.get(k) for k in ("name", "kind", "baseline", "target", "unit")}, **({"boundary_direction":m["boundary_direction"]} if m.get("boundary_direction") else {})} for m in metrics]
     clean["new_routines"] = [{k: r.get(k) for k in ("name", "steps")} for r in result["new_routines"]]
     return dict(clean, status="proposal", research_topics=research_topics(result), approval_required=True, saved=False)
 
