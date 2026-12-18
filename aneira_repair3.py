@@ -39,3 +39,5 @@ def install_daily_checkin(root: Path) -> None:
     # Keep the original validation and runtime engine; swap only these screens' artwork.
     from aneira_checkin_master import install_checkin_master
     install_checkin_master(Path(root))
+    from aneira_checkin_appearances import install_checkin_appearances
+    install_checkin_appearances(Path(root))
