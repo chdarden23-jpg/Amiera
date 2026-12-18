@@ -67,22 +67,10 @@
   const mt=field(mf.f,'Goal title','text',initial,true),desc=field(mf.f,'Success criteria','textarea','',true),date=field(mf.f,'Target date','date'),milestones=field(mf.f,'Milestones — one per line','textarea','',true);mf.finish();
  }
 
- function currentGoalMode(){document.body.classList.add('ac-current-goals');}
- function goalView(gid,view){return base+'/goals/'+esc(gid)+'?view='+esc(view);}
  function goalStatus(r){return String(r.status||'active').replace(/^./,x=>x.toUpperCase());}
- function targetLabel(raw){if(!raw)return '';const d=new Date(raw+'T12:00:00');return Number.isNaN(d.valueOf())?raw:d.toLocaleDateString(undefined,{month:'long',year:'numeric'});}
- function currentHeader(){
-  const nav=node('header',null,{class:'cg-header'});
-  const brand=a('',base);brand.className='cg-brand';
-  append(brand,node('strong','ANEIRA®'),node('span','ACHIEVEMENT CENTER'));
-  const ac=a('Achievement Center',base);const home=a('Home','/dashboard/');
-  append(nav,brand,ac,home);$('destination').prepend(nav);
- }
- function followup(r){return r.status==='active'&&((r.recommendations||[]).some(x=>x.kind==='follow_up')||(r.milestones||[]).some(x=>x.overdue&&!x.done));}
- function goalMetric(r){const metrics=r.metrics||[];return metrics.find(m=>m.id===r.goal?.aai?.primary_metric_id&&m.progress?.display_percent!=null)||metrics.find(m=>m.progress?.display_percent!=null);}
- function moneyOrUnit(value,unit){const n=Number(value);if(value===null||value===undefined||!Number.isFinite(n))return String(value??'');if(/^(usd|\$|dollars?)$/i.test(unit||''))return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});return n.toLocaleString(undefined,{maximumFractionDigits:4})+(unit?' '+unit:'');}
+ async function deleteGoal(gid,after){if(!confirm('Delete this goal and its goal-specific records? Existing independent routines and check-ins will be retained.'))return;await req(api+'/goals/'+esc(gid),'DELETE');await after();}
  async function currentGoals(){
-  title('My Current Goals');return window.AneiraLockedGoals({base,api,root,status,read,req,today,esc});
+  title('My Current Goals');return window.AneiraLockedGoals({base,root,status,read,today,esc,run,deleteGoal});
  }
  function overviewValue(container,label,value){if(value===null||value===undefined||value==='')return;append(container,h(label,3),Array.isArray(value)?list(value.map(x=>typeof x==='string'?x:JSON.stringify(x))):p(typeof value==='boolean'?(value?'Yes':'No'):value));}
  async function goalReport(gid,view){
@@ -132,7 +120,7 @@
   const all=await read('/routines');const linked=new Set(r.linked_routines.map(x=>x.id));const available=all.routines.filter(x=>!linked.has(x.key));if(available.length){const f=form(routines,'Link existing routine',async()=>{await send('/goals/'+esc(gid)+'/routines/link',{routine_id:pick.value});await goalWorkspace(gid);});const pick=select(f.f,'Routine',available.map(x=>[x.key,x.data.name]),available[0].key);f.finish();}
   append(routines,a('Create a supporting routine',base+'/routines/create?goal='+esc(gid)),a('Open Daily Check-Off','/daily-routines'),p('Daily Check-Off records goal action progress and routine execution directly here.','muted'));
   if(r.status!=='completed'){const lifecycle=section(root,'Manage goal');lifecycle.id='goal-complete';const row=actions();append(row,btn(r.status==='paused'?'Resume goal':'Pause goal',async()=>{await send('/goals/'+esc(gid)+(r.status==='paused'?'/resume':'/pause'));await goalWorkspace(gid);}),btn('Archive goal',async()=>{await send('/goals/'+esc(gid),{status:'archived'},'PATCH');await goals();}));lifecycle.append(row);const f=form(lifecycle,'Confirm achievement',async()=>{await send('/goals/'+esc(gid)+'/complete',{verification:proof.value.trim()});location.assign(base+'/achievements');});const proof=field(f.f,'Evidence of the achieved outcome','textarea','',true);f.finish();}
-  append(root,textbtn('Delete goal',async()=>{if(!confirm('Delete this goal and its goal-specific records? Existing independent routines and check-ins will be retained.'))return;await req(api+'/goals/'+esc(gid),'DELETE');location.assign(base+'/goals');}));
+  append(root,textbtn('Delete goal',()=>deleteGoal(gid,()=>location.assign(base+'/goals?status=active'))));
   if(['milestones','routines','edit','complete'].includes(view))requestAnimationFrame(()=>document.getElementById('goal-'+view)?.scrollIntoView({block:'start'}));
  }
  async function milestone(gid,mid){

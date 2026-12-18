@@ -1,13 +1,13 @@
 'use strict';
 /* Existing authenticated achievement endpoints and goal-specific views remain authoritative. */
 window.AneiraLockedGoals=async function(ctx){
- const {base,api,root,status,read,req,today,esc}=ctx;
+ const {base,root,status,read,today,esc,run,deleteGoal}=ctx;
  const A=base+'/assets/';document.body.classList.add('ac-locked-goals');
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=String(txt);return e;};
  const rect=(e,x,y,w,h,sw=1024,sh=1536)=>{Object.assign(e.style,{left:100*x/sw+'%',top:100*y/sh+'%',width:100*w/sw+'%',height:100*h/sh+'%'});return e;};
  const image=(file,cls='lg-overlay')=>{const el=make('img',cls);el.src=A+file;el.alt='';el.draggable=false;el.setAttribute('aria-hidden','true');return el;};
  const field=(p,cls,txt,x,y,w,h,sw,sh)=>{const e=rect(make('div','lg-field '+cls,txt),x,y,w,h,sw,sh);p.append(e);return e;};
- const hit=(p,label,fn,x,y,w,h,sw,sh)=>{const e=rect(make(typeof fn==='string'?'a':'button','lg-hit'),x,y,w,h,sw,sh);e.setAttribute('aria-label',label);if(typeof fn==='string')e.href=fn;else{e.type='button';e.addEventListener('click',fn);}p.append(e);return e;};
+ const hit=(p,label,fn,x,y,w,h,sw,sh)=>{const e=rect(make(typeof fn==='string'?'a':'button','lg-hit'),x,y,w,h,sw,sh);e.setAttribute('aria-label',label);if(typeof fn==='string')e.href=fn;else{e.type='button';e.addEventListener('click',()=>run(e,fn));}p.append(e);return e;};
  const stat=r=>String(r.status||'active').replace(/^./,v=>v.toUpperCase());
  const date=raw=>{if(!raw)return '';const d=new Date(raw+'T12:00:00');return Number.isNaN(+d)?raw:d.toLocaleDateString(undefined,{month:'long',year:'numeric'});};
  const meta=r=>stat(r)+(r.goal?.target_date?' · Target: '+date(r.goal.target_date):'');
@@ -15,10 +15,10 @@ window.AneiraLockedGoals=async function(ctx){
  const metric=r=>(r.metrics||[]).find(m=>m.id===r.goal?.aai?.primary_metric_id&&m.progress?.display_percent!=null)||(r.metrics||[]).find(m=>m.progress?.display_percent!=null);
  const value=(v,u)=>{if(v==null)return '';const n=Number(v);if(!Number.isFinite(n))return String(v);return /^(usd|\$|dollars?)$/i.test(u||'')?n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}):n.toLocaleString(undefined,{maximumFractionDigits:4})+(u?' '+u:'');};
  const follow=r=>r.status==='active'&&((r.recommendations||[]).some(x=>x.kind==='follow_up')||(r.milestones||[]).some(x=>x.overdue&&!x.done));
- let selection='active',expanded=null,data;
+ const query=new URLSearchParams(location.search);const tab=query.get('tab');let selection=['active','followup','completed'].includes(tab)?tab:tab==='follow_up'?'followup':'active',expanded=query.get('goal'),data,observer;
  async function load(){status.textContent='Loading your goals…';try{data=await read('/goals?local_date='+today());status.textContent='';render();}catch(e){status.textContent=e.message||'Unable to load goals.';}}
  function render(){
-  root.replaceChildren();const stage=make('div','lg-stage');root.append(stage);
+  root.replaceChildren();const stage=make('div','lg-stage');stage.setAttribute('role','region');stage.setAttribute('aria-label','My Current Goals');root.append(stage);
   stage.append(image('my-current-goals-master.webp','lg-art'),image('my-current-goals-fields.png'),image('my-current-goals-track.png'));
   hit(stage,'ANEIRA Achievement Center',base,0,0,518,132);hit(stage,'Achievement Center',base,520,0,333,132);hit(stage,'Home','/dashboard/',854,0,170,132);hit(stage,'Create New Goal',base+'/create-goal',270,284,486,92);
   const tabs=[['active','Active',99,245],['followup','Needs Follow-Up',350,327],['completed','Completed',680,250]];
@@ -43,16 +43,16 @@ window.AneiraLockedGoals=async function(ctx){
   const controls=[['View / Update Milestones',target(gid,'milestones'),55,881],['View / Reassess Strategy',base+'/strategy/'+esc(gid),522,881],['View Overview',target(gid,'overview'),55,970],['View / Manage Routines',target(gid,'routines'),522,970],['Add / View Notes',target(gid,'notes'),55,1055],['Daily Check-Off Steps',target(gid,'daily'),522,1055]];
   for(const [label,url,x,y] of controls)hit(stage,label,url,x,y,445,83);
   // The existing endpoint refuses changes to completed achievements. Preserve visual labels but do not misroute.
-  if(r.status!=='completed'){hit(stage,'Edit Goal',target(gid,'edit'),77,1150,247,72);hit(stage,'Complete Goal',target(gid,'complete'),352,1150,312,72);}else{hit(stage,'Edit Goal',()=>{status.textContent='Completed achievement history is preserved.';},77,1150,247,72);hit(stage,'Complete Goal',()=>{status.textContent='This goal is already completed.';},352,1150,312,72);}
-  hit(stage,'Delete Goal',async()=>{if(!confirm('Delete this goal and its goal-specific records? Independent routines and check-ins will be retained.'))return;try{await req(api+'/goals/'+esc(gid),'DELETE');expanded=null;await load();}catch(e){status.textContent=e.message;}},694,1150,258,72);
+  if(r.status!=='completed'){hit(stage,'Edit Goal',target(gid,'edit'),77,1150,247,72);hit(stage,'Complete Goal',target(gid,'complete'),352,1150,312,72);}else{for(const [label,x,w] of [['Edit Goal',77,247],['Complete Goal',352,312]]){const b=rect(make('button','lg-hit'),x,1150,w,72);b.type='button';b.disabled=true;b.setAttribute('aria-label',label+' — goal already completed');stage.append(b);}}
+  hit(stage,'Delete Goal',()=>deleteGoal(gid,async()=>{expanded=null;await load();}),694,1150,258,72);
   const rest=rows.filter(v=>v.goal_id!==gid);
   if(!rest.length){stage.append(image('my-current-goals-no-link.png'));field(stage,'lg-collapsed-title','No other goals',70,1300,740,85);}else{
    const more=rect(make('div','lg-more'),0,1260,1024,190);more.setAttribute('aria-label','Additional goals');stage.append(more);
    for(const other of rest){const item=make('div','lg-more-item');more.append(item);field(item,'lg-collapsed-title',other.title,70,38,735,51,1024,190);field(item,'',meta(other),70,94,735,44,1024,190);hit(item,'View Goal: '+other.title,()=>{expanded=other.goal_id;render();},805,45,175,90,1024,190);}
   }
   // Long member data stays accessible, without shrinking the source, hiding text, or changing card proportions.
-  const check=()=>{for(const e of stage.querySelectorAll('.lg-field'))if(e.scrollHeight>e.clientHeight+1)e.dataset.overflow='true';else delete e.dataset.overflow;};
-  requestAnimationFrame(check);document.fonts?.ready.then(check);new ResizeObserver(check).observe(stage);
+  const check=()=>{if(!stage.isConnected)return;for(const e of stage.querySelectorAll('.lg-field'))if(e.scrollHeight>e.clientHeight+1)e.dataset.overflow='true';else delete e.dataset.overflow;};
+  requestAnimationFrame(check);document.fonts?.ready.then(check);if(observer)observer.disconnect();observer=new ResizeObserver(check);observer.observe(stage);
  }
  await load();
 };
