@@ -81,7 +81,7 @@ class AneiraCognitiveIntelligenceEngine:
         # Keep user-entered punctuation from creating extra sentences.
         text = re.split(r"[.!?](?:\s|$)", text, maxsplit=1)[0]
         if len(text) > 54:
-            text = text[:54].rsplit(" ", 1)[0].rstrip(",;:")
+            return "what matters most today"  # Recompose rather than cut a phrase.
         return (text[0].lower() + text[1:]) if text else "what matters most today"
 
     @classmethod
@@ -101,7 +101,7 @@ class AneiraCognitiveIntelligenceEngine:
             text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
         text = re.split(r"[.!?](?:\s|$)", text, maxsplit=1)[0]
         if len(text) > 58:
-            text = text[:58].rsplit(" ", 1)[0].rstrip(",;:")
+            return ""  # Use the existing complete alternative sentence.
         return (text[0].lower() + text[1:]) if text else ""
 
     @classmethod
@@ -132,7 +132,7 @@ class AneiraCognitiveIntelligenceEngine:
         sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
         single = sentences[-1] if len(sentences) > 1 and len(sentences[-1]) <= cls.MAX_AFFIRMATION_CHARS else (sentences[0] if sentences else text)
         if len(single) > cls.MAX_AFFIRMATION_CHARS:
-            single = single[: cls.MAX_AFFIRMATION_CHARS - 1].rsplit(" ", 1)[0].rstrip(",;:") + "."
+            return text  # Do not manufacture a sentence from a truncated stored record.
         return single
 
     @classmethod
@@ -167,7 +167,7 @@ class AneiraCognitiveIntelligenceEngine:
         if forward_phrase:
             s2 = f"Centering on {need} while looking ahead to {forward_phrase} keeps your day anchored."
         else:
-            s2 = f"Centering on {need} one clear priority at a time keeps your momentum steady."
+            s2 = f"Centering on {need}, one clear priority at a time, keeps your momentum steady."
         daily_mirror = f"{s1} {s2}"
         if len(daily_mirror) > cls.MAX_MIRROR_CHARS:
             daily_mirror = f"{s1} Honoring {need} today keeps your energy steady and protected."
@@ -183,7 +183,7 @@ class AneiraCognitiveIntelligenceEngine:
         if len(affirmation) > cls.MAX_AFFIRMATION_CHARS or len(re.findall(r"[.!?]", affirmation)) != 1:
             affirmation = template.format(anchor="what matters most today")
         if len(affirmation) > cls.MAX_AFFIRMATION_CHARS:
-            affirmation = affirmation[: cls.MAX_AFFIRMATION_CHARS - 1].rsplit(" ", 1)[0].rstrip(",;:") + "."
+            affirmation = "My calm focus today supports what matters most today."
         return {
             "ok": True, "daily_mirror": daily_mirror,
             "grounding_affirmation": affirmation, "affirmation": affirmation,
@@ -247,7 +247,7 @@ def compose_daily(*args: Any, **kwargs: Any) -> Dict[str, Any]:
     )
     result = AneiraCognitiveIntelligenceEngine.synthesize(payload)
     mirror = result["daily_mirror"]
-    grounding = AneiraCognitiveIntelligenceEngine.extract_homepage_affirmation(result["grounding_affirmation"])
+    grounding = result["grounding_affirmation"]
     # Preserve the existing persistence contract and readable historical record.
     # Stable identifiers for the existing save transaction; no legacy synthesis.
     identity = hashlib.sha256((payload.user_id + "|" + payload.entry_date).encode("utf-8")).hexdigest()[:20]

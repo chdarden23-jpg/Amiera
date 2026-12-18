@@ -61,7 +61,7 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
 /* Original composition on intrinsic master. Taller mobile screens use original
    extracted section artwork and independently sized, accessible native cards. */
 .mh-exact-home .mh-mobile-band,.mh-exact-home .mh-mobile-copy,.mh-exact-home .mh-mobile-medal{display:none}
-@media(max-width:600px) and (orientation:portrait) and (max-aspect-ratio:2/3){
+@media(max-width:1199px){
  html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]):has(.mh-exact-home),
  html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]) body.aneira-member-home:has(.mh-exact-home){background:#391125!important}
  .mh-exact-home{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:#e8c8b8;isolation:isolate;}
@@ -128,7 +128,7 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
 }
 
 /* Source-derived backing textures only: no card, heading or ornament is stretched. */
-@media(max-width:600px) and (orientation:portrait) and (max-aspect-ratio:2/3){
+@media(max-width:1199px){
  .mh-exact-home .mh-extract-daily{background:url("/static/member-home/garamond-master/exact/mobile-bg-daily.webp") center/100% 100% no-repeat!important}
  .mh-exact-home .mh-extract-core-first{background:url("/static/member-home/garamond-master/exact/mobile-bg-core-first.webp") center/100% 100% no-repeat!important}
  .mh-exact-home .mh-extract-core-second{background:url("/static/member-home/garamond-master/exact/mobile-bg-core-second.webp") center/100% 100% no-repeat!important}
@@ -145,4 +145,38 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
  }
  .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy>span:first-of-type::before{background-image:url("/static/member-home/garamond-master/pieces/rule-left.webp")}
  .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy>span:first-of-type::after{background-image:url("/static/member-home/garamond-master/pieces/rule-right.webp")}
+}
+
+
+/* Responsive correction: native row allocation; preserve all original surfaces,
+   original section artwork, medallion and live overlays. Never clip the page. */
+@media(max-width:1199px){
+ html:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-exact-home){
+  box-sizing:border-box;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important;
+  height:auto!important;max-height:none!important;overflow:visible!important;
+ }
+ .mh-exact-home{
+  min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height:auto!important;max-height:none!important;overflow:visible!important;
+ }
+ .mh-exact-home nav{flex:1 1 auto}
+ .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){
+  flex:1 1 auto;row-gap:4px;padding-block:2px!important;
+ }
+ .mh-exact-home [data-home-tool]{min-height:clamp(56px,15.4cqw,84px);padding-block:5px!important}
+ .mh-exact-home .mh-extract-daily{grid-template-rows:repeat(2,minmax(min-content,1fr))}
+ .mh-exact-home .mh-exact-count{padding-top:6cqw}
+}
+@media(min-width:601px) and (max-width:1199px){
+ /* The original decorative bands retain their own intrinsic aspect ratios.
+    Limit oversized decorative gutters independently of the live tool grid. */
+ .mh-exact-home :is(.mh-extract-affirmation,.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading,.mh-extract-lotus){
+  width:min(100%,600px);align-self:center;margin-inline:auto!important;
+ }
+ .mh-exact-home .mh-extract-affirmation{container-type:inline-size}
+ .mh-exact-home .mh-extract-daily{grid-template-columns:minmax(0,1fr) min(15.8cqw,120px) minmax(0,1fr)}
+ .mh-exact-home a[data-home-streak],.mh-exact-home .mh-exact-count{width:min(18.25cqw,132px)!important}
+ .mh-exact-home .mh-exact-count{padding-top:43px}
+ .mh-exact-home .mh-exact-count #am-checkin-streak-count{font-size:min(var(--mh-count-size,6.7cqw),48px)}
 }
