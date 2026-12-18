@@ -64,3 +64,17 @@ def test_provider_outage_is_bounded():
     provider=Mock(side_effect=TimeoutError)
     with pytest.raises(PlanningUnavailable):run(provider)
     assert provider.call_count==3
+
+def test_overdue_launch_does_not_turn_into_stress_plan():
+    answers={"1:q1":"When was launch planned?\nMember answer: Last week."}
+    bad=plan()
+    bad["milestones"][0]["title"]="Manage your stress"
+    good=plan()
+    provider=Mock(side_effect=[json.dumps(bad),json.dumps(good),json.dumps(good)])
+    result=run(provider,goal="Launch my app",answers=answers)
+    assert result["milestones"][0]["title"]=="Resolve launch blockers"
+    assert "unsupported emotional milestone" in json.loads(provider.call_args_list[1].args[1])["repair_required"]
+
+def test_never_publish_unreviewed_plan():
+    provider=Mock(side_effect=[json.dumps(plan()),"not json","not json"])
+    with pytest.raises(InvalidPlan):run(provider)

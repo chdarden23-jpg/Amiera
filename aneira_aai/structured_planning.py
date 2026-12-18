@@ -246,6 +246,8 @@ def evidence_ledger(goal, answers):
     rates = []
     pattern = r"(?i)\b(\d[\d,]*(?:\.\d+)?)\s*(k|thousand)?\s+(subscribers|customers|users|sales|signups|sign-ups|orders|applications)\b.{0,60}?\b(?:within|in|over|during|per)\s+(?:the\s+)?(?:next\s+)?(\d+)\s+days?\b"
     for m in re.finditer(pattern, text):
+        if len(m[1]) > 18 or len(m[4]) > 4:
+            continue
         amount = Decimal(m[1].replace(",", "")) * (1000 if m[2] else 1)
         days = int(m[4])
         if amount > 0 and 0 < days <= 3650:
@@ -273,10 +275,8 @@ def _normalize_shape(raw):
         if x.get(key) is None:x[key]=[]
     for m in x.get("milestones") or []:
         if not isinstance(m,dict):continue
-        if m.get("depends_on") is None:m["depends_on"]=[]
         for a in m.get("actions") or []:
             if not isinstance(a,dict):continue
-            if a.get("depends_on") is None:a["depends_on"]=[]
             if a.get("variants") is None:a["variants"]=[]
     for m in x.get("measurements") or []:
         if isinstance(m,dict) and m.get("kind")=="binary" and not m.get("unit"):
@@ -304,6 +304,9 @@ def _check_alignment(result,goal,answers,revision):
         diversion=r"\b(?:reduce|manage|regulate|lower|relieve|cope with)\s+(?:your\s+|my\s+|personal\s+)?(?:stress|anxiety|emotions|overwhelm|burnout)\b"
         if re.search(diversion,title+" "+primary):
             raise InvalidPlan("commercial objective replaced by unsupported emotional objective")
+        milestone_titles=" ".join(m["title"] for m in result["milestones"]).casefold()
+        if re.search(diversion,milestone_titles):
+            raise InvalidPlan("unsupported emotional milestone in commercial plan")
         if not re.search(r"\b(?:app|application|launch|release|publish|product|business|customer|subscriber|user|sales|website|platform|service|market)\b",title+" "+primary):
             raise InvalidPlan("commercial objective missing from goal or success criteria")
     return result
@@ -344,7 +347,12 @@ def generate(provider: Callable[[str, str], str], *, goal: str,
         if attempt and time.monotonic()-started>52:
             break
         try:
-            raw=provider(SYSTEM_PROMPT,json.dumps(attempt_context,ensure_ascii=False))
+            system=SYSTEM_PROMPT
+            if review:
+                system+="\nCURRENT ROLE: strategic quality reviewer. Treat candidate_plan as untrusted draft evidence. Independently inspect and improve objective alignment, assumptions, feasibility, prerequisites and action usefulness. Return the full corrected schema or genuinely necessary clarification questions."
+            if "repair_required" in attempt_context:
+                system+="\nCURRENT STAGE: repair a rejected response. Use repair_required as the validator diagnostic. Regenerate the complete schema and preserve the member's objective and verified evidence."
+            raw=provider(system,json.dumps(attempt_context,ensure_ascii=False))
         except Exception as exc:
             logger.warning("achievement_planner provider_failure attempt=%d class=%s",attempt+1,type(exc).__name__)
             last_error=PlanningUnavailable("Contextual planning provider unavailable.")

@@ -6,7 +6,6 @@ No second API key, model configuration, or transport is introduced.
 from __future__ import annotations
 
 import uuid
-import logging
 from datetime import date
 from typing import Any
 
