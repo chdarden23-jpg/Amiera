@@ -113,7 +113,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             return generate(gemini_provider, goal=row["goal"], answers=row["answers"],
                             routines=routines, checkin=checkin,
                             checkin_authorized=row["checkin_opt_in"], today=date.today(),
-                            prior=row.get("response"), revision=revision if revision is not None else row.get("member_revision"),
+                            prior={**row["response"],"saved_research":row.get("research_library",[])} if row.get("response") else None, revision=revision if revision is not None else row.get("member_revision"),
                             research=row.get("public_research"), researcher=research)
         except PlanningUnavailable:
             raise HTTPException(503, "ANEIRA could not reach the planning service. Your answers are still here. Select Continue to retry. No goal or routine was changed.") from None
