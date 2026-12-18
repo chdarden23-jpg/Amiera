@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field, ConfigDict
 
 from .structured_planning import generate, InvalidPlan, PlanningUnavailable
 from .approval import approve_draft, save_draft_revision
-from .goal_research import research_public
+from .goal_research import automatic_research
 
 KIND = "dashboard_goal_achievement_draft"
 
@@ -47,6 +47,7 @@ class DraftInput(BaseModel):
     goal: str = Field(min_length=1, max_length=1200)
     local_date: date
     checkin_opt_in: bool = False
+    # Compatibility only: obsolete client controls are ignored.
     public_research_topic: str = Field(default="",max_length=240)
     analytical_inputs: dict[str, Any] = Field(default_factory=dict,max_length=9)
 
@@ -102,19 +103,26 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
     def calculate(uid, row, revision=None):
         routines, checkin = get_context(uid, row)
         try:
+            def research(topics):
+                # Never send member records, routines or check-in data to a public search adapter.
+                report=automatic_research(topics)
+                row["public_research"]=report
+                return report
             return generate(gemini_provider, goal=row["goal"], answers=row["answers"],
                             routines=routines, checkin=checkin,
                             checkin_authorized=row["checkin_opt_in"], today=date.today(),
                             prior=row.get("response"), revision=revision if revision is not None else row.get("member_revision"),
-                            research=row.get("public_research"), analytical_inputs=row.get("analytical_inputs"))
+                            research=row.get("public_research"), researcher=research)
         except PlanningUnavailable:
             raise HTTPException(503, "ANEIRA could not reach the planning service. Your answers are still here. Select Continue to retry. No goal or routine was changed.") from None
         except InvalidPlan:
             raise HTTPException(422, "ANEIRA could not finish a reliable plan after reviewing it. Your answers are still here. Select Continue to retry or adjust an answer. No goal or routine was changed.") from None
 
     def response(draft_id, row):
+        # Internal research and diagnostics are retained in the encrypted draft, not the member UI.
+        visible={k:v for k,v in row["response"].items() if k not in ("research_topics","evidence_report","analysis_requests")}
         return {"draft_id": draft_id, "version": row["version"],
-                "generation_source": "gemini", "response": row["response"],
+                "generation_source": "gemini", "response": visible,
                 "approved_goal_id":row.get("approved_goal_id")}
 
     @router.post("/api/achievement/goals/draft")
@@ -128,9 +136,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         draft_id = uuid.uuid4().hex
         row = {"scope": "mainstream", "goal": payload.goal.strip(),
                "local_date": payload.local_date.isoformat(), "checkin_opt_in": payload.checkin_opt_in,
-               "answers": {}, "version": 1, "analytical_inputs":payload.analytical_inputs}
-        if payload.public_research_topic.strip():
-            row["public_research"]=research_public(payload.public_research_topic)
+               "answers": {}, "version": 1}
         row["response"] = calculate(uid, row)
         storage.save(uid, KIND, draft_id, row)
         return response(draft_id, row)
@@ -162,8 +168,6 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         if len(answers) > 40:
             raise HTTPException(422, "This draft has reached its conversation limit.")
         updated = {**row, "answers": answers, "version": row["version"] + 1}
-        if payload.public_research_topic.strip():
-            updated["public_research"]=research_public(payload.public_research_topic)
         updated["response"] = calculate(uid, updated)
         save_draft_revision(storage, uid, draft_id, payload.version, updated)
         return response(draft_id, updated)
@@ -177,7 +181,8 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             raise HTTPException(409,"This draft changed. Reopen the latest version.")
         if row["response"].get("status")!="proposal":
             raise HTTPException(409,"Finish the current question round first.")
-        updated={**row,"version":row["version"]+1,"public_research":research_public(payload.public_research_topic)}
+        # Cached clients may still call this endpoint; do not transmit their raw topic.
+        updated={**row,"version":row["version"]+1,"public_research":None}
         updated["response"]=calculate(uid,updated)
         save_draft_revision(storage,uid,draft_id,payload.version,updated)
         return response(draft_id,updated)

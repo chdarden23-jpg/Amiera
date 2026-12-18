@@ -1,7 +1,7 @@
 """Member-authorized evidence acquisition and Valkyrie analytical recruitment.
 
-No model-generated quantities become observed data. Public query is entered
-separately by the member. Search snippets and academic metadata are leads,
+No model-generated quantities become observed data. Public queries are composed
+by the backend as general subject matter only. Search snippets and academic metadata are leads,
 not verified full-text facts; integrity checks do not verify substantive truth.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -75,7 +75,7 @@ def brave(topic):
 
 def research_public(topic):
     topic=clean_text(topic,240)
-    if not topic:return {"status":"not_requested","sources":[],"methods":[],"limitations":["No public research topic authorized."]}
+    if not topic:return {"status":"not_requested","sources":[],"methods":[],"limitations":["No applicable public subject identified."]}
     routes={"Crossref":crossref,"Wikipedia":wikipedia}
     if os.getenv("ANEIRA_BRAVE_SEARCH_KEY") or os.getenv("BRAVE_SEARCH_API_KEY"):
         routes["Brave Search"]=brave
@@ -135,6 +135,14 @@ def analysis_report(typed, answers):
             if m:
                 requests["S07"]={"cohorts":[dict(zip(("exposed","intent","buyers"),map(int,m.groups())))]}
                 break
+            # Common natural-language wording: explicit counts with matching concepts.
+            counts={}
+            for key,pattern in (("exposed",r"\b([0-9][0-9,]*)\s+(?:people reached|views|impressions|visitors)\b"),("intent",r"\b([0-9][0-9,]*)\s+(?:clicks|interested people|signups|sign-ups)\b"),("buyers",r"\b([0-9][0-9,]*)\s+(?:buyers|purchases|paid subscribers|paying customers)\b")):
+                match=re.search(pattern,text,re.I)
+                if match:counts[key]=int(match[1].replace(",",""))
+            if len(counts)==3 and re.search(r"\b(?:actual|last|recorded|received|had|got|generated)\b",text,re.I) and not re.search(r"\b(?:target|want|hope|expect|estimate|forecast|if|goal)\b",text,re.I):
+                requests["S07"]={"cohorts":[counts]}
+                break
     reports=[];held=[]
     for name,inputs in requests.items():
         if name not in METHODS:
@@ -189,3 +197,72 @@ def observed_goal_forecasts(metrics):
         except (ValueError,TypeError,ArithmeticError):continue
         result.append({"method":"S22","metric_id":metric.get("id"),"name":metric.get("name"),"unit":metric.get("unit"),"period_days":intervals.pop(),"last_observed_date":rows[-1][0].isoformat(),"basis":"Member's recorded equally spaced observations. Next three periods, conditional projection; not a guaranteed outcome.","result":z})
     return result
+
+
+def safe_public_topic(topic):
+    """Accept generic subject matter, never raw identifiers or private narratives."""
+    if not isinstance(topic,str):return None
+    topic=topic.strip()
+    if not 6<=len(topic)<=180 or not re.fullmatch(r"[\w\s,()&+\-]+",topic,flags=re.UNICODE):return None
+    if re.search(r"\d|(?:\bmy\b|\bme\b|\bI\b|\bmine\b|\bour\b|\baddress\b|\bpassword\b|\baccount\b|\bmedical record\b|\bssn\b|\bphone\b|\bemail\b|\bclient name\b)",topic,re.I):return None
+    # Model suggestions are limited to lowercase generic subjects, not proper nouns.
+    # Do not submit URLs, account identifiers, private company names, or personal names.
+    if any(x.isupper() for x in topic):return None
+    return clean_text(topic,180)
+
+def grounded_leads(topics):
+    """Optional public Google search via the existing Gemini transport.
+    Grounded synthesis is NOT an original document, and never enters S01/S02 as independent evidence.
+    Only public generic topics are sent; no raw member goal, answers, IDs or check-ins.
+    """
+    from interactive_journal_engine import _generate_journal_payload
+    prompt=("Research these GENERAL PUBLIC topics: "+"; ".join(topics)+
+      ". Locate primary sources and relevant comparable successes and failures. Compare scope, date, "
+      "population, denominator, pricing and distribution where applicable. Use Google Search. "
+      "Return concise source-linked findings, including contradictory evidence. Do not invent estimates, "
+      "personal facts, market ceilings, or treat an exceptional result as typical.")
+    data=_generate_journal_payload({"contents":[{"role":"user","parts":[{"text":prompt}]}],
+        "tools":[{"google_search":{}}],"generationConfig":{"temperature":0.1}},timeout=15,retry=False)
+    out=[]
+    for c in (data.get("candidates") or [])[:1]:
+        g=c.get("groundingMetadata") or {}
+        chunks=g.get("groundingChunks") or []
+        for support in (g.get("groundingSupports") or [])[:24]:
+            segment=clean_text((support.get("segment") or {}).get("text"),900)
+            if not segment:continue
+            for i in support.get("groundingChunkIndices",[])[:3]:
+                if type(i) is not int or not 0<=i<len(chunks):continue
+                source=chunks[i].get("web") or {}
+                url=https_url(source.get("uri"))
+                if url:out.append({"url":url,"title":clean_text(source.get("title"),240),"text":segment,"kind":"Search-grounded summary, not an independently verified original extract"})
+    return out[:20]
+
+def automatic_research(topics):
+    safe=list(dict.fromkeys(x for t in (topics or [])[:2] if (x:=safe_public_topic(t))))
+    if not safe:return {"status":"not_requested","sources":[],"limitations":["No safe public subject identified."]}
+    reports=[]
+    # Two bounded discovery routes plus one optional search-grounding request. Each
+    # source adapter receives a generalized public query, never full member context.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs=[pool.submit(research_public,t) for t in safe]
+        ground=pool.submit(grounded_leads,safe)
+        for job in jobs:
+            try:reports.append(job.result())
+            except Exception as e:log.warning("goal_research public_failure=%s",type(e).__name__)
+        try:leads=ground.result()
+        except Exception as e:
+            log.warning("goal_research grounding_unavailable=%s",type(e).__name__)
+            leads=[]
+    merged=[];seen=set();limits=[]
+    for report in reports:
+        limits.extend(report.get("limitations",[]))
+        for x in report.get("sources",[]):
+            key=x.get("sha256") or x.get("url")
+            if key in seen:continue
+            seen.add(key);merged.append({**x,"id":"E"+str(len(merged))})
+    # Model-derived summaries are separated from independently retrieved evidence.
+    # They can guide follow-up discovery but must not be presented as source facts.
+    return {"status":"leads_retrieved" if merged or leads else "no_evidence",
+            "sources":merged[:18],"grounded_discovery_leads":leads,
+            "limitations":list(dict.fromkeys(limits+["Search-grounded summaries are discovery leads, not verified source extracts. Do not present their numbers as verified market facts."])),
+            "research_topics":safe}

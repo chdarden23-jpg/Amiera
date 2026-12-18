@@ -108,11 +108,13 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
             # Version the source-locked renderer to invalidate stale CSS/JS in mobile browsers.
             html=html.replace('/achievement-center/assets/locked-goals.css','/achievement-center/assets/locked-goals.css?v=approved-source-v3',1)
             html=html.replace('/achievement-center/assets/locked-goals.js','/achievement-center/assets/locked-goals.js?v=approved-source-v3',1)
+            html=html.replace('/achievement-center/assets/center.js','/achievement-center/assets/center.js?v=automatic-planning-v7',1)
+            html=html.replace('/achievement-center/assets/center.css','/achievement-center/assets/center.css?v=automatic-planning-v7',1)
             html=html.replace('</head>','<link rel="preload" as="image" href="/achievement-center/assets/my-current-goals-master.webp"></head>',1)
             return HTMLResponse(html,headers={"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","X-ANEIRA-Goals-Renderer":"approved-source-v3"})
         html=(HERE/"index.html").read_text(encoding="utf-8")
-        html=html.replace('/achievement-center/assets/center.css','/achievement-center/assets/center.css?v=engine-mobile-v5',1)
-        html=html.replace('/achievement-center/assets/center.js','/achievement-center/assets/center.js?v=engine-mobile-v5',1)
+        html=html.replace('/achievement-center/assets/center.css','/achievement-center/assets/center.css?v=automatic-planning-v7',1)
+        html=html.replace('/achievement-center/assets/center.js','/achievement-center/assets/center.js?v=automatic-planning-v7',1)
         if req.url.path.rstrip("/")!="/achievement-center":
             html=html.replace('<body>','<body class="ac-engine">',1)
             html=html.replace('name="theme-color" content="#560a25"','name="theme-color" content="#3D071B"',1)
