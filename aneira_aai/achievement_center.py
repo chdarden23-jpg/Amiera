@@ -355,13 +355,13 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     @router.post("/api/achievement/strategy/consult")
     def consultation(p:Question,req:Request):
         uid=uid_write(req)
-        return consult([find(uid,p.goal_id)] if p.goal_id else data(uid)["goals"],p.question)
+        return consult([{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)}] if p.goal_id else data(uid)["goals"],p.question)
 
     @router.post("/api/achievement/strategy/reassess")
     def reassessment(p:Question,req:Request):
         uid=uid_write(req)
         if not p.goal_id:raise HTTPException(422,"Select a goal for the proposed change.")
-        return reassess(storage,uid,find(uid,p.goal_id),p.question)
+        return reassess(storage,uid,{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)},p.question)
 
     @router.post("/api/achievement/recommendations/{pid}/approve")
     def accept(pid:str,req:Request):
