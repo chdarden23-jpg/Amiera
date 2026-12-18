@@ -326,6 +326,56 @@ body:has(#panel-shuffle) #briefing .gold-button {
   body:has(#panel-shuffle) #briefing .notice-row p {font-size:12px;line-height:1.18;}
   body:has(#panel-shuffle) #briefing h3 {margin:4px 0 2px!important;}
 }
+
+/* Compact portrait viewport: keep every notice and control in the measured area. */
+@media(max-width:700px) {
+  html:has(body #panel-shuffle) {-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body:has(#panel-shuffle) #briefing[open] {
+    padding-top:max(5px,env(safe-area-inset-top,0px));
+  }
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) .vault-stage {
+    width:min(34vw,16dvh,140px);
+  }
+  body:has(#panel-shuffle) #panel-shuffle .completion .control-actions {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:4px;margin:3px 0!important;
+  }
+  body:has(#panel-shuffle) #panel-shuffle #calmChoice .control-actions {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  body:has(#panel-shuffle) #panel-shuffle #calmChoice button {
+    min-height:44px;border:1px solid #E5BF75;background:#2F0E3D;
+    color:#FAF8F5;border-radius:12px;padding:3px;font-size:11px;
+  }
+}
+@media(max-width:360px),(max-width:700px) and (max-height:650px) {
+  body:has(#panel-shuffle) #briefing[open] {
+    padding: max(4px,env(safe-area-inset-top,0px)) max(4px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));
+  }
+  body:has(#panel-shuffle) #briefing .briefing {
+    padding:5px 6px!important;font-size:12px;line-height:1.18;border-radius:15px;
+  }
+  body:has(#panel-shuffle) #briefing .briefing h2 {margin:2px 0 3px!important;font-size:25px;}
+  body:has(#panel-shuffle) #briefing .briefing h3 {margin:3px 0 2px!important;font-size:14px!important;}
+  body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage,.briefing-instruction) {
+    padding:3px 4px!important;margin:2px 0!important;border-radius:7px;
+    font-size:12px;line-height:1.18;
+  }
+  body:has(#panel-shuffle) #briefing .briefing-actions {gap:4px;padding:3px 0 0!important;}
+  body:has(#panel-shuffle) #briefing .briefing-note {font-size:11px;line-height:1.15;}
+  body:has(#panel-shuffle) #briefing :is(#briefingEnter,#briefingCancel) {font-size:15px;min-height:44px;}
+  body:has(#panel-shuffle) #panel-shuffle .vault-controls>.control-actions {
+    display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr);
+  }
+  body:has(#panel-shuffle) #panel-shuffle .vault-controls>.control-actions button {
+    width:100%;font-size:14px;padding:4px 3px;
+  }
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) .vault-stage {
+    width:min(28vw,13dvh,100px);
+  }
+  body:has(#panel-shuffle) #panel-shuffle .completion h2 {font-size:18px;line-height:1.06;}
+  body:has(#panel-shuffle) #panel-shuffle .completion .eyebrow {font-size:10px;margin:0;}
+}
 """
 
 
