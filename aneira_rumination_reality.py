@@ -376,6 +376,47 @@ body:has(#panel-shuffle) #briefing .gold-button {
   body:has(#panel-shuffle) #panel-shuffle .completion h2 {font-size:18px;line-height:1.06;}
   body:has(#panel-shuffle) #panel-shuffle .completion .eyebrow {font-size:10px;margin:0;}
 }
+
+/* Completed sessions: place the compact visualization alongside its instruction,
+   retaining all durations, controls and feedback options on smaller phones. */
+@media(max-width:700px) and (max-height:740px) {
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) {
+    display:grid;grid-template-columns:72px minmax(0,1fr);
+    grid-template-areas:"stage command" "controls controls" "completion completion";
+    gap:3px;align-items:center;
+  }
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) .vault-stage {
+    grid-area:stage;width:68px;margin:0 auto!important;
+  }
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) .vault-word {gap:2px;padding:0 5%;}
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) .vault-word>span {
+    font-size:12px;line-height:1.03;letter-spacing:0;
+  }
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) .vault-word small {
+    font-size:9px;letter-spacing:0;
+  }
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) .shuffle-command {
+    grid-area:command;font-size:14px;line-height:1.1;padding:3px;margin:0!important;
+  }
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) .vault-controls {
+    grid-area:controls;padding:5px!important;
+  }
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) .vault-controls>.control-actions {
+    display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr);
+    margin-top:4px!important;
+  }
+  body:has(#panel-shuffle) #panel-shuffle:has(#vaultCompletion:not([hidden])) .vault-controls>.control-actions button {
+    font-size:14px;width:100%;padding:4px 3px;
+  }
+  body:has(#panel-shuffle) #panel-shuffle #vaultCompletion {
+    grid-area:completion;padding:3px 4px;margin:0;
+  }
+  body:has(#panel-shuffle) #panel-shuffle #vaultCompletion h2 {
+    font-size:18px;line-height:1.05;margin:2px 0;
+  }
+  body:has(#panel-shuffle) #panel-shuffle #vaultCompletion :is(p,.eyebrow) {margin:1px 0;}
+  body:has(#panel-shuffle) #panel-shuffle #vaultCompletion .control-actions {margin:2px 0!important;}
+}
 """
 
 
