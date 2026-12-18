@@ -136,3 +136,25 @@ body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation a{
  body.ac-home-v2 #home.ac-v2 .ac-card strong{font-size:16px}
  body.ac-home-v2 #home.ac-v2 .ac-card span{font-size:13px}
 }
+
+/* Undo the six burgundy footer tiles added in the previous shared mobile pass.
+   Retain the original four grouped navigation destinations and their sublinks. */
+body:not(.ac-home-v2):not(.ac-locked-goals) .achievement-shell>.bottom-navigation{
+ display:grid;grid-template-columns:1fr 1fr 1.5fr 1.15fr;gap:0;margin:0 3.6%;padding:9px 0 12px;border:0;border-top:1px solid #c8963e;box-shadow:none;background:none
+}
+body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation a{
+ background:none;color:#570b27;border:0!important;box-shadow:none;border-radius:0;text-decoration:none;font-style:normal;font-family:ACGaramond,Georgia,serif;font-weight:700
+}
+body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation>a,
+body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation>div{
+ display:block;border-right:1px solid #b38d48!important;text-align:center;min-width:0;padding:0 3px!important
+}
+body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation>a:last-child{border-right:0!important}
+body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation>div>span{display:flex;flex-direction:column;gap:0;margin:0;white-space:normal}
+body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation>div>span a{font-size:12px;min-height:24px;padding:2px!important}
+body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation>div>span a+a{border-left:0}
+body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation a br{display:initial}
+@media(max-width:649px){
+ body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation>a{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:13px}
+ body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation>div>a{min-height:24px;font-size:13px}
+}
