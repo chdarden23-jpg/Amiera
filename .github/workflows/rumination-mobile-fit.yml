@@ -1,0 +1,100 @@
+name: Rumination mobile viewport acceptance
+on:
+  push:
+    branches: [rumination-mobile-fit-20261218]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jinja2 playwright
+      - run: python -m playwright install chromium
+      - name: Test actual unpacked templates and controller
+        run: |
+          python - <<'PY'
+          import base64,io,tarfile,tempfile,threading,http.server,json,hashlib,subprocess
+          from pathlib import Path
+          from jinja2 import Environment,FileSystemLoader
+          from playwright.sync_api import sync_playwright
+          from aneira_vault_functional_repair import install_runtime_patch
+          from aneira_vault_protocol_repair import install_protocol_repair
+          from aneira_vault_brand_voice_repair import install_brand_voice_repair
+          from aneira_rumination_reality import install, NAV_CSS, MOBILE_FIT_CSS
+          with tempfile.TemporaryDirectory() as temp:
+              stage=Path(temp)
+              with tarfile.open(fileobj=io.BytesIO(base64.b64decode(Path('aneira_golden_vault_payload.txt').read_text().strip())),mode='r:xz') as t:
+                  t.extractall(stage,filter='data')
+              root=stage/'aneira_golden_vault'
+              install_runtime_patch(stage)
+              install_protocol_repair(stage)
+              install_brand_voice_repair(stage)
+              protected={p:p.read_bytes() for p in [root/'static/audio.js',root/'router.py',root/'templates/emotion.html',root/'templates/base.html']}
+              install(stage)
+              assert all(p.read_bytes()==raw for p,raw in protected.items())
+              assert MOBILE_FIT_CSS not in NAV_CSS
+              assert (root/'static/vault.css').read_text().endswith(MOBILE_FIT_CSS)
+              subprocess.run(['node','--check',str(root/'static/hub.js')],check=True)
+              env=Environment(loader=FileSystemLoader(root/'templates'))
+              html=env.get_template('hub.html').render(skip_briefing=False)
+              print('HUB_MARKUP',html[:24000],flush=True)
+              class Handler(http.server.BaseHTTPRequestHandler):
+                  def do_GET(self):
+                      path=self.path.split('?')[0]
+                      if path=='/rumination-hub':
+                          raw=html.encode(); typ='text/html'
+                      elif path=='/api/rumination/objects':
+                          minutes=int(self.path.split('duration=')[1]); raw=json.dumps({'objects':['object '+str(i) for i in range(minutes*20)]}).encode();typ='application/json'
+                      elif path.startswith('/rumination-assets/'):
+                          f=root/'static'/path.rsplit('/',1)[-1]
+                          if not f.is_file(): self.send_error(404);return
+                          raw=f.read_bytes();typ={'css':'text/css','js':'application/javascript','woff2':'font/woff2'}.get(f.suffix[1:],'application/octet-stream')
+                      else: self.send_error(404);return
+                      self.send_response(200);self.send_header('Content-Type',typ);self.end_headers();self.wfile.write(raw)
+                  def log_message(self,*a): pass
+              server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+              threading.Thread(target=server.serve_forever,daemon=True).start()
+              failures=[]
+              try:
+                  with sync_playwright() as p:
+                      browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
+                      for w,h in [(320,568),(375,667),(390,844),(430,932)]:
+                          page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,device_scale_factor=1)
+                          errors=[]
+                          page.on('pageerror',lambda e:errors.append(str(e)))
+                          page.goto(f'http://127.0.0.1:{server.server_port}/rumination-hub')
+                          page.evaluate('document.fonts.ready')
+                          def inspect(state):
+                              result=page.evaluate("""state=>{const d=document.documentElement,b=document.body,q=document.querySelector('#briefing'),c=q.querySelector('.briefing');const ids=state==='warning'?['briefingEnter','briefingCancel']:state==='hub'?['protocolOpen']:['vaultStart','vaultPause','vaultReset'];return {width:innerWidth,height:innerHeight,docW:d.scrollWidth,docH:d.scrollHeight,bodyH:b.scrollHeight,dialogH:q.open?q.scrollHeight:0,dialogClient:q.open?q.clientHeight:0,contentH:q.open?c.getBoundingClientRect().height:0,contentTop:q.open?c.getBoundingClientRect().top:0,contentBottom:q.open?c.getBoundingClientRect().bottom:0,buttons:ids.map(id=>{let e=document.getElementById(id);if(!e)return [id,null];let r=e.getBoundingClientRect();return [id,r.top,r.bottom,r.left,r.right,getComputedStyle(e).display]})}}""",state)
+                              print('VIEWPORT',w,h,state,result,flush=True)
+                              ok=result['docW']<=w+2 and result['docH']<=h+2
+                              if state=='warning':ok=ok and result['dialogH']<=result['dialogClient']+2 and result['contentTop']>=-1 and result['contentBottom']<=h+2
+                              ok=ok and all(x[1] is not None and x[1]>=-1 and x[2]<=h+2 and x[3]>=-1 and x[4]<=w+2 for x in result['buttons'] if len(x)>2 and x[-1]!='none')
+                              if not ok:failures.append((w,h,state,result))
+                          inspect('hub')
+                          page.locator('#protocolOpen').click()
+                          assert page.locator('#briefing').is_visible()
+                          inspect('warning')
+                          page.locator('#briefingCancel').click()
+                          assert page.locator('#briefing').is_hidden()
+                          page.locator('#protocolOpen').click()
+                          page.locator('#briefingEnter').click()
+                          assert page.locator('#panel-shuffle').is_visible()
+                          inspect('shuffle')
+                          page.locator('#vaultStart').click()
+                          page.wait_for_timeout(600)
+                          inspect('shuffle-running')
+                          if page.locator('#vaultPause').is_enabled():page.locator('#vaultPause').click()
+                          page.locator('#vaultReset').click()
+                          assert not errors,errors
+                          page.close()
+                      browser.close()
+              finally: server.shutdown()
+              assert not failures, failures
+          PY
