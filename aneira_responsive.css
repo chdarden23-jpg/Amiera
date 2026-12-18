@@ -312,3 +312,13 @@ html[data-aneira-layout="static-public-landing"] .pricing .aneira-membership-lin
   max-width: 460px;
   margin-inline: auto;
 }
+
+/* On tablets, let the public hero end at its content before Membership Access. */
+@media (min-width: 768px) and (max-width: 1366px) and (pointer: coarse) {
+  html[data-aneira-layout="static-public-landing"] .shell {
+    min-height: 0;
+  }
+  html[data-aneira-layout="static-public-landing"] #membership.pricing {
+    margin-block-start: 0;
+  }
+}
