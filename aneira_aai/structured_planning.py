@@ -105,7 +105,7 @@ If a numerical estimate lacks sufficient inputs, supply conditional equations an
 actions to establish missing facts; do not invent numbers, priors, costs or conversion rates.
 When external research materially informs a goal, supply up to two short general public
 search phrases as INTERNAL "research_topics": ["topic"] in the JSON. The backend executes
-these automatically. Do not ask the member for topics or consent in the questionnaire.
+these automatically. Use lowercase generic public search terms. Do not ask the member for topics or consent in the questionnaire.
 The phrases must be generic public subject matter only: no personal names, addresses, exact
 private company or product names, identifiers, email, phone, URLs, unique personal details,
 health records, financial account data, private dates, or raw quoted member text. Do not
@@ -340,6 +340,10 @@ def _question_key(text):
 
 def _check_alignment(result,goal,answers,revision):
     evidence=" ".join([goal,revision or "",*[v.split("\nMember answer: ",1)[-1] for v in answers.values()]]).casefold()
+    internal_leak=r"\b(?:structured observations|public research topic|research_topics|analysis_requests|analytical strand|method IDs|JSON object|use real observed values only|anti-capping rules)\b"
+    visible={k:v for k,v in result.items() if k not in ("research_topics","analysis_requests","evidence_report")}
+    if re.search(internal_leak,json.dumps(visible,ensure_ascii=False),re.I):
+        raise InvalidPlan("member-facing technical instructions")
     if result["status"]=="questions":
         seen={_question_key(v.split("\nMember answer: ",1)[0]) for v in answers.values() if "\nMember answer: " in v}
         fresh=[q for q in result["questions"] if _question_key(q["text"]) not in seen]

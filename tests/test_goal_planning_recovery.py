@@ -58,7 +58,7 @@ def test_binary_unit_and_empty_optional_arrays():
     p=plan();p["measurements"]=[{"name":"Launch verified","kind":"binary","baseline":0,"target":1,"unit":""}]
     del p["resources"]
     provider=Mock(side_effect=[json.dumps(p),json.dumps(p)])
-    assert run(provider)["measurements"][0]["unit"]=="status"
+    assert run(provider,goal="Launch my app",answers={})["measurements"][0]["unit"]=="status"
 
 def test_provider_outage_is_bounded():
     provider=Mock(side_effect=TimeoutError)

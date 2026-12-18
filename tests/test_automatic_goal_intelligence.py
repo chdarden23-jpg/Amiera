@@ -53,3 +53,12 @@ def test_generated_grounding_is_not_independent_evidence():
         result=automatic_research(["subscription app market demand"])
     assert result["sources"]==[]
     assert result["grounded_discovery_leads"][0]["text"]=="model summary"
+
+
+def test_technical_question_rejected_and_repaired():
+    bad={"status":"questions","questions":[{"id":"q","text":"Enter your structured observations."}]}
+    good={"status":"questions","questions":[{"id":"q","text":"What kind of app are you launching?"}]}
+    provider=Mock(side_effect=[json.dumps(bad),json.dumps(good)])
+    result=generate(provider,goal="Launch my app",answers={},routines=[],checkin=None,checkin_authorized=False,today=date(2026,12,18))
+    assert result["questions"][0]["text"]==good["questions"][0]["text"]
+    assert json.loads(provider.call_args_list[1].args[1])["repair_required"]=="member-facing technical instructions"
