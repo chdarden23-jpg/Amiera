@@ -23,6 +23,11 @@
       <input id="am-input" class="am-input" maxlength="350" type="text" autocomplete="off" placeholder="In your own words">
       <button class="am-hit am-next" type="submit" disabled>Continue</button>
     </form>
+    <section class="am-recovery" aria-labelledby="am-recovery-title" hidden>
+      <h2 id="am-recovery-title" tabindex="-1">Your answers are still here</h2>
+      <p class="am-recovery-copy" role="status"></p>
+      <div class="am-recovery-actions"><button type="button" class="am-retry">Try again</button><button type="button" class="am-edit">Edit answers</button></div>
+    </section>
     <div class="am-deck" hidden>
       <button class="am-card" type="button" data-number="1"><span></span></button>
       <button class="am-card" type="button" data-number="2"><span></span></button>

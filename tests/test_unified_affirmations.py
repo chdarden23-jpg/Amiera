@@ -42,3 +42,19 @@ def test_unavailable_does_not_substitute():
 def test_invalid_twice():
     with pytest.raises(HTTPException) as e:synthesize({},[],None,generate=lambda *a:"{}")
     assert e.value.status_code==502
+
+
+def test_affirmations_use_the_shared_gemini_connection_with_scoped_recovery(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from aneira_unified_affirmations import provider
+    seen = {}
+    def transport(data, **kwargs):
+        seen.update(kwargs)
+        seen["payload"] = data
+        return {"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"live fixture"}]}}]}
+    monkeypatch.setitem(sys.modules,"interactive_journal_engine",SimpleNamespace(_generate_journal_payload=transport))
+    assert provider("existing engine instructions",{"feelings":["Anxious"]}) == "live fixture"
+    assert seen["model_candidates"] == ("gemini-3.5-flash-lite","gemini-3.8-flash")
+    assert seen["retry"] is True
+    assert seen["payload"]["systemInstruction"]["parts"][0]["text"] == "existing engine instructions"

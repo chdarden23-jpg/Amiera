@@ -1,15 +1,15 @@
 html:has(.am-body){
-  --am-vh:100vh;
+  --am-vh:var(--am-live-vh,100vh);
   --am-top:max(5px,env(safe-area-inset-top,0px));
   --am-bottom:max(5px,env(safe-area-inset-bottom,0px));
   --am-width:min(100vw,709px,calc((var(--am-vh) - var(--am-top) - var(--am-bottom)) * 709 / 1087));
   --am-core:calc(var(--am-width) * 1087 / 709);
   --am-slack:max(0px,calc(var(--am-vh) - var(--am-core) - var(--am-top) - var(--am-bottom)));
-  --am-pad-top:calc(var(--am-top) + var(--am-slack) * 194 / 449);
-  --am-pad-bottom:calc(var(--am-bottom) + var(--am-slack) * 255 / 449);
+  --am-pad-top:calc(var(--am-top) + var(--am-slack) * .34);
+  --am-pad-bottom:calc(var(--am-bottom) + var(--am-slack) * .66);
   background:#061e27;
 }
-@supports(height:100dvh){html:has(.am-body){--am-vh:100dvh}}
+@supports(height:100dvh){html:has(.am-body){--am-vh:var(--am-live-vh,100dvh)}}
 html:has(.am-body) body.am-body{
   margin:0!important;padding:0!important;min-height:var(--am-vh)!important;display:block!important;
   overflow-x:clip!important;background:#061e27!important;color:#fff0c7;
@@ -131,3 +131,23 @@ html:has(.am-body) body.am-body{
   #am-machine *,#am-machine *::before{animation:none!important;transition:none!important}
   [data-state="5"] .am-tray-cover{display:none!important}
 }
+
+/* Mobile control feel and an in-chamber recovery panel, never a sixth state. */
+.am-choice::after,.am-hit::after{content:"";position:absolute;inset:-1.3px -1px}
+.am-next::after{inset:-4px 0}
+.am-card span{line-height:1.16;color:#261326}
+.am-recovery{
+ position:absolute;z-index:8;top:36%;left:13%;width:74%;box-sizing:border-box;
+ display:grid;gap:8px;padding:14px 12px;border:1.5px solid #d2a458;border-radius:16px;
+ background:radial-gradient(ellipse at 52% 0%,#104157,#061e27 75%);color:#fff2d5;
+ text-align:center;box-shadow:0 4px 24px #021219df;
+}
+.am-recovery h2{margin:0;font:700 clamp(14px,5.3cqw,27px)/1.08 Georgia,serif}
+.am-recovery p{margin:0 auto;max-width:26ch;font:500 clamp(12px,3.7cqw,17px)/1.3 Georgia,serif}
+.am-recovery-actions{display:flex;justify-content:center;gap:7px}
+.am-recovery button{
+ flex:1;min-width:0;min-height:44px;border-radius:999px;border:1px solid #d6ad61;padding:4px 6px;
+ background:linear-gradient(#123d47,#061f29);color:#fff1d0;cursor:pointer;font:700 clamp(12px,3.7cqw,16px) Georgia,serif;
+}
+.am-recovery button:focus-visible{outline:2px solid #fff0b6;outline-offset:1px}
+@media(max-width:420px){.am-input:not(:focus){font-size:max(11px,3.25cqw)}.am-notice{font-size:12px}}

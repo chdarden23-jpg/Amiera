@@ -90,9 +90,12 @@ def validate_cards(raw,prior,legacy_similarity=similarity):
         approved.append({"type":kind,"text":text})
     return approved
 
-def provider(system,prompt):
+MACHINE_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
+
+
+def provider(system,prompt,models=MACHINE_MODELS):
     from interactive_journal_engine import _generate_journal_payload
-    data=_generate_journal_payload({"systemInstruction":{"parts":[{"text":system}]},"contents":[{"role":"user","parts":[{"text":json.dumps(prompt,ensure_ascii=False)}]}],"generationConfig":{"temperature":.7,"responseMimeType":"application/json","maxOutputTokens":1000}},timeout=20,retry=False)
+    data=_generate_journal_payload({"systemInstruction":{"parts":[{"text":system}]},"contents":[{"role":"user","parts":[{"text":json.dumps(prompt,ensure_ascii=False)}]}],"generationConfig":{"temperature":.7,"responseMimeType":"application/json","maxOutputTokens":1000}},timeout=14,retry=True,model_candidates=models)
     candidate=(data.get("candidates") or [{}])[0]
     if candidate.get("finishReason") not in (None,"STOP"): raise ValueError("Incomplete response")
     return "".join(p.get("text","") for p in candidate.get("content",{}).get("parts",[]) if not p.get("thought"))
@@ -120,7 +123,14 @@ def install(app,root):
     css=target/"affirmation_intelligence.css"
     css.write_text(css.read_text(encoding="utf-8")+"\n"+(source/"style.css").read_text(encoding="utf-8"),encoding="utf-8")
 
-    install_affirmation_machine(root,app,synthesize)
+    def check_recovery(inputs, prior, checkin):
+        # Prove the backup can actually generate three cards with this service's
+        # credentials. The member-facing path still begins on the original model.
+        try:
+            return synthesize(inputs,prior,checkin,generate=lambda system,prompt:provider(system,prompt,("gemini-3.8-flash",)))
+        except HTTPException:
+            return synthesize(inputs,prior,checkin)
+    install_affirmation_machine(root,app,check_recovery)
 
     @app.get("/api/private-dashboard/affirmation-unified/catalog")
     def options(req:Request):

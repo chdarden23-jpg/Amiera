@@ -8,7 +8,21 @@
  const input=root.querySelector("#am-input"), choices=root.querySelector(".am-choices"), go=root.querySelector(".am-next"), title=root.querySelector("#am-title"), notice=root.querySelector(".am-notice");
  const deck=root.querySelector(".am-deck"), tools=document.getElementById("am-tools");
  const first=root.querySelector(".am-first-dot"),second=root.querySelector(".am-second-dot");
+ const recovery=root.querySelector(".am-recovery"), retry=recovery.querySelector(".am-retry"), edit=recovery.querySelector(".am-edit");
  let step=1, busy=false, values=null, lastFocus=null;
+ const viewport=window.visualViewport;
+ const device=window.matchMedia("(max-width: 700px) and (orientation: portrait)");
+ function sizeMobile(){
+   // Don't shrink or zoom the artwork in response to the software keyboard.
+   if(!device.matches||document.activeElement===input)return;
+   const h=viewport?.height;
+   if(h&&viewport.scale>=.99&&viewport.scale<=1.01)document.documentElement.style.setProperty("--am-live-vh",Math.floor(h)+"px");
+   else document.documentElement.style.removeProperty("--am-live-vh");
+ }
+ sizeMobile();
+ viewport?.addEventListener("resize",sizeMobile);
+ window.addEventListener("orientationchange",()=>setTimeout(sizeMobile,150));
+ input.addEventListener("blur",()=>setTimeout(sizeMobile,250));
  const preload=Promise.all(["question-2","question-3","chamber","dispense","teal-top","teal-bottom","purple-top","purple-bottom","pressed","plain","card-1","card-2","card-3"].map(name=>{const img=new Image();img.src=art+name+".png";return img.decode();}));
  // Attach the rejection handler immediately, even before an interaction.
  let preloadError=false;void preload.catch(()=>{preloadError=true;});
@@ -26,7 +40,7 @@
    input.value=old.custom(k);input.placeholder=hints[i];go.textContent=i===2?"Generate My Affirmations":"Continue";
  }
  function show(target,focus=true){
-   step=target;root.dataset.state=String(target); title.textContent=titles[target-1];
+   step=target;root.dataset.state=String(target); title.textContent=titles[target-1];recovery.hidden=true;
    form.hidden=target>3;deck.hidden=target!==5;
    root.querySelector(".am-tools-final").hidden=target!==5;
    for(const e of root.querySelectorAll(".am-home,.am-account,.am-tools-open"))e.hidden=target===5;
@@ -38,7 +52,7 @@
      const c=result.cards[i]; const label=card.querySelector("span");
      label.textContent=c.text;card.setAttribute("aria-label",c.text+" Open card actions");
      // The engine allows 35–240 characters. Expand neither the card nor its frame.
-     const size=c.text.length>186?2.17:c.text.length>145?2.45:c.text.length>105?2.78:3.13;
+     const size=c.text.length>186?2.25:c.text.length>145?2.55:c.text.length>105?2.88:3.27;
      card.style.setProperty("--am-card-font",size+"cqw");
    }
    show(5,!tools.open);
@@ -65,13 +79,9 @@
  for(const [i,card] of [...deck.children].entries())card.onclick=()=>openTools(card,i);
  first.onclick=()=>{report("");show(1);};second.onclick=()=>{report("");show(2);};
  input.addEventListener("input",()=>{if(step<=3)old.setCustom(axe[step-1],input.value);report("");});
- form.addEventListener("submit",async evt=>{
-   evt.preventDefault();if(!values||busy||step>3)return;
-   const k=axe[step-1];
-   if(!old.values(k).length&&!old.custom(k).trim()){report("Choose an answer or enter your own words.");input.focus();return;}
-   if(preloadError){report("The artwork could not load. Reload to try again.");return;}
-   if(step<3){const from=step;busy=true;try{await preload;if(step===from)show(from+1);}catch{report("The artwork could not load. Reload to try again.");}finally{busy=false;}return;}
-   busy=true;go.disabled=true;report("");
+ async function generateMachine(){
+   if(busy||!values)return;
+   busy=true;go.disabled=true;retry.disabled=true;report("");
    try{
      await preload;show(4);
      const lighting=matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -79,8 +89,24 @@
      const [result]=await Promise.all([old.generate(),lighting]);
      if(!result)throw Error("Generation did not complete. Your answers are still here.");
      results(result);
-   }catch(e){show(3);report(e.message||"Generation did not complete. Your answers are still here.");}
-   finally{busy=false;go.disabled=false;}
+   }catch(err){
+     show(4,false);
+     recovery.querySelector(".am-recovery-copy").textContent=err.message||"Generation did not complete. Try again when you’re ready.";
+     recovery.hidden=false;
+     recovery.querySelector("h2").focus({preventScroll:true});
+   }finally{
+     busy=false;go.disabled=false;retry.disabled=false;
+   }
+ }
+ retry.onclick=generateMachine;
+ edit.onclick=()=>{if(!busy){report("");show(3);}};
+ form.addEventListener("submit",async evt=>{
+   evt.preventDefault();if(!values||busy||step>3)return;
+   const k=axe[step-1];
+   if(!old.values(k).length&&!old.custom(k).trim()){report("Choose an answer or enter your own words.");input.focus();return;}
+   if(preloadError){report("The artwork could not load. Reload to try again.");return;}
+   if(step<3){const from=step;busy=true;try{await preload;if(step===from)show(from+1);}catch{report("The artwork could not load. Reload to try again.");}finally{busy=false;}return;}
+   await generateMachine();
  });
  document.addEventListener("am-ready",ready);
  document.addEventListener("am-failure",e=>report(e.detail||"The Affirmation Machine could not start."));
