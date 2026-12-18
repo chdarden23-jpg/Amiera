@@ -60,7 +60,7 @@ def install_checkin_master(root: Path) -> None:
                      'aria-label="Daily affirmation" hidden>'+_art())
         html = _once(html, '<section id="result"', f'</main><div class="checkin-shell dc-mirror-host" {MARKER}><section id="result"')
         html = _once(html, '</main><dialog id="feelings-dialog"', '</div><dialog id="feelings-dialog"')
-        html = _once(html, 'href="/dashboard/daily-check-in.css"', 'href="/dashboard/daily-check-in.css?v=aneira-checkin-mobile-fit-20261218"')
+        html = _once(html, 'href="/dashboard/daily-check-in.css"', 'href="/dashboard/daily-check-in.css?v=aneira-checkin-source-grid-20261218"')
         html = _once(html, 'name="theme-color" content="#21102f"', 'name="theme-color" content="#38091f"')
         html = _once(html, '</head>', '<link rel="preload" as="image" href="/static/checkin-master/mirror-complete.png"></head>')
         html_file.write_text(html, encoding='utf-8')
