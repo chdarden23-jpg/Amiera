@@ -5,7 +5,7 @@ separately by the member. Search snippets and academic metadata are leads,
 not verified full-text facts; integrity checks do not verify substantive truth.
 """
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 from html import unescape
 import json
 import logging
@@ -13,12 +13,12 @@ import os
 import re
 from urllib.parse import urlsplit
 import httpx
-from .valkyrie_goal_strands import s01, s02, s07, s09, s10, s17
+from .valkyrie_goal_strands import s01, s02, s07, s08, s09, s10, s12, s17, s22, s23, s24
 
 log = logging.getLogger(__name__)
 UA = "ANEIRA Goal Research/1.0 (member-authorized public topic; https://aneiraapp.com)"
-METHODS = {"S07": s07, "S09": s09, "S10": s10, "S17": s17}
-LABELS = {"S07":"Demand funnel and uncertainty", "S09":"Comparable-market structure", "S10":"Observed willingness-to-pay scenarios", "S17":"Bayesian updating from supplied counts"}
+METHODS = {"S07":s07,"S08":s08,"S09":s09,"S10":s10,"S12":s12,"S17":s17,"S22":s22,"S23":s23,"S24":s24}
+LABELS = {"S07":"Demand funnel and uncertainty","S08":"Causal fault-tree scenario","S09":"Comparable-market structure","S10":"Observed willingness-to-pay scenarios","S12":"Discounted cash-flow scenarios","S17":"Bayesian updating from supplied counts","S22":"Back-tested time-series projection","S23":"Opportunity, downside and regret","S24":"Multiattribute decision comparison"}
 MAX_ROWS=24
 
 def clean_text(value, limit=1200):
@@ -144,13 +144,48 @@ def analysis_report(typed, answers):
             _strict_value(inputs)
             # Limit quadratic calculations and potentially huge price curves.
             if name=="S09" and len(inputs.get("firms",[]))>30:raise ValueError("maximum 30 comparable firms")
+            if name=="S08" and len(inputs.get("events",{}))>8:raise ValueError("fault tree too large")
+            if name=="S22" and (not inputs.get("period") or not 1<=inputs.get("horizon",0)<=100):raise ValueError("explicit period and bounded horizon required")
+            if name=="S12" and (not inputs.get("period") or len(inputs.get("cash_flows",[]))>40):raise ValueError("explicit cash-flow period and bounded series required")
+            if name=="S24" and (len(inputs.get("alternatives",[]))>30 or len(inputs.get("criteria",{}))>20):raise ValueError("comparison too large")
             if name=="S17" and inputs.get("future_trials",1)>100000:raise ValueError("forecast horizon exceeds limit")
             if name=="S10" and not all(k in inputs for k in ("population","variable_cost","fixed_cost")):raise ValueError("price scenarios need explicit population and costs")
             if name=="S09" and not inputs.get("size_basis"):raise ValueError("explicit comparable size basis required")
             result=METHODS[name](inputs)
             json.dumps(result,allow_nan=False)
-            reports.append({"method":name,"label":LABELS[name],"basis":"Member-supplied inputs; not independently verified market observations. Forecast/scenario outputs are conditional.","result":result})
+            basis="Member-supplied inputs; not independently verified market observations. Forecast/scenario outputs are conditional."
+            if name=="S08":basis+=" Fault-tree probabilities assume independent underlying events."
+            if name in ("S23","S24"):basis+=" Rankings are conditional on supplied state weights or preferences, not objective universal rankings."
+            if name=="S09":basis+=" Concentration is only within the supplied comparable universe, not necessarily the entire market."
+            reports.append({"method":name,"label":LABELS[name],"basis":basis,"period":inputs.get("period"),"result":result})
         except (ValueError,TypeError,KeyError,ArithmeticError,OverflowError) as e:
             held.append({"method":name,"reason":"Missing, invalid or incompatible typed inputs; no estimate released."})
     return {"results":reports,"held":held,"available_methods":LABELS,
             "rule":"No native analytical result without appropriate input; do not fabricate missing observations, priors, prices or market sizes."}
+
+def observed_goal_forecasts(metrics):
+    """Recruit S22 only when the recorded member observations have equal periods.
+    No interpolated observations or model-created values. Projection uses next
+    three equal observation periods as an explicitly labeled planning scenario.
+    """
+    result=[]
+    for metric in (metrics or [])[:20]:
+        if metric.get("kind") not in ("increase","decrease","frequency","duration","quality"):
+            continue
+        observed={}
+        for x in metric.get("observations",[]):
+            try:
+                day=date.fromisoformat(x["local_date"])
+                value=float(x["value"])
+                if abs(value)<=1e12:observed[day]=value
+            except (ValueError,KeyError,TypeError,OverflowError):continue
+        rows=sorted(observed.items())[-100:]
+        if len(rows)<5:continue
+        intervals={(b[0]-a[0]).days for a,b in zip(rows,rows[1:])}
+        if len(intervals)!=1 or min(intervals)<1:continue
+        try:
+            z=s22({"series":[x[1] for x in rows],"horizon":3,"initial_window":3})
+            json.dumps(z,allow_nan=False)
+        except (ValueError,TypeError,ArithmeticError):continue
+        result.append({"method":"S22","metric_id":metric.get("id"),"name":metric.get("name"),"unit":metric.get("unit"),"period_days":intervals.pop(),"last_observed_date":rows[-1][0].isoformat(),"basis":"Member's recorded equally spaced observations. Next three periods, conditional projection; not a guaranteed outcome.","result":z})
+    return result

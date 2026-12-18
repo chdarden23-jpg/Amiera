@@ -12,7 +12,7 @@ from pathlib import Path
 from statistics import NormalDist
 import re
 import unicodedata
-from scipy import stats
+from functools import lru_cache
 
 def _terms(text):
     return re.findall(r"[^\W_]+(?:['’][^\W_]+)*", unicodedata.normalize("NFKC",text).casefold())
@@ -184,6 +184,7 @@ def s10(d):
     return dict(frontier=curve,max_profit=max(curve,key=lambda x:x['profit']),max_revenue=max(curve,key=lambda x:x['revenue']),elasticities=elasticities)
 
 def s17(d):
+    from scipy import stats
     a,b=map(float,d['prior'])
     if not (isfinite(a) and isfinite(b) and min(a,b)>0): raise ValueError('positive finite prior required')
     trace=[]
@@ -196,3 +197,185 @@ def s17(d):
     if not 0<mass<1 or not 0<=cutoff<=1 or type(h) is not int or h<0: raise ValueError('invalid posterior query')
     q=stats.beta(a,b)
     return dict(alpha=a,beta=b,posterior_mean=a/(a+b),updates=trace,credible_interval=list(map(float,q.interval(mass))),probability_above_threshold=float(q.sf(cutoff)),expected_future_successes=h*a/(a+b),predictive_zero_successes=float(stats.betabinom.pmf(0,h,a,b)))
+
+# Additional native strands from demand_finance.py and synthesis.py.
+# Numpy is imported lazily by the wrapper to avoid loading it on every app start.
+def s08(d):
+    leaves={str(k):number(v,0,1) for k,v in d['events'].items()}
+    def parse(n):
+        if isinstance(n,str):
+            if n not in leaves: raise ValueError('undefined event '+n)
+            return n
+        op=n['op']
+        if op not in ('and','or') or not n['children']: raise ValueError('invalid gate')
+        return (op,*(parse(c) for c in n['children']))
+    def sub(n,x,b):
+        if isinstance(n,bool): return n
+        if isinstance(n,str): return b if n==x else n
+        op,*c=n; dom=op=='or'; vals=[sub(v,x,b) for v in c]
+        if any(v is dom for v in vals): return dom
+        rem=[v for v in vals if not isinstance(v,bool)]
+        return (not dom) if not rem else rem[0] if len(rem)==1 else (op,*rem)
+    def names(n):
+        if isinstance(n,str): return {n}
+        if isinstance(n,bool): return set()
+        return set().union(*(names(c) for c in n[1:]))
+    @lru_cache(None)
+    def probability(n):
+        if isinstance(n,bool): return float(n)
+        x=min(names(n)); p=leaves[x]
+        return (1-p)*probability(sub(n,x,False))+p*probability(sub(n,x,True))
+    def cuts(n):
+        if isinstance(n,str): return {frozenset([n])}
+        op,*children=n; result=set() if op=='or' else {frozenset()}
+        for child in children:
+            c=cuts(child)
+            result=result|c if op=='or' else {a|b for a in result for b in c}
+            result={a for a in result if not any(b<a for b in result)}
+        return result
+    root=parse(d['tree']); p=probability(root); effects=[]
+    for x in sorted(names(root)):
+        off,on=(probability(sub(root,x,b)) for b in (False,True))
+        effects.append(dict(event=x,birnbaum=on-off,probability_if_prevented=off,absolute_risk_reduction=p-off))
+    return dict(root_probability=p,event_importance=sorted(effects,key=lambda e:(-e['absolute_risk_reduction'],e['event'])),minimal_cut_sets=sorted(map(sorted,cuts(root)),key=lambda x:(len(x),x)))
+
+def s12(d):
+    import numpy as np
+    cash=[number(v) for v in d['cash_flows']]; rate=number(d['discount_rate'])
+    if not cash: raise ValueError('no cash flows')
+    def valuation(f,r,t):
+        if r<=-1: raise ValueError('discount rate must exceed -1')
+        if t is None: tv=0.
+        else:
+            g=number(t['growth']); base=number(t['last_period_free_cash_flow'])
+            if not -1<g<r or len(f)<2: raise ValueError('invalid terminal growth/period')
+            tv=base*(1+g)/(r-g)
+        pv=[v/(1+r)**i for i,v in enumerate(f)]; tpv=tv/(1+r)**(len(f)-1)
+        if not all(map(isfinite,[*pv,tpv,sum(pv)+tpv])): raise ValueError('overflow in valuation')
+        running=0; payback=None
+        for i,v in enumerate(pv):
+            running+=v
+            if running>=0 and payback is None: payback=i
+        return dict(npv=sum(pv)+tpv,present_values=pv,terminal_value=tv,terminal_present_value=tpv,discounted_payback_end_period=payback)
+    result=valuation(cash,rate,d.get('terminal')); roots=[]
+    p=np.trim_zeros(np.asarray(cash),'b')
+    if len(p)>1 and np.any(p>0) and np.any(p<0):
+        for x in np.polynomial.polynomial.polyroots(p):
+            if x.real>0 and abs(x.imag)<np.sqrt(np.finfo(float).eps)*max(1,abs(x.real)):
+                irr=float(1/x.real-1)
+                if isfinite(irr) and irr>-1: roots.append(irr)
+    result['cashflow_only_irr_candidates']=sorted(roots); result['scenarios']={}
+    for s in d.get('scenarios',[]):
+        m=number(s.get('operating_cashflow_multiplier',1)); k=s['id']
+        if k in result['scenarios']: raise ValueError('duplicate scenario ID')
+        result['scenarios'][k]=valuation([cash[0],*(m*v for v in cash[1:])],number(s.get('discount_rate',rate)),s.get('terminal',d.get('terminal')))
+    return result
+
+def vec(v):
+    import numpy as np
+    x=np.asarray(v,dtype=float)
+    if x.ndim != 1 or not len(x) or not np.isfinite(x).all():
+        raise ValueError("expected a nonempty finite vector")
+    return x
+
+def prob(v):
+    w=vec(v)
+    if (w<0).any() or w.sum()<=0:
+        raise ValueError("weights need positive total mass")
+    return w/w.sum()
+
+def count(v):
+    if isinstance(v,bool) or int(v)!=v or int(v)<1:
+        raise ValueError("expected positive integer")
+    return int(v)
+
+def s22(data):
+    """Forecast selection with expanding-window one-step validation."""
+    import numpy as np
+    y=vec(data["series"])
+    horizon=count(data["horizon"])
+    start=count(data.get("initial_window",2))
+    if start<2 or start>=len(y): raise ValueError("need two training observations and held-out data")
+    p=data.get("season_period")
+    if p is not None:
+        p=count(p)
+        if p>start: raise ValueError("season_period exceeds initial window")
+    alpha=float(data.get("alpha",.4))
+    if not 0<alpha<=1: raise ValueError("alpha must be in (0,1]")
+    def pred(model,arr,h):
+        if model=="naive": return np.repeat(arr[-1],h)
+        if model=="drift": return arr[-1]+np.arange(1,h+1)*(arr[-1]-arr[0])/(len(arr)-1)
+        if model=="seasonal_naive": return np.resize(arr[-p:],h)
+        l=arr[0]
+        for a in arr[1:]: l=alpha*a+(1-alpha)*l
+        return np.repeat(l,h)
+    residual={m:np.array([y[i]-pred(m,y[:i],1)[0] for i in range(start,len(y))]) for m in (["naive","drift","ses"]+(["seasonal_naive"] if p else []))}
+    mae={m:float(np.mean(np.abs(r))) for m,r in residual.items()}
+    best=min(mae,key=mae.get)
+    forecast=pred(best,y,horizon)
+    q=np.quantile(residual[best],[.05,.95])
+    scenarios={}
+    for name,spec in data.get("scenarios",{}).items():
+        multiplier=float(spec.get("multiplier",1))
+        shift=float(spec.get("shift",0))
+        if multiplier<0 or not np.isfinite([multiplier,shift]).all(): raise ValueError("invalid scenario")
+        scenarios[name]=(forecast*multiplier+shift).tolist()
+    return {"selected_model":best,"rolling_origin_mae":mae,"forecast":forecast.tolist(),"one_step_empirical_residual_quantiles":q.tolist(),"validation_origins":len(y)-start,"scenarios":scenarios}
+
+def s23(data):
+    """State-contingent opportunity utilities, downside, regret and EVPI."""
+    import numpy as np
+    states=data["states"]
+    if not states: raise ValueError("states are required")
+    w=prob(list(states.values()))
+    names=list(states)
+    options=data["opportunities"]
+    if not options: raise ValueError("opportunities are required")
+    utility=[]
+    scores=[]
+    for o in options:
+        if set(o["outcomes"])!=set(states): raise ValueError("all states need explicit outcomes")
+        cost=float(o.get("cost",0))
+        if not np.isfinite(cost): raise ValueError("invalid cost")
+        x=vec([o["outcomes"][n] for n in names])-cost
+        utility.append(x)
+        scores.append({"id":o["id"],"expected_net":float(w@x),"probability_loss":float(w@(x<0)),"worst_net":float(x[w>0].min())})
+    u=np.asarray(utility); oracle=u.max(axis=0)
+    for i,r in enumerate(scores):
+        r["expected_regret"]=float(w@(oracle-u[i]))
+    scores.sort(key=lambda r:-r["expected_net"])
+    return {"ranked":scores,"evpi":max(0.,float(w@oracle)-scores[0]["expected_net"]),"best_by_state":{n:[r["id"] for i,r in enumerate(options) if u[i,j]==oracle[j]] for j,n in enumerate(names)}}
+
+def s24(data):
+    """Anchored multiattribute utility, Pareto dominance and weight robustness."""
+    import numpy as np
+    criteria=data["criteria"]; names=list(criteria); alternatives=data["alternatives"]
+    if not names or not alternatives: raise ValueError("criteria and alternatives required")
+    bounds=[]
+    for n in names:
+        c=criteria[n]; a,b=float(c["lower"]),float(c["upper"])
+        if not np.isfinite([a,b]).all() or a>=b or c["direction"] not in ("benefit","cost"): raise ValueError("invalid anchor or direction")
+        bounds.append((a,b,c["direction"]))
+    w=prob([criteria[n]["weight"] for n in names])
+    u=[]; raw=[]
+    for alt in alternatives:
+        if set(alt["values"])!=set(criteria): raise ValueError("incomplete alternative")
+        vv=[]; rr=[]
+        for n,(a,b,k) in zip(names,bounds):
+            rec=alt["values"][n]; v=float(rec["value"]); c=float(rec["confidence"])
+            if not a<=v<=b or not 0<=c<=1: raise ValueError("value/confidence outside supplied domain")
+            t=(v-a)/(b-a)
+            t=t if k=="benefit" else 1-t
+            rr.append(t)
+            vv.append(c*t+(1-c)*.5)
+        u.append(vv);raw.append(rr)
+    arr=np.array(u); raw=np.array(raw); scores=arr@w
+    all_w=[w]+[prob([o[n] for n in names]) for o in data.get("weight_scenarios",[])]
+    vals=np.column_stack([arr@q for q in all_w])
+    wins=[np.flatnonzero(np.isclose(vals[:,j],vals[:,j].max(),rtol=0,atol=1e-12)).tolist() for j in range(vals.shape[1])]
+    results=[]
+    for i,alt in enumerate(alternatives):
+        dominant=[v["id"] for j,v in enumerate(alternatives) if np.all(raw[j]>=raw[i]) and np.any(raw[j]>raw[i])]
+        results.append({"id":alt["id"],"score":float(scores[i]),"criterion_contributions":dict(zip(names,(arr[i]*w).tolist())),"dominated_by":dominant,"weight_scenario_wins":sum(i in z for z in wins),"worst_scenario_regret":float(np.max(vals.max(axis=0)-vals[i]))})
+    results.sort(key=lambda r:-r["score"])
+    return {"ranked":results,"scenario_winners":[[alternatives[i]["id"] for i in v] for v in wins],"pareto_front":[r["id"] for r in results if not r["dominated_by"]]}

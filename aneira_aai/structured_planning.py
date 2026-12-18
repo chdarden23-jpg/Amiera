@@ -88,6 +88,12 @@ of a possible mechanism, not a guaranteed forecast. Ask only for missing inputs 
 the decision. If funnel evidence would help, ask for actual measured counts in the form
 'actual funnel: exposed=100; intent=30; buyers=12' with their own real numbers, not this example.
 Do not invent probabilities, market share, reservation values or a Bayesian prior.
+When the member supplies applicable typed facts, available methods include causal risk (S08),
+cash-flow valuation (S12), time-series forecasting (S22), state-contingent alternatives (S23),
+and multiattribute decision analysis (S24). Use their actual results, not invented inputs.
+If external evidence would change the strategy, optionally add "research_topics": ["short public topic"]
+to a questions or proposal response. Topic must exclude personal or confidential details. The member
+must explicitly choose to search; suggested topics are never submitted automatically.
 Use the supplied native analysis results as authoritative mathematics within their stated
 assumptions. Never replace them with model guesses. If no source is available, say which
 specific evidence is missing and offer practical validation actions, not invented statistics.
@@ -149,6 +155,11 @@ def number(value: Any) -> Decimal | None:
     return result
 
 
+def research_topics(result):
+    items=result.get("research_topics")
+    if not isinstance(items,list):return []
+    return [x.strip()[:240] for x in items[:2] if isinstance(x,str) and x.strip()]
+
 def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
     require(isinstance(raw, str) and len(raw) <= 150000, "invalid response length")
     try:
@@ -167,7 +178,7 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
             ids.add(key)
             string(q.get("text"), "question text")
         return {"status": "questions", "questions": [{"id": q["id"], "text": q["text"]} for q in questions],
-                "approval_required": True, "saved": False}
+                "research_topics": research_topics(result), "approval_required": True, "saved": False}
     require(status == "proposal", "unknown response status")
     for key in ("goal_title", "success_criteria", "strategy"):
         string(result.get(key), key, 260 if key == "goal_title" else 6000)
@@ -255,7 +266,7 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
         for m in milestones]
     clean["measurements"] = [{k: m.get(k) for k in ("name", "kind", "baseline", "target", "unit")} for m in metrics]
     clean["new_routines"] = [{k: r.get(k) for k in ("name", "steps")} for r in result["new_routines"]]
-    return dict(clean, status="proposal", approval_required=True, saved=False)
+    return dict(clean, status="proposal", research_topics=research_topics(result), approval_required=True, saved=False)
 
 
 logger = logging.getLogger(__name__)
@@ -383,6 +394,10 @@ def generate(provider: Callable[[str, str], str], *, goal: str,
             continue
         try:
             result=_check_alignment(validate_response(_normalize_shape(raw),owned,today),goal,clean_answers,revision)
+            available_ids={x.get("id") for x in context["public_research"].get("sources",[])}
+            if result["status"]=="proposal":
+                referenced=set(re.findall(r"\[(E\d+)\]",json.dumps(result,ensure_ascii=False)))
+                if referenced-available_ids:raise InvalidPlan("unsupported research citation ID")
         except (InvalidPlan,TypeError,KeyError,AttributeError,ArithmeticError) as exc:
             # Validator's messages are fixed field labels, never raw member input.
             reason=str(exc) if isinstance(exc,InvalidPlan) else type(exc).__name__

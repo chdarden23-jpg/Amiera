@@ -96,10 +96,10 @@
  }
  function machineCard(name){const s=section(root,name);s.classList.add('ac-machine-card');return s;}
  function singleScreen(t){title(t);root.dataset.machine='single';deck.hidden=true;root.scrollTop=0;}
- function renderEvidence(parent,report){
-  if(!report)return;
+ function renderEvidence(parent,report,draft=null){
+  if(!report&&!draft)return;report=report||{};
   const research=report.public_research||{},analysis=report.native_analysis||{};
-  if((research.sources||[]).length||research.status==='no_evidence'||(analysis.results||[]).length||(analysis.held||[]).length||(report.target_requirements||[]).length){
+  if(draft||(research.sources||[]).length||research.status==='no_evidence'||(analysis.results||[]).length||(analysis.held||[]).length||(report.target_requirements||[]).length){
    const card=section(parent,'Research & evidence');card.classList.add('ac-machine-card');
    if(research.status&&research.status!=='not_requested')card.append(p(research.status==='leads_retrieved'?'Public research leads — review the original sources before relying on a fact.':'No public source records were retrieved.'));
    for(const x of research.sources||[]){const detail=node('details');append(detail,node('summary','['+x.id+'] '+x.title),p(x.kind),p(x.text),p('Retrieved '+x.retrieved_at+(x.published?' · Published '+x.published:''),'muted'));try{const u=new URL(x.url);if(u.protocol==='https:')append(detail,a('Open original source',u.href));}catch(_){}card.append(detail);}
@@ -107,6 +107,7 @@
    for(const x of report.target_requirements||[])card.append(p('Required daily pace: '+x.daily_rate_if_incremental_or_zero_baseline+' '+x.unit),p(x.condition,'muted'));
    for(const x of analysis.results||[]){const detail=node('details');append(detail,node('summary',x.label+' ('+x.method+')'),p(x.basis));const result=x.result||{};if(x.method==='S07'&&result.pooled){const r=result.pooled.purchase_rate;append(detail,p('Observed purchase rate: '+(r.rate==null?'Not measured':(r.rate*100).toFixed(2)+'%')),p('Recorded exposure: '+result.pooled.exposed+' · buyers: '+result.pooled.buyers));if(r.interval)detail.append(p('95% interval: '+r.interval.map(v=>(v*100).toFixed(2)+'%').join(' to ')));}else if(x.method==='S17')detail.append(p('Posterior mean: '+(result.posterior_mean*100).toFixed(2)+'%'));else if(x.method==='S09')detail.append(p('Concentration index (supplied firms): '+Number(result.hhi).toFixed(1)));else if(x.method==='S10')detail.append(p('Highest modeled revenue among supplied prices: '+Number(result.max_revenue.revenue).toFixed(2)+' at price '+result.max_revenue.price));detail.append(p(JSON.stringify(result),'muted'));card.append(detail);}
    for(const x of analysis.held||[])card.append(p(x.method+': '+x.reason,'muted'));
+   if(draft){const f=form(card,'Research and refine strategy',async()=>{show('Researching public evidence and reviewing your strategy…');const next=await send('/goals/draft/'+esc(draft.draft_id)+'/research',{version:draft.version,public_research_topic:topic.value.trim()});show('');showPlan(root,next);});const topic=field(f.f,'Public research topic — no personal or confidential details','text',(draft.response.research_topics||[])[0]||'',true);topic.maxLength=240;f.finish();}
   }
  }
  function showPlan(container,draft){
@@ -121,15 +122,16 @@
     singleScreen('Develop Your Plan');
     const card=machineCard('Question '+(index+1)+' of '+questions.length);const q=questions[index];
     const progress=meter(100*(index+1)/questions.length);card.append(progress);
+    let researchTopic=null,researchConsent=null;
     const f=form(card,index===questions.length-1?'Continue developing my plan':'Next question',async()=>{
       answers[q.id]=input.value.trim();if(!answers[q.id]){input.setCustomValidity('Please answer this question.');input.reportValidity();input.setCustomValidity('');return;}
       if(index<questions.length-1){index++;renderQuestion();return;}
       show('Developing and reviewing your personalized plan…');
       const back=card.querySelector('button.secondary');if(back)back.disabled=true;
-      try{const result=await send('/goals/draft/'+esc(currentDraft.id)+'/respond',{version:currentDraft.version,answers:{...answers}});show('');showPlan(root,result);}
+      try{const result=await send('/goals/draft/'+esc(currentDraft.id)+'/respond',{version:currentDraft.version,answers:{...answers},public_research_topic:researchConsent?.checked?(researchTopic?.value.trim()||''):''});show('');showPlan(root,result);}
       catch(error){f.b.textContent='Retry developing my plan';throw error;}finally{if(back)back.disabled=false;}
     });
-    const input=field(f.f,q.text,'textarea',answers[q.id]||'',true);input.classList.add('ac-question-input');input.maxLength=4000;f.finish();
+    const input=field(f.f,q.text,'textarea',answers[q.id]||'',true);input.classList.add('ac-question-input');input.maxLength=4000;if(index===questions.length-1){const opt=node('details');append(opt,node('summary','Add public research (optional)'),p('Research only public topics. Do not include personal or confidential information.','muted'));if(r.research_topics?.length)opt.open=true;researchTopic=field(opt,'Public research topic','text',r.research_topics?.[0]||'');researchTopic.maxLength=240;researchConsent=checkbox(opt,'Use this topic for public research');f.f.append(opt);}f.finish();
     if(index>0)card.append(btn('Previous question',()=>{answers[q.id]=input.value;index--;renderQuestion();}));
    }
    renderQuestion();return;
@@ -137,7 +139,7 @@
   title('Your Achievement Plan');panels=[];activePanel=0;
   const summary=machineCard('Goal & strategy');append(summary,h(r.goal_title,3),p(r.success_criteria),p(r.target_date?'Target date: '+r.target_date:'Target date not set'),h('Your strategy',3),p(r.strategy));
   for(const [i,m] of r.milestones.entries()){const s=machineCard('Milestone '+(i+1)+': '+m.title);append(s,p(m.due_date?'Due '+m.due_date:'No deadline set','muted'));if(m.completion_criteria)append(s,p(m.completion_criteria));for(const act of m.actions){append(s,p(act.title+(act.estimated_minutes?' · Estimated '+act.estimated_minutes+' minutes':'')));if(act.variants?.length)append(s,list(act.variants.map(v=>v.title+' · '+v.estimated_minutes+' min')));}}
-  renderEvidence(root,r.evidence_report);
+  renderEvidence(root,r.evidence_report,draft);
   const metric=machineCard('How you will measure achievement');for(const m of r.measurements)append(metric,p(m.name+' — '+m.kind+(m.baseline!==null?' · Baseline '+m.baseline:'')+(m.target!==null?' · Target '+m.target+' '+m.unit:'')));
   for(const [key,label] of [['constraints','Constraints'],['resources','Resources'],['barriers','Potential barriers'],['contingencies','Alternative strategies']]){if(r[key]?.length)append(machineCard(label),list(r[key]));}
   const revisionCard=machineCard('Revise your strategy');
@@ -161,7 +163,7 @@
   }
   function intake(){singleScreen('Create My Goal');const card=machineCard('Your goal');
    const f=form(card,'Develop my strategy',async()=>{show('Developing your personalized plan…');try{sessionStorage.setItem('aneira-achievement-intake',goal.value.trim());}catch(_){}let inputs={};if(typed.value.trim()){try{inputs=JSON.parse(typed.value);if(!inputs||Array.isArray(inputs)||typeof inputs!=='object')throw Error();}catch(_){throw Error('Measured data must be a JSON object, or leave it empty.');}}const x=await send('/goals/draft',{goal:goal.value.trim(),local_date:today(),checkin_opt_in:opt.checked,public_research_topic:topic.value.trim(),analytical_inputs:inputs});try{sessionStorage.removeItem('aneira-achievement-intake');}catch(_){}show('');showPlan(root,x);});
-   const goal=field(f.f,'What would you like to achieve?','textarea',initial,true);goal.maxLength=1200;goal.classList.add('ac-question-input');const opt=checkbox(f.f,'Allow ANEIRA to use relevant Daily Check-In information for this goal');const research=node('details');append(research,node('summary','Research public information (optional)'),p('Enter a public topic only, without personal or confidential details. ANEIRA will look for source-linked information relevant to this goal.','muted'));const topic=field(research,'Public research topic','text');topic.maxLength=240;const advanced=node('details');append(advanced,node('summary','Advanced measured data (optional)'),p('Use real observed values only, e.g. {"S07":{"cohorts":[{"exposed":100,"intent":30,"buyers":12}]}}. S09 comparable firms, S10 pricing observations and S17 explicit priors/counts are also supported.','muted'));const typed=field(advanced,'Structured observations','textarea');typed.maxLength=10000;research.append(advanced);f.f.append(research);f.finish();card.append(btn('Create a goal manually',()=>{initial=goal.value;manual();}));
+   const goal=field(f.f,'What would you like to achieve?','textarea',initial,true);goal.maxLength=1200;goal.classList.add('ac-question-input');const opt=checkbox(f.f,'Allow ANEIRA to use relevant Daily Check-In information for this goal');const research=node('details');append(research,node('summary','Research public information (optional)'),p('Enter a public topic only, without personal or confidential details. ANEIRA will look for source-linked information relevant to this goal.','muted'));const topic=field(research,'Public research topic','text');topic.maxLength=240;const advanced=node('details');append(advanced,node('summary','Advanced measured data (optional)'),p('Use real observed values only, e.g. {"S07":{"cohorts":[{"exposed":100,"intent":30,"buyers":12}]}}. Additional methods: S08 causal scenarios, S09 comparable firms, S10 price observations, S12 cash flow, S17 explicit priors/counts, S22 forecasts, S23 opportunities and S24 option comparisons.','muted'));const typed=field(advanced,'Structured observations','textarea');typed.maxLength=10000;research.append(advanced);f.f.append(research);f.finish();card.append(btn('Create a goal manually',()=>{initial=goal.value;manual();}));
   }
   intake();
  }

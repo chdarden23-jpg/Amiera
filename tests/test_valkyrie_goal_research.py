@@ -44,3 +44,19 @@ def test_planner_receives_real_native_analysis_and_citations():
     assert len(calls)==2
     assert r["evidence_report"]["public_research"]["sources"][0]["id"]=="E0"
     assert not r["saved"]
+
+def test_forecast_automatic_recruitment_and_decision_methods():
+    from aneira_aai.goal_research import observed_goal_forecasts
+    rows=[{"local_date":f"2026-12-{i:02d}","value":10*i} for i in range(1,7)]
+    r=observed_goal_forecasts([{"kind":"increase","name":"Subscribers","unit":"count","observations":rows}])
+    assert r[0]["result"]["forecast"]==[70.0,80.0,90.0]
+    assert observed_goal_forecasts([{"kind":"increase","observations":rows[:-2]}])==[]
+    report=analysis_report({"S23":{"states":{"low":0.5,"high":0.5},"opportunities":[{"id":"A","outcomes":{"low":2,"high":6}},{"id":"B","outcomes":{"low":1,"high":4}}]}},{})
+    assert report["results"][0]["result"]["ranked"][0]["id"]=="A"
+    assert analysis_report({"S22":{"series":[1,2,3],"horizon":1000000,"period":"day"}},{})["held"]
+
+def test_proposed_research_topics_are_suggestions_not_search_calls():
+    from aneira_aai.structured_planning import validate_response
+    x=validate_response(json.dumps({"status":"questions","questions":[{"id":"q","text":"What is your target?"}],"research_topics":["public app subscription market"]}),set(),date(2026,12,18))
+    assert x["research_topics"]==["public app subscription market"]
+    assert research_public("")["sources"]==[]

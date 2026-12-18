@@ -48,13 +48,19 @@ class DraftInput(BaseModel):
     local_date: date
     checkin_opt_in: bool = False
     public_research_topic: str = Field(default="",max_length=240)
-    analytical_inputs: dict[str, Any] = Field(default_factory=dict,max_length=4)
+    analytical_inputs: dict[str, Any] = Field(default_factory=dict,max_length=9)
 
 
 class DraftAnswers(BaseModel):
     model_config = ConfigDict(extra="forbid")
     answers: dict[str, str]
     version: int = Field(ge=1)
+    public_research_topic: str = Field(default="",max_length=240)
+
+class DraftResearch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: int = Field(ge=1)
+    public_research_topic: str = Field(min_length=1,max_length=240)
 
 
 class DraftRevision(BaseModel):
@@ -156,9 +162,25 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         if len(answers) > 40:
             raise HTTPException(422, "This draft has reached its conversation limit.")
         updated = {**row, "answers": answers, "version": row["version"] + 1}
+        if payload.public_research_topic.strip():
+            updated["public_research"]=research_public(payload.public_research_topic)
         updated["response"] = calculate(uid, updated)
         save_draft_revision(storage, uid, draft_id, payload.version, updated)
         return response(draft_id, updated)
+
+    @router.post("/api/achievement/goals/draft/{draft_id}/research")
+    def refresh_research(draft_id: str, payload: DraftResearch, request: Request):
+        uid=member(request)
+        protect(request)
+        row=read(uid,draft_id)
+        if row.get("approved_goal_id") or row["version"]!=payload.version:
+            raise HTTPException(409,"This draft changed. Reopen the latest version.")
+        if row["response"].get("status")!="proposal":
+            raise HTTPException(409,"Finish the current question round first.")
+        updated={**row,"version":row["version"]+1,"public_research":research_public(payload.public_research_topic)}
+        updated["response"]=calculate(uid,updated)
+        save_draft_revision(storage,uid,draft_id,payload.version,updated)
+        return response(draft_id,updated)
 
     @router.post("/api/achievement/goals/draft/{draft_id}/revise")
     def revise(draft_id: str, payload: DraftRevision, request: Request):

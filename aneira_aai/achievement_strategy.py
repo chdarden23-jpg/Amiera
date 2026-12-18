@@ -13,6 +13,7 @@ from .achievement_mutations import goal_in, save_goal, validate_text, valid_day
 from .structured_drafts import gemini_provider
 from .structured_planning import InvalidPlan, PlanningUnavailable
 from .achievement_progress import GOAL, REVIEW
+from .goal_research import observed_goal_forecasts
 
 PROPOSAL="dashboard_goal_achievement_recommendation"
 
@@ -34,6 +35,7 @@ def safe_goal_context(report):
             "target_date":g.get("target_date"),"priority":g.get("priority",3),
             "strategy":(g.get("achievement_plan") or {}).get("strategy"),
             "evidence_report":(g.get("achievement_plan") or {}).get("evidence_report",{}),
+            "native_current_forecasts":observed_goal_forecasts(report.get("metrics",[])),
             "constraints":(g.get("achievement_plan") or {}).get("constraints",[]),
             "resources":(g.get("achievement_plan") or {}).get("resources",[]),
             "milestones":report["milestones"],"metrics":report["metrics"],
