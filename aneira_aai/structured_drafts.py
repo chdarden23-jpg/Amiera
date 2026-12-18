@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field, ConfigDict
 
 from .structured_planning import generate, InvalidPlan, PlanningUnavailable
 from .approval import approve_draft, save_draft_revision
+from .goal_research import research_public
 
 KIND = "dashboard_goal_achievement_draft"
 
@@ -46,6 +47,8 @@ class DraftInput(BaseModel):
     goal: str = Field(min_length=1, max_length=1200)
     local_date: date
     checkin_opt_in: bool = False
+    public_research_topic: str = Field(default="",max_length=240)
+    analytical_inputs: dict[str, Any] = Field(default_factory=dict,max_length=4)
 
 
 class DraftAnswers(BaseModel):
@@ -96,7 +99,8 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             return generate(gemini_provider, goal=row["goal"], answers=row["answers"],
                             routines=routines, checkin=checkin,
                             checkin_authorized=row["checkin_opt_in"], today=date.today(),
-                            prior=row.get("response"), revision=revision if revision is not None else row.get("member_revision"))
+                            prior=row.get("response"), revision=revision if revision is not None else row.get("member_revision"),
+                            research=row.get("public_research"), analytical_inputs=row.get("analytical_inputs"))
         except PlanningUnavailable:
             raise HTTPException(503, "ANEIRA could not reach the planning service. Your answers are still here. Select Continue to retry. No goal or routine was changed.") from None
         except InvalidPlan:
@@ -118,7 +122,9 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         draft_id = uuid.uuid4().hex
         row = {"scope": "mainstream", "goal": payload.goal.strip(),
                "local_date": payload.local_date.isoformat(), "checkin_opt_in": payload.checkin_opt_in,
-               "answers": {}, "version": 1}
+               "answers": {}, "version": 1, "analytical_inputs":payload.analytical_inputs}
+        if payload.public_research_topic.strip():
+            row["public_research"]=research_public(payload.public_research_topic)
         row["response"] = calculate(uid, row)
         storage.save(uid, KIND, draft_id, row)
         return response(draft_id, row)

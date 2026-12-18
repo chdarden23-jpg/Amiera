@@ -1,0 +1,156 @@
+"""Member-authorized evidence acquisition and Valkyrie analytical recruitment.
+
+No model-generated quantities become observed data. Public query is entered
+separately by the member. Search snippets and academic metadata are leads,
+not verified full-text facts; integrity checks do not verify substantive truth.
+"""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from html import unescape
+import json
+import logging
+import os
+import re
+from urllib.parse import urlsplit
+import httpx
+from .valkyrie_goal_strands import s01, s02, s07, s09, s10, s17
+
+log = logging.getLogger(__name__)
+UA = "ANEIRA Goal Research/1.0 (member-authorized public topic; https://aneiraapp.com)"
+METHODS = {"S07": s07, "S09": s09, "S10": s10, "S17": s17}
+LABELS = {"S07":"Demand funnel and uncertainty", "S09":"Comparable-market structure", "S10":"Observed willingness-to-pay scenarios", "S17":"Bayesian updating from supplied counts"}
+MAX_ROWS=24
+
+def clean_text(value, limit=1200):
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]*>", "", str(value or "")))).strip()[:limit]
+
+def https_url(value):
+    try:
+        u=urlsplit(str(value))
+        return str(value) if u.scheme=="https" and u.hostname and not u.username and not u.password else None
+    except ValueError:
+        return None
+
+def get_json(url, params, headers=None):
+    with httpx.Client(timeout=httpx.Timeout(5.0,connect=3.0),follow_redirects=False,headers={"User-Agent":UA,**(headers or {})}) as client:
+        with client.stream("GET",url,params=params) as response:
+            response.raise_for_status()
+            content=bytearray()
+            for part in response.iter_bytes():
+                content.extend(part)
+                if len(content)>1_500_000:raise ValueError("research response exceeds limit")
+            return json.loads(content)
+
+def crossref(topic):
+    data=get_json("https://api.crossref.org/works",{"query.bibliographic":topic,"rows":6,"select":"DOI,title,abstract,published,publisher,URL,type"})
+    out=[]
+    for x in data.get("message",{}).get("items",[]):
+        title=clean_text((x.get("title") or [""])[0])
+        abstract=clean_text(x.get("abstract"))
+        pub=x.get("published",{}).get("date-parts",[])
+        date="-".join(map(str,pub[0])) if pub and pub[0] else None
+        doi=x.get("DOI")
+        url=https_url("https://doi.org/"+doi) if isinstance(doi,str) and doi.startswith("10.") else https_url(x.get("URL"))
+        if title and url:out.append({"title":title,"url":url,"text":title+(". "+abstract if abstract else ""),"published":date,"provider":"Crossref","kind":"Bibliographic metadata and available abstract"})
+    return out
+
+def wikipedia(topic):
+    data=get_json("https://en.wikipedia.org/w/api.php",{"action":"query","list":"search","srsearch":topic,"srlimit":5,"format":"json","utf8":1})
+    out=[]
+    for x in data.get("query",{}).get("search",[]):
+        title=clean_text(x.get("title")); pid=x.get("pageid")
+        if title and type(pid) is int:
+            out.append({"title":title,"url":"https://en.wikipedia.org/?curid="+str(pid),"text":title+". "+clean_text(x.get("snippet")),"published":None,"provider":"Wikipedia","kind":"Secondary search snippet; use as discovery only"})
+    return out
+
+def brave(topic):
+    key=os.getenv("ANEIRA_BRAVE_SEARCH_KEY") or os.getenv("BRAVE_SEARCH_API_KEY")
+    if not key:return []
+    data=get_json("https://api.search.brave.com/res/v1/web/search",{"q":topic,"count":8,"safesearch":"moderate"},{"X-Subscription-Token":key,"Accept":"application/json"})
+    out=[]
+    for x in data.get("web",{}).get("results",[]):
+        url=https_url(x.get("url"));title=clean_text(x.get("title"));snippet=clean_text(x.get("description"))
+        if url and title and snippet:out.append({"title":title,"url":url,"text":title+". "+snippet,"published":None,"provider":"Brave Search","kind":"Search snippet; inspect cited original before using as a verified fact"})
+    return out
+
+def research_public(topic):
+    topic=clean_text(topic,240)
+    if not topic:return {"status":"not_requested","sources":[],"methods":[],"limitations":["No public research topic authorized."]}
+    routes={"Crossref":crossref,"Wikipedia":wikipedia}
+    if os.getenv("ANEIRA_BRAVE_SEARCH_KEY") or os.getenv("BRAVE_SEARCH_API_KEY"):
+        routes["Brave Search"]=brave
+    results=[]; unavailable=[]
+    with ThreadPoolExecutor(max_workers=len(routes)) as pool:
+        jobs={name:pool.submit(fn,topic) for name,fn in routes.items()}
+        for name,job in jobs.items():
+            try:results.extend(job.result())
+            except Exception as e:
+                unavailable.append(name);log.warning("goal_research provider=%s failure=%s",name,type(e).__name__)
+    # Exact URL dedup; content duplicates counted by native S01/S02. Source dates
+    # are not confused with retrieval dates. No URL is fetched from user input.
+    unique={}
+    for x in results:
+        if x["url"] not in unique:unique[x["url"]]=x
+    records=list(unique.values())[:MAX_ROWS]
+    retrieved=datetime.now(timezone.utc).isoformat()
+    metadata={str(i):x for i,x in enumerate(records)}
+    ranked=s01({"query":topic,"sources":[{"id":i,"text":x["text"],"origin":x["url"],"timestamp":retrieved,"independence_group":urlsplit(x["url"]).hostname} for i,x in metadata.items()]})
+    checked=s02({"records":ranked["records"],"as_of":retrieved})
+    valid={x["id"] for x in checked["checks"] if not x["issues"]}
+    sources=[];seen=set()
+    for r in ranked["records"]:
+        if r["id"] not in valid or r["sha256"] in seen:continue
+        seen.add(r["sha256"]);x=metadata[r["id"]]
+        sources.append({**x,"id":"E"+str(r["id"]),"sha256":r["sha256"],"retrieved_at":retrieved,"integrity":"payload hash verified; factual accuracy not independently verified"})
+    limits=["Retrieved metadata/snippets are research leads, not verified source documents or a market-size estimate.","Unknown publication dates and comparability must remain unknown. Different domains do not prove independent evidence."]
+    if "Brave Search" not in routes:limits.append("General commercial web-search provider is not configured; only scholarly and secondary public discovery are available.")
+    if unavailable:limits.append("Unavailable providers: "+", ".join(unavailable))
+    return {"status":"leads_retrieved" if sources else "no_evidence","sources":sources[:12],"methods":["S01","S02"],"limitations":limits,"retrieved_at":retrieved,"providers_attempted":list(routes),"duplicate_content_groups":ranked["duplicate_groups"],"declared_source_groups":checked["deduplicated_declared_group_count"]}
+
+def _strict_value(x,depth=0):
+    # Bounded input from members only. No strings as executable code or file paths.
+    if depth>7:raise ValueError("analysis inputs too deeply nested")
+    if isinstance(x,dict):
+        if len(x)>80:raise ValueError("too many fields")
+        for k,v in x.items():
+            if not isinstance(k,str) or len(k)>120:raise ValueError("invalid field")
+            _strict_value(v,depth+1)
+    elif isinstance(x,list):
+        if len(x)>100:raise ValueError("too many observations")
+        for v in x:_strict_value(v,depth+1)
+    elif isinstance(x,(int,float)) and not isinstance(x,bool):
+        if not abs(x)<=1e12:raise ValueError("numeric input outside supported range")
+    elif isinstance(x,str):
+        if len(x)>260:raise ValueError("value too long")
+    elif x is not None and not isinstance(x,bool):raise ValueError("unsupported value")
+
+def analysis_report(typed, answers):
+    # Explicit user-supplied typed inputs or explicitly labeled measured funnel.
+    # No generated model output is ever parsed as an observation.
+    requests=dict(typed or {})
+    if "S07" not in requests:
+        for answer in answers.values():
+            text=answer.split("\nMember answer: ",1)[-1]
+            m=re.search(r"(?i)\b(?:actual|observed|measured)\s+funnel\s*:\s*exposed\s*=\s*(\d{1,10})\s*[,;]\s*intent\s*=\s*(\d{1,10})\s*[,;]\s*buyers\s*=\s*(\d{1,10})",text)
+            if m:
+                requests["S07"]={"cohorts":[dict(zip(("exposed","intent","buyers"),map(int,m.groups())))]}
+                break
+    reports=[];held=[]
+    for name,inputs in requests.items():
+        if name not in METHODS:
+            held.append({"method":str(name)[:20],"reason":"Analytical strand not installed in this goal-planning integration."});continue
+        try:
+            if not isinstance(inputs,dict):raise ValueError("inputs must be an object")
+            _strict_value(inputs)
+            # Limit quadratic calculations and potentially huge price curves.
+            if name=="S09" and len(inputs.get("firms",[]))>30:raise ValueError("maximum 30 comparable firms")
+            if name=="S17" and inputs.get("future_trials",1)>100000:raise ValueError("forecast horizon exceeds limit")
+            if name=="S10" and not all(k in inputs for k in ("population","variable_cost","fixed_cost")):raise ValueError("price scenarios need explicit population and costs")
+            if name=="S09" and not inputs.get("size_basis"):raise ValueError("explicit comparable size basis required")
+            result=METHODS[name](inputs)
+            json.dumps(result,allow_nan=False)
+            reports.append({"method":name,"label":LABELS[name],"basis":"Member-supplied inputs; not independently verified market observations. Forecast/scenario outputs are conditional.","result":result})
+        except (ValueError,TypeError,KeyError,ArithmeticError,OverflowError) as e:
+            held.append({"method":name,"reason":"Missing, invalid or incompatible typed inputs; no estimate released."})
+    return {"results":reports,"held":held,"available_methods":LABELS,
+            "rule":"No native analytical result without appropriate input; do not fabricate missing observations, priors, prices or market sizes."}

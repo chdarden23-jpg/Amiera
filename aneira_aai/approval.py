@@ -169,6 +169,8 @@ def approve_draft(storage, uid, draft_id, version, existing_ids, new_indices, to
             if rid not in linked:
                 linked.append(rid)
         gid, goal = make_goal(uid, draft_id, plan, linked, now, draft.get("checkin_opt_in", False))
+        if isinstance(draft["response"].get("evidence_report"),dict):
+            goal["achievement_plan"]["evidence_report"]=draft["response"]["evidence_report"]
         if tx.get(GOAL, gid):
             raise HTTPException(409, "Goal already exists without an approval record.")
         for rid in linked:
