@@ -22,7 +22,7 @@
  function refreshDeck(){
    if(!engine||!deck)return;
    if(root.dataset.machine==='single'){deck.hidden=true;return;}
-   const prior=panels[activePanel]?.label;panels=[];tracked=new Set();
+   const previous=panels[activePanel],prior=previous?.label;panels=[];tracked=new Set();
    const standalone=el=>el.matches('section,form,details,[data-screen-label]');
    function add(label,items){if(items.length)panels.push({label:label||$('page-title').textContent||'Workspace',items:[...new Set(items)]});}
    function split(parent,parents=[],label=''){
@@ -40,7 +40,7 @@
          const name=panelLabel(el)||label;
          const nested=el.matches('section')&&[...el.children].some(standalone);
          if(nested)split(el,[...context,el],name);
-         else add(name,[...context,el]);
+         else add(parent!==root&&label&&label!==name?label+' — '+name:name,[...context,el]);
        }else plain.push(el);
      }
      flush();
@@ -54,7 +54,7 @@
    const picker=$('ac-screen-select');picker.replaceChildren(...panels.map((g,i)=>node('option',g.label,{value:i})));
    const preferred=preferredPanel;preferredPanel=null;
    let index=preferred?panels.findIndex(g=>typeof preferred==='string'?g.items.some(el=>el.id===preferred)||g.label===preferred:g.items.includes(preferred)):-1;
-   if(index<0&&prior)index=panels.findIndex(g=>g.label===prior);
+   if(index<0&&previous)index=panels.findIndex(g=>g.label===prior&&g.items.some(el=>previous.items.includes(el)));if(index<0&&prior)index=panels.findIndex(g=>g.label===prior);
    if(index<0)index=Math.min(activePanel,panels.length-1);
    deck.hidden=panels.length<2;
    activatePanel(index);
@@ -144,9 +144,9 @@
    const mf=form(card,'Save my goal',async()=>{const steps=milestones.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!steps.length)throw new Error('Enter at least one milestone.');const x=await req('/api/goal-tracker','POST',{title:mt.value.trim(),description:desc.value.trim(),goal_type:'milestone',status:'active',steps,target_date:date.value||null});if(!x.id)throw new Error('Goal was not saved.');location.assign(base+'/goals/'+esc(x.id));});
    const mt=field(mf.f,'Goal title','text',initial,true),desc=field(mf.f,'Success criteria','textarea','',true),date=field(mf.f,'Target date','date'),milestones=field(mf.f,'Milestones — one per line','textarea','',true);mf.finish();card.append(btn('Back to guided planning',intake));
   }
-  function intake(){singleScreen('Create My Goal');const card=machineCard('What would you like to achieve?');
+  function intake(){singleScreen('Create My Goal');const card=machineCard('Your goal');
    const f=form(card,'Develop my strategy',async()=>{show('Developing your personalized plan…');try{sessionStorage.setItem('aneira-achievement-intake',goal.value.trim());}catch(_){}const x=await send('/goals/draft',{goal:goal.value.trim(),local_date:today(),checkin_opt_in:opt.checked});try{sessionStorage.removeItem('aneira-achievement-intake');}catch(_){}show('');showPlan(root,x);});
-   const goal=field(f.f,'Describe your goal','textarea',initial,true);goal.maxLength=1200;goal.classList.add('ac-question-input');const opt=checkbox(f.f,'Allow ANEIRA to use relevant Daily Check-In information for this goal');f.finish();card.append(btn('Create a goal manually',()=>{initial=goal.value;manual();}));
+   const goal=field(f.f,'What would you like to achieve?','textarea',initial,true);goal.maxLength=1200;goal.classList.add('ac-question-input');const opt=checkbox(f.f,'Allow ANEIRA to use relevant Daily Check-In information for this goal');f.finish();card.append(btn('Create a goal manually',()=>{initial=goal.value;manual();}));
   }
   intake();
  }
