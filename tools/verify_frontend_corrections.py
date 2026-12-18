@@ -46,6 +46,7 @@ def fit(box,v):
     return box["y"]>=-1 and box["x"]>=-1 and box["bottom"]<=v["h"]+1 and box["right"]<=v["w"]+1
 def snap(page,label):
     page.evaluate("document.fonts.ready")
+    page.evaluate("""async()=>{await Promise.all([...document.images].filter(i=>i.getBoundingClientRect().width&&i.getBoundingClientRect().height).map(i=>i.decode()));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}""")
     page.screenshot(path=str(a.out/(label+".png")),animations="disabled")
 def new_user(tag):
     email="frontend-qa-"+tag+"@example.invalid"
@@ -136,6 +137,14 @@ with sync_playwright() as pw:
             mirror=measure(page,"#result")
             report["mirror"]={"viewport":v,"frame":mirror,"texts":[]}
             check(fit(mirror,v),"mirror frame outside viewport",report)
+            if not a.baseline:
+                artwork=page.locator(".ack-mirror-art img")
+                check(artwork.count()==1,"Mirror still has independently painted tiles",report)
+                artwork.evaluate("i=>i.decode()")
+                check(artwork.evaluate("i=>i.complete&&i.naturalWidth===1086&&i.naturalHeight===1448"),"complete Mirror image not decoded",report)
+                artbox=measure(page,".ack-mirror-art img")
+                check(abs(artbox["h"]-mirror["h"])<=1 and abs(artbox["bottom"]-mirror["bottom"])<=1,"Mirror artwork does not cover full frame",report)
+                report["mirror"]["artwork"]=artbox
             for i in range(len(rendered)):
                 box=measure(page,f"#affirmation .aneira-v2-text:nth-of-type({i+1})")
                 report["mirror"]["texts"].append(box)
@@ -143,6 +152,11 @@ with sync_playwright() as pw:
             snap(page,tag+"-mirror")
             page.locator("#close-result").click()
             check(not page.locator("#result").is_visible(),"mirror close failed",report)
+            if not a.baseline:
+                page.goto(url+"/dashboard/",wait_until="networkidle")
+                page.wait_for_function("(text)=>document.querySelector('#am-affirmation')?.textContent.trim()===text",arg=result["grounding_affirmation"],timeout=10000)
+                page.wait_for_function("()=>document.querySelector('#am-checkin-streak-count')?.textContent.trim()==='1'",timeout=10000)
+                snap(page,tag+"-home-after-checkin")
         except Exception as exc:
             report["exception"]=traceback.format_exc()
             failures.append(tag+" "+repr(exc))

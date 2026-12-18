@@ -299,3 +299,18 @@ html body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation
  html body .checkin-shell[data-checkin-master] .sleep :is(input,select){height:32px;min-height:32px!important}
  html body .checkin-shell[data-checkin-master] .app-head{padding-block:1px}
 }
+
+/* Keep the approved tablet writing-copy size in phone placeholders without
+   reducing the 16px editable input font or inducing Safari focus zoom. */
+@media(max-width:700px){
+ html body .checkin-shell[data-checkin-master] .field :is(#other-feeling,#custom-focus,#reflection)::placeholder{
+  font-size:13px!important;line-height:1.12!important;
+ }
+ html body .checkin-shell[data-checkin-master] .field :is(#other-feeling,#custom-focus,#reflection){
+  padding-block:3px!important;
+ }
+}
+@media(max-width:700px) and (max-height:760px){
+ html body .checkin-shell[data-checkin-master]::before{border-width:8px}
+ html body .checkin-shell[data-checkin-master] .submit-area{padding-inline:3px}
+}

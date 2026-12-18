@@ -3,6 +3,7 @@ from html import escape
 from pathlib import Path
 import shutil
 import re
+from PIL import Image
 
 ASSETS = "/static/member-home/garamond-master/exact/"
 
@@ -179,7 +180,7 @@ def install_champagne(root: Path, source: Path):
     if len(aff)!=1 or len(count)!=1 or not stage.rstrip().endswith('</div>'):
         raise RuntimeError("Missing approved member-home dynamic fields")
     html=html[:start]+_render(aff[0],count[0])+html[end:]
-    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-source-mobile-finish',html,count=1)
+    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-viewport-fit',html,count=1)
     if n!=1:
         raise RuntimeError("Missing member-home stylesheet")
     # Let the browser keep device chrome outside the artwork; do not pad or stretch the header.
@@ -189,6 +190,13 @@ def install_champagne(root: Path, source: Path):
     exact.mkdir(parents=True, exist_ok=True)
     for asset in ("composition", "header", "affirmation", "daily-heading", "core-heading", "support-heading", "lotus"):
         shutil.copyfile(source/"exact"/f"{asset}.webp", exact/f"{asset}.webp")
+    # Extend only the outermost source-pixel columns beside the independently
+    # proportioned bands. Ornament and lettering are never resized or repeated.
+    for name in ("header", "affirmation", "daily-heading", "core-heading", "support-heading", "lotus"):
+        with Image.open(exact / f"{name}.webp") as band:
+            w, h = band.size
+            for side, x in (("left", 0), ("right", w - 1)):
+                band.crop((x, 0, x+1, h)).save(exact / f"{name}-edge-{side}.png", format="PNG")
     for asset in (source/"exact").glob("mobile-bg-*.webp"):
         shutil.copyfile(asset,exact/asset.name)
     for asset in (source/"pieces").glob("*.webp"):
@@ -197,6 +205,6 @@ def install_champagne(root: Path, source: Path):
         shutil.copyfile(asset,destination)
     shutil.copyfile(source/"eb-garamond-variable.woff2",target/"eb-garamond-variable.woff2")
     css_path.write_text(css_path.read_text(encoding="utf-8")+"\n"+(source/"champagne.css").read_text(encoding="utf-8"),encoding="utf-8")
-    html=re.sub(r'(/dashboard/member_home\.js)(?:\?[^"<>]*)?', r'\1?v=20261218-exact-grounding',html,count=1)
+    html=re.sub(r'(/dashboard/member_home\.js)(?:\?[^"<>]*)?', r'\1?v=20261218-viewport-fit',html,count=1)
     _install_grounding_view(root)
     html_path.write_text(html,encoding="utf-8")
