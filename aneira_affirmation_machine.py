@@ -192,16 +192,24 @@ def install_affirmation_machine(root, app=None, verify_live=None):
 
     def preflight():
         log=logging.getLogger("aneira.affirmation_machine")
-        try:
-            cards=verify_live({"feelings":["Anxious"],"needs":["Clarity"],"desired":["In Control"],
-                         "feeling_text":"Everything feels urgent.",
-                         "need_text":"I need a clear order of priorities.",
-                         "desired_text":"I want to feel steady and capable of choosing my next step."},[],None)
-            if [c.get("type") for c in cards] != ["reality","mantra","standard"] or any(not c.get("text") for c in cards):
-                raise ValueError("The live provider did not produce three validated cards")
-        except Exception as exc:
-            log.error("Affirmation Machine release gate failed, existing interface unchanged (%s, status %s)",type(exc).__name__,getattr(exc,"status_code",None))
-            return
+        for attempt in range(3):
+            try:
+                cards=verify_live({"feelings":["Anxious"],"needs":["Clarity"],"desired":["In Control"],
+                             "feeling_text":"Everything feels urgent.",
+                             "need_text":"I need a clear order of priorities.",
+                             "desired_text":"I want to feel steady and capable of choosing my next step."},[],None)
+                if [c.get("type") for c in cards] != ["reality","mantra","standard"] or any(not c.get("text") for c in cards):
+                    raise ValueError("The live provider did not produce three validated cards")
+            except Exception as exc:
+                status=getattr(exc,"status_code",None)
+                if attempt==2 or status not in (502,503):
+                    log.error("Affirmation Machine release gate failed, existing interface unchanged (%s, status %s)",type(exc).__name__,status)
+                    return
+                log.info("Affirmation Machine live check retry after status %s",status)
+                from time import sleep
+                sleep(4 if attempt==0 else 10)
+            else:
+                break
         activate()
         try:
             receipt.write_text("Existing provider returned three validated cards. No member data.\n",encoding="utf-8")

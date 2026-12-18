@@ -126,3 +126,12 @@ def test_machine_rewrites_distress_as_context_not_identity(wrong):
     deck=synthesize({"feelings":["Anxious"],"needs":["Clarity"],"desired":["In Control"]},[],None,generate=gen)
     assert deck==CARDS and len(seen)==2
     assert "declare a constructive" in json.dumps(seen[-1])
+
+
+def test_python_converts_anxious_urgency_into_three_positive_declaration_anchors():
+    from aneira_unified_affirmations import build_card_plan
+    p=build_card_plan({"feelings":["Anxious"],"needs":["Clarity"],"desired":["In Control"]})
+    assert [c["anchor"] for c in p["cards"]]==["I am worthy of","I am capable of","I am committed to"]
+    assert "choose priorities" in p["cards"][1]["focus"]
+    assert "Declare the capacity, not the pressure." in p["bridges"]["credible_capacity"]
+    assert "distinct" in p["cards"][2]["focus"]
