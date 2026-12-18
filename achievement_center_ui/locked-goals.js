@@ -2,7 +2,7 @@
 /* Existing authenticated achievement endpoints and goal-specific views remain authoritative. */
 window.AneiraLockedGoals=async function(ctx){
  const {base,root,status,read,today,esc,run,deleteGoal}=ctx;
- const A=base+'/assets/';document.body.classList.add('ac-locked-goals');
+ const A=base+'/assets/';document.documentElement.classList.add('ac-locked-goals-page');document.body.classList.add('ac-locked-goals');document.body.dataset.goalsRenderer='approved-source-v2';
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=String(txt);return e;};
  const rect=(e,x,y,w,h,sw=1024,sh=1536)=>{Object.assign(e.style,{left:100*x/sw+'%',top:100*y/sh+'%',width:100*w/sw+'%',height:100*h/sh+'%'});return e;};
  const image=(file,cls='lg-overlay')=>{const el=make('img',cls);el.src=A+file;el.alt='';el.draggable=false;el.setAttribute('aria-hidden','true');return el;};
@@ -34,12 +34,12 @@ window.AneiraLockedGoals=async function(ctx){
   if(!r){const empty=rect(make('div','lg-empty','No goals in this view.'),47,528,929,690);stage.append(empty);stage.append(image('my-current-goals-no-link.png'));field(stage,'lg-collapsed-title','No other goals',70,1300,740,85);return;}
   const gid=r.goal_id,m=metric(r),raw=m?m.progress.display_percent:r.execution_percent;
   const pct=raw==null||!Number.isFinite(Number(raw))?null:Math.max(0,Math.min(100,Number(raw)));
-  field(stage,'lg-title',r.title,82,530,865,72);field(stage,'',meta(r),86,598,867,54);
+  field(stage,'lg-title',r.title,82,526,865,108);field(stage,'lg-meta',meta(r),86,634,867,32);
   if(pct!==null){const fill=rect(make('span','lg-fill'),78,675,Math.min(738,874*pct/100),35);stage.append(fill);field(stage,'lg-percent lg-centered',Math.round(pct)+'%',825,665,116,50);const bar=rect(make('div','lg-hit'),74,666,881,55);bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',m?'Measured goal outcome':'Milestone execution');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(Math.round(pct)));bar.style.pointerEvents='none';stage.append(bar);}else field(stage,'lg-percent lg-centered','—',825,665,116,50);
   const left=m&&m.current!=null&&m.target!=null?value(m.current,m.unit)+' of '+value(m.target,m.unit):pct==null?'Progress not measured':'Milestone execution';
   field(stage,'',left,86,727,408,48);field(stage,'lg-centered',r.milestones_completed+' of '+r.milestones_total+' milestones complete',535,727,420,48);
   const next=r.eligible_actions?.[0]?.title||r.next_milestone?.title||(r.status==='completed'?'Goal completed.':r.milestones_total>0&&r.milestones_completed===r.milestones_total?'Review your achievement and confirm completion.':'No next action recorded.');
-  field(stage,'',next,280,807,680,48);
+  field(stage,'lg-next',next,280,797,680,66);
   const controls=[['View / Update Milestones',target(gid,'milestones'),55,881],['View / Reassess Strategy',base+'/strategy/'+esc(gid),522,881],['View Overview',target(gid,'overview'),55,970],['View / Manage Routines',target(gid,'routines'),522,970],['Add / View Notes',target(gid,'notes'),55,1055],['Daily Check-Off Steps',target(gid,'daily'),522,1055]];
   for(const [label,url,x,y] of controls)hit(stage,label,url,x,y,445,83);
   // The existing endpoint refuses changes to completed achievements. Preserve visual labels but do not misroute.
@@ -51,7 +51,7 @@ window.AneiraLockedGoals=async function(ctx){
    for(const other of rest){const item=make('div','lg-more-item');more.append(item);field(item,'lg-collapsed-title',other.title,70,38,735,51,1024,190);field(item,'',meta(other),70,94,735,44,1024,190);hit(item,'View Goal: '+other.title,()=>{expanded=other.goal_id;render();},805,45,175,90,1024,190);}
   }
   // Long member data stays accessible, without shrinking the source, hiding text, or changing card proportions.
-  const check=()=>{if(!stage.isConnected)return;for(const e of stage.querySelectorAll('.lg-field'))if(e.scrollHeight>e.clientHeight+1)e.dataset.overflow='true';else delete e.dataset.overflow;};
+  const check=()=>{if(!stage.isConnected)return;for(const e of stage.querySelectorAll('.lg-field')){delete e.dataset.overflow;e.style.removeProperty('font-size');if(e.classList.contains('lg-title')&&e.scrollHeight>e.clientHeight+1){const original=parseFloat(getComputedStyle(e).fontSize);const minimum=Math.min(original,Math.max(13,stage.clientWidth*.034));let size=original;while(e.scrollHeight>e.clientHeight+1&&size>minimum){size=Math.max(minimum,size-.5);e.style.fontSize=size+'px';}}if(e.scrollHeight>e.clientHeight+1)e.dataset.overflow='true';}};
   requestAnimationFrame(check);document.fonts?.ready.then(check);if(observer)observer.disconnect();observer=new ResizeObserver(check);observer.observe(stage);
  }
  await load();

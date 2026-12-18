@@ -105,7 +105,11 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
             # Same authenticated workspace and JS; set the safe-area color before first paint.
             html=(HERE/"index.html").read_text(encoding="utf-8").replace('<html lang="en">','<html lang="en" class="ac-locked-goals-page">',1)
             html=html.replace('<body>','<body class="ac-locked-goals">',1).replace('name="theme-color" content="#560a25"','name="theme-color" content="#3D071B"',1)
-            return HTMLResponse(html,headers={"Cache-Control":"no-store"})
+            # Version the source-locked renderer to invalidate stale CSS/JS in mobile browsers.
+            html=html.replace('/achievement-center/assets/locked-goals.css','/achievement-center/assets/locked-goals.css?v=approved-source-v2',1)
+            html=html.replace('/achievement-center/assets/locked-goals.js','/achievement-center/assets/locked-goals.js?v=approved-source-v2',1)
+            html=html.replace('</head>','<link rel="preload" as="image" href="/achievement-center/assets/my-current-goals-master.webp"></head>',1)
+            return HTMLResponse(html,headers={"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","X-ANEIRA-Goals-Renderer":"approved-source-v2"})
         return FileResponse(HERE/"index.html",headers={"Cache-Control":"no-store"})
 
     # All destination pages are authenticated and share one responsive renderer;
