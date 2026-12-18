@@ -1,0 +1,147 @@
+{
+  "source_sha256": "99c3fef182b96e908b0f67581f3212e6a0157cbcc6029802c342d8f09e624f78",
+  "source_dimensions": [
+    1024,
+    1536
+  ],
+  "regions": {
+    "intro": {
+      "bounds": [
+        69,
+        387,
+        959,
+        531
+      ],
+      "kind": "dark"
+    },
+    "input": {
+      "bounds": [
+        83,
+        615,
+        735,
+        659
+      ],
+      "kind": "dark"
+    },
+    "submit": {
+      "bounds": [
+        344,
+        722,
+        682,
+        769
+      ],
+      "kind": "light"
+    },
+    "workspace": {
+      "bounds": [
+        137,
+        854,
+        921,
+        951
+      ],
+      "kind": "dark"
+    },
+    "current": {
+      "bounds": [
+        109,
+        1008,
+        459,
+        1096
+      ],
+      "kind": "light"
+    },
+    "milestones": {
+      "bounds": [
+        570,
+        1008,
+        965,
+        1096
+      ],
+      "kind": "light"
+    },
+    "strategy": {
+      "bounds": [
+        122,
+        1176,
+        435,
+        1267
+      ],
+      "kind": "light"
+    },
+    "create": {
+      "bounds": [
+        590,
+        1176,
+        957,
+        1267
+      ],
+      "kind": "light"
+    },
+    "routines": {
+      "bounds": [
+        146,
+        1343,
+        416,
+        1435
+      ],
+      "kind": "light"
+    },
+    "progress": {
+      "bounds": [
+        545,
+        1343,
+        967,
+        1435
+      ],
+      "kind": "light"
+    }
+  },
+  "bands": {
+    "hero": [
+      0,
+      385
+    ],
+    "intro": [
+      385,
+      542
+    ],
+    "divider": [
+      542,
+      589
+    ],
+    "input": [
+      589,
+      699
+    ],
+    "submit": [
+      699,
+      797
+    ],
+    "wave": [
+      797,
+      851
+    ],
+    "workspace": [
+      851,
+      975
+    ],
+    "row1": [
+      975,
+      1143
+    ],
+    "row2": [
+      1143,
+      1312
+    ],
+    "row3": [
+      1312,
+      1484
+    ],
+    "foot": [
+      1484,
+      1536
+    ]
+  },
+  "changed_source_pixels": 165897,
+  "outside_masks_unchanged": true
+}

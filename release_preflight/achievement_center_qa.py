@@ -73,6 +73,10 @@ def run():
                     art=c.get("/achievement-center/assets/approved-reference.webp")
                     assert art.status_code==200
                     assert hashlib.sha256(art.content).hexdigest()=="1bafa2c238807b4aac9f546750966e4063e80f530ff210e72449eb8370ff0653"
+                    new_art=c.get("/achievement-center/assets/achievement-home-approved.webp")
+                    assert new_art.status_code==200 and hashlib.sha256(new_art.content).hexdigest()=="99c3fef182b96e908b0f67581f3212e6a0157cbcc6029802c342d8f09e624f78"
+                    for asset in ("intro","input","submit","workspace","row1","row2","row3"):
+                        assert c.get("/achievement-center/assets/achievement-home-"+asset+".webp").status_code==200
                     assert c.get("/goals").status_code==307 and c.get("/goals").headers["location"]=="/achievement-center"
                     assert c.get("/dashboard/daily-check-in").status_code==200
                     assert c.get("/daily-routines").status_code in (200,307)
@@ -86,21 +90,53 @@ def run():
                         assert y.json()["response"]["goal_title"]==goal
                     print("PASS actual app routing, exact artwork hash, original tool routes, 20 presets and seven mocked contextual planning scenarios",flush=True)
                 with sync_playwright() as p:
-                    browser=p.chromium.launch(headless=True)
+                    engine=os.environ.get("ANEIRA_CI_BROWSER","chromium")
+                    browser=getattr(p,engine).launch(headless=True)
                     screenshots=Path("achievement-center-screenshots");screenshots.mkdir(exist_ok=True)
                     try:
                         for w,h in ((375,812),(390,844),(430,932),(1440,900)):
-                            ctx=browser.new_context(viewport={"width":w,"height":h})
+                            ctx=browser.new_context(viewport={"width":w,"height":h},is_mobile=w<500,has_touch=w<500,device_scale_factor=1)
                             ctx.add_cookies([{"name":"aneira_session","value":users[0][1],"url":url}])
                             page=ctx.new_page();errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
                             page.goto(url+"/achievement-center",wait_until="networkidle")
                             expect(page.locator("#home")).to_be_visible()
-                            expect(page.locator(".approved-art img")).to_be_visible()
-                            assert page.locator(".approved-art img").evaluate("(e)=>e.complete && e.naturalWidth===921")
+                            expect(page.locator("#home.ac-v2")).to_be_visible()
+                            assert page.locator(".ac-source-plane").evaluate("(e)=>e.complete && e.naturalWidth===1024 && e.naturalHeight===1536")
+                            expect(page.locator(".ac-card")).to_have_count(6)
+                            expect(page.locator(".ac-home-nav a")).to_be_visible()
+                            assert page.locator(".ac-home-nav a").get_attribute("href")=="/dashboard/"
+                            assert not page.locator(".bottom-navigation").is_visible()
+                            assert page.locator("#home-input").is_editable()
+                            assert page.locator(".ac-card").evaluate_all("""els=>els.every(e=>{
+                                const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.width/r.height>=1.4;
+                            })""")
+                            if w<500:
+                                assert page.locator(".ac-card").evaluate_all("""els=>els.every(e=>{
+                                    const r=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);
+                                    return [...range.getClientRects()].every(b=>b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1);
+                                })""")
                             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),(w,h)
                             assert page.locator(".bottom-navigation").count()==1
                             expect(page.locator("#home h1")).to_have_text("What would you like to achieve?")
-                            page.screenshot(path=str(screenshots/f"home-{w}.png"),full_page=True)
+                            page.evaluate("document.fonts.ready")
+                            page.screenshot(path=str(screenshots/f"{engine}-home-{w}.png"),full_page=True)
+                            page.screenshot(path=str(screenshots/f"{engine}-viewport-{w}.png"))
+                            if w==390:
+                                routes={"current":"/achievement-center/goals?status=active","milestones":"/achievement-center/goals","strategy":"/achievement-center/strategy","create-routine":"/achievement-center/routines/create","routines":"/achievement-center/routines","progress":"/achievement-center/progress"}
+                                for key,path in routes.items():
+                                    page.goto(url+"/achievement-center",wait_until="networkidle")
+                                    link=page.locator("[data-ac-card="+key+"]")
+                                    assert link.get_attribute("href")==path
+                                    link.click()
+                                    page.wait_for_url(url+path)
+                                    expect(page.locator("#destination")).to_be_visible()
+                                    if key=="current":
+                                        expect(page.locator("#page-title")).to_have_text("My Current Goals")
+                                        expect(page.locator("#page-content select").first).to_have_value("active")
+                                page.goto(url+"/achievement-center",wait_until="networkidle")
+                                page.locator(".ac-home-nav a").click()
+                                page.wait_for_url("**/dashboard/")
+                                page.goto(url+"/achievement-center",wait_until="networkidle")
                             if w==390:
                                 page.locator("#home-input").fill("Build a synthetic achievement")
                                 page.get_by_role("button",name="Create my goal",exact=True).click()
@@ -158,7 +194,7 @@ def run():
                                 expect(page.locator("#page-content")).to_contain_text("Current: 1")
                                 page.goto(url+"/achievement-center",wait_until="networkidle")
                                 expect(page.locator("#current-goal")).to_have_text("Build a synthetic achievement")
-                                page.screenshot(path=str(screenshots/"home-dynamic-390.png"),full_page=True)
+                                page.screenshot(path=str(screenshots/f"{engine}-home-dynamic-390.png"),full_page=True)
                                 for path in ("/goals","/strategy","/strategy/"+gid,"/routines","/routines/create","/progress","/progress/"+gid,"/achievements","/reviews"):
                                     page.goto(url+"/achievement-center"+path,wait_until="networkidle")
                                     expect(page.locator("#destination")).to_be_visible()
@@ -167,7 +203,7 @@ def run():
                                 with httpx.Client(base_url=url,cookies={"aneira_session":users[1][1]}) as other:
                                     assert other.get("/api/achievement/goals/"+gid).status_code==404
                             assert not errors,errors
-                            print(f"PASS actual Chromium {w}x{h} navigation, artwork load and responsive layout",flush=True)
+                            print(f"PASS actual {engine} {w}x{h} navigation, artwork load and responsive layout",flush=True)
                             ctx.close()
                     finally:browser.close()
         finally:
