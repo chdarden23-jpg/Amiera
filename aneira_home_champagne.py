@@ -59,15 +59,19 @@ def _section(name, body="", tag="div", heading=None):
     return (f'<{tag} class="mh-extract mh-extract-{name}" data-source-y="{t}" '
             f'style="top:{t/1536:.9%};height:{(b-t)/1536:.9%}">'
             + (f'<h2 class="am-master-sr">{heading}</h2>' if heading else "") +
-            body + f'</{tag}>')
+            (f'<img class="mh-mobile-band" src="{ASSETS}{name}.webp" alt="" aria-hidden="true">' if name in ("header","affirmation","daily-heading","core-heading","support-heading","lotus") else "") + body + f'</{tag}>')
 
 
 def _cards(band, *keys):
     output=[]
     for key in keys:
         href,name,description=CARDS[key]
-        output.append(_link(href, name + ". " + " ".join(description), CARD_BOXES[key], band,
-                            f'data-home-tool="{key}"'))
+        output.append(
+            f'<a href="{escape(href, quote=True)}" style="{_box(CARD_BOXES[key],band)}" data-home-tool="{key}">'
+            f'<span class="am-master-sr">{escape(name + ". " + " ".join(description))}</span>'
+            f'<span class="mh-mobile-copy" aria-hidden="true"><strong>{escape(name)}</strong>'
+            + ''.join(f'<span>{escape(line)}</span>' for line in description)
+            + '</span></a>')
     return ''.join(output)
 
 
@@ -81,7 +85,7 @@ def _render(affirmation, streak):
                    _link("/my-account", "My Account", (785,0,1024,94), "header", 'data-master-link="account"')))
     plaque=_overlay("affirmation",(160,202,864,321),re.sub(r">.*</div>$", "></div>", affirmation, count=1, flags=re.S),"mh-exact-affirmation")
     medal=(f'<a href="/dashboard/daily-check-in" aria-label="Check-In Streak" data-home-streak '
-           f'style="{_box((430,448,595,640),"daily")}"></a>')
+           f'style="{_box((430,448,595,640),"daily")}"><img class="mh-mobile-medal" src="/static/member-home/garamond-master/pieces/medallion.webp" alt="" aria-hidden="true"></a>')
     count=_overlay("daily",(462,509,563,605),streak,"mh-exact-count")
     breathing=_overlay("core-first",(55,779,496,812),"Interactive breathing with affirmations and",
                         "mh-exact-caption", 'aria-hidden="true"')
@@ -167,7 +171,7 @@ def install_champagne(root: Path, source: Path):
     if len(aff)!=1 or len(count)!=1 or not stage.rstrip().endswith('</div>'):
         raise RuntimeError("Missing approved member-home dynamic fields")
     html=html[:start]+_render(aff[0],count[0])+html[end:]
-    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-exact-mobile-baseline',html,count=1)
+    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-source-mobile-integration',html,count=1)
     if n!=1:
         raise RuntimeError("Missing member-home stylesheet")
     # Let the browser keep device chrome outside the artwork; do not pad or stretch the header.
@@ -175,7 +179,12 @@ def install_champagne(root: Path, source: Path):
     target=root/"static"/"member-home"/"garamond-master"
     exact = target / "exact"
     exact.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source/"exact"/"composition.webp", exact/"composition.webp")
+    for asset in ("composition", "header", "affirmation", "daily-heading", "core-heading", "support-heading", "lotus"):
+        shutil.copyfile(source/"exact"/f"{asset}.webp", exact/f"{asset}.webp")
+    for asset in (source/"pieces").glob("*.webp"):
+        destination=target/"pieces"/asset.name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(asset,destination)
     shutil.copyfile(source/"eb-garamond-variable.woff2",target/"eb-garamond-variable.woff2")
     css_path.write_text(css_path.read_text(encoding="utf-8")+"\n"+(source/"champagne.css").read_text(encoding="utf-8"),encoding="utf-8")
     html=re.sub(r'(/dashboard/member_home\.js)(?:\?[^"<>]*)?', r'\1?v=20261218-exact-grounding',html,count=1)
