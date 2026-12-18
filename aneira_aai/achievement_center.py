@@ -18,6 +18,8 @@ from .achievement_mutations import (patch_goal, add_milestone, update_milestone,
     link_routine, record_measurement, complete_goal, goal_in, validate_text, valid_day)
 from .achievement_strategy import consult, reassess, decide, make_review, ask_json, PROPOSAL
 
+from .my_goals_override import select_goals, render_my_goals_override
+
 HERE=Path(__file__).resolve().parent.parent/"achievement_center_ui"
 ROUTINE_PROPOSAL="dashboard_goal_achievement_routine_proposal"
 
@@ -100,7 +102,10 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
         return report
 
     def page(req:Request):
-        member(req)
+        uid=member(req)
+        if req.url.path=="/achievement-center/goals" and req.query_params.get("status")=="active" and req.query_params.get("artwork")!="1":
+            primary, secondary, tab=select_goals(data(uid)["goals"], req.query_params.get("tab","active"), req.query_params.get("goal"))
+            return render_my_goals_override(primary, secondary, tab)
         return FileResponse(HERE/"index.html",headers={"Cache-Control":"no-store"})
 
     # All destination pages are authenticated and share one responsive renderer;
@@ -116,7 +121,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     @router.get("/achievement-center/assets/{asset}",include_in_schema=False)
     def assets(asset:str,req:Request):
         member(req)
-        if asset not in ("center.css","center.js","approved-reference.webp","home-v2.css","achievement-home-approved.webp","achievement-home-intro.webp","achievement-home-input.webp","achievement-home-submit.webp","achievement-home-workspace.webp","achievement-home-row1.webp","achievement-home-row2.webp","achievement-home-row3.webp","locked-goals.css","locked-goals.js","my-current-goals-collapsed.png","my-current-goals-edge.png","my-current-goals-empty-surface.png","my-current-goals-fields.png","my-current-goals-fill.png","my-current-goals-master.webp","my-current-goals-no-link.png","my-current-goals-pill.png","my-current-goals-tabs.png","my-current-goals-track.png"):
+        if asset not in ("center.css","center.js","approved-reference.webp","home-v2.css","achievement-home-approved.webp","achievement-home-intro.webp","achievement-home-input.webp","achievement-home-submit.webp","achievement-home-workspace.webp","achievement-home-row1.webp","achievement-home-row2.webp","achievement-home-row3.webp","locked-goals.css","locked-goals.js","goals-override.js","my-current-goals-collapsed.png","my-current-goals-edge.png","my-current-goals-empty-surface.png","my-current-goals-fields.png","my-current-goals-fill.png","my-current-goals-master.webp","my-current-goals-no-link.png","my-current-goals-pill.png","my-current-goals-tabs.png","my-current-goals-track.png"):
             raise HTTPException(404)
         file=HERE/asset
         if not file.is_file():raise HTTPException(404)
