@@ -1001,6 +1001,98 @@ function words(key){
   background:linear-gradient(180deg,#44254e,#2d1737)!important;color:#faebc9!important;
 }
 """
+    css += r"""
+/* Wider layouts only: keep the approved phone presentation and use the
+   available space without changing any session controls or artwork. */
+@media (min-width:700px) {
+ .breathing-hub .bb-topbar {min-height:62px}
+ .breathing-hub .bb-shell {
+   --bb-wide-pad:clamp(24px,3.4vw,58px);
+   --bb-stage-height:clamp(360px,58svh,710px);
+   display:flex!important;flex-direction:column;justify-content:center;
+   max-width:1040px!important;min-height:calc(100svh - 62px);
+   padding:18px var(--bb-wide-pad) max(24px,env(safe-area-inset-bottom,0px))!important;
+ }
+ .breathing-hub .bb-lotus-stage {
+   height:var(--bb-stage-height)!important;
+   border-radius:24px!important;margin-bottom:12px!important;
+   background:
+     radial-gradient(ellipse 53% 63% at 50% 55%,rgba(155,75,126,.23),transparent 86%),
+     radial-gradient(ellipse 78% 82% at 50% 48%,#431445 6%,#300d3b 63%,rgba(32,11,45,.45) 100%)!important;
+ }
+ .breathing-hub .bb-home-lotus .lotus-cinematic {width:100%!important}
+ .breathing-hub .bb-home-lotus .lotus-breath-sphere {
+   width:min(49vw,calc(var(--bb-stage-height) * .63),455px)!important;
+ }
+ .breathing-hub .bb-home-lotus--moonlight .bb-moon-disc {
+   width:min(47vw,calc(var(--bb-stage-height) * .62),420px)!important;
+ }
+ .breathing-hub .bb-cta-row {flex-wrap:wrap!important;row-gap:8px!important}
+ .breathing-hub .bb-btn-primary,.breathing-hub .bb-btn-secondary,.breathing-hub .bb-btn-stop {
+   min-height:44px!important;
+ }
+ .breathing-hub .bb-dock {
+   width:min(100%,880px)!important;padding-top:14px!important;
+ }
+ .breathing-hub .bb-dock-pill {min-height:58px!important}
+ .breathing-hub .bb-notice:empty {display:none!important}
+ .breathing-hub .bb-drawer {width:min(650px,calc(100vw - 56px))!important}
+ .breathing-hub .bb-visual-orb .bb-orb-core,
+ .breathing-hub .bb-visual-halo .bb-halo-center {
+   width:min(49vw,calc(var(--bb-stage-height) * .64),390px);
+   height:min(49vw,calc(var(--bb-stage-height) * .64),390px);
+ }
+ .breathing-hub .bb-visual-orb .bb-orb-ring {
+   width:min(52vw,calc(var(--bb-stage-height) * .77),465px);
+   height:min(52vw,calc(var(--bb-stage-height) * .77),465px);
+ }
+ .breathing-hub .bb-visual-halo .bb-halo-layer {
+   width:min(45vw,calc(var(--bb-stage-height) * .62),390px);
+   height:min(45vw,calc(var(--bb-stage-height) * .62),390px);
+ }
+}
+
+@media (min-width:700px) and (max-width:899px) and (orientation:landscape) {
+ .breathing-hub .bb-shell {--bb-stage-height:clamp(205px,calc(100svh - 333px),520px)}
+}
+
+@media (min-width:760px) and (min-height:520px) and (orientation:landscape), (min-width:900px) and (orientation:landscape) {
+ .breathing-hub .bb-shell {
+   --bb-stage-height:clamp(240px,calc(100svh - 287px),700px);
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr) minmax(290px,31%);
+   grid-template-areas:"stage controls" "checkin checkin" "notice notice";
+   grid-template-rows:minmax(min-content,1fr) auto auto;
+   align-items:center;column-gap:clamp(26px,4.1vw,65px);
+   max-width:1480px!important;padding-block:16px!important;
+ }
+ .breathing-hub .bb-card-frame {grid-area:stage;min-width:0}
+ .breathing-hub .bb-cta-row > button {
+   flex:1 1 90px!important;min-width:max-content!important;max-width:182px!important;
+ }
+ .breathing-hub .bb-checkin-card {grid-area:checkin}
+ .breathing-hub .bb-notice {grid-area:notice}
+ .breathing-hub .bb-dock {
+   grid-area:controls;width:100%!important;min-width:0;
+   border-top:0!important;margin:0!important;
+   padding:0 0 0 clamp(18px,2vw,36px)!important;
+   border-inline-start:1px solid rgba(239,197,126,.24)!important;
+ }
+ .breathing-hub .bb-pill-bar {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important}
+ .breathing-hub .bb-dock-pill {min-height:68px!important;padding:8px 10px!important}
+ .breathing-hub .bb-visual-pick {margin-top:14px!important}
+ .breathing-hub .bb-drawer {
+   left:auto!important;right:max(22px,calc((100vw - 1480px) / 2 + var(--bb-wide-pad)))!important;
+   top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+   width:min(510px,calc(100vw - 48px))!important;max-height:min(76svh,660px)!important;
+ }
+}
+@media (min-width:760px) and (max-width:899px) and (min-height:520px) and (orientation:landscape) {
+ .breathing-hub .bb-shell {--bb-stage-height:clamp(205px,calc(100svh - 315px),700px)}
+ .breathing-hub .bb-cta-row {gap:8px!important;padding-inline:0!important}
+ .breathing-hub .bb-cta-row > button {padding-inline:10px!important}
+}
+"""
     asset_token=sha256((js+css).encode("utf-8")).hexdigest()[:12]
     html=html.replace("/static/css/breathing_bubble.css", "/static/css/breathing_bubble.css?v="+asset_token,1)
     html=html.replace("/static/js/breathing_bubble_controller.js", "/static/js/breathing_bubble_controller.js?v="+asset_token,1)
