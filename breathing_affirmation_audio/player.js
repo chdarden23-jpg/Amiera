@@ -1,67 +1,52 @@
-// Optional narration of the current written line; independent of timing and soundscapes.
+// Cache and decode the prerecorded voice independently of the breathing clock.
+// A recording can start only when the controller marks a breath-cycle boundary.
 function createAffirmationNarrator(audio, report, hasSession, clipId){
-  const cache=new Map();
-  let enabled=false, current=null, lastKey=null, generation=0, node=null, gain=null;
+  const downloads=new Map(), decoded=new Map();
+  let enabled=false, node=null;
   function stop(){
-    generation++;
     if(node){try{node.stop();}catch(_){}node=null;}
-    if(gain){gain.disconnect();gain=null;}
   }
-  function get(id){
-    if(!cache.has(id)){
-      const pending=fetch('/static/audio/breathing-affirmations/'+id+'.mp3',
+  function download(id){
+    if(!downloads.has(id)){
+      const req=fetch('/static/audio/breathing-affirmations/'+id+'.mp3',
         {credentials:'same-origin'}).then(r=>{
           if(!r.ok)throw Error('Narration clip unavailable');
           return r.arrayBuffer();
-        }).then(bytes=>audio.ctx.decodeAudioData(bytes));
-      cache.set(id,pending);
-      void pending.catch(()=>{if(cache.get(id)===pending)cache.delete(id);});
+        });
+      downloads.set(id,req);
+      void req.catch(()=>{if(downloads.get(id)===req)downloads.delete(id);});
     }
-    return cache.get(id);
+    return downloads.get(id);
   }
-  async function play(id,manual){
-    if(audio.isMuted){if(manual)report('Turn Sound On to hear the affirmation.');return;}
+  function prepare(deck,index){
+    const id=clipId(deck,index), ctx=audio.ctx;
+    const raw=download(id);
+    if(!ctx)return raw;
+    let record=decoded.get(id);
+    if(!record||record.ctx!==ctx){
+      record={ctx,buffer:null};
+      record.ready=raw.then(bytes=>ctx.decodeAudioData(bytes.slice(0))).then(buffer=>record.buffer=buffer);
+      decoded.set(id,record);
+      void record.ready.catch(()=>{if(decoded.get(id)===record)decoded.delete(id);});
+    }
+    return record.ready;
+  }
+  function sync(deck,index){
+    if(!enabled||!hasSession())return;
     stop();
-    const ticket=generation;
-    try{
-      if(manual&&!(await audio.unlock()))throw Error('Audio unavailable');
-      if(!audio.ctx||ticket!==generation)return;
-      const buffer=await get(id);
-      if(ticket!==generation||audio.isMuted||(!manual&&(!enabled||!hasSession())))return;
-      const source=audio.ctx.createBufferSource();
-      source.buffer=buffer;
-      if(hasSession()){source.connect(audio.voiceBus);}
-      else{
-        gain=audio.ctx.createGain();
-        gain.gain.value=.3;
-        source.connect(gain).connect(audio.ctx.destination);
-      }
-      node=source;
-      source.onended=()=>{
-        source.disconnect();
-        if(node===source){
-          node=null;
-          if(gain){gain.disconnect();gain=null;}
-        }
-      };
-      source.start();
-    }catch(_){if(ticket===generation)report('The recording could not play. Try Replay Affirmation.');}
+    // If a download is late, leave this line readable rather than speaking it
+    // late over a different breath. Prepare the next line in the background.
+    void prepare(deck,index).catch(()=>{if(enabled&&hasSession())report('Voice unavailable. The breathing rhythm can continue.');});
+    void prepare(deck,index+1).catch(()=>{});
+    const record=decoded.get(clipId(deck,index));
+    if(audio.isMuted||!record?.buffer||record.ctx!==audio.ctx)return;
+    const source=audio.ctx.createBufferSource();
+    source.buffer=record.buffer;
+    const voice=audio.ctx.createGain();voice.gain.value=.3;
+    source.connect(voice).connect(audio.ctx.destination);
+    node=source;
+    source.onended=()=>{source.disconnect();voice.disconnect();if(node===source)node=null;};
+    source.start();
   }
-  function auto(){
-    if(!enabled||!current||!hasSession()||audio.isMuted||lastKey===current.key)return;
-    lastKey=current.key;
-    void play(current.id,false);
-  }
-  return {
-    setEnabled(on){enabled=on;if(on){lastKey=null;auto();}else stop();},
-    isEnabled:()=>enabled,
-    sync(deck,index,cycle){
-      const id=clipId(deck,index);
-      current={id,key:cycle+':'+id};
-      auto();
-    },
-    replay(deck,index){void play(clipId(deck,index),true);},
-    stop(){lastKey=null;stop();},
-    resume(){lastKey=null;auto();},
-  };
+  return {setEnabled(on){enabled=on;if(!on)stop();},isEnabled:()=>enabled,prepare,sync,stop};
 }

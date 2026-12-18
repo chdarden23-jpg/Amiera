@@ -695,7 +695,7 @@ def install_breathing_luxury(root: Path) -> None:
           '<button class="bb-btn-primary" id="bbBreatheBtn" type="button">Begin Breathing</button>',
         '<button class="bb-btn-secondary" id="bbSoundBtn" aria-pressed="true" type="button">Sound On</button>':
           '<button class="bb-btn-secondary" id="bbSoundBtn" aria-pressed="true" type="button">Sound On</button>'
-          '<button class="bb-btn-secondary bb-spoken-btn" id="bbSpokenBtn" type="button" aria-pressed="false">Play Affirmations</button>',
+          '<button class="bb-btn-secondary bb-spoken-btn" id="bbSpokenBtn" type="button" aria-pressed="false">Include Affirmations</button>',
         '<span class="bb-dock-pill__kicker">Breathing Pattern</span>':
           '<span class="bb-dock-pill__kicker">Breathing Rhythm</span>',
         '<span class="bb-dock-pill__kicker">Soundscape</span>':
@@ -894,38 +894,31 @@ def install_breathing_luxury(root: Path) -> None:
 function affirmationClip(id,index){return affirmationLine(id,index).clip;}
 const bbNarrator=createAffirmationNarrator(audio,notice,()=>s.status==='running',affirmationClip);
 const spokenControl=$('bbSpokenBtn');
-let speechChoice=0;
-async function setAffirmationVoice(on,preview=false){
- const choice=++speechChoice;
- if(on&&audio.isMuted){
-   notice('Turn Sound On to hear the affirmations.');
-   syncSpokenControl();
-   return;
- }
- if(on){
-   const ok=await audio.unlock();
-   if(choice!==speechChoice)return;
-   if(!ok){notice('Voice playback could not start. Try again.');syncSpokenControl();return;}
- }
+function warmAffirmation(deck,index){
+ void bbNarrator.prepare(deck,index).catch(()=>{});
+}
+function setAffirmationVoice(on){
  bbNarrator.setEnabled(on);
- syncSpokenControl();
- if(on&&preview&&s.status!=='running'){
-   words(s.phases[s.index]?.key||'settle_in');
-   bbNarrator.replay(s.prefs.affirmation_deck_id,s.affirmationIndex);
- }
-}
-function syncSpokenControl(){
- const on=bbNarrator.isEnabled();
  spokenControl.setAttribute('aria-pressed',String(on));
- const checked=$('bbNarrationToggle');if(checked)checked.checked=on;
+ const box=$('bbNarrationToggle');if(box)box.checked=on;
+ label();
+ if(!on){$('bbAffirmationLine').classList.add('is-hidden');return;}
+ if(s.status==='running'||s.status==='paused')s.affirmationIndex=-1;
+ else $('bbAffirmationLine').classList.remove('is-hidden');
+ warmAffirmation(s.prefs.affirmation_deck_id,0);
 }
-spokenControl.addEventListener('click',()=>void setAffirmationVoice(!bbNarrator.isEnabled(),true));
-
+spokenControl.addEventListener('click',()=>setAffirmationVoice(!bbNarrator.isEnabled()));
 function words(key){
- const e=$('bbAffirmationLine'),id=s.prefs.affirmation_deck_id;
- if(!s.prefs.affirmations_enabled)e.classList.add('is-hidden');
- else{e.classList.remove('is-hidden');e.textContent=affirmationLine(id,s.affirmationIndex).text;}
- if(s.status==='running')bbNarrator.sync(id,s.affirmationIndex,s.cycles);
+ const e=$('bbAffirmationLine');
+ if(!bbNarrator.isEnabled()){e.classList.add('is-hidden');return;}
+ // Text and voice share the same clock and line index. The first line begins
+ // at Settle In; subsequent lines begin at the chosen pattern's next cycle.
+ if(s.status!=='running'||s.index!==0||s.phaseMs>=1)return;
+ const id=s.prefs.affirmation_deck_id;
+ e.classList.remove('is-hidden');
+ e.textContent=affirmationLine(id,s.affirmationIndex).text;
+ s.sessionDeck=id;
+ bbNarrator.sync(id,s.affirmationIndex);
 }"""
     js = js.replace(old_words, affirmation_js + "\n" + narrator_js + "\n" + new_words, 1)
     def narration_edit(old, new):
@@ -937,18 +930,29 @@ function words(key){
     narration_edit("function drawWords(){const root=initDrawer('Choose Your Affirmations');",
        """function drawWords(){const root=initDrawer('Choose Your Affirmations');
  const spoken=document.createElement('input');spoken.type='checkbox';spoken.id='bbNarrationToggle';spoken.checked=bbNarrator.isEnabled();
- control(root,'Play Affirmations in ANEIRA’s Voice',spoken);
- spoken.addEventListener('change',()=>void setAffirmationVoice(spoken.checked));
- const replay=node('button','bb-chip','Replay Affirmation');replay.type='button';
- replay.addEventListener('click',()=>bbNarrator.replay(s.prefs.affirmation_deck_id,s.affirmationIndex));
- root.appendChild(replay);
+ control(root,'Include Affirmations',spoken);
+ spoken.addEventListener('change',()=>setAffirmationVoice(spoken.checked));
 """)
+    narration_edit("const t=document.createElement('input');t.type='checkbox';t.checked=s.prefs.affirmations_enabled;control(root,'Display Breathing Affirmations',t);t.addEventListener('change',()=>{s.prefs.affirmations_enabled=t.checked;words(s.phases[s.index]?.key||'settle_in');label();save();});","")
     narration_edit("s.prefs.affirmation_deck_id=d.id;s.prefs.affirmations_enabled=true;label();drawWords();",
-                   "if(s.prefs.affirmation_deck_id!==d.id)s.affirmationIndex=0;s.prefs.affirmation_deck_id=d.id;s.prefs.affirmations_enabled=true;words(s.phases[s.index]?.key||'settle_in');label();drawWords();")
+                   "if(s.prefs.affirmation_deck_id!==d.id){s.affirmationIndex=s.status==='running'||s.status==='paused'?-1:0;s.prefs.affirmation_deck_id=d.id;if(bbNarrator.isEnabled())warmAffirmation(d.id,0);}label();drawWords();")
+    narration_edit("const ok=await audio.unlock();if(!ok)notice('Sound could not start. Your visual breathing session remains available.');",
+       """const ok=await audio.unlock();
+ if(!ok)notice('Sound could not start. Your visual breathing session remains available.');
+ if(ok&&bbNarrator.isEnabled()&&!audio.isMuted){
+   const deck=s.prefs.affirmation_deck_id;
+   // Do not delay the session indefinitely on a slow phone connection.
+   await Promise.race([bbNarrator.prepare(deck,0).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,420))]);
+ }""")
+    narration_edit("s.prefs.affirmations_enabled?d.name:'Hidden'","bbNarrator.isEnabled()?d.name:'Not included'")
+    narration_edit("s.sessionDeck=s.prefs.affirmation_deck_id;s.sessionDuration=","s.sessionDeck=null;s.sessionDuration=")
+    narration_edit("s.sessionProtocol=s.prefs.protocol_id;s.sessionDeck=s.prefs.affirmation_deck_id;}","s.sessionProtocol=s.prefs.protocol_id;}")
+    narration_edit("affirmation_deck_id:s.prefs.affirmations_enabled?s.sessionDeck:null","affirmation_deck_id:s.sessionDeck")
     narration_edit("s.status='paused';root.classList", "s.status='paused';bbNarrator.stop();root.classList")
     narration_edit("s.status='completed';root.classList", "s.status='completed';bbNarrator.stop();root.classList")
     narration_edit("s.status='running';s.sessionLogged=false;", "s.status='running';bbNarrator.stop();s.sessionLogged=false;")
-    narration_edit("audio.setMuted(!audio.isMuted);", "audio.setMuted(!audio.isMuted);if(audio.isMuted)bbNarrator.stop();else bbNarrator.resume();")
+    narration_edit("audio.setMuted(!audio.isMuted);", "audio.setMuted(!audio.isMuted);if(audio.isMuted)bbNarrator.stop();")
+    narration_edit("audio.startSessionAudio();words(s.phases[s.index].key);lock();","audio.startSessionAudio();lock();")
     narration_edit("window.addEventListener('pagehide',()=>{audio.stopSessionAudio();",
                    "window.addEventListener('pagehide',()=>{bbNarrator.stop();audio.stopSessionAudio();")
     narration_edit("if(document.hidden){if(s.status==='running')pause();}", "if(document.hidden){bbNarrator.stop();if(s.status==='running')pause();}")
