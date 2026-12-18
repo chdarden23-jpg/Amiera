@@ -1,0 +1,133 @@
+html:has(.am-body){
+  --am-vh:100vh;
+  --am-top:max(5px,env(safe-area-inset-top,0px));
+  --am-bottom:max(5px,env(safe-area-inset-bottom,0px));
+  --am-width:min(100vw,709px,calc((var(--am-vh) - var(--am-top) - var(--am-bottom)) * 709 / 1087));
+  --am-core:calc(var(--am-width) * 1087 / 709);
+  --am-slack:max(0px,calc(var(--am-vh) - var(--am-core) - var(--am-top) - var(--am-bottom)));
+  --am-pad-top:calc(var(--am-top) + var(--am-slack) * 194 / 449);
+  --am-pad-bottom:calc(var(--am-bottom) + var(--am-slack) * 255 / 449);
+  background:#061e27;
+}
+@supports(height:100dvh){html:has(.am-body){--am-vh:100dvh}}
+html:has(.am-body) body.am-body{
+  margin:0!important;padding:0!important;min-height:var(--am-vh)!important;display:block!important;
+  overflow-x:clip!important;background:#061e27!important;color:#fff0c7;
+  -webkit-text-size-adjust:100%;
+}
+.am-body [hidden]{display:none!important}
+#am-machine{position:relative;background:#061e27;width:100%;min-height:var(--am-vh);overflow:clip}
+#am-machine[data-state="5"]{background:#201026}
+.am-pad{height:var(--am-pad-top);background:url("/static/affirmation-machine/teal-top.png") center/100% 100% no-repeat}
+.am-pad-bottom{height:var(--am-pad-bottom);position:relative;background-image:url("/static/affirmation-machine/teal-bottom.png")}
+[data-state="5"] .am-pad-top{background-image:url("/static/affirmation-machine/purple-top.png")}
+[data-state="5"] .am-pad-bottom{background-image:url("/static/affirmation-machine/purple-bottom.png")}
+.am-scene{
+  width:var(--am-width);height:var(--am-core);position:relative;margin:auto;isolation:isolate;
+  container-type:inline-size;display:block;padding:0;border:0;max-width:none;
+}
+.am-chassis,.am-dispense,.am-flash{position:absolute;inset:0;background:url("/static/affirmation-machine/chassis.png") center/100% 100% no-repeat;pointer-events:none}
+.am-question-art,.am-chamber{position:absolute;pointer-events:none}
+.am-question-art>div{position:absolute;inset:0;background-size:100% 100%;opacity:0}
+.am-question-art [data-face="1"]{background-image:url("/static/affirmation-machine/question-1.png")}
+.am-question-art [data-face="2"]{background-image:url("/static/affirmation-machine/question-2.png")}
+.am-question-art [data-face="3"]{background-image:url("/static/affirmation-machine/question-3.png")}
+[data-state="1"] [data-face="1"],[data-state="2"] [data-face="2"],[data-state="3"] [data-face="3"]{opacity:1;animation:am-question-in .21s ease-out}
+@keyframes am-question-in{from{filter:brightness(1.19)}to{filter:brightness(1)}}
+.am-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.am-hit,.am-choice,.am-card,.am-input{
+  position:absolute;box-sizing:border-box;border:0;min-width:0;min-height:0;margin:0;padding:0;background:transparent;
+  color:transparent;font:inherit;outline-offset:1px;-webkit-tap-highlight-color:transparent;text-decoration:none;
+}
+.am-hit,.am-choice,.am-card{cursor:pointer}
+.am-hit:focus-visible,.am-choice:focus-visible,.am-card:focus-visible,.am-input:focus-visible{outline:2px solid #ffecb6;z-index:6}
+.am-choices{display:contents}
+.am-choice{border-radius:999px;font:700 max(9px,3.04cqw)/1.05 Georgia,serif;white-space:nowrap;text-align:center}
+.am-choice[aria-pressed="true"]{color:#fff4d6;background:url("/static/affirmation-machine/pressed.png") center/100% 100% no-repeat}
+.am-choice[data-baked][aria-pressed="false"]{color:#172030;background:url("/static/affirmation-machine/plain.png") center/100% 100% no-repeat}
+.am-choice[data-baked][aria-pressed="true"]{color:transparent;background:none}
+.am-choice[data-value="Disconnected"]{font-size:max(8px,2.78cqw)}
+.am-input{
+  font:italic max(10px,3.17cqw)/1.1 Georgia,serif;color:#1e2432;
+  padding:0 2.1cqw;outline-offset:0;border-radius:999px;caret-color:#15394a;
+}
+.am-input::placeholder{color:#55534b;opacity:1}
+.am-input:focus{font-size:16px;outline:1px solid #bb8c43}
+.am-input:focus::placeholder{font-size:max(10px,3cqw)}
+.am-notice{
+  position:absolute;left:5%;right:5%;top:7%;max-width:650px;margin:auto;z-index:8;
+  color:#fff3d0;background:#061e27e6;border:1px solid #c7a264;border-radius:999px;padding:4px 8px;
+  font:600 13px/1.2 Georgia,serif;text-align:center;
+}
+.am-notice:empty{display:none}
+.am-chamber,.am-column,.am-tray-cover,.am-dispense{display:none}
+[data-state="4"] :is(.am-chamber,.am-column){display:block}
+[data-state="4"] :is(.am-home,.am-account,.am-tools-open){z-index:4}
+.am-chamber{
+  isolation:isolate;overflow:hidden;
+  background:url("/static/affirmation-machine/chamber.png") center/100% 100% no-repeat;
+}
+.am-orbit{
+  position:absolute;inset:8% 4%;opacity:.37;mix-blend-mode:screen;
+  background:conic-gradient(from 90deg,transparent 0deg,#41ffe6aa 18deg,transparent 60deg,transparent 120deg,#ffbc4eaa 144deg,transparent 208deg,transparent 246deg,#41ffe6cc 268deg,transparent 316deg);
+  mask-image:radial-gradient(ellipse,transparent 0 54%,black 58% 64%,transparent 68%);
+  border-radius:50%;
+  animation:am-orbit 4s linear infinite;
+}
+@keyframes am-orbit{to{transform:rotate(360deg)}}
+.am-light{
+  position:absolute;inset:0;opacity:.18;mix-blend-mode:screen;
+  background:radial-gradient(ellipse at 50% 14%,#ffe08ecc,transparent 24%),radial-gradient(ellipse at 50% 96%,#3df4ffc4,transparent 22%);
+  animation:am-pulse 2s ease-in-out infinite alternate;
+}
+.am-column{
+  position:absolute;top:32%;height:48%;width:7%;border-radius:999px;pointer-events:none;
+  background:radial-gradient(ellipse,#50f7f799 0%,transparent 68%);mix-blend-mode:screen;
+  animation:am-pulse 1.65s ease-in-out infinite alternate;
+}
+.am-column-left{left:3%}.am-column-right{right:3%;animation-delay:.55s}
+@keyframes am-pulse{to{opacity:.54}}
+.am-tick{
+  position:absolute;left:10%;right:10%;height:8%;border-radius:35%;opacity:0;
+  background:radial-gradient(ellipse,#ffe0a76e,transparent 69%);mix-blend-mode:screen;
+  animation:am-statement 2s ease-in-out infinite;
+}
+.am-tick-1{top:47%}.am-tick-2{top:57%;animation-delay:.4s}
+.am-tick-3{top:67%;animation-delay:.8s}.am-tick-4{top:77%;animation-delay:1.2s}
+@keyframes am-statement{0%,38%,100%{opacity:0}13%{opacity:1}}
+[data-state="5"] .am-dispense{display:block;background-image:url("/static/affirmation-machine/dispense.png")}
+[data-state="5"] .am-tray-cover{
+ display:block;position:absolute;pointer-events:none;left:13%;right:12%;top:41%;bottom:12%;
+ clip-path:polygon(18% 0,83% 0,99% 100%,2% 100%);background:linear-gradient(160deg,#2e1427,#3d1c23 58%,#2c1426);
+ opacity:0;animation:am-tray 1.35s steps(1,end) both;
+}
+@keyframes am-tray{from{opacity:1}to{opacity:0}}
+.am-deck{display:contents}
+.am-card{
+  background:center/100% 100% no-repeat;display:grid;place-items:center;color:#2b132d;
+  font:italic 700 var(--am-card-font,3.1cqw)/1.10 Georgia,serif;text-align:center;
+  padding:2.25% 11%;overflow:hidden;transform-origin:50% 1%;
+  animation:am-emerge .46s cubic-bezier(.18,.85,.25,1) both;
+}
+.am-card span{display:block;overflow-wrap:anywhere;text-wrap:balance}
+.am-card[data-number="1"]{background-image:url("/static/affirmation-machine/card-1.png");padding-inline:7%;animation-delay:.04s}
+.am-card[data-number="2"]{background-image:url("/static/affirmation-machine/card-2.png");padding-inline:7.8%;animation-delay:.44s}
+.am-card[data-number="3"]{background-image:url("/static/affirmation-machine/card-3.png");padding-inline:9.3%;animation-delay:.84s}
+@keyframes am-emerge{from{clip-path:inset(100% 0 0);opacity:0;transform:translateY(-21%) scale(.93)}to{clip-path:inset(0);opacity:1;transform:none}}
+.am-flash{background:radial-gradient(ellipse at 50% 55%,#ffe5af66,transparent 69%);display:none;mix-blend-mode:screen;z-index:5}
+[data-state="5"] .am-flash{display:block;animation:am-flash .75s ease-out both}
+@keyframes am-flash{from{opacity:.85}to{opacity:0}}
+#am-tools{
+  border:1px solid #b4864a;border-radius:18px;background:#f7f1e7;color:#2d1e3e;
+  padding:12px;width:min(94vw,950px);max-height:90dvh;overflow:auto;
+}
+#am-tools::backdrop{background:#101029c4}
+.am-close{
+  display:block;margin:0 0 4px auto;position:sticky;top:0;z-index:3;
+  border:1px solid #b4864a;border-radius:999px;padding:7px 18px;background:#402447;color:#fff3d1;font-weight:600;cursor:pointer;
+}
+@media(max-width:700px){#am-tools .unified-app{padding-inline:6px}}
+@media(prefers-reduced-motion:reduce){
+  #am-machine *,#am-machine *::before{animation:none!important;transition:none!important}
+  [data-state="5"] .am-tray-cover{display:none!important}
+}

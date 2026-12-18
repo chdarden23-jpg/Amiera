@@ -11,6 +11,8 @@ from pathlib import Path
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from aneira_affirmation_machine import OPTIONS as MACHINE_OPTIONS, install_affirmation_machine
+
 LOG = logging.getLogger("aneira.unified_affirmations")
 FEELINGS = {
     "Stress & energy": ("Overwhelmed","Exhausted","Anxious","Restless","Emotionally drained","Stressed","Tense","Foggy","Burned out","Stuck"),
@@ -49,13 +51,13 @@ class Selection(BaseModel):
     previous_id: str = Field(default="",max_length=32)
 
 def catalog():
-    return {"feelings":FEELINGS,"needs":NEEDS,"desired":DESIRED}
+    return {"feelings":FEELINGS,"needs":NEEDS,"desired":DESIRED,"machine":MACHINE_OPTIONS}
 
 def normalized_input(p):
     out={}
     for key,field,groups in (("feelings","feeling_text",FEELINGS),("needs","need_text",NEEDS),("desired","desired_text",DESIRED)):
         values=getattr(p,key)
-        allowed={v for group in groups.values() for v in group}
+        allowed={v for group in groups.values() for v in group} | set(MACHINE_OPTIONS[key])
         if len(values)!=len(set(values)) or any(v not in allowed for v in values):
             raise HTTPException(422,"Select valid, distinct options.")
         custom=getattr(p,field).strip()
@@ -117,6 +119,8 @@ def install(app,root):
         (target/original).write_text((source/filename).read_text(encoding="utf-8"),encoding="utf-8")
     css=target/"affirmation_intelligence.css"
     css.write_text(css.read_text(encoding="utf-8")+"\n"+(source/"style.css").read_text(encoding="utf-8"),encoding="utf-8")
+
+    install_affirmation_machine(root,app,synthesize)
 
     @app.get("/api/private-dashboard/affirmation-unified/catalog")
     def options(req:Request):

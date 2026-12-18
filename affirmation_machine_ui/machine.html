@@ -1,0 +1,34 @@
+<div id="am-machine" data-state="1" aria-label="Affirmation Machine">
+  <div class="am-pad am-pad-top" aria-hidden="true"></div>
+  <main class="am-scene" aria-labelledby="am-title">
+    <div class="am-chassis" aria-hidden="true"></div>
+    <div class="am-question-art" aria-hidden="true"><div data-face="1"></div><div data-face="2"></div><div data-face="3"></div></div>
+    <div class="am-chamber" aria-hidden="true">
+      <div class="am-orbit"></div><div class="am-light"></div>
+      <i class="am-tick am-tick-1"></i><i class="am-tick am-tick-2"></i><i class="am-tick am-tick-3"></i><i class="am-tick am-tick-4"></i>
+    </div>
+    <div class="am-column am-column-left" aria-hidden="true"></div><div class="am-column am-column-right" aria-hidden="true"></div>
+    <div class="am-dispense" aria-hidden="true"></div>
+    <div class="am-tray-cover" aria-hidden="true"></div>
+    <h1 id="am-title" class="am-sr" tabindex="-1">How Do You Feel Right Now?</h1>
+    <a class="am-hit am-home" href="/dashboard/">Home</a>
+    <a class="am-hit am-account" href="/my-account">My Account</a>
+    <button class="am-hit am-tools-open" type="button" aria-label="Open Affirmations and Vault tools">ANEIRA</button>
+    <button class="am-hit am-tools-final" type="button" aria-label="Open Affirmations and Vault tools" hidden>Your personalized affirmations are ready</button>
+    <form id="am-form">
+      <button class="am-hit am-first-dot am-back" type="button" data-go="1" aria-label="Go back to how you feel" hidden></button>
+      <button class="am-hit am-second-dot am-back" type="button" data-go="2" aria-label="Go back to what you need" hidden></button>
+      <div class="am-choices" role="group" aria-labelledby="am-title"></div>
+      <label for="am-input" class="am-sr">In your own words</label>
+      <input id="am-input" class="am-input" maxlength="350" type="text" autocomplete="off" placeholder="In your own words">
+      <button class="am-hit am-next" type="submit" disabled>Continue</button>
+    </form>
+    <div class="am-deck" hidden>
+      <button class="am-card" type="button" data-number="1"><span></span></button>
+      <button class="am-card" type="button" data-number="2"><span></span></button>
+      <button class="am-card" type="button" data-number="3"><span></span></button>
+    </div>
+    <div class="am-flash" aria-hidden="true"></div>
+  </main>
+  <div class="am-pad am-pad-bottom"><div class="am-notice" role="status" aria-live="polite"></div></div>
+</div>

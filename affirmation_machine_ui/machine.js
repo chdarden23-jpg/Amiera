@@ -1,0 +1,89 @@
+"use strict";
+(() => {
+ const root=document.getElementById("am-machine");
+ const old=window.AneiraAffirmationMachine;
+ const form=root.querySelector("#am-form"), titles=["How Do You Feel Right Now?","What Do You Need Right Now?","What Do You Want to Feel?","Creating Your Personalized Affirmations","Your Personalized Affirmations Are Ready"];
+ const axe=["feelings","needs","desired"], hints=["Or type and add how you feel…","Or type and add what you need…","e.g., I am strong. I am confident. I am in control…"];
+ const baked=[6,1,6], art="/static/affirmation-machine/";
+ const input=root.querySelector("#am-input"), choices=root.querySelector(".am-choices"), go=root.querySelector(".am-next"), title=root.querySelector("#am-title"), notice=root.querySelector(".am-notice");
+ const deck=root.querySelector(".am-deck"), tools=document.getElementById("am-tools");
+ const first=root.querySelector(".am-first-dot"),second=root.querySelector(".am-second-dot");
+ let step=1, busy=false, values=null, lastFocus=null;
+ const preload=Promise.all(["question-2","question-3","chamber","dispense","teal-top","teal-bottom","purple-top","purple-bottom","pressed","plain","card-1","card-2","card-3"].map(name=>{const img=new Image();img.src=art+name+".png";return img.decode();}));
+ // Attach the rejection handler immediately, even before an interaction.
+ let preloadError=false;void preload.catch(()=>{preloadError=true;});
+ function report(s){notice.textContent=s||"";}
+ function draw(){
+   if(!values||step>3)return;
+   const i=step-1,k=axe[i],selected=old.values(k);
+   choices.replaceChildren(...values[k].map((value,j)=>{
+     const b=document.createElement("button");b.type="button";b.className="am-choice";b.textContent=value;b.dataset.value=value;
+     if(j===baked[i])b.dataset.baked="";
+     b.setAttribute("aria-pressed",String(selected.includes(value)));
+     b.onclick=()=>{old.toggle(k,value);b.setAttribute("aria-pressed",String(old.values(k).includes(value)));report("");};
+     return b;
+   }));
+   input.value=old.custom(k);input.placeholder=hints[i];go.textContent=i===2?"Generate My Affirmations":"Continue";
+ }
+ function show(target,focus=true){
+   step=target;root.dataset.state=String(target); title.textContent=titles[target-1];
+   form.hidden=target>3;deck.hidden=target!==5;
+   root.querySelector(".am-tools-final").hidden=target!==5;
+   for(const e of root.querySelectorAll(".am-home,.am-account,.am-tools-open"))e.hidden=target===5;
+   first.hidden=target<2||target>3;second.hidden=target!==3;
+   draw();if(focus)title.focus({preventScroll:true});
+ }
+ function results(result){
+   for(const [i,card] of [...deck.children].entries()){
+     const c=result.cards[i]; const label=card.querySelector("span");
+     label.textContent=c.text;card.setAttribute("aria-label",c.text+" Open card actions");
+     // The engine allows 35–240 characters. Expand neither the card nor its frame.
+     const size=c.text.length>186?2.17:c.text.length>145?2.45:c.text.length>105?2.78:3.13;
+     card.style.setProperty("--am-card-font",size+"cqw");
+   }
+   show(5,!tools.open);
+   for(const card of deck.children){
+     const label=card.firstElementChild;
+     const style=getComputedStyle(card);
+     const available=card.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+     let size=parseFloat(card.style.getPropertyValue("--am-card-font"));
+     while(label.scrollHeight>available+.5&&size>1.65){
+       size-=.10;card.style.setProperty("--am-card-font",size.toFixed(2)+"cqw");
+     }
+   }
+ }
+ function ready(){
+   values=old.catalog();if(!values)return;
+   if(axe.some(k=>!Array.isArray(values[k])||values[k].length!==12)){report("Affirmation choices could not be loaded.");return;}
+   go.disabled=false;draw();
+ }
+ function openTools(source,i){lastFocus=source;tools.showModal();if(i!==undefined)old.openResults(i);}
+ document.getElementById("am-tools-close").onclick=()=>tools.close();
+ tools.addEventListener("close",()=>{draw();lastFocus?.focus({preventScroll:true});});
+ tools.addEventListener("click",e=>{if(e.target===tools)tools.close();});
+ for(const el of root.querySelectorAll(".am-tools-open,.am-tools-final"))el.onclick=()=>openTools(el,step===5?0:undefined);
+ for(const [i,card] of [...deck.children].entries())card.onclick=()=>openTools(card,i);
+ first.onclick=()=>{report("");show(1);};second.onclick=()=>{report("");show(2);};
+ input.addEventListener("input",()=>{if(step<=3)old.setCustom(axe[step-1],input.value);report("");});
+ form.addEventListener("submit",async evt=>{
+   evt.preventDefault();if(!values||busy||step>3)return;
+   const k=axe[step-1];
+   if(!old.values(k).length&&!old.custom(k).trim()){report("Choose an answer or enter your own words.");input.focus();return;}
+   if(preloadError){report("The artwork could not load. Reload to try again.");return;}
+   if(step<3){const from=step;busy=true;try{await preload;if(step===from)show(from+1);}catch{report("The artwork could not load. Reload to try again.");}finally{busy=false;}return;}
+   busy=true;go.disabled=true;report("");
+   try{
+     await preload;show(4);
+     const lighting=matchMedia("(prefers-reduced-motion: reduce)").matches
+       ? Promise.resolve() : new Promise(resolve=>setTimeout(resolve,1550));
+     const [result]=await Promise.all([old.generate(),lighting]);
+     if(!result)throw Error("Generation did not complete. Your answers are still here.");
+     results(result);
+   }catch(e){show(3);report(e.message||"Generation did not complete. Your answers are still here.");}
+   finally{busy=false;go.disabled=false;}
+ });
+ document.addEventListener("am-ready",ready);
+ document.addEventListener("am-failure",e=>report(e.detail||"The Affirmation Machine could not start."));
+ document.addEventListener("am-results",e=>{if(!preloadError)void preload.then(()=>results(e.detail)).catch(()=>{});});
+ ready();
+})();
