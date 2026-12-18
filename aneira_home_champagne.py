@@ -66,11 +66,19 @@ def _cards(band, *keys):
     output=[]
     for key in keys:
         href,name,description=CARDS[key]
+        if key == "achievement":
+            mobile_lines = (" ".join(description[:2]), description[2])
+        elif key == "sessions":
+            mobile_lines = description
+        elif key == "rumination":
+            mobile_lines = (description[0], " ".join(description[1:]))
+        else:
+            mobile_lines = (" ".join(description),)
         output.append(
             f'<a href="{escape(href, quote=True)}" style="{_box(CARD_BOXES[key],band)}" data-home-tool="{key}">'
             f'<span class="am-master-sr">{escape(name + ". " + " ".join(description))}</span>'
             f'<span class="mh-mobile-copy" aria-hidden="true"><strong>{escape(name)}</strong>'
-            + ''.join(f'<span>{escape(line)}</span>' for line in description)
+            + ''.join(f'<span>{escape(line)}</span>' for line in mobile_lines)
             + '</span></a>')
     return ''.join(output)
 
@@ -171,7 +179,7 @@ def install_champagne(root: Path, source: Path):
     if len(aff)!=1 or len(count)!=1 or not stage.rstrip().endswith('</div>'):
         raise RuntimeError("Missing approved member-home dynamic fields")
     html=html[:start]+_render(aff[0],count[0])+html[end:]
-    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-source-mobile-integration',html,count=1)
+    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-source-mobile-finish',html,count=1)
     if n!=1:
         raise RuntimeError("Missing member-home stylesheet")
     # Let the browser keep device chrome outside the artwork; do not pad or stretch the header.
@@ -181,6 +189,8 @@ def install_champagne(root: Path, source: Path):
     exact.mkdir(parents=True, exist_ok=True)
     for asset in ("composition", "header", "affirmation", "daily-heading", "core-heading", "support-heading", "lotus"):
         shutil.copyfile(source/"exact"/f"{asset}.webp", exact/f"{asset}.webp")
+    for asset in (source/"exact").glob("mobile-bg-*.webp"):
+        shutil.copyfile(asset,exact/asset.name)
     for asset in (source/"pieces").glob("*.webp"):
         destination=target/"pieces"/asset.name
         destination.parent.mkdir(parents=True, exist_ok=True)

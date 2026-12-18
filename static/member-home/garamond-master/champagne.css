@@ -126,3 +126,23 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
  .mh-exact-home [data-home-tool=grief]{--mh-surface:url("/static/member-home/garamond-master/pieces/grief.webp")}
  .mh-exact-home [data-home-tool=dv]{--mh-surface:url("/static/member-home/garamond-master/pieces/dv.webp")}
 }
+
+/* Source-derived backing textures only: no card, heading or ornament is stretched. */
+@media(max-width:600px) and (orientation:portrait) and (max-aspect-ratio:2/3){
+ .mh-exact-home .mh-extract-daily{background:url("/static/member-home/garamond-master/exact/mobile-bg-daily.webp") center/100% 100% no-repeat!important}
+ .mh-exact-home .mh-extract-core-first{background:url("/static/member-home/garamond-master/exact/mobile-bg-core-first.webp") center/100% 100% no-repeat!important}
+ .mh-exact-home .mh-extract-core-second{background:url("/static/member-home/garamond-master/exact/mobile-bg-core-second.webp") center/100% 100% no-repeat!important}
+ .mh-exact-home .mh-extract-core-third{background:url("/static/member-home/garamond-master/exact/mobile-bg-core-third.webp") center/100% 100% no-repeat!important}
+ .mh-exact-home .mh-extract-support{background:url("/static/member-home/garamond-master/exact/mobile-bg-support.webp") center/100% 100% no-repeat!important}
+ .mh-exact-home .mh-mobile-copy strong{font-size:clamp(12.5px,3.55cqw,19px)}
+ .mh-exact-home .mh-mobile-copy>span{font-size:clamp(10.75px,2.9cqw,16px);line-height:1.11;text-wrap:balance}
+ .mh-exact-home .mh-extract-daily .mh-mobile-copy strong{font-size:clamp(12px,3.35cqw,18px)}
+ .mh-exact-home .mh-extract-daily .mh-mobile-copy>span{font-size:clamp(10.25px,2.7cqw,15px)}
+ .mh-exact-home a[data-home-streak],.mh-exact-home .mh-exact-count{width:18.25cqw!important}
+ .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy>span:first-of-type::before,
+ .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy>span:first-of-type::after{
+   content:"";display:inline-block;width:4cqw;height:.7cqw;vertical-align:middle;margin-inline:.6cqw;background-size:100% 100%;background-repeat:no-repeat;
+ }
+ .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy>span:first-of-type::before{background-image:url("/static/member-home/garamond-master/pieces/rule-left.webp")}
+ .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy>span:first-of-type::after{background-image:url("/static/member-home/garamond-master/pieces/rule-right.webp")}
+}
