@@ -693,6 +693,9 @@ def install_breathing_luxury(root: Path) -> None:
           '<div class="bb-affirmation-line" id="bbAffirmationLine">Choose your rhythm. Follow the luminous circle.</div>',
         '<button class="bb-btn-primary" id="bbBreatheBtn" type="button">Breathe</button>':
           '<button class="bb-btn-primary" id="bbBreatheBtn" type="button">Begin Breathing</button>',
+        '<button class="bb-btn-secondary" id="bbSoundBtn" aria-pressed="true" type="button">Sound On</button>':
+          '<button class="bb-btn-secondary" id="bbSoundBtn" aria-pressed="true" type="button">Sound On</button>'
+          '<button class="bb-btn-secondary bb-spoken-btn" id="bbSpokenBtn" type="button" aria-pressed="false">Play Affirmations</button>',
         '<span class="bb-dock-pill__kicker">Breathing Pattern</span>':
           '<span class="bb-dock-pill__kicker">Breathing Rhythm</span>',
         '<span class="bb-dock-pill__kicker">Soundscape</span>':
@@ -890,6 +893,34 @@ def install_breathing_luxury(root: Path) -> None:
 }
 function affirmationClip(id,index){return affirmationLine(id,index).clip;}
 const bbNarrator=createAffirmationNarrator(audio,notice,()=>s.status==='running',affirmationClip);
+const spokenControl=$('bbSpokenBtn');
+let speechChoice=0;
+async function setAffirmationVoice(on,preview=false){
+ const choice=++speechChoice;
+ if(on&&audio.isMuted){
+   notice('Turn Sound On to hear the affirmations.');
+   syncSpokenControl();
+   return;
+ }
+ if(on){
+   const ok=await audio.unlock();
+   if(choice!==speechChoice)return;
+   if(!ok){notice('Voice playback could not start. Try again.');syncSpokenControl();return;}
+ }
+ bbNarrator.setEnabled(on);
+ syncSpokenControl();
+ if(on&&preview&&s.status!=='running'){
+   words(s.phases[s.index]?.key||'settle_in');
+   bbNarrator.replay(s.prefs.affirmation_deck_id,s.affirmationIndex);
+ }
+}
+function syncSpokenControl(){
+ const on=bbNarrator.isEnabled();
+ spokenControl.setAttribute('aria-pressed',String(on));
+ const checked=$('bbNarrationToggle');if(checked)checked.checked=on;
+}
+spokenControl.addEventListener('click',()=>void setAffirmationVoice(!bbNarrator.isEnabled(),true));
+
 function words(key){
  const e=$('bbAffirmationLine'),id=s.prefs.affirmation_deck_id;
  if(!s.prefs.affirmations_enabled)e.classList.add('is-hidden');
@@ -905,15 +936,9 @@ function words(key){
 
     narration_edit("function drawWords(){const root=initDrawer('Choose Your Affirmations');",
        """function drawWords(){const root=initDrawer('Choose Your Affirmations');
- const spoken=document.createElement('input');spoken.type='checkbox';spoken.checked=bbNarrator.isEnabled();
+ const spoken=document.createElement('input');spoken.type='checkbox';spoken.id='bbNarrationToggle';spoken.checked=bbNarrator.isEnabled();
  control(root,'Play Affirmations in ANEIRA’s Voice',spoken);
- spoken.addEventListener('change',async()=>{
-   if(!spoken.checked){bbNarrator.setEnabled(false);return;}
-   const ok=await audio.unlock();
-   if(!spoken.checked)return;
-   if(!ok){spoken.checked=false;notice('Voice playback could not start. Try Replay Affirmation.');return;}
-   bbNarrator.setEnabled(true);
- });
+ spoken.addEventListener('change',()=>void setAffirmationVoice(spoken.checked));
  const replay=node('button','bb-chip','Replay Affirmation');replay.type='button';
  replay.addEventListener('click',()=>bbNarrator.replay(s.prefs.affirmation_deck_id,s.affirmationIndex));
  root.appendChild(replay);
@@ -965,7 +990,15 @@ function words(key){
     assert "phaseCuesEnabled:false," in js
     assert "bbGlitterCanvas" in html
 
-    asset_token=sha256(js.encode("utf-8")).hexdigest()[:12]
+    css += """
+.breathing-hub .bb-spoken-btn{white-space:nowrap}
+.breathing-hub .bb-spoken-btn[aria-pressed="true"]{
+  border-color:#edc47c!important;box-shadow:inset 0 0 0 1px #edc47c,0 0 12px #c5a05966!important;
+  background:linear-gradient(180deg,#44254e,#2d1737)!important;color:#faebc9!important;
+}
+"""
+    asset_token=sha256((js+css).encode("utf-8")).hexdigest()[:12]
+    html=html.replace("/static/css/breathing_bubble.css", "/static/css/breathing_bubble.css?v="+asset_token,1)
     html=html.replace("/static/js/breathing_bubble_controller.js", "/static/js/breathing_bubble_controller.js?v="+asset_token,1)
     template.write_text(html, encoding="utf-8")
     styles.write_text(css, encoding="utf-8")
