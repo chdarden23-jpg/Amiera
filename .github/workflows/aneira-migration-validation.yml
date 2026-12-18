@@ -28,3 +28,8 @@ jobs:
           PYTHONPATH: .
           ANEIRA_MIGRATION_MODE: off
         run: python -m pytest -q tests/test_postgres_migration.py tests/test_migration_launch.py
+
+      - name: Verify locked My Current Goals CSS and rendered header
+        run: |
+          python -m pip install 'fastapi>=0.115,<1'
+          PYTHONPATH=. python -m pytest -q tests/test_my_goals_override.py
