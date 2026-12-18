@@ -6,34 +6,54 @@
  const isCurrent=parts[0]==='goals'&&!parts[1]&&new URLSearchParams(location.search).get('status')==='active';
  const engine=parts.length>0&&!isCurrent;
  if(engine)document.body.classList.add('ac-engine');
- let panels=[],activePanel=0,lastTitle='',preferredPanel=null;
+ let panels=[],tracked=new Set(),activePanel=0,lastTitle='',preferredPanel=null;
  function activatePanel(i,focus=false){
    if(!panels.length)return;
    activePanel=Math.max(0,Math.min(panels.length-1,i));
-   for(const [n,g] of panels.entries())for(const el of g.items)el.toggleAttribute('data-ac-off',n!==activePanel);
+   const visible=new Set(panels[activePanel].items);
+   for(const el of tracked)el.toggleAttribute('data-ac-off',!visible.has(el));
    $('ac-screen-select').value=String(activePanel);
    $('ac-screen-back').disabled=activePanel===0;$('ac-screen-next').disabled=activePanel===panels.length-1;
    $('ac-screen-count').textContent=(activePanel+1)+' of '+panels.length;
    root.scrollTop=0;
-   if(focus){root.focus({preventScroll:true});}
+   if(focus)root.focus({preventScroll:true});
  }
  function panelLabel(el){return el.dataset.screenLabel||el.querySelector('h2,h3,summary,button[type=submit]')?.textContent||'';}
  function refreshDeck(){
    if(!engine||!deck)return;
    if(root.dataset.machine==='single'){deck.hidden=true;return;}
-   const prior=panels[activePanel]?.label;panels=[];
-   const nodes=[...root.children];
-   let group=null;
-   for(const el of nodes){
-     const standalone=el.matches('section,form,details,[data-screen-label]');
-     if(!group||standalone){group={label:panelLabel(el)||$('page-title').textContent||'Workspace',items:[]};panels.push(group);}
-     group.items.push(el);
+   const prior=panels[activePanel]?.label;panels=[];tracked=new Set();
+   const standalone=el=>el.matches('section,form,details,[data-screen-label]');
+   function add(label,items){if(items.length)panels.push({label:label||$('page-title').textContent||'Workspace',items:[...new Set(items)]});}
+   function split(parent,parents=[],label=''){
+     const children=[...parent.children];
+     let plain=[],persistent=[];
+     if(parent!==root){for(const child of children){if(child.matches('h2,h3,h4'))persistent.push(child);else break;}}
+     const context=[...parents,...persistent];
+     const flush=()=>{if(plain.length){add(panelLabel(plain[0])||label,[...context,...plain]);plain=[];}};
+     for(const el of children){
+       if(persistent.includes(el))continue;
+       if(el.dataset.screenLabel&&!el.children.length&&!el.textContent.trim())continue;
+       tracked.add(el);
+       if(standalone(el)){
+         flush();
+         const name=panelLabel(el)||label;
+         const nested=el.matches('section')&&[...el.children].some(standalone);
+         if(nested)split(el,[...context,el],name);
+         else add(name,[...context,el]);
+       }else plain.push(el);
+     }
+     flush();
+     if(parent!==root&&!children.some(el=>!persistent.includes(el)))add(label,context);
    }
+   split(root);
+   // Previously paged nodes may have been replaced; clear stale flags on all current
+   // descendants that are no longer part of the active pagination inventory.
+   for(const el of root.querySelectorAll('[data-ac-off]'))if(!tracked.has(el))el.removeAttribute('data-ac-off');
    if(!panels.length){deck.hidden=true;return;}
    const picker=$('ac-screen-select');picker.replaceChildren(...panels.map((g,i)=>node('option',g.label,{value:i})));
-   const preferred=preferredPanel;
-   preferredPanel=null;
-   let index=preferred?panels.findIndex(g=>g.items.some(el=>el.id===preferred||el.querySelector('#'+preferred))||g.label===preferred):-1;
+   const preferred=preferredPanel;preferredPanel=null;
+   let index=preferred?panels.findIndex(g=>typeof preferred==='string'?g.items.some(el=>el.id===preferred)||g.label===preferred:g.items.includes(preferred)):-1;
    if(index<0&&prior)index=panels.findIndex(g=>g.label===prior);
    if(index<0)index=Math.min(activePanel,panels.length-1);
    deck.hidden=panels.length<2;
@@ -201,22 +221,22 @@
  }
  async function strategy(gid){
   title('Strategy Center');const x=gid?await read('/strategy/'+esc(gid)):await read('/strategy?local_date='+today());const rows=gid?[x]:x.goals;
-  for(const r of rows){const s=section(root,r.title);if(!gid)s.append(a('Open goal strategy',base+'/strategy/'+esc(r.goal_id)));if(r.goal.achievement_plan?.strategy)append(s,p(r.goal.achievement_plan.strategy));for(const n of r.recommendations||[])append(s,p(n.title||n.message||n.text||n.kind||'Recommendation'),n.reason?p(n.reason,'muted'):null);}
-  if(!gid){const cap=form(root,'Evaluate my available time',async()=>{const z=await read('/strategy?local_date='+today()+'&available_minutes='+Number(minutes.value));output.replaceChildren(h('Suggested actions'),...z.capacity_allocation.actions.map(y=>p(y.title+' · '+y.duration_minutes+' min')),p('Allocated '+z.capacity_allocation.allocated_minutes+' minutes.'));});const minutes=field(cap.f,'Available time (minutes)','number','',true);minutes.min=0;minutes.max=1440;cap.finish();const output=node('div');root.append(output);}
-  const consultResult=node('div');const c=form(root,'Ask ANEIRA',async()=>{show('Analyzing your strategy…');const reply=await send('/strategy/consult',{goal_id:gid||null,question:q.value.trim()});show('');consultResult.replaceChildren(h('Strategic guidance'),p(reply.answer));});const q=field(c.f,'What would you like to work through?','textarea','',true);c.finish();root.append(consultResult);
-  if(gid){const proposalArea=section(root,'Reassess My Goal');proposalArea.id='strategy-reassess';const f=form(proposalArea,'Develop a revised strategy',async()=>{show('Developing alternatives…');const r=await send('/strategy/reassess',{goal_id:gid,question:change.value.trim()});show('');renderProposal(proposalArea,r,gid);});const change=field(f.f,'What has changed or become difficult?','textarea','',true);f.finish();for(const proposal of x.strategic_proposals||[])if(proposal.status==='proposed')renderProposal(proposalArea,proposal,gid);
+  for(const r of rows){const s=section(root,r.title);if(!gid)s.append(a('Open goal strategy',base+'/strategy/'+esc(r.goal_id)));else if(r.status!=='completed')s.append(a('Reassess My Goal',base+'/strategy/'+esc(r.goal_id)+'?view=reassess'));if(r.goal.achievement_plan?.strategy)append(s,p(r.goal.achievement_plan.strategy));for(const n of r.recommendations||[])append(s,p(n.title||n.message||n.text||n.kind||'Recommendation'),n.reason?p(n.reason,'muted'):null);}
+  if(!gid){const cap=form(root,'Evaluate my available time',async()=>{const z=await read('/strategy?local_date='+today()+'&available_minutes='+Number(minutes.value));output.replaceChildren(h('Suggested actions'),...z.capacity_allocation.actions.map(y=>p(y.title+' · '+y.duration_minutes+' min')),p('Allocated '+z.capacity_allocation.allocated_minutes+' minutes.'));choosePanel(output);});const minutes=field(cap.f,'Available time (minutes)','number','',true);minutes.min=0;minutes.max=1440;cap.finish();const output=node('section',null,{class:'line','data-screen-label':'Suggested actions'});root.append(output);}
+  const consultResult=node('section',null,{class:'line','data-screen-label':'Strategic guidance'});const c=form(root,'Ask ANEIRA',async()=>{show('Analyzing your strategy…');const reply=await send('/strategy/consult',{goal_id:gid||null,question:q.value.trim()});show('');consultResult.replaceChildren(h('Strategic guidance'),p(reply.answer));choosePanel(consultResult);});const q=field(c.f,'What would you like to work through?','textarea','',true);c.finish();root.append(consultResult);
+  if(gid){const proposalArea=section(root,'Reassess My Goal');proposalArea.id='strategy-reassess';const f=form(proposalArea,'Develop a revised strategy',async()=>{show('Developing alternatives…');const r=await send('/strategy/reassess',{goal_id:gid,question:change.value.trim()});show('');const proposal=renderProposal(proposalArea,r,gid);choosePanel(proposal);});const change=field(f.f,'What has changed or become difficult?','textarea','',true);f.finish();for(const proposal of x.strategic_proposals||[])if(proposal.status==='proposed')renderProposal(proposalArea,proposal,gid);
    const barrierArea=section(root,'Barriers & solutions');for(const b of x.barriers||[]){append(barrierArea,p(b.note||b.code));if(!b.resolved_at){const f=form(barrierArea,'Record resolution',async()=>{await send('/barriers/'+esc(b.id)+'/resolve',{resolution:res.value.trim()});await strategy(gid);});const res=field(f.f,'How was this barrier resolved?','textarea','',true);f.finish();}else append(barrierArea,p('Resolved: '+b.resolution,'muted'));}
    const barrierForm=form(barrierArea,'Report barrier',async()=>{await send('/barriers',{goal_id:gid,code:code.value,note:note.value.trim(),local_date:today()});await strategy(gid);});const code=select(barrierForm.f,'Barrier type',['time','schedule','clarity','energy','resources','access','dependency','changed_plan','other'].map(x=>[x,x]),'other'),note=field(barrierForm.f,'What is blocking your progress?','textarea','',true);barrierForm.finish();
    if(new URLSearchParams(location.search).get('view')==='reassess')choosePanel('strategy-reassess');
   }
  }
- function renderProposal(parent,r,gid){const s=line();s.classList.add('ac-proposal-result');append(s,h('Proposed change',3),p(r.explanation));for(const [key,value] of Object.entries(r.changes||{})){const change=node('div',null,{class:'ac-change'});append(change,h(key.replaceAll('_',' '),4),Array.isArray(value)?list(value.map(v=>typeof v==='object'?(v.title||JSON.stringify(v))+(v.estimated_minutes?' · '+v.estimated_minutes+' min':''):String(v))):p(value===null?'Not set':String(value)));s.append(change);}const row=actions();append(row,btn('Approve changes',async()=>{await send('/recommendations/'+esc(r.id)+'/approve');await strategy(gid);},true),btn('Reject changes',async()=>{await send('/recommendations/'+esc(r.id)+'/reject');await strategy(gid);}));s.append(row);parent.append(s);requestAnimationFrame(()=>s.scrollIntoView({block:'nearest'}));}
+ function renderProposal(parent,r,gid){const s=line();s.dataset.screenLabel='Proposed strategic change';s.classList.add('ac-proposal-result');append(s,h('Proposed change',3),p(r.explanation));for(const [key,value] of Object.entries(r.changes||{})){const change=node('div',null,{class:'ac-change'});append(change,h(key.replaceAll('_',' '),4),Array.isArray(value)?list(value.map(v=>typeof v==='object'?(v.title||JSON.stringify(v))+(v.estimated_minutes?' · '+v.estimated_minutes+' min':''):String(v))):p(value===null?'Not set':String(value)));s.append(change);}const row=actions();append(row,btn('Approve changes',async()=>{await send('/recommendations/'+esc(r.id)+'/approve');await strategy(gid);},true),btn('Reject changes',async()=>{await send('/recommendations/'+esc(r.id)+'/reject');await strategy(gid);}));s.append(row);parent.append(s);return s;}
  async function routines(create){
   title(create?'Create Routine':'My Routines');
   if(!create){append(root,a('Create routine',base+'/routines/create'),p('Your existing Daily Routines and Check-Offs remain the execution workspace.'));const r=await read('/routines');for(const x of r.routines){const s=section(root,x.data.name);append(s,list(x.data.steps.map(y=>y.text)),a('Manage in Daily Routines', '/daily-routines'));}return;}
   const gid=new URLSearchParams(location.search).get('goal');
   const pr=await read('/routines/presets');const f=form(root,'Save my routine',async()=>{const steps=acts.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!steps.length)throw new Error('Enter at least one routine step.');const x=await req('/api/private-dashboard/routines','POST',{name:name.value.trim(),steps});if(!x.saved||!x.id)throw new Error('Routine creation was not confirmed.');if(gid)await send('/goals/'+esc(gid)+'/routines/link',{routine_id:x.id});location.assign(base+'/routines');});const preset=select(f.f,'Customize an existing preset',[['','Create from scratch'],...pr.presets.map((x,i)=>[String(i),x.name])]);const name=field(f.f,'Routine name','text','',true),acts=field(f.f,'Routine steps — one per line','textarea','',true);preset.addEventListener('change',()=>{if(preset.value!==''){const x=pr.presets[Number(preset.value)];name.value=x.name;acts.value=x.steps.join('\n');}});f.finish();
-  const area=section(root,'Develop a routine with ANEIRA');const aform=form(area,'Suggest routine',async()=>{show('Developing your routine…');const x=await send('/routines/suggest',{goal_id:gid||null,intention:intention.value.trim()});show('');result.replaceChildren(h(x.name),p(x.reason),list(x.steps),btn('Approve routine',async()=>{await send('/routines/approve',{proposal_id:x.id});location.assign(base+'/routines');},true));});const intention=field(aform.f,'What should this routine help you accomplish?','textarea','',true);aform.finish();const result=node('div');area.append(result);
+  const area=section(root,'Develop a routine with ANEIRA');const aform=form(area,'Suggest routine',async()=>{show('Developing your routine…');const x=await send('/routines/suggest',{goal_id:gid||null,intention:intention.value.trim()});show('');result.replaceChildren(h(x.name),p(x.reason),list(x.steps),btn('Approve routine',async()=>{await send('/routines/approve',{proposal_id:x.id});location.assign(base+'/routines');},true));choosePanel(result);});const intention=field(aform.f,'What should this routine help you accomplish?','textarea','',true);aform.finish();const result=node('section',null,{class:'line','data-screen-label':'Proposed routine'});area.append(result);
  }
  async function progress(gid){
   title('Progress & Achievements');const x=gid?await read('/progress/'+esc(gid)+'?local_date='+today()):await read('/progress?local_date='+today());const rows=gid?[x]:x.goals;const nav=actions();append(nav,a('Achievement history',base+'/achievements'),a('Strategic reviews',base+'/reviews'));root.append(nav);
@@ -226,6 +246,6 @@
  }
  async function history(){title('Achievement History');const r=await read('/history');if(!r.achievements.length)root.append(p('Verified achievements will appear here.'));for(const g of r.achievements){const s=section(root,g.title);append(s,p(new Date(g.completed_at*1000).toLocaleDateString()),p(g.verification),g.strategy?p(g.strategy):null);for(const m of g.metrics||[])append(s,p(m.name+': '+(m.current??'Not recorded')+' '+m.unit));}}
  async function reviews(){title('Strategic Reviews');const f=form(root,'Generate review',async()=>{await send('/reviews/generate',{start:start.value,end:end.value});await reviews();});const d=new Date();d.setDate(d.getDate()-6);const start=field(f.f,'Start date','date',[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),true),end=field(f.f,'End date','date',today(),true);f.finish();const r=await read('/reviews');for(const review of r.reviews){const s=section(root,review.start+' — '+review.end);for(const g of review.goals){append(s,h(g.title,3),p('Recorded routine execution days: '+g.routine_execution_days.length),p('Milestones completed: '+g.milestones_completed));for(const m of g.metrics)append(s,p(m.name+' · '+m.observations.length+' recorded observations'));for(const rec of g.recommendations||[])append(s,p(rec.title||rec.kind||'Strategic recommendation'));}}}
- async function init(){if(!parts.length)return home();$('destination').hidden=false;try{if(parts[0]==='create-goal')return await createGoal();if(parts[0]==='goals')return parts[3]?await milestone(parts[1],parts[3]):parts[1]?await goalWorkspace(parts[1]):await goals();if(parts[0]==='strategy')return await strategy(parts[1]);if(parts[0]==='routines')return await routines(parts[1]==='create');if(parts[0]==='progress')return await progress(parts[1]);if(parts[0]==='achievements')return await history();if(parts[0]==='reviews')return await reviews();title('Achievement Center');show('This page does not exist.');}catch(e){show(e.message||'Unable to open this workspace.');}finally{refreshDeck();}}
+ async function init(){if(!parts.length)return home();$('destination').hidden=false;if(engine){show('Opening your workspace…');document.body.dataset.acBusy='true';}try{if(parts[0]==='create-goal')return await createGoal();if(parts[0]==='goals')return parts[3]?await milestone(parts[1],parts[3]):parts[1]?await goalWorkspace(parts[1]):await goals();if(parts[0]==='strategy')return await strategy(parts[1]);if(parts[0]==='routines')return await routines(parts[1]==='create');if(parts[0]==='progress')return await progress(parts[1]);if(parts[0]==='achievements')return await history();if(parts[0]==='reviews')return await reviews();title('Achievement Center');show('This page does not exist.');}catch(e){show(e.message||'Unable to open this workspace.');}finally{if(status.textContent==='Opening your workspace…')show('');delete document.body.dataset.acBusy;refreshDeck();}}
  init();
 })();

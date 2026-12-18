@@ -175,7 +175,9 @@ body.ac-engine .ac-engine-flourish{display:block;flex:none;width:74%;height:clam
 body.ac-engine #destination{display:flex;flex:1 1 auto;min-width:0;min-height:0;flex-direction:column;overflow:hidden;padding:5px 2.8% 8px;color:var(--ac-ink);font-family:ACGaramond,Georgia,serif}
 body.ac-engine #page-title{font:700 italic clamp(27px,7.5cqw,54px)/1.05 ACGaramond,Georgia,serif;color:var(--ac-ink);margin:5px 0 3px;text-align:center;overflow-wrap:anywhere}
 body.ac-engine #page-content{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;min-width:0;gap:8px;padding:3px 2px 7px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c8963e transparent;scroll-padding:8px}
-body.ac-engine #page-content>[data-ac-off]{display:none!important}
+body.ac-engine #page-content [data-ac-off]{display:none!important}
+body.ac-engine #page-content section.line:empty{display:none}
+body.ac-engine #page-content .ac-machine-card[ data-ac-off ]{display:none!important}
 body.ac-engine #page-content:focus{outline:none}
 body.ac-engine #page-content>*{flex:none;min-width:0;max-width:100%;overflow-wrap:anywhere}
 body.ac-engine #page-content>section:only-child,body.ac-engine #page-content>section.ac-machine-card{flex:1 0 auto;display:flex;flex-direction:column;justify-content:flex-start}
