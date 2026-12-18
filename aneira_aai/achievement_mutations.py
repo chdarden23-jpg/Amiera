@@ -256,6 +256,8 @@ def complete_goal(store,uid,gid,verification):
         observations=[v for v in tx.list(MEASUREMENT).values() if v.get("goal_id")==gid]
         reports=metric_state(g,observations,date.today())
         for metric in reports:
+            if metric.get("boundary_direction") in ("minimum","maximum") and metric["progress"].get("boundary_met") is not True:
+                raise HTTPException(409,"Record an outcome within the defined limit before confirming achievement.")
             if metric["kind"] in ("increase","decrease","frequency","duration","quality","binary"):
                 if metric["progress"].get("raw_percent") is None or metric["progress"]["raw_percent"]<100:
                     raise HTTPException(409,"Record measured results that meet the defined success criteria.")
