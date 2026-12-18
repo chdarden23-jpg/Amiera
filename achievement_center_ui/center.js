@@ -66,28 +66,103 @@
   const mf=form(d,'Save my goal',async()=>{const steps=milestones.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!steps.length)throw new Error('Enter at least one milestone.');const x=await req('/api/goal-tracker','POST',{title:mt.value.trim(),description:desc.value.trim(),goal_type:'milestone',status:'active',steps,target_date:date.value||null});if(!x.id)throw new Error('Goal was not saved.');location.assign(base+'/goals/'+esc(x.id));});
   const mt=field(mf.f,'Goal title','text',initial,true),desc=field(mf.f,'Success criteria','textarea','',true),date=field(mf.f,'Target date','date'),milestones=field(mf.f,'Milestones — one per line','textarea','',true);mf.finish();
  }
+
+ function currentGoalMode(){document.body.classList.add('ac-current-goals');}
+ function goalView(gid,view){return base+'/goals/'+esc(gid)+'?view='+esc(view);}
+ function goalStatus(r){return String(r.status||'active').replace(/^./,x=>x.toUpperCase());}
+ function targetLabel(raw){if(!raw)return '';const d=new Date(raw+'T12:00:00');return Number.isNaN(d.valueOf())?raw:d.toLocaleDateString(undefined,{month:'long',year:'numeric'});}
+ function currentHeader(){
+  const nav=node('header',null,{class:'cg-header'});
+  const brand=a('',base);brand.className='cg-brand';
+  append(brand,node('strong','ANEIRA®'),node('span','ACHIEVEMENT CENTER'));
+  const ac=a('Achievement Center',base);const home=a('Home','/dashboard/');
+  append(nav,brand,ac,home);$('destination').prepend(nav);
+ }
+ function followup(r){return r.status==='active'&&((r.recommendations||[]).some(x=>x.kind==='follow_up')||(r.milestones||[]).some(x=>x.overdue&&!x.done));}
+ function goalMetric(r){const metrics=r.metrics||[];return metrics.find(m=>m.id===r.goal?.aai?.primary_metric_id&&m.progress?.display_percent!=null)||metrics.find(m=>m.progress?.display_percent!=null);}
+ function moneyOrUnit(value,unit){const n=Number(value);if(value===null||value===undefined||!Number.isFinite(n))return String(value??'');if(/^(usd|\$|dollars?)$/i.test(unit||''))return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});return n.toLocaleString(undefined,{maximumFractionDigits:4})+(unit?' '+unit:'');}
+ async function currentGoals(){
+  currentGoalMode();title('My Current Goals');if(!$('destination').querySelector('.cg-header'))currentHeader();
+  const create=a('Create New Goal',base+'/create-goal');create.className='cg-create';root.append(create);
+  const tabs=node('div',null,{class:'cg-tabs',role:'group','aria-label':'Filter goals'}), area=node('div',null,{class:'cg-list'});
+  append(root,tabs,area);const data=await read('/goals?local_date='+today());
+  let selected='active', expanded=null;const filters=[['active','Active'],['followup','Needs Follow-Up'],['completed','Completed']];
+  function render(){
+   tabs.replaceChildren();area.replaceChildren();
+   for(const [key,label] of filters){const b=node('button',label,{type:'button','aria-pressed':String(selected===key)});b.addEventListener('click',()=>{selected=key;expanded=null;render();});tabs.append(b);}
+   const rows=(data.goals||[]).filter(r=>selected==='followup'?followup(r):r.status===selected);
+   if(!rows.length){area.append(p('No goals in this view.','cg-empty'));return;}
+   if(!rows.some(r=>r.goal_id===expanded))expanded=rows[0].goal_id;
+   for(const r of rows){
+    const gid=r.goal_id, open=expanded===gid, card=node('article',null,{class:'cg-card'+(open?' cg-expanded':'')});
+    const head=node('div',null,{class:'cg-card-head'}), text=node('div'), target=targetLabel(r.goal?.target_date);
+    append(text,h(r.title),p(goalStatus(r)+(target?' · Target: '+target:''),'cg-meta'));head.append(text);
+    if(!open){const toggle=node('button','View Goal',{type:'button',class:'cg-expand','aria-expanded':'false'});toggle.addEventListener('click',()=>{expanded=gid;render();area.querySelector('.cg-expanded')?.scrollIntoView({block:'nearest'});});head.append(toggle);}
+    card.append(head);area.append(card);if(!open)continue;
+    const metric=goalMetric(r), percent=metric?metric.progress.display_percent:r.execution_percent;
+    if(percent!==null&&percent!==undefined&&Number.isFinite(Number(percent))){const v=Math.max(0,Math.min(100,Number(percent)));const track=node('div',null,{class:'cg-progress',role:'progressbar','aria-label':metric?'Measured goal outcome':'Milestone execution','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.round(v)});append(track,node('span',null,{class:'cg-progress-fill',style:'width:'+v+'%'}),node('strong',Math.round(v)+'%',{class:'cg-percent'}));card.append(track);}
+    const summary=node('div',null,{class:'cg-summary'});if(metric&&metric.current!=null&&metric.target!=null)summary.append(p(moneyOrUnit(metric.current,metric.unit)+' of '+moneyOrUnit(metric.target,metric.unit)));else summary.append(p(percent==null?'Progress not yet measured':(metric?'Measured outcome':'Milestone execution')));summary.append(p(r.milestones_completed+' of '+r.milestones_total+' milestones complete'));card.append(summary);
+    const next=r.eligible_actions?.[0]?.title||r.next_milestone?.title||(r.status==='completed'?'Goal completed.':r.milestones_total>0&&r.milestones_completed===r.milestones_total?'Review your achievement and confirm completion.':'No next action recorded.');
+    const nextLine=p('', 'cg-next');append(nextLine,node('strong','Next action: '),node('span',next));card.append(nextLine);
+    const controls=node('div',null,{class:'cg-controls'});
+    const links=[['View / Update Milestones',goalView(gid,'milestones')],['View / Reassess Strategy',base+'/strategy/'+esc(gid)],['View Overview',goalView(gid,'overview')],['View / Manage Routines',goalView(gid,'routines')],['Add / View Notes',goalView(gid,'notes')],['Daily Check-Off Steps',goalView(gid,'daily')]];
+    for(const [label,href] of links){const link=a(label,href);link.className='cg-control';controls.append(link);}card.append(controls);
+    const manage=node('div',null,{class:'cg-manage'});
+    if(r.status!=='completed'){append(manage,a('Edit Goal',goalView(gid,'edit')),a('Complete Goal',goalView(gid,'complete')));}
+    const del=textbtn('Delete Goal',async()=>{if(!confirm('Delete this goal and its goal-specific records? Independent routines and check-ins will be retained.'))return;await req(api+'/goals/'+esc(gid),'DELETE');await currentGoals();});manage.append(del);card.append(manage);
+   }
+  }render();
+ }
+ function overviewValue(container,label,value){if(value===null||value===undefined||value==='')return;append(container,h(label,3),Array.isArray(value)?list(value.map(x=>typeof x==='string'?x:JSON.stringify(x))):p(typeof value==='boolean'?(value?'Yes':'No'):value));}
+ async function goalReport(gid,view){
+  const r=await read('/goals/'+esc(gid)+'?local_date='+today());const g=r.goal;
+  title(view==='overview'?'Goal Overview':view==='notes'?'Goal Notes':'Daily Check-Off Steps');append(root,a('Back to My Current Goals',base+'/goals?status=active'),h(r.title));
+  if(view==='notes'){
+   const notes=section(root,'Saved notes');for(const n of g.member_notes||[]){append(notes,p(new Date(n.created_at*1000).toLocaleString(),'muted'),p(n.text));}if(!(g.member_notes||[]).length)notes.append(p('No notes yet.'));
+   const f=form(root,'Save note',async()=>{await send('/goals/'+esc(gid)+'/notes',{text:note.value.trim()});await goalReport(gid,view);});const note=field(f.f,'New note','textarea','',true);note.maxLength=4000;f.finish();return;
+  }
+  if(view==='daily'){
+   const daily=await read('/daily-checkoff?local_date='+today());const group=daily.goals.find(x=>x.goal_id===gid);const items=group?.actions||[];
+   if(!items.length)root.append(p('No eligible actions are scheduled for today.'));
+   for(const act of items){const s=section(root,act.title);append(s,p(act.milestone||''),meter(act.progress));if(act.eligible)append(s,btn('Complete action',async()=>{await send('/daily-checkoff/'+esc(act.id),{progress:100,local_date:today(),request_id:uid()});await goalReport(gid,view);},true));else s.append(p(act.completed?'Completed':'Not currently eligible'));}
+   append(root,a('Open Daily Check-Off','/daily-routines'));return;
+  }
+  const extra=await read('/goals/'+esc(gid)+'/overview');const initial=section(root,'Original goal and intake');
+  overviewValue(initial,'Created',g.created_at?new Date(g.created_at*1000).toLocaleDateString():null);overviewValue(initial,'Original goal',extra.original_goal||g.title);overviewValue(initial,'Success criteria',g.description);overviewValue(initial,'Target date',g.target_date);overviewValue(initial,'Status',goalStatus(r));
+  if(extra.answers?.length){const s=section(root,'Questions and answers');for(const entry of extra.answers){const i=entry.indexOf('\nMember answer: ');if(i<0){s.append(p(entry));continue;}append(s,h(entry.slice(0,i),3),p(entry.slice(i+'\nMember answer: '.length)));}}else initial.append(p('No saved intake questions for this goal.','muted'));
+  const plan=g.achievement_plan||{};const planSection=section(root,'Approved strategy');
+  for(const [key,label] of [['strategy','Strategy'],['constraints','Constraints'],['resources','Resources'],['barriers','Potential barriers'],['contingencies','Alternative strategies'],['checkin_opt_in','Daily Check-In authorization']])overviewValue(planSection,label,plan[key]);
+  const progressSection=section(root,'Milestones and progress');append(progressSection,p(r.milestones_completed+' of '+r.milestones_total+' milestones complete'),meter(r.execution_percent));
+  for(const m of r.milestones||[]){append(progressSection,h(m.title,3),p((m.done?'Completed':'In progress')+(m.due_date?' · '+m.due_date:'')),m.completion_criteria?p(m.completion_criteria):null);for(const a of m.actions||[])append(progressSection,p(a.title+' · '+(a.done?'Completed':(a.progress||0)+'%')));}
+  const rs=section(root,'Linked routines and daily check-off steps');for(const rr of extra.routines||[]){append(rs,h(rr.name,3),list(rr.steps||[]));}if(!extra.routines?.length)rs.append(p('No linked routines.'));for(const m of r.milestones||[])for(const a of m.actions||[])append(rs,p(a.title+' · '+(a.done?'Completed':'Not completed')));
+  const updates=section(root,'Updates and notes');for(const item of extra.updates||[]){append(updates,p(item.date||'','muted'),p(item.text));}for(const n of g.member_notes||[])append(updates,p(new Date(n.created_at*1000).toLocaleString(),'muted'),p(n.text));if(!extra.updates?.length&&!g.member_notes?.length)updates.append(p('No recorded updates or notes.'));
+ }
+
  async function goals(){
+  if(new URLSearchParams(location.search).get('status')==='active')return currentGoals();
   const currentOnly=new URLSearchParams(location.search).get('status')==='active';title(currentOnly?'My Current Goals':'Goals & Milestones');append(root,p('Your achievement portfolio.'),a('Create a goal',base+'/create-goal'));
   const x=await read('/goals?local_date='+today());const filter=node('select');for(const key of ['all','active','paused','someday','archived','completed'])filter.append(node('option',key==='all'?'All goals':key,{value:key}));filter.value=currentOnly?'active':'all';root.append(filter);const area=node('div');root.append(area);
   const render=()=>{area.replaceChildren();const rows=x.goals.filter(g=>filter.value==='all'||g.status===filter.value);if(!rows.length)area.append(p('No goals in this view.'));for(const r of rows){const s=line();append(s,h(r.title),p(r.status+' · '+r.milestones_completed+' of '+r.milestones_total+' milestones complete'),r.next_milestone?p('Next: '+r.next_milestone.title):null,goalLink(r));area.append(s);}};filter.addEventListener('change',render);render();
  }
  async function goalWorkspace(gid){
+  const view=new URLSearchParams(location.search).get('view');if(['overview','notes','daily'].includes(view))return goalReport(gid,view);
   const r=await read('/goals/'+esc(gid)+'?local_date='+today());title(r.title);const g=r.goal;
   append(root,p(g.description),p('Status: '+r.status+(g.target_date?' · Target '+g.target_date:'')),p('Milestones '+r.milestones_completed+' / '+r.milestones_total),meter(r.execution_percent));
   const nav=actions();append(nav,a('Review my strategy',base+'/strategy/'+esc(gid)),a('View measured progress',base+'/progress/'+esc(gid)));root.append(nav);
   if(g.achievement_plan?.strategy)append(section(root,'Approved strategy'),p(g.achievement_plan.strategy));
-  const ms=section(root,'Milestones & implementation');
+  const ms=section(root,'Milestones & implementation');ms.id='goal-milestones';
   for(const m of r.milestones){const item=line();append(item,h(m.title,3),p((m.done?'Completed':m.blocked?'Waiting for prerequisites':m.overdue?'Overdue':'In progress')+(m.due_date?' · '+m.due_date:'')),meter(m.execution_percent),a('Open milestone',base+'/goals/'+esc(gid)+'/milestones/'+esc(m.id)));ms.append(item);}
   if(r.status!=='completed'){
    const mform=form(ms,'Add milestone',async()=>{await send('/goals/'+esc(gid)+'/milestones',{title:mt.value.trim(),due_date:md.value||null,depends_on:[]});await goalWorkspace(gid);});const mt=field(mform.f,'New milestone','text','',true),md=field(mform.f,'Deadline','date');mform.finish();
-   const ed=node('details');append(ed,node('summary','Edit goal and priorities'));root.append(ed);
+   const ed=node('details');ed.id='goal-edit';if(view==='edit')ed.open=true;append(ed,node('summary','Edit goal and priorities'));root.append(ed);
    const f=form(ed,'Save changes',async()=>{await send('/goals/'+esc(gid),{title:et.value.trim(),description:edesc.value.trim(),target_date:dt.value||null,priority:Number(pr.value),checkin_opt_in:opt.checked},'PATCH');await goalWorkspace(gid);});const et=field(f.f,'Goal title','text',g.title,true),edesc=field(f.f,'Success criteria','textarea',g.description,true),dt=field(f.f,'Target date','date',g.target_date),pr=select(f.f,'Priority',[['1','1 — Low'],['2','2'],['3','3'],['4','4'],['5','5 — Highest']],String(g.priority||3)),opt=checkbox(f.f,'Use authorized Daily Check-In context',!!g.achievement_plan?.checkin_opt_in);f.finish();
   }
-  const routines=section(root,'Supporting routines');for(const rr of r.linked_routines){const row=actions();const execution=(r.routine_execution_today||[]).find(x=>x.id===rr.id);append(row,p(rr.name+(execution?' · Today: '+execution.completed_today+' of '+execution.total_steps+' steps':'')),btn('Unlink',async()=>{await send('/goals/'+esc(gid)+'/routines/unlink',{routine_id:rr.id});await goalWorkspace(gid);}));routines.append(row);}
+  const routines=section(root,'Supporting routines');routines.id='goal-routines';for(const rr of r.linked_routines){const row=actions();const execution=(r.routine_execution_today||[]).find(x=>x.id===rr.id);append(row,p(rr.name+(execution?' · Today: '+execution.completed_today+' of '+execution.total_steps+' steps':'')),btn('Unlink',async()=>{await send('/goals/'+esc(gid)+'/routines/unlink',{routine_id:rr.id});await goalWorkspace(gid);}));routines.append(row);}
   const all=await read('/routines');const linked=new Set(r.linked_routines.map(x=>x.id));const available=all.routines.filter(x=>!linked.has(x.key));if(available.length){const f=form(routines,'Link existing routine',async()=>{await send('/goals/'+esc(gid)+'/routines/link',{routine_id:pick.value});await goalWorkspace(gid);});const pick=select(f.f,'Routine',available.map(x=>[x.key,x.data.name]),available[0].key);f.finish();}
   append(routines,a('Create a supporting routine',base+'/routines/create?goal='+esc(gid)),a('Open Daily Check-Off','/daily-routines'),p('Daily Check-Off records goal action progress and routine execution directly here.','muted'));
-  if(r.status!=='completed'){const lifecycle=section(root,'Manage goal');const row=actions();append(row,btn(r.status==='paused'?'Resume goal':'Pause goal',async()=>{await send('/goals/'+esc(gid)+(r.status==='paused'?'/resume':'/pause'));await goalWorkspace(gid);}),btn('Archive goal',async()=>{await send('/goals/'+esc(gid),{status:'archived'},'PATCH');await goals();}));lifecycle.append(row);const f=form(lifecycle,'Confirm achievement',async()=>{await send('/goals/'+esc(gid)+'/complete',{verification:proof.value.trim()});location.assign(base+'/achievements');});const proof=field(f.f,'Evidence of the achieved outcome','textarea','',true);f.finish();}
+  if(r.status!=='completed'){const lifecycle=section(root,'Manage goal');lifecycle.id='goal-complete';const row=actions();append(row,btn(r.status==='paused'?'Resume goal':'Pause goal',async()=>{await send('/goals/'+esc(gid)+(r.status==='paused'?'/resume':'/pause'));await goalWorkspace(gid);}),btn('Archive goal',async()=>{await send('/goals/'+esc(gid),{status:'archived'},'PATCH');await goals();}));lifecycle.append(row);const f=form(lifecycle,'Confirm achievement',async()=>{await send('/goals/'+esc(gid)+'/complete',{verification:proof.value.trim()});location.assign(base+'/achievements');});const proof=field(f.f,'Evidence of the achieved outcome','textarea','',true);f.finish();}
   append(root,textbtn('Delete goal',async()=>{if(!confirm('Delete this goal and its goal-specific records? Existing independent routines and check-ins will be retained.'))return;await req(api+'/goals/'+esc(gid),'DELETE');location.assign(base+'/goals');}));
+  if(['milestones','routines','edit','complete'].includes(view))requestAnimationFrame(()=>document.getElementById('goal-'+view)?.scrollIntoView({block:'start'}));
  }
  async function milestone(gid,mid){
   const r=await read('/goals/'+esc(gid));const m=r.milestones.find(x=>x.id===mid);if(!m)throw new Error('Milestone not found.');title(m.title);append(root,a('Back to '+r.title,base+'/goals/'+esc(gid)),p(m.done?'Completed':m.blocked?'Waiting for prerequisites':'In progress'),meter(m.execution_percent));

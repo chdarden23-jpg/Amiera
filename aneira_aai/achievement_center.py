@@ -134,6 +134,40 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     def goal(gid:str,req:Request,local_date:date|None=None):
         return find(member(req),gid,local_date)
 
+    @router.get("/api/achievement/goals/{gid}/overview")
+    def overview(gid:str,req:Request):
+        uid=member(req)
+        report=find(uid,gid)
+        goal=report["goal"]
+        draft_id=(goal.get("achievement_plan") or {}).get("draft_id")
+        draft=storage.load(uid,"dashboard_goal_achievement_draft",draft_id) if draft_id else None
+        if not draft or draft.get("scope")!="mainstream" or draft.get("approved_goal_id")!=gid:
+            draft={}
+        linked={r["id"] for r in report["linked_routines"]}
+        routines=[{"name":r["data"].get("name"),"steps":[s.get("text") for s in r["data"].get("steps",[]) if s.get("text")]}
+                  for r in scoped(storage,uid,ROUTINE) if r["key"] in linked]
+        updates=[]
+        for kind in ("dashboard_goal_update","dashboard_goal_achievement_execution"):
+            for row in scoped(storage,uid,kind):
+                item=row["data"]
+                if item.get("goal_id")!=gid:continue
+                if item.get("note"):updates.append({"date":item.get("local_date") or "","text":item["note"]})
+        return {"original_goal":draft.get("goal"),"answers":list((draft.get("answers") or {}).values()),
+                "routines":routines,"updates":updates}
+
+    @router.post("/api/achievement/goals/{gid}/notes")
+    def add_note(gid:str,changes:dict,req:Request):
+        uid=uid_write(req)
+        if set(changes)!={"text"}:raise HTTPException(422,"Enter a note.")
+        value=validate_text(changes["text"],"note",4000)
+        with transaction(storage,uid) as tx:
+            goal=goal_in(tx,gid)
+            notes=list(goal.get("member_notes") or [])
+            notes.append({"id":uuid.uuid4().hex,"text":value,"created_at":time.time()})
+            goal["member_notes"]=notes
+            tx.put(GOAL,gid,goal)
+        return {"saved":True}
+
     @router.patch("/api/achievement/goals/{gid}")
     def edit(gid:str,changes:dict,req:Request):
         return patch_goal(storage,uid_write(req),gid,changes)
