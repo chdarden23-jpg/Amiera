@@ -101,24 +101,23 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
 
     def page(req:Request):
         member(req)
-        if req.url.path=="/achievement-center/goals" and req.query_params.get("status")=="active":
-            # Same authenticated workspace and JS; set the safe-area color before first paint.
-            html=(HERE/"index.html").read_text(encoding="utf-8").replace('<html lang="en">','<html lang="en" class="ac-locked-goals-page">',1)
-            html=html.replace('<body>','<body class="ac-locked-goals">',1).replace('name="theme-color" content="#560a25"','name="theme-color" content="#3D071B"',1)
-            # Version the source-locked renderer to invalidate stale CSS/JS in mobile browsers.
-            html=html.replace('/achievement-center/assets/locked-goals.css','/achievement-center/assets/locked-goals.css?v=approved-source-v3',1)
-            html=html.replace('/achievement-center/assets/locked-goals.js','/achievement-center/assets/locked-goals.js?v=approved-source-v3',1)
-            html=html.replace('/achievement-center/assets/center.js','/achievement-center/assets/center.js?v=automatic-planning-v7',1)
-            html=html.replace('/achievement-center/assets/center.css','/achievement-center/assets/center.css?v=automatic-planning-v7',1)
-            html=html.replace('</head>','<link rel="preload" as="image" href="/achievement-center/assets/my-current-goals-master.webp"></head>',1)
-            return HTMLResponse(html,headers={"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","X-ANEIRA-Goals-Renderer":"approved-source-v3"})
+        locked=req.url.path=="/achievement-center/goals" and req.query_params.get("status")=="active"
+        home=req.url.path.rstrip("/") == "/achievement-center"
         html=(HERE/"index.html").read_text(encoding="utf-8")
-        html=html.replace('/achievement-center/assets/center.css','/achievement-center/assets/center.css?v=automatic-planning-v7',1)
-        html=html.replace('/achievement-center/assets/center.js','/achievement-center/assets/center.js?v=automatic-planning-v7',1)
-        if req.url.path.rstrip("/")!="/achievement-center":
+        version="tablet-fit-20261218-v8"
+        for asset in ("center.css","home-v2.css","locked-goals.css","viewport-fit.css","center.js","locked-goals.js"):
+            html=html.replace("/achievement-center/assets/"+asset, "/achievement-center/assets/"+asset+"?v="+version,1)
+        if locked:
+            html=html.replace('<html lang="en">','<html lang="en" class="ac-locked-goals-page">',1).replace('<body>','<body class="ac-locked-goals">',1)
+        elif home:
+            html=html.replace('<body>','<body class="ac-home-v2">',1)
+        else:
             html=html.replace('<body>','<body class="ac-engine">',1)
+        if not home:
             html=html.replace('name="theme-color" content="#560a25"','name="theme-color" content="#3D071B"',1)
-        return HTMLResponse(html,headers={"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0"})
+        headers={"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","X-ANEIRA-Achievement-Layout":version}
+        if locked:headers["X-ANEIRA-Goals-Renderer"]="approved-source-v4"
+        return HTMLResponse(html,headers=headers)
 
     # All destination pages are authenticated and share one responsive renderer;
     # URL path determines the independent workspace.
@@ -133,7 +132,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     @router.get("/achievement-center/assets/{asset}",include_in_schema=False)
     def assets(asset:str,req:Request):
         member(req)
-        if asset not in ("center.css","center.js","approved-reference.webp","home-v2.css","achievement-home-approved.webp","achievement-home-intro.webp","achievement-home-input.webp","achievement-home-submit.webp","achievement-home-workspace.webp","achievement-home-row1.webp","achievement-home-row2.webp","achievement-home-row3.webp","locked-goals.css","locked-goals.js","my-current-goals-collapsed.png","my-current-goals-edge.png","my-current-goals-empty-surface.png","my-current-goals-fields.png","my-current-goals-fill.png","my-current-goals-master.webp","my-current-goals-no-link.png","my-current-goals-pill.png","my-current-goals-tabs.png","my-current-goals-track.png"):
+        if asset not in ("viewport-fit.css","center.css","center.js","approved-reference.webp","home-v2.css","achievement-home-approved.webp","achievement-home-intro.webp","achievement-home-input.webp","achievement-home-submit.webp","achievement-home-workspace.webp","achievement-home-row1.webp","achievement-home-row2.webp","achievement-home-row3.webp","locked-goals.css","locked-goals.js","my-current-goals-collapsed.png","my-current-goals-edge.png","my-current-goals-empty-surface.png","my-current-goals-fields.png","my-current-goals-fill.png","my-current-goals-master.webp","my-current-goals-no-link.png","my-current-goals-pill.png","my-current-goals-tabs.png","my-current-goals-track.png"):
             raise HTTPException(404)
         file=HERE/asset
         if not file.is_file():raise HTTPException(404)

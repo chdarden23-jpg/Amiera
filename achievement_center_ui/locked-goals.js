@@ -2,7 +2,7 @@
 /* Existing authenticated achievement endpoints and goal-specific views remain authoritative. */
 window.AneiraLockedGoals=async function(ctx){
  const {base,root,status,read,today,esc,run,deleteGoal}=ctx;
- const A=base+'/assets/';document.documentElement.classList.add('ac-locked-goals-page');document.body.classList.add('ac-locked-goals');document.body.dataset.goalsRenderer='approved-source-v3';
+ const A=base+'/assets/';document.documentElement.classList.add('ac-locked-goals-page');document.body.classList.add('ac-locked-goals');document.body.dataset.goalsRenderer='approved-source-v4';
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=String(txt);return e;};
  const rect=(e,x,y,w,h,sw=1024,sh=1536)=>{Object.assign(e.style,{left:100*x/sw+'%',top:100*y/sh+'%',width:100*w/sw+'%',height:100*h/sh+'%'});return e;};
  const image=(file,cls='lg-overlay')=>{const el=make('img',cls);el.src=A+file;el.alt='';el.draggable=false;el.setAttribute('aria-hidden','true');return el;};
@@ -28,6 +28,7 @@ window.AneiraLockedGoals=async function(ctx){
   hit(header,'Achievement Center',base,520,0,333,132,1024,490);
   hit(header,'Home','/dashboard/',854,0,170,132,1024,490);
   hit(header,'Create New Goal',base+'/create-goal',270,284,486,92,1024,490);
+  const wide=make('div','lg-wide-title');const wideTitle=make('h1','','My Current Goals');const wideCreate=make('a','lg-wide-create','Create New Goal');wideCreate.href=base+'/create-goal';wide.append(wideTitle,wideCreate);header.append(wide);
   const tabs=make('div','lg-live-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Goal status');header.append(tabs);
   for(const [key,label] of [['active','Active'],['followup','Needs Follow-Up'],['completed','Completed']]){
    const b=make('button','lg-live-tab'+(key===selection?' selected':''),label);b.type='button';b.setAttribute('aria-pressed',String(key===selection));
