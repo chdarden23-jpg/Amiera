@@ -1,9 +1,10 @@
 """Approved champagne member home artwork and live controls, scoped to /dashboard/."""
 from html import escape
 from pathlib import Path
+import shutil
 import re
 
-ASSETS = "/static/member-home/garamond-master/"
+ASSETS = "/static/member-home/garamond-master/exact/"
 
 # Authenticated routes and approved live labels; no geometry or hit maps.
 CARDS = {
@@ -11,7 +12,7 @@ CARDS = {
     "checkoff": ("/daily-routines", "Daily Check-Off", ('Build, manage and complete', 'your personalized routines', 'and daily action items.')),
     "achievement": ("/achievement-center", "Achievement Center", ('Goal Setting • Routine Setting', 'with Strategy', 'Track progress and achieve results.')),
     "reflection": ("/daily-reflections", "Daily Reflection Diary", ('Process your day, gain clarity', 'and capture key insights.')),
-    "breathing": ("/breathing", "Breathing Bubble", ('Interactive breathing with affirmations', 'and acoustic-engineered soothing sounds', 'to calm, reset and regulate.')),
+    "breathing": ("/breathing", "Breathing Bubble", ('Interactive breathing with affirmations and', 'acoustic-engineered soothing sounds', 'to calm, reset and regulate.')),
     "sleep": ("/sleep-suite", "Sleep Suite / Soundscapes", ('66 immersive soundscapes with a custom', 'mixer to create your ideal sleep,', 'rest or focus environment.')),
     "affirmations": ("/affirmations", "Intelligent Affirmations", ('AI-generated, personalized affirmations', 'designed for your current mood,', 'goals and life situation.')),
     "sessions": ("/interactive-journaling", "Sessions Hub", ('Interactive Journaling', 'Freestyle • Guided • Gratitude')),
@@ -21,60 +22,130 @@ CARDS = {
     "dv": ("/dv-hub/", "Domestic Violence Hub", ('A safe, private space for education, validation,', 'safety planning and emotionally intelligent', 'support for those recovering from abuse.')),
 }
 
-def _art(name, cls=""):
-    return f'<img class="mh-piece {cls}" src="{ASSETS}pieces/{name}.webp" alt="" aria-hidden="true">'
+# Coordinates measured from the newly supplied 1024 × 1536 JPEG; align hit targets
+# to actual gold rims, not to text bounding boxes. Right/bottom are exclusive.
+CARD_BOXES = {
+    "checkin": (39, 418, 431, 534), "checkoff": (594, 418, 986, 534),
+    "achievement": (38, 543, 433, 660), "reflection": (594, 544, 987, 660),
+    "breathing": (38, 744, 507, 861), "sleep": (516, 744, 987, 861),
+    "affirmations": (38, 868, 507, 987), "sessions": (516, 867, 987, 987),
+    "rumination": (38, 992, 507, 1127), "chamber": (516, 992, 987, 1127),
+    "grief": (38, 1218, 505, 1346), "dv": (516, 1218, 987, 1346),
+}
+EXACT_SLICES = {
+    "header": (0,94), "affirmation": (94,343),
+    "daily-heading": (343,416), "daily": (416,667),
+    "core-heading": (667,742), "core-first": (742,863),
+    "core-second": (863,989), "core-third": (989,1135),
+    "support-heading": (1135,1217), "support": (1217,1352),
+    "lotus": (1352,1536),
+}
 
 
-def _cards(keys):
-    content = []
+def _box(rect, band):
+    l,t,r,b = rect
+    y,end = EXACT_SLICES[band]
+    return (f"left:{l/1024:.8%};top:{(t-y)/(end-y):.8%};"
+            f"width:{(r-l)/1024:.8%};height:{(b-t)/(end-y):.8%}")
+
+
+def _link(path, label, rect, band, attrs=""):
+    return (f'<a href="{path}" style="{_box(rect,band)}" {attrs}>'
+            f'<span class="am-master-sr">{escape(label)}</span></a>')
+
+
+def _section(name, body="", tag="div", heading=None):
+    t,b=EXACT_SLICES[name]
+    return (f'<{tag} class="mh-extract mh-extract-{name}" data-source-y="{t}">'
+            f'<img src="{ASSETS}{name}.webp" width="1024" height="{b-t}" alt="" draggable="false">'
+            + (f'<h2 class="am-master-sr">{heading}</h2>' if heading else "") +
+            body + f'</{tag}>')
+
+
+def _cards(band, *keys):
+    output=[]
     for key in keys:
-        path, label, lines = CARDS[key]
-        if key == "achievement":
-            # Preserve the deliberate break before the closing description.
-            lines = (" ".join(lines[:2]), lines[2])
-        elif key != "sessions" and key != "rumination":
-            lines = (" ".join(lines),)
-        elif key == "rumination":
-            lines = (lines[0], " ".join(lines[1:]))
-        description = "".join(f'<span class="mh-ch-desc">{escape(line)}</span>' for line in lines)
-        content.append(f'<a href="{path}" class="mh-ch-card" data-home-tool="{key}">'
-                       f'<strong>{escape(label)}</strong>{description}</a>')
-    return "".join(content)
+        href,name,description=CARDS[key]
+        output.append(_link(href, name + ". " + " ".join(description), CARD_BOXES[key], band,
+                            f'data-home-tool="{key}"'))
+    return ''.join(output)
 
 
-def _heading(name, title):
-    return f'<h2 class="mh-ch-heading"><span class="am-master-sr">{title}</span>{_art(name)}</h2>'
+def _overlay(band, rect, html, cls, attrs=""):
+    return f'<div class="mh-exact-value {cls}" style="{_box(rect,band)}" {attrs}>{html}</div>'
 
 
 def _render(affirmation, streak):
+    header="".join((_link("/dashboard/", "ANEIRA Home", (75,0,490,94), "header"),
+                   _link("/dashboard/", "My ANEIRA", (513,0,783,94), "header"),
+                   _link("/my-account", "My Account", (785,0,1024,94), "header", 'data-master-link="account"')))
+    plaque=_overlay("affirmation",(160,202,864,321),re.sub(r">.*</div>$", "></div>", affirmation, count=1, flags=re.S),"mh-exact-affirmation")
+    medal=(f'<a href="/dashboard/daily-check-in" aria-label="Check-In Streak" data-home-streak '
+           f'style="{_box((430,448,595,640),"daily")}"></a>')
+    count=_overlay("daily",(462,509,563,605),streak,"mh-exact-count")
+    breathing=_overlay("core-first",(55,779,496,812),"Interactive breathing with affirmations and",
+                        "mh-exact-caption", 'aria-hidden="true"')
+    rumination=_overlay("core-third",(55,1031,493,1072),"Cognitive Shuffle &amp; Emotion vs. Logic",
+                         "mh-exact-caption", 'aria-hidden="true"')
     return (
-        '<div class="mh-champagne" data-member-home-champagne="20261217">'
-        '<header class="mh-ch-header">'
-        + _art("nav") +
-        '<a href="/dashboard/"><span class="am-master-sr">ANEIRA Home</span></a>'
-        '<a href="/dashboard/"><span class="am-master-sr">My ANEIRA</span></a>'
-        '<a href="/my-account" data-master-link="account"><span class="am-master-sr">My Account</span></a>'
-        '</header>'
-        '<section class="mh-ch-plaque" aria-label="Your Daily Affirmation">'
-        + affirmation + '</section>'
-        '<nav class="mh-ch-section mh-ch-daily-section" aria-label="Daily Tools">'
-        + _heading("daily", "Daily Tools") +
-        '<div class="mh-ch-grid mh-ch-daily">'
-        + _cards(("checkin", "checkoff", "achievement", "reflection")) +
-        '<a class="mh-ch-streak" href="/dashboard/daily-check-in" aria-label="Check-In Streak">'
-        + _art("medallion") + streak +
-        '</a></div></nav>'
-        '<nav class="mh-ch-section" id="tools" aria-label="Core Tools">'
-        + _heading("core", "Core Tools") +
-        '<div class="mh-ch-grid">'
-        + _cards(("breathing", "sleep", "affirmations", "sessions", "rumination", "chamber")) +
-        '</div></nav>'
-        '<nav class="mh-ch-section" id="hubs" aria-label="Specialized Support Hubs">'
-        + _heading("support", "Specialized Support Hubs") +
-        '<div class="mh-ch-grid">' + _cards(("grief", "dv")) +
-        '</div></nav>'
-        '<footer class="mh-ch-footer">' + _art("lotus") + '</footer></div>'
+        '<div class="mh-champagne mh-exact-home" data-member-home-champagne="20261217" '
+        'data-approved-image="422e67a">' +
+        _section("header",header, "header") +
+        _section("affirmation",plaque,"section","Your Daily Affirmation") +
+        '<nav aria-label="Daily Tools">' + _section("daily-heading",heading="Daily Tools") +
+        _section("daily",_cards("daily","checkin","checkoff","achievement","reflection")+medal+count) +
+        '</nav><nav id="tools" aria-label="Core Tools">' + _section("core-heading",heading="Core Tools") +
+        _section("core-first",_cards("core-first","breathing","sleep")+breathing) +
+        _section("core-second",_cards("core-second","affirmations","sessions")) +
+        _section("core-third",_cards("core-third","rumination","chamber")+rumination) +
+        '</nav><nav id="hubs" aria-label="Specialized Support Hubs">' +
+        _section("support-heading",heading="Specialized Support Hubs") +
+        _section("support",_cards("support","grief","dv")) + '</nav>' +
+        _section("lotus",tag="footer") + '</div>'
     )
+
+
+# Presentation adapter only: preserve the original check-in APIs, date selection,
+# fetch timing, records, streak math and fallback behavior outside this homepage.
+_GROUNDING_VIEW = r"""
+function aneiraExactGrounding(raw, explicit){
+ const full=String(raw||'').trim();
+ const labels=[...ANEIRA_DAILY_GROUNDING_LEADS,'Grounding Affirmation'];
+ const best=labels.map(label=>[full.toLowerCase().lastIndexOf(label.toLowerCase()),label])
+                  .sort((a,b)=>b[0]-a[0])[0];
+ const value=String(explicit||'').trim() || (best[0]>=0
+    ? full.slice(best[0]+best[1].length).replace(/^[:\s]+/,'').trim() : full);
+ // The canonical check-in writes one first-person statement (up to 105 chars).
+ // Never show an unlabeled legacy mirror or synthesize replacement text here.
+ return /^(?:I(?:['’]m|['’]ve|['’]ll|['’]d)?|My|Me|One deliberate step at a time carries me)\b/i.test(value)
+        && !/daily mirror|grounding affirmation|\n|[.!?]\s+\S/i.test(value)
+        && value.length<=105 ? value : '';
+}
+"""
+
+def _install_grounding_view(root):
+    path=root/"dashboard"/"member_home.js"
+    script=path.read_text(encoding="utf-8")
+    old="if(latest&&affirmationBox)renderDailyAffirmationParts(affirmationBox,latest.affirmation);"
+    new=("if(latest&&affirmationBox){const checked=aneiraExactGrounding(latest.affirmation,latest.grounding_affirmation);"
+         "if(affirmationBox.closest('.mh-exact-home'))affirmationBox.textContent=checked;"
+         "else renderDailyAffirmationParts(affirmationBox,latest.affirmation);}")
+    streak_hook=" if(streakCount)streakCount.textContent="
+    if script.count(streak_hook)!=1:
+        raise RuntimeError("Member homepage streak binding changed")
+    line_end=script.index("\n",script.index(streak_hook))
+    script=script[:line_end]+(
+        "\n if(streakCount?.closest('.mh-exact-home'))"
+        "streakCount.style.setProperty('--mh-count-size', Math.min(6.7, 16/streakCount.textContent.length)+'cqw');"
+    )+script[line_end:]
+    hook="function renderDailyAffirmationParts(target, original){"
+    for required in (old,hook):
+        if script.count(required)!=1:
+            raise RuntimeError("Member homepage affirmation binding changed")
+    script=script.replace(old,new,1).replace(hook,hook+(
+        "\n if(target.closest('.mh-exact-home')){const checked=aneiraExactGrounding(original);"
+        "if(checked)target.textContent=checked;return;}"),1)
+    path.write_text(script+"\n"+_GROUNDING_VIEW,encoding="utf-8")
 
 
 def install_champagne(root: Path, source: Path):
@@ -94,15 +165,18 @@ def install_champagne(root: Path, source: Path):
     if len(aff)!=1 or len(count)!=1 or not stage.rstrip().endswith('</div>'):
         raise RuntimeError("Missing approved member-home dynamic fields")
     html=html[:start]+_render(aff[0],count[0])+html[end:]
-    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261217-champagne-responsive',html,count=1)
+    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-exact-source-422e67a',html,count=1)
     if n!=1:
         raise RuntimeError("Missing member-home stylesheet")
     # Let the browser keep device chrome outside the artwork; do not pad or stretch the header.
     html=html.replace("initial-scale=1,viewport-fit=cover", "initial-scale=1",1)
     target=root/"static"/"member-home"/"garamond-master"
-    for asset in ((source/"eb-garamond-variable.woff2"), *(source/"pieces").glob("*.webp")):
-        dest=target/asset.relative_to(source)
-        dest.parent.mkdir(parents=True,exist_ok=True)
-        dest.write_bytes(asset.read_bytes())
+    exact = target / "exact"
+    exact.mkdir(parents=True, exist_ok=True)
+    for asset in (source/"exact").glob("*.webp"):
+        shutil.copyfile(asset, exact/asset.name)
+    shutil.copyfile(source/"eb-garamond-variable.woff2",target/"eb-garamond-variable.woff2")
     css_path.write_text(css_path.read_text(encoding="utf-8")+"\n"+(source/"champagne.css").read_text(encoding="utf-8"),encoding="utf-8")
+    html=re.sub(r'(/dashboard/member_home\.js)(?:\?[^"<>]*)?', r'\1?v=20261218-exact-grounding',html,count=1)
+    _install_grounding_view(root)
     html_path.write_text(html,encoding="utf-8")

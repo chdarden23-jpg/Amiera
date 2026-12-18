@@ -1,0 +1,103 @@
+{
+  "source_sha256": "422e67aba012e0d7191800e8747ee80e96fb2699313990e73552604376d7086c",
+  "source_dimensions": [
+    1024,
+    1536
+  ],
+  "extraction_boxes": {
+    "header": [
+      0,
+      0,
+      1024,
+      94
+    ],
+    "affirmation": [
+      0,
+      94,
+      1024,
+      343
+    ],
+    "daily-heading": [
+      0,
+      343,
+      1024,
+      416
+    ],
+    "daily": [
+      0,
+      416,
+      1024,
+      667
+    ],
+    "core-heading": [
+      0,
+      667,
+      1024,
+      742
+    ],
+    "core-first": [
+      0,
+      742,
+      1024,
+      863
+    ],
+    "core-second": [
+      0,
+      863,
+      1024,
+      989
+    ],
+    "core-third": [
+      0,
+      989,
+      1024,
+      1135
+    ],
+    "support-heading": [
+      0,
+      1135,
+      1024,
+      1217
+    ],
+    "support": [
+      0,
+      1217,
+      1024,
+      1352
+    ],
+    "lotus": [
+      0,
+      1352,
+      1024,
+      1536
+    ]
+  },
+  "glyph_mask_bounds": {
+    "affirmation": [
+      208,
+      204,
+      824,
+      315
+    ],
+    "streak": [
+      487,
+      526,
+      538,
+      590
+    ],
+    "breathing-caption": [
+      140,
+      784,
+      426,
+      809
+    ],
+    "rumination-caption": [
+      100,
+      1030,
+      459,
+      1074
+    ]
+  },
+  "modified_source_pixels": 39944,
+  "matching_pixels_outside_masks": true
+}

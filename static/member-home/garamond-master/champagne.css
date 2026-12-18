@@ -1,145 +1,58 @@
-/* Native homepage layout. Each decorative patch is extracted from the approved master.
-   Grid rows and the affirmation grow for real text; there is no stage aspect ratio. */
+/* Source-locked homepage. In-flow slices have intrinsic dimensions; no cover/fill, transforms,
+   poster-fit block sizing, or redrawn ornaments. CSS positions only interactive/live layers. */
 @font-face{
- font-family:"ANEIRA Garamond";src:url("/static/member-home/garamond-master/eb-garamond-variable.woff2") format("woff2");
+ font-family:"ANEIRA Garamond"; src:url("/static/member-home/garamond-master/eb-garamond-variable.woff2") format("woff2");
  font-style:normal;font-weight:400 800;font-display:swap;
 }
-html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]):has(.mh-champagne),
-html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]) body.aneira-member-home:has(.mh-champagne){
- background:#401227!important;margin:0!important;padding:0!important;
+html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]):has(.mh-exact-home),
+html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]) body.aneira-member-home:has(.mh-exact-home){
+ background:#f4e2d0!important;margin:0!important;padding:0!important;
 }
-html:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-champagne){
- margin:0 auto!important;max-width:1024px!important;width:100%!important;padding:0!important;
+html:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-exact-home){
+ margin:0 auto!important;padding:0!important;max-width:1024px!important;width:100%!important;
 }
-html[data-aneira-account-view] .mh-champagne,
-html:not([data-aneira-account-view]) .am-shell:has(.mh-champagne) .am-lower-master {display:none!important}
-.mh-champagne{
- container-type:inline-size;width:100%;position:relative;margin:0 auto;
- display:flex;flex-direction:column;min-height:100vh;min-height:100svh;
- -webkit-text-size-adjust:100%;text-size-adjust:100%;font-family:"ANEIRA Garamond",Garamond,Georgia,serif;
- background:radial-gradient(ellipse at 51% 40%,#fff0d9 2%,transparent 72%),
-  linear-gradient(96deg,#cfa89e 0%,#ead0bf 32%,#ebd1bd 61%,#caa49e 100%);
- isolation:isolate;
+html[data-aneira-account-view] .mh-exact-home,
+html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-master {display:none!important}
+.mh-exact-home{
+ container-type:inline-size;width:100%;margin:0 auto;display:block;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%;
 }
-.mh-piece{display:block;width:100%;height:auto;pointer-events:none}
-.mh-ch-header{
- position:relative;display:grid;grid-template: 'home member account' / 50% 26.5% 23.5%;
- margin:0;padding:0;
+.mh-exact-home :is(.mh-extract,nav){
+ position:relative;display:block;width:100%;max-width:none!important;min-height:0!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;
+ box-shadow:none!important;
 }
-.mh-ch-header>.mh-piece{grid-area:1/1/2/4}
-.mh-ch-header>a{z-index:1;display:block;margin:0 0 1.3cqw;}
-.mh-ch-header>a:nth-of-type(1){grid-area:home}
-.mh-ch-header>a:nth-of-type(2){grid-area:member}
-.mh-ch-header>a:nth-of-type(3){grid-area:account}
-.mh-ch-header>a:focus-visible,.mh-champagne a:focus-visible{outline:2px solid #9b5f29;outline-offset:-2px}
-.mh-ch-header>a,.mh-ch-card,.mh-ch-streak{text-decoration:none!important}
-.mh-ch-plaque{
- position:relative;isolation:isolate;margin:-.6cqw 3.4cqw .25cqw;
- padding:11.3cqw 13% 3.1cqw;min-height:24.7cqw;box-sizing:border-box;
- display:grid;place-items:center;
+.mh-exact-home .mh-extract img{
+ display:block;width:100%;height:auto;max-width:none;margin:0;border:0;
+ pointer-events:none;user-select:none;
 }
-.mh-ch-plaque::before,.mh-ch-card::before{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-style:solid;border-color:transparent;
+.mh-exact-home .mh-extract>a{
+ position:absolute;display:block;margin:0;padding:0;z-index:2;box-sizing:border-box;
+ background:none;border:0;border-radius:0;outline-offset:-2px;text-decoration:none;
 }
-.mh-ch-plaque::before{
- border-image:url("/static/member-home/garamond-master/pieces/plaque.webp") 117 152 30 152 fill;
- border-image-width:11.42cqw 14.84cqw 2.93cqw 14.84cqw;
- filter:drop-shadow(0 .55cqw .63cqw #61311970);
+.mh-exact-home .mh-extract>a:focus-visible{outline:2px solid #681f3b}
+.mh-exact-home .mh-extract-header>a:focus-visible,.mh-exact-home a[data-home-streak]:focus-visible{outline-color:#ffeaac}
+.mh-exact-home .mh-exact-value{
+ position:absolute;display:grid;place-items:center;pointer-events:none;
+ box-sizing:border-box;padding:0;text-align:center;line-height:1;
+ font-family:"ANEIRA Garamond",Garamond,Georgia,serif;
 }
-.mh-champagne .mh-ch-plaque #am-affirmation{
- position:static!important;width:100%;height:auto;min-height:0!important;margin:0!important;padding:0!important;
- background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
- overflow-wrap:anywhere;color:#4c0d26!important;text-align:center;text-wrap:balance;
- font:675 clamp(15px,3.44cqw,36px)/1.07 "ANEIRA Garamond",Garamond,Georgia,serif!important;
+.mh-exact-home .mh-exact-affirmation #am-affirmation{
+ position:static!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;
+ background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;
+ font:700 3.23cqw/1.035 "ANEIRA Garamond",Garamond,Georgia,serif!important;
+ text-align:center;text-wrap:balance;color:#460b24!important;overflow-wrap:anywhere;
 }
-.mh-champagne nav.mh-ch-section{
- display:flex;flex-direction:column;flex:1 0 auto;
- margin:0!important;padding:0!important;max-width:none!important;border:0;background:none;
+.mh-exact-home .mh-exact-count #am-checkin-streak-count{
+ position:static!important;display:block;width:auto;margin:0;color:#f5cc65!important;
+ font:700 var(--mh-count-size,6.7cqw)/.92 "ANEIRA Garamond",Garamond,Georgia,serif;
+ letter-spacing:-.07em;
 }
-.mh-ch-heading{margin:0!important;padding:0!important;border:0!important;position:relative}
-.mh-ch-heading>.mh-piece{
- mask-image:linear-gradient(transparent,#000 12%,#000 87%,transparent);
+.mh-exact-home .mh-exact-caption{
+ font:670 2.04cqw/1 "ANEIRA Garamond",Garamond,Georgia,serif;
+ color:#221514;white-space:nowrap;
 }
-.mh-ch-grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;flex:1;
- gap:clamp(4px,.9cqw,9px);margin:0 3.5cqw;align-items:stretch;
-}
-.mh-ch-daily{
- grid-template-columns:minmax(0,1fr) minmax(0,15.4cqw) minmax(0,1fr);
- column-gap:0;grid-template-areas:"checkin streak checkoff" "achievement streak reflection";
-}
-.mh-ch-card[data-home-tool=checkin]{grid-area:checkin}
-.mh-ch-card[data-home-tool=checkoff]{grid-area:checkoff}
-.mh-ch-card[data-home-tool=achievement]{grid-area:achievement}
-.mh-ch-card[data-home-tool=reflection]{grid-area:reflection}
-.mh-ch-card{
- display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;isolation:isolate;
- padding:clamp(6px,1.03cqw,11px) clamp(7px,2.1cqw,22px);
- min-width:0;min-height:11.6cqw;text-align:center;box-sizing:border-box;color:#29151a!important;
- background:none;border:none;border-radius:4cqw;box-shadow:none;
-}
-.mh-ch-card::before{
- border-image:var(--surface) 52 fill stretch;
- border-image-width:clamp(17px,4.7cqw,48px);
- filter:drop-shadow(0 .5cqw .64cqw #68362060);
-}
-.mh-ch-card[data-home-tool=checkin]{--surface:url("/static/member-home/garamond-master/pieces/checkin.webp")}
-.mh-ch-card[data-home-tool=checkoff]{--surface:url("/static/member-home/garamond-master/pieces/checkoff.webp")}
-.mh-ch-card[data-home-tool=achievement]{--surface:url("/static/member-home/garamond-master/pieces/achievement.webp")}
-.mh-ch-card[data-home-tool=reflection]{--surface:url("/static/member-home/garamond-master/pieces/reflection.webp")}
-.mh-ch-card[data-home-tool=breathing]{--surface:url("/static/member-home/garamond-master/pieces/breathing.webp")}
-.mh-ch-card[data-home-tool=sleep]{--surface:url("/static/member-home/garamond-master/pieces/sleep.webp")}
-.mh-ch-card[data-home-tool=affirmations]{--surface:url("/static/member-home/garamond-master/pieces/affirmations.webp")}
-.mh-ch-card[data-home-tool=sessions]{--surface:url("/static/member-home/garamond-master/pieces/sessions.webp")}
-.mh-ch-card[data-home-tool=rumination]{--surface:url("/static/member-home/garamond-master/pieces/rumination.webp")}
-.mh-ch-card[data-home-tool=chamber]{--surface:url("/static/member-home/garamond-master/pieces/chamber.webp")}
-.mh-ch-card[data-home-tool=grief]{--surface:url("/static/member-home/garamond-master/pieces/grief.webp")}
-.mh-ch-card[data-home-tool=dv]{--surface:url("/static/member-home/garamond-master/pieces/dv.webp")}
-.mh-ch-card strong{
- display:block;color:#470b23;font:680 clamp(14.5px,3.12cqw,32px)/1.01 "ANEIRA Garamond",Garamond,Georgia,serif;
- letter-spacing:-.013em;margin:0 0 .35cqw;text-wrap:balance;
-}
-.mh-ch-card .mh-ch-desc{
- display:block;font:470 clamp(11.5px,2.07cqw,21px)/1.04 "ANEIRA Garamond",Garamond,Georgia,serif;
- text-wrap:pretty;
-}
-.mh-ch-card[data-home-tool=achievement] .mh-ch-desc:last-child{margin-top:.2cqw}
-.mh-ch-card[data-home-tool=sessions] .mh-ch-desc:first-of-type{font-style:italic;font-weight:600;margin-bottom:.4cqw}
-.mh-ch-card[data-home-tool=rumination] .mh-ch-desc:first-of-type{font-weight:615;margin-bottom:.4cqw}
-.mh-ch-streak{
- grid-area:streak;position:relative;align-self:center;width:17.85cqw;
- justify-self:center;display:block;z-index:1;isolation:isolate;
- filter:drop-shadow(0 .6cqw .63cqw #68362075);
-}
-.mh-champagne .mh-ch-streak #am-checkin-streak-count{
- display:grid;position:absolute;inset:40% 15% 24%;place-content:center;min-width:0;
- color:#ffdc86!important;font:680 clamp(25px,6.6cqw,68px)/1 "ANEIRA Garamond",Garamond,Georgia,serif;
- letter-spacing:-.025em;text-shadow:0 1px 2px #43051d;
-}
-.mh-ch-footer{flex:none;margin:0!important;padding:0!important;background:none;border:0}
-.mh-ch-footer>.mh-piece{mask-image:linear-gradient(transparent,#000 15%)}
-.mh-champagne .am-master-sr{
+.mh-exact-home .am-master-sr{
  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
  overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important;
 }
-@media(max-width:540px){
- .mh-ch-grid{padding-block:.65cqw}
- .mh-ch-card{padding-block:7px}
- .mh-ch-daily .mh-ch-card{padding-inline:9px}
- .mh-ch-daily .mh-ch-card strong{font-size:clamp(14px,3.7cqw,18px)}
-}
-.mh-ch-grid{grid-auto-rows:auto}
-.mh-champagne nav.mh-ch-daily-section{flex-grow:2}
-.mh-champagne nav#tools.mh-ch-section{flex-grow:3}
-.mh-ch-header>.mh-piece{mask-image:linear-gradient(#000 84%,transparent)}
-.mh-ch-heading>.mh-piece{mask-image:linear-gradient(transparent,#000 19%,#000 81%,transparent)}
-.mh-ch-card[data-home-tool=sessions] .mh-ch-desc:first-of-type{
- display:flex;align-items:center;justify-content:center;gap:clamp(3px,.6cqw,7px);
-}
-.mh-ch-card[data-home-tool=sessions] .mh-ch-desc:first-of-type::before,
-.mh-ch-card[data-home-tool=sessions] .mh-ch-desc:first-of-type::after{
- content:"";display:block;width:clamp(9px,5.25cqw,54px);height:clamp(3px,.8cqw,8px);
- background-size:100% 100%;background-repeat:no-repeat;flex-shrink:0;
-}
-.mh-ch-card[data-home-tool=sessions] .mh-ch-desc:first-of-type::before{background-image:url("/static/member-home/garamond-master/pieces/rule-left.webp")}
-.mh-ch-card[data-home-tool=sessions] .mh-ch-desc:first-of-type::after{background-image:url("/static/member-home/garamond-master/pieces/rule-right.webp")}
