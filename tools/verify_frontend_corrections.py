@@ -155,6 +155,6 @@ with sync_playwright() as pw:
 print(json.dumps({"engine":a.engine,"baseline":a.baseline,"failures":failures},indent=2))
 for report in reports:
     if report.get("failures"):
-        print("MEASUREMENTS",json.dumps({"size":report["size"],"home":{k:{kk:vv for kk,vv in val.items() if kk!="background"} for k,val in report.get("home",{}).items()},"mirror":[{k:v for k,v in box.items() if k!="background"} for box in report.get("mirror",{}).get("texts",[])],"checkin_viewport":report.get("checkin",{}).get("viewport")},separators=(",",":")))
+        print("MEASUREMENTS",json.dumps({"size":report["size"],"home":{k:{kk:vv for kk,vv in val.items() if kk!="background"} for k,val in report.get("home",{}).items()},"mirror":[{k:v for k,v in box.items() if k!="background"} for box in report.get("mirror",{}).get("texts",[])],"checkin":{ "viewport":report.get("checkin",{}).get("viewport"),"boxes":{k:{kk:vv for kk,vv in val.items() if kk!="background"} for k,val in report.get("checkin",{}).get("boxes",{}).items()}}},separators=(",",":")))
 server.should_exit=True
 if failures and not a.baseline:sys.exit(1)

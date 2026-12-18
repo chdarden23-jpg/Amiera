@@ -270,3 +270,32 @@ html body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation
 html body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation:not(:has(.aneira-v2-text)){
  align-content:safe center;
 }
+
+/* Short-phone geometry only. Recover unused vertical space; retain all labels,
+   four focus columns, native inputs, 44px submit, colors and ornamentation. */
+@media(max-width:700px) and (max-height:760px){
+ html body .checkin-shell[data-checkin-master]{
+  padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom));gap:3px;
+ }
+ html body .checkin-shell[data-checkin-master] :is(#daily-form,.checkin-fields,.primary-grid){gap:3px}
+ html[data-aneira-layout] body .checkin-shell[data-checkin-master] .panel:not(#result),
+ html body .checkin-shell[data-checkin-master] .panel:not(#result){padding-block:4px;gap:2px}
+ html body .checkin-shell[data-checkin-master] :is(.feelings-content,.featured-feelings,.meters,.chips){gap:2px}
+ html body .checkin-shell[data-checkin-master] .panel-heading{margin-bottom:1px}
+ html body .checkin-shell[data-checkin-master] .focus-panel>.field{margin-top:1px}
+ html body .checkin-shell[data-checkin-master] .focus-panel .panel-heading>div{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:3px
+ }
+ html body .checkin-shell[data-checkin-master] .focus-panel .hint{margin:0}
+ html[data-aneira-layout] body .checkin-shell[data-checkin-master] :is(.chip,.option-trigger){
+  min-height:27px;padding-block:3px!important;
+ }
+ html body .checkin-shell[data-checkin-master] .featured-feelings{grid-auto-rows:minmax(25px,1fr)}
+ html body .checkin-shell[data-checkin-master] .focus-chips{grid-template-rows:repeat(2,minmax(27px,auto))}
+ html body .checkin-shell[data-checkin-master] .meter{grid-template-rows:auto 15px;padding-block:1px}
+ html body .checkin-shell[data-checkin-master] .field #other-feeling{height:38px!important;min-height:38px!important}
+ html body .checkin-shell[data-checkin-master] .field #reflection{height:40px!important;min-height:40px!important}
+ html body .checkin-shell[data-checkin-master] .field #custom-focus{height:32px!important;min-height:32px!important}
+ html body .checkin-shell[data-checkin-master] .sleep :is(input,select){height:32px;min-height:32px!important}
+ html body .checkin-shell[data-checkin-master] .app-head{padding-block:1px}
+}
