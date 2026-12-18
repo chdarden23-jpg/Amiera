@@ -2,41 +2,41 @@
    No footer reintroduced. Existing artwork, assets, palette and handlers retained. */
 .ac-center-hit,.lg-wide-title{display:none}
 @media(min-width:650px){
- html:has(body:is(.ac-engine,.ac-home-v2,.ac-locked-goals)){height:100%;width:100%;overflow:hidden;background:#3D071B!important}
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals){
+ html:has(body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals)){height:100%;width:100%;overflow:hidden;background:#3D071B!important}
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals){
    --ac-bar:clamp(54px,8dvh,88px);--ac-pad:clamp(14px,2.8vw,38px);
    --ac-small:clamp(16px,2.3dvh,23px);--ac-heading:clamp(27px,4.4dvh,44px);
    margin:0!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;
    width:100%;max-width:none!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box;
  }
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .achievement-shell{
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .achievement-shell{
    width:100%!important;max-width:none!important;min-width:0;min-height:0!important;height:100%!important;margin:0!important;padding:0!important;
    display:flex!important;flex-direction:column;overflow:hidden!important;box-shadow:none!important;container-type:inline-size;
  }
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .achievement-shell>.ac-home-nav,
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .achievement-shell>.approved-art{display:none!important}
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .achievement-shell>.ac-engine-header{
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .achievement-shell>.ac-home-nav,
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .achievement-shell>.approved-art{display:none!important}
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .achievement-shell>.ac-engine-header{
    display:block!important;order:-2;flex:0 0 var(--ac-bar);height:var(--ac-bar);min-height:0;width:100%;position:relative;
    background:radial-gradient(ellipse at 40% 0%,#8d1233 0%,#65091f 45%,#410318 100%);border-bottom:2px solid #e5bd65;box-shadow:0 2px 6px #d1a45370;z-index:3;
  }
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .ac-engine-brand{
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .ac-engine-brand{
    position:relative;display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,2.2vw,34px);
    width:100%;height:100%;max-height:none;aspect-ratio:auto;overflow:hidden;padding:0 var(--ac-pad);
  }
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .ac-engine-brand img{
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .ac-engine-brand img{
    position:absolute;inset:0 auto auto 0;width:calc(var(--ac-bar)*1024/136);height:auto;max-width:none;
    clip-path:inset(0 49.4% 0 0);pointer-events:none;
  }
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .ac-engine-brand a{
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .ac-engine-brand a{
    z-index:2;position:relative;inset:auto;width:auto;height:100%;min-height:44px;display:flex;align-items:center;
    color:#fff3df;font:600 clamp(16px,2.7dvh,26px)/1.08 ACGaramond,Georgia,serif;text-decoration:none;white-space:nowrap;
  }
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .ac-engine-brand .ac-brand-hit{
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .ac-engine-brand .ac-brand-hit{
    position:absolute;left:0;top:0;width:calc(var(--ac-bar)*518/136);max-width:45%;height:100%;
  }
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .ac-engine-brand .ac-center-hit{display:flex}
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .ac-engine-brand .ac-home-hit::after{content:"Home"}
- body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .ac-engine-brand .ac-home-hit{border-left:1px solid #d5a64e;padding-left:clamp(10px,2vw,30px)}
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .ac-engine-brand .ac-center-hit{display:flex}
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .ac-engine-brand .ac-home-hit::after{content:"Home"}
+ body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals) .ac-engine-brand .ac-home-hit{border-left:1px solid #d5a64e;padding-left:clamp(10px,2vw,30px)}
  /* Shared destination geometry. */
  body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #destination{
    width:100%;max-width:none;height:auto;min-height:0;flex:1 1 0;padding:5px var(--ac-pad) 8px;overflow:hidden;display:flex;flex-direction:column;
@@ -122,4 +122,14 @@
  body.ac-home-v2 #home.ac-v2 :is(.ac-intro p,.ac-workspace-copy p){font-size:16px}
  body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content .line{padding:9px 14px}
  body.ac-locked-goals .lg-fluid .lg-live-card{gap:5px;padding:9px 14px}
+}
+
+@media(min-width:650px){
+ body.ac-home-v2 #home.ac-v2 .ac-card-grid{padding:0;gap:0}
+ body.ac-home-v2 #home.ac-v2 .ac-row{position:relative;display:block;background-size:100% 100%;background-repeat:no-repeat}
+ body.ac-home-v2 #home.ac-v2 .ac-row1{background-image:url('/achievement-center/assets/achievement-home-row1.webp')}
+ body.ac-home-v2 #home.ac-v2 .ac-row2{background-image:url('/achievement-center/assets/achievement-home-row2.webp')}
+ body.ac-home-v2 #home.ac-v2 .ac-row3{background-image:url('/achievement-center/assets/achievement-home-row3.webp')}
+ body.ac-home-v2 #home.ac-v2 .ac-card{position:absolute;left:4.1%;width:45.4%;top:4%;height:91%;border:0;background:none;box-shadow:none;padding:4px 8px}
+ body.ac-home-v2 #home.ac-v2 .ac-card:nth-child(2){left:50.7%;width:45.5%}
 }
