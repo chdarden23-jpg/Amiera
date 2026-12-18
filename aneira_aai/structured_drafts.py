@@ -210,7 +210,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         "schedule": ("target_date", "milestones"),
         "measurements": ("measurements",),
         "routines": ("existing_routine_ids", "new_routines"),
-        "guidance": ("constraints", "resources", "barriers", "contingencies"),
+        "guidance": ("constraints", "resources", "barriers", "contingencies", "tips"),
     }
 
     def editable(uid, draft_id, version):
@@ -234,7 +234,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         uid = member(request)
         protect(request)
         row = editable(uid, draft_id, payload.version)
-        prior = row["response"]
+        prior = {**row["response"],"tips":row["response"].get("tips",[])}
         work = deepcopy(row)
         work["response"] = calculate(uid, work, "Refine only the requested parts of the existing proposal. Preserve all unaffected fields, IDs, actions, and dependencies. Do not change the member goal title. Member request: " + payload.revision.strip())
         candidate = checked(uid, row, work["response"])
@@ -291,13 +291,23 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         save_draft_revision(storage,uid,draft_id,row["version"],updated)
         return response(draft_id,updated)
 
+    @router.post("/api/achievement/goals/draft/{draft_id}/discussion")
+    def discussion(draft_id: str, payload: DraftRevision, request: Request):
+        uid=member(request)
+        protect(request)
+        row=editable(uid,draft_id,payload.version)
+        from .achievement_strategy import ask_json
+        from .achievement_mutations import validate_text
+        answer=ask_json('Discuss the member-owned draft and answer their question. Do not mutate any plan or invent external facts. Return JSON {"answer":"..."} only.', {"question":payload.revision,"plan":row["response"],"research":row.get("research_library",[])})
+        return {"answer":validate_text(answer.get("answer"),"discussion response",12000)}
+
     @router.post("/api/achievement/goals/draft/{draft_id}/research-library")
     def draft_research_library(draft_id: str, payload: DraftRevision, request: Request):
         uid=member(request)
         protect(request)
         row=editable(uid,draft_id,payload.version)
         try:
-            raw=gemini_provider("Return JSON {\\\"topics\\\":[\\\"lowercase generic public research topic\\\"]}. Extract up to two public subject queries. Omit names of individuals, private businesses, personal facts, addresses and identifiers. Return only JSON.",json.dumps({"request":payload.revision,"goal":row["goal"]},ensure_ascii=False))
+            raw=gemini_provider('Return JSON {"topics":["lowercase generic public research topic"]}. Extract up to two public subject queries. Omit names of individuals, private businesses, personal facts, addresses and identifiers. Return only JSON.',json.dumps({"request":payload.revision,"goal":row["goal"]},ensure_ascii=False))
             topics=json.loads(raw).get("topics",[])
             if not isinstance(topics,list): raise ValueError("topics")
             report=automatic_research(topics)
