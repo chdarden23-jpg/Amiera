@@ -37,7 +37,7 @@ def run():
             ctx.route("**/*",route_api)
             page=ctx.new_page();errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(ORIGIN+BASE+"/create-goal")
-            page.get_by_label("What would you like to achieve?").fill("Launch my app")
+            page.get_by_role("textbox",name="What would you like to achieve?",exact=True).fill("Launch my app")
             page.get_by_role("button",name="Develop my strategy",exact=True).click()
             expect(page.locator("#page-title")).to_have_text("Your Achievement Plan")
             page.locator("#ac-screen-select").select_option(label="Let's Finalize Your Plan")
