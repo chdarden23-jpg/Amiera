@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'static/member-home/garamond-master/exact'
@@ -57,6 +57,34 @@ def fill_from_surrounding_pixels(zone, mask):
     return patched
 
 
+FIT_BOUNDARIES=(343,416,667,742,863,989,1135,1217,1352)
+
+def fit_backgrounds(rgb):
+    """Build expendable background only; source and artwork slices are never modified."""
+    for y in FIT_BOUNDARIES:
+        top, bottom = rgb[y-1].astype(float), rgb[y].astype(float)
+        # The empty margins beside the cuts supply the palette for the middle.
+        # Repeated sharp highlights/shadows would read as artificial vertical stripes.
+        near=rgb[max(0,y-16):min(1536,y+16)]
+        left=np.mean(near[:,:24],axis=(0,1));right=np.mean(near[:,-24:],axis=(0,1))
+        x=np.linspace(0,1,1024)[:,None]
+        margins=left*(1-x)+right*x
+        rows=[]
+        for fraction in np.linspace(0,1,49):
+            edge=top if fraction<.5 else bottom
+            weight=np.sin(np.pi*fraction)**.62
+            blended=np.rint(top*(1-fraction)+bottom*fraction).astype(np.uint8)
+            muted=np.array(Image.fromarray(blended[None,:,:]).filter(
+                ImageFilter.GaussianBlur(radius=float(170*weight))))[0]
+            quiet=muted*.62+margins*.38
+            rows.append(np.rint(edge*(1-weight)+quiet*weight).astype(np.uint8))
+        strip=np.stack(rows)
+        assert np.array_equal(strip[0],rgb[y-1]) and np.array_equal(strip[-1],rgb[y])
+        Image.fromarray(strip).save(DEST/f'fit-{y}.webp',lossless=True,method=3)
+    for edge,y in (('top',0),('bottom',1535)):
+        Image.fromarray(rgb[y:y+1]).save(DEST/f'fit-safe-{edge}.webp',lossless=True,method=3)
+
+
 def main():
     p = DEST / 'source-422e67a.jpg'
     digest = hashlib.sha256(p.read_bytes()).hexdigest()
@@ -85,7 +113,8 @@ def main():
         cropped.save(out, lossless=True, quality=100, method=3)
         with Image.open(out) as decoded:
             assert np.array_equal(np.array(decoded.convert('RGB')),adjusted[top:bottom])
-    output = {'source_sha256': digest,'source_dimensions':[1024,1536],
+    fit_backgrounds(rgb)
+    output = {'viewport_background_boundaries': list(FIT_BOUNDARIES), 'source_sha256': digest,'source_dimensions':[1024,1536],
         'extraction_boxes':{n:[0,t,1024,b] for n,(t,b) in SLICES.items()},
         'glyph_mask_bounds':{n:list(bounds) for n,(bounds,_) in MASKS.items()},
         'modified_source_pixels':int(np.any(rgb!=adjusted,axis=2).sum()),

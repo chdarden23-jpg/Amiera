@@ -42,6 +42,15 @@ EXACT_SLICES = {
 }
 
 
+# Extra screen height belongs only to the background between the original slices.
+# Values are percentages of surplus height, not percentages of illustration height.
+FIT_SHARES = {
+    "affirmation": .147, "daily-heading": .080, "daily": .140,
+    "core-heading": .060, "core-first": .115, "core-second": .115,
+    "core-third": .143, "support-heading": .040, "support": .160,
+}
+
+
 def _box(rect, band):
     l,t,r,b = rect
     y,end = EXACT_SLICES[band]
@@ -56,10 +65,15 @@ def _link(path, label, rect, band, attrs=""):
 
 def _section(name, body="", tag="div", heading=None):
     t,b=EXACT_SLICES[name]
+    spacer = ""
+    if name in FIT_SHARES:
+        spacer = (f'<div aria-hidden="true" class="mh-exact-spacer" data-after="{name}" '
+                  f'style="--mh-share:{FIT_SHARES[name]:.3f};'
+                  f'--mh-seam:url({ASSETS}fit-{b}.webp)"></div>')
     return (f'<{tag} class="mh-extract mh-extract-{name}" data-source-y="{t}">'
             f'<img src="{ASSETS}{name}.webp" width="1024" height="{b-t}" alt="" draggable="false">'
             + (f'<h2 class="am-master-sr">{heading}</h2>' if heading else "") +
-            body + f'</{tag}>')
+            body + f'</{tag}>' + spacer)
 
 
 def _cards(band, *keys):
@@ -165,11 +179,14 @@ def install_champagne(root: Path, source: Path):
     if len(aff)!=1 or len(count)!=1 or not stage.rstrip().endswith('</div>'):
         raise RuntimeError("Missing approved member-home dynamic fields")
     html=html[:start]+_render(aff[0],count[0])+html[end:]
-    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-exact-source-422e67a',html,count=1)
+    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-exact-viewport-422e67a',html,count=1)
     if n!=1:
         raise RuntimeError("Missing member-home stylesheet")
-    # Let the browser keep device chrome outside the artwork; do not pad or stretch the header.
-    html=html.replace("initial-scale=1,viewport-fit=cover", "initial-scale=1",1)
+    # Permit safe-area fills while keeping text and controls out of the insets.
+    html,n=re.subn(r'(<meta name="viewport" content="[^"]*initial-scale=1)(?:,viewport-fit=cover)?(")',
+                   r'\1,viewport-fit=cover\2',html,count=1)
+    if n!=1:
+        raise RuntimeError("Missing member-home viewport declaration")
     target=root/"static"/"member-home"/"garamond-master"
     exact = target / "exact"
     exact.mkdir(parents=True, exist_ok=True)

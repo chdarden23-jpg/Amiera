@@ -1,4 +1,15 @@
 {
+  "viewport_background_boundaries": [
+    343,
+    416,
+    667,
+    742,
+    863,
+    989,
+    1135,
+    1217,
+    1352
+  ],
   "source_sha256": "422e67aba012e0d7191800e8747ee80e96fb2699313990e73552604376d7086c",
   "source_dimensions": [
     1024,

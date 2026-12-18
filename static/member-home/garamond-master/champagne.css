@@ -56,3 +56,39 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
  overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important;
 }
+
+/* The untouched original slices keep their width-to-height ratios at every size.
+   Only noninteractive, edge-matched background strips absorb surplus phone height. */
+.mh-exact-home .mh-exact-spacer{display:none}
+@media(max-width:1024px){
+ html:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-exact-home){
+  box-sizing:border-box;
+  padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)!important;
+ }
+}
+@media(max-width:600px) and (orientation:portrait){
+ .mh-exact-home{
+  --mh-phone-block:100vh;
+  --mh-safe-top:env(safe-area-inset-top,0px);
+  --mh-safe-bottom:env(safe-area-inset-bottom,0px);
+ }
+ @supports(height:100dvh){
+  .mh-exact-home{--mh-phone-block:100dvh}
+ }
+ .mh-exact-home::before,.mh-exact-home::after{
+  content:"";display:block;width:100%;background-size:100% 100%;background-repeat:no-repeat;
+ }
+ .mh-exact-home::before{
+  height:var(--mh-safe-top);
+  background-image:url("/static/member-home/garamond-master/exact/fit-safe-top.webp");
+ }
+ .mh-exact-home::after{
+  height:var(--mh-safe-bottom);
+  background-image:url("/static/member-home/garamond-master/exact/fit-safe-bottom.webp");
+ }
+ .mh-exact-home .mh-exact-spacer{
+  display:block;pointer-events:none;width:100%;padding:0;margin:0;border:0;
+  height:calc(max(0px,var(--mh-phone-block) - var(--mh-safe-top) - var(--mh-safe-bottom) - 150cqw) * var(--mh-share));
+  background:var(--mh-seam) center / 100% 100% no-repeat;
+ }
+}
