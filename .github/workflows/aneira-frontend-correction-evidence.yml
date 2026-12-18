@@ -1,0 +1,43 @@
+name: ANEIRA isolated frontend correction evidence
+on:
+  push:
+    branches: [preview/aneira-frontend-corrections-20261218]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install isolated app and browser dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pillow playwright opencv-python-headless
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Capture actual original production revision
+        run: |
+          git fetch --depth=1 origin e25aff0e5f7a51031abc891fe41b9a257d139a7a
+          git worktree add --detach /tmp/aneira-original e25aff0e5f7a51031abc891fe41b9a257d139a7a
+          python tools/verify_frontend_corrections.py --repo /tmp/aneira-original --engine ${{ matrix.engine }} --out /tmp/aneira-evidence/before --baseline
+      - name: Capture and validate corrected candidate
+        if: always()
+        run: |
+          python -m py_compile aneira_checkin_freehand.py tools/verify_frontend_corrections.py
+          python tools/verify_frontend_corrections.py --repo "$PWD" --engine ${{ matrix.engine }} --out /tmp/aneira-evidence/after
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-correction-${{ matrix.engine }}
+          path: /tmp/aneira-evidence
+          if-no-files-found: warn
