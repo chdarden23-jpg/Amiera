@@ -82,36 +82,7 @@
  function goalMetric(r){const metrics=r.metrics||[];return metrics.find(m=>m.id===r.goal?.aai?.primary_metric_id&&m.progress?.display_percent!=null)||metrics.find(m=>m.progress?.display_percent!=null);}
  function moneyOrUnit(value,unit){const n=Number(value);if(value===null||value===undefined||!Number.isFinite(n))return String(value??'');if(/^(usd|\$|dollars?)$/i.test(unit||''))return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});return n.toLocaleString(undefined,{maximumFractionDigits:4})+(unit?' '+unit:'');}
  async function currentGoals(){
-  currentGoalMode();title('My Current Goals');if(!$('destination').querySelector('.cg-header'))currentHeader();
-  const create=a('Create New Goal',base+'/create-goal');create.className='cg-create';root.append(create);
-  const tabs=node('div',null,{class:'cg-tabs',role:'group','aria-label':'Filter goals'}), area=node('div',null,{class:'cg-list'});
-  append(root,tabs,area);const data=await read('/goals?local_date='+today());
-  let selected='active', expanded=null;const filters=[['active','Active'],['followup','Needs Follow-Up'],['completed','Completed']];
-  function render(){
-   tabs.replaceChildren();area.replaceChildren();
-   for(const [key,label] of filters){const b=node('button',label,{type:'button','aria-pressed':String(selected===key)});b.addEventListener('click',()=>{selected=key;expanded=null;render();});tabs.append(b);}
-   const rows=(data.goals||[]).filter(r=>selected==='followup'?followup(r):r.status===selected);
-   if(!rows.length){area.append(p('No goals in this view.','cg-empty'));return;}
-   if(!rows.some(r=>r.goal_id===expanded))expanded=rows[0].goal_id;
-   for(const r of rows){
-    const gid=r.goal_id, open=expanded===gid, card=node('article',null,{class:'cg-card'+(open?' cg-expanded':'')});
-    const head=node('div',null,{class:'cg-card-head'}), text=node('div'), target=targetLabel(r.goal?.target_date);
-    append(text,h(r.title),p(goalStatus(r)+(target?' · Target: '+target:''),'cg-meta'));head.append(text);
-    if(!open){const toggle=node('button','View Goal',{type:'button',class:'cg-expand','aria-expanded':'false'});toggle.addEventListener('click',()=>{expanded=gid;render();area.querySelector('.cg-expanded')?.scrollIntoView({block:'nearest'});});head.append(toggle);}
-    card.append(head);area.append(card);if(!open)continue;
-    const metric=goalMetric(r), percent=metric?metric.progress.display_percent:r.execution_percent;
-    if(percent!==null&&percent!==undefined&&Number.isFinite(Number(percent))){const v=Math.max(0,Math.min(100,Number(percent)));const track=node('div',null,{class:'cg-progress',role:'progressbar','aria-label':metric?'Measured goal outcome':'Milestone execution','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.round(v)});append(track,node('span',null,{class:'cg-progress-fill',style:'width:'+v+'%'}),node('strong',Math.round(v)+'%',{class:'cg-percent'}));card.append(track);}
-    const summary=node('div',null,{class:'cg-summary'});if(metric&&metric.current!=null&&metric.target!=null)summary.append(p(moneyOrUnit(metric.current,metric.unit)+' of '+moneyOrUnit(metric.target,metric.unit)));else summary.append(p(percent==null?'Progress not yet measured':(metric?'Measured outcome':'Milestone execution')));summary.append(p(r.milestones_completed+' of '+r.milestones_total+' milestones complete'));card.append(summary);
-    const next=r.eligible_actions?.[0]?.title||r.next_milestone?.title||(r.status==='completed'?'Goal completed.':r.milestones_total>0&&r.milestones_completed===r.milestones_total?'Review your achievement and confirm completion.':'No next action recorded.');
-    const nextLine=p('', 'cg-next');append(nextLine,node('strong','Next action: '),node('span',next));card.append(nextLine);
-    const controls=node('div',null,{class:'cg-controls'});
-    const links=[['View / Update Milestones',goalView(gid,'milestones')],['View / Reassess Strategy',base+'/strategy/'+esc(gid)],['View Overview',goalView(gid,'overview')],['View / Manage Routines',goalView(gid,'routines')],['Add / View Notes',goalView(gid,'notes')],['Daily Check-Off Steps',goalView(gid,'daily')]];
-    for(const [label,href] of links){const link=a(label,href);link.className='cg-control';controls.append(link);}card.append(controls);
-    const manage=node('div',null,{class:'cg-manage'});
-    if(r.status!=='completed'){append(manage,a('Edit Goal',goalView(gid,'edit')),a('Complete Goal',goalView(gid,'complete')));}
-    const del=textbtn('Delete Goal',async()=>{if(!confirm('Delete this goal and its goal-specific records? Independent routines and check-ins will be retained.'))return;await req(api+'/goals/'+esc(gid),'DELETE');await currentGoals();});manage.append(del);card.append(manage);
-   }
-  }render();
+  title('My Current Goals');return window.AneiraLockedGoals({base,api,root,status,read,req,today,esc});
  }
  function overviewValue(container,label,value){if(value===null||value===undefined||value==='')return;append(container,h(label,3),Array.isArray(value)?list(value.map(x=>typeof x==='string'?x:JSON.stringify(x))):p(typeof value==='boolean'?(value?'Yes':'No'):value));}
  async function goalReport(gid,view){

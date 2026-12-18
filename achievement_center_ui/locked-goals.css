@@ -1,0 +1,27 @@
+/* The owner-supplied master is the graphical authority. All coordinates are source pixels.
+   The image uses a single intrinsic aspect ratio; no CSS redraw or global scaling. */
+body.ac-locked-goals{background:#efb8b4 url('/achievement-center/assets/my-current-goals-edge.png') center bottom/100% 1px repeat-y!important;margin:0!important;min-height:100dvh}
+body.ac-locked-goals .achievement-shell{max-width:1024px!important;background:#efb8b4 url('/achievement-center/assets/my-current-goals-edge.png') center bottom/100% 1px repeat-y!important;box-shadow:none!important;min-height:100dvh;overflow:visible!important}
+body.ac-locked-goals #destination{padding:0!important;min-height:100dvh!important;box-sizing:border-box}
+body.ac-locked-goals #destination>.back,body.ac-locked-goals #page-title,body.ac-locked-goals .cg-header,body.ac-locked-goals .achievement-shell>.approved-art,body.ac-locked-goals .achievement-shell>.ac-home-nav,body.ac-locked-goals .achievement-shell>.bottom-navigation{display:none!important}
+body.ac-locked-goals #page-content{padding:0!important;width:100%;max-width:none!important}
+body.ac-locked-goals #page-status:not(:empty){position:relative;margin:0!important;padding:8px 12px;font-size:16px;min-height:0}
+body.ac-locked-goals .lg-stage{position:relative;container-type:inline-size;aspect-ratio:2/3;width:min(100%,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 2 / 3));margin:env(safe-area-inset-top,0px) auto env(safe-area-inset-bottom,0px);font-family:ACGaramond,Garamond,Georgia,serif;color:#740c28;isolation:isolate}
+.lg-stage .lg-art,.lg-stage .lg-overlay{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+.lg-stage .lg-art{z-index:0}.lg-stage .lg-overlay{z-index:1}
+.lg-stage .lg-field,.lg-stage .lg-hit,.lg-stage .lg-fill,.lg-stage .lg-tab-pill,.lg-stage .lg-more,.lg-stage .lg-empty{position:absolute;box-sizing:border-box;margin:0;padding:0;z-index:2}
+.lg-stage .lg-field{display:flex;align-items:center;justify-content:flex-start;font-size:3.3cqw;line-height:1.03;overflow-wrap:anywhere;white-space:normal;min-width:0;min-height:0}
+.lg-stage .lg-title{font-size:4.45cqw;font-weight:700;font-style:italic;line-height:1.03}
+.lg-stage .lg-collapsed-title{font-size:3.85cqw;font-weight:700;line-height:1.05}
+.lg-stage .lg-centered{justify-content:center;text-align:center}
+.lg-stage .lg-percent{font-size:4.1cqw;font-style:italic;font-weight:700}
+.lg-stage .lg-hit{appearance:none;display:block;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;text-decoration:none!important;min-height:0!important;min-width:0!important;border-radius:0!important;cursor:pointer;z-index:4;touch-action:manipulation;font-size:0!important;white-space:normal}
+.lg-stage .lg-hit:focus-visible{outline:2px solid #8c1233;outline-offset:1px;border-radius:5px!important}
+.lg-stage .lg-fill{background:url('/achievement-center/assets/my-current-goals-fill.png') center/100% 100% no-repeat;z-index:2}
+.lg-stage .lg-tab-pill{background:url('/achievement-center/assets/my-current-goals-pill.png') center/100% 100% no-repeat;z-index:2}
+.lg-stage .lg-tab-label{font-size:3.1cqw;font-weight:700;justify-content:center;text-align:center;z-index:3}
+.lg-stage .lg-tab-label.selected{color:#fff4db}
+.lg-stage .lg-more{z-index:3;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-snap-type:y proximity}
+.lg-stage .lg-more-item{position:relative;aspect-ratio:1024/190;scroll-snap-align:start;background:url('/achievement-center/assets/my-current-goals-collapsed.png') center/100% 100% no-repeat}
+.lg-stage .lg-empty{display:grid;place-items:center;text-align:center;background:url('/achievement-center/assets/my-current-goals-empty-surface.png') center/100% 100%;font:600 4.2cqw/1.15 ACGaramond,Garamond,Georgia,serif;z-index:3;padding:4cqw}
+.lg-stage .lg-field[data-overflow=true]{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;align-items:flex-start}
