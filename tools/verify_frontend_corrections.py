@@ -86,6 +86,10 @@ with sync_playwright() as pw:
             if w<1200:
                 check(fit(report["home"]["footer"],v),"home footer outside visible viewport",report)
                 check(v["docHeight"]<=v["h"]+1,"home height conflict: "+str(v["docHeight"]-v["h"])+" CSS pixels",report)
+                for card in home.locator("[data-home-tool]").all():
+                    key=card.get_attribute("data-home-tool")
+                    check(fit(measure(page, f'[data-home-tool="{key}"]'),v),"card outside viewport: "+key,report)
+                    check(card.evaluate("""e=>{const r=e.getBoundingClientRect(),t=e.querySelector('.mh-mobile-copy').getBoundingClientRect();return t.top>=r.top-1&&t.bottom<=r.bottom+1&&t.left>=r.left-1&&t.right<=r.right+1}"""),"card description overflow: "+key,report)
             snap(page,tag+"-home")
             page.goto(url+"/dashboard/daily-check-in",wait_until="networkidle")
             page.locator("#daily-form").wait_for()
@@ -101,6 +105,7 @@ with sync_playwright() as pw:
                 check(fit(boxes["#submit"],v),"submit not entirely visible",report)
                 check(boxes["#reflection"]["bottom"]<=boxes["#submit"]["y"]+1,"submit overlaps reflection",report)
                 check(boxes[".checkin-fields"]["scrollHeight"]<=boxes[".checkin-fields"]["clientHeight"]+1,"internal form overflow",report)
+                check(v["docHeight"]<=v["h"]+1,"checkin document overflow: "+str(v["docHeight"]-v["h"])+" CSS pixels",report)
             snap(page,tag+"-checkin")
             page.locator('[data-feeling="Calm"]').click()
             for modal,opener,choice in [("feelings-dialog",".feelings-open","[data-feeling='Proud']"),("focus-dialog",".focus-open","[data-focus='Learning']")]:
@@ -148,5 +153,8 @@ with sync_playwright() as pw:
     browser.close()
 (a.out/"metrics.json").write_text(json.dumps({"reports":reports,"failures":failures,"mode":"isolated authenticated app; emulated browser viewport, not physical Safari"},indent=2))
 print(json.dumps({"engine":a.engine,"baseline":a.baseline,"failures":failures},indent=2))
+for report in reports:
+    if report.get("failures"):
+        print("MEASUREMENTS",json.dumps({"size":report["size"],"home":{k:{kk:vv for kk,vv in val.items() if kk!="background"} for k,val in report.get("home",{}).items()},"mirror":[{k:v for k,v in box.items() if k!="background"} for box in report.get("mirror",{}).get("texts",[])],"checkin_viewport":report.get("checkin",{}).get("viewport")},separators=(",",":")))
 server.should_exit=True
 if failures and not a.baseline:sys.exit(1)

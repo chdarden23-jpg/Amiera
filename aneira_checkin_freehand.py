@@ -282,6 +282,39 @@ function renderAffirmation(raw){
     el.append(header,paragraph);
   }
 }
+/* Fit only the live text inside its existing artwork rectangles. The approved
+   tablet font, color, weight and composition are unchanged wherever they fit. */
+(()=>{
+  const result=document.getElementById('result');
+  if(!result)return;
+  function fitMirrorCopy(){
+    if(result.hidden||!result.getBoundingClientRect().width)return;
+    const root=result.querySelector('#affirmation');
+    if(!root)return;
+    const paragraphs=[...root.querySelectorAll('.aneira-v2-text')];
+    for(const node of paragraphs.length?paragraphs:[root]){
+      node.style.removeProperty('font-size');
+      const natural=parseFloat(getComputedStyle(node).fontSize);
+      if(!Number.isFinite(natural)||!node.clientHeight)continue;
+      const fits=()=>node.scrollHeight<=node.clientHeight+1&&node.scrollWidth<=node.clientWidth+1;
+      if(fits())continue;
+      let lo=Math.min(natural,10.5), hi=natural;
+      node.style.setProperty('font-size',lo+'px','important');
+      if(!fits())continue; // historical oversized entries retain native scroll access
+      for(let i=0;i<10;i++){
+        const mid=(lo+hi)/2;
+        node.style.setProperty('font-size',mid+'px','important');
+        if(fits())lo=mid;else hi=mid;
+      }
+      node.style.setProperty('font-size',Math.floor(lo*100)/100+'px','important');
+    }
+  }
+  new MutationObserver(fitMirrorCopy).observe(result,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  new ResizeObserver(fitMirrorCopy).observe(result);
+  document.fonts.ready.then(fitMirrorCopy);
+  window.addEventListener('resize',fitMirrorCopy);
+  fitMirrorCopy();
+})();
 """
 
 
