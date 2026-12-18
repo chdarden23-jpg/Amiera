@@ -88,7 +88,7 @@ def run():
             for i in range(4):visible(page,f".lg-live-actions a:nth-child({i+1})")
             shot("goals")
             goto("/create-goal")
-            expect(page.get_by_label("What would you like to achieve?",exact=True)).to_be_visible()
+            expect(page.get_by_role("textbox",name="What would you like to achieve?",exact=True)).to_be_visible()
             fit(page,"intake",w,h)
             visible(page,"textarea.ac-question-input").fill("Launch my app")
             visible(page,"#page-content .primary").click()
