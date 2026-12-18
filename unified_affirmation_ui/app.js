@@ -49,6 +49,18 @@
     for(const c of $(k).querySelectorAll("[data-value]"))c.setAttribute("aria-pressed",String(choices.has(c.dataset.value)));
     selectionSummary(k);},
   generate:()=>generate(true),
+  async saveDeck(){
+    if(!session?.id||!session.cards?.length)throw Error("Generate your affirmations first.");
+    const current=session;
+    const saved=await api("affirmation-vault");
+    const types=new Set((saved.cards||[]).filter(card=>card.source_calibration===current.id).map(card=>card.card_type));
+    for(const card of current.cards){
+      if(types.has(card.type))continue;
+      await api("affirmation-vault","POST",{calibration_id:current.id,card_type:card.type});
+    }
+    await loadVault();
+  },
+  printDeck(){printCards(session?.cards||[]);},
   openResults(i){openPanel("results");const cards=$("cards").querySelectorAll(".card-unit");if(i!=null&&cards[i]){cards[i].scrollIntoView({block:"nearest"});cards[i].querySelector("button")?.focus();}},
  });
  async function init(){try{const data=await api("affirmation-unified/catalog");machineCatalog=data.machine;for(const k of Object.keys(selected))groups(k,{"Affirmation Machine":machineCatalog[k],...Object.fromEntries(Object.entries(data[k]).map(([label,values])=>[label,values.filter(value=>!machineCatalog[k].includes(value))]))});$("generate").disabled=false;document.dispatchEvent(new Event("am-ready"));}catch(e){status(e.message);document.dispatchEvent(new CustomEvent("am-failure",{detail:e.message}));}await loadVault();}

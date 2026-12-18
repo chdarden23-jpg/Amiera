@@ -41,6 +41,10 @@ def test_machine_markup_keeps_vault_controls_and_original_form(tmp_path, monkeyp
     for marker in ('id="affirmation-form"','id="results"','id="vault"','id="record"','id="print-vault"','id="download-vault"'):
         assert actual.count(marker)==original.count(marker)==1
     assert actual.count('id="am-machine"')==actual.count('id="am-tools"')==1
+    assert actual.count('class="am-results-actions"')==actual.count('id="am-card-dialog"')==1
+    assert '</dialog><div id="print-root" aria-hidden="true"></div></body>' in actual
+    for label in ("Generate More", "Save to Vault", "Print"):
+        assert f">{label}</button>" in actual
     assert (tmp_path/"static/affirmation-machine/release-ready.json").is_file()
 
 def test_production_keeps_existing_interface_until_live_provider_check_passes(tmp_path,monkeypatch):

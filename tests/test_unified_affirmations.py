@@ -58,3 +58,52 @@ def test_affirmations_use_the_shared_gemini_connection_with_scoped_recovery(monk
     assert seen["model_candidates"] == ("gemini-3.5-flash-lite","gemini-3.8-flash")
     assert seen["retry"] is True
     assert seen["payload"]["systemInstruction"]["parts"][0]["text"] == "existing engine instructions"
+
+
+def test_python_plan_preserves_mixed_feelings_and_combines_needs_with_direction():
+    from aneira_unified_affirmations import build_card_plan
+    data={"feelings":["Betrayed","Hopeful","Exhausted"],"needs":["Reassurance","Rest","Independence"],
+          "desired":["Capable","Peaceful"],"feeling_text":""}
+    plan=build_card_plan(data)
+    assert plan["reported_feeling_signals"]==["hurt_or_mistrust","low_energy","existing_strength"]
+    assert {"intact_worth","rest_without_earning","agency_and_rest","keep_mixed_feelings"} <= plan["bridges"].keys()
+    assert plan["desired_capacity_signals"]==["agency","rest_or_steadiness"]
+    assert [c["type"] for c in plan["cards"]]==["reality","mantra","standard"]
+    assert all("text" not in c for c in plan["cards"]) # No prewritten cards.
+
+
+def test_positive_only_custom_and_optional_checkin_are_not_confused():
+    from aneira_unified_affirmations import build_card_plan
+    upbeat={"feelings":["Happy","Proud"],"needs":["Recognition of progress"],"desired":["Inspired"]}
+    assert list(build_card_plan(upbeat)["bridges"])==["build_on_existing_strength"]
+    assert "checkin_stress_strength" in build_card_plan(upbeat,{"stress":9})["bridges"]
+    custom={"feeling_text":"I am not betrayed and I am happy.","need_text":"I need reassurance","desired_text":"ready and capable"}
+    assert "hurt_or_mistrust" not in build_card_plan(custom)["reported_feeling_signals"]
+    assert build_card_plan(custom)["stated_need_signals"]==["worth_or_validation"]
+    assert build_card_plan(custom)["desired_capacity_signals"]==["agency"]
+
+
+def test_model_receives_coded_plan_and_echo_retries_without_repeating_leak():
+    captured=[]
+    inputs={"feelings":["Insecure"],"needs":["Self-trust"],"desired":["Confident"],
+            "feeling_text":"My supervisor compared my work to my neighbor at yesterday's team meeting."}
+    leaked=[{"type":"reality","text":"I am grounded even though my supervisor compared my work to my neighbor at yesterday's team meeting."},*CARDS[1:]]
+    def gen(system,data):
+        captured.append((system,dict(data)))
+        return payload(leaked if len(captured)==1 else CARDS)
+    revised=synthesize(inputs,[],None,generate=gen)
+    assert revised==CARDS
+    assert "intact_worth" in captured[0][1]["aneira_card_plan"]["bridges"]
+    assert "echoed private wording" in captured[1][1]["revision_instruction"]
+    assert "supervisor" not in captured[1][1]["revision_instruction"]
+    assert "Follow the application-owned ANEIRA card plan" in captured[0][0]
+
+
+def test_rejects_conditioned_rest_and_false_safety_before_saving():
+    from aneira_unified_affirmations import build_card_plan, enforce_shaping_rules
+    data={"feelings":["Exhausted"],"needs":["Rest"],"desired":["Secure"]}
+    plan=build_card_plan(data)
+    with pytest.raises(ValueError,match="conditional"):
+        enforce_shaping_rules([{"text":"I am entitled to rest only after I finish every responsibility."}],data,plan)
+    with pytest.raises(ValueError,match="certainty"):
+        enforce_shaping_rules([{"text":"I am completely safe and nothing can hurt me, no matter what happens."}],data,plan)

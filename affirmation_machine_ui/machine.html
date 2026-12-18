@@ -14,7 +14,6 @@
     <a class="am-hit am-home" href="/dashboard/">Home</a>
     <a class="am-hit am-account" href="/my-account">My Account</a>
     <button class="am-hit am-tools-open" type="button" aria-label="Open Affirmations and Vault tools">ANEIRA</button>
-    <button class="am-hit am-tools-final" type="button" aria-label="Open Affirmations and Vault tools" hidden>Your personalized affirmations are ready</button>
     <form id="am-form">
       <button class="am-hit am-first-dot am-back" type="button" data-go="1" aria-label="Go back to how you feel" hidden></button>
       <button class="am-hit am-second-dot am-back" type="button" data-go="2" aria-label="Go back to what you need" hidden></button>
@@ -35,5 +34,17 @@
     </div>
     <div class="am-flash" aria-hidden="true"></div>
   </main>
-  <div class="am-pad am-pad-bottom"><div class="am-notice" role="status" aria-live="polite"></div></div>
+  <div class="am-pad am-pad-bottom">
+    <div class="am-notice" role="status" aria-live="polite"></div>
+    <nav class="am-results-actions" aria-label="Affirmation actions" hidden>
+      <a href="/dashboard/">Home</a>
+      <button type="button" class="am-more">Generate More</button>
+      <button type="button" class="am-save">Save to Vault</button>
+      <button type="button" class="am-print">Print</button>
+    </nav>
+  </div>
 </div>
+<dialog class="am-card-dialog" id="am-card-dialog" aria-label="Your affirmation">
+  <div class="am-preview-card"><p></p></div>
+  <button type="button" class="am-preview-close">Close</button>
+</dialog>

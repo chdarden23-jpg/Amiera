@@ -7,6 +7,10 @@
  const baked=[6,1,6], art="/static/affirmation-machine/";
  const input=root.querySelector("#am-input"), choices=root.querySelector(".am-choices"), go=root.querySelector(".am-next"), title=root.querySelector("#am-title"), notice=root.querySelector(".am-notice");
  const deck=root.querySelector(".am-deck"), tools=document.getElementById("am-tools");
+ const actions=root.querySelector(".am-results-actions"), more=actions.querySelector(".am-more");
+ const save=actions.querySelector(".am-save"), print=actions.querySelector(".am-print");
+ const preview=document.getElementById("am-card-dialog"), previewCard=preview.querySelector(".am-preview-card");
+ let previewOpener=null, saving=false;
  const first=root.querySelector(".am-first-dot"),second=root.querySelector(".am-second-dot");
  const recovery=root.querySelector(".am-recovery"), retry=recovery.querySelector(".am-retry"), edit=recovery.querySelector(".am-edit");
  let step=1, busy=false, values=null, lastFocus=null;
@@ -41,16 +45,16 @@
  }
  function show(target,focus=true){
    step=target;root.dataset.state=String(target); title.textContent=titles[target-1];recovery.hidden=true;
-   form.hidden=target>3;deck.hidden=target!==5;
-   root.querySelector(".am-tools-final").hidden=target!==5;
+   form.hidden=target>3;deck.hidden=target!==5;actions.hidden=target!==5;
    for(const e of root.querySelectorAll(".am-home,.am-account,.am-tools-open"))e.hidden=target===5;
    first.hidden=target<2||target>3;second.hidden=target!==3;
    draw();if(focus)title.focus({preventScroll:true});
  }
  function results(result){
+   save.disabled=false;save.textContent="Save to Vault";report("");
    for(const [i,card] of [...deck.children].entries()){
      const c=result.cards[i]; const label=card.querySelector("span");
-     label.textContent=c.text;card.setAttribute("aria-label",c.text+" Open card actions");
+     label.textContent=c.text;card.setAttribute("aria-label",c.text+" Read full card");
      // The engine allows 35–240 characters. Expand neither the card nor its frame.
      const size=c.text.length>186?2.25:c.text.length>145?2.55:c.text.length>105?2.88:3.27;
      card.style.setProperty("--am-card-font",size+"cqw");
@@ -75,8 +79,28 @@
  document.getElementById("am-tools-close").onclick=()=>tools.close();
  tools.addEventListener("close",()=>{draw();lastFocus?.focus({preventScroll:true});});
  tools.addEventListener("click",e=>{if(e.target===tools)tools.close();});
- for(const el of root.querySelectorAll(".am-tools-open,.am-tools-final"))el.onclick=()=>openTools(el,step===5?0:undefined);
- for(const [i,card] of [...deck.children].entries())card.onclick=()=>openTools(card,i);
+ for(const el of root.querySelectorAll(".am-tools-open"))el.onclick=()=>openTools(el,step===5?0:undefined);
+ for(const card of deck.children)card.onclick=()=>{
+   previewOpener=card;
+   previewCard.dataset.number=card.dataset.number;
+   const copy=card.querySelector("span").textContent;
+   previewCard.querySelector("p").textContent=copy;
+   previewCard.style.setProperty("--am-preview-font",copy.length>170?"1.02rem":copy.length>115?"1.15rem":"1.35rem");
+   preview.showModal();
+ };
+ preview.querySelector(".am-preview-close").onclick=()=>preview.close();
+ preview.addEventListener("close",()=>previewOpener?.focus({preventScroll:true}));
+ preview.addEventListener("click",e=>{if(e.target===preview)preview.close();});
+ more.onclick=()=>{if(step===5&&!saving)void generateMachine();};
+ print.onclick=()=>{if(step===5)old.printDeck();};
+ save.onclick=async()=>{
+   if(saving||step!==5||save.disabled)return;
+   saving=true;save.disabled=true;more.disabled=true;report("");
+   save.textContent="Saving…";
+   try{await old.saveDeck();save.textContent="Saved";report("All three affirmations saved to your Vault.");}
+   catch(e){save.disabled=false;save.textContent="Save to Vault";report(e.message||"Could not save right now. Try again.");}
+   finally{saving=false;more.disabled=false;}
+ };
  first.onclick=()=>{report("");show(1);};second.onclick=()=>{report("");show(2);};
  input.addEventListener("input",()=>{if(step<=3)old.setCustom(axe[step-1],input.value);report("");});
  async function generateMachine(){

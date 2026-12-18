@@ -139,7 +139,7 @@ def install_affirmation_machine(root, app=None, verify_live=None):
     positions={
         ".am-question-art":QUESTION_WINDOW,".am-chamber":CHAMBER_WINDOW,".am-home":(76,341,238,386),
         ".am-account":(470,341,638,386),".am-tools-open":(214,1179,505,1239),
-        ".am-tools-final":(176,408,536,604),".am-input":(115,942,596,989),
+        ".am-input":(115,942,596,989),
         ".am-next":(110,1007,600,1098),".am-first-dot":(241,528,283,570),".am-second-dot":(334,528,376,570),
     }
     for i,rect in enumerate(HITS,1):
@@ -155,7 +155,10 @@ def install_affirmation_machine(root, app=None, verify_live=None):
         raise RuntimeError("Affirmation tools layout contract changed")
     legacy=legacy.replace("</head>",'<link rel="stylesheet" href="/static/affirmation-machine/machine.css"><script defer src="/static/affirmation-machine/machine.js"></script></head>',1)
     legacy=legacy.replace('<body class="unified-body">','<body class="unified-body am-body">'+(UI/"machine.html").read_text(encoding="utf-8")+'<dialog id="am-tools" aria-label="Affirmations and Vault tools"><button class="am-close" id="am-tools-close" type="button">Close</button>',1)
-    legacy=legacy.replace("</body>","</dialog></body>",1)
+    print_root='<div id="print-root" aria-hidden="true"></div>'
+    if legacy.count(print_root)!=1:
+        raise RuntimeError("Affirmation artwork print contract changed")
+    legacy=legacy.replace(print_root,"",1).replace("</body>","</dialog>"+print_root+"</body>",1)
     def activate():
         pending=html.with_suffix(".new")
         pending.write_text(legacy,encoding="utf-8")

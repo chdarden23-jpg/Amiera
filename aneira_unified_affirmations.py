@@ -67,6 +67,150 @@ def normalized_input(p):
         out[field]=custom
     return out
 
+# The application, not the writing model, selects the framing and card jobs.
+# These names describe aspects of the answer, not the member or a diagnosis.
+PLAN_VERSION = "aneira-three-axis-v1"
+FEELING_RULES = {
+    "hurt_or_mistrust": ("Betrayed", "Rejected", "Misunderstood", "Unappreciated", "Guarded", "Hurt"),
+    "self_doubt_or_shame": ("Insecure", "Ashamed", "Guilty", "Powerless", "Discouraged", "Uncertain", "Confused"),
+    "pressure_or_fear": ("Overwhelmed", "Anxious", "Restless", "Stressed", "Tense", "Afraid", "Frustrated", "Angry", "Foggy"),
+    "low_energy": ("Exhausted", "Emotionally drained", "Burned out", "Unmotivated", "Stuck", "Numb"),
+    "loss_or_distance": ("Grieving", "Sad", "Lonely", "Disconnected", "Disappointed", "Vulnerable", "Jealous"),
+    "existing_strength": (*FEELINGS["Strength & joy"], "Happy"),
+}
+NEED_RULES = {
+    "worth_or_validation": (*NEEDS["Identity & worth"], "Reassurance", "Encouragement", "Understanding", "Self-worth"),
+    "self_direction": (*NEEDS["Strength & agency"], "Clarity", "Confidence", "Strength", "Direction", "Focus", "Discipline"),
+    "rest_or_stability": ("Permission to rest", "Rest", "Peace", "Emotional security", "Inner stability", "Patience with myself"),
+    "connection": ("Belonging", "Support", "Connection"),
+    "growth": NEEDS["Growth & fulfillment"],
+}
+DESIRED_RULES = {
+    "agency": (*DESIRED["Strength & autonomy"], "Powerful", "In Control", "Free"),
+    "worth_or_connection": DESIRED["Worth & belonging"],
+    "rest_or_steadiness": tuple(x for x in DESIRED["Stability & restoration"] if x!="Free"),
+    "growth": (*DESIRED["Joy & growth"], "Focused"),
+}
+# Direct expressions are used only for an affinity from the member's own
+# wording, not for diagnosing a cause or overriding their selected options.
+CUSTOM_RULES = {
+    "feelings": {
+        "hurt_or_mistrust": r"betray(?:ed|al)?|mistrust|lied to",
+        "self_doubt_or_shame": r"worthless|unworthy|not enough|self[- ]doubt|ashamed",
+        "pressure_or_fear": r"overwhelmed|anxious|too much|overloaded",
+        "low_energy": r"exhausted|drained|burnt out|burned out|tired",
+        "loss_or_distance": r"grieving|mourning|lonely|left out",
+        "existing_strength": r"hopeful|proud|grateful|encouraged",
+    },
+    "needs": {
+        "worth_or_validation": r"validation|reassurance|self[- ]worth|feel seen",
+        "self_direction": r"boundaries|boundary|clarity|trust myself|make my own decisions",
+        "rest_or_stability": r"rest|slow down|recover energy|emotional security",
+        "connection": r"belonging|support|connection",
+        "growth": r"progress|momentum|purpose",
+    },
+    "desired": {
+        "agency": r"strong|capable|independent|empowered|in control",
+        "worth_or_connection": r"worthy|deserving|loved|connected",
+        "rest_or_steadiness": r"calm|steady|grounded|rested|peaceful|secure",
+        "growth": r"inspired|hopeful|motivated|joyful",
+    },
+}
+
+
+def _rule_matches(values, note, groups, custom):
+    chosen = {v.casefold().strip() for v in values}
+    selected = [name for name, labels in groups.items() if chosen.intersection(x.casefold() for x in labels)]
+    # An explicit selection outranks a lexical hint. Negated or ambiguous
+    # notes still go to Gemini as data but do not get a direction from Python.
+    if not re.search(r"\b(?:not|never|no longer|don't|didn't|isn't|wasn't)\b", note, re.I):
+        selected.extend(name for name, pattern in custom.items()
+                        if name not in selected and re.search(r"\b(?:"+pattern+r")\b", note, re.I))
+    return selected
+
+
+def build_card_plan(inputs, checkin=None):
+    """Combine reported state, need and desired direction without prescribing feelings."""
+    f,n,d = (_rule_matches(inputs.get(axis,()), inputs.get(field,""), groups, CUSTOM_RULES[axis])
+             for axis,field,groups in (("feelings","feeling_text",FEELING_RULES),
+                                        ("needs","need_text",NEED_RULES),
+                                        ("desired","desired_text",DESIRED_RULES)))
+    facts = []
+    if isinstance(checkin,dict):
+        # The caller supplies this data only when the member explicitly opts in.
+        for key in ("energy","stress","clarity"):
+            value = checkin.get(key)
+            if type(value) in (int,float) and 0<=value<=10:
+                facts.append((key,value))
+    scores = dict(facts)
+    directions = {}
+    if "hurt_or_mistrust" in f or "self_doubt_or_shame" in f:
+        directions["intact_worth"] = "Separate personal worth from another person's conduct, appraisals, or external validation."
+    if "pressure_or_fear" in f:
+        directions["credible_capacity"] = "Speak to believable capacity or choice that can coexist with pressure; do not claim the pressure is gone."
+    if "low_energy" in f or "rest_or_stability" in n:
+        directions["rest_without_earning"] = "Rest and steadiness are legitimate now, not rewards that have to be earned through productivity."
+    if "existing_strength" in f:
+        directions["build_on_existing_strength"] = "Use strengths already reported; do not recast hope, pride, connection or joy as distress."
+    if "existing_strength" in f and len(f)>1:
+        directions["keep_mixed_feelings"] = "Hold both the difficult and the positive reports without canceling either or calling them contradictory."
+    if "loss_or_distance" in f:
+        directions["connection_without_promises"] = "Keep dignity and openness to connection without fixing grief, promising another person's response or imposing a timeline."
+    if "self_direction" in n and "rest_or_stability" in n:
+        directions["agency_and_rest"] = "Agency and rest can coexist; ownership of pace is not an instruction to do more."
+    if "connection" in n and "agency" in d:
+        directions["connection_and_autonomy"] = "Allow support and independence to coexist; neither cancels the other."
+    if "rest_or_steadiness" in d and ("pressure_or_fear" in f or "low_energy" in f):
+        directions["desired_is_not_a_fact"] = "Use the desired steadiness as a direction, not a claim that it is already felt."
+    if scores.get("energy",10)<=4 and scores.get("clarity",0)>=7:
+        directions["checkin_energy_clarity"] = "If relevant, make room for clear thinking and limited energy together; neither invalidates the other."
+    if scores.get("stress",0)>=7 and "existing_strength" in f:
+        directions["checkin_stress_strength"] = "If relevant, hold reported stress alongside existing strength; do not override what the member just said."
+    return {
+        "ruleset": PLAN_VERSION,
+        "reported_feeling_signals": f,
+        "stated_need_signals": n,
+        "desired_capacity_signals": d,
+        "bridges": directions,
+        "cards": [
+            {"type":"reality", "purpose":"Reframe the present state through intact identity, worth or values; account for the stated need."},
+            {"type":"mantra", "purpose":"Write one concise, memorable line of credible first-person capacity toward the chosen desired state."},
+            {"type":"standard", "purpose":"Express the underlying need as an internal standard or permission the member owns, with no assignment, advice or outside approval."},
+        ],
+        "source_order": "Current member selections and words first; reported Check-In data is optional context, not a verdict. Do not infer unstated causes.",
+    }
+
+
+def _words(text):
+    return re.findall(r"[a-z]+(?:'[a-z]+)?",text.casefold().replace("’","'"))
+
+
+def _window(words, width=7):
+    return set(zip(*(words[i:] for i in range(width)))) if len(words)>=width else set()
+
+
+def enforce_shaping_rules(cards, inputs, plan):
+    """Reject identifiable leakage, invalidation or claims before saving a deck."""
+    private = set()
+    for key in ("feeling_text","need_text","desired_text"):
+        private |= _window(_words(inputs.get(key,"")))
+    for card in cards:
+        text = card["text"]
+        if private.intersection(_window(_words(text))):
+            raise ValueError("echoed private wording")
+        if re.search(r"https?://|\b[\w.+-]+@[\w.-]+\.\w+\b|(?:\+?\d[\s().-]*){7,}",text,re.I):
+            raise ValueError("exposed contact details")
+        if re.search(r"\b(?:completely safe|guaranteed|nothing can hurt me|always in control|never (?:afraid|anxious|sad|overwhelmed|hurt))\b",text,re.I):
+            raise ValueError("unsupported certainty")
+        if re.fullmatch(r"I am (?:strong|worthy|powerful|beautiful|enough|amazing)(?:[, ]+(?:and )?(?:strong|worthy|powerful|beautiful|enough|amazing))*[.!]?",text,re.I):
+            raise ValueError("generic self-praise")
+    if "rest_without_earning" in plan["bridges"] and any(re.search(
+        r"\b(?:earn(?:ed|ing)?|deserve)\b.{0,30}\brest\b.{0,15}\b(?:after|once|when)\b|\brest\b.{0,18}\b(?:only after|not until)\b",card["text"],re.I
+    ) for card in cards):
+        raise ValueError("made rest conditional on performance")
+    return cards
+
+
 def tokens(s):
     return set(re.findall(r"[a-z]+",s.casefold()))-{"i","am","a","the","and","of","to","my","in","with","for","that"}
 
@@ -100,13 +244,18 @@ def provider(system,prompt,models=MACHINE_MODELS):
     if candidate.get("finishReason") not in (None,"STOP"): raise ValueError("Incomplete response")
     return "".join(p.get("text","") for p in candidate.get("content",{}).get("parts",[]) if not p.get("thought"))
 
-def synthesize(inputs,prior,checkin,generate=provider,legacy_similarity=similarity):
-    prompt={**inputs,"previous_wording_to_avoid":prior,"authorized_checkin":checkin}
+def synthesize(inputs,prior,checkin,generate=provider,legacy_similarity=similarity,plan=None):
+    plan=build_card_plan(inputs,checkin) if plan is None else plan
+    prompt={**inputs,"aneira_card_plan":plan,"previous_wording_to_avoid":prior,"authorized_checkin":checkin}
+    system=SYSTEM+" Follow the application-owned ANEIRA card plan. Use its relevant bridges across the deck, not as phrases to copy. Each card has a separate job. Do not print the plan, rules, or internal labels."
     for attempt in range(2):
         try:
-            return validate_cards(generate(SYSTEM,prompt),prior,legacy_similarity)
-        except (ValueError,TypeError,KeyError,IndexError):
-            prompt["revision_instruction"]="Return three new distinct compliant first-person sentences; previous response did not pass validation."
+            return enforce_shaping_rules(validate_cards(generate(system,prompt),prior,legacy_similarity),inputs,plan)
+        except (ValueError,TypeError,KeyError,IndexError) as exc:
+            # A known rule name is safe to send; never send rejected output or raw exception details.
+            rule=str(exc)
+            known={"echoed private wording","exposed contact details","unsupported certainty","generic self-praise","made rest conditional on performance","repetitive wording","prohibited wording"}
+            prompt["revision_instruction"]="Return three new distinct compliant first-person sentences. Correct: "+(rule if rule in known else "format or wording")+"."
         except Exception:
             LOG.warning("Affirmation provider unavailable")
             raise HTTPException(503,"Affirmation generation is temporarily unavailable. Your selections are still here.") from None
@@ -154,7 +303,8 @@ def install(app,root):
             r=engine._today_checkin(member,p.local_date.isoformat())
             if r:
                 checkin={k:r[k] for k in ("mood","sleep","focus","feeling","energy","feelings") if k in r}
-        cards=synthesize(data,previous,checkin,legacy_similarity=engine._jaccard)
+        plan=build_card_plan(data,checkin)
+        cards=synthesize(data,previous,checkin,legacy_similarity=engine._jaccard,plan=plan)
         stamp=time.time()
         record={"id":secrets.token_hex(16),"created_at":stamp,"day":p.local_date.isoformat(),
                 "feeling_now":", ".join(data["feelings"]+[data["feeling_text"]]).strip(", "),
@@ -162,7 +312,7 @@ def install(app,root):
                 "desired_now":", ".join(data["desired"]+[data["desired_text"]]).strip(", "),
                 "inputs":data,"use_checkin":p.use_checkin,"high_activation":False,"timezone_offset":p.timezone_offset,
                 "cards":cards,"generation_source":"gemini","structure_id":"three_axis","grounding_id":"first_person",
-                "theme":"unified","lead_in":"self_authorized_standard","recalibrated_from":p.previous_id or None,"signals":{},"tension":None}
+                "theme":"unified","lead_in":"self_authorized_standard","recalibrated_from":p.previous_id or None,"signals":{"ruleset":PLAN_VERSION,"current":plan["reported_feeling_signals"],"need":plan["stated_need_signals"],"desired":plan["desired_capacity_signals"]},"tension":None}
         with storage.connect() as conn:
             conn.execute("INSERT INTO affirmation_calibrations (id,member_id,created_at,feeling_now,need_now,payload) VALUES(?,?,?,?,?,?)",
                          (record["id"],member,stamp,engine.enc(record["feeling_now"]),engine.enc(record["need_now"]),engine.enc(json.dumps(record,ensure_ascii=False))))
