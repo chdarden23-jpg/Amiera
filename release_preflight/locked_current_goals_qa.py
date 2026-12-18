@@ -105,7 +105,7 @@ def run():
                 page.wait_for_url("**"+GOALS)
                 expect(page.locator(".lg-empty")).to_contain_text("No goals")
                 click_link("Create New Goal","/achievement-center/create-goal")
-                page.get_by_label("What would you like to achieve?",exact=True).fill("Build emergency savings")
+                page.locator("#destination").get_by_role("textbox",name="What would you like to achieve?",exact=True).fill("Build emergency savings")
                 page.get_by_role("button",name="Develop my strategy").click()
                 page.get_by_label("What specific result would demonstrate Build emergency savings?").fill("Verified result")
                 page.get_by_role("button",name="Continue developing my plan").click()
@@ -121,6 +121,7 @@ def run():
                 om=report(other)["milestones"][0]["id"]
                 ok(c.patch(API+"/milestones/"+om,json={"due_date":(date.today()-timedelta(days=1)).isoformat()}))
                 home(gid)
+                page.screenshot(path=str(OUT/f"{engine}-initial-390.png"))
                 expect(page.locator(".lg-title")).to_have_text("Build emergency savings")
                 expect(page.locator(".lg-stage")).to_contain_text("0 of 1 milestones complete")
                 page.get_by_role("button",name="View Goal: Morning routine").click()
