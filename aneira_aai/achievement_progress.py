@@ -79,10 +79,14 @@ def metric_state(goal, observations, today):
         b,t,c=map(decimal,(m.get("baseline"),m.get("target"),last))
         numeric_kind=kind if kind in ("increase","decrease","frequency","duration","quality","binary") else None
         result=metric_progress(numeric_kind,b,t,c) if numeric_kind else {"status":"qualitative","raw_percent":None,"display_percent":None}
-        if numeric_kind is None and kind in ("consistency","maintenance","boundary") and t is not None and c is not None:
+        boundary=kind=="boundary" and m.get("boundary_direction") in ("minimum","maximum")
+        if boundary:
+            met=None if c is None or t is None else (c<=t if m["boundary_direction"]=="maximum" else c>=t)
+            result={"status":"not_measured" if met is None else "within_boundary" if met else "outside_boundary","raw_percent":None,"display_percent":None,"boundary_met":met}
+        elif numeric_kind is None and kind in ("consistency","maintenance","boundary") and t is not None and c is not None:
             result=metric_progress("increase",b,t,c) if b is not None and t>b else result
         remaining=None
-        if t is not None and c is not None:
+        if not boundary and t is not None and c is not None:
             remaining=max(Decimal(0),c-t if kind=="decrease" else t-c)
         forecast=forecast_outcome(numeric_kind,t,[{"date":o["local_date"],"value":o["value"]} for o in obs],today) if numeric_kind else {"status":"not_numeric"}
         deadline=parse_day(goal.get("target_date"))
