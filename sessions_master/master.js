@@ -11,21 +11,35 @@
     guided:["Guided Journaling","Prompted Journaling","Thoughtful prompts focused on specific topics."],
     gratitude:["Gratitude Journaling","Prompted Journaling","A meaningful gratitude prompt, selected for you."]
   };
+  // The original hero and gold sweep are decorative sections, not a fixed poster.
+  const artUrl="/interactive-journaling/design/hub.jpg";
+  const hero=document.createElement("div");
+  hero.className="sm-hub-hero";
   const art=document.createElement("img");
-  art.src="/interactive-journaling/design/hub.jpg"; art.alt=""; art.width=864; art.height=1536;
-  modeList.prepend(art);
+  art.src=artUrl; art.alt=""; art.width=864; art.height=1536;
   const headline=document.createElement("h1");
   headline.className="sr"; headline.textContent="Sessions Hub · Interactive Journaling";
-  modeList.prepend(headline);
+  art.addEventListener("error",()=>{art.hidden=true;headline.classList.remove("sr")});
+  hero.append(headline,art);
+  const intro=document.createElement("h2");
+  intro.className="sm-hub-intro"; intro.textContent="Choose your journaling style";
+  const cards=document.createElement("div");
+  cards.className="sm-hub-cards";
   for (const mode of Object.keys(copy)) {
     const button=styleButtons.find(b=>b.dataset.mode===mode);
-    button.replaceChildren();
-    const label=document.createElement("span");
-    label.className="sr";
-    label.textContent=copy[mode].join(". ");
-    button.append(label);
-    modeList.append(button);
+    const [name,kind,description]=copy[mode];
+    const title=document.createElement("strong");
+    title.className="sm-hub-name"; title.textContent=name;
+    const tag=document.createElement("span");
+    tag.className="sm-hub-kind"; tag.textContent=kind;
+    const detail=document.createElement("span");
+    detail.className="sm-hub-description"; detail.textContent=description;
+    button.replaceChildren(title,tag,detail);
+    cards.append(button);
   }
+  const finish=document.createElement("div");
+  finish.className="sm-hub-finish";finish.setAttribute("aria-hidden","true");
+  modeList.append(hero,intro,cards,finish);
   by("session").prepend(by("aneira-session-masters").content.cloneNode(true));
   const free=by("master-free"), prompted=by("master-prompted");
   const buttons=[...prompted.querySelectorAll("[data-sm-action]")];
