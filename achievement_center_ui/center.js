@@ -111,9 +111,10 @@
     const f=form(card,index===questions.length-1?'Continue developing my plan':'Next question',async()=>{
       answers[q.id]=input.value.trim();if(!answers[q.id]){input.setCustomValidity('Please answer this question.');input.reportValidity();input.setCustomValidity('');return;}
       if(index<questions.length-1){index++;renderQuestion();return;}
-      show('Developing your plan…');
-      const result=await send('/goals/draft/'+esc(currentDraft.id)+'/respond',{version:currentDraft.version,answers:{...answers}});
-      show('');showPlan(root,result);
+      show('Developing and reviewing your personalized plan…');
+      const back=card.querySelector('button.secondary');if(back)back.disabled=true;
+      try{const result=await send('/goals/draft/'+esc(currentDraft.id)+'/respond',{version:currentDraft.version,answers:{...answers}});show('');showPlan(root,result);}
+      catch(error){f.b.textContent='Retry developing my plan';throw error;}finally{if(back)back.disabled=false;}
     });
     const input=field(f.f,q.text,'textarea',answers[q.id]||'',true);input.classList.add('ac-question-input');input.maxLength=4000;f.finish();
     if(index>0)card.append(btn('Previous question',()=>{answers[q.id]=input.value;index--;renderQuestion();}));

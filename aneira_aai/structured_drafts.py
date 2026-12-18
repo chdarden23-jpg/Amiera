@@ -6,6 +6,7 @@ No second API key, model configuration, or transport is introduced.
 from __future__ import annotations
 
 import uuid
+import logging
 from datetime import date
 from typing import Any
 
@@ -76,7 +77,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
 
     def get_context(uid, row):
         routines = [
-            {"id": r["key"], "name": r["data"].get("name", "Routine")}
+            {"id": r["key"], "name": r["data"].get("name", "Routine"), "steps": [s.get("text","") for s in r["data"].get("steps",[]) if isinstance(s,dict)]}
             for r in storage.list_records(uid, "dashboard_daily_routine")
             if r.get("key") and r.get("data", {}).get("scope", "mainstream") == "mainstream"
         ]
@@ -95,12 +96,12 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         try:
             return generate(gemini_provider, goal=row["goal"], answers=row["answers"],
                             routines=routines, checkin=checkin,
-                            checkin_authorized=row["checkin_opt_in"], today=date.fromisoformat(row["local_date"]),
-                            prior=row.get("response"), revision=revision)
+                            checkin_authorized=row["checkin_opt_in"], today=date.today(),
+                            prior=row.get("response"), revision=revision if revision is not None else row.get("member_revision"))
         except PlanningUnavailable:
-            raise HTTPException(503, "Contextual planning is temporarily unavailable. No goal or routine was changed.") from None
+            raise HTTPException(503, "ANEIRA could not reach the planning service. Your answers are still here. Select Continue to retry. No goal or routine was changed.") from None
         except InvalidPlan:
-            raise HTTPException(502, "The planning response could not be validated. No goal or routine was changed.") from None
+            raise HTTPException(422, "ANEIRA could not finish a reliable plan after reviewing it. Your answers are still here. Select Continue to retry or adjust an answer. No goal or routine was changed.") from None
 
     def response(draft_id, row):
         return {"draft_id": draft_id, "version": row["version"],
@@ -138,7 +139,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         if previous["status"] != "questions":
             raise HTTPException(409, "No follow-up questions are awaiting answers.")
         allowed = {q["id"] for q in previous["questions"]}
-        if not payload.answers or not set(payload.answers) <= allowed:
+        if not payload.answers or set(payload.answers) != allowed:
             raise HTTPException(422, "Answer the questions in this draft.")
         if any(not v.strip() or len(v) > 4000 for v in payload.answers.values()):
             raise HTTPException(422, "Enter valid answers.")
@@ -146,7 +147,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         questions = {q["id"]: q["text"] for q in previous["questions"]}
         answers = dict(row["answers"])
         for key, value in payload.answers.items():
-            answers[f"{row['version']}:{key}"[:80]] = (questions[key] + "\nMember answer: " + value)[:4000]
+            answers[f"{row['version']}:{key}"[:80]] = (questions[key] + "\nMember answer: " + value)[:5200]
         if len(answers) > 40:
             raise HTTPException(422, "This draft has reached its conversation limit.")
         updated = {**row, "answers": answers, "version": row["version"] + 1}
@@ -163,7 +164,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             raise HTTPException(409, "This draft changed. Reopen the latest version.")
         if not payload.revision.strip():
             raise HTTPException(422, "Enter the change you want.")
-        updated = {**row, "version": row["version"] + 1}
+        updated = {**row, "version": row["version"] + 1, "member_revision": payload.revision.strip()}
         updated["response"] = calculate(uid, updated, payload.revision.strip())
         save_draft_revision(storage, uid, draft_id, payload.version, updated)
         return response(draft_id, updated)

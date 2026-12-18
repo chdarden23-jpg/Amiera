@@ -234,3 +234,24 @@ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .achievement-shell>.bottom
  body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content textarea.ac-question-input{min-height:88px}
  body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #ac-screen-nav{margin-bottom:2px}
 }
+
+/* Guided planning: eliminate stretched tablet whitespace and tiny input typography.
+   Retain the approved artwork, colors, and all underlying form handlers. */
+body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content[data-machine=single]>.ac-machine-card{flex:0 0 auto;justify-content:flex-start;gap:12px}
+body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content textarea.ac-question-input{min-height:clamp(90px,16dvh,160px);font-size:clamp(17px,3.8cqw,24px);line-height:1.3}
+body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content .ac-machine-card form{gap:10px}
+body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content .ac-machine-card .progress-bar{margin:2px 0 8px}
+@media(min-width:650px) and (max-width:1366px){
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals){margin:0;width:100%;max-width:100%;overflow-x:hidden}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .achievement-shell{width:100%;max-width:100%;box-sizing:border-box;margin:0;min-height:100dvh;height:100dvh;overflow:hidden}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .ac-engine-brand{max-height:110px;aspect-ratio:auto;height:clamp(82px,13.28vw,110px)}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .ac-engine-brand img{width:100%;height:auto}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #destination{padding:8px clamp(18px,4vw,44px);min-height:0;flex:1 1 0}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-title{font-size:clamp(32px,4.5vw,46px)}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content{flex:1 1 0;min-height:0}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content .line{padding:18px 24px}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content :is(input:not([type=checkbox]),textarea,select){font-size:22px}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content :is(p,li,label){font-size:22px}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content :is(.primary,.secondary){font-size:22px}
+ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation{font-size:19px}
+}

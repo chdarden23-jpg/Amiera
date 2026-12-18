@@ -72,7 +72,7 @@ class TestDrafts(TestCase):
             {"id": "q1", "text": "What is the target budget?"}]})
 
     def test_create_and_respond(self):
-        with patch("aneira_aai.structured_drafts.gemini_provider", self.provider):
+        with patch("aneira_aai.structured_drafts.gemini_provider", side_effect=[self.provider(), json.dumps({"status":"questions","questions":[{"id":"q2","text":"What is your current savings balance?"}]})]):
             r = self.client.post(self.start, json=self.payload, headers=self.headers)
             self.assertEqual(r.status_code, 200, r.text)
             draft = r.json()

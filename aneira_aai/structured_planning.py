@@ -7,6 +7,9 @@ It performs no writes, and must not be represented as a live integration.
 from __future__ import annotations
 
 import json
+import logging
+import re
+import time
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Callable, Mapping, Any
@@ -35,7 +38,40 @@ For a proposal: {"status":"proposal","goal_title":"...","success_criteria":"..."
 "strategy":"..."}. Use ISO dates or null. Measurement kinds: increase, decrease,
 frequency, duration, binary, quality, consistency, maintenance, boundary, custom,
 composite. Null means unknown. IDs are draft-local identifiers; only existing routine
-IDs from supplied context may be referenced. No fabricated dates or numeric values. For actions, optional estimated_minutes is an estimate, and variants are objects with title and estimated_minutes. Include practical minimum-progress variants when relevant. Milestone weights are optional positive relative effort estimates. Explain which are estimates."""
+IDs from supplied context may be referenced. No fabricated dates or numeric values. For actions, optional estimated_minutes is an estimate, and variants are objects with title and estimated_minutes. Include practical minimum-progress variants when relevant. Milestone weights are optional positive relative effort estimates. Explain which are estimates.
+
+MANDATORY STRATEGIC REASONING CONTRACT:
+The member's stated objective is authoritative. Preserve its actual outcome, domain, and scope.
+Do not substitute emotional wellness, coping, self-care, stress reduction or habit tracking for
+a commercial, professional, financial, practical or other stated objective. Never infer a
+member's emotional state, motivation, disability or capacity from lateness, ambition, wording
+or setbacks. Authorized Check-In data may help schedule work only; it cannot redefine the goal.
+A missed deadline is historical information: identify remaining blockers, distinguish completed
+work from unfinished work, and propose a forward recovery sequence. Do not copy past dates
+into proposed target dates or milestone deadlines. Ask about the next feasible launch date only
+if it affects the plan. Never require the member to repeat information already supplied.
+Distinguish a product delivery platform (web, iOS, Android) from an acquisition channel
+(TikTok, email, etc.). If ambiguous and consequential, ask a focused clarification, not a
+leading question. Do not presume an app is unbuilt, an audience exists, or a budget is available.
+Before drafting, identify the desired outcome, actual starting position, critical unknowns,
+constraints, resources, bottlenecks and success evidence. Recruit domain-specific reasoning;
+not every goal requires every question. Ask at most four high-information questions per round.
+Avoid an indefinite questionnaire: when remaining unknowns can be handled with explicit
+conditional alternatives, produce a useful plan and identify those unknowns. Never make up
+benchmarks, market data, conversion rates, costs or launch dates. If a target is numerical,
+calculate the required pace using confirmed numbers; explicitly state assumptions where needed.
+Assess feasibility separately from ambition; offer routes and contingencies, not guarantees.
+Use concrete actions with deliverables, sequencing, dependencies and observable completion
+criteria. Distinguish one-time work from recurring routines. Link existing routines only
+where their actual steps contribute. Do not duplicate tasks or create unrelated routines.
+Prioritize the next real action, not administrative work for its own sake.
+Keep responses concise enough for a mobile interface, but never omit necessary execution
+details. Use plain, practical wording. Return ONLY the specified JSON.
+Every array in the schema must be present (use [] when genuinely not applicable).
+Use unique stable identifiers across actions and milestones. Every dependency must reference
+an existing ID of the correct type, and dependencies must be acyclic. For binary measurements
+use unit "status", for other unitless measurements use "count" or the appropriate explicit
+unit. Unknown numeric values remain null, never fabricated zeros."""
 
 
 def require(condition: bool, message: str) -> None:
@@ -201,6 +237,77 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
     return dict(clean, status="proposal", approval_required=True, saved=False)
 
 
+logger = logging.getLogger(__name__)
+
+# A narrow, deterministic feasibility check: use explicit quantity/time evidence only.
+# No user facts, conversions or financial assumptions are manufactured.
+def evidence_ledger(goal, answers):
+    text = "\n".join([goal] + [v.split("\nMember answer: ", 1)[-1] for v in answers.values()])
+    rates = []
+    pattern = r"(?i)\b(\d[\d,]*(?:\.\d+)?)\s*(k|thousand)?\s+(subscribers|customers|users|sales|signups|sign-ups|orders|applications)\b.{0,60}?\b(?:within|in|over|during|per)\s+(?:the\s+)?(?:next\s+)?(\d+)\s+days?\b"
+    for m in re.finditer(pattern, text):
+        amount = Decimal(m[1].replace(",", "")) * (1000 if m[2] else 1)
+        days = int(m[4])
+        if amount > 0 and 0 < days <= 3650:
+            rates.append({"stated_target": str(amount), "unit": m[3].lower(), "days": days,
+                          "daily_rate_if_incremental_or_zero_baseline": str((amount / days).quantize(Decimal("0.01"))),
+                          "condition": "If target is incremental or starting count is zero; otherwise use remaining target minus verified baseline."})
+    return {"stated_objective": goal, "explicit_target_rates": rates,
+            "unverified_capacity_and_market_assumptions": "Unknown unless explicitly supplied."}
+
+def _normalize_shape(raw):
+    # Repair syntax only: optional empty lists and known representation defaults.
+    # Never repair substantive dates, target values, IDs or dependencies by guessing.
+    if not isinstance(raw, str) or len(raw)>150000:
+        return raw
+    stripped=raw.strip()
+    if stripped.startswith("```") and stripped.endswith("```"):
+        stripped=re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", stripped, flags=re.I)
+    try:
+        x=json.loads(stripped)
+    except (ValueError, TypeError, RecursionError):
+        return stripped
+    if not isinstance(x, dict) or x.get("status")!="proposal":
+        return stripped
+    for key in ("existing_routine_ids","new_routines","constraints","resources","barriers","contingencies"):
+        if x.get(key) is None:x[key]=[]
+    for m in x.get("milestones") or []:
+        if not isinstance(m,dict):continue
+        if m.get("depends_on") is None:m["depends_on"]=[]
+        for a in m.get("actions") or []:
+            if not isinstance(a,dict):continue
+            if a.get("depends_on") is None:a["depends_on"]=[]
+            if a.get("variants") is None:a["variants"]=[]
+    for m in x.get("measurements") or []:
+        if isinstance(m,dict) and m.get("kind")=="binary" and not m.get("unit"):
+            m["unit"]="status"
+    return json.dumps(x,ensure_ascii=False)
+
+def _question_key(text):
+    return re.sub(r"[^a-z0-9]+"," ",text.casefold()).strip()
+
+def _check_alignment(result,goal,answers,revision):
+    evidence=" ".join([goal,revision or "",*[v.split("\nMember answer: ",1)[-1] for v in answers.values()]]).casefold()
+    if result["status"]=="questions":
+        seen={_question_key(v.split("\nMember answer: ",1)[0]) for v in answers.values() if "\nMember answer: " in v}
+        fresh=[q for q in result["questions"] if _question_key(q["text"]) not in seen]
+        if not fresh:raise InvalidPlan("repeated answered questions")
+        result["questions"]=fresh[:4]
+        return result
+    # High precision guard against substituting personal emotional wellness for a stated
+    # commercial goal. This does not prohibit products aimed at wellness or explicit member requests.
+    business=bool(re.search(r"\b(?:launch|market|sell|grow|release|build)\b.{0,45}\b(?:app|business|product|store|company|service)\b",goal,re.I))
+    emotional=bool(re.search(r"\b(?:stress|anxiety|anxious|overwhelm|burnout|emotional|mental health|self care|self-care)\b",evidence))
+    if business and not emotional:
+        title=result["goal_title"].casefold()
+        primary=result["success_criteria"].casefold()
+        diversion=r"\b(?:reduce|manage|regulate|lower|relieve|cope with)\s+(?:your\s+|my\s+|personal\s+)?(?:stress|anxiety|emotions|overwhelm|burnout)\b"
+        if re.search(diversion,title+" "+primary):
+            raise InvalidPlan("commercial objective replaced by unsupported emotional objective")
+        if not re.search(r"\b(?:app|application|launch|release|publish|product|business|customer|subscriber|user|sales|website|platform|service|market)\b",title+" "+primary):
+            raise InvalidPlan("commercial objective missing from goal or success criteria")
+    return result
+
 def generate(provider: Callable[[str, str], str], *, goal: str,
              answers: Mapping[str, str], routines: list[dict],
              checkin: Mapping[str, Any] | None, checkin_authorized: bool,
@@ -209,9 +316,10 @@ def generate(provider: Callable[[str, str], str], *, goal: str,
     """Only accept member-scoped routines supplied by the authenticated caller."""
     goal = string(goal, "goal", 1200)
     require(len(answers) <= 40, "too many answers")
-    clean_answers = {string(k, "answer id", 80): string(v, "answer", 4000) for k, v in answers.items()}
+    clean_answers = {string(k, "answer id", 80): string(v, "answer", 5200) for k, v in answers.items()}
     clean_routines = [{"id": string(r["id"], "routine id", 100),
-                       "name": string(r["name"], "routine name", 120)} for r in routines]
+                       "name": string(r["name"], "routine name", 120),
+                       "steps": [s[:240] for s in r.get("steps",[])[:30] if isinstance(s,str) and s.strip()]} for r in routines]
     allowed = ("energy", "energy_level", "stress", "stress_level", "clarity",
                "clarity_level", "sleep_hours", "physical_well_being")
     selected = {}
@@ -221,11 +329,47 @@ def generate(provider: Callable[[str, str], str], *, goal: str,
             maximum = 24 if key == "sleep_hours" else 10
             if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= maximum:
                 selected[key] = value
-    data = json.dumps({"goal": goal, "answers": clean_answers, "routines": clean_routines,
-                       "checkin": selected, "current_date": today.isoformat(),
-                       "prior_validated_response": prior, "member_revision": revision}, ensure_ascii=False)
-    try:
-        raw = provider(SYSTEM_PROMPT, data)
-    except Exception as exc:
-        raise PlanningUnavailable("Contextual planning provider unavailable; no plan saved.") from exc
-    return validate_response(raw, {r["id"] for r in clean_routines}, today)
+    context={"goal":goal,"answers":clean_answers,"routines":clean_routines,
+             "checkin":selected,"checkin_usage":"Scheduling capacity only; never redefine the objective.",
+             "current_date":today.isoformat(),"prior_validated_response":prior,"member_revision":revision,
+             "evidence_ledger":evidence_ledger(goal,clean_answers)}
+    owned={r["id"] for r in clean_routines}
+    # At most three calls; repair invalid output and independently re-review a valid proposal.
+    # A failed review never quietly publishes an unreviewed plan.
+    attempt_context=dict(context)
+    review=False
+    last_error=None
+    started=time.monotonic()
+    for attempt in range(3):
+        if attempt and time.monotonic()-started>52:
+            break
+        try:
+            raw=provider(SYSTEM_PROMPT,json.dumps(attempt_context,ensure_ascii=False))
+        except Exception as exc:
+            logger.warning("achievement_planner provider_failure attempt=%d class=%s",attempt+1,type(exc).__name__)
+            last_error=PlanningUnavailable("Contextual planning provider unavailable.")
+            continue
+        try:
+            result=_check_alignment(validate_response(_normalize_shape(raw),owned,today),goal,clean_answers,revision)
+        except (InvalidPlan,TypeError,KeyError,AttributeError,ArithmeticError) as exc:
+            # Validator's messages are fixed field labels, never raw member input.
+            reason=str(exc) if isinstance(exc,InvalidPlan) else type(exc).__name__
+            reason=reason[:180]
+            logger.warning("achievement_planner validation_rejected attempt=%d reason=%s",attempt+1,reason)
+            last_error=InvalidPlan(reason)
+            attempt_context={**context,"repair_required":reason,
+                             "previous_candidate":raw[:45000] if isinstance(raw,str) else None,
+                             "instruction":"Regenerate a complete valid JSON response. Correct the named defect without changing confirmed facts or removing necessary work."}
+            if review:attempt_context["review_required"]=True
+            continue
+        if result["status"]=="questions":
+            return result
+        if review:
+            return result
+        review=True
+        attempt_context={**context,"review_required":True,"candidate_plan":result,
+                         "instruction":"Act as a separate strategic quality reviewer. Challenge objective alignment, unsupported psychological or commercial assumptions, practicality, causal ordering, feasibility math, specific deliverables, and duplication. Return a complete corrected proposal in the original schema, or focused questions only when critical unknowns prevent a useful plan. Do not simply paraphrase the candidate."}
+        last_error=InvalidPlan("strategic review not completed")
+    if isinstance(last_error,PlanningUnavailable):
+        raise last_error
+    raise InvalidPlan("Planning response needs correction.") from last_error
