@@ -103,22 +103,26 @@ def prepare_graphics(target):
         erase_print(im,INPUT)
         save(im.crop(QUESTION_WINDOW),f"question-{i+1}")
     save(arts[3].crop(CHAMBER_WINDOW),"chamber")
-    for name,index in (("pressed",6),("plain",0)):
-        # Use pill art from the authorized geometry; replace its lettering only.
-        source=arts[0].copy()
+    for stage,index in enumerate(SAMPLE):
+        # The source art has one pre-lit example per question. Produce a neutral
+        # tile with the exact same label silhouette. Genuine selections never
+        # draw a second word over the approved artwork.
         a,y,r,b=HITS[index]
-        erase_print(source,(a+9,y+6,r-9,b-5))
-        if name=="pressed":
-            # Pressed artwork has light lettering on a dark teal substrate.
-            # Retain the rim and sample the adjacent original interior per row.
-            p=source.load()
-            orig=arts[0].load()
-            for yy in range(y+9,b-7):
-                for xx in range(a+13,r-13):
-                    rr,gg,bb=orig[xx,yy]
-                    if rr>136 and gg>150 and bb>120 and rr>gg*.65:
-                        p[xx,yy]=orig[a+12,yy]
-        save(source.crop((a,y,r,b)),name)
+        dx,dy,dr,db=HITS[index+3]  # neutral button in the same column
+        original=arts[stage]
+        neutral=original.copy()
+        erase_print(neutral,(dx+10,dy+7,dr-10,db-9))
+        tile=neutral.crop((dx,dy,dr,db))
+        pixels=tile.load()
+        for yy in range(8,tile.height-12):
+            for xx in range(11,tile.width-11):
+                rr,gg,bb=original.getpixel((a+xx,y+yy))
+                # On the teal interior only the approved glyphs have a high
+                # red channel; retain the alpha of their anti-aliased edges.
+                alpha=max(0.,min(1.,(rr-104)/128)) if gg>90 and bb>90 else 0.
+                if alpha:
+                    pixels[xx,yy]=tuple(round(v*(1-alpha)+ink*alpha) for v,ink in zip(pixels[xx,yy],(10,13,29)))
+        save(tile,f"neutral-{stage+1}")
     im=arts[4].copy()
     for rect,_,copy in CARD_LAYOUTS:
         erase_print(im,copy)
@@ -147,13 +151,16 @@ def install_affirmation_machine(root, app=None, verify_live=None):
     for i,(rect,_,_) in enumerate(CARD_LAYOUTS,1):
         positions[f'.am-card[data-number="{i}"]']=rect
     css+="\n"+"\n".join(f'{selector}{{{css_rect(rect)}}}' for selector,rect in positions.items())
+    for i,((x,y,r,b),_,(l,t,rr,bb)) in enumerate(CARD_LAYOUTS,1):
+        css+=f'\n.am-print-card[data-number="{i}"] p{{left:{(l-x)/(r-x)*100:.3f}%;right:{(r-rr)/(r-x)*100:.3f}%;top:{(t-y)/(b-y)*100:.3f}%;bottom:{(b-bb)/(b-y)*100:.3f}%}}'
     (content/"machine.css").write_text(css,encoding="utf-8")
     copyfile(UI/"machine.js",content/"machine.js")
     html=root/"dashboard"/"affirmation_calibrator.html"
     legacy=html.read_text(encoding="utf-8")
     if legacy.count('<body class="unified-body">')!=1 or legacy.count("</body>")!=1:
         raise RuntimeError("Affirmation tools layout contract changed")
-    legacy=legacy.replace("</head>",'<link rel="stylesheet" href="/static/affirmation-machine/machine.css"><script defer src="/static/affirmation-machine/machine.js"></script></head>',1)
+    version=sha256(css.encode("utf-8")+(UI/"machine.js").read_bytes()).hexdigest()[:12]
+    legacy=legacy.replace("</head>",f'<link rel="stylesheet" href="/static/affirmation-machine/machine.css?v={version}"><script defer src="/static/affirmation-machine/machine.js?v={version}"></script></head>',1)
     legacy=legacy.replace('<body class="unified-body">','<body class="unified-body am-body">'+(UI/"machine.html").read_text(encoding="utf-8")+'<dialog id="am-tools" aria-label="Affirmations and Vault tools"><button class="am-close" id="am-tools-close" type="button">Close</button>',1)
     print_root='<div id="print-root" aria-hidden="true"></div>'
     if legacy.count(print_root)!=1:
@@ -186,8 +193,8 @@ def install_affirmation_machine(root, app=None, verify_live=None):
     def preflight():
         log=logging.getLogger("aneira.affirmation_machine")
         try:
-            cards=verify_live({"feelings":["Overwhelmed"],"needs":["Clarity"],"desired":["Capable"],
-                         "feeling_text":"I have several sample tasks competing for my attention.",
+            cards=verify_live({"feelings":["Anxious"],"needs":["Clarity"],"desired":["In Control"],
+                         "feeling_text":"Everything feels urgent.",
                          "need_text":"I need a clear order of priorities.",
                          "desired_text":"I want to feel steady and capable of choosing my next step."},[],None)
             if [c.get("type") for c in cards] != ["reality","mantra","standard"] or any(not c.get("text") for c in cards):

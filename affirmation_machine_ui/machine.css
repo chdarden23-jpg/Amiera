@@ -44,10 +44,16 @@ html:has(.am-body) body.am-body{
 .am-hit:focus-visible,.am-choice:focus-visible,.am-card:focus-visible,.am-input:focus-visible{outline:2px solid #ffecb6;z-index:6}
 .am-choices{display:contents}
 .am-choice{border-radius:999px;font:700 max(9px,3.04cqw)/1.05 Georgia,serif;white-space:nowrap;text-align:center}
-.am-choice[aria-pressed="true"]{color:#fff4d6;background:url("/static/affirmation-machine/pressed.png") center/100% 100% no-repeat}
-.am-choice[data-baked][aria-pressed="false"]{color:#172030;background:url("/static/affirmation-machine/plain.png") center/100% 100% no-repeat}
-.am-choice[data-baked][aria-pressed="true"]{color:transparent;background:none}
-.am-choice[data-value="Disconnected"]{font-size:max(8px,2.78cqw)}
+/* Artwork is the only visible label. Selected controls get a metal rim and a
+   translucent teal inset; no replacement text can bleed below a pill. */
+.am-choice[aria-pressed="true"]:not([data-neutral])::before{
+  content:"";position:absolute;inset:2px 2px 3px;border-radius:inherit;
+  background:#3bcbb849;box-shadow:inset 0 0 0 2px #087f76,inset 0 0 11px #127f68b0;
+  pointer-events:none;
+}
+.am-choice[data-neutral][aria-pressed="false"]{
+  background-image:var(--am-neutral-art);background-size:100% 100%;background-repeat:no-repeat;
+}
 .am-input{
   font:italic max(10px,3.17cqw)/1.1 Georgia,serif;color:#1e2432;
   padding:0 2.1cqw;outline-offset:0;border-radius:999px;caret-color:#15394a;
@@ -204,4 +210,23 @@ html:has(#am-machine[data-state="5"]){
   #am-machine,#am-tools,#am-card-dialog{display:none!important}
   html:has(.am-body) body.am-body{min-height:0!important;background:#fff!important;overflow:visible!important}
   html:has(.am-body){background:#fff!important}
+}
+
+@media print{
+  #print-root[data-machine-deck]{padding:0!important;margin:0!important;color:#261326}
+  #print-root[data-machine-deck] .am-print-page{
+    box-sizing:border-box;display:grid;place-items:center;width:8.5in;min-height:10in;
+    padding:.45in;break-inside:avoid;break-after:page;page-break-inside:avoid;page-break-after:always;
+  }
+  #print-root[data-machine-deck] .am-print-page:last-child{break-after:auto;page-break-after:auto}
+  .am-print-card{position:relative;width:100%;max-width:7.5in;margin:0}
+  /* Foreground image, not a CSS background. This stays on in AirPrint and
+     when the browser is set not to print backgrounds. */
+  .am-print-card img{width:100%;height:auto;display:block}
+  .am-print-card p{
+    position:absolute;display:grid;place-items:center;margin:0;
+    font:italic 700 var(--am-print-size,20pt)/1.12 Georgia,serif;
+    -webkit-text-size-adjust:none;text-size-adjust:none;
+    color:#261326;text-align:center;overflow-wrap:anywhere;text-wrap:balance;
+  }
 }

@@ -107,3 +107,22 @@ def test_rejects_conditioned_rest_and_false_safety_before_saving():
         enforce_shaping_rules([{"text":"I am entitled to rest only after I finish every responsibility."}],data,plan)
     with pytest.raises(ValueError,match="certainty"):
         enforce_shaping_rules([{"text":"I am completely safe and nothing can hurt me, no matter what happens."}],data,plan)
+
+
+@pytest.mark.parametrize("wrong", [
+    "I am holding the weight of an anxious urgency as I try to find clarity.",
+    "I am carrying the burden of my anxiety and looking for more control.",
+    "I am anxious about the urgency of everything that needs to be done.",
+    "I am capable of making a choice but still feel overwhelmed.",
+])
+def test_machine_rewrites_distress_as_context_not_identity(wrong):
+    from aneira_unified_affirmations import synthesize
+    seen=[]
+    def gen(system, payload):
+        seen.append(payload)
+        deck=[{"type":"reality","text":wrong},*CARDS[1:]] if len(seen)==1 else CARDS
+        assert "not their current distress" in system
+        return json.dumps({"cards":deck})
+    deck=synthesize({"feelings":["Anxious"],"needs":["Clarity"],"desired":["In Control"]},[],None,generate=gen)
+    assert deck==CARDS and len(seen)==2
+    assert "declare a constructive" in json.dumps(seen[-1])

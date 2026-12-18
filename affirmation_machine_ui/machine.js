@@ -10,7 +10,7 @@
  const actions=root.querySelector(".am-results-actions"), more=actions.querySelector(".am-more");
  const save=actions.querySelector(".am-save"), print=actions.querySelector(".am-print");
  const preview=document.getElementById("am-card-dialog"), previewCard=preview.querySelector(".am-preview-card");
- let previewOpener=null, saving=false;
+ let previewOpener=null, saving=false, displayedCards=[];
  const first=root.querySelector(".am-first-dot"),second=root.querySelector(".am-second-dot");
  const recovery=root.querySelector(".am-recovery"), retry=recovery.querySelector(".am-retry"), edit=recovery.querySelector(".am-edit");
  let step=1, busy=false, values=null, lastFocus=null;
@@ -27,7 +27,12 @@
  viewport?.addEventListener("resize",sizeMobile);
  window.addEventListener("orientationchange",()=>setTimeout(sizeMobile,150));
  input.addEventListener("blur",()=>setTimeout(sizeMobile,250));
- const preload=Promise.all(["question-2","question-3","chamber","dispense","teal-top","teal-bottom","purple-top","purple-bottom","pressed","plain","card-1","card-2","card-3"].map(name=>{const img=new Image();img.src=art+name+".png";return img.decode();}));
+ const printArt=[];
+ const preload=Promise.all(["question-2","question-3","chamber","dispense","teal-top","teal-bottom","purple-top","purple-bottom","neutral-1","neutral-2","neutral-3","card-1","card-2","card-3"].map(name=>{
+   const img=new Image();img.src=art+name+".png";
+   if(name.startsWith("card-"))printArt[Number(name.slice(-1))-1]=img;
+   return img.decode();
+ }));
  // Attach the rejection handler immediately, even before an interaction.
  let preloadError=false;void preload.catch(()=>{preloadError=true;});
  function report(s){notice.textContent=s||"";}
@@ -35,8 +40,10 @@
    if(!values||step>3)return;
    const i=step-1,k=axe[i],selected=old.values(k);
    choices.replaceChildren(...values[k].map((value,j)=>{
-     const b=document.createElement("button");b.type="button";b.className="am-choice";b.textContent=value;b.dataset.value=value;
-     if(j===baked[i])b.dataset.baked="";
+     const b=document.createElement("button");b.type="button";b.className="am-choice";b.setAttribute("aria-label",value);b.dataset.value=value;
+     if(j===baked[i]){
+       b.dataset.neutral="";b.style.setProperty("--am-neutral-art",'url("'+art+"neutral-"+step+'.png")');
+     }
      b.setAttribute("aria-pressed",String(selected.includes(value)));
      b.onclick=()=>{old.toggle(k,value);b.setAttribute("aria-pressed",String(old.values(k).includes(value)));report("");};
      return b;
@@ -51,6 +58,7 @@
    draw();if(focus)title.focus({preventScroll:true});
  }
  function results(result){
+   displayedCards=result.cards;
    save.disabled=false;save.textContent="Save to Vault";report("");
    for(const [i,card] of [...deck.children].entries()){
      const c=result.cards[i]; const label=card.querySelector("span");
@@ -92,7 +100,20 @@
  preview.addEventListener("close",()=>previewOpener?.focus({preventScroll:true}));
  preview.addEventListener("click",e=>{if(e.target===preview)preview.close();});
  more.onclick=()=>{if(step===5&&!saving)void generateMachine();};
- print.onclick=()=>{if(step===5)old.printDeck();};
+ print.onclick=()=>{
+   if(step!==5||displayedCards.length!==3)return;
+   const holder=document.getElementById("print-root");
+   holder.dataset.machineDeck="";
+   holder.replaceChildren(...displayedCards.map((c,i)=>{
+     const page=document.createElement("section");page.className="am-print-page";
+     const card=document.createElement("figure");card.className="am-print-card";card.dataset.number=String(i+1);
+     const tile=printArt[i];tile.alt="";tile.width=tile.naturalWidth;tile.height=tile.naturalHeight;
+     const copy=document.createElement("p");copy.textContent=c.text;
+     copy.style.setProperty("--am-print-size",(c.text.length>182?14:c.text.length>115?17:20)+"pt");
+     card.append(tile,copy);page.append(card);return page;
+   }));
+   window.print();
+ };
  save.onclick=async()=>{
    if(saving||step!==5||save.disabled)return;
    saving=true;save.disabled=true;more.disabled=true;report("");
