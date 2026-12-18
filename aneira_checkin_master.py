@@ -53,12 +53,14 @@ def install_checkin_master(root: Path) -> None:
         html = _once(html, '<main class="checkin-shell">',
                      f'<main id="dc-locked" {LOCKED_MARKER}>'
                      f'<img class="dc-master" alt="" aria-hidden="true" width="1024" height="1536" '
-                     f'decoding="sync" fetchpriority="high" draggable="false" src="/static/{DIR}/{LOCKED_ASSET}">')
+                     f'decoding="sync" fetchpriority="high" draggable="false" src="/static/{DIR}/{LOCKED_ASSET}">'
+                     '<div class="dc-fitted-art" aria-hidden="true">'
+                     '<i></i><b></b><i></i><b></b><i></i><b></b><i></i></div>')
         html = _once(html, 'aria-label="Daily affirmation" hidden>',
                      'aria-label="Daily affirmation" hidden>'+_art())
         html = _once(html, '<section id="result"', f'</main><div class="checkin-shell dc-mirror-host" {MARKER}><section id="result"')
         html = _once(html, '</main><dialog id="feelings-dialog"', '</div><dialog id="feelings-dialog"')
-        html = _once(html, 'href="/dashboard/daily-check-in.css"', 'href="/dashboard/daily-check-in.css?v=aneira-checkin-original-jpg-43018848"')
+        html = _once(html, 'href="/dashboard/daily-check-in.css"', 'href="/dashboard/daily-check-in.css?v=aneira-checkin-mobile-fit-20261218"')
         html = _once(html, 'name="theme-color" content="#21102f"', 'name="theme-color" content="#38091f"')
         html = _once(html, '</head>', '<link rel="preload" as="image" href="/static/checkin-master/mirror-complete.png"></head>')
         html_file.write_text(html, encoding='utf-8')
