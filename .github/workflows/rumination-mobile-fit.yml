@@ -92,6 +92,13 @@ jobs:
                           inspect('shuffle-running')
                           if page.locator('#vaultPause').is_enabled():page.locator('#vaultPause').click()
                           page.locator('#vaultReset').click()
+                          inspect('shuffle-reset')
+                          # Independently measure completion/feedback layout without faking a real completed session.
+                          page.evaluate("document.getElementById('vaultCompletion').hidden=false")
+                          inspect('completion-layout')
+                          page.evaluate("document.getElementById('calmChoice').hidden=false")
+                          inspect('feedback-layout')
+                          page.evaluate("document.getElementById('vaultCompletion').hidden=true;document.getElementById('calmChoice').hidden=true")
                           assert not errors,errors
                           page.close()
                       browser.close()
