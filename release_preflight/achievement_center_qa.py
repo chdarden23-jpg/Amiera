@@ -105,7 +105,6 @@ def run():
                             expect(page.locator(".ac-card")).to_have_count(6)
                             expect(page.locator(".ac-home-nav a")).to_be_visible()
                             assert page.locator(".ac-home-nav a").get_attribute("href")=="/dashboard/"
-                            assert not page.locator(".bottom-navigation").is_visible()
                             assert page.locator("#home-input").is_editable()
                             assert page.locator(".ac-card").evaluate_all("""els=>els.every(e=>{
                                 const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.width/r.height>=1.4;
@@ -116,7 +115,7 @@ def run():
                                     return [...range.getClientRects()].every(b=>b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1);
                                 })""")
                             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),(w,h)
-                            assert page.locator(".bottom-navigation").count()==1
+                            assert page.locator(".bottom-navigation").count()==0
                             expect(page.locator("#home h1")).to_have_text("What would you like to achieve?")
                             page.evaluate("document.fonts.ready")
                             page.screenshot(path=str(screenshots/f"{engine}-home-{w}.png"),full_page=True)
@@ -199,7 +198,7 @@ def run():
                                     page.goto(url+"/achievement-center"+path,wait_until="networkidle")
                                     expect(page.locator("#destination")).to_be_visible()
                                     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),path
-                                    assert page.locator(".bottom-navigation").count()==1
+                                    assert page.locator(".bottom-navigation").count()==0
                                 with httpx.Client(base_url=url,cookies={"aneira_session":users[1][1]}) as other:
                                     assert other.get("/api/achievement/goals/"+gid).status_code==404
                             assert not errors,errors
