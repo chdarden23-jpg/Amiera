@@ -1,0 +1,34 @@
+{
+  "safety-1": {
+    "text": "I am present, grounded, and connected to this moment.",
+    "sha256": "b7f557be4d7a99111d92751781844b9cb955db8a32e5dd3e3f969260523b973e"
+  },
+  "safety-2": {
+    "text": "I am allowed to release the tension I have been carrying.",
+    "sha256": "425b710f0859a2a6c66d03d4a74c46904d086123b7b3be3560735975c7227cc7"
+  },
+  "safety-3": {
+    "text": "I am capable of returning to a steady, comfortable rhythm.",
+    "sha256": "452279ec8f58b9b99fa262451741223cbcbade85e46113ce9234dff0d74126f9"
+  },
+  "safety-4": {
+    "text": "I am here, and I can take this moment one breath at a time.",
+    "sha256": "65afc0ce3fc2ea9efcb36cb2a784a835da1e0fb2da5be15f0a78bf0c80a0c823"
+  },
+  "release-1": {
+    "text": "I am releasing what I no longer need to carry.",
+    "sha256": "d3c169cadac99142d789530e4670ad7a221b3b0792fed8e12b6619127bf5b182"
+  },
+  "release-2": {
+    "text": "I am creating space for rest and renewal.",
+    "sha256": "3ca1bb507e6bdc36d490d9a8d95cb65e8e3f5590af788910b531e40ece277540"
+  },
+  "release-3": {
+    "text": "I am free to soften my shoulders and unclench my jaw.",
+    "sha256": "90df029c195dc11ea23570dc2e995e6cc94004541be0693e56839dfa88c054e4"
+  },
+  "release-4": {
+    "text": "I am returning to myself with every comfortable breath.",
+    "sha256": "df413c22ec54692be31de2b3d9e92489432454d23bc23f17383f58ea6578bbb1"
+  }
+}

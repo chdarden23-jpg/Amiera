@@ -826,6 +826,24 @@ def install_breathing_luxury(root: Path) -> None:
             "I am returning to myself with every comfortable breath.",
         ],
     }
+    # The remaining deck IDs already display the Safety lines. Preserve that
+    # existing wording and use the same clip for the same visible sentence.
+    from hashlib import sha256
+    from shutil import copyfile
+    import json
+    narration_dir = Path(__file__).resolve().parent / "breathing_affirmation_audio"
+    manifest = json.loads((narration_dir / "manifest.json").read_text(encoding="utf-8"))
+    expected = {f"{deck}-{i+1}": line for deck, lines in affirmation_lines.items() for i, line in enumerate(lines)}
+    if {key:record["text"] for key,record in manifest.items()} != expected:
+        raise RuntimeError("Breathing affirmation narration does not match displayed text")
+    destination = root / "static/audio/breathing-affirmations"
+    destination.mkdir(parents=True, exist_ok=True)
+    for key,record in manifest.items():
+        asset = narration_dir / (key + ".mp3")
+        if sha256(asset.read_bytes()).hexdigest() != record["sha256"]:
+            raise RuntimeError("Mismatched Breathing Bubble recording: " + key)
+        copyfile(asset, destination / asset.name)
+    narrator_js = (narration_dir / "player.js").read_text(encoding="utf-8")
     # Other original deck IDs are preserved and receive complete first-person
     # sentences derived from their existing names, not disjointed phase fragments.
     affirmation_js = (
@@ -842,17 +860,49 @@ def install_breathing_luxury(root: Path) -> None:
         "e.textContent=key==='exhale'?pair.exhale:key==='hold_full'||key==='hold_empty'?pair.hold:pair.inhale;}"
     )
     assert js.count(old_words) == 1, "Original affirmation renderer changed"
-    new_words = (
-        "function words(key){const e=$('bbAffirmationLine');"
-        "if(!s.prefs.affirmations_enabled){e.classList.add('is-hidden');return;}"
-        "e.classList.remove('is-hidden');"
-        "const id=s.prefs.affirmation_deck_id;"
-        "const source=ANEIRA_FIRST_PERSON_AFFIRMATIONS[id];"
-        "const fallback=ANEIRA_FIRST_PERSON_AFFIRMATIONS.safety;"
-        "const lines=source||fallback;"
-        "e.textContent=lines[s.affirmationIndex%lines.length];}"
-    )
-    js = js.replace(old_words, affirmation_js + "\n" + new_words, 1)
+    new_words = """function affirmationClip(id,index){
+ const deck=Object.hasOwn(ANEIRA_FIRST_PERSON_AFFIRMATIONS,id)?id:'safety';
+ return deck+'-'+(index%ANEIRA_FIRST_PERSON_AFFIRMATIONS[deck].length+1);
+}
+const bbNarrator=createAffirmationNarrator(audio,notice,()=>s.status==='running',affirmationClip);
+function words(key){
+ const e=$('bbAffirmationLine'),id=s.prefs.affirmation_deck_id;
+ const lines=ANEIRA_FIRST_PERSON_AFFIRMATIONS[id]||ANEIRA_FIRST_PERSON_AFFIRMATIONS.safety;
+ if(!s.prefs.affirmations_enabled)e.classList.add('is-hidden');
+ else{e.classList.remove('is-hidden');e.textContent=lines[s.affirmationIndex%lines.length];}
+ if(s.status==='running')bbNarrator.sync(id,s.affirmationIndex,s.cycles);
+}"""
+    js = js.replace(old_words, affirmation_js + "\n" + narrator_js + "\n" + new_words, 1)
+    def narration_edit(old, new):
+        nonlocal js
+        if js.count(old) != 1:
+            raise RuntimeError("Breathing affirmation narration hook changed: " + old[:60])
+        js = js.replace(old,new,1)
+
+    narration_edit("function drawWords(){const root=initDrawer('Choose Your Affirmations');",
+       """function drawWords(){const root=initDrawer('Choose Your Affirmations');
+ const spoken=document.createElement('input');spoken.type='checkbox';spoken.checked=bbNarrator.isEnabled();
+ control(root,'Play Affirmations in ANEIRA’s Voice',spoken);
+ spoken.addEventListener('change',async()=>{
+   if(!spoken.checked){bbNarrator.setEnabled(false);return;}
+   const ok=await audio.unlock();
+   if(!spoken.checked)return;
+   if(!ok){spoken.checked=false;notice('Voice playback could not start. Try Replay Affirmation.');return;}
+   bbNarrator.setEnabled(true);
+ });
+ const replay=node('button','bb-chip','Replay Affirmation');replay.type='button';
+ replay.addEventListener('click',()=>bbNarrator.replay(s.prefs.affirmation_deck_id,s.affirmationIndex));
+ root.appendChild(replay);
+""")
+    narration_edit("s.prefs.affirmation_deck_id=d.id;s.prefs.affirmations_enabled=true;label();drawWords();",
+                   "s.prefs.affirmation_deck_id=d.id;s.prefs.affirmations_enabled=true;words(s.phases[s.index]?.key||'settle_in');label();drawWords();")
+    narration_edit("s.status='paused';root.classList", "s.status='paused';bbNarrator.stop();root.classList")
+    narration_edit("s.status='completed';root.classList", "s.status='completed';bbNarrator.stop();root.classList")
+    narration_edit("s.status='running';s.sessionLogged=false;", "s.status='running';bbNarrator.stop();s.sessionLogged=false;")
+    narration_edit("audio.setMuted(!audio.isMuted);", "audio.setMuted(!audio.isMuted);if(audio.isMuted)bbNarrator.stop();else bbNarrator.resume();")
+    narration_edit("window.addEventListener('pagehide',()=>{audio.stopSessionAudio();",
+                   "window.addEventListener('pagehide',()=>{bbNarrator.stop();audio.stopSessionAudio();")
+    narration_edit("if(document.hidden){if(s.status==='running')pause();}", "if(document.hidden){bbNarrator.stop();if(s.status==='running')pause();}")
     # Show complete sentences in the selector, not the former inhale/exhale fragments.
     original_preview = "d.pairs[0].inhale+' → '+d.pairs[0].exhale"
     assert js.count(original_preview)==1
@@ -891,6 +941,8 @@ def install_breathing_luxury(root: Path) -> None:
     assert "phaseCuesEnabled:false," in js
     assert "bbGlitterCanvas" in html
 
+    asset_token=sha256(js.encode("utf-8")).hexdigest()[:12]
+    html=html.replace("/static/js/breathing_bubble_controller.js", "/static/js/breathing_bubble_controller.js?v="+asset_token,1)
     template.write_text(html, encoding="utf-8")
     styles.write_text(css, encoding="utf-8")
     controller.write_text(js, encoding="utf-8")
