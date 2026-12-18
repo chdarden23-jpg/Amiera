@@ -1,5 +1,4 @@
-/* Source-locked homepage. In-flow slices have intrinsic dimensions; no cover/fill, transforms,
-   poster-fit block sizing, or redrawn ornaments. CSS positions only interactive/live layers. */
+/* One intrinsic artwork plane, sampled continuously; only the accessible HTML overlays are positioned. */
 @font-face{
  font-family:"ANEIRA Garamond"; src:url("/static/member-home/garamond-master/eb-garamond-variable.woff2") format("woff2");
  font-style:normal;font-weight:400 800;font-display:swap;
@@ -14,15 +13,17 @@ html:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-e
 html[data-aneira-account-view] .mh-exact-home,
 html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-master {display:none!important}
 .mh-exact-home{
- container-type:inline-size;width:100%;margin:0 auto;display:block;
+ container-type:inline-size;width:100%;margin:0 auto;display:block;position:relative;
  -webkit-text-size-adjust:100%;text-size-adjust:100%;
 }
 .mh-exact-home :is(.mh-extract,nav){
- position:relative;display:block;width:100%;max-width:none!important;min-height:0!important;
+ display:block;width:100%;max-width:none!important;min-height:0!important;
  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;
  box-shadow:none!important;
 }
-.mh-exact-home .mh-extract img{
+.mh-exact-home nav{position:static!important}
+.mh-exact-home .mh-extract{position:absolute!important;left:0}
+.mh-exact-home .mh-exact-artwork{
  display:block;width:100%;height:auto;max-width:none;margin:0;border:0;
  pointer-events:none;user-select:none;
 }

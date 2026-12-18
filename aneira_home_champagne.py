@@ -56,8 +56,8 @@ def _link(path, label, rect, band, attrs=""):
 
 def _section(name, body="", tag="div", heading=None):
     t,b=EXACT_SLICES[name]
-    return (f'<{tag} class="mh-extract mh-extract-{name}" data-source-y="{t}">'
-            f'<img src="{ASSETS}{name}.webp" width="1024" height="{b-t}" alt="" draggable="false">'
+    return (f'<{tag} class="mh-extract mh-extract-{name}" data-source-y="{t}" '
+            f'style="top:{t/1536:.9%};height:{(b-t)/1536:.9%}">'
             + (f'<h2 class="am-master-sr">{heading}</h2>' if heading else "") +
             body + f'</{tag}>')
 
@@ -90,6 +90,8 @@ def _render(affirmation, streak):
     return (
         '<div class="mh-champagne mh-exact-home" data-member-home-champagne="20261217" '
         'data-approved-image="422e67a">' +
+        f'<img class="mh-exact-artwork" src="{ASSETS}composition.webp" '
+        'width="1024" height="1536" alt="" draggable="false" fetchpriority="high">' +
         _section("header",header, "header") +
         _section("affirmation",plaque,"section","Your Daily Affirmation") +
         '<nav aria-label="Daily Tools">' + _section("daily-heading",heading="Daily Tools") +
@@ -165,7 +167,7 @@ def install_champagne(root: Path, source: Path):
     if len(aff)!=1 or len(count)!=1 or not stage.rstrip().endswith('</div>'):
         raise RuntimeError("Missing approved member-home dynamic fields")
     html=html[:start]+_render(aff[0],count[0])+html[end:]
-    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-exact-source-422e67a',html,count=1)
+    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-exact-mobile-baseline',html,count=1)
     if n!=1:
         raise RuntimeError("Missing member-home stylesheet")
     # Let the browser keep device chrome outside the artwork; do not pad or stretch the header.
@@ -173,8 +175,7 @@ def install_champagne(root: Path, source: Path):
     target=root/"static"/"member-home"/"garamond-master"
     exact = target / "exact"
     exact.mkdir(parents=True, exist_ok=True)
-    for asset in (source/"exact").glob("*.webp"):
-        shutil.copyfile(asset, exact/asset.name)
+    shutil.copyfile(source/"exact"/"composition.webp", exact/"composition.webp")
     shutil.copyfile(source/"eb-garamond-variable.woff2",target/"eb-garamond-variable.woff2")
     css_path.write_text(css_path.read_text(encoding="utf-8")+"\n"+(source/"champagne.css").read_text(encoding="utf-8"),encoding="utf-8")
     html=re.sub(r'(/dashboard/member_home\.js)(?:\?[^"<>]*)?', r'\1?v=20261218-exact-grounding',html,count=1)

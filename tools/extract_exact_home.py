@@ -85,6 +85,11 @@ def main():
         cropped.save(out, lossless=True, quality=100, method=3)
         with Image.open(out) as decoded:
             assert np.array_equal(np.array(decoded.convert('RGB')),adjusted[top:bottom])
+    # One image plane for the browser; avoids subpixel sampling differences at slice seams.
+    composite=DEST/'composition.webp'
+    Image.fromarray(adjusted).save(composite,lossless=True,quality=100,method=3)
+    with Image.open(composite) as decoded:
+        assert np.array_equal(np.array(decoded.convert('RGB')),adjusted)
     output = {'source_sha256': digest,'source_dimensions':[1024,1536],
         'extraction_boxes':{n:[0,t,1024,b] for n,(t,b) in SLICES.items()},
         'glyph_mask_bounds':{n:list(bounds) for n,(bounds,_) in MASKS.items()},
