@@ -2,8 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 
-from PIL import Image, ImageChops
-import pytest
+from PIL import Image
 
 from aneira_checkin_appearances import ASSETS, DIR, H, LAYOUT, W, install_checkin_appearances, verify_assets
 from aneira_checkin_master import install_checkin_master
@@ -12,12 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "static" / DIR
 
 
-def test_owner_assets_are_the_exact_authorized_pngs():
+def test_owner_assets_are_the_exact_authorized_jpegs():
     verify_assets(SOURCE)
     for name, digest, top, bottom in ASSETS.values():
         assert sha256((SOURCE / name).read_bytes()).hexdigest() == digest
-        assert Image.open(SOURCE / name).size == (709, 1856)
-        assert top >= 140 and bottom <= 1714
+        assert Image.open(SOURCE / name).size == (709, 1536)
+        assert 140 <= top < bottom <= 1327
 
 
 def test_production_installer_preserves_one_form_and_all_live_hooks(tmp_path):
@@ -52,12 +51,13 @@ def test_production_installer_preserves_one_form_and_all_live_hooks(tmp_path):
     for theme, (name, digest, top, bottom) in ASSETS.items():
         built = tmp_path / "static" / DIR
         assert sha256((built / name).read_bytes()).hexdigest() == digest
-        with Image.open(SOURCE / name) as original, Image.open(built / f"{theme}-top.png") as upper, Image.open(built / f"{theme}-bottom.png") as lower:
-            assert ImageChops.difference(original.crop((0,0,W,top)),upper).getbbox() is None
-            assert ImageChops.difference(original.crop((0,bottom,W,H)),lower).getbbox() is None
-            with Image.open(built / f"{theme}-controls.png") as core:
-                # Prove that the only base-art differences are the designated
-                # sample-value masks, not either crown, the columns or the footer.
-                for x,y,r,b in (*LAYOUT[theme]["values"],*LAYOUT[theme]["outputs"],*LAYOUT[theme]["sliders"]):
-                    core.paste(original.crop((x,y,r,b)),(x,y-top))
-                assert ImageChops.difference(original.crop((0,top,W,bottom)),core).getbbox() is None
+        styles=(built / "appearance.css").read_text()
+        assert styles.count(f"url(/static/{DIR}/{name})") == 3
+        with Image.open(built / f"{theme}-controls.png") as core:
+            # Beyond the measured sample-value/range regions, the live overlay
+            # is fully transparent and leaves the supplied JPEG visible.
+            assert core.mode == "RGBA" and core.size == (W, bottom-top)
+            for x,y,r,b in (*LAYOUT[theme]["values"],*LAYOUT[theme]["outputs"],*LAYOUT[theme]["sliders"]):
+                assert core.getpixel(((x+r)//2,(y+b)//2-top))[3] == 255
+                core.paste((0,0,0,0),(x,y-top,r,b-top))
+            assert core.getbbox() is None

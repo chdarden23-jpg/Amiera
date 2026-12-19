@@ -13,9 +13,9 @@
   let request = 0;
   function prime(theme) {
     if (!imgCache.has(theme)) {
-      const images = ["controls","top","bottom"].map(part => {
+      const images = [theme + "-controls.png", "approved-" + theme + "-gold.jpg"].map(filename => {
         const img = new Image();
-        img.src = "/static/checkin-themes/" + theme + "-" + part + ".png";
+        img.src = "/static/checkin-themes/" + filename;
         return img.decode();
       });
       imgCache.set(theme, Promise.all(images).catch(error => { imgCache.delete(theme); throw error; }));
@@ -24,7 +24,7 @@
   }
   function activate(theme) {
     root.dataset.dcAppearance = theme;
-    if (meta) meta.content = theme === "sapphire" ? "#04162b" : "#4e082a";
+    if (meta) meta.content = theme === "sapphire" ? "#01143f" : "#49002b";
     for (const button of options) button.setAttribute("aria-pressed",String(button.dataset.color === theme));
   }
   activate(persisted);

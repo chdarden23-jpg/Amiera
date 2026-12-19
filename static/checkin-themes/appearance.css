@@ -66,7 +66,7 @@ html[data-dc-appearance] #dc-locked :is(#streak,output,#sleep-hours,#sleep-quali
   color:var(--dc-text);font:700 max(9px,2.8cqw)/1 Georgia,serif!important;
   text-align:center;align-content:center;white-space:nowrap;-webkit-appearance:none;appearance:none;
 }
-html[data-dc-appearance] #dc-locked #streak{text-transform:capitalize;text-align:left}
+html[data-dc-appearance] #dc-locked #streak{text-transform:capitalize;text-align:left;font-size:max(8px,2.35cqw)!important}
 html[data-dc-appearance] #dc-locked output{text-align:right}
 html[data-dc-appearance] #dc-locked #sleep-hours::-webkit-inner-spin-button{-webkit-appearance:none}
 html[data-dc-appearance] #dc-locked #sleep-quality{text-align-last:center}

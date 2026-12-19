@@ -6,52 +6,52 @@ from shutil import copyfile
 from PIL import Image, ImageDraw
 
 DIR = "checkin-themes"
-W, H = 709, 1856
+W, H = 709, 1536
 ASSETS = {
-    "rose": ("ANEIRA_Rose_Gold_Extra_Safe_Area.png", "2c6c17eac77be8c32a99c2c0a7a9102e78c48e3a7f797258628ce91f4b580604", 170, 1714),
-    "sapphire": ("ANEIRA_Sapphire_Gold_Extra_Safe_Area.png", "3875c02870ffa61c8dfaf0b3e208145fc92e540d6bb52c490719362932605285", 140, 1683),
+    "rose": ("approved-rose-gold.jpg", "7a1f39a8e085d101bb3f9766378748435d7fe50c9ff5cf369a8c815a7f38e378", 178, 1327),
+    "sapphire": ("approved-sapphire-gold.jpg", "e8f025d0e2f322dedfb709ffdf18ae60a2ac59c590be6bc0750c2fa8135c4e7e", 146, 1313),
 }
 
 FEELINGS = ("Happy", "Calm", "Peaceful", "Hopeful", "Motivated", "Grateful", "Confident", "Focused", "Excited", "Content")
 FOCUS = ("Work", "Relationships", "Health", "Finances", "Rest", "Self-Care", "Family")
 
-# Each tuple measures original pixels (left, top, right, bottom) independently.
+# Independent hit and sample-value rectangles in the supplied source pixels.
 LAYOUT = {
     "rose": dict(
-        header=((60,358,214,406),(243,357,463,407),(489,357,650,407)),
-        top=((89,635,332,673),(400,634,621,676)),
-        feelings=[(89 if not i%2 else 222, y, 218 if not i%2 else 352, y+34)
-                  for i,y in enumerate((742,742,780,780,817,817,855,855,892,892))],
-        focus=[(x,y,r,y+35) for x,y,r in (
-            (88,1097,219),(223,1097,356),(357,1097,490),(493,1097,628),
-            (87,1136,219),(223,1136,356),(357,1136,490))],
-        more=((129,930,314,961),(492,1136,629,1172)),
-        fields=((93,992,346,1023),(92,1207,622,1234),(90,1280,626,1309)),
-        sleep=((398,986,468,1014),(510,987,591,1015)),
-        outputs=[(576,y,624,y+23) for y in (735,784,839,891)],
-        sliders=[(382,y,626,y+24) for y in (759,807,859,910)],
-        slider_base=(495,815,826,573,765,777,(596,806,624,834)),
-        values=((248,641,317,666), (397,985,464,1014), (508,986,591,1015)),
-        submit=(158,1336,550,1411),
-        status=(89,1315,623,1336), exterior=("#4e082a","#5a1132"), ink="#4b0928",
+        header=((74,342,226,382),(256,341,454,383),(484,342,636,382)),
+        top=((97,552,332,590),(404,553,611,590)),
+        feelings=[(97 if not i%2 else 230, y, 224 if not i%2 else 353, y+27)
+                  for i,y in enumerate((643,643,672,672,701,701,730,730,759,759))],
+        focus=[(x,y,r,y+28) for x,y,r in (
+            (97,923,224),(230,923,359),(364,923,486),(491,923,617),
+            (97,954,224),(230,954,359),(364,954,486))],
+        more=((139,793,316,820),(492,954,618,983)),
+        fields=((98,839,353,868),(97,1005,618,1034),(97,1059,618,1089)),
+        sleep=((387,837,485,863),(503,837,611,863)),
+        outputs=[(569,y,610,y+18) for y in (639,675,716,755)],
+        sliders=[(386,y,612,y+21) for y in (655,693,733,773)],
+        slider_base=(465,699,704,547,662,668,(590,692,612,713)),
+        values=((254,560,313,582),(415,840,457,859),(527,840,583,859)),
+        submit=(171,1099,540,1160),
+        status=(97,1172,614,1194), exterior=("#49002b","#470028"), ink="#410b20",
     ),
     "sapphire": dict(
-        header=((38,313,208,367),(233,312,474,367),(495,312,676,367)),
-        top=((79,614,333,656),(401,613,631,659)),
-        feelings=[(79 if not i%2 else 221, y, 217 if not i%2 else 357, y+35)
-                  for i,y in enumerate((726,726,765,765,803,803,841,841,880,880))],
-        focus=[(x,y,r,y+36) for x,y,r in (
-            (77,1088,216),(221,1088,360),(363,1088,495),(499,1088,636),
-            (76,1130,217),(221,1130,360),(363,1130,495))],
-        more=((120,918,315,953),(498,1129,638,1167)),
-        fields=((85,981,348,1015),(84,1201,629,1234),(82,1279,629,1310)),
-        sleep=((397,977,475,1008),(515,977,597,1008)),
-        outputs=[(580,y,632,y+23) for y in (721,772,824,877)],
-        sliders=[(384,y,631,y+25) for y in (742,793,845,899)],
-        slider_base=(511,799,811,576,749,762,(605,792,631,818)),
-        values=((243,620,317,645), (395,977,476,1008),(513,977,598,1008)),
-        submit=(148,1333,558,1418),
-        status=(87,1317,627,1338), exterior=("#04162b","#061d36"), ink="#071b39",
+        header=((73,314,226,355),(253,313,454,355),(481,314,636,355)),
+        top=((96,531,333,567),(401,530,614,567)),
+        feelings=[(97 if not i%2 else 231, y, 224 if not i%2 else 354, y+27)
+                  for i,y in enumerate((620,620,650,650,680,680,709,709,739,739))],
+        focus=[(x,y,r,y+29) for x,y,r in (
+            (96,902,225),(231,902,360),(365,902,490),(495,902,620),
+            (96,934,225),(231,934,360),(365,934,490))],
+        more=((137,770,319,799),(495,934,620,963)),
+        fields=((98,818,351,845),(96,984,620,1014),(95,1040,620,1069)),
+        sleep=((386,815,483,841),(503,815,612,841)),
+        outputs=[(571,y,611,y+18) for y in (616,654,695,733)],
+        sliders=[(386,y,612,y+21) for y in (632,670,709,750)],
+        slider_base=(465,677,682,547,639,645,(590,669,612,690)),
+        values=((254,536,313,560),(411,818,458,837),(524,818,584,837)),
+        submit=(170,1083,535,1145),
+        status=(98,1157,616,1180), exterior=("#01143f","#01143f"), ink="#071b39",
     ),
 }
 def _once(content, old, updated):
@@ -65,7 +65,7 @@ def verify_assets(source):
         if sha256(path.read_bytes()).hexdigest() != expected:
             raise RuntimeError("Daily Check-In approved artwork changed: " + filename)
         with Image.open(path) as art:
-            if art.size != (W,H) or art.format != "PNG" or not (0 < top < stop < H):
+            if art.size != (W,H) or art.format != "JPEG" or not (0 < top < stop < H):
                 raise RuntimeError("Daily Check-In approved artwork geometry changed")
             art.verify()
 
@@ -93,11 +93,9 @@ def _theme_files(which, asset, source, output):
     copyfile(source/filename,output/filename)
     with Image.open(source/filename) as original:
         art=original.convert("RGB")
-        # No source content is erased: all 1856 rows are rendered as three
-        # adjacent source segments; only the flat-background padding can reflow.
-        for name, box in (("top",(0,0,W,top)),("bottom",(0,stop,W,H))):
-            art.crop(box).save(output/f"{which}-{name}.png", optimize=True)
-        core=art.crop((0,top,W,stop))
+        # Keep the entire rendered background on the original JPEG. Only
+        # separate, localized live-value masks are generated at install time.
+        core=Image.new("RGBA",(W,stop-top))
         for rect in (*d["values"],*d["outputs"]):
             core.paste(_patch(art,rect),(rect[0],rect[1]-top))
         for rect in d["sliders"]:
@@ -124,16 +122,18 @@ def _theme_files(which, asset, source, output):
     prefix=f'html[data-dc-appearance="{which}"]'
     base=f"{prefix} #dc-locked"
     top_color,bottom_color=d["exterior"]
+    url=f"url(/static/{DIR}/{filename})"
     css=[
         f'{prefix}{{--dc-first:{top};--dc-span:{stop-top};--dc-last:{H-stop};--dc-bg-top:{top_color};--dc-bg-bottom:{bottom_color};--dc-text:{d["ink"]};}}',
         f'{base}{{--dc-track:url(/static/{DIR}/{which}-track.png);--dc-fill:url(/static/{DIR}/{which}-fill.png);--dc-thumb:url(/static/{DIR}/{which}-thumb.png);--dc-selected:url(/static/{DIR}/{which}-selected.png);--dc-inactive:url(/static/{DIR}/{which}-unselected.png);}}',
-        f'{prefix} .dc-pad-top{{background-image:url(/static/{DIR}/{which}-top.png)}}',
-        f'{prefix} .dc-pad-bottom{{background-image:url(/static/{DIR}/{which}-bottom.png)}}',
-        f'{base} .dc-master{{background-image:url(/static/{DIR}/{which}-controls.png)}}',
+        f'{prefix} .dc-pad-top{{background-image:{url};background-size:100% {100*H/top:.8f}%;background-position:center top}}',
+        f'{prefix} .dc-pad-bottom{{background-image:{url};background-size:100% {100*H/(H-stop):.8f}%;background-position:center bottom}}',
+        f'{base} .dc-master{{background-image:url(/static/{DIR}/{which}-controls.png),{url};background-size:100% 100%,100% {100*H/(stop-top):.8f}%;background-position:center,center {100*top/(H-(stop-top)):.8f}%}}',
         f'.dc-option[data-color="{which}"]{{background-image:url(/static/{DIR}/{which}-selector.png)}}',
     ]
     placements=list(zip((".app-back","#dc-change","#dc-account"),d["header"]))
-    streak=(*d["values"][0],)
+    x,y,r,b=d["values"][0]
+    streak=(x,y-2,r+7,b-2)
     placements+=list(zip(("#streak","#patterns"),(streak,d["top"][1])))
     placements+=list(zip(("#other-feeling","#custom-focus","#reflection"),d["fields"]))
     placements+=list(zip(("#sleep-hours","#sleep-quality"),d["sleep"]))
@@ -182,7 +182,7 @@ def install_checkin_appearances(root: Path):
     html=_once(html,'<div class="app-title">','<button id="dc-change" type="button" aria-haspopup="dialog" aria-controls="dc-colors">Change Color</button><a id="dc-account" href="/my-account">My Account</a><div class="app-title">')
     html=_once(html,'aria-label="Back to Member Home">‹</a>','aria-label="Home">Home</a>')
     html=_once(html,'</main><div class="checkin-shell dc-mirror-host"', '</main><div class="dc-pad-bottom" aria-hidden="true"></div><div class="checkin-shell dc-mirror-host"')
-    html=_once(html,'</head>',f'<link rel="stylesheet" href="/static/{DIR}/appearance.css"><script defer src="/static/{DIR}/appearance.js"></script></head>')
+    html=_once(html,'</head>',f'<link rel="stylesheet" href="/static/{DIR}/appearance.css?v=approved-1536"><script defer src="/static/{DIR}/appearance.js?v=approved-1536"></script></head>')
     html=_once(html,'</body>','''<dialog id="dc-colors" aria-label="Change Color">
     <div class="dc-color-options"><button type="button" class="dc-option" data-color="rose" aria-pressed="true">Rose &amp; Gold</button><button type="button" class="dc-option" data-color="sapphire" aria-pressed="false">Sapphire &amp; Gold</button></div>
     <p id="dc-color-status" role="status"></p></dialog></body>''')
