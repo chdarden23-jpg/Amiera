@@ -135,23 +135,36 @@ def brave(topic):
         if url and title and snippet:out.append({"title":title,"url":url,"text":title+". "+snippet,"published":None,"provider":"Brave Search","kind":"Search snippet; inspect cited original before using as a verified fact"})
     return out
 
-def tavily(topic):
-    key=os.getenv("ANEIRA_TAVILY_SEARCH_KEY") or os.getenv("TAVILY_API_KEY")
+def tinyfish_key():
+    return os.getenv("ANEIRA_TINYFISH_API_KEY") or os.getenv("TINYFISH_API_KEY")
+
+def tinyfish(topic):
+    """TinySearch Hobby: no per-query charge within provider quotas.
+    No paid upgrade, retry loop, scraping bypass, or user-provided URL fetch.
+    Search results are provider snippets, not independently verified full text.
+    """
+    key=tinyfish_key()
     if not key:return []
-    with httpx.Client(timeout=httpx.Timeout(8.0,connect=3.0),follow_redirects=False) as client:
-        with client.stream("POST","https://api.tavily.com/search",
-            headers={"Authorization":"Bearer "+key,"Accept":"application/json"},
-            json={"query":topic,"search_depth":"basic","max_results":8,"include_answer":False,"include_raw_content":False}) as response:
-            response.raise_for_status()
-            content=bytearray()
-            for part in response.iter_bytes():
-                content.extend(part)
-                if len(content)>1_500_000:raise ValueError("research response exceeds limit")
-            data=json.loads(content)
-    return [{"title":clean_text(x.get("title"),240),"url":https_url(x.get("url")),
-             "text":clean_text(x.get("content"),3500),"published":None,
-             "provider":"Tavily","kind":"Retrieved search extract; not independently verified full text"}
-            for x in data.get("results",[]) if isinstance(x,dict)]
+    data=get_json("https://api.search.tinyfish.ai",{"query":topic},
+                  {"X-API-Key":key,"Accept":"application/json"})
+    out=[]
+    for row in data.get("results",[])[:8]:
+        if not isinstance(row,dict):continue
+        raw=row.get("url")
+        if not isinstance(raw,str):continue
+        # Provider examples sometimes omit the HTTPS scheme.
+        if "://" not in raw and not raw.startswith(("/","\\","@")):
+            raw="https://"+raw
+        url=https_url(raw)
+        title=clean_text(row.get("title"),240)
+        snippet=clean_text(row.get("snippet"),3500)
+        published=row.get("date") or row.get("published_date")
+        if url and title and snippet:
+            out.append({"url":url,"title":title,"text":snippet,
+                        "published":clean_text(published,80) if published else None,
+                        "provider":"TinyFish TinySearch",
+                        "kind":"Retrieved search snippet; original full text not independently verified"})
+    return out
 
 def research_public(topic):
     topic=clean_text(topic,240)
@@ -159,8 +172,8 @@ def research_public(topic):
     routes={"Crossref":crossref,"Wikipedia":wikipedia}
     if os.getenv("ANEIRA_BRAVE_SEARCH_KEY") or os.getenv("BRAVE_SEARCH_API_KEY"):
         routes["Brave Search"]=brave
-    if os.getenv("ANEIRA_TAVILY_SEARCH_KEY") or os.getenv("TAVILY_API_KEY"):
-        routes["Tavily"]=tavily
+    if tinyfish_key():
+        routes["TinyFish TinySearch"]=tinyfish
     results=[]; unavailable=[]
     with ThreadPoolExecutor(max_workers=len(routes)) as pool:
         jobs={name:pool.submit(fn,topic) for name,fn in routes.items()}
@@ -186,7 +199,7 @@ def research_public(topic):
         sources.append({**x,"id":"E"+str(r["id"]),"sha256":r["sha256"],"retrieved_at":retrieved,"integrity":"payload hash verified; factual accuracy not independently verified"})
     sources=qualified_records(sources,[topic],maximum=12)
     limits=["Retrieved metadata/snippets are research leads, not verified source documents or a market-size estimate.","Unknown publication dates and comparability must remain unknown. Different domains do not prove independent evidence."]
-    if not ({"Brave Search","Tavily"} & routes.keys()):limits.append("General commercial web-search provider is not configured; only scholarly and secondary public discovery are available.")
+    if not ({"Brave Search","TinyFish TinySearch"} & routes.keys()):limits.append("General commercial web-search provider is not configured; only scholarly and secondary public discovery are available.")
     if unavailable:limits.append("Unavailable providers: "+", ".join(unavailable))
     return {"status":"leads_retrieved" if sources else "no_evidence","sources":sources[:12],"methods":["S01","S02"],"limitations":limits,"retrieved_at":retrieved,"providers_attempted":list(routes),"duplicate_content_groups":ranked["duplicate_groups"],"declared_source_groups":checked["deduplicated_declared_group_count"]}
 
