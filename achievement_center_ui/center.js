@@ -75,6 +75,7 @@
  const btn=(text,fn,primary=false)=>{const b=node('button',text,{type:'button',class:primary?'primary':'secondary'});b.addEventListener('click',()=>run(b,fn));return b;};
  const textbtn=(text,fn)=>{const b=btn(text,fn);b.className='text-action';return b;};
  function show(text){status.textContent=text||'';}
+ async function whileResearching(fn){show('Finding public sources…');try{return await fn();}finally{show('');}}
  async function run(button,fn){if(button.disabled)return;button.disabled=true;show('');if(engine)document.body.dataset.acBusy='true';try{await fn();}catch(e){show(e.message||'Unable to complete this request.');}finally{button.disabled=false;delete document.body.dataset.acBusy;refreshDeck();}}
  async function req(path,method='GET',body){const r=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(r.status===401){location.assign('/login');throw new Error('Sign in required.');}let data={};try{data=await r.json();}catch(_){}if(!r.ok)throw new Error(typeof data.detail==='string'?data.detail:'Request failed ('+r.status+').');return data;}
  const read=(path)=>req(api+path);
@@ -134,18 +135,28 @@
   const requestOptions=["Add more milestones","Break my steps down further","Adjust my timeline","Adjust my daily commitment","Explore another strategy","Add or change supporting routines","Discuss my plan with ANEIRA","Research something for me","Review and customize my Daily Check-Off"];
   function back(){content.replaceChildren();content.append(menu,approve.f);}
   function closeButton(){return btn('Back to final approval',back);}
+  function researchFindings(report){
+    const content=node('div'), synthesis=report.synthesis||{};
+    const answer=p(synthesis.answer||'This saved research predates the answer view. Research again to generate a direct answer.');answer.style.whiteSpace='pre-wrap';
+    append(content,h('Findings',4),answer);
+    const sources=node('details');append(sources,node('summary','Sources'));
+    const seen=new Set();
+    for(const s of report.sources||[]){
+      if(!/^https:\/\//i.test(s.url||''))continue;
+      const key=(s.title||s.url).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+      if(seen.has(key))continue;seen.add(key);
+      append(sources,node('a',(s.id?'['+s.id+'] ':'')+(s.title||'Source'),{href:s.url,target:'_blank',rel:'noopener noreferrer'}));
+    }
+    if(!seen.size)append(sources,p('No eligible source extracts were retrieved.'));
+    if(report.limitations?.length)append(sources,list(report.limitations));
+    append(content,sources);return content;
+  }
   function renderResearch(parent,records){
     for(const item of records||[]){
       const box=node('div',null,{class:'ac-change'});
       append(box,h(item.request,3),p(item.date,'muted'));
-      const report=item.report||{};
-      for(const source of [...(report.sources||[]),...(report.grounded_discovery_leads||[])]){
-        const title=source.title||'Source';const link=/^https:\/\//i.test(source.url||'')?node('a',title,{href:source.url,target:'_blank',rel:'noopener noreferrer'}):p(title);
-        append(box,link,p(source.kind||'Retrieved source','muted'),p(source.text||''));
-      }
-      if(!report.sources?.length&&!report.grounded_discovery_leads?.length)box.append(p('No source findings returned.'));
-      if(report.limitations?.length)box.append(list(report.limitations));
-      parent.append(box);
+      append(box,researchFindings(item.report||{}));
+       parent.append(box);
     }
   }
   function reviewProposal(result){
@@ -176,7 +187,7 @@
     const f=form(content,isResearch?'Research and save findings':isDiscussion?'Ask ANEIRA':'Review My Requested Changes',async()=>{
       const value=input.value.trim();if(!value)throw new Error('Tell ANEIRA what you need.');
       show(isResearch?'Finding public sources…':'Reviewing your request…');
-      if(isResearch){const x=await send(path+'/research-library',{version:currentDraft.version,revision:value});showPlan(root,x,true);return;}
+      if(isResearch){const x=await whileResearching(()=>send(path+'/research-library',{version:currentDraft.version,revision:value}));showPlan(root,x,true);const saved=root.querySelector('[data-saved-research]');if(saved)saved.open=true;return;}
       if(isDiscussion){const x=await send(path+'/discussion',{version:currentDraft.version,revision:value});answer.replaceChildren(h('ANEIRA',4),p(x.answer));return;}
       const x=await send(path+'/refinement',{version:currentDraft.version,revision:(option==='Anything else'?value:option+': '+value).slice(0,4000)});reviewProposal(x);
     });
@@ -213,7 +224,7 @@
   const menu=node('div',null,{class:'ac-final-menu'});append(menu,p('Would you like to make any adjustments before we get started?'));
   const choices=actions();for(const option of requestOptions)choices.append(btn(option,()=>option.startsWith('Review and customize')?previewDaily():refine(option)));
   append(menu,choices,btn('Anything else you would like to change?',()=>refine('Anything else')));
-  if(draft.research_library?.length){const d=node('details');append(d,node('summary','Saved research ('+draft.research_library.length+')'));renderResearch(d,draft.research_library);menu.append(d);}
+  if(draft.research_library?.length){const d=node('details',null,{'data-saved-research':''});append(d,node('summary','Saved research ('+draft.research_library.length+')'));renderResearch(d,draft.research_library);menu.append(d);}
   const approve=form(content,'Approve my achievement plan',async()=>{show('Saving your approved achievement plan…');const result=await send(path+'/approve',{version:currentDraft.version,existing_routine_ids:links.filter(x=>x[1].checked).map(x=>x[0]),new_routine_indices:created.filter(x=>x[1].checked).map(x=>x[0])});if(!result.goal_id)throw new Error('Goal approval was not confirmed.');try{sessionStorage.removeItem('aneira-achievement-draft');}catch(_){}location.assign(base+'/goals/'+esc(result.goal_id));});
   append(approve.f,h('Supporting routines',3),p('Approved actions and selected supporting routines appear in Daily Check-Off. Uncheck any routine you do not want to link or create.','muted'));
   const existing=node('div'),existingInfo=[];approve.f.append(existing);
@@ -249,8 +260,8 @@
   if(view==='research'){
    const page=section(root,'Research and documents');page.setAttribute('data-ac-atomic','');
    const path='/goals/'+esc(gid)+'/research-library';const listArea=node('div');
-   function render(records){listArea.replaceChildren();if(!records.length)listArea.append(p('No research saved yet.'));for(const item of records){const d=node('details');append(d,node('summary',item.request),p(item.date,'muted'));const report=item.report||{};for(const s of [...(report.sources||[]),...(report.grounded_discovery_leads||[])]){append(d,/^https:\/\//i.test(s.url||'')?node('a',s.title||'Source',{href:s.url,target:'_blank',rel:'noopener noreferrer'}):p(s.title),p(s.kind||'Retrieved source','muted'),p(s.text||''));}if(report.limitations?.length)d.append(list(report.limitations));listArea.append(d);}}
-   const f=form(page,'Research and save findings',async()=>{const x=await send(path,{question:question.value.trim(),goal_id:gid});render(x.records);question.value='';});const question=field(f.f,'What would you like ANEIRA to research?','textarea',new URLSearchParams(location.search).get('topic')||'',true);question.maxLength=4000;f.finish();
+   function render(records){listArea.replaceChildren();if(!records.length)listArea.append(p('No research saved yet.'));for(const item of [...records].reverse()){const d=node('div',null,{class:'ac-change'});append(d,h(item.request,3),p(item.date,'muted'),researchFindings(item.report||{}));listArea.append(d);}}
+   const f=form(page,'Research and save findings',async()=>{const x=await whileResearching(()=>send(path,{question:question.value.trim(),goal_id:gid}));render(x.records);question.value='';});const question=field(f.f,'What would you like ANEIRA to research?','textarea',new URLSearchParams(location.search).get('topic')||'',true);question.maxLength=4000;f.finish();
    const download=actions();append(download,a('Download Goal Overview PDF',api+'/goals/'+esc(gid)+'/document'),a('Download Research PDF',api+'/goals/'+esc(gid)+'/document?kind=research'));append(page,download,listArea);render((await read(path)).records);return;
   }
   if(view==='notes'){

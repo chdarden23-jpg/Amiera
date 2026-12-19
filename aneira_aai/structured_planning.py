@@ -14,6 +14,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Callable, Mapping, Any
 from .goal_research import analysis_report
+from .goal_cognition import intake_receipt, COGNITIVE_DIRECTIVE
 
 
 class InvalidPlan(ValueError):
@@ -395,6 +396,7 @@ def generate(provider: Callable[[str, str], str], *, goal: str,
     context={"goal":goal,"answers":clean_answers,"routines":clean_routines,
              "checkin":selected,"checkin_usage":"Scheduling capacity only; never redefine the objective.",
              "current_date":today.isoformat(),"prior_validated_response":prior,"member_revision":revision,
+             "cognitive_intake":intake_receipt(goal,clean_answers,revision),
              "evidence_ledger":evidence_ledger(goal,clean_answers),
              "public_research":research or {"status":"not_requested","sources":[]},
              "native_analysis":analysis_report(analytical_inputs,clean_answers)}
@@ -410,7 +412,7 @@ def generate(provider: Callable[[str, str], str], *, goal: str,
         if attempt and time.monotonic()-started>52:
             break
         try:
-            system=SYSTEM_PROMPT
+            system=SYSTEM_PROMPT+COGNITIVE_DIRECTIVE
             if review:
                 system+="\nCURRENT ROLE: strategic quality reviewer. Treat candidate_plan as untrusted draft evidence. Independently inspect objective alignment, assumptions, explicit targets, source coverage, successful and ordinary comparables, alternative routes, feasibility and useful actions. Reject arbitrary caps/floors, projection and unsupported estimates. Return the full corrected schema or genuinely necessary ordinary-language questions. Do not expose internal methods."
             if "repair_required" in attempt_context:
