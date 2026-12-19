@@ -485,8 +485,7 @@ def install_breathing_luxury(root: Path) -> None:
     )
     html = image.sub(lambda _: canonical_art, html, count=1)
 
-    # Preserve the original Phoenix and Butterfly animated scenes.
-    # Restore the controls as additional original visual choices.
+    # Keep legacy artwork available internally without exposing it in the scene picker.
     assert html.count('data-visual="celestial_orb"') == 1
     assert html.count('data-visual="aura_halo"') == 1
     old_moon = '<div class="bb-visual bb-visual-veil" data-visual="starlight_veil" hidden aria-hidden="true"><div class="bb-veil-core"></div></div>'
@@ -639,7 +638,7 @@ def install_breathing_luxury(root: Path) -> None:
         r"[\s\S]*?\]\)\.map\(v=>\[v\.id,v\.name\]\)\);"
     )
     js, count = visual_labels.subn(
-        "const VISUAL_LABELS={golden_lotus:'Golden Lotus',celestial_orb:'Moonlit Phoenix',aura_halo:'Butterfly Glow',starlight_veil:'Moonlight'};",
+        "const VISUAL_LABELS={golden_lotus:'Golden Lotus',starlight_veil:'Moonlight'};",
         js, count=1
     )
     assert count == 1, "Original visual options anchor changed"
@@ -648,8 +647,6 @@ def install_breathing_luxury(root: Path) -> None:
     )
     js, count = description.subn(
         "const description={golden_lotus:'The original luminous ANEIRA homepage lotus.',"
-        "celestial_orb:'Moonlit Phoenix: luminous gold celestial orb and embers.',"
-        "aura_halo:'Butterfly Glow: layered golden light and violet halo.',"
         "starlight_veil:'A luminous moon surrounded by rising silver-gold stardust.'}[id]||'';",
         js, count=1
     )
@@ -680,8 +677,7 @@ def install_breathing_luxury(root: Path) -> None:
     js = js.replace(
         visual_fn,
         "function setVisual(visual){"
-        "if(visual!=='golden_lotus'&&visual!=='starlight_veil')"
-        "visual='golden_lotus';", 1
+        "s.prefs.visual_style_id=visual=Object.hasOwn(VISUAL_LABELS,visual)?visual:'golden_lotus';", 1
     )
 
     # ANEIRA PREMIUM EXPERIENCE: visible labels and options only.
@@ -987,7 +983,7 @@ function words(key){
     assert "aneira_lotus_cinematic_blended.png" in css
     assert "ANEIRA_BREATHING_LUXURY_V1" in css
     assert "Object.entries(VISUAL_LABELS)" in js
-    assert "const VISUAL_LABELS={golden_lotus:'Golden Lotus',celestial_orb:'Moonlit Phoenix',aura_halo:'Butterfly Glow',starlight_veil:'Moonlight'};" in js
+    assert "const VISUAL_LABELS={golden_lotus:'Golden Lotus',starlight_veil:'Moonlight'};" in js
     assert "audio.startSessionAudio()" in js and "audio.stopSessionAudio()" in js
     assert "requestAnimationFrame(tick)" in js
     assert "stage.style.setProperty('--breath',s.expand.toFixed(4))" in js

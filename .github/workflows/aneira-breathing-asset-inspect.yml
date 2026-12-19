@@ -84,8 +84,9 @@ jobs:
               assert 'data-visual="celestial_orb"' in updated[0] and 'data-visual="aura_halo"' in updated[0]
               assert '/static/aneira_lotus_cinematic_blended.png' in updated[1]
               assert 'lotus-breath-sphere::before' in updated[1]
-              assert 'homeLotus.style.setProperty' in updated[2] and "const VISUAL_LABELS={golden_lotus:'Golden Lotus',celestial_orb:'Moonlit Phoenix',aura_halo:'Butterfly Glow',starlight_veil:'Moonlight'}" in updated[2]
+              assert 'homeLotus.style.setProperty' in updated[2] and "const VISUAL_LABELS={golden_lotus:'Golden Lotus',starlight_veil:'Moonlight'}" in updated[2]
+              assert 'Moonlit Phoenix' not in updated[2] and 'Butterfly Glow' not in updated[2]
               install_breathing_luxury(root)
               assert updated==[x.read_text() for x in targets]
-              print('PASS: original homepage lotus, four restored visual choices, all controls, idempotence')
+              print('PASS: original homepage lotus, two approved scene choices, all controls, idempotence')
           PY
