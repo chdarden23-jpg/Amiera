@@ -48,8 +48,8 @@ HTML = r'''<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Allura&family=Caveat:wght@400;500;600&family=Dancing+Script:wght@400;500&family=Great+Vibes&family=Marck+Script&family=Parisienne&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/dashboard/toolbox.css?v=locked-diary-art-3">
-<script src="/dashboard/toolbox.js?v=locked-diary-art-3" defer></script>
+<link rel="stylesheet" href="/dashboard/toolbox.css?v=locked-diary-prompts-4">
+<script src="/dashboard/toolbox.js?v=locked-diary-prompts-4" defer></script>
 </head>
 <body data-toolbox="reflections" class="aneira-luxe-diary">
 <header class="top"><a href="/dashboard/" class="brand">ANEIRA</a><span>My ANEIRA</span><a href="/dashboard/">Member Home</a></header>
@@ -132,7 +132,7 @@ HTML = r'''<!doctype html>
  <div class="diary-guided"><div class="diary-selectors">
   <label class="q"><span class="sr-only">Category</span><select class="ref-topic" aria-label="Reflection category"></select></label>
   <label class="q"><span class="sr-only">Question</span><select class="ref-question" aria-label="Reflection question"></select></label>
- </div><label class="ref-custom-wrap" hidden><span>Your question</span><input class="ref-custom" maxlength="500" placeholder="Write your own question"></label><p class="diary-guided-prompt" aria-live="polite"></p></div>
+ </div><p class="diary-guided-prompt" aria-live="polite"></p></div>
  <div class="diary-pages"><section class="diary-paper" data-stationery="champagne_gold"><div class="diary-paper-head"><span class="diary-paper-date"></span><span class="diary-page-number"></span></div><p class="ref-question-full" aria-live="polite"></p><textarea class="diary-ink" placeholder="Begin writing here..." aria-label="Your reflection" spellcheck="true"></textarea></section></div>
 </article>
 </template>
@@ -192,10 +192,11 @@ if(mode==='reflections'){
   const topic=topicMap.get(topicId)||library.topics[box.index%library.topics.length];
   box.topic.value=topic.topic_id;
   box.question.replaceChildren(...topic.questions.map(q=>option(q.question_id,q.question_text)));
-  if(topic.topic_id==='my_own_reflection')box.question.append(option('custom','Write my own question'));
+  // A previously saved custom prompt is read-only; it is never offered for new entries.
+  if(topic.topic_id===ownTopic.topic_id&&questionId==='custom'&&box.savedPrompt)
+   box.question.append(option('custom',box.savedPrompt));
   if(questionId&&Array.from(box.question.options).some(x=>x.value===questionId))box.question.value=questionId;
-  box.customWrap.hidden=box.question.value!=='custom';
-  box.questionText=box.question.value==='custom'?box.custom.value:(topic.questions.find(q=>q.question_id===box.question.value)?.question_text||'');
+  box.questionText=box.question.value==='custom'?box.savedPrompt:(topic.questions.find(q=>q.question_id===box.question.value)?.question_text||'');
   const prompt=box.element.querySelector('.diary-guided-prompt');if(prompt)prompt.textContent=box.questionText;
   for(const page of getPages(box)){const p=page.querySelector('.ref-question-full');p.textContent='';p.hidden=true;}
  };
@@ -283,10 +284,9 @@ if(mode==='reflections'){
  const makeBox=(index,modeValue='guided')=>{
   const element=template.content.firstElementChild.cloneNode(true);element.dataset.reflectionBox=String(index);
   entryHost.append(element);
-  const box={index,element,mode:'guided',id:uuid(),paper:'champagne_gold',font:'Parisienne',questionText:'',
+  const box={index,element,mode:'guided',id:uuid(),paper:'champagne_gold',font:'Parisienne',questionText:'',savedPrompt:'',
    title:element.querySelector('.diary-entry-title'),topic:element.querySelector('.ref-topic'),
-   question:element.querySelector('.ref-question'),custom:element.querySelector('.ref-custom'),
-   guided:element.querySelector('.diary-guided'),customWrap:element.querySelector('.ref-custom-wrap')};
+   question:element.querySelector('.ref-question'),guided:element.querySelector('.diary-guided')};
   box.topic.replaceChildren(...library.topics.map(t=>option(t.topic_id,t.topic_name)));
   box.topic.addEventListener('change',()=>{setActive(box);setQuestion(box,box.topic.value);});
   box.question.addEventListener('change',()=>{setActive(box);setQuestion(box,box.topic.value,box.question.value);});
@@ -296,7 +296,6 @@ if(mode==='reflections'){
    prompt.addEventListener('click',e=>{e.stopPropagation();setActive(box);toggle();});
    prompt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
   }
-  box.custom.addEventListener('input',()=>{setActive(box);setQuestion(box,box.topic.value,'custom');});
   element.addEventListener('click',()=>setActive(box));
   attachPage(box,getPages(box)[0]);
   boxes.push(box);setQuestion(box,library.topics[index%library.topics.length].topic_id);
@@ -314,14 +313,17 @@ if(mode==='reflections'){
   for(let i=0;i<length;i++){
    const s=saved?.[i];const free=!!(s&&s.topic_id==='my_own_reflection'&&s.question_id==='custom'&&!s.question_text);
    const box=makeBox(i,free?'free':'guided');
-   if(s){setQuestion(box,s.topic_id,s.question_id);box.custom.value=s.is_predefined===false?s.question_text||'':'';
-    if(box.question.value==='custom')setQuestion(box,box.topic.value,'custom');
+   if(s){
+    if(s.topic_id===ownTopic.topic_id&&s.question_id==='custom'&&!s.is_predefined)
+     box.savedPrompt=(s.question_text||'').trim();
+    if(!free)setQuestion(box,s.topic_id,s.question_id);
     box.title.value=s.entry_title||'';box.id=s.entry_id||('legacy-'+dateInput.value+'-'+i);
     box.paper=papers.includes(s.stationery)?s.stationery:'champagne_gold';
     box.font=fonts.includes(s.handwriting)?s.handwriting:'Parisienne';
    }else if(answers[i]){
-    setQuestion(box,'my_own_reflection','custom');box.custom.value=(record?.questions||[])[i]||LEGACY_REFLECTION_QUESTIONS[i]||'';
-    setQuestion(box,'my_own_reflection','custom');box.id='legacy-'+dateInput.value+'-'+i;
+    box.savedPrompt=((record?.questions||[])[i]||LEGACY_REFLECTION_QUESTIONS[i]||'').trim();
+    if(box.savedPrompt)setQuestion(box,ownTopic.topic_id,'custom');
+    box.id='legacy-'+dateInput.value+'-'+i;
    }
    textarea(getPages(box)[0]).value=s?.response_text??answers[i]??'';
    box.element.hidden=true;
@@ -360,7 +362,7 @@ if(mode==='reflections'){
    const t=topicMap.get(box.topic.value),id=box.question.value;
    const q=t.questions.find(item=>item.question_id===id);
    return {...base,topic_id:t.topic_id,topic_name:t.topic_name,question_id:id,
-    question_text:q?q.question_text:box.custom.value.trim(),is_predefined:!!q,response_text:response};
+    question_text:q?q.question_text:box.savedPrompt,is_predefined:!!q,response_text:response};
   });
   if(!savedBoxes.some(x=>x.response_text.trim())){say('Write a reflection before saving.');return;}
   const activeIndex=activeBox?.index||0;
