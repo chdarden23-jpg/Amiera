@@ -1093,6 +1093,20 @@ function words(key){
  .breathing-hub .bb-cta-row > button {padding-inline:10px!important}
 }
 """
+    css += r"""
+/* Keep the complete action labels inside the existing phone buttons. */
+@media (max-width:699px) {
+ .breathing-hub .bb-cta-row > :is(#bbBreatheBtn,#bbSoundBtn,#bbSpokenBtn) {
+   white-space:normal!important;
+   overflow-wrap:normal;
+   text-align:center;
+   line-height:1.08!important;
+   font-size:clamp(.78rem,3.58vw,.96rem)!important;
+   padding-inline:5px!important;
+ }
+ .breathing-hub .bb-cta-row > #bbSpokenBtn {min-width:7.25em!important}
+}
+"""
     asset_token=sha256((js+css).encode("utf-8")).hexdigest()[:12]
     html=html.replace("/static/css/breathing_bubble.css", "/static/css/breathing_bubble.css?v="+asset_token,1)
     html=html.replace("/static/js/breathing_bubble_controller.js", "/static/js/breathing_bubble_controller.js?v="+asset_token,1)
