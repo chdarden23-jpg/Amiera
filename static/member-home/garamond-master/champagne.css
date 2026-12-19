@@ -211,3 +211,61 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
 }
 
 .mh-exact-home .mh-extract-core-third [data-home-tool=rumination]{grid-column:1 / -1}
+
+/* ANEIRA_PHONE_TABLET_PARITY_20261219
+   Phone sizing only. Preserve the exact tablet artwork, gilt borders,
+   texture, Garamond, colors, live links and all existing desktop rules. */
+@media screen and (max-width: 600px) and (orientation: portrait) {
+ .mh-exact-home {
+  --mh-medal:min(16cqw,calc(var(--mh-h)*.14));
+ }
+ .mh-exact-home :is(.mh-extract-header,.mh-extract-affirmation,.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading) {
+  width:100%;
+ }
+ .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support) {
+  column-gap:clamp(4px,1.2cqw,7px);
+  row-gap:clamp(3px,.8cqw,5px);
+  padding-inline:3.7cqw!important;
+ }
+ .mh-exact-home .mh-extract-daily {column-gap:0}
+ .mh-exact-home [data-home-tool] {
+  min-height:clamp(52px,7.5dvh,68px);
+  padding-block:5px!important;
+  padding-inline:clamp(5px,1.55cqw,9px)!important;
+ }
+ .mh-exact-home .mh-mobile-copy {
+  width:100%;
+  min-width:0;
+  text-align:center;
+  overflow-wrap:normal;
+ }
+ .mh-exact-home .mh-mobile-copy strong {
+  font-size:clamp(13.5px,3.9cqw,17px);
+  line-height:1.08;
+  margin-bottom:2px;
+ }
+ .mh-exact-home .mh-mobile-copy>span {
+  font-size:clamp(11px,3.05cqw,13px);
+  line-height:1.13;
+ }
+ .mh-exact-home .mh-extract-daily .mh-mobile-copy strong {
+  font-size:clamp(13px,3.65cqw,16px);
+ }
+ .mh-exact-home .mh-extract-daily .mh-mobile-copy>span {
+  font-size:clamp(10.75px,2.9cqw,13px);
+ }
+ .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy strong {
+  white-space:nowrap;
+ }
+ .mh-exact-home .mh-exact-affirmation #am-affirmation {
+  font-size:clamp(11px,3.23cqw,19px)!important;
+ }
+}
+@media screen and (max-width: 350px) and (orientation: portrait) {
+ .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy strong {
+  white-space:normal;
+ }
+ .mh-exact-home [data-home-tool] {
+  padding-inline:4px!important;
+ }
+}
