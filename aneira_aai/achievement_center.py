@@ -194,7 +194,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
         from .goal_research import automatic_research
         topics=ask_json('Return JSON {"topics":["lowercase generic public topic"]}. Extract up to two generic public research queries. Exclude private facts, names, private business names, addresses and identifiers.',{"request":p.question,"goal":report["title"]}).get("topics")
         if not isinstance(topics,list):raise HTTPException(502,"No valid research subjects returned.")
-        result=automatic_research(topics)
+        result=automatic_research(topics,question=p.question)
         record={"scope":"mainstream","id":uuid.uuid4().hex,"goal_id":gid,"request":p.question,"date":date.today().isoformat(),"report":result}
         with transaction(storage,uid) as tx:
             goal_in(tx,gid)

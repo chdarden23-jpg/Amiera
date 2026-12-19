@@ -70,13 +70,14 @@ def qualified_records(rows,topics,maximum=8):
         url=https_url(row.get("url"))
         body=clean_text(row.get("text"),3500)
         if not title or not url or not body:continue
+        original_body=body
         if body.casefold().startswith(title.casefold()):
             body=body[len(title):].lstrip(" .:–—-")
         if not body or normalized_title(body)==normalized_title(title) or len(_tokens(body))<3:continue
         words=_tokens(title+" "+body)
         score=max((len(q&words)/len(q) for q in queries),default=0)
         if score<=0:continue
-        ranked.append((score,{**row,"title":title,"url":url,"text":body}))
+        ranked.append((score,{**row,"title":title,"url":url,"text":original_body}))
     ranked.sort(key=lambda x:x[0],reverse=True)
     titles=set();urls=set();bodies=set();out=[]
     for _,row in ranked:
@@ -172,7 +173,7 @@ def research_public(topic):
     unique={}
     for x in results:
         if x["url"] not in unique:unique[x["url"]]=x
-    records=list(unique.values())[:MAX_ROWS]
+    records=[{**x,"title":clean_text(x.get("title"),240),"text":clean_text(x.get("text"),3500)} for x in unique.values() if https_url(x.get("url"))][:MAX_ROWS]
     retrieved=datetime.now(timezone.utc).isoformat()
     metadata={str(i):x for i,x in enumerate(records)}
     ranked=s01({"query":topic,"sources":[{"id":i,"text":x["text"],"origin":x["url"],"timestamp":retrieved,"independence_group":urlsplit(x["url"]).hostname} for i,x in metadata.items()]})
@@ -319,7 +320,7 @@ def grounded_leads(topics):
                 if url:out.append({"url":url,"title":clean_text(source.get("title"),240),"text":segment,"kind":"Search-grounded summary, not an independently verified original extract"})
     return out[:20]
 
-def synthesize_findings(topics,sources):
+def synthesize_findings(topics,sources,question=None):
     if not sources:
         return {"answer":"No relevant source extracts were available. Retry or narrow your question.","citation_ids":[],"status":"no_evidence"}
     from .structured_drafts import gemini_provider
@@ -329,7 +330,7 @@ def synthesize_findings(topics,sources):
             "Each paragraph needs an existing [E#] citation. State missing evidence. "
             'Return JSON only: {"answer":"...","citation_ids":["E0"]}. No raw HTML, bibliography or URLs.')
     try:
-        data=json.loads(gemini_provider(prompt,json.dumps({"topics":topics,"sources":sources},ensure_ascii=False)))
+        data=json.loads(gemini_provider(prompt,json.dumps({"topics":topics,"question":question or "; ".join(topics),"sources":sources},ensure_ascii=False)))
         answer=data.get("answer")
         if not isinstance(answer,str) or not answer.strip():raise ValueError("missing answer")
         answer="\n\n".join(clean_text(x,3500) for x in answer.split("\n\n") if x.strip())[:10000]
@@ -343,7 +344,7 @@ def synthesize_findings(topics,sources):
         log.warning("goal_research synthesis_failure=%s",type(exc).__name__)
         return {"answer":"Relevant sources were retrieved, but ANEIRA could not produce a supported answer. Retry to generate findings.","citation_ids":[],"status":"unavailable"}
 
-def automatic_research(topics):
+def automatic_research(topics,*,question=None):
     safe=list(dict.fromkeys(x for t in (topics or [])[:2] if (x:=safe_public_topic(t))))
     if not safe:return {"status":"not_requested","sources":[],"limitations":["No safe public subject identified."]}
     reports=[]
@@ -369,7 +370,7 @@ def automatic_research(topics):
     # Model-derived summaries are separated from independently retrieved evidence.
     # They can guide follow-up discovery but must not be presented as source facts.
     sources=[{**x,"id":"E"+str(i)} for i,x in enumerate(qualified_records(merged,safe,maximum=8))]
-    synthesis=synthesize_findings(safe,sources)
+    synthesis=synthesize_findings(safe,sources,question=question)
     return {"status":"leads_retrieved" if sources or leads else "no_evidence",
             "sources":sources,"grounded_discovery_leads":qualified_records(leads,safe,maximum=8),"synthesis":synthesis,
             "limitations":list(dict.fromkeys(limits+["Search-grounded summaries are discovery leads, not verified source extracts. Do not present their numbers as verified market facts."])),

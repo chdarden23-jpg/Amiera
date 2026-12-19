@@ -97,6 +97,23 @@
  }
  function machineCard(name){const s=section(root,name);s.classList.add('ac-machine-card');return s;}
  function singleScreen(t){title(t);root.dataset.machine='single';deck.hidden=true;root.scrollTop=0;}
+ function researchFindings(report){
+    const content=node('div'), synthesis=report.synthesis||{};
+    const answer=p(synthesis.answer||'This saved research predates the answer view. Research again to generate a direct answer.');answer.style.whiteSpace='pre-wrap';
+    append(content,h('Findings',4),answer);
+    const sources=node('details');append(sources,node('summary','Sources'));
+    const seen=new Set();
+    for(const s of report.sources||[]){
+      if(!/^https:\/\//i.test(s.url||''))continue;
+      const key=(s.title||s.url).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+      if(seen.has(key))continue;seen.add(key);
+      append(sources,node('a',(s.id?'['+s.id+'] ':'')+(s.title||'Source'),{href:s.url,target:'_blank',rel:'noopener noreferrer'}));
+    }
+    if(!seen.size)append(sources,p('No eligible source extracts were retrieved.'));
+    if(report.limitations?.length)append(sources,list(report.limitations));
+    append(content,sources);return content;
+  }
+  
  function showPlan(container,draft,returnToApproval=false){
   currentDraft.id=draft.draft_id;currentDraft.version=draft.version;currentDraft.plan=draft.response;
   if(draft.approved_goal_id){try{sessionStorage.removeItem('aneira-achievement-draft');}catch(_){}location.assign(base+'/goals/'+esc(draft.approved_goal_id));return;}
@@ -135,24 +152,8 @@
   const requestOptions=["Add more milestones","Break my steps down further","Adjust my timeline","Adjust my daily commitment","Explore another strategy","Add or change supporting routines","Discuss my plan with ANEIRA","Research something for me","Review and customize my Daily Check-Off"];
   function back(){content.replaceChildren();content.append(menu,approve.f);}
   function closeButton(){return btn('Back to final approval',back);}
-  function researchFindings(report){
-    const content=node('div'), synthesis=report.synthesis||{};
-    const answer=p(synthesis.answer||'This saved research predates the answer view. Research again to generate a direct answer.');answer.style.whiteSpace='pre-wrap';
-    append(content,h('Findings',4),answer);
-    const sources=node('details');append(sources,node('summary','Sources'));
-    const seen=new Set();
-    for(const s of report.sources||[]){
-      if(!/^https:\/\//i.test(s.url||''))continue;
-      const key=(s.title||s.url).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-      if(seen.has(key))continue;seen.add(key);
-      append(sources,node('a',(s.id?'['+s.id+'] ':'')+(s.title||'Source'),{href:s.url,target:'_blank',rel:'noopener noreferrer'}));
-    }
-    if(!seen.size)append(sources,p('No eligible source extracts were retrieved.'));
-    if(report.limitations?.length)append(sources,list(report.limitations));
-    append(content,sources);return content;
-  }
   function renderResearch(parent,records){
-    for(const item of records||[]){
+    for(const item of [...(records||[])].reverse()){
       const box=node('div',null,{class:'ac-change'});
       append(box,h(item.request,3),p(item.date,'muted'));
       append(box,researchFindings(item.report||{}));

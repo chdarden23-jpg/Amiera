@@ -310,7 +310,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             raw=gemini_provider('Return JSON {"topics":["lowercase generic public research topic"]}. Extract up to two public subject queries. Omit names of individuals, private businesses, personal facts, addresses and identifiers. Return only JSON.',json.dumps({"request":payload.revision,"goal":row["goal"]},ensure_ascii=False))
             topics=json.loads(raw).get("topics",[])
             if not isinstance(topics,list): raise ValueError("topics")
-            report=automatic_research(topics)
+            report=automatic_research(topics,question=payload.revision)
         except (ValueError,TypeError,RuntimeError,PlanningUnavailable) as exc:
             raise HTTPException(503,"Research unavailable. Your plan is unchanged.") from exc
         record={"id":uuid.uuid4().hex,"request":payload.revision,"report":report,"date":date.today().isoformat()}
