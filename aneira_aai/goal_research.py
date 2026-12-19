@@ -372,6 +372,8 @@ def automatic_research(topics,*,question=None):
     sources=[{**x,"id":"E"+str(i)} for i,x in enumerate(qualified_records(merged,safe,maximum=8))]
     synthesis=synthesize_findings(safe,sources,question=question)
     return {"status":"leads_retrieved" if sources or leads else "no_evidence",
-            "sources":sources,"grounded_discovery_leads":qualified_records(leads,safe,maximum=8),"synthesis":synthesis,
+            "sources":sources,"grounded_discovery_leads":[{**x,"title":clean_text(x.get("title"),240),
+                "text":clean_text(x.get("text"),3500)} for x in leads[:20]
+                if https_url(x.get("url")) and clean_text(x.get("text"))],"synthesis":synthesis,
             "limitations":list(dict.fromkeys(limits+["Search-grounded summaries are discovery leads, not verified source extracts. Do not present their numbers as verified market facts."])),
             "research_topics":safe}
