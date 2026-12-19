@@ -29,8 +29,8 @@ HTML = r'''<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Allura&family=Caveat:wght@400;500;600&family=Dancing+Script:wght@400;500&family=Great+Vibes&family=Marck+Script&family=Parisienne&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/dashboard/toolbox.css?v=diary-original-writer-1">
-<script src="/dashboard/toolbox.js?v=diary-original-writer-1" defer></script>
+<link rel="stylesheet" href="/dashboard/toolbox.css?v=locked-diary-art-2">
+<script src="/dashboard/toolbox.js?v=locked-diary-art-2" defer></script>
 </head>
 <body data-toolbox="reflections" class="aneira-luxe-diary">
 <header class="top"><a href="/dashboard/" class="brand">ANEIRA</a><span>My ANEIRA</span><a href="/dashboard/">Member Home</a></header>
@@ -38,20 +38,20 @@ HTML = r'''<!doctype html>
 <nav class="tool-nav" aria-label="Daily Toolbox"><a href="/dashboard/daily-check-in">Daily Check-In</a><a href="/daily-routines">Daily Routines</a><a href="/goals">My Goals &amp; Progress</a></nav>
 <dialog id="diary-name-dialog" class="diary-name-dialog" aria-label="Journal personalization"><form id="diary-name-form"><h2>Personalize Your Journal</h2><label for="diary-name-input">First name from your ANEIRA account</label><input id="diary-name-input" name="name" type="text" required maxlength="70" autocomplete="given-name" placeholder="First name"><button type="submit">Continue to My Journal</button><p id="diary-name-error" role="alert" aria-live="polite"></p></form></dialog>
 <section id="diary-cover-stage" class="diary-cover-stage" aria-label="Personalized journal cover">
- <div id="diary-cover" class="diary-cover"><span id="diary-cover-name" class="diary-cover-name"></span></div>
+ <button type="button" id="diary-cover" class="diary-cover" aria-label="Open your Reflection Diary">
+  <img class="diary-approved-cover-art" src="/dashboard/aneira-diary-assets/approved-cover.jpg" alt="" width="709" height="1536" fetchpriority="high">
+  <span class="diary-cover-name-field" aria-hidden="true"><span id="diary-cover-name" class="diary-cover-name">My</span></span>
+ </button>
 </section>
 <section id="diary-spread" class="diary-spread" aria-label="Choose journal activity" hidden>
- <div id="diary-choice" class="diary-choice" aria-label="Choose to read or write reflections">
-  <header class="diary-choice-heading">
-  <div class="diary-choice-home"><a href="/dashboard/" aria-label="ANEIRA Member Home" title="Return to ANEIRA Home"><span class="diary-choice-home-lotus" aria-hidden="true">✧</span><span>ANEIRA</span></a></div>
-  <h1>Daily Reflection Diary</h1>
-  </header>
-  <p class="sr-only">Choose a saved reflection or begin writing.</p>
-  <div class="diary-choice-buttons">
-   <button type="button" id="diary-choose-read"><span class="diary-choice-pill">Read Reflections</span></button>
-   <button type="button" id="diary-choose-write"><span class="diary-choice-pill">Reflect</span></button>
-   <section class="diary-book-index" aria-label="Saved reflection index"><div class="diary-book-title"><span id="diary-book-owner">My</span><span>Reflection Diary</span></div><div class="diary-book-flourish" aria-hidden="true">✦ ─── ✦</div><h2>JOURNAL INDEX</h2><div id="diary-book-entries" class="diary-book-entries"></div></section>
-   <div class="diary-book-right-lines" aria-hidden="true"></div>
+ <div id="diary-choice" class="diary-choice" aria-labelledby="diary-open-title">
+  <div class="diary-open-plate">
+   <h1 id="diary-open-title" class="sr-only">Reflection Diary</h1>
+   <img class="diary-approved-open-art" src="/dashboard/aneira-diary-assets/approved-open-book.jpg" alt="" width="709" height="1536">
+   <a class="diary-open-hit diary-open-home" href="/dashboard/"><span class="sr-only">Home</span></a>
+   <a class="diary-open-hit diary-open-account" href="/my-account"><span class="sr-only">My Account</span></a>
+   <button type="button" id="diary-choose-read" class="diary-open-hit diary-open-read"><span class="sr-only">Read My Reflections</span></button>
+   <button type="button" id="diary-choose-write" class="diary-open-hit diary-open-write"><span class="sr-only">Start My Reflection</span></button>
   </div>
  </div>
  <div class="diary-view-bar" id="diary-view-bar" hidden><button type="button" id="diary-back-to-choices">‹ Journal Home</button><span class="diary-bar-lotus" aria-hidden="true"></span><label class="diary-date"><span class="sr-only">Reflection date</span><input type="date" id="ref-date" aria-label="Reflection date"></label><button type="button" id="diary-view-history" hidden>Read Reflections</button><button type="button" id="diary-view-write" hidden>Reflect</button></div>
@@ -389,7 +389,10 @@ if(mode==='reflections'){
   const clean=typeof name==='string'?name.trim():'';
   if(!clean)return;
   const possessive=clean.endsWith('s')?clean+"'":clean+"'s";
-  $('diary-cover-name').textContent=possessive;
+  const coverName=$('diary-cover-name');
+  coverName.textContent=possessive;
+  coverName.style.setProperty('--diary-name-chars',String(Array.from(possessive).length));
+  cover.toggleAttribute('data-original-name',clean.toLocaleLowerCase()==='chrissie');
   $('diary-index-owner').textContent=possessive+' Reflection Diary';
   const bookOwner=$('diary-book-owner');if(bookOwner)bookOwner.textContent=possessive;
  };
@@ -1281,6 +1284,88 @@ body.aneira-luxe-diary[data-diary-view="choice"]:has(#diary-choice:not([hidden])
 @media(max-height:480px){
  body.aneira-luxe-diary[data-diary-view="choice"]:has(#diary-choice:not([hidden])) .diary-world{--diary-heading-space:88px}
 }
+/* Locked cover: keep the complete artwork and its internal safe areas intact.
+   Scope everything to the closed cover, including the side fill on wide screens. */
+html[data-aneira-layout] body.aneira-luxe-diary[data-toolbox="reflections"]:has(#diary-cover-stage:not([hidden])){
+ margin:0;min-height:100dvh;
+ background:radial-gradient(ellipse at 50% 46%,#822664,transparent 65%),linear-gradient(150deg,#2a0d35,#57234d 54%,#260920)!important;
+}
+body.aneira-luxe-diary:not(.diary-opened):has(#diary-cover-stage:not([hidden])) .diary-world{
+ width:100%!important;max-width:none!important;padding:0!important;margin:0!important;
+}
+body.aneira-luxe-diary:has(#diary-cover-stage:not([hidden])) :is(.top,.tool-nav),
+body.aneira-luxe-diary:has(#diary-cover-stage:not([hidden])) .diary-world>#message:empty{display:none!important}
+body.aneira-luxe-diary #diary-cover-stage:not([hidden]){
+ display:grid!important;place-items:center;box-sizing:border-box;overflow:hidden!important;
+ width:100%!important;height:100dvh!important;min-height:0!important;max-height:none!important;
+}
+body.aneira-luxe-diary #diary-cover-stage:not([hidden]) #diary-cover{
+ position:relative;display:block!important;isolation:isolate;container-type:inline-size;
+ width:min(100vw,calc(100dvh * 709 / 1536))!important;max-width:100%!important;
+ height:auto!important;min-height:0!important;aspect-ratio:709/1536!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ appearance:none;background:none!important;box-shadow:none!important;filter:none;
+}
+body.aneira-luxe-diary .diary-approved-cover-art{
+ position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
+}
+body.aneira-luxe-diary .diary-cover-name-field{
+ position:absolute;inset:34.55% 21.1% auto 31.4%;height:4.2%;
+ display:grid;place-items:center;isolation:isolate;pointer-events:none;
+}
+body.aneira-luxe-diary .diary-cover-name-field::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:#5c103a url('/dashboard/aneira-diary-assets/approved-cover.jpg') 59.8% 32.2% / 210.526% 2380.952% no-repeat;
+ -webkit-mask-image:linear-gradient(transparent,#000 16% 84%,transparent);
+ mask-image:linear-gradient(transparent,#000 16% 84%,transparent);
+}
+body.aneira-luxe-diary #diary-cover:not([data-original-name]) .diary-cover-name{
+ position:static;width:100%;height:100%;inset:auto;
+ font:500 min(6.55cqw,calc(85cqw / var(--diary-name-chars,2)))/1.08 Georgia,serif;
+ letter-spacing:0;color:#fff0c7;text-shadow:0 1px 8px #d68558;
+}
+body.aneira-luxe-diary #diary-cover[data-original-name] .diary-cover-name-field{display:none}
+
+/* The approved open-book plate keeps its original padding, aspect ratio and
+   pixel-aligned controls. History and editor keep their separate renderers. */
+html[data-aneira-layout] body.aneira-luxe-diary[data-toolbox="reflections"][data-diary-view="choice"]{
+ background:radial-gradient(ellipse at 50% 59%,#542053,transparent 65%),linear-gradient(135deg,#260c32,#391347 55%,#250b2e)!important;
+}
+body.aneira-luxe-diary[data-diary-view="choice"]:has(#diary-choice:not([hidden])) .diary-world{
+ width:100%!important;max-width:none!important;min-height:0!important;padding:0!important;margin:0!important;
+}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-world>#message:empty{display:none!important}
+body.aneira-luxe-diary[data-diary-view="choice"]:has(#diary-choice:not([hidden])) #diary-choice:not([hidden]){
+ display:grid!important;place-items:center;box-sizing:border-box;width:100%!important;
+ height:100dvh!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-open-plate{
+ position:relative;isolation:isolate;
+ width:min(100vw,calc(100dvh * 709 / 1536));max-width:100%;aspect-ratio:709/1536;
+}
+body.aneira-luxe-diary .diary-approved-open-art{
+ position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
+}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-open-hit{
+ position:absolute;display:block;z-index:1;box-sizing:border-box;
+ margin:0!important;padding:0!important;border:0!important;outline-offset:-3px;
+ appearance:none;background:transparent!important;box-shadow:none!important;
+ border-radius:14px;cursor:pointer;touch-action:manipulation;
+ transform:none!important;opacity:1!important;
+}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-open-hit:focus-visible{
+ outline:3px solid #ffecad!important;outline-offset:-3px;
+}
+body.aneira-luxe-diary[data-diary-view="choice"] :is(.diary-open-home,.diary-open-account){
+ top:24.2%;min-height:44px;height:3.1%;width:21%;transform:translateY(-50%)!important;
+}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-open-home{left:12%}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-open-account{left:67%}
+body.aneira-luxe-diary[data-diary-view="choice"] :is(.diary-open-read,.diary-open-write){top:33.05%;height:26%;width:43%}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-open-read{left:6.5%}
+body.aneira-luxe-diary[data-diary-view="choice"] .diary-open-write{left:50.5%}
+
 '''
 
 
@@ -1366,6 +1451,7 @@ def install_luxury_reflection_diary(root: Path) -> None:
         "@router.get('/dashboard/aneira-diary-assets/{asset_name}')\n"
         "def aneira_diary_asset(asset_name:str,req:Request):\n"
         "    user_id(req)\n"
+        "    if asset_name in {'approved-cover.jpg','approved-open-book.jpg'}:return FileResponse(HERE/'aneira_luxe_assets'/asset_name,media_type='image/jpeg',headers={'Cache-Control':'private, max-age=86400'})\n"
         "    allowed={'cover.webp','index.webp','champagne_gold.webp','champagne_gold_thumb.webp','rose_champagne_thumb.webp','plum_luxe_thumb.webp','emerald_gold_thumb.webp','sapphire_royale_thumb.webp','sunset_glow_thumb.webp'}\n"
         "    if asset_name not in allowed:raise HTTPException(404,'Asset not found')\n"
         "    return FileResponse(HERE/'aneira_luxe_assets'/asset_name,media_type='image/webp',headers={'Cache-Control':'public, max-age=86400'})\n\n"
@@ -1385,6 +1471,14 @@ def install_luxury_reflection_diary(root: Path) -> None:
     with zipfile.ZipFile(io.BytesIO(packed)) as archive:
         assert set(archive.namelist())==set(ASSET_NAMES), 'Unexpected or missing approved reference assets'
         assets={name:archive.read(name) for name in ASSET_NAMES}
+    approved_art={
+        'approved-cover.jpg':'a491377029d24cd008f203bbcafc27e1c145fdeb5b3d5146135c8dba67166c9b',
+        'approved-open-book.jpg':'8ccc3b17cf87569404ee604195d76b175a90efcf640a89b6afb9ab09e034e4ca',
+    }
+    for name,digest in approved_art.items():
+        data=(Path(__file__).resolve().parent/'static'/'diary'/name).read_bytes()
+        assert hashlib.sha256(data).hexdigest()==digest, 'Approved diary art integrity failure: '+name
+        assets[name]=data
     target=dashboard/'aneira_luxe_assets'
     target.mkdir(exist_ok=True)
     for name,data in assets.items():
