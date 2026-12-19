@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from shutil import copyfile
 
-_RELEASE = "aneira-org-approved-20261217"
+_RELEASE = "aneira-org-approved-private-tools-20261219"
 _ASSETS = ("overview.jpg", "tools.jpg", "licensing.webp", "master.css", "support.js")
 
 def install_organization_masters(root: Path) -> None:

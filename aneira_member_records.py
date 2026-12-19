@@ -23,7 +23,6 @@ RESOURCES = {
         ("rumination-hub", "Rumination Hub", "Exercise", "/rumination"),
         ("reality-check", "Emotion vs. Logic", "Exercise", "/emotion-vs-logic"),
         ("affirmations", "Affirmations", "Exercise", AFFIRMATIONS_URL),
-        ("daily-reflection", "Daily Reflection Diary", "Exercise", "/daily-reflections"),
         ("guided-and-gratitude", "Interactive Journaling", "Exercise", JOURNALS_URL),
         ("grief-hub", "Grief Hub", "Resource", "/grief-hub"),
         ("domestic-violence", "Domestic Violence Hub", "Resource", "/dv-hub/"),

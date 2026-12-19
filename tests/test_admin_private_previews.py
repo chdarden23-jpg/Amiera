@@ -43,3 +43,39 @@ def test_private_preview_directory():
     directory = install_directory(router, lambda request: 1, lambda request: True, catalog=items, hide_private_previews=True)
     assert "/stillness-key" not in str(directory.recommend("resonance"))
     assert "/betrayal-recovery" not in str(directory.recommend("betrayal"))
+
+
+def test_diary_and_chamber_pages_apis_assets_and_admin_links():
+    from fastapi import Request
+    from aneira_private_diary_chamber import PRIVATE_PATHS, install_access, admin_workspace_links
+
+    profiles = {"user": {"role": "member"}, "staff": {"role": "admin"},
+                "disabled": {"role": "admin", "disabled": True}}
+    store = SimpleNamespace(identify_profile=profiles.get)
+    app = FastAPI()
+
+    @app.get("/admin/")
+    def admin_shell(request: Request):
+        return {"html": admin_workspace_links('<div class="stats" id="adminStats">', store, request)}
+
+    @app.api_route("/{path:path}", methods=["GET", "POST"])
+    def route(path: str):
+        return {"untouched": path}
+
+    install_access(app, store)
+    with TestClient(app) as client:
+        for token in (None, "user", "disabled", "staff"):
+            client.cookies.clear()
+            if token:
+                client.cookies.set("aneira_session", token)
+            for path in (*PRIVATE_PATHS, "/disengagement-chamber/api/narration/clip.mp3",
+                         "/api/private-dashboard/daily-reflections/signals"):
+                for method in ("GET", "POST"):
+                    rsp = client.request(method, path)
+                    assert rsp.status_code == (200 if token == "staff" else 404)
+                    assert "no-store" in rsp.headers["Cache-Control"]
+            for unaffected in ("/interactive-journaling", "/breathing-bubble", "/dashboard/check-in-patterns"):
+                assert client.get(unaffected).status_code == 200
+            links = client.get("/admin/").json()["html"]
+            assert ('href="/daily-reflections"' in links) == (token == "staff")
+            assert ('href="/disengagement-chamber/"' in links) == (token == "staff")

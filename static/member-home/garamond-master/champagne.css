@@ -61,7 +61,7 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
 /* Original composition on intrinsic master. Taller mobile screens use original
    extracted section artwork and independently sized, accessible native cards. */
 .mh-exact-home .mh-mobile-band,.mh-exact-home .mh-mobile-copy,.mh-exact-home .mh-mobile-medal{display:none}
-@media(max-width:1199px){
+@media screen{
  html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]):has(.mh-exact-home),
  html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]) body.aneira-member-home:has(.mh-exact-home){background:#391125!important}
  .mh-exact-home{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:#e8c8b8;isolation:isolate;}
@@ -78,13 +78,12 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
  }
  .mh-exact-home .mh-extract-daily{
   grid-template-columns:minmax(0,1fr) 15.8cqw minmax(0,1fr);
-  grid-template-areas:"checkin streak checkoff" "achievement streak reflection";
+  grid-template-areas:"checkin streak checkoff" "achievement achievement achievement";
   grid-template-rows:repeat(2,minmax(min-content,1fr));column-gap:0;
  }
  .mh-exact-home [data-home-tool=checkin]{grid-area:checkin}
  .mh-exact-home [data-home-tool=checkoff]{grid-area:checkoff}
  .mh-exact-home [data-home-tool=achievement]{grid-area:achievement}
- .mh-exact-home [data-home-tool=reflection]{grid-area:reflection}
  .mh-exact-home [data-home-tool]{
   position:relative!important;inset:auto!important;width:auto!important;height:auto!important;
   display:grid!important;place-items:center;min-width:0;min-height:clamp(56px,15.4cqw,84px);
@@ -116,19 +115,17 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
  .mh-exact-home [data-home-tool=checkin]{--mh-surface:url("/static/member-home/garamond-master/pieces/checkin.webp")}
  .mh-exact-home [data-home-tool=checkoff]{--mh-surface:url("/static/member-home/garamond-master/pieces/checkoff.webp")}
  .mh-exact-home [data-home-tool=achievement]{--mh-surface:url("/static/member-home/garamond-master/pieces/achievement.webp")}
- .mh-exact-home [data-home-tool=reflection]{--mh-surface:url("/static/member-home/garamond-master/pieces/reflection.webp")}
  .mh-exact-home [data-home-tool=breathing]{--mh-surface:url("/static/member-home/garamond-master/pieces/breathing.webp")}
  .mh-exact-home [data-home-tool=sleep]{--mh-surface:url("/static/member-home/garamond-master/pieces/sleep.webp")}
  .mh-exact-home [data-home-tool=affirmations]{--mh-surface:url("/static/member-home/garamond-master/pieces/affirmations.webp")}
  .mh-exact-home [data-home-tool=sessions]{--mh-surface:url("/static/member-home/garamond-master/pieces/sessions.webp")}
  .mh-exact-home [data-home-tool=rumination]{--mh-surface:url("/static/member-home/garamond-master/pieces/rumination.webp")}
- .mh-exact-home [data-home-tool=chamber]{--mh-surface:url("/static/member-home/garamond-master/pieces/chamber.webp")}
  .mh-exact-home [data-home-tool=grief]{--mh-surface:url("/static/member-home/garamond-master/pieces/grief.webp")}
  .mh-exact-home [data-home-tool=dv]{--mh-surface:url("/static/member-home/garamond-master/pieces/dv.webp")}
 }
 
 /* Source-derived backing textures only: no card, heading or ornament is stretched. */
-@media(max-width:1199px){
+@media screen{
  .mh-exact-home .mh-extract-daily{background:url("/static/member-home/garamond-master/exact/mobile-bg-daily.webp") center/100% 100% no-repeat!important}
  .mh-exact-home .mh-extract-core-first{background:url("/static/member-home/garamond-master/exact/mobile-bg-core-first.webp") center/100% 100% no-repeat!important}
  .mh-exact-home .mh-extract-core-second{background:url("/static/member-home/garamond-master/exact/mobile-bg-core-second.webp") center/100% 100% no-repeat!important}
@@ -151,7 +148,7 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
 
 /* Fit the live home using individual intrinsic artwork bands and native card rows.
    No page transform, zoom, image distortion, or hidden overflow. */
-@media(max-width:1199px){
+@media screen{
  html:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-exact-home){
   box-sizing:border-box;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important;
@@ -198,7 +195,7 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
 }
 
 /* Side extensions contain only edge pixels from the same approved artwork. */
-@media(max-width:1199px){
+@media screen{
  .mh-exact-home :is(.mh-extract-header,.mh-extract-affirmation,.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading,.mh-extract-lotus)::before,
  .mh-exact-home :is(.mh-extract-header,.mh-extract-affirmation,.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading,.mh-extract-lotus)::after{
   content:"";position:absolute;top:0;bottom:0;width:max(0px,calc((var(--mh-stage-w) - 100%)/2));pointer-events:none;background-size:100% 100%;background-repeat:no-repeat;
@@ -212,3 +209,5 @@ html:not([data-aneira-account-view]) .am-shell:has(.mh-exact-home) .am-lower-mas
  .mh-exact-home .mh-extract-support-heading{--mh-left:url("/static/member-home/garamond-master/exact/support-heading-edge-left.png");--mh-right:url("/static/member-home/garamond-master/exact/support-heading-edge-right.png")}
  .mh-exact-home .mh-extract-lotus{--mh-left:url("/static/member-home/garamond-master/exact/lotus-edge-left.png");--mh-right:url("/static/member-home/garamond-master/exact/lotus-edge-right.png")}
 }
+
+.mh-exact-home .mh-extract-core-third [data-home-tool=rumination]{grid-column:1 / -1}

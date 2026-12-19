@@ -239,7 +239,9 @@ def install_account(runtime):
             previews = ('<details id="administrator-previews"><summary><span><strong>Administrator Previews</strong>'
                         '<small>Private tools awaiting publication.</small></span></summary>'
                         '<div class="panel"><a class="action" href="/stillness-key">The Stillness Key</a>'
-                        '<a class="action" href="/betrayal-recovery">Betrayal Recovery</a></div></details>\n')
+                        '<a class="action" href="/betrayal-recovery">Betrayal Recovery</a>'
+                        '<a class="action" href="/daily-reflections">Daily Reflection Diary</a>'
+                        '<a class="action" href="/disengagement-chamber/">Disengagement Chamber</a></div></details>\n')
             if page.count(anchor) != 1:
                 raise RuntimeError("Administrator preview account anchor changed")
             return HTMLResponse(page.replace(anchor, previews + anchor, 1),headers={"Cache-Control":"no-store"})

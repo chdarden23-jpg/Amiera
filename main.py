@@ -170,6 +170,9 @@ def _start_aneira():
     verify_signup_patch(core)
     from aneira_admin_billing import patch_admin_delete
     core=patch_admin_delete(core)
+    from aneira_private_diary_chamber import patch_admin_core, strip_member_patterns
+    core=patch_admin_core(core)
+    strip_member_patterns(root)
     from aneira_journal_transport_install import install_journal_transport
     install_journal_transport(root)
     from aneira_sessions_master import install_sessions_master
@@ -209,6 +212,8 @@ def _start_aneira():
     install_account(mod)
     from aneira_unified_affirmations import install as _install_unified_affirmations
     _install_unified_affirmations(mod.app, root)
+    from aneira_private_diary_chamber import install_access
+    install_access(mod.app, mod.storage)
     return mod.app
 app=_start_aneira()
 

@@ -336,7 +336,7 @@ def install_directory(router: APIRouter, member, origin, *, section_ids=None, ac
     base = "/" + account_path.strip("/")
     installed = (*CATALOG, *installed_engine_catalog()) if catalog is None else tuple(catalog)
     if hide_private_previews:
-        installed = tuple(item for item in installed if not item.url.startswith(("/stillness-key", "/betrayal-recovery")))
+        installed = tuple(item for item in installed if not item.url.startswith(("/stillness-key", "/betrayal-recovery", "/daily-reflections", "/disengagement-chamber")))
     entries = (*installed, *(replace(item, url=base + "#" + registered_sections[item.id])
                            for item in ACCOUNT_SECTIONS if item.id in registered_sections))
     directory = Directory(entries)

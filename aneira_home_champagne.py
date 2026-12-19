@@ -12,13 +12,11 @@ CARDS = {
     "checkin": ("/dashboard/daily-check-in", "Daily Check-In", ('Track your mood, sleep, focus', 'and daily intentions.')),
     "checkoff": ("/daily-routines", "Daily Check-Off", ('Build, manage and complete', 'your personalized routines', 'and daily action items.')),
     "achievement": ("/achievement-center", "Achievement Center", ('Goal Setting • Routine Setting', 'with Strategy', 'Track progress and achieve results.')),
-    "reflection": ("/daily-reflections", "Daily Reflection Diary", ('Process your day, gain clarity', 'and capture key insights.')),
     "breathing": ("/breathing", "Breathing Bubble", ('Interactive breathing with affirmations and', 'acoustic-engineered soothing sounds', 'to calm, reset and regulate.')),
     "sleep": ("/sleep-suite", "Sleep Suite / Soundscapes", ('66 immersive soundscapes with a custom', 'mixer to create your ideal sleep,', 'rest or focus environment.')),
     "affirmations": ("/affirmations", "Intelligent Affirmations", ('AI-generated, personalized affirmations', 'designed for your current mood,', 'goals and life situation.')),
     "sessions": ("/interactive-journaling", "Sessions Hub", ('Interactive Journaling', 'Freestyle • Guided • Gratitude')),
     "rumination": ("/rumination-hub", "Rumination Hub", ('Cognitive Shuffle & Emotion vs. Logic', 'Interrupt overthinking, separate emotion from fact,', 'gain perspective and make empowered decisions.')),
-    "chamber": ("/disengagement-chamber", "Disengagement Chamber", ('Release, redirect and detach from what', 'no longer serves your peace, boundaries', 'or growth.')),
     "grief": ("/grief-hub/", "Grief Hub", ('Compassionate, intelligent support', 'for processing loss, managing emotions', 'and navigating your healing journey.')),
     "dv": ("/dv-hub/", "Domestic Violence Hub", ('A safe, private space for education, validation,', 'safety planning and emotionally intelligent', 'support for those recovering from abuse.')),
 }
@@ -103,16 +101,14 @@ def _render(affirmation, streak):
     return (
         '<div class="mh-champagne mh-exact-home" data-member-home-champagne="20261217" '
         'data-approved-image="422e67a">' +
-        f'<img class="mh-exact-artwork" src="{ASSETS}composition.webp" '
-        'width="1024" height="1536" alt="" draggable="false" fetchpriority="high">' +
         _section("header",header, "header") +
         _section("affirmation",plaque,"section","Your Daily Affirmation") +
         '<nav aria-label="Daily Tools">' + _section("daily-heading",heading="Daily Tools") +
-        _section("daily",_cards("daily","checkin","checkoff","achievement","reflection")+medal+count) +
+        _section("daily",_cards("daily","checkin","checkoff","achievement")+medal+count) +
         '</nav><nav id="tools" aria-label="Core Tools">' + _section("core-heading",heading="Core Tools") +
         _section("core-first",_cards("core-first","breathing","sleep")+breathing) +
         _section("core-second",_cards("core-second","affirmations","sessions")) +
-        _section("core-third",_cards("core-third","rumination","chamber")+rumination) +
+        _section("core-third",_cards("core-third","rumination")+rumination) +
         '</nav><nav id="hubs" aria-label="Specialized Support Hubs">' +
         _section("support-heading",heading="Specialized Support Hubs") +
         _section("support",_cards("support","grief","dv")) + '</nav>' +
@@ -180,7 +176,7 @@ def install_champagne(root: Path, source: Path):
     if len(aff)!=1 or len(count)!=1 or not stage.rstrip().endswith('</div>'):
         raise RuntimeError("Missing approved member-home dynamic fields")
     html=html[:start]+_render(aff[0],count[0])+html[end:]
-    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261218-viewport-fit',html,count=1)
+    html,n=re.subn(r'(/dashboard/member_home\.css)(?:\?[^"<>]*)?',r'\1?v=20261219-private-tools',html,count=1)
     if n!=1:
         raise RuntimeError("Missing member-home stylesheet")
     # Let the browser keep device chrome outside the artwork; do not pad or stretch the header.
@@ -188,7 +184,7 @@ def install_champagne(root: Path, source: Path):
     target=root/"static"/"member-home"/"garamond-master"
     exact = target / "exact"
     exact.mkdir(parents=True, exist_ok=True)
-    for asset in ("composition", "header", "affirmation", "daily-heading", "core-heading", "support-heading", "lotus"):
+    for asset in ("header", "affirmation", "daily-heading", "core-heading", "support-heading", "lotus"):
         shutil.copyfile(source/"exact"/f"{asset}.webp", exact/f"{asset}.webp")
     # Extend only the outermost source-pixel columns beside the independently
     # proportioned bands. Ornament and lettering are never resized or repeated.
@@ -205,6 +201,6 @@ def install_champagne(root: Path, source: Path):
         shutil.copyfile(asset,destination)
     shutil.copyfile(source/"eb-garamond-variable.woff2",target/"eb-garamond-variable.woff2")
     css_path.write_text(css_path.read_text(encoding="utf-8")+"\n"+(source/"champagne.css").read_text(encoding="utf-8"),encoding="utf-8")
-    html=re.sub(r'(/dashboard/member_home\.js)(?:\?[^"<>]*)?', r'\1?v=20261218-viewport-fit',html,count=1)
+    html=re.sub(r'(/dashboard/member_home\.js)(?:\?[^"<>]*)?', r'\1?v=20261219-private-tools',html,count=1)
     _install_grounding_view(root)
     html_path.write_text(html,encoding="utf-8")

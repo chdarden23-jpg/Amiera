@@ -61,3 +61,25 @@ body:has(.org-master) { margin:0; background:#220719; }
   .org-master .master-details .fields-row { grid-template-columns:1fr; }
 }
 .org-master[data-org-view="tools"] { width:min(100%,816px); }
+
+/* Illustration stays in place; live copy covers only the retired marketing labels. */
+.org-master .org-master-public-copy {
+  position:absolute!important;z-index:1;box-sizing:border-box;
+  margin:0!important;max-width:none!important;padding:.25cqw 1cqw!important;
+  border:0!important;border-radius:0!important;
+  color:#271525!important;font:400 3.19cqw/1.13 Georgia,"Times New Roman",serif!important;
+  background:none!important;isolation:isolate;pointer-events:none;
+}
+.org-master .org-master-public-copy::before {
+  content:"";position:absolute;z-index:-1;inset:-.6cqw -1.2cqw;pointer-events:none;
+  background:radial-gradient(ellipse at 45% 16%,#fff0e7,transparent 79%),
+             linear-gradient(112deg,#f5cfc3,#fbe3d6 47%,#f6d9cc);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 1.7% 98.3%,transparent),
+                     linear-gradient(180deg,transparent,#000 6% 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 1.7% 98.3%,transparent),
+             linear-gradient(180deg,transparent,#000 6% 94%,transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+}
+.org-master .overview-copy {top:65.5%;left:7.4%;width:85%;height:4%}
+.org-master .tools-recovery-copy {top:50.13%;left:10%;width:81%;height:5.65%}
+.org-master .tools-insight-copy {top:74.83%;left:10%;width:82%;height:5.55%}
