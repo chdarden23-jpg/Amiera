@@ -144,6 +144,20 @@ def run():
                                 page.evaluate("(theme)=>document.documentElement.dataset.aneiraTheme=theme",theme)
                                 page.screenshot(path=str(shots/(orientation+"-"+theme+".png")),
                                     animations="disabled",full_page=True)
+                            # Capture the actual new Atelier in view, reached
+                            # through the customer-visible luxury entry link.
+                            page.locator(".ap-portal-link").click()
+                            page.locator("#ap-title").scroll_into_view_if_needed()
+                            page.wait_for_timeout(120)
+                            for theme in ("botanical","royal-amethyst"):
+                                page.evaluate("(theme)=>document.documentElement.dataset.aneiraTheme=theme",theme)
+                                page.screenshot(path=str(shots/("atelier-"+orientation+"-"+theme+".png")),
+                                                animations="disabled",full_page=True)
+                            page.locator("#ap-tab-library").click()
+                            for theme in ("botanical","royal-amethyst"):
+                                page.evaluate("(theme)=>document.documentElement.dataset.aneiraTheme=theme",theme)
+                                page.screenshot(path=str(shots/("living-collection-"+orientation+"-"+theme+".png")),
+                                                animations="disabled",full_page=True)
                             page.locator("#ap-tab-ledger").click()
                             # The ledger loader is asynchronous. Preserve concrete
                             # evidence of HTTP status and script failures on timeout.
@@ -157,7 +171,7 @@ def run():
                                 status:document.querySelector('#ap-status')?.textContent,
                                 errors:[],
                             })""")
-                            script_status=page.request.get(url+"/dashboard/affirmation_workspace.js").status_code if False else page.request.get(url+"/dashboard/affirmation_workspace.js").status
+                            script_status=page.request.get(url+"/api/private-dashboard/affirmation-workspace/ui.js").status
                             print("PRE_LEDGER_DIAG",{**debug_pre,"script_http":script_status,"js_errors":errors},flush=True)
                             assert debug_pre["workspaceLoaded"] and not debug_pre["panelHidden"],debug_pre
                             page.locator("#ap-ledger-enable").wait_for(state="visible")
@@ -168,7 +182,7 @@ def run():
                                 ledger:document.querySelector('#ap-ledger-list')?.textContent,
                                 scripts:[...document.scripts].map(s=>s.src).filter(Boolean)
                             })""")
-                            response=page.request.get(url+"/dashboard/affirmation_workspace.js")
+                            response=page.request.get(url+"/api/private-dashboard/affirmation-workspace/ui.js")
                             print("ADAPTIVE_WORKSPACE_BROWSER_DIAGNOSTIC",{
                                 "state":debug,"asset_status":response.status,
                                 "browser_errors":errors,
