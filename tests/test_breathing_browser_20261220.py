@@ -30,6 +30,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="aneira-breathing-browser-") as temp:
         root = Path(temp)
         unpack_original(root)
+        sys.path.insert(0, str(REPO))
         from aneira_breathing_luxury import install_breathing_luxury
 
         install_breathing_luxury(root)
