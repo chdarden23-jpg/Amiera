@@ -1,0 +1,37 @@
+<div id="am-v2" data-state="1" aria-label="ANEIRA Intelligent Affirmations">
+  <div class="am-v2-board" role="group" aria-label="Intelligent Affirmations, five stages">
+    <nav class="am-v2-nav" aria-label="ANEIRA navigation">
+      <a href="/dashboard/" class="am-v2-quiet-link am-v2-home">Home</a>
+      <a href="/my-account" class="am-v2-quiet-link am-v2-account">My Account</a>
+      <button class="am-v2-hotspot am-v2-crest" type="button" aria-label="Open the Affirmations Vault and Identity Atelier"></button>
+    </nav>
+    <div class="am-v2-moods" role="group" aria-label="Choose your emotional state"></div>
+    <div class="am-v2-goals" role="group" aria-label="Choose your goal focus"></div>
+    <div class="am-v2-intention">
+      <label class="am-v2-sr" for="am-v2-input">Optional personal intention, maximum 280 characters</label>
+      <textarea id="am-v2-input" maxlength="280" placeholder="Add your own personal intention (optional)" rows="3"></textarea>
+      <output id="am-v2-count" aria-live="off">0 / 280</output>
+      <div class="am-v2-suggestions" role="group" aria-label="Suggested intentions"></div>
+    </div>
+    <div class="am-v2-progress" role="status" aria-label="Creating personalized affirmations" aria-live="off">
+      <div class="am-v2-orbit"></div><div class="am-v2-light"></div>
+      <div class="am-v2-column am-v2-column-left"></div><div class="am-v2-column am-v2-column-right"></div>
+      <div class="am-v2-tick am-v2-tick-1"></div><div class="am-v2-tick am-v2-tick-2"></div>
+      <div class="am-v2-tick am-v2-tick-3"></div><div class="am-v2-tick am-v2-tick-4"></div>
+    </div>
+    <section class="am-v2-results" aria-label="Your personalized affirmations" hidden>
+      <div class="am-v2-tray-cover" aria-hidden="true"></div>
+      <div class="am-v2-flash" aria-hidden="true"></div>
+      <div class="am-v2-deck"></div>
+      <div class="am-v2-actions" role="group" aria-label="Affirmation actions"></div>
+    </section>
+    <button class="am-v2-next am-v2-hotspot" type="button" aria-label="Next stage"></button>
+    <button class="am-v2-back am-v2-hotspot" type="button" aria-label="Previous stage"></button>
+    <section class="am-v2-error" role="alert" hidden>
+      <p class="am-v2-error-text"></p>
+      <button type="button" class="am-v2-retry">Try Again</button>
+      <button type="button" class="am-v2-edit">Edit Answers</button>
+    </section>
+    <p class="am-v2-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
