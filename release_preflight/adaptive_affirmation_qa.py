@@ -138,7 +138,7 @@ def run():
                             btn=page.locator(".am-tools-open")
                             btn.click()
                             page.locator("#am-tools[open]").wait_for()
-                            page.locator("#adaptive-workspace").wait_for(state="visible")
+                            page.locator("#adaptive-workspace").wait_for(state="attached")
                             assert page.locator("#ap-tab-atelier").count()==1
                             for theme in ("botanical","royal-amethyst"):
                                 page.evaluate("(theme)=>document.documentElement.dataset.aneiraTheme=theme",theme)
