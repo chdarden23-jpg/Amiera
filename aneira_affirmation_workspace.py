@@ -218,7 +218,9 @@ def install_workspace(app,root):
     css=sheet.read_text(encoding="utf-8")
     addition=(source/"workspace.css").read_text(encoding="utf-8")
     sheet.write_text(css+"\n"+addition,encoding="utf-8")
-    app.add_event_handler("startup",init_workspace)
+    # FastAPI 0.168+ removed add_event_handler; Router on_startup remains
+    # the lifecycle hook supported by the embedded member application.
+    app.router.on_startup.append(init_workspace)
 
     @app.get("/api/private-dashboard/affirmation-workspace/identity")
     def identity(req:Request):
