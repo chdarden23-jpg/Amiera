@@ -6,6 +6,10 @@
  --ap-dark:#102D27;--ap-mid:#1F5042;--ap-light:#326456;
  --ap-cream:#F5F3EE;--ap-gold:#D9C5A1;--ap-bright:#FFF0C4;
  --ap-ink:#173D32;
+ /* The inherited modal places its content in a 100dvh flex column. Without
+    flex-shrink isolation this entire advanced workspace is compressed into
+    a narrow strip and its inner panels become unreachable. */
+ flex:0 0 auto;align-self:stretch;min-height:max-content;
  font:400 15px/1.55 var(--ap-ui);color:var(--ap-cream);
  margin:24px auto 18px;max-width:1060px;border:1px solid transparent;
  border-radius:27px;overflow:hidden;isolation:isolate;
