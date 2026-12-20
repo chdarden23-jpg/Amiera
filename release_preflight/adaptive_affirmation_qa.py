@@ -150,6 +150,16 @@ def run():
                             # Actual member-scoped JSON is the source of truth;
                             # assert the browser has the workspace controls, then
                             # assert loaded data when the async workspace is ready.
+                            debug_pre=page.evaluate("""() => ({
+                                workspaceLoaded:!!window.AneiraAdaptiveWorkspace,
+                                selected:document.querySelector('#ap-tab-ledger')?.getAttribute('aria-selected'),
+                                panelHidden:document.querySelector('#ap-panel-ledger')?.hidden,
+                                status:document.querySelector('#ap-status')?.textContent,
+                                errors:[],
+                            })""")
+                            script_status=page.request.get(url+"/dashboard/affirmation_workspace.js").status_code if False else page.request.get(url+"/dashboard/affirmation_workspace.js").status
+                            print("PRE_LEDGER_DIAG",{**debug_pre,"script_http":script_status,"js_errors":errors},flush=True)
+                            assert debug_pre["workspaceLoaded"] and not debug_pre["panelHidden"],debug_pre
                             page.locator("#ap-ledger-enable").wait_for(state="visible")
                             page.wait_for_timeout(1800)
                             debug=page.evaluate("""() => ({
