@@ -380,9 +380,34 @@ def install(app,root):
             approved=[{"category":item["category"],"text":item["text"]}
                       for item in _workspace_list(member,"identity")
                       if item.get("use_in_generation")][:18]
+        # Reuse canonical Achievement records, read-only, only with explicit
+        # owner selection. No speculative milestones and no journal harvesting.
+        verified_goals=[]
+        if preferences.get("allow_goals_context") and preferences.get("selected_goal_ids"):
+            from aneira_aai.achievement_progress import scoped,GOAL
+            wanted=set(preferences["selected_goal_ids"][:8])
+            for item in scoped(storage,member,GOAL):
+                if item["key"] not in wanted:continue
+                goal=item["data"]
+                verified_goals.append({
+                    "goal_id":item["key"],
+                    "member_stated_goal":str(goal.get("title") or "")[:250],
+                    "goal_status":str(goal.get("status") or "active"),
+                    "completed_milestones":[str(m.get("title") or "")[:250]
+                       for m in goal.get("steps",[]) if isinstance(m,dict) and m.get("done")][:20]
+                })
+        approved_checkin=None
+        if preferences.get("allow_checkin_context"):
+            record=engine._today_checkin(member,p.local_date.isoformat())
+            if record:
+                allowed=("mood","sleep","focus","energy","stress","clarity")
+                approved_checkin={k:record[k] for k in allowed
+                                  if k in record and isinstance(record[k],(str,int,float))}
         context={"preferences":{k:preferences.get(k) for k in
                  ("strength","preferred_style","last_feedback")},
-                 "approved_identity_entries":approved}
+                 "approved_identity_entries":approved,
+                 "member_selected_goals":verified_goals,
+                 "approved_daily_checkin":approved_checkin}
         cards=synthesize(data,previous,checkin,legacy_similarity=engine._jaccard,
                          plan=plan,member_context=context)
         stamp=time.time()
