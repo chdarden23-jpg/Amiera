@@ -120,3 +120,19 @@ html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal) 
 html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal){
  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
 }
+
+/* On the phone, the old brand hitbox occupied 83.3% of the bar while the
+   newly visible center link had no left/width assignment. Match the original
+   three regions, preserving all URLs and the original bar height. */
+@media(max-width:649px){
+ html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .ac-engine-brand .ac-brand-hit{
+  left:0;width:48%;top:0;height:97%;
+ }
+ html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .ac-engine-brand .ac-center-hit{
+  left:48%;width:35.3%;top:0;height:97%;display:flex!important;align-items:center;justify-content:center;
+  color:var(--an-highlight)!important;font:600 clamp(10px,2.6vw,16px)/1.12 var(--an-ui)!important;text-align:center;white-space:normal;
+ }
+ html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .ac-engine-brand .ac-home-hit{
+  left:83.3%;width:16.7%;top:0;height:97%;
+ }
+}

@@ -39,6 +39,12 @@ def check_visual_contract(page, theme):
       check('.ss-chrome > header,.ss-chrome > .topbar','theme');
       check('.account>header','theme');check('.account h1','font');
       if(mode==='public'){check('h1','font');check('a[href*="/login"]','theme');}
+      const nav=[...document.querySelectorAll('.ac-engine-brand a,.mh-extract-header>a')].filter(visible);
+      for(let i=0;i<nav.length;i++)for(let j=i+1;j<nav.length;j++){
+        const a=nav[i].getBoundingClientRect(),b=nav[j].getBoundingClientRect();
+        const overlap=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+        checks.push({kind:'navigation-overlap',selector:[nav[i].className,nav[j].className],value:overlap,pass:overlap<=2});
+      }
       if(checks.length)checks.push({kind:'selected-theme',value:root.dataset.aneiraTheme,pass:root.dataset.aneiraTheme===theme});
       return {status:checks.length?'checked':'unassessed',checks,pass:checks.length?checks.every(x=>x.pass):null};
     }""",theme)
