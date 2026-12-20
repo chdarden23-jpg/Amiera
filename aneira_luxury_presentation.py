@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEMES = frozenset(("botanical", "amethyst"))
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261220-luxury-polish">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261220-visual-repair">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode|surface)="[^"]*"', re.I)

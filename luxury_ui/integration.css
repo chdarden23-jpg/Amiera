@@ -356,3 +356,135 @@ html[data-aneira-theme] body[data-sessions-master] :is(#history-panel,#notice:no
 @media print{
  html[data-aneira-theme] .pattern-luxe :is(.report-section,.metric-box,.analysis-card,.finding-lines,.activity-row){box-shadow:none!important}
 }
+
+/* Browser-observed residuals, exact legacy selectors, no control rebuild. */
+@media screen {
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe{
+   --report-glass:var(--an-paper) padding-box;
+   --report-gilt:var(--an-metal);
+   --panel-face:var(--an-paper) padding-box;
+   --panel-bevel:var(--an-metal);
+   background:var(--an-brand)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main{
+   background:var(--an-canvas)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main::before{
+   background:var(--an-native-header)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main::after{
+   background:var(--an-native-footer)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(.report-section,.metric-box,.sleep-line,.analysis-card,.finding-lines,.activity-row,.activity-count){
+   background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+   box-shadow:var(--an-paper-shadow)!important;color:var(--an-ink)!important;
+   border-color:transparent!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section::before{
+   background:radial-gradient(ellipse at 4% 0%,#FFFDF4AA,transparent 64%)!important;
+   opacity:1;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section::after{
+   box-shadow:inset 0 1px #FFF0C455!important;border-color:#D9C5A144!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .section-ribbon{
+   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+   box-shadow:var(--an-dark-shadow)!important;color:var(--an-highlight)!important;text-shadow:none!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(h1,h2,h3,.top .brand){
+   color:var(--an-forest)!important;font-family:var(--an-display)!important;text-shadow:none!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(.row,.row strong,.finding-lines p,.insight-copy,.activity-row p,.fact span,.sleep-line span,.fact strong,.metric,.sleep-line strong,.activity-count){
+   color:var(--an-ink)!important;font-family:var(--an-ui)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .row::before,
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .bar{
+   background:var(--an-cta)!important;box-shadow:inset 0 1px #FFF0C433!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .am-export-actions button{
+   background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;text-shadow:none!important;box-shadow:var(--an-dark-shadow)!important;
+ }
+}
+html[data-aneira-surface=contact] body :is(main,.contact-wrap,.contact-shell,.contact-main){
+ background:var(--an-brand)!important;
+}
+html[data-aneira-surface=contact] :is(header,nav,.top,.topbar) a[href="/"],
+html[data-aneira-surface=login] a[href="/auth/google"],
+html[data-aneira-surface=login] a[href*="/auth/google?"]{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border:1px solid transparent!important;box-shadow:var(--an-dark-shadow)!important;
+ font-family:var(--an-ui)!important;
+}
+html[data-aneira-surface=login] :is(.google,.oauth,.google-link,.google-btn,.google-button,.google-signin){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border-color:var(--an-champagne)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-intro h1,.ac-intro p,.ac-workspace-copy h2,.ac-workspace-copy p){
+ color:var(--an-forest)!important;text-shadow:none!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-intro h1,.ac-workspace-copy h2){
+ font-family:var(--an-display)!important;font-style:normal!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-intro p,.ac-workspace-copy p){
+ font-family:var(--an-ui)!important;font-style:normal!important;
+}
+/* Sleep library only. Original scene, mixer logic, audio timing, saved mixes,
+   and blackout controls remain unchanged. This legacy filter row is absent
+   from the independently optimized collection-grid implementation. */
+html[data-aneira-theme] #sleepSheet{
+ background:var(--an-brand)!important;border-color:var(--an-champagne)!important;
+ box-shadow:0 -12px 45px #0008,inset 0 1px #FFF0C455!important;
+}
+html[data-aneira-theme] #sleepSheet .ss-realm-tabs{
+ flex-wrap:wrap!important;overflow-x:visible!important;min-width:0;
+}
+html[data-aneira-theme] #sleepSheet .ss-realm-tabs .ss-tab{white-space:normal;max-inline-size:100%}
+html[data-aneira-theme] #sleepSheet :is(.ss-tab,.ss-chip,.ss-scene-item,.ss-library-action,.ss-sheet-head button,.ss-delete,.ss-browse-all){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;color:var(--an-ivory)!important;
+ box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-theme] #sleepSheet :is(.ss-tab.is-active,.ss-chip.is-active,.ss-scene-item.selected,.ss-gold){
+ background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;color:var(--an-ink)!important;
+ border:1px solid transparent!important;
+}
+html[data-aneira-theme] #sleepSheet :is(h2,h3,.ss-scene-item strong,.ss-collection strong){font-family:var(--an-display)!important}
+html[data-aneira-theme] #sleepSheet :is(button,input,select,label,output,p,small){font-family:var(--an-ui)!important}
+html[data-aneira-theme] #sleepSheet :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),select){
+ background:var(--an-paper)!important;color:var(--an-ink)!important;border-color:var(--an-champagne)!important;
+}
+html[data-aneira-theme] #sleepSheet .ss-search::placeholder{color:var(--an-muted)!important;opacity:1}
+/* Emotion vs Logic: apply only outer brand and navigation. Protected
+   portrait, motion, writing panel artwork, analysis, and submit hot area
+   are deliberately excluded. */
+html[data-aneira-theme]:has(#emotionText):has(.rc-master),
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master){
+ background:var(--an-brand)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar{
+ background:var(--an-native-header)!important;border-bottom:1px solid var(--an-champagne)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar :is(.brand,.home-link){
+ display:flex!important;align-items:center;justify-content:center;color:var(--an-highlight)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar .brand{
+ font:600 clamp(15px,4vw,26px)/1 var(--an-display)!important;letter-spacing:.12em;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar .home-link{
+ font:600 clamp(10px,2.6vw,17px)/1 var(--an-ui)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reality-context{
+ background:var(--an-brand)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav :is(a,button){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ color:var(--an-ivory)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav [aria-current=page]{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reality-label{font-family:var(--an-ui)!important}
+html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionStatus){font-family:var(--an-ui)!important}

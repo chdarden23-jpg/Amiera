@@ -25,6 +25,9 @@ parser.add_argument("--repo",required=True)
 parser.add_argument("--out",required=True)
 parser.add_argument("--candidate",action="store_true")
 parser.add_argument("--priority",action="store_true")
+parser.add_argument("--theme",choices=("botanical","amethyst"))
+parser.add_argument("--viewport",type=int,choices=(375,768,1024,1440))
+parser.add_argument("--nested",action="store_true")
 args=parser.parse_args()
 repo=Path(args.repo).resolve()
 out=Path(args.out).resolve()
@@ -88,7 +91,7 @@ def main():
         thread=threading.Thread(target=server.run,daemon=True)
         thread.start()
         base="http://127.0.0.1:8765"
-        report={"candidate":args.candidate,"routes":[],"parameters":[],"mounts":[],"checks":{},"browser":[],"nested":[],"limitations":["External AI, Stripe and media-device behavior are not verified by this isolated run. No production credentials are used."]}
+        report={"candidate":args.candidate,"routes":[],"parameters":[],"mounts":[],"checks":{},"browser":[],"nested":[],"public_anonymous":[],"private_diary":[],"limitations":["External AI, Stripe and media-device behavior are not verified by this isolated run. No production credentials are used."]}
         try:
             for _ in range(160):
                 try:
@@ -181,7 +184,7 @@ def main():
                 except Exception as e:report["routes"].append({"path":path,"error":str(e)})
             pages=[r["path"] for r in report["routes"] if r.get("html") and r.get("status")==200]
             if args.priority:
-                wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account", "/dashboard/toolbox-reflections", "/dashboard/toolbox-reflections.html", "/login", "/contact", "/dashboard/check-in-patterns", "/organization/index.html", "/organizations", "/organizations/admin", "/organizations/enroll", "/build-your-future/index.html", "/recovery-studio/index.html")
+                wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account", "/dashboard/toolbox-reflections", "/dashboard/toolbox-reflections.html", "/login", "/contact", "/dashboard/check-in-patterns", "/organization/index.html", "/organizations", "/organizations/admin", "/organizations/enroll", "/build-your-future/index.html", "/recovery-studio/index.html", "/rumination-hub/emotion-vs-logic", "/breathing-bubble")
                 pages=[p for p in pages if p in wanted or p in fixture_paths or p in public_links]
             with sync_playwright() as p:
                 browser=p.chromium.launch(headless=True)
@@ -195,10 +198,11 @@ def main():
                             report["checks"]["font_"+name]=info
                             if name=="Inter":fpage.screenshot(path=str(out/"typography-actual-fonts.png"),full_page=True)
                             fpage.close()
-                    themes=("botanical","amethyst") if args.candidate else ("checkpoint",)
+                    themes=(args.theme,) if args.theme else (("botanical","amethyst") if args.candidate else ("checkpoint",))
                     for theme in themes:
                         if args.candidate:assert client.patch("/api/member-account/preferences",json={"global_theme":theme}).status_code==200
                         for w,h in SIZES:
+                            if args.viewport and w!=args.viewport:continue
                             ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1,has_touch=w<=1024)
                             ctx.add_cookies([{"name":"aneira_session","value":users[0][1],"url":base}])
                             ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
@@ -227,7 +231,7 @@ def main():
                                 (out/"register.json").write_text(json.dumps(report,indent=2))
                             # Exercise actual existing UI controls rather than
                             # treating route HTML as verification of all states.
-                            if args.candidate and args.priority:
+                            if args.candidate and (args.priority or args.nested):
                                 actions=[
                                   ("/my-account","#personalization > summary","appearance", "#appearance"),
                                   ("/daily-routines","#ar-manage-open","routine-manager","dialog#ar-manager-dialog[open]"),
@@ -241,7 +245,7 @@ def main():
                                   ("/interactive-journaling","[data-mode=guided]","guided-setup",None),
                                   ("/interactive-journaling","[data-mode=gratitude]","gratitude-setup",None),
                                   ("/rumination-hub","role:button:Cognitive Shuffle","shuffle-briefing","dialog#briefing[open]"),
-                                  ("/sleep-suite","role:button:66 Scenes","sleep-environments",None),
+                                  ("/sleep-suite","button[data-sheet=library],button[data-sheet=scenes],button:has-text(\"66 Scenes\")","sleep-environments","#sleepSheet:not([hidden])"),
                                   ("/sleep-suite","role:button:Mixer","sleep-mixer",None),
                                   ("/sleep-suite","role:button:Timer","sleep-timer",None),
                                   ("/sleep-suite","role:button:Display","sleep-display",None),
@@ -275,8 +279,64 @@ def main():
                                     except Exception as exc:row["error"]=str(exc)[:500];row["pass"]=False
                                     report["nested"].append(row)
                                 (out/"register.json").write_text(json.dumps(report,indent=2))
+                            if args.candidate and (args.nested or args.priority):
+                                if theme=="botanical":
+                                    public_ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1)
+                                    public_ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
+                                    pp=public_ctx.new_page()
+                                    for path in ("/","/login","/create-account?plan=annual","/contact","/static/privacy-policy.html","/static/terms-of-service.html","/breathing","/rumination"):
+                                        row={"path":path,"viewport":[w,h]}
+                                        try:
+                                            resp=pp.goto(base+path,wait_until="domcontentloaded",timeout=18000)
+                                            pp.evaluate("document.fonts.ready")
+                                            row.update(browser_metrics(pp));row["http"]=resp.status if resp else None
+                                            row["pass"]=row["http"]==200 and row["scrollWidth"]<=w+1 and row["theme"] in ("botanical","protected")
+                                            key=hashlib.sha256(path.encode()).hexdigest()[:7]
+                                            pp.screenshot(path=str(out/f"anonymous-{w}x{h}-{key}.png"),full_page=True,timeout=12000,animations="disabled")
+                                        except Exception as exc:row["error"]=str(exc)[:500];row["pass"]=False
+                                        report["public_anonymous"].append(row)
+                                    public_ctx.close()
+                                # Second account becomes administrator only inside the temporary
+                                # synthetic database, after the member-isolation assertions.
+                                # Preserve existing private access guards and do not expose the
+                                # private diary to a regular member.
+                                try:
+                                    with mod.storage.connect() as db:
+                                        db.execute("UPDATE users SET role='admin' WHERE id=?",(users[1][0],))
+                                    assert mod.storage.identify_profile(users[1][1])["role"]=="admin"
+                                    assert other.patch("/api/member-account/preferences",json={"global_theme":theme}).status_code==200
+                                    adm=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1,has_touch=w<=1024)
+                                    adm.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
+                                    adm.add_cookies([{"name":"aneira_session","value":users[1][1],"url":base}])
+                                    ap=adm.new_page()
+                                    for state in ("cover","write","read"):
+                                        row={"state":state,"requested_theme":theme,"viewport":[w,h]}
+                                        try:
+                                            rsp=ap.goto(base+"/daily-reflections",wait_until="domcontentloaded",timeout=18000)
+                                            row["http"]=rsp.status if rsp else None
+                                            ap.wait_for_timeout(350)
+                                            if state!="cover":
+                                                if ap.locator("#diary-name-dialog[open]").is_visible():
+                                                    ap.locator("#diary-name-input").fill("QA")
+                                                    ap.locator("#diary-name-form button[type=submit]").click()
+                                                ap.locator("#diary-cover").click(timeout=4000)
+                                                ap.locator("#diary-choose-"+state).click(timeout=7000)
+                                                ap.wait_for_timeout(350)
+                                            row.update(browser_metrics(ap))
+                                            row["pass"]=row["http"]==200 and row["scrollWidth"]<=w+1 and row["theme"]==theme
+                                            ap.screenshot(path=str(out/f"{theme}-{w}x{h}-private-diary-{state}.png"),full_page=True,timeout=12000,animations="disabled")
+                                        except Exception as exc:row["error"]=str(exc)[:500];row["pass"]=False
+                                        report["private_diary"].append(row)
+                                    adm.close()
+                                except Exception as exc:
+                                    report["private_diary"].append({"viewport":[w,h],"requested_theme":theme,"error":str(exc)[:500],"pass":False})
+                                (out/"register.json").write_text(json.dumps(report,indent=2))
                             ctx.close()
                 finally:browser.close()
+            report["checks"]["public_anonymous_cases"]=len(report["public_anonymous"])
+            report["checks"]["public_anonymous_passed"]=sum(x.get("pass",False) for x in report["public_anonymous"])
+            report["checks"]["private_diary_cases"]=len(report["private_diary"])
+            report["checks"]["private_diary_passed"]=sum(x.get("pass",False) for x in report["private_diary"])
             report["checks"]["nested_cases"]=len(report["nested"])
             report["checks"]["nested_passed"]=sum(x.get("pass",False) for x in report["nested"])
             report["checks"]["browser_cases"]=len(report["browser"])
