@@ -5,14 +5,23 @@ html:has(#am-v2){background:#edae1d!important}
 html:has(#am-v2) body{background:#edae1d!important;color:#113b2a}
 #am-v2{height:100dvh;width:100%;display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .am-v2-board{position:relative;width:min(100vw,calc(100dvh * 709 / 1536));height:min(100dvh,calc(100vw * 1536 / 709));overflow:hidden;isolation:isolate;flex:none;background-position:center;background-size:100% 100%;background-repeat:no-repeat;background-image:url('/static/affirmation-machine-v2/1.png');container-type:inline-size;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* Preserve the source's exact aspect ratio. Browser chrome consumes the
-   gold safe areas, not the machine. Center the 1031px artwork within the
-   visible viewport while clipping only surplus gold on short phones. */
+/* On portrait phones map the approved 214–1245 artwork rows to the
+   usable viewport, not to the full display. Keep the original image and
+   hotspots in a shared coordinate space; only the gold can extend into
+   the top and bottom insets. The safe box chooses each axis independently. */
 @media(orientation:portrait) and (max-width:700px){
- #am-v2{position:relative;--am-width:min(100vw,calc(100dvh * 709 / 1031));--am-height:calc(var(--am-width) * 1536 / 709);--am-offset:clamp(0px,calc((var(--am-height) - 100dvh) / 2),calc(var(--am-width) * 38.5 / 709));--am-top:calc((100dvh - var(--am-height)) / 2 + var(--am-offset))}
- .am-v2-board{position:absolute;left:50%;top:var(--am-top);transform:translateX(-50%);width:var(--am-width);height:var(--am-height)}
+ #am-v2{
+  position:relative;
+  --am-safe-top:env(safe-area-inset-top,0px);
+  --am-safe-bottom:env(safe-area-inset-bottom,0px);
+  --am-art-height:calc(100% - var(--am-safe-top) - var(--am-safe-bottom));
+ }
+ .am-v2-board{
+  position:absolute;left:0;right:0;width:100%;
+  top:calc(var(--am-safe-top) - var(--am-art-height) * 214 / 1031);
+  height:calc(var(--am-art-height) * 1536 / 1031);
+ }
 }
-
 
 @media(orientation:landscape){.am-v2-board{height:100dvh;width:calc(100dvh * 709 / 1536)}}
 #am-v2[data-state="2"] .am-v2-board{background-image:url('/static/affirmation-machine-v2/2.png')}
