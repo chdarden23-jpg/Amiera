@@ -1197,6 +1197,69 @@ function words(key){
  }
 }
 """
+    # Phone landscape has a shallow viewport. Keep the original scene artwork
+    # and full-size controls, but position the existing dock beside the scene
+    # instead of placing both full-width sections on top of one another.
+    css += """
+@media (min-width:700px) and (max-width:899px) and (orientation:landscape) and (max-height:500px){
+ body.breathing-hub .bb-topbar{
+  min-height:43px!important;padding:5px 10px!important;
+ }
+ body.breathing-hub .bb-shell{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(235px,32%);
+  grid-template-areas:"stage controls" "checkin checkin" "notice notice";
+  grid-template-rows:minmax(0,1fr) auto auto;
+  column-gap:11px;align-items:center;justify-content:center;
+  width:100%!important;max-width:100%!important;
+  min-height:calc(100svh - 43px)!important;
+  padding:5px 9px max(5px,env(safe-area-inset-bottom,0px))!important;
+ }
+ body.breathing-hub .bb-card-frame{grid-area:stage;min-width:0!important}
+ body.breathing-hub .bb-lotus-stage{
+  height:clamp(170px,calc(100svh - 194px),228px)!important;
+  min-height:0!important;max-height:none!important;
+  border-radius:14px!important;margin:0 auto 3px!important;
+ }
+ body.breathing-hub .bb-phase-pill{
+  min-height:24px!important;padding:3px 8px!important;
+  margin:2px auto 3px!important;font-size:.85rem!important;
+ }
+ body.breathing-hub .bb-affirmation-line{
+  min-height:29px!important;padding:4px 9px!important;
+  margin:0 auto 3px!important;font-size:.79rem!important;
+ }
+ body.breathing-hub .bb-cta-row{
+  width:100%!important;flex-wrap:nowrap!important;
+  gap:5px!important;padding:0 1px!important;margin:0 auto 4px!important;
+ }
+ body.breathing-hub .bb-cta-row > button{
+  flex:1 1 0!important;min-width:0!important;max-width:none!important;
+  min-height:44px!important;font-size:.77rem!important;
+  line-height:1.08!important;padding:4px!important;
+  text-align:center!important;white-space:normal!important;
+ }
+ body.breathing-hub .bb-progress-track{margin-bottom:2px!important}
+ body.breathing-hub .bb-dock{
+  grid-area:controls;min-width:0!important;
+  width:100%!important;margin:0!important;
+  padding:0 0 0 10px!important;
+  border-top:0!important;
+  border-inline-start:1px solid rgba(239,197,126,.28)!important;
+ }
+ body.breathing-hub .bb-pill-bar{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;
+ }
+ body.breathing-hub .bb-dock-pill{
+  min-height:55px!important;padding:6px 4px!important;
+ }
+ body.breathing-hub .bb-visual-pick{
+  min-height:40px!important;margin-top:7px!important;padding:6px!important;
+ }
+ body.breathing-hub .bb-checkin-card{grid-area:checkin}
+ body.breathing-hub .bb-notice{grid-area:notice}
+}
+"""
     asset_token=sha256((js+css).encode("utf-8")).hexdigest()[:12]
     html=html.replace("/static/css/breathing_bubble.css", "/static/css/breathing_bubble.css?v="+asset_token,1)
     html=html.replace("/static/js/breathing_bubble_controller.js", "/static/js/breathing_bubble_controller.js?v="+asset_token,1)
