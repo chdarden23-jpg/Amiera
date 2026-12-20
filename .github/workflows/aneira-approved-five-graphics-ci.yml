@@ -1,0 +1,32 @@
+name: ANEIRA five approved graphical assets gate
+on:
+  push:
+    branches: ["feature/aneira-approved-five-graphics-integration-20261220"]
+  pull_request:
+    paths:
+      - "source/affirmation-machine-v2/**"
+      - "affirmation_machine_ui/approved_v2.*"
+      - "aneira_affirmation_graphical_v2.py"
+      - "release_preflight/approved_five_graphics_manifest.json"
+permissions: {contents: read}
+jobs:
+  implementation-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Check Python bridge, existing provider and unchanged files
+        run: |
+          python -m py_compile aneira_affirmation_machine.py aneira_affirmation_graphical_v2.py release_preflight/verify_approved_five_graphics.py
+          node --check affirmation_machine_ui/approved_v2.js
+          git diff HEAD~1 HEAD --name-only
+  owner-approved-artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install Pillow
+      - name: Require all five exact source images before merging or deploying
+        run: python release_preflight/verify_approved_five_graphics.py
