@@ -60,6 +60,15 @@
  const resultContent=tools?.querySelector("#results .lux-content");
  if(portal&&resultContent)resultContent.append(portal);
  if(oldHeader){oldHeader.hidden=true;oldHeader.inert=true;}
+ // Secondary tools use a separate top-layer dialog, so exits must live
+ // inside it as well; a link behind an open dialog is not actionable.
+ const atelier=document.getElementById("ap-advanced-dialog");
+ const atelierClose=atelier?.querySelector(".ap-dialog-close");
+ if(atelierClose){
+   const nav=root.querySelector(".am-v2-nav").cloneNode(true);
+   nav.classList.add("am-v2-tools-nav");
+   atelierClose.before(nav);nav.append(atelierClose);
+ }
  const duplicateRegenerate=tools?.querySelector("#regenerate");
  if(duplicateRegenerate){duplicateRegenerate.hidden=true;duplicateRegenerate.inert=true;}
  function openTools(index){
