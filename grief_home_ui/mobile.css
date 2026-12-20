@@ -11,6 +11,7 @@
     --gh-safe-top:env(safe-area-inset-top,0px);
     --gh-safe-bottom:env(safe-area-inset-bottom,0px);
     --gh-inner:calc(100dvh - var(--gh-safe-top) - var(--gh-safe-bottom) - 48px);
+    --gh-art-w:min(100vw,max(0px,calc(var(--gh-inner) * 709 / 1031)));
     position:relative;display:grid;grid-template-rows:calc(var(--gh-safe-top) + 48px) minmax(0,1fr);
     width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;
   }
@@ -27,9 +28,14 @@
     padding:0 0 var(--gh-safe-bottom);margin:0;box-sizing:border-box;
   }
   #gh-approved-home .gh-art{
-    position:relative;isolation:isolate;line-height:0;
-    width:min(100%,max(0px,calc(var(--gh-inner) * 709 / 1031)));
-    aspect-ratio:709/1031;
+    /* Keep the original canvas centered unless a short screen or inset
+       requires shifting the whole art. Never change its proportions. */
+    position:absolute;isolation:isolate;line-height:0;
+    left:50%;transform:translateX(-50%);
+    top:clamp(calc(var(--gh-safe-top) + 48px),
+              calc(50% - var(--gh-art-w) * 554 / 709),
+              calc(100% - var(--gh-safe-bottom) - var(--gh-art-w) * 1031 / 709));
+    width:var(--gh-art-w);aspect-ratio:709/1031;
   }
   #gh-approved-home .gh-art img{
     position:absolute;left:0;top:calc(-214 * 100% / 1031);
