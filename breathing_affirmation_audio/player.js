@@ -1,52 +1,98 @@
-// Cache and decode the prerecorded voice independently of the breathing clock.
-// A recording can start only when the controller marks a breath-cycle boundary.
-function createAffirmationNarrator(audio, report, hasSession, clipId){
-  const downloads=new Map(), decoded=new Map();
-  let enabled=false, node=null;
-  function stop(){
-    if(node){try{node.stop();}catch(_){}node=null;}
+// ANEIRA Breathing Bubble — prerecorded affirmation playback.
+// Download/decode are separate from the breathing clock. Late recordings are
+// skipped rather than spoken in the wrong breathing phase.
+function createAffirmationNarrator(audio, report, hasSession, clipId) {
+  const downloads = new Map(), decoded = new Map();
+  let enabled = false, node = null, gainNode = null, generation = 0;
+  const MAX_BOUNDARY_LATENCY_MS = 500;
+
+  function stop() {
+    generation++;
+    const source = node, gain = gainNode;
+    node = null; gainNode = null;
+    if (source) {
+      source.onended = null;
+      try { source.stop(); } catch (_) {}
+      try { source.disconnect(); } catch (_) {}
+    }
+    if (gain) { try { gain.disconnect(); } catch (_) {} }
   }
-  function download(id){
-    if(!downloads.has(id)){
-      const req=fetch('/static/audio/breathing-affirmations/'+id+'.mp3',
-        {credentials:'same-origin'}).then(r=>{
-          if(!r.ok)throw Error('Narration clip unavailable');
-          return r.arrayBuffer();
-        });
-      downloads.set(id,req);
-      void req.catch(()=>{if(downloads.get(id)===req)downloads.delete(id);});
+
+  function download(id) {
+    if (!downloads.has(id)) {
+      const request = fetch('/static/audio/breathing-affirmations/' + id + '.mp3', {
+        credentials: 'same-origin'
+      }).then(response => {
+        if (!response.ok) throw Error('Narration clip unavailable');
+        return response.arrayBuffer();
+      });
+      downloads.set(id, request);
+      void request.catch(() => {
+        if (downloads.get(id) === request) downloads.delete(id);
+      });
     }
     return downloads.get(id);
   }
-  function prepare(deck,index){
-    const id=clipId(deck,index), ctx=audio.ctx;
-    const raw=download(id);
-    if(!ctx)return raw;
-    let record=decoded.get(id);
-    if(!record||record.ctx!==ctx){
-      record={ctx,buffer:null};
-      record.ready=raw.then(bytes=>ctx.decodeAudioData(bytes.slice(0))).then(buffer=>record.buffer=buffer);
-      decoded.set(id,record);
-      void record.ready.catch(()=>{if(decoded.get(id)===record)decoded.delete(id);});
+
+  function prepare(deck, index) {
+    const id = clipId(deck, index), context = audio.ctx;
+    const raw = download(id);
+    if (!context) return raw;
+    let item = decoded.get(id);
+    if (!item || item.ctx !== context) {
+      item = { ctx: context, buffer: null, ready: null };
+      item.ready = raw.then(bytes => context.decodeAudioData(bytes.slice(0)))
+        .then(buffer => { item.buffer = buffer; return buffer; });
+      decoded.set(id, item);
+      void item.ready.catch(() => {
+        if (decoded.get(id) === item) decoded.delete(id);
+      });
     }
-    return record.ready;
+    return item.ready;
   }
-  function sync(deck,index){
-    if(!enabled||!hasSession())return;
+
+  function sync(deck, index) {
+    if (!enabled || !hasSession() || audio.isMuted || !audio.ctx) return;
     stop();
-    // If a download is late, leave this line readable rather than speaking it
-    // late over a different breath. Prepare the next line in the background.
-    void prepare(deck,index).catch(()=>{if(enabled&&hasSession())report('Voice unavailable. The breathing rhythm can continue.');});
-    void prepare(deck,index+1).catch(()=>{});
-    const record=decoded.get(clipId(deck,index));
-    if(audio.isMuted||!record?.buffer||record.ctx!==audio.ctx)return;
-    const source=audio.ctx.createBufferSource();
-    source.buffer=record.buffer;
-    const voice=audio.ctx.createGain();voice.gain.value=.3;
-    source.connect(voice).connect(audio.ctx.destination);
-    node=source;
-    source.onended=()=>{source.disconnect();voice.disconnect();if(node===source)node=null;};
-    source.start();
+    const ticket = generation;
+    const id = clipId(deck, index);
+    const requestedAt = performance.now();
+
+    // A decoded clip is played only for its own still-current cycle boundary.
+    // On slow networks it can start slightly late, never after another cycle.
+    void prepare(deck, index).then(() => {
+      if (ticket !== generation || !enabled || !hasSession() || audio.isMuted) return;
+      if (performance.now() - requestedAt > MAX_BOUNDARY_LATENCY_MS) return;
+      const recording = decoded.get(id);
+      if (!recording?.buffer || recording.ctx !== audio.ctx || !audio.voiceBus || !audio.master) return;
+      const source = audio.ctx.createBufferSource();
+      source.buffer = recording.buffer;
+      const volume = audio.ctx.createGain();
+      // The voice bus already uses 0.3 gain. Do not double-attenuate it.
+      volume.gain.value = 1;
+      source.connect(volume).connect(audio.voiceBus);
+      node = source; gainNode = volume;
+      source.onended = () => {
+        try { source.disconnect(); } catch (_) {}
+        try { volume.disconnect(); } catch (_) {}
+        if (node === source) { node = null; gainNode = null; }
+      };
+      try { source.start(); }
+      catch (error) {
+        stop();
+        if (enabled && hasSession()) report('Narration could not start. Visual breathing remains available.');
+      }
+    }).catch(() => {
+      if (ticket === generation && enabled && hasSession())
+        report('Voice unavailable. The breathing rhythm can continue.');
+    });
+    // Preload the next spoken line without starting playback early.
+    void prepare(deck, index + 1).catch(() => {});
   }
-  return {setEnabled(on){enabled=on;if(!on)stop();},isEnabled:()=>enabled,prepare,sync,stop};
+
+  return {
+    setEnabled(on) { enabled = Boolean(on); if (!enabled) stop(); },
+    isEnabled: () => enabled,
+    prepare, sync, stop
+  };
 }
