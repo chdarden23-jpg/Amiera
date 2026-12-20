@@ -84,6 +84,8 @@ def _start_aneira():
         archive_file.seek(0)
         with zipfile.ZipFile(archive_file) as archive:
             archive.extractall(root)
+    from aneira_sleep_optimization import install_sleep_optimization
+    install_sleep_optimization(root)
     # Preserve the existing Breathing Bubble; make its PostgreSQL NUMERIC
     # session summary JSON-serializable without altering any visual assets.
     breathing_router=root/'breathing_hub/router.py'

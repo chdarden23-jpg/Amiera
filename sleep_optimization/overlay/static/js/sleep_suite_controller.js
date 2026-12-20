@@ -1,0 +1,135 @@
+/* ANEIRA Sleep Suite controller: isolated from Breathing Bubble and existing tools. */
+(async function(){'use strict';
+const $=id=>document.getElementById(id),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const root=$('sleepSuiteRoot'),canvas=$('sleepVisualCanvas'),chrome=$('sleepChrome'),sheet=$('sleepSheet'),body=$('sleepSheetBody'),sheetTitle=$('sleepSheetTitle'),error=$('sleepError');
+const banner=(message)=>{error.textContent=message;error.hidden=false;clearTimeout(banner.timer);banner.timer=setTimeout(()=>error.hidden=true,5000)};
+let boot;
+try{const res=await fetch('/api/sleep/bootstrap',{credentials:'same-origin'});if(!res.ok)throw new Error(res.status===401||res.status===403?'Please sign in to ANEIRA to access Sleep & Soundscapes.':'Unable to load Sleep Suite settings.');boot=await res.json();}catch(e){banner(e.message);return;}
+const byId=Object.fromEntries(boot.environments.map(e=>[e.id,e]));
+const state={settings:{...boot.settings},favorites:new Set(boot.favorites||[]),mixes:boot.custom_mixes||[],env:byId[boot.settings.last_environment_id]||boot.environments[0],mixId:null,realm:'home',query:'',lastMix:boot.last_mix||null,lastPlayed:boot.last_mix?.last_played_environment_id||null,focusOrigin:null,saveQueue:Promise.resolve(),sheet:null,fullscreen:false,nativeFull:false,wake:null,chromeTimer:null,saveTimer:null,playingSince:null,usedRescue:false,usedBlackout:false,logged:false};
+const visuals=new window.SleepVisualEngine(canvas);
+const audio=new window.SleepAudioEngine({availableStems:boot.available_stems,keepaliveUrl:boot.keepalive_url,
+ onPlaybackStateChange:(playing,reason)=>{ $('sleepPlayBtn').textContent=playing?'Pause':'Play sanctuary';$('sleepPlayBtn').setAttribute('aria-pressed',String(playing));root.classList.toggle('playing',playing);if(playing){wakeAcquire();hideLater();}else{wakeRelease();showChrome();}if(reason&&reason!=='paused'&&reason!=='finished')banner(reason);},
+ onTimerTick:({remainingSec,mode})=>{$('sleepTimerBadge').textContent=mode==='all_night'?'All night':`${Math.floor(remainingSec/60)}:${String(remainingSec%60).padStart(2,'0')}`;},
+ onTimerComplete:({elapsedSec})=>{$('sleepTimerBadge').textContent='Rest complete';logSession(elapsedSec);},
+ onVisualPulse:(type,power)=>visuals.triggerPulse(type,power)});
+const getMix=()=>({...audio.mix,secondary_stem:audio.mix.secondary_stem||state.env.audio.secondary_stem});
+function updateHead(){
+ $('sleepEnvTitle').textContent=state.mixId?(state.mixes.find(m=>m.id===state.mixId)?.name||state.env.name):state.env.name;
+ $('sleepEnvSubtitle').textContent=state.env.subtitle;
+ const f=state.favorites.has(state.env.id);$('sleepFavBtn').textContent=f?'♥ Saved':'♡ Save';$('sleepFavBtn').setAttribute('aria-pressed',String(f));$('sleepFavBtn').classList.toggle('is-active',f);
+}
+const jsonHeaders={'Content-Type':'application/json'};
+async function send(url,method,payload){const r=await fetch(url,{method,credentials:'same-origin',headers:jsonHeaders,keepalive:true,body:JSON.stringify(payload)});if(!r.ok)throw Error('Unable to save Sleep Suite changes. Try again.');return r.json();}
+function rememberMix(){state.lastMix={base_environment_id:state.env.id,mix:getMix(),warmth_lpf_hz:state.settings.warmth_lpf_hz,last_played_environment_id:state.lastPlayed};saveSettings();}
+function flushSettings(){clearTimeout(state.saveTimer);state.saveTimer=null;const settings={...state.settings},last=state.lastMix?JSON.parse(JSON.stringify(state.lastMix)):null;
+ state.saveQueue=state.saveQueue.catch(()=>{}).then(async()=>{await send('/api/sleep/settings','POST',settings);if(last)await send('/api/sleep/last-mix','PUT',last);}).catch(e=>banner(e.message));return state.saveQueue;}
+function saveSettings(){clearTimeout(state.saveTimer);state.saveTimer=setTimeout(flushSettings,450);}
+chrome.addEventListener('focusin',()=>showChrome());
+function showChrome(){clearTimeout(state.chromeTimer);chrome.classList.remove('is-hidden');hideLater();}
+function hideLater(){clearTimeout(state.chromeTimer);if(!audio.isPlaying||state.sheet||state.settings.dimmer_level<=.01)return;state.chromeTimer=setTimeout(()=>{if(audio.isPlaying&&!state.sheet&&!chrome.contains(document.activeElement))chrome.classList.add('is-hidden')},5200)}
+async function wakeAcquire(){if(state.settings.dimmer_level<=.01||document.hidden||!navigator.wakeLock||state.wake)return;try{const lock=await navigator.wakeLock.request('screen');if(!audio.isPlaying||state.settings.dimmer_level<=.01){await lock.release();return;}state.wake=lock;lock.addEventListener('release',()=>{if(state.wake===lock)state.wake=null;});}catch(_){}}
+async function wakeRelease(){if(!state.wake)return;try{await state.wake.release()}catch(_){ }state.wake=null;}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audio.isPlaying)wakeAcquire()});
+function applyDimmer(level){level=Math.max(0,Math.min(1,Number(level)));state.settings.dimmer_level=level;if(level<=.01){state.usedBlackout=true;wakeRelease();}else if(audio.isPlaying)wakeAcquire();
+ visuals.setDisplayOptions({dimmerLevel:level,circadianAmber:state.settings.circadian_amber});root.classList.toggle('is-blackout',level<=.01);$('sleepBlackoutWake').hidden=level>.01;chrome.inert=level<=.01||!!state.sheet;if(level<=.01)$('sleepBlackoutWake').focus({preventScroll:true});saveSettings();}
+function closeSheet(){if(!state.sheet)return;state.sheet=null;sheet.hidden=true;chrome.inert=state.settings.dimmer_level<=.01;document.querySelectorAll('[data-sheet]').forEach(b=>{b.classList.remove('is-active');b.setAttribute('aria-expanded','false');});if(state.settings.dimmer_level>.01)state.focusOrigin?.focus({preventScroll:true});else $('sleepBlackoutWake').focus({preventScroll:true});hideLater();}
+function openSheet(name){if(state.sheet===name){closeSheet();return;}state.focusOrigin=document.activeElement;state.sheet=name;sheet.dataset.panel=name;sheet.hidden=false;showChrome();chrome.inert=true;clearTimeout(state.chromeTimer);document.querySelectorAll('[data-sheet]').forEach(b=>{b.classList.toggle('is-active',b.dataset.sheet===name);b.setAttribute('aria-expanded',String(b.dataset.sheet===name));});
+ if(name==='library'){state.realm='home';state.query='';renderLibrary();}else if(name==='mixer')renderMixer();else if(name==='timer')renderTimer();else if(name==='display')renderDisplay();$('sleepSheetClose').focus({preventScroll:true});}
+async function choose(env,mix=null,autoplay=true,rescue=false){
+ if(state.selecting||audio.starting)return false;state.selecting=true;try{
+ if(!audio.isPlaying&&audio.elapsedPlayMs===0){state.logged=false;state.usedRescue=rescue;state.usedBlackout=state.settings.dimmer_level<=.01;}
+ const previous={env:state.env,mixId:state.mixId,warmth:state.settings.warmth_lpf_hz};
+ state.env=env;state.mixId=mix?.id||null;state.settings.last_environment_id=env.id;
+ state.settings.warmth_lpf_hz=mix?.warmth_lpf_hz??env.audio.default_lpf_hz;
+ audio.setWarmthHz(state.settings.warmth_lpf_hz);
+ if(autoplay){const ok=await audio.play(env,mix?.mix||env.audio.default_mix);if(ok)state.lastPlayed=env.id;if(!ok){if(audio.isPlaying){state.env=previous.env;state.mixId=previous.mixId;state.settings.last_environment_id=previous.env.id;state.settings.warmth_lpf_hz=previous.warmth;audio.setWarmthHz(previous.warmth);}else banner('Audio playback unavailable. Tap Play again to start.');}}
+ else await audio.loadEnvironment(env,mix?.mix||null);
+ visuals.setEnvironment(state.env);updateHead();rememberMix();return true;
+ }finally{state.selecting=false;}
+}
+function filteredScenes(){const q=state.query.toLocaleLowerCase().trim();return boot.environments.filter(e=>(state.realm==='all'||state.realm==='favorites'&&state.favorites.has(e.id)||state.realm===e.realm)&&( !q||(e.name+' '+e.subtitle+' '+e.realm_name).toLocaleLowerCase().includes(q)))}
+function sceneHTML(e){const url=e.visual.image_url||('/static/images/sleep_scenes/'+encodeURIComponent(e.id)+'.webp');return `<button type="button" class="ss-scene-item ${state.env.id===e.id&&!state.mixId?'selected':''}" data-env="${escape(e.id)}"><img class="ss-scene-thumb" src="${escape(url)}" alt="" loading="lazy" decoding="async"><span><strong>${escape(e.name)}</strong><small>${escape(e.realm_name)}</small></span></button>`}
+function renderLibrary({retainFocus=false}={}){
+ sheetTitle.textContent='Sleep Library';const q=state.query.trim(),isHome=state.realm==='home'&&!q;
+ const action=(id,label,sub='')=>`<button type="button" class="ss-library-action" data-realm="${id}"><strong>${escape(label)}</strong>${sub?`<small>${escape(sub)}</small>`:''}</button>`;
+ const collections=boot.realms.map(r=>{const scenes=boot.environments.filter(e=>e.realm===r.id);const image=scenes[0]?.visual.image_url||'';return `<button class="ss-collection" type="button" data-realm="${escape(r.id)}"><img src="${escape(image)}" alt="" loading="lazy" decoding="async"><span><strong>${escape(r.name)}</strong><small>${scenes.length} environments</small></span></button>`;}).join('');
+ const last=state.lastMix&&byId[state.lastMix.base_environment_id];
+ const featured=last||state.env,played=state.lastPlayed&&byId[state.lastPlayed];const featuredHtml=`<div class="ss-last"><img src="${escape(featured.visual.image_url)}" alt="" decoding="async"><div><small>${played&&played.id===featured.id?'LAST PLAYED SANCTUARY':'RETURN TO YOUR NIGHT'}</small><strong>${escape(featured.name)}</strong>${played&&played.id!==featured.id?`<small>Last played: ${escape(played.name)}</small>`:''}<button type="button" class="ss-gold" id="ssRestore">${last?'Restore previous mix':'Play sanctuary'}</button></div></div>`;
+ const results=state.realm==='mixes'&&!q?(state.mixes.length?state.mixes.map(m=>`<div class="ss-mix-card"><button type="button" class="ss-scene-item" data-mix="${m.id}"><strong>${escape(m.name)}</strong><small>${escape(byId[m.base_environment_id]?.name||'')}</small></button><div class="ss-mix-actions"><button type="button" data-rename-mix="${m.id}">Rename</button><button type="button" data-update-mix="${m.id}">Update from current mix</button><button type="button" data-delete-mix="${m.id}">Delete</button></div></div>`).join(''):'<p>No saved mixes yet. Create one in the Mixer.</p>'):
+ (boot.environments.filter(e=>q?(e.name+' '+e.subtitle+' '+e.realm_name).toLocaleLowerCase().includes(q.toLocaleLowerCase()):state.realm==='all'||state.realm==='favorites'&&state.favorites.has(e.id)||state.realm===e.realm).map(sceneHTML).join('')||'<p>No matching scenes.</p>');
+ body.innerHTML=`<p class="ss-library-kicker">66 sanctuaries · 6 collections</p><input class="ss-search" type="search" id="ssSearch" placeholder="Search all 66 sanctuaries" value="${escape(state.query)}" aria-label="Search all 66 sleep environments">`+(isHome?`${featuredHtml}<div class="ss-library-actions">${action('favorites','Favorites',String(state.favorites.size)+' saved')}${action('mixes','My Mixes',String(state.mixes.length)+' saved')}</div><h3 class="ss-library-label">Explore collections</h3><div class="ss-collections">${collections}</div><button class="ss-gold ss-browse-all" type="button" data-realm="all">Browse all 66 sanctuaries</button>`:`<div class="ss-library-return">${action('home','All collections')}<span>${q?'Search results':escape(boot.realms.find(r=>r.id===state.realm)?.name||({all:'All sanctuaries',favorites:'Favorites',mixes:'My Mixes'}[state.realm]||''))}</span></div><div class="ss-scene-list" id="ssSceneResults">${results}</div>`);
+ const input=$('ssSearch');input.addEventListener('input',()=>{state.query=input.value;const cur=body.scrollTop;renderLibrary({retainFocus:true});body.scrollTop=cur;});if(retainFocus){input.focus();}
+ $('ssRestore')?.addEventListener('click',()=>{choose(featured,last?state.lastMix:null,true);closeSheet();});
+ body.querySelectorAll('[data-realm]').forEach(b=>b.addEventListener('click',()=>{state.realm=b.dataset.realm;state.query='';renderLibrary();body.scrollTop=0;$('ssSearch').focus();}));
+ body.querySelectorAll('[data-env]').forEach(b=>b.addEventListener('click',()=>{const env=byId[b.dataset.env];if(env){choose(env,null,true);closeSheet();}}));
+ body.querySelectorAll('[data-mix]').forEach(b=>b.addEventListener('click',()=>{const m=state.mixes.find(m=>m.id===Number(b.dataset.mix));if(m&&byId[m.base_environment_id]){choose(byId[m.base_environment_id],m,true);closeSheet();}}));
+ body.querySelectorAll('[data-rename-mix]').forEach(b=>b.addEventListener('click',()=>{const m=state.mixes.find(x=>x.id===Number(b.dataset.renameMix));const form=document.createElement('form');form.className='ss-mix-edit';form.innerHTML='<label>New mix name <input class="ss-search" maxlength="60" required></label><button type="submit" class="ss-gold">Save name</button><button type="button" class="ss-chip" data-cancel>Cancel</button>';const input=form.querySelector('input');input.value=m.name;b.closest('.ss-mix-card').append(form);b.disabled=true;form.querySelector('[data-cancel]').onclick=()=>{form.remove();b.disabled=false;b.focus();};form.onsubmit=async e=>{e.preventDefault();try{await changeMix(m.id,{name:input.value});}catch(e){banner(e.message);}};input.focus();}));
+ body.querySelectorAll('[data-update-mix]').forEach(b=>b.addEventListener('click',async()=>{try{await changeMix(Number(b.dataset.updateMix),{base_environment_id:state.env.id,mix:getMix(),warmth_lpf_hz:state.settings.warmth_lpf_hz});}catch(e){banner(e.message);}}));
+ body.querySelectorAll('[data-delete-mix]').forEach(b=>b.addEventListener('click',async()=>{try{const id=Number(b.dataset.deleteMix);await send('/api/sleep/mixes/'+id,'DELETE',{});state.mixes=state.mixes.filter(m=>m.id!==id);if(state.mixId===id)state.mixId=null;updateHead();renderLibrary();}catch(e){banner(e.message);}}));
+}
+async function changeMix(id,patch){const d=await send('/api/sleep/mixes/'+id,'PATCH',patch);state.mixes=state.mixes.map(m=>m.id===id?d.mix:m);updateHead();renderLibrary();$('ssSearch').focus();}
+function renderMixer(){sheetTitle.textContent='4-Channel Acoustic Studio';const m=audio.mix;
+ const sliders=[['primary','Primary environment'],['secondary','Secondary atmosphere'],['mask','Noise masking'],['harmonic','Harmonic warmth']];
+ body.innerHTML=sliders.map(([k,label])=>`<div class="ss-row stack"><label for="ss-level-${k}">${label} <output id="ss-output-${k}">${Math.round((m[k]||0)*100)}%</output></label><input type="range" min="0" max="1" step=".02" id="ss-level-${k}" data-mix-level="${k}" value="${m[k]||0}" aria-valuetext="${Math.round((m[k]||0)*100)} percent" ${k==='harmonic'&&!state.env.audio.drone_hz?'disabled aria-describedby="ssHarmonicNote"':''}></div>`).join('')+
+ `<p id="ssHarmonicNote" class="ss-muted">${state.env.audio.drone_hz?'Harmonic layer available in this sanctuary.':'This sanctuary has no configured harmonic drone.'}</p><div class="ss-row stack"><label for="ss-secondary">Secondary sound source</label><select class="ss-search" id="ss-secondary">${Object.keys(boot.available_stems).sort().map(st=>`<option value="${escape(st)}" ${((m.secondary_stem||state.env.audio.secondary_stem)===st)?'selected':''}>${escape(st.replaceAll('_',' '))}</option>`).join('')}</select></div>`+
+ `<div class="ss-chip-row">${['brown','pink','green'].map(c=>`<button type="button" data-mask="${c}" class="ss-chip ${m.mask_color===c?'is-active':''}" aria-pressed="${m.mask_color===c}">${c[0].toUpperCase()+c.slice(1)} noise</button>`).join('')}</div>`+
+ `<div class="ss-row stack"><label for="ssWarmth">Procedural warmth filter <output id="ssWarmthLabel">${state.settings.warmth_lpf_hz} Hz</output></label><input id="ssWarmth" aria-valuetext="${state.settings.warmth_lpf_hz} hertz" type="range" min="260" max="3200" step="20" value="${state.settings.warmth_lpf_hz}"></div>`+
+ `<div class="ss-save-row"><input type="text" id="ssMixName" class="ss-search" maxlength="60" placeholder="Name this custom mix" aria-label="Name this custom mix"><button class="ss-gold" type="button" id="ssSaveMix">Save mix</button></div><p class="ss-muted" id="ssMixFeedback">Your mix saves privately to your ANEIRA account.</p>`;
+ body.querySelectorAll('[data-mix-level]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.mixLevel,v=Number(el.value);audio.setChannelLevel(k,v);$('ss-output-'+k).textContent=Math.round(v*100)+'%';el.setAttribute('aria-valuetext',Math.round(v*100)+' percent');rememberMix();}));
+ body.querySelectorAll('[data-mask]').forEach(el=>el.addEventListener('click',()=>{audio.setMaskColor(el.dataset.mask);body.querySelectorAll('[data-mask]').forEach(b=>{b.classList.toggle('is-active',b===el);b.setAttribute('aria-pressed',String(b===el));});rememberMix();}));
+ $('ss-secondary').addEventListener('change',()=>{const next=$('ss-secondary').value;if(audio.isPlaying)audio.loadEnvironment(state.env,{...audio.mix,secondary_stem:next}).then(ok=>{if(!ok)renderMixer();rememberMix();});else{audio.mix.secondary_stem=next;rememberMix();}});
+ $('ssWarmth').addEventListener('input',e=>{const v=Number(e.target.value);state.settings.warmth_lpf_hz=v;audio.setWarmthHz(v);$('ssWarmthLabel').textContent=v+' Hz';e.target.setAttribute('aria-valuetext',v+' hertz');rememberMix();});
+ $('ssSaveMix').addEventListener('click',async()=>{const name=$('ssMixName').value.trim()||state.env.name+' Mix';
+  try{const r=await fetch('/api/sleep/mixes',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,base_environment_id:state.env.id,mix:getMix(),warmth_lpf_hz:state.settings.warmth_lpf_hz})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Save failed');state.mixes.unshift(d.mix);$('ssMixName').value='';$('ssMixFeedback').textContent='Saved to My Mixes.';}catch(e){banner(e.message)}
+ });
+}
+function renderTimer(){sheetTitle.textContent='Sleep Timer & Wind-Down';
+ const times=[0,15,30,45,60,90,120,240,480];
+ body.innerHTML=`<p>Choose an automatic fade to silence, or let sound play all night.</p><div class="ss-chip-row">${times.map(n=>`<button type="button" data-timer="${n}" class="ss-chip ${state.settings.timer_minutes===n?'is-active':''}" aria-pressed="${state.settings.timer_minutes===n}">${n?n+' min':'All night'}</button>`).join('')}</div><div class="ss-row"><label for="ssArc">Adaptive wind-down warmth</label><input id="ssArc" type="checkbox" ${state.settings.wind_down_arc?'checked':''}></div><div class="ss-row stack"><label for="ssFade">Fade-out duration: <output id="ssFadeLabel">${state.settings.fade_out_seconds} seconds</output></label><input type="range" id="ssFade" aria-valuetext="${state.settings.fade_out_seconds} seconds" min="15" max="300" step="15" value="${state.settings.fade_out_seconds}"></div>`;
+ body.querySelectorAll('[data-timer]').forEach(btn=>btn.addEventListener('click',()=>{state.settings.timer_minutes=Number(btn.dataset.timer);audio.configureTimer(state.settings.timer_minutes,state.settings.fade_out_seconds,state.settings.wind_down_arc,{restart:true});$('sleepTimerBadge').textContent=state.settings.timer_minutes?`${state.settings.timer_minutes}:00`:'All night';saveSettings();renderTimer();body.querySelector('[data-timer="'+state.settings.timer_minutes+'"]')?.focus();}));
+ $('ssArc').addEventListener('change',e=>{state.settings.wind_down_arc=e.target.checked;audio.configureTimer(state.settings.timer_minutes,state.settings.fade_out_seconds,state.settings.wind_down_arc);saveSettings();});
+ $('ssFade').addEventListener('input',e=>{$('ssFadeLabel').textContent=e.target.value+' seconds';e.target.setAttribute('aria-valuetext',e.target.value+' seconds');});
+ $('ssFade').addEventListener('change',e=>{state.settings.fade_out_seconds=Number(e.target.value);audio.configureTimer(state.settings.timer_minutes,state.settings.fade_out_seconds,state.settings.wind_down_arc);saveSettings();});
+}
+function renderDisplay(){sheetTitle.textContent='Bedside Visual Settings';const dims=[{v:1,label:'Full atmosphere'},{v:.45,label:'Dim'},{v:.15,label:'Ember'},{v:0,label:'OLED blackout'}];
+ body.innerHTML=`<div class="ss-chip-row">${dims.map(x=>`<button type="button" class="ss-chip ${Math.abs(state.settings.dimmer_level-x.v)<.02?'is-active':''}" aria-pressed="${Math.abs(state.settings.dimmer_level-x.v)<.02}" data-dim="${x.v}">${x.label}</button>`).join('')}</div><div class="ss-row"><label for="ssAmber">Warm amber color filter</label><input id="ssAmber" type="checkbox" ${state.settings.circadian_amber?'checked':''}></div><p>Blackout keeps the screen pure black while audio continues. Tap the screen to restore it.</p>`;
+ body.querySelectorAll('[data-dim]').forEach(b=>b.addEventListener('click',()=>{applyDimmer(Number(b.dataset.dim));if(state.settings.dimmer_level===0)closeSheet();else{renderDisplay();body.querySelector('[data-dim="'+state.settings.dimmer_level+'"]')?.focus();}}));
+ $('ssAmber').addEventListener('change',e=>{state.settings.circadian_amber=e.target.checked;visuals.setDisplayOptions({circadianAmber:e.target.checked});saveSettings();});
+}
+async function fullToggle(){
+ if(!state.fullscreen){let enteredNative=false;
+  if(root.requestFullscreen&&document.fullscreenEnabled){try{await root.requestFullscreen();enteredNative=true}catch(_){}}
+  state.fullscreen=true;state.nativeFull=enteredNative;root.classList.add('ss-fullscreen');document.documentElement.classList.add('ss-no-scroll');$('sleepFullscreenBtn').textContent='Exit full';$('sleepFullscreenBtn').setAttribute('aria-pressed','true');closeSheet();setTimeout(()=>visuals.resize(),120);
+ }else{
+  const native=state.nativeFull;state.nativeFull=false;state.fullscreen=false;
+  if(native&&document.fullscreenElement){try{await document.exitFullscreen()}catch(_){}}
+  root.classList.remove('ss-fullscreen');document.documentElement.classList.remove('ss-no-scroll');$('sleepFullscreenBtn').textContent='Expand';$('sleepFullscreenBtn').setAttribute('aria-pressed','false');visuals.resize();
+ }
+}
+document.addEventListener('fullscreenchange',()=>{if(state.nativeFull&&!document.fullscreenElement){state.nativeFull=false;state.fullscreen=false;root.classList.remove('ss-fullscreen');document.documentElement.classList.remove('ss-no-scroll');$('sleepFullscreenBtn').textContent='Expand';$('sleepFullscreenBtn').setAttribute('aria-pressed','false');visuals.resize();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.sheet){e.preventDefault();closeSheet();return;}if(e.key==='Escape'&&state.settings.dimmer_level<=.01){applyDimmer(.45);showChrome();$('sleepBlackoutBtn').focus();return;}if(e.key==='Escape'&&state.fullscreen&&!document.fullscreenElement)fullToggle();if(e.key==='Tab'&&state.sheet){const items=[...sheet.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href]')].filter(x=>x.getClientRects().length);const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}});
+async function logSession(seconds){if(state.logged||seconds<30)return;state.logged=true;try{const response=await fetch('/api/sleep/sessions',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({environment_id:state.env.id,custom_mix_id:state.mixId,timer_minutes:state.settings.timer_minutes,duration_listened_sec:seconds,used_oled_blackout:state.usedBlackout,used_rescue_mode:state.usedRescue})});if(!response.ok)throw Error('Session log could not be saved');}catch(_){state.logged=false;banner('Session history could not be saved.');}}
+$('sleepPlayBtn').addEventListener('click',async()=>{if(audio.isPlaying){audio.pause();return;}if(audio.starting)return;if(audio.elapsedPlayMs===0){state.logged=false;state.usedRescue=false;state.usedBlackout=state.settings.dimmer_level<=.01;}if(await audio.play(state.env)){state.lastPlayed=state.env.id;rememberMix();}});
+$('sleepFullscreenBtn').addEventListener('click',fullToggle);
+$('sleepFavBtn').addEventListener('click',async()=>{try{const r=await fetch('/api/sleep/favorites/'+encodeURIComponent(state.env.id),{method:'POST',credentials:'same-origin'});if(!r.ok)throw Error('Could not update favorite');const d=await r.json();state.favorites=new Set(d.favorites);updateHead();}catch(e){banner(e.message)}});
+$('sleepRescueBtn').addEventListener('click',async()=>{
+ state.usedRescue=true;state.settings.timer_minutes=45;state.settings.fade_out_seconds=90;state.settings.circadian_amber=true;state.settings.wind_down_arc=true;
+ visuals.setDisplayOptions({circadianAmber:true});audio.configureTimer(45,90,true,{restart:true});applyDimmer(.15);closeSheet();
+ await choose(byId[state.settings.rescue_environment_id]||byId.noise_pure_stillness,null,true,true);
+});
+$('sleepBlackoutBtn').addEventListener('click',()=>{applyDimmer(0);closeSheet();});
+$('sleepBlackoutWake').addEventListener('click',()=>{applyDimmer(.45);showChrome();$('sleepBlackoutBtn').focus();});
+document.querySelectorAll('[data-sheet]').forEach(btn=>{btn.setAttribute('aria-controls','sleepSheet');btn.setAttribute('aria-expanded','false');btn.addEventListener('click',()=>openSheet(btn.dataset.sheet));});
+$('sleepSheetClose').addEventListener('click',closeSheet);
+canvas.addEventListener('click',()=>{if(state.sheet)closeSheet();else if(chrome.classList.contains('is-hidden'))showChrome();else if(audio.isPlaying)chrome.classList.add('is-hidden');});
+window.addEventListener('pagehide',()=>{if(state.saveTimer){clearTimeout(state.saveTimer);send('/api/sleep/settings','POST',state.settings).catch(()=>{});if(state.lastMix)send('/api/sleep/last-mix','PUT',state.lastMix).catch(()=>{});}if(state.logged)return;const secs=Math.floor((audio.elapsedPlayMs+(audio.isPlaying?Date.now()-audio.lastPlayStarted:0))/1000);if(secs<30)return;state.logged=true;try{navigator.sendBeacon('/api/sleep/sessions',new Blob([JSON.stringify({environment_id:state.env.id,custom_mix_id:state.mixId,timer_minutes:state.settings.timer_minutes,duration_listened_sec:secs,used_oled_blackout:state.usedBlackout,used_rescue_mode:state.usedRescue})],{type:'application/json'}));}catch(_){}});
+// Boot strictly loads a scene without auto-playing audio before an explicit user gesture.
+audio.configureTimer(state.settings.timer_minutes,state.settings.fade_out_seconds,state.settings.wind_down_arc);
+visuals.setDisplayOptions({dimmerLevel:state.settings.dimmer_level,circadianAmber:state.settings.circadian_amber});
+visuals.setEnvironment(state.env);visuals.start();
+audio.setWarmthHz(state.settings.warmth_lpf_hz);
+if(state.lastMix&&byId[state.lastMix.base_environment_id]){state.env=byId[state.lastMix.base_environment_id];state.settings.last_environment_id=state.env.id;state.settings.warmth_lpf_hz=state.lastMix.warmth_lpf_hz;visuals.setEnvironment(state.env);audio.setWarmthHz(state.settings.warmth_lpf_hz);}audio.loadEnvironment(state.env,state.lastMix?.mix||null);updateHead();
+if(state.settings.dimmer_level<=.01){applyDimmer(0);}
+$('sleepTimerBadge').textContent=state.settings.timer_minutes?`${state.settings.timer_minutes}:00`:'All night';
+})();
