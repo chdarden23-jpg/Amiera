@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEMES = frozenset(("botanical", "amethyst"))
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261220-visual-repair">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261220-approved-restore">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode|surface)="[^"]*"', re.I)
@@ -84,6 +84,34 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     elif clean=="/recovery-studio/index.html":surface="recovery-index"
     tag = tag[:-1] + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}" data-aneira-surface="{surface}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
+    # Only the actual member homepage opts into the iOS safe area. Existing
+    # viewport directives (including accessibility/zoom settings) are retained.
+    if chosen in THEMES and clean in ("/dashboard", "/app") and b"mh-exact-home" in body and b"data-aneira-account-view" not in tag:
+        meta = re.compile(rb"<meta\b[^>]*>", re.I)
+        viewport_name = re.compile(rb"\bname\s*=\s*(['\"])viewport\1", re.I)
+        color_name = re.compile(rb"\bname\s*=\s*(['\"])theme-color\1", re.I)
+        content_attr = re.compile(rb"(\bcontent\s*=\s*)(['\"])(.*?)\2", re.I)
+        found_viewport = False
+        def home_meta(m):
+            nonlocal found_viewport
+            value = m.group()
+            if color_name.search(value):
+                return b""
+            if viewport_name.search(value):
+                attr = content_attr.search(value)
+                if attr:
+                    found_viewport = True
+                    directives = [x.strip() for x in attr.group(3).split(b",") if x.strip()]
+                    directives = [x for x in directives if not re.match(rb"viewport-fit\s*=", x, re.I)]
+                    new_content = b", ".join(directives + [b"viewport-fit=cover"])
+                    return value[:attr.start(3)] + new_content + value[attr.end(3):]
+            return value
+        body = meta.sub(home_meta, body)
+        chrome = b"#102D27" if chosen == "botanical" else b"#210B35"
+        additions = b'<meta name="theme-color" content="' + chrome + b'">'
+        if not found_viewport:
+            additions += b'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+        body = HEAD.sub(lambda m: additions + m.group(), body, count=1)
     if chosen in THEMES and b'aneira-luxe-diary' in body:
         for name in ("cover","open-book"):
             original=f'/dashboard/aneira-diary-assets/approved-{name}.jpg'.encode()
