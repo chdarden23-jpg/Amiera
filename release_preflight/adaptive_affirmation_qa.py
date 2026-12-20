@@ -151,10 +151,20 @@ def run():
                             # assert the browser has the workspace controls, then
                             # assert loaded data when the async workspace is ready.
                             page.locator("#ap-ledger-enable").wait_for(state="visible")
-                            page.wait_for_function(
-                                "() => document.querySelector('#ap-ledger-list')?.textContent?.includes('healthcare software company') || document.querySelector('#ap-status')?.textContent?.length > 0",
-                                timeout=12000
-                            )
+                            page.wait_for_timeout(1800)
+                            debug=page.evaluate("""() => ({
+                                workspaceLoaded:!!window.AneiraAdaptiveWorkspace,
+                                status:document.querySelector('#ap-status')?.textContent,
+                                ledger:document.querySelector('#ap-ledger-list')?.textContent,
+                                scripts:[...document.scripts].map(s=>s.src).filter(Boolean)
+                            })""")
+                            response=page.request.get(url+"/dashboard/affirmation_workspace.js")
+                            print("ADAPTIVE_WORKSPACE_BROWSER_DIAGNOSTIC",{
+                                "state":debug,"asset_status":response.status,
+                                "browser_errors":errors,
+                                "ledger_status":a.get(API+"/identity").status_code
+                            },flush=True)
+                            assert debug["workspaceLoaded"] and "healthcare software company" in (debug["ledger"] or ""),debug
                             assert "healthcare software company" in page.locator("#ap-ledger-list").inner_text(), {
                                 "workspace_status":page.locator("#ap-status").inner_text(),
                                 "browser_errors":errors
