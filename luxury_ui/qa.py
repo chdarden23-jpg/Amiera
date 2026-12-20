@@ -1,0 +1,190 @@
+"""Real local ANEIRA browser audit. No production services or real user records.
+Run once for the checkpoint and again for the isolated implementation.
+The register reports unexercised parameterized routes, failed screens, and gaps;
+an injected stylesheet alone is never a passing functional result.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+from urllib.parse import urlsplit, quote
+from cryptography.fernet import Fernet
+import httpx
+import uvicorn
+from playwright.sync_api import sync_playwright
+
+parser=argparse.ArgumentParser()
+parser.add_argument("--repo",required=True)
+parser.add_argument("--out",required=True)
+parser.add_argument("--candidate",action="store_true")
+args=parser.parse_args()
+repo=Path(args.repo).resolve()
+out=Path(args.out).resolve()
+out.mkdir(parents=True,exist_ok=True)
+sys.path.insert(0,str(repo))
+os.chdir(repo)
+
+SEEDS=(
+"/","/login","/create-account","/register","/membership","/contact","/terms-of-service","/privacy-policy",
+"/dashboard/","/my-account","/dashboard/daily-check-in","/dashboard/check-in-patterns","/daily-routines",
+"/achievement-center","/achievement-center/create-goal","/achievement-center/goals","/achievement-center/goals?status=active",
+"/achievement-center/strategy","/achievement-center/routines","/achievement-center/routines/create","/achievement-center/progress",
+"/achievement-center/achievements","/achievement-center/reviews","/breathing-bubble","/sleep-suite","/affirmations",
+"/interactive-journaling","/interactive-journaling#history-toggle","/rumination-hub","/rumination-hub#panel-shuffle",
+"/rumination-hub/emotion-vs-logic","/grief-hub","/dv-hub/","/dv-hub/goals","/education/","/emotions/","/assessments/",
+"/journal-studio/","/recovery-studio/triggered","/recovery-studio/affirmations/","/daily-reflections","/disengagement-chamber/")
+SIZES=((375,812),(768,1024),(1024,768),(1440,900))
+def excluded(path):
+    p=path.rstrip("/")
+    return (p.startswith(("/api/","/admin","/auth/")) or p in ("/health","/release-version") or
+            bool(re.search(r"\.(?:js|css|png|webp|jpe?g|svg|mp3|wav|ogg|ttf|woff2?|pdf|zip|json|ico)$",p,re.I)) or
+            any(x in p for x in ("/assets/","/static/","/fonts/")))
+
+def discover(app):
+    paths=set(SEEDS); parameters=[]; mounts=[]
+    for route in app.routes:
+        path=getattr(route,"path","")
+        if not path:continue
+        methods=getattr(route,"methods",None)
+        if methods is None:
+            directory=getattr(getattr(route,"app",None),"directory",None)
+            if directory and not excluded(path) and path!="/static":
+                mounts.append(path)
+                for f in Path(directory).rglob("*.html"):
+                    relative=f.relative_to(directory).as_posix()
+                    paths.add(path.rstrip("/")+"/"+quote(relative,safe="/"))
+            continue
+        if "GET" not in methods or excluded(path):continue
+        if "{" in path:
+            parameters.append(path);continue
+        paths.add(path)
+    return sorted(paths),sorted(set(parameters)),mounts
+
+def browser_metrics(page):
+    return page.evaluate("""()=>{
+      const r=document.documentElement,b=document.body;
+      const visible=e=>{const z=e.getBoundingClientRect(),s=getComputedStyle(e);return z.width>0&&z.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
+      const off=[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).map(e=>{const z=e.getBoundingClientRect();return {id:e.id||'',text:(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,70),left:Math.round(z.left),right:Math.round(z.right)}}).filter(z=>z.left<-2||z.right>innerWidth+2);
+      return {theme:r.dataset.aneiraTheme||null,mode:r.dataset.aneiraMode||null,master:[...document.styleSheets].some(s=>s.href?.includes('/static/luxury/master.css')),width:innerWidth,scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),height:innerHeight,scrollHeight:Math.max(r.scrollHeight,b?.scrollHeight||0),offscreenControls:off.slice(0,30),headings:[...document.querySelectorAll('h1,h2')].filter(visible).slice(0,5).map(e=>({text:e.textContent.trim().slice(0,70),family:getComputedStyle(e).fontFamily})),controlCount:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),source:document.fonts.check('30px "Source Serif 4"')}}
+    }""")
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="aneira-luxury-qa-") as d:
+        os.environ.update(ANEIRA_DB_BACKEND="sqlite",ANEIRA_DATABASE=str(Path(d)/"synthetic.sqlite3"),
+                          ANEIRA_ENCRYPTION_KEY=Fernet.generate_key().decode(),ANEIRA_INSECURE_LOCAL="1",ANEIRA_MIGRATION_MODE="off")
+        for k in ("ANEIRA_POSTGRES_DSN","DATABASE_URL","ANEIRA_DEMO_MODE","STRIPE_SECRET_KEY","STRIPE_API_KEY","GEMINI_API_KEY","TINYFISH_API_KEY"):
+            os.environ.pop(k,None)
+        import main as application
+        mod=sys.modules["aneira_app_membership"]
+        server=uvicorn.Server(uvicorn.Config(application.app,host="127.0.0.1",port=8765,log_level="warning"))
+        thread=threading.Thread(target=server.run,daemon=True)
+        thread.start()
+        base="http://127.0.0.1:8765"
+        report={"candidate":args.candidate,"routes":[],"parameters":[],"mounts":[],"checks":{},"browser":[],"limitations":["External AI, Stripe and media-device behavior are not verified by this isolated run. No production credentials are used."]}
+        try:
+            for _ in range(160):
+                try:
+                    if httpx.get(base+"/health",timeout=1).status_code==200:break
+                except httpx.HTTPError:pass
+                if not thread.is_alive():raise RuntimeError("Application boot failed")
+                time.sleep(.25)
+            else:raise RuntimeError("Application not ready")
+            users=[]
+            for i in range(2):
+                email=f"luxury-qa-{i}@example.invalid";password="Synthetic-only-Luxury-4217"
+                mod.storage.register(email,password)
+                token=mod.storage.login(email,password)
+                uid=int(mod.storage.identify(token))
+                with mod.storage.connect() as db:
+                    db.execute("INSERT OR IGNORE INTO aneira_complimentary_memberships(user_id,created_at,granted_by) VALUES(?,?,?)",(uid,time.time(),uid))
+                users.append((uid,token))
+            client=httpx.Client(base_url=base,cookies={"aneira_session":users[0][1]},headers={"Origin":base},timeout=20,follow_redirects=True)
+            other=httpx.Client(base_url=base,cookies={"aneira_session":users[1][1]},headers={"Origin":base},timeout=20,follow_redirects=True)
+            report["checks"]["membership"]=bool(mod.membership.access(users[0][0])["active"])
+            original=client.get("/api/member-account/preferences")
+            report["checks"]["preferences_api"]=original.status_code
+            if args.candidate:
+                old=original.json()
+                for theme in ("amethyst","botanical"):
+                    saved=client.patch("/api/member-account/preferences",json={"global_theme":theme})
+                    assert saved.status_code==200,saved.text
+                    assert saved.json()["global_theme"]==theme
+                    assert saved.json()["theme"]==old["theme"]
+                    assert saved.json()["voice_enabled"]==old["voice_enabled"]
+                    with httpx.Client(base_url=base,cookies={"aneira_session":users[0][1]},timeout=20) as second_device:
+                        assert second_device.get("/api/member-account/preferences").json()["global_theme"]==theme
+                        assert f'data-aneira-theme="{theme}"' in second_device.get("/my-account").text
+                    assert other.get("/api/member-account/preferences").json()["global_theme"]=="botanical"
+                    for path in ("/grief-hub","/dv-hub/"):
+                        html=client.get(path)
+                        assert html.status_code==200 and 'data-aneira-theme="protected"' in html.text,path
+                report["checks"]["theme_roundtrip_cross_device_and_member_isolation"]=True
+            paths,parameters,mounts=discover(application.app)
+            report["parameters"]=[{"route":p,"status":"fixture required; not exhaustively exercised"} for p in parameters]
+            report["mounts"]=mounts
+            for path in paths:
+                try:
+                    rsp=client.get(path)
+                    html="text/html" in rsp.headers.get("content-type","")
+                    row={"path":path,"status":rsp.status_code,"destination":str(rsp.url).removeprefix(base),"html":html,
+                         "master":html and "/static/luxury/master.css" in rsp.text,
+                         "script_hashes":[hashlib.sha256(x.encode()).hexdigest() for x in re.findall(r"<script\b[^>]*>.*?</script\s*>",rsp.text,re.I|re.S)] if html else []}
+                    report["routes"].append(row)
+                except Exception as e:report["routes"].append({"path":path,"error":str(e)})
+            pages=[r["path"] for r in report["routes"] if r.get("html") and r.get("status")==200]
+            with sync_playwright() as p:
+                browser=p.chromium.launch(headless=True)
+                try:
+                    if args.candidate:
+                        for name in ("Cormorant Garamond","Bodoni Moda","Playfair Display","Source Serif 4","Inter"):
+                            fpage=browser.new_page(viewport={"width":1440,"height":1000})
+                            fpage.goto((repo/"luxury_ui/typography.html").as_uri(),wait_until="load")
+                            info=fpage.evaluate("""async name=>{const faces=await document.fonts.load('600 32px "'+name+'"');await document.fonts.ready;return {family:name,loaded:faces.some(f=>f.status==='loaded'),count:faces.length}}""",name)
+                            assert info["loaded"],info
+                            report["checks"]["font_"+name]=info
+                            if name=="Inter":fpage.screenshot(path=str(out/"typography-actual-fonts.png"),full_page=True)
+                            fpage.close()
+                    themes=("botanical","amethyst") if args.candidate else ("checkpoint",)
+                    for theme in themes:
+                        if args.candidate:assert client.patch("/api/member-account/preferences",json={"global_theme":theme}).status_code==200
+                        for w,h in SIZES:
+                            ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1,has_touch=w<=1024)
+                            ctx.add_cookies([{"name":"aneira_session","value":users[0][1],"url":base}])
+                            ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
+                            page=ctx.new_page()
+                            errors=[]
+                            page.on("pageerror",lambda error:errors.append(str(error)[:400]))
+                            for path in pages:
+                                errors.clear()
+                                row={"path":path,"theme":theme,"viewport":[w,h]}
+                                try:
+                                    response=page.goto(base+path,wait_until="domcontentloaded",timeout=20000)
+                                    page.wait_for_timeout(250)
+                                    page.evaluate("document.fonts.ready")
+                                    row["http"]=response.status if response else None
+                                    row.update(browser_metrics(page))
+                                    row["errors"]=list(errors)
+                                    row["overflow"]=row["scrollWidth"]>row["width"]+1
+                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or row["master"])
+                                    name=re.sub(r"[^a-zA-Z0-9]+","-",path).strip("-")[:80] or "landing"
+                                    key=hashlib.sha256(path.encode()).hexdigest()[:7]
+                                    page.screenshot(path=str(out/f"{theme}-{w}x{h}-{name}-{key}.png"),full_page=True,timeout=15000,animations="disabled")
+                                except Exception as e:row["error"]=str(e)[:700];row["pass"]=False
+                                report["browser"].append(row)
+                                (out/"register.json").write_text(json.dumps(report,indent=2))
+                            ctx.close()
+                finally:browser.close()
+            report["checks"]["browser_cases"]=len(report["browser"])
+            report["checks"]["browser_passed"]=sum(x.get("pass",False) for x in report["browser"])
+        finally:
+            (out/"register.json").write_text(json.dumps(report,indent=2))
+            server.should_exit=True
+            thread.join(timeout=15)
+
+if __name__=="__main__":main()

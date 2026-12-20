@@ -391,3 +391,41 @@ html[data-aneira-mode="specialized"] :is(a,button,input,textarea,select,summary)
 @media(min-width:600px){html[data-aneira-luxury="account"] .account{max-width:900px}}
 @media(prefers-reduced-motion:reduce){.an-theme-preview,.an-preview-button{animation:none!important;transition:none!important}}
 @media(forced-colors:active){.an-theme-preview,.an-preview-surface,.an-preview-button{border:1px solid CanvasText}.an-theme-choice:has(input:checked) .an-theme-preview{outline:3px solid Highlight}}
+
+/* Additional active-route chrome and native layout integration. */
+html[data-aneira-mode="artwork"]:not(:has(body.breathing-hub)):not(:has(.rc-master)){
+ background:var(--an-brand)!important
+}
+html[data-aneira-mode="immersive"] body:not(.breathing-hub):not(:has(.rc-master)) > :is(.topbar,.ss-chrome) {
+ background:var(--an-brand);border-color:var(--an-champagne)
+}
+html[data-aneira-mode="immersive"] body:not(.breathing-hub):not(:has(.rc-master)) > .topbar :is(.brand,.home-link){
+ font-family:var(--an-display)
+}
+html[data-aneira-mode="legacy"] {
+ --aneira-plum:var(--an-forest);--aneira-cream:var(--an-ivory);
+ --aneira-antique:var(--an-gold);--aneira-glass:var(--an-jade);
+ --aneira-glass-border:var(--an-champagne);--aneira-glass-shadow:var(--an-dark-shadow)
+}
+html[data-aneira-mode="legacy"] body{font-family:var(--an-ui)}
+html[data-aneira-mode="legacy"] :is(main,article) > :is(h1,h2,h3){
+ font-family:var(--an-display);letter-spacing:-.015em
+}
+html[data-aneira-mode="legacy"] :is(main,article) > :is(.panel,.card):not(:has(img,canvas,video,[data-scene])) {
+ border-radius:var(--an-card-radius);
+}
+html[data-aneira-mode="native"] body:not(.ac-home-v2):not(.ac-locked-goals):not(.am-body) :is(.destination,.account,.studio-main) {
+ max-width:var(--an-content-width);min-width:0
+}
+html[data-aneira-luxury="achievement"] .destination:has(#page-content[data-machine="overview"]){
+ overflow:visible!important;height:auto!important;max-height:none!important;
+}
+html[data-aneira-luxury="achievement"] #page-content[data-machine="overview"]{
+ overflow:visible!important;height:auto!important;max-height:none!important;
+}
+html[data-aneira-luxury="achievement"] .achievement-shell:has(#page-content[data-machine="overview"]){
+ overflow:visible!important;height:auto!important;max-height:none!important;
+}
+html[data-aneira-luxury="achievement"] body:has(#page-content[data-machine="overview"]){
+ overflow-y:auto!important;height:auto!important;max-height:none!important;
+}

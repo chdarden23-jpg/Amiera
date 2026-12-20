@@ -17,10 +17,10 @@ LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="style
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode)="[^"]*"', re.I)
-PROTECTED = ("/grief-hub", "/dv-hub", "/assessments", "/education", "/emotions", "/rcdi", "/ipsd", "/integrated-assessment", "/aneira-triggered", "/i-feel-triggered")
-IMMERSIVE = ("/breathing-bubble", "/sleep-suite", "/rumination", "/cognitive-shuffle", "/emotion-vs-logic", "/reality-check", "/recovery-studio/sleep-breathing-suite")
+PROTECTED = ("/grief-hub", "/dv-hub", "/assessments", "/education", "/emotions", "/rcdi", "/ipsd", "/integrated-assessment", "/aneira-triggered", "/i-feel-triggered", "/recovery-studio/triggered", "/recovery-studio/affirmations", "/journal-studio")
+IMMERSIVE = ("/breathing-bubble", "/sleep-suite", "/rumination", "/rumination-hub", "/cognitive-shuffle", "/emotion-vs-logic", "/reality-check", "/recovery-studio/sleep-breathing-suite")
 ARTWORK = ("/dashboard/daily-check-in", "/dashboard/daily-checkin", "/daily-check-in", "/interactive-journaling", "/daily-reflections", "/affirmations", "/dashboard/affirmation-calibrator", "/disengagement-chamber", "/stillness-key", "/betrayal-recovery")
-PUBLIC = ("/login", "/create-account", "/register", "/membership", "/contact", "/terms", "/privacy", "/terms-of-service", "/privacy-policy", "/preview")
+PUBLIC = ("/login", "/create-account", "/register", "/membership", "/contact", "/terms", "/privacy", "/terms-of-service", "/privacy-policy", "/preview", "/organizations", "/organization")
 
 def prefix(path, choices):
     return any(path == p or path.startswith(p + "/") for p in choices)
@@ -41,9 +41,9 @@ def page_mode(path, body):
         return "immersive"
     if prefix(path, ARTWORK) or any(x in lower for x in (b'class="mh-exact-home',b'id="dc-locked"',b'id="am-machine"',b'data-sessions-master=',b'class="lg-stage')):
         return "artwork"
-    if path == "/" or prefix(path, PUBLIC):
+    if path == "/" or prefix(path, PUBLIC) or (prefix(path, ("/static",)) and any(x in path.lower() for x in ("login", "landing", "contact", "privacy", "terms", "membership"))):
         return "public"
-    if prefix(path, ("/my-account", "/achievement-center", "/goals", "/dashboard/toolbox-routines", "/dashboard/check-in-patterns")):
+    if prefix(path, ("/my-account", "/achievement-center", "/goals", "/dashboard/toolbox-routines", "/daily-routines", "/dashboard/check-in-patterns", "/dashboard/toolbox-goals")):
         return "native"
     # Unknown legacy pages inherit tokens and safe sizing, not blind palette
     # or control overrides: their native selector audit is still required.
@@ -77,7 +77,7 @@ class LuxuryHTMLMiddleware:
 
     async def __call__(self, scope, receive, send):
         path = scope.get("path", "")
-        if scope["type"] != "http" or scope.get("method") != "GET" or prefix(path, ("/api", "/admin", "/static", "/member-account-static")):
+        if scope["type"] != "http" or scope.get("method") != "GET" or prefix(path, ("/api", "/admin", "/member-account-static")) or (prefix(path, ("/static",)) and not path.lower().endswith(".html")):
             return await self.app(scope, receive, send)
         pending = None
         chunks = []
