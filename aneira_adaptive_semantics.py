@@ -136,7 +136,7 @@ def semantic_repetition(a: str, b: str, lexical=None, legacy=None) -> bool:
                         float(legacy(a,b)) if legacy else overlap)
     if sa and sb:
         shared=len(sa&sb)/len(sa|sb)
-        if shared >= .67 and (len(sa&sb)>=2 or overlap>=.25):
+        if shared >= .67 and (len(sa&sb)>=2 or overlap>=.25 or len(ca&cb)>=2):
             return True
         if not sa&sb:
             return lexical_score>=.92 and overlap>=.85
@@ -175,9 +175,8 @@ def validate_personal_declaration(text: str, kind: str, inputs: dict | None = No
 def relevant_domains(cards: list[dict], inputs: dict) -> bool:
     """Allow universal dignity cards; require a specific capability/standard
     to connect to an explicitly supplied goal when one is present."""
-    context = set(domains(" ".join(
-        str(inputs.get(k,"")) if not isinstance(inputs.get(k),list) else " ".join(inputs[k])
-        for k in ("feelings","feeling_text","needs","need_text","desired","desired_text"))))
+    context = set(domains(" ".join(str(inputs.get(k,""))
+        for k in ("need_text","desired_text"))))
     specialty=context & {"entrepreneurship","finances","education","career","achievement"}
     if not specialty:
         return True
