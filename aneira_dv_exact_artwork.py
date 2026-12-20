@@ -19,7 +19,7 @@ ZONES = (
     ("I Feel Triggered", "/recovery-studio/triggered", (361, 1025, 677, 1152)),
 )
 EXIT = ('<a class="dv-x-exit" href="https://www.google.com/" rel="noreferrer" '
-        'title="Leave this website. This does not clear browser history.">Quick Exit ↗</a>')
+        'title="Leave this website. This does not clear browser history.">Quick Exit</a>')
 
 
 def _zone(name, href, box):
