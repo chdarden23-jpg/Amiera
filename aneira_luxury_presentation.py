@@ -37,12 +37,14 @@ def page_mode(path, body):
     lower = body.lower()
     if prefix(path, PROTECTED) or b'data-aneira-layout="dashboard-grief-hub"' in lower or b'data-aneira-layout="dv-hub-index"' in lower:
         return "specialized"
+    if path == "/" or prefix(path, PUBLIC) or (prefix(path, ("/static",)) and any(x in path.lower() for x in ("login", "landing", "contact", "privacy", "terms", "membership"))):
+        return "public"
+    if path in ("/dashboard", "/app") or b"mh-exact-home" in lower:
+        return "artwork"
     if prefix(path, IMMERSIVE) or any(x in lower for x in (b'class="breathing-hub',b'id="lotusstage"',b'class="rc-master',b'id="shuffle-stage"')):
         return "immersive"
     if prefix(path, ARTWORK) or any(x in lower for x in (b'class="mh-exact-home',b'id="dc-locked"',b'id="am-machine"',b'data-sessions-master=',b'class="lg-stage')):
         return "artwork"
-    if path == "/" or prefix(path, PUBLIC) or (prefix(path, ("/static",)) and any(x in path.lower() for x in ("login", "landing", "contact", "privacy", "terms", "membership"))):
-        return "public"
     if prefix(path, ("/my-account", "/achievement-center", "/goals", "/dashboard/toolbox-routines", "/daily-routines", "/dashboard/check-in-patterns", "/dashboard/toolbox-goals")):
         return "native"
     # Unknown legacy pages inherit tokens and safe sizing, not blind palette
@@ -52,7 +54,18 @@ def page_mode(path, body):
 def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     match = HTML.search(body)
     end = HEAD.search(body)
-    if not match or not end or match.end() >= end.start():
+    # The two original organization forms are full documents that omit optional
+    # HTML/head tags. Preserve every original byte of content and script.
+    # Add only an explicit document tag for these known routes.
+    org_form = path.rstrip("/") in ("/organizations/admin", "/organizations/enroll")
+    if not match and org_form:
+        doctype = re.match(rb"\s*(?:<!doctype\s+html[^>]*>)?", body, re.I)
+        offset = doctype.end()
+        body = body[:offset] + b"<html>" + body[offset:]
+        match = HTML.search(body)
+    if not match or (end and match.end() >= end.start()):
+        return body
+    if not end and not org_form:
         return body
     mode = page_mode(path, body)
     theme = theme if theme in THEMES else "botanical"
@@ -64,7 +77,14 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     tag = tag[:-1] + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
     if LINK not in body:
-        body = HEAD.sub(lambda m: LINK + m.group(), body, count=1)
+        if HEAD.search(body):
+            body = HEAD.sub(lambda m: LINK + m.group(), body, count=1)
+        else:
+            # Stylesheet links are body-ok. For omitted head tags, append
+            # after all existing styling but before the optional document end.
+            closing = re.search(rb"</body\s*>|</html\s*>", body, re.I)
+            offset = closing.start() if closing else len(body)
+            body = body[:offset] + LINK + body[offset:]
     return body
 
 class LuxuryHTMLMiddleware:

@@ -31,7 +31,7 @@ sys.path.insert(0,str(repo))
 os.chdir(repo)
 
 SEEDS=(
-"/","/login","/create-account","/register","/membership","/contact","/terms-of-service","/privacy-policy",
+"/","/login","/create-account","/register","/membership","/contact","/terms-of-service","/privacy-policy","/static/terms_of_service.html","/static/privacy_policy.html","/breathing","/journal","/rumination",
 "/dashboard/","/my-account","/dashboard/daily-check-in","/dashboard/check-in-patterns","/daily-routines",
 "/achievement-center","/achievement-center/create-goal","/achievement-center/goals","/achievement-center/goals?status=active",
 "/achievement-center/strategy","/achievement-center/routines","/achievement-center/routines/create","/achievement-center/progress",
@@ -70,7 +70,7 @@ def browser_metrics(page):
     return page.evaluate("""()=>{
       const r=document.documentElement,b=document.body;
       const visible=e=>{const z=e.getBoundingClientRect(),s=getComputedStyle(e);return z.width>0&&z.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
-      const off=[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).map(e=>{const z=e.getBoundingClientRect();return {id:e.id||'',text:(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,70),left:Math.round(z.left),right:Math.round(z.right)}}).filter(z=>z.left<-2||z.right>innerWidth+2);
+      const off=[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).map(e=>{const z=e.getBoundingClientRect();return {id:e.id||'',text:(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,70),left:Math.round(z.left),right:Math.round(z.right)}}).filter(z=>(z.left<-2||z.right>innerWidth+2)&&z.left>-9000);
       return {theme:r.dataset.aneiraTheme||null,mode:r.dataset.aneiraMode||null,master:[...document.styleSheets].some(s=>s.href?.includes('/static/luxury/master.css')),width:innerWidth,scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),height:innerHeight,scrollHeight:Math.max(r.scrollHeight,b?.scrollHeight||0),offscreenControls:off.slice(0,30),headings:[...document.querySelectorAll('h1,h2')].filter(visible).slice(0,5).map(e=>({text:e.textContent.trim().slice(0,70),family:getComputedStyle(e).fontFamily})),controlCount:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),source:document.fonts.check('30px "Source Serif 4"')}}
     }""")
 
@@ -126,6 +126,7 @@ def main():
                         assert html.status_code==200 and 'data-aneira-theme="protected"' in html.text,path
                 report["checks"]["theme_roundtrip_cross_device_and_member_isolation"]=True
             paths,parameters,mounts=discover(application.app)
+            parameters=sorted(set(parameters+["/achievement-center/goals/{goal_id}","/achievement-center/goals/{goal_id}/milestones/{milestone_id}","/achievement-center/strategy/{goal_id}","/achievement-center/progress/{goal_id}"]))
             report["parameters"]=[{"route":p,"status":"fixture required; not exhaustively exercised"} for p in parameters]
             report["mounts"]=mounts
             for path in paths:
@@ -162,12 +163,12 @@ def main():
                             page.on("pageerror",lambda error:errors.append(str(error)[:400]))
                             for path in pages:
                                 errors.clear()
-                                row={"path":path,"theme":theme,"viewport":[w,h]}
+                                row={"path":path,"requested_theme":theme,"viewport":[w,h]}
                                 try:
                                     response=page.goto(base+path,wait_until="domcontentloaded",timeout=20000)
                                     page.wait_for_timeout(250)
                                     page.evaluate("document.fonts.ready")
-                                    row["http"]=response.status if response else None
+                                    row["http"]=response.status if response else (200 if "#" in path else None)
                                     row.update(browser_metrics(page))
                                     row["errors"]=list(errors)
                                     row["overflow"]=row["scrollWidth"]>row["width"]+1

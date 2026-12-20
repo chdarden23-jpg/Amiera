@@ -54,3 +54,17 @@ def test_http_response_preserves_scripts_status_and_non_html(tmp_path):
         assert c.get("/denied").content==PAGE
         c.cookies.set("aneira_session","two")
         assert 'data-aneira-theme="botanical"' in c.get("/my-account").text
+
+def test_public_lotus_does_not_turn_marketing_into_immersive_mode():
+    landing=PAGE.replace(b"</body>",b'<div id="lotusStage"></div></body>')
+    assert b'data-aneira-mode="public"' in decorate_html(landing,"/","amethyst")
+
+def test_organization_documents_with_omitted_optional_tags():
+    fragment=b'<!doctype html><meta charset="utf-8"><title>Enrollment</title><style>body{color:#fff}</style><main><form id="org"><input name="code"></form></main><script src="/static/org.js"></script>'
+    for path in ("/organizations/admin","/organizations/enroll"):
+        result=decorate_html(fragment,path,"amethyst")
+        assert b'data-aneira-theme="amethyst"' in result
+        assert b'/static/luxury/master.css' in result
+        assert b'<form id="org"><input name="code"></form>' in result
+        assert b'<script src="/static/org.js"></script>' in result
+        assert result==decorate_html(result,path,"amethyst")

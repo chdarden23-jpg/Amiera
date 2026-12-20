@@ -429,3 +429,34 @@ html[data-aneira-luxury="achievement"] .achievement-shell:has(#page-content[data
 html[data-aneira-luxury="achievement"] body:has(#page-content[data-machine="overview"]){
  overflow-y:auto!important;height:auto!important;max-height:none!important;
 }
+
+/* Evidence-driven integration corrections from the real 780-case audit.
+   Native homepage cards share the same feature surface. The original artwork
+   border, header, lotus, section bands and all hit targets remain present. */
+@media screen {
+ html[data-aneira-theme] .mh-exact-home [data-home-tool]:not([data-home-tool=grief]):not([data-home-tool=dv])::after{
+   content:"";position:absolute;inset:3px;pointer-events:none;z-index:-1;
+   border-radius:clamp(10px,3cqw,18px);
+   background:var(--an-feature) padding-box,var(--an-metal) border-box;
+   border:1px solid transparent;box-shadow:inset 0 1px 0 #FFF0C440,inset 0 -1px #102D2740;
+ }
+ html[data-aneira-theme] .mh-exact-home [data-home-tool]:not([data-home-tool=grief]):not([data-home-tool=dv]) .mh-mobile-copy{
+   color:var(--an-ivory)!important;
+ }
+ html[data-aneira-theme] .mh-exact-home [data-home-tool]:not([data-home-tool=grief]):not([data-home-tool=dv]) .mh-mobile-copy strong{
+   color:var(--an-highlight)!important;
+ }
+ html[data-aneira-theme] .mh-exact-home [data-home-tool]:focus-visible{outline:3px solid var(--an-highlight);outline-offset:2px}
+}
+/* DV navigation was already partially outside a narrow phone viewport on the
+   checkpoint. Keep its established colors and Quick Exit unchanged. */
+@media(max-width:600px){
+ html[data-aneira-layout="dv-hub-index"] nav:has(a[href*="/education"]):has(a[href*="/assessment"]){
+   display:flex!important;flex-wrap:wrap!important;gap:4px 12px!important;
+   height:auto!important;max-height:none!important;overflow:visible!important;
+   white-space:normal!important;
+ }
+ html[data-aneira-layout="dv-hub-index"] nav:has(a[href*="/education"]):has(a[href*="/assessment"]) a{
+   white-space:normal!important;flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;
+ }
+}
