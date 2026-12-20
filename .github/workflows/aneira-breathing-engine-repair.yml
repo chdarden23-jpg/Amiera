@@ -6,6 +6,7 @@ on:
       - 'aneira_breathing_luxury.py'
       - 'breathing_affirmation_audio/player.js'
       - 'tests/test_breathing_engine_repair_20261220.py'
+      - 'tests/test_breathing_browser_20261220.py'
       - '.github/workflows/aneira-breathing-engine-repair.yml'
   workflow_dispatch:
 permissions:
@@ -26,3 +27,16 @@ jobs:
         run: python -m py_compile aneira_breathing_luxury.py
       - name: Extract original application and run independent engine regressions
         run: python -m unittest discover -s tests -p 'test_breathing_engine_repair_20261220.py' -v
+      - name: Install isolated browser testing tools
+        run: |
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install chromium
+      - name: Check Golden Lotus and Moonlight in five browser viewports
+        run: python tests/test_breathing_browser_20261220.py
+      - name: Preserve visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: breathing-optimized-responsive-screenshots
+          path: breathing-browser-repair-captures/*.png
+          if-no-files-found: ignore
