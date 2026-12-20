@@ -187,9 +187,8 @@ def build_card_plan(inputs, checkin=None):
     standard_focus = ("Make rest a protected standard, not a task to earn."
                       if "rest_without_earning" in directions else
                       "Name a self-owned boundary or value that protects the stated need; make it distinct from the capacity.")
-    current_domains=adaptive_domains(" ".join(str(inputs.get(k,"")) if not isinstance(inputs.get(k),list)
-                              else " ".join(inputs[k]) for k in
-                              ("feelings","feeling_text","needs","need_text","desired","desired_text")))
+    current_domains=adaptive_domains(" ".join(str(inputs.get(k,"")) for k in
+                              ("feeling_text","need_text","desired_text")))
     for domain in current_domains:
         if domain in ("entrepreneurship","finances","education","career","achievement"):
             capacity_focus += " Apply this capacity to the explicitly reported "+domain+" goal."
