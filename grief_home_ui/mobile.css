@@ -1,0 +1,51 @@
+#gh-approved-home,.gh-return-home{display:none}
+@media screen and (max-width:650px) and (orientation:portrait){
+  html:has(#gh-approved-home:not([hidden])),
+  html:has(#gh-approved-home:not([hidden])) body{
+    width:100%;max-width:none;height:100%;min-height:0;
+    padding:0;margin:0;overflow:hidden!important;overscroll-behavior:none;
+    background:#400119!important;
+  }
+  html:has(#gh-approved-home:not([hidden])) body>#app{display:none!important}
+  #gh-approved-home:not([hidden]){
+    --gh-safe-top:env(safe-area-inset-top,0px);
+    --gh-safe-bottom:env(safe-area-inset-bottom,0px);
+    --gh-inner:calc(100dvh - var(--gh-safe-top) - var(--gh-safe-bottom) - 48px);
+    position:relative;display:grid;grid-template-rows:calc(var(--gh-safe-top) + 48px) minmax(0,1fr);
+    width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;
+  }
+  #gh-approved-home .gh-home-nav{
+    display:flex;align-items:end;padding:var(--gh-safe-top) 9px 2px;z-index:3;
+  }
+  #gh-approved-home .gh-home-nav a{
+    min-height:44px;display:inline-flex;align-items:center;padding:0 10px;
+    border:1px solid #e6be78;border-radius:8px;background:#46071f;color:#fff1cf;
+    font:600 14px/1.2 Georgia,serif;text-decoration:none;
+  }
+  #gh-approved-home .gh-workspace{
+    display:grid;place-items:center;width:100%;min-width:0;min-height:0;
+    padding:0 0 var(--gh-safe-bottom);margin:0;box-sizing:border-box;
+  }
+  #gh-approved-home .gh-art{
+    position:relative;isolation:isolate;line-height:0;
+    width:min(100%,max(0px,calc(var(--gh-inner) * 709 / 1031)));
+    aspect-ratio:709/1031;
+  }
+  #gh-approved-home .gh-art img{
+    position:absolute;left:0;top:calc(-214 * 100% / 1031);
+    width:100%;height:auto;max-width:none;max-height:none;display:block;pointer-events:none;
+  }
+  #gh-approved-home .gh-hotspot{
+    position:absolute;z-index:1;display:block;padding:0;border:0;
+    background:none;box-shadow:none;color:transparent;cursor:pointer;
+  }
+  #gh-approved-home :is(a,button):focus-visible{outline:3px solid #fff0bb;outline-offset:-3px}
+  #gh-approved-home .gh-sr{
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;
+  }
+  #gh-approved-home .gh-home-error:not(:empty){
+    position:absolute;z-index:4;bottom:calc(var(--gh-safe-bottom) + 4px);left:8px;right:8px;
+    margin:0;padding:8px;background:#fff2db;color:#48051e;text-align:center;border-radius:7px;
+  }
+  .gh-return-home{display:inline}
+}
