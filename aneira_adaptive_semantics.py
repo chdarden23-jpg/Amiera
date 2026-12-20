@@ -112,6 +112,20 @@ def domains(text: str) -> list[str]:
     return [k for k,p in DOMAINS.items() if re.search(r"\b(?:" + p + r")\b",text or "",re.I)]
 
 
+# Only the bare idiom is ambiguous: "change my course", "change course
+# requirements", and separately stated education terms still identify schooling.
+_CHANGE_COURSE_IDIOM = re.compile(
+    r"\bchang(?:e|es|ed|ing)\s+course\b"
+    r"(?=\s*(?:$|[,.!?;:])|\s+(?:without|when|if|before|after|again|now|suddenly|because|instead|as needed)\b)",
+    re.I,
+)
+
+
+def affirmation_input_domains(*notes: str) -> list[str]:
+    """Avoid treating the direction-change idiom as an education goal."""
+    return domains(" ".join(_CHANGE_COURSE_IDIOM.sub(" ", note or "") for note in notes))
+
+
 def concepts(text: str) -> set[str]:
     return {key for key,pattern in CONCEPTS.items()
             if re.search(r"\b(?:"+pattern+r")\b",text or "",re.I)}
@@ -175,7 +189,7 @@ def validate_personal_declaration(text: str, kind: str, inputs: dict | None = No
 def relevant_domains(cards: list[dict], inputs: dict) -> bool:
     """Allow universal dignity cards; require a specific capability/standard
     to connect to an explicitly supplied goal when one is present."""
-    context = set(domains(" ".join(str(inputs.get(k,""))
+    context = set(affirmation_input_domains(*(str(inputs.get(k,""))
         for k in ("need_text","desired_text"))))
     specialty=context & {"entrepreneurship","finances","education","career","achievement"}
     if not specialty:
