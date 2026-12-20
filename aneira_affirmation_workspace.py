@@ -123,11 +123,21 @@ def _auth(req):
 
 def _encode(obj):
     _,engine=_deps()
-    return engine.enc(json.dumps(obj,ensure_ascii=False,separators=(",",":")))
+    token=engine.enc(json.dumps(obj,ensure_ascii=False,separators=(",",":")))
+    # PostgreSQL TEXT must receive base64 ASCII, not a binary parameter whose
+    # database adapter would encode it as a textual bytea hexadecimal literal.
+    return token.decode("ascii") if isinstance(token,bytes) else str(token)
 
 
 def _decode(blob):
     _,engine=_deps()
+    if isinstance(blob,memoryview):
+        blob=blob.tobytes()
+    if isinstance(blob,str):
+        if blob.startswith("\\x"):
+            blob=bytes.fromhex(blob[2:])
+        else:
+            blob=blob.encode("ascii")
     return json.loads(engine.dec(blob))
 
 
