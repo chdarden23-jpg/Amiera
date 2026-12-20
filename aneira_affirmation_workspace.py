@@ -235,6 +235,15 @@ def install_workspace(app,root):
     # the lifecycle hook supported by the embedded member application.
     app.router.on_startup.append(init_workspace)
 
+    @app.get("/api/private-dashboard/affirmation-workspace/ui.js",include_in_schema=False)
+    def workspace_script(req:Request):
+        from fastapi.responses import FileResponse
+        _auth(req)
+        return FileResponse(target/"affirmation_workspace.js",
+                            media_type="application/javascript",
+                            headers={"Cache-Control":"private, no-store"})
+
+
     @app.get("/api/private-dashboard/affirmation-workspace/identity")
     def identity(req:Request):
         return {"entries":_list(_auth(req),"identity")}
