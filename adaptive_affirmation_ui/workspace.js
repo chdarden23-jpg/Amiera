@@ -70,9 +70,44 @@
    strength:store.preferences.strength||"developmental",
    preferred_style:store.preferences.preferred_style||"elegant",
    last_feedback:store.preferences.last_feedback||"",
-   allow_identity_context:value
+   allow_identity_context:value,
+   allow_goals_context:!!store.preferences.allow_goals_context,
+   allow_checkin_context:!!store.preferences.allow_checkin_context,
+   selected_goal_ids:store.preferences.selected_goal_ids||[]
   });status(value?"Only identity entries you explicitly approve can inform future generation.":"Identity Ledger context disabled for future generation.");}
   catch(e){$("ap-ledger-enable").checked=!value;status(e.message);}
+ };
+ async function loadGoalChoices(){
+   const data=await api("context-candidates");
+   const host=$("ap-goals-list");host.replaceChildren();
+   const selected=new Set(store.preferences.selected_goal_ids||[]);
+   if(!data.goals?.length){
+     host.append(node("p","ap-instruction","No Achievement Center goals available to select."));
+     return;
+   }
+   for(const goal of data.goals){
+     const row=node("div","ap-item"),label=node("label","ap-card-select");
+     const check=node("input");check.type="checkbox";
+     check.value=goal.id;check.checked=selected.has(goal.id);
+     const name=node("span");
+     name.append(node("strong","",goal.title||"Unnamed goal"),
+         node("small","",goal.status+" · "+goal.completed_milestones+" completed milestones"));
+     label.append(check,name);row.append(label);host.append(row);
+   }
+ }
+ $("ap-context-save").onclick=async()=>{
+   const selected=[...ui.querySelectorAll("#ap-goals-list input:checked")].map(c=>c.value);
+   if(selected.length>8){status("Choose up to eight goals for your affirmation context.");return;}
+   store.preferences=await api("preferences","PUT",{
+     strength:store.preferences.strength||"developmental",
+     preferred_style:store.preferences.preferred_style||"elegant",
+     last_feedback:store.preferences.last_feedback||"",
+     allow_identity_context:!!store.preferences.allow_identity_context,
+     allow_goals_context:$("ap-goals-enable").checked,
+     allow_checkin_context:$("ap-checkin-enable").checked,
+     selected_goal_ids:selected
+   });
+   status("Your selected Achievement Center and Daily Check-In permissions are saved.");
  };
  function renderLedger(){
   const host=$("ap-ledger-list");host.replaceChildren();
@@ -300,6 +335,7 @@
   try{
    await Promise.all([loadPreferences(),loadLedger(),loadLibrary(),loadFavorites(),
     loadCollections(),loadEvolution(),loadRituals()]);
+   await loadGoalChoices();
    updatePreview();
   }catch(e){status(e.message);}
  }
