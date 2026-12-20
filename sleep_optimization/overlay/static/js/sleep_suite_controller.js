@@ -33,9 +33,9 @@ async function wakeRelease(){if(!state.wake)return;try{await state.wake.release(
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audio.isPlaying)wakeAcquire()});
 function applyDimmer(level){level=Math.max(0,Math.min(1,Number(level)));state.settings.dimmer_level=level;if(level<=.01){state.usedBlackout=true;wakeRelease();}else if(audio.isPlaying)wakeAcquire();
  visuals.setDisplayOptions({dimmerLevel:level,circadianAmber:state.settings.circadian_amber});root.classList.toggle('is-blackout',level<=.01);$('sleepBlackoutWake').hidden=level>.01;chrome.inert=level<=.01||!!state.sheet;if(level<=.01)$('sleepBlackoutWake').focus({preventScroll:true});saveSettings();}
-function closeSheet(){if(!state.sheet)return;state.sheet=null;sheet.hidden=true;chrome.inert=state.settings.dimmer_level<=.01;document.querySelectorAll('[data-sheet]').forEach(b=>{b.classList.remove('is-active');b.setAttribute('aria-expanded','false');});if(state.settings.dimmer_level>.01)state.focusOrigin?.focus({preventScroll:true});else $('sleepBlackoutWake').focus({preventScroll:true});hideLater();}
-function openSheet(name){if(state.sheet===name){closeSheet();return;}state.focusOrigin=document.activeElement;state.sheet=name;sheet.dataset.panel=name;sheet.hidden=false;showChrome();chrome.inert=true;clearTimeout(state.chromeTimer);document.querySelectorAll('[data-sheet]').forEach(b=>{b.classList.toggle('is-active',b.dataset.sheet===name);b.setAttribute('aria-expanded',String(b.dataset.sheet===name));});
- if(name==='library'){state.realm='home';state.query='';renderLibrary();}else if(name==='mixer')renderMixer();else if(name==='timer')renderTimer();else if(name==='display')renderDisplay();$('sleepSheetClose').focus({preventScroll:true});}
+function closeSheet(){if(!state.sheet)return;state.sheet=null;sheet.hidden=true;$('sleepBlackoutWake').hidden=state.settings.dimmer_level>.01;chrome.inert=state.settings.dimmer_level<=.01;document.querySelectorAll('[data-sheet]').forEach(b=>{b.classList.remove('is-active');b.setAttribute('aria-expanded','false');});if(state.settings.dimmer_level>.01)state.focusOrigin?.focus({preventScroll:true});else $('sleepBlackoutWake').focus({preventScroll:true});hideLater();}
+function openSheet(name,entry=false){if(state.sheet===name){if(!entry){closeSheet();return;}}state.focusOrigin=entry?document.querySelector('[data-sheet=library]'):document.activeElement;state.sheet=name;sheet.dataset.panel=name;sheet.hidden=false;showChrome();chrome.inert=true;clearTimeout(state.chromeTimer);document.querySelectorAll('[data-sheet]').forEach(b=>{b.classList.toggle('is-active',b.dataset.sheet===name);b.setAttribute('aria-expanded',String(b.dataset.sheet===name));});
+ if(name==='library'){$('sleepBlackoutWake').hidden=true;state.realm='home';state.query='';renderLibrary();body.scrollTop=0;}else if(name==='mixer')renderMixer();else if(name==='timer')renderTimer();else if(name==='display')renderDisplay();$('sleepSheetClose').focus({preventScroll:true});}
 async function choose(env,mix=null,autoplay=true,rescue=false){
  if(state.selecting||audio.starting)return false;state.selecting=true;try{
  if(!audio.isPlaying&&audio.elapsedPlayMs===0){state.logged=false;state.usedRescue=rescue;state.usedBlackout=state.settings.dimmer_level<=.01;}
@@ -130,6 +130,9 @@ visuals.setDisplayOptions({dimmerLevel:state.settings.dimmer_level,circadianAmbe
 visuals.setEnvironment(state.env);visuals.start();
 audio.setWarmthHz(state.settings.warmth_lpf_hz);
 if(state.lastMix&&byId[state.lastMix.base_environment_id]){state.env=byId[state.lastMix.base_environment_id];state.settings.last_environment_id=state.env.id;state.settings.warmth_lpf_hz=state.lastMix.warmth_lpf_hz;visuals.setEnvironment(state.env);audio.setWarmthHz(state.settings.warmth_lpf_hz);}audio.loadEnvironment(state.env,state.lastMix?.mix||null);updateHead();
-if(state.settings.dimmer_level<=.01){applyDimmer(0);}
+if(state.settings.dimmer_level<=.01){root.classList.add('is-blackout');chrome.inert=true;}
+// Every entry opens the library; preserve the saved dimmer without obscuring the library.
+openSheet('library',true);
+window.addEventListener('pageshow',event=>{if(event.persisted)openSheet('library',true);});
 $('sleepTimerBadge').textContent=state.settings.timer_minutes?`${state.settings.timer_minutes}:00`:'All night';
 })();
