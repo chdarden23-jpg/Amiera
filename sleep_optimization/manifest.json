@@ -1,0 +1,30 @@
+{
+  "sleep_suite/index.html": {
+    "original_sha256": "cdc84f2f710aef0655e9e3464d51f152949513ba22f6cef107086f8eba46d459",
+    "replacement_sha256": "7d393b1c662e994d9571d26dacf8355f19704e2464c60554e1d5ae264c902199"
+  },
+  "sleep_suite/router.py": {
+    "original_sha256": "0a97d2845136a1b8b54b2796c89fcf1095e3425f203c30f4971cc0be826f3f2f",
+    "replacement_sha256": "fdfdbb2af3227673e3cb70af077abd4023c4808aab244150f2edda724701725d"
+  },
+  "sleep_suite/repository.py": {
+    "original_sha256": "27a456f722961eefdc71298ee4b4dd5a3bf346d5ef5850ddf21f3b7e116cd71c",
+    "replacement_sha256": "20cc7da662a41b1fbe9f9a75778d1e1826754c7ce2cb0dd1595e18628c55f33e"
+  },
+  "static/css/sleep_suite.css": {
+    "original_sha256": "695a7cebdfc601abd0cccf726f53d6d6cd1da36d0cfaa844eb0951f582806134",
+    "replacement_sha256": "db3619ef918ab8fac464e83da116623d0f36cf029dbdab510f683b1b59b7dc00"
+  },
+  "static/js/sleep_suite_controller.js": {
+    "original_sha256": "a57a59d9fc9aefacaaf0102842727be405c64f5408f975e6c825df03a5242a1c",
+    "replacement_sha256": "492dbd996a4cae6ce0ab1a132e04c6db22eb798f010acbdeb0937e67b3ccb223"
+  },
+  "static/js/sleep_audio_engine.js": {
+    "original_sha256": "bf33ca61e37fc823bff4b78f1447cd7c66c961cfddc5395c7fa809cd407d13d4",
+    "replacement_sha256": "dc3580a8cadc406f884a7d26e25f2c706b593d21bbb20346fd2e163ebbaaeb6c"
+  },
+  "static/js/sleep_visual_engine.js": {
+    "original_sha256": "1f98b52a23d53310300c4a94fc8a82aa43b42c9d16ba7907fedcfb024ed5cb87",
+    "replacement_sha256": "8662359f6149b7a29be20fd4d65fbc3d5022a4a5c0dd3c75795da731ecf5caa7"
+  }
+}

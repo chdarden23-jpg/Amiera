@@ -968,6 +968,85 @@ function words(key){
     assert "ANEIRA_BREATH_AFFIRMATIONS" in js
     assert "p.y-=p.v*" in js
 
+    # BREATHING ENGINE 2026-12-20: repair the packed controller, never replace it.
+    # Every anchor is checked against the original controller before modification.
+    def breathing_repair(original, replacement, name):
+        nonlocal js
+        if js.count(original) != 1:
+            raise RuntimeError("Breathing repair anchor mismatch: " + name)
+        js = js.replace(original, replacement, 1)
+
+    # A configuration that previously used the hidden cues_only option must
+    # resolve to the actual soundscape ID, not the nonexistent velvet_sanctuary.
+    breathing_repair(
+        "s.prefs.soundscape_id='velvet_sanctuary';",
+        "s.prefs.soundscape_id='velvet_drone';",
+        "valid preserved soundscape fallback"
+    )
+
+    # Count a complete last breathing cycle BEFORE finishing, and cap the final
+    # phase increment at the remaining scheduled active-breathing time.
+    breathing_repair(
+        "function advance(delta){let guard=0;while(delta>0&&s.status==='running'&&guard++<100){const p=s.phases[s.index],step=Math.min(delta,p.ms-s.phaseMs);s.phaseMs+=step;delta-=step;if(p.key!=='settle_in')s.elapsed+=step;if(s.elapsed>=s.sessionDuration){finish(true);return;}if(s.phaseMs>=p.ms-0.00001){s.phaseMs=0;if(s.index<s.phases.length-1){s.index++;enter();}else{s.cycles++;s.affirmationIndex++;maybeApplyNextCycle();s.index=0;enter();}}}if(s.status==='running')redraw();}",
+        """function advance(delta){
+ let guard=0;
+ const catchingUp=delta>1600;
+ while(delta>0&&s.status==='running'&&guard++<4096){
+  const p=s.phases[s.index];
+  const remaining=Math.max(0,s.sessionDuration-s.elapsed);
+  const step=Math.min(delta,p.ms-s.phaseMs,p.key==='settle_in'?Number.POSITIVE_INFINITY:remaining);
+  if(step<=0){finish(true);return;}
+  s.phaseMs+=step;delta-=step;
+  if(p.key!=='settle_in')s.elapsed+=step;
+  const phaseComplete=s.phaseMs>=p.ms-.00001;
+  if(s.elapsed>=s.sessionDuration){
+   if(phaseComplete&&s.index===s.phases.length-1&&p.key!=='settle_in')s.cycles++;
+   finish(true);return;
+  }
+  if(phaseComplete){
+   s.phaseMs=0;
+   if(s.index<s.phases.length-1){s.index++;enter(catchingUp);}
+   else{s.cycles++;s.affirmationIndex++;maybeApplyNextCycle();s.index=0;enter(catchingUp);}
+  }
+ }
+ if(s.status==='running')redraw();
+}""",
+        "accurate cycle count and session duration"
+    )
+
+    # Treat real visible elapsed time as the session clock. Background tabs
+    # already pause on visibilitychange; never erase 1s from a 5s foreground
+    # callback gap. Only trigger one animation update after interruption.
+    breathing_repair(
+        "function tick(t){const dt=s.last?Math.max(0,Math.min(4000,t-s.last)):16;s.last=t;if(s.status==='running')advance(dt);glitter(dt/1000);s.loop=requestAnimationFrame(tick);}",
+        """function tick(t){
+ const dt=s.last?Math.max(0,t-s.last):16;
+ s.last=t;
+ if(s.status==='running')advance(dt);
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!document.hidden&&!reduced){
+  if(s.status==='running'){s.idleGlitterMs=0;glitter(dt/1000);}
+  else{
+   s.idleGlitterMs=(s.idleGlitterMs||0)+dt;
+   if(s.idleGlitterMs>=33){glitter(s.idleGlitterMs/1000);s.idleGlitterMs=0;}
+  }
+ }
+ s.loop=requestAnimationFrame(tick);
+}""",
+        "monotonic timing and reduced-motion animation"
+    )
+
+    # Silent catch-up prevents a delayed frame from firing a rapid backlog of
+    # audio cues or narration while the state machine catches up.
+    breathing_repair(
+        "function enter(){const p=s.phases[s.index];words(p.key);audio.triggerPhaseCue(p.key,p.ms/1000);}",
+        "function enter(silent=false){const p=s.phases[s.index];if(!silent){words(p.key);audio.triggerPhaseCue(p.key,p.ms/1000);}}",
+        "silent interruption catch-up"
+    )
+    assert "phaseCuesEnabled:false," in js, "Preserve approved disabled phase chimes"
+    assert "bbNarrator.stop()" in js, "Preserve narration pause/stop cancellation"
+    assert "s.prefs.soundscape_id='velvet_drone';" in js
+
     js = "/* " + MARKER + " */\n" + js
 
     # IRONCLAD invariants: identical breathing engine and settings survive.
@@ -1101,6 +1180,84 @@ function words(key){
    padding-inline:5px!important;
  }
  .breathing-hub .bb-cta-row > #bbSpokenBtn {min-width:7.25em!important}
+}
+"""
+    # Accessibility-only refinements. These never recolor the protected scenes.
+    css += """
+@media (max-width:699px){
+ body.breathing-hub .bb-cta-row > :is(#bbBreatheBtn,#bbSoundBtn,#bbSpokenBtn){
+  min-height:44px!important;
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ body.breathing-hub #bbGlitterCanvas{opacity:0!important;visibility:hidden!important}
+ body.breathing-hub .bb-home-lotus .lotus-cinematic,
+ body.breathing-hub .bb-home-lotus .lotus-breath-sphere{
+  transition:none!important;animation:none!important;
+ }
+}
+"""
+    # Phone landscape has a shallow viewport. Keep the original scene artwork
+    # and full-size controls, but position the existing dock beside the scene
+    # instead of placing both full-width sections on top of one another.
+    css += """
+@media (min-width:700px) and (max-width:899px) and (orientation:landscape) and (max-height:500px){
+ body.breathing-hub .bb-topbar{
+  min-height:43px!important;padding:5px 10px!important;
+ }
+ body.breathing-hub .bb-shell{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(235px,32%);
+  grid-template-areas:"stage controls" "checkin checkin" "notice notice";
+  grid-template-rows:minmax(0,1fr) auto auto;
+  column-gap:11px;align-items:center;justify-content:center;
+  width:100%!important;max-width:100%!important;
+  min-height:calc(100svh - 43px)!important;
+  padding:5px 9px max(5px,env(safe-area-inset-bottom,0px))!important;
+ }
+ body.breathing-hub .bb-card-frame{grid-area:stage;min-width:0!important}
+ body.breathing-hub .bb-lotus-stage{
+  height:clamp(170px,calc(100svh - 194px),228px)!important;
+  min-height:0!important;max-height:none!important;
+  border-radius:14px!important;margin:0 auto 3px!important;
+ }
+ body.breathing-hub .bb-phase-pill{
+  min-height:24px!important;padding:3px 8px!important;
+  margin:2px auto 3px!important;font-size:.85rem!important;
+ }
+ body.breathing-hub .bb-affirmation-line{
+  min-height:29px!important;padding:4px 9px!important;
+  margin:0 auto 3px!important;font-size:.79rem!important;
+ }
+ body.breathing-hub .bb-cta-row{
+  width:100%!important;flex-wrap:nowrap!important;
+  gap:5px!important;padding:0 1px!important;margin:0 auto 4px!important;
+ }
+ body.breathing-hub .bb-cta-row > button{
+  flex:1 1 0!important;min-width:0!important;max-width:none!important;
+  min-height:44px!important;font-size:.77rem!important;
+  line-height:1.08!important;padding:4px!important;
+  text-align:center!important;white-space:normal!important;
+ }
+ body.breathing-hub .bb-progress-track{margin-bottom:2px!important}
+ body.breathing-hub .bb-dock{
+  grid-area:controls;min-width:0!important;
+  width:100%!important;margin:0!important;
+  padding:0 0 0 10px!important;
+  border-top:0!important;
+  border-inline-start:1px solid rgba(239,197,126,.28)!important;
+ }
+ body.breathing-hub .bb-pill-bar{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;
+ }
+ body.breathing-hub .bb-dock-pill{
+  min-height:55px!important;padding:6px 4px!important;
+ }
+ body.breathing-hub .bb-visual-pick{
+  min-height:40px!important;margin-top:7px!important;padding:6px!important;
+ }
+ body.breathing-hub .bb-checkin-card{grid-area:checkin}
+ body.breathing-hub .bb-notice{grid-area:notice}
 }
 """
     asset_token=sha256((js+css).encode("utf-8")).hexdigest()[:12]
