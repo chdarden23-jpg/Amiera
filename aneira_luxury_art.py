@@ -6,6 +6,9 @@ member data. Color conversion preserves gold, neutral and photographic skin
 hues; it is not a universal filter on the application or on live controls."""
 from pathlib import Path
 import logging
+import base64
+import io
+import zipfile
 import numpy as np
 from PIL import Image
 
@@ -49,6 +52,17 @@ def build_art(root,target):
             assets[key]=(src,keep)
         else:LOG.warning("Luxury decorative asset unavailable: %s",key)
     # Only owner-authorized, non-immersive brand assets.
+    # Reuse the original routine icons at their intrinsic dimensions.
+    routine_source=HERE/"aneira_routines_design_assets.base64.txt"
+    if routine_source.is_file():
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(routine_source.read_text().strip(),validate=True))) as archive:
+            for name in ("manage","template","history"):
+                filename=f"aneira_routine_{name}.webp"
+                if filename in archive.namelist():
+                    src=target/"source-routine"/filename
+                    src.parent.mkdir(parents=True,exist_ok=True)
+                    src.write_bytes(archive.read(filename))
+                    add("routine-"+name,src)
     home=HERE/"static/member-home/garamond-master"
     for sub in ("exact","pieces"):
         for f in (home/sub).iterdir():
@@ -84,6 +98,9 @@ def build_art(root,target):
         rules.append(sel+"{"+props+"}")
     def var(key):return f"var(--art-{key})"
     scope='html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]) '
+    for name,sel in (("manage",".ar-manage-icon"),("template",".ar-template-icon"),("history",".ar-history-icon")):
+        if "routine-"+name in assets:
+            selector(scope+"body.aneira-routines-luxe "+sel,f'background-image:{var("routine-"+name)}!important')
     # Select only exact decorative elements, never parent filters that would
     # change text, controls, animations or other interactive descendants.
     for key in ("header","affirmation","daily-heading","core-heading","support-heading","lotus"):

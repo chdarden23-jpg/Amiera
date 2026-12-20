@@ -495,7 +495,7 @@ html[data-aneira-theme] body.aneira-routines-luxe .ar-footer-art::after{
 html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-page-title,.ar-progress h2,.ar-today>h2,.ar-routine-name,.ar-history strong){font-family:var(--an-display)!important;font-style:normal;color:var(--an-forest)!important}
 html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-home,.ar-option strong,.ar-option small,.ar-progress-caption span,.ar-progress-caption strong,.ar-routine-count,.ar-history small){font-family:var(--an-ui)!important}
 html[data-aneira-theme] body.aneira-routines-luxe .ar-lotus{background:url("/static/luxury/lotus-gilt.svg") center/80% auto no-repeat!important}
-html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-manage-icon,.ar-template-icon,.ar-history-icon){background-image:none!important;width:0!important;border:0!important}
+/* Routine icon geometry remains as approved; themed artwork comes from art.css. */
 html[data-aneira-theme] body.aneira-routines-luxe .ar-today{background:var(--an-paper) padding-box,var(--an-metal) border-box!important}
 html[data-aneira-theme] body.aneira-routines-luxe .ar-today>h2{background:var(--an-paper)!important;color:var(--an-forest)!important}
 html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-history,.ar-track){background:var(--an-paper)!important;border-color:var(--an-antique)}
@@ -578,3 +578,69 @@ html[data-aneira-theme] body.pattern-luxe :is(h1,h2,h3,.top .brand,.metric,.fact
 html[data-aneira-theme] body.pattern-luxe main :is(.report-section,.analysis-card,.metric-box){background:var(--an-paper) padding-box,var(--an-metal) border-box!important;color:var(--an-ink)!important}
 html[data-aneira-theme] body.pattern-luxe main .section-ribbon{background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-highlight)!important}
 @media(prefers-reduced-motion:reduce){html[data-aneira-theme] :is(.ar-header-art,.ar-footer-art,.ac-engine-brand,.sm-hub-finish){animation:none!important}}
+
+/* The approved shared display and operational roles are applied to native
+   navigation, not the specialized visual text inside an immersive stage. */
+html[data-aneira-theme]:not([data-aneira-mode="specialized"]) body:has(#panel-shuffle[hidden]){
+ background:var(--an-brand)!important;
+}
+html[data-aneira-theme]:not([data-aneira-mode="specialized"]):has(body #panel-shuffle[hidden]){
+ background:var(--an-brand)!important;
+}
+html[data-aneira-theme] body:has(#panel-shuffle)>.topbar{
+ background:var(--an-header-surface)!important;border-bottom-color:var(--an-champagne)!important;
+}
+html[data-aneira-theme] body:has(#panel-shuffle)>.topbar .brand,
+html[data-aneira-theme] body:has(#panel-shuffle[hidden]) main>.hero h1{
+ font-family:var(--an-display)!important;color:var(--an-highlight)!important;
+}
+html[data-aneira-theme] body:has(#panel-shuffle)>.topbar .home-link,
+html[data-aneira-theme] body:has(#panel-shuffle[hidden]) main>.hero p{
+ font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme] body:has(#panel-shuffle) main .rumination-tool-nav :is(a,button){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ color:var(--an-ivory)!important;border:1px solid transparent!important;
+ font-family:var(--an-display)!important;box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-theme] body:has(#panel-shuffle) #briefing[open]{
+ background:var(--an-brand)!important;
+}
+html[data-aneira-theme] body:has(#panel-shuffle) #briefing .briefing{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ box-shadow:var(--an-dark-shadow)!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(h2,h3){
+ font-family:var(--an-display)!important;color:var(--an-highlight)!important;
+}
+html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage,.briefing-instruction){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;color:var(--an-ink)!important;
+ box-shadow:var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage) :is(p,strong,span){
+ color:var(--an-ink)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(button,a){font-family:var(--an-ui)!important}
+html[data-aneira-theme] body:has(#panel-shuffle) #briefing .gold-button{
+ background:var(--an-metal)!important;color:var(--an-ink)!important;
+}
+html[data-aneira-theme] .ss-chrome :is(header,.topbar){
+ background:var(--an-header-surface)!important;border-color:var(--an-champagne)!important;
+}
+html[data-aneira-theme] .ss-chrome :is(header,.topbar) :is(a,button){
+ font-family:var(--an-ui)!important;background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] .ss-chrome :is(header,.topbar) :is(.brand,.wordmark){
+ font-family:var(--an-display)!important;color:var(--an-highlight)!important;
+}
+html[data-aneira-theme] body.breathing-hub .bb-topbar{
+ background:var(--an-header-surface)!important;border-color:var(--an-champagne)!important;
+}
+html[data-aneira-theme] body.breathing-hub .bb-topbar .bb-title{font-family:var(--an-display)!important}
+html[data-aneira-theme] body.breathing-hub .bb-topbar .bb-nav-link{font-family:var(--an-ui)!important}
+/* Common branded footer surfaces do not introduce or reposition any controls. */
+html[data-aneira-mode="native"] :is(.account>footer,.studio-footer,.unified-footer){
+ background:var(--an-footer-surface)!important;border-top-color:var(--an-champagne)!important;color:var(--an-highlight)!important;
+}
+html[data-aneira-mode="native"] :is(.account>footer,.studio-footer,.unified-footer) :is(a,p,small){color:var(--an-ivory)!important;font-family:var(--an-ui)}
