@@ -9,7 +9,7 @@ const path = require('node:path');
 async function main(){
  let now = 100, active = true, fetchCount = 0, notices = [];
  let delayId = null, releaseRequest = null;
- const sources = [], gains = [];
+ const sources = [], gains = [], urls = [];
  const voiceBus = { name:'shared-voice-bus' };
  const master = { name:'shared-master' };
  const context = {
@@ -35,8 +35,8 @@ async function main(){
  };
  const audio = {ctx:context,voiceBus,master,isMuted:false};
  function fetchRecording(url){
-  fetchCount++;
-  if(delayId && url.endsWith('/'+delayId+'.mp3'))
+  fetchCount++; urls.push(url);
+  if(delayId && url.split('?')[0].endsWith('/'+delayId+'.mp3'))
    return new Promise(resolve => { releaseRequest=()=>resolve({
     ok:true,arrayBuffer:async()=>new ArrayBuffer(256)
    }); });
@@ -45,7 +45,7 @@ async function main(){
  const sandbox={Map,Promise,Error,Boolean,performance:{now:()=>now},fetch:fetchRecording};
  const player = fs.readFileSync(path.join(__dirname,'../breathing_affirmation_audio/player.js'),'utf8');
  const factory=vm.runInNewContext(player+';createAffirmationNarrator',sandbox);
- const narrator=factory(audio,msg=>notices.push(msg),()=>active,(deck,index)=>deck+'-'+(index+1));
+ const narrator=factory(audio,msg=>notices.push(msg),()=>active,(deck,index)=>deck+'-'+(index+1),{'clarity-1':'newclip123'});
  const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
  // Preserve explicit opt-in: no voice before the toggle is selected.
@@ -80,6 +80,7 @@ async function main(){
  delayId='clarity-1';
  narrator.sync('clarity',0);
  await flush();
+ assert.ok(urls.some(url=>url.endsWith('/clarity-1.mp3?v=newclip123')),'New wording must not play a cached old clip');
  assert.equal(sources.length,2);
  now += 700; // Late beyond the 500ms breath boundary.
  releaseRequest();
