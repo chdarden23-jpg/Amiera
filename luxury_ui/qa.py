@@ -138,6 +138,12 @@ def main():
                 from test_structured_planning import plan
                 p=plan()
                 p["target_date"]=(date.today()+timedelta(days=60)).isoformat()
+                # The reusable unit-test plan links a fixture routine r1. This
+                # integration account starts empty; never bypass ownership validation.
+                p["existing_routine_ids"]=[]
+                p["milestones"][0]["weight"]=3
+                p["milestones"][0]["actions"][0]["estimated_minutes"]=30
+                p["milestones"][0]["actions"][0]["variants"]=[{"title":"Review one expense","estimated_minutes":5}]
                 with patch("aneira_aai.structured_drafts.gemini_provider",lambda *_:json.dumps(p)):
                     draft=client.post("/api/achievement/goals/draft",json={"goal":"Save for a car","local_date":date.today().isoformat()})
                 assert draft.status_code==200,draft.text
@@ -154,7 +160,7 @@ def main():
             paths,parameters,mounts=discover(application.app)
             paths=sorted(set(paths+fixture_paths))
             parameters=sorted(set(parameters+["/achievement-center/goals/{goal_id}","/achievement-center/goals/{goal_id}/milestones/{milestone_id}","/achievement-center/strategy/{goal_id}","/achievement-center/progress/{goal_id}"]))
-            report["parameters"]=[{"route":p,"status":"fixture required; not exhaustively exercised"} for p in parameters]
+            report["parameters"]=[{"route":p,"status":"synthetic destination included" if fixture_paths and p.startswith("/achievement-center/") else "fixture required; not exhaustively exercised"} for p in parameters]
             report["mounts"]=mounts
             for path in paths:
                 try:
