@@ -43,7 +43,7 @@ reports=[]
 out=ROOT/"qa-artifacts"/"five-graphics";out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
-    for label,w,h in (("iphone-390",390,844),("iphone-375",375,812),("iphone-se",375,667),("landscape",812,375),("tablet",768,1024),("desktop",1440,900)):
+    for label,w,h in (("iphone-390",390,844),("iphone-375",375,812),("iphone-se",375,667),("iphone-safari-visible",375,669),("short-browser-viewport",375,570),("landscape",812,375),("tablet",768,1024),("desktop",1440,900)):
         page=browser.new_page(viewport={"width":w,"height":h},device_scale_factor=1,has_touch=True)
         errors=[]
         page.on("pageerror",lambda e: errors.append(str(e)))
@@ -76,6 +76,15 @@ with sync_playwright() as p:
         })""")
         assert qa["state"]=="5" and len(qa["cards"])==3,(label,qa)
         assert not qa["scroll"],(label,qa["board"])
+        board=qa["board"]
+        assert abs(board["width"]*1536/709-board["height"])<=1.5,(label,"distorted source",board)
+        if w<=700 and h>w:
+            art_top=board["y"]+board["height"]*214/1536
+            art_bottom=board["y"]+board["height"]*1245/1536
+            assert art_top>=-1.5 and art_bottom<=h+1.5,(label,"cropped machine",art_top,art_bottom)
+            if h>=w*1031/709:
+                assert abs(board["width"]-w)<=1.5,(label,"not full-width",board)
+
         assert "Anxious" in qa["calls"][0]["custom"]["feelings"],label
         assert "Growth & Transformation" in qa["calls"][0]["custom"]["needs"],label
         assert "finish my book" in qa["calls"][0]["custom"]["needs"],label
