@@ -112,6 +112,14 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
         if not found_viewport:
             additions += b'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         body = HEAD.sub(lambda m: additions + m.group(), body, count=1)
+    # Set the browser chrome to the same depth color as the Machine's margins.
+    # Do not modify its approved viewport directives or any other route.
+    if chosen in THEMES and clean == "/affirmations" and b'id="am-v2"' in body:
+        body = re.sub(rb"""<meta\b(?=[^>]*\bname\s*=\s*['"]theme-color['"])[^>]*>""",
+                      b"", body, flags=re.I)
+        chrome = b"#102D27" if chosen == "botanical" else b"#210B35"
+        additions = b'<meta name="theme-color" content="' + chrome + b'">'
+        body = HEAD.sub(lambda m: additions + m.group(), body, count=1)
     if chosen in THEMES and b'aneira-luxe-diary' in body:
         for name in ("cover","open-book"):
             original=f'/dashboard/aneira-diary-assets/approved-{name}.jpg'.encode()
