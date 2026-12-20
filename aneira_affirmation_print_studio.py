@@ -27,7 +27,7 @@ def register_fonts():
             pdfmetrics.registerFont(TTFont(name,str(FONTS/file)))
 
 
-def _card(c,box,text,card_type,ink_saver=False):
+def _card(c,box,text,card_type,ink_saver=False,theme="botanical"):
     x,y,w,h=box
     if ink_saver:
         c.setFillColor(HexColor("#FFFFFF"));c.rect(x,y,w,h,fill=1,stroke=0)
@@ -36,7 +36,7 @@ def _card(c,box,text,card_type,ink_saver=False):
         ink=HexColor("#FFF8EA");rim=HexColor("#E1C68A")
         # Layered metallic and dark gradients using independent translucent
         # overlapping vector shapes (no upscaled low-resolution rasters).
-        base=("#153C31" if card_type!="standard" else "#30203E")
+        base=("#30203E" if theme=="amethyst" else "#153C31")
         c.setFillColor(HexColor(base));c.rect(x,y,w,h,fill=1,stroke=0)
         for i in range(16):
             c.setFillColor(Color(.31+i*.008,.47+i*.006,.39+i*.004,alpha=.045))
@@ -95,8 +95,7 @@ def render_pdf(cards,format_name="collector",theme="botanical",title="",ink_save
         x=margin_x+col*(card_w+gap_x)
         y=page_h-margin_y-(row+1)*card_h-row*gap_y
         kind=card.get("type",card.get("card_type","reality"))
-        if theme=="amethyst" and kind!="standard":kind="standard"
-        _card(c,(x,y,card_w,card_h),card["text"],kind,ink_saver)
+        _card(c,(x,y,card_w,card_h),card["text"],kind,ink_saver,theme)
         if format_name!="statement":
             c.setStrokeColor(HexColor("#B6A27F"));c.setLineWidth(.25)
             for cx,cy,dx,dy in ((x,y,-1,-1),(x+card_w,y,1,-1),
