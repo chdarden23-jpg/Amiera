@@ -31,9 +31,28 @@
  // vector text and the original ANEIRA card gradients. No private context is included.
  async function downloadCollection(items){if(!items.length){status("Select an affirmation to download.");return;}if(items.length===1){await download(items[0]);return;}const urls=[];for(const c of items){const b=await image(c);urls.push(await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(b);}));}const doc='<!doctype html><html lang="en"><meta charset="utf-8"><title>ANEIRA affirmations</title><style>@page{size:letter;margin:0}body{margin:0;background:#F7F1E7}img{display:block;width:100%;max-width:8.5in;margin:auto;break-after:page}img:last-child{break-after:auto}@media print{img{width:8.5in;height:11in}}</style>'+urls.map(u=>'<img alt="ANEIRA affirmation" src="'+u+'">').join("")+'</html>';const url=URL.createObjectURL(new Blob([doc],{type:"text/html"})),a=make("a");a.href=url;a.download="ANEIRA-affirmation-collection.html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);}
  function checked(host,items){return [...$(host).querySelectorAll("input[data-card-index]:checked")].map(e=>items[Number(e.dataset.cardIndex)]).filter(Boolean);}
- function unit(c,i,isVault){const el=make("div","card-unit");el.append(artwork(c));const label=make("label","select-card");const cb=make("input");cb.type="checkbox";cb.dataset.cardIndex=i;label.append(cb,document.createTextNode(" Select for printing / download"));el.append(label);const actions=make("div","card-actions");if(!isVault){const sessionId=session.id;actions.append(button("Save to Vault",async b=>{await api("affirmation-vault","POST",{calibration_id:sessionId,card_type:c.type});b.textContent="Saved";b.dataset.saved="true";status("Saved to your Vault.");await loadVault();}));}actions.append(button("Copy",()=>copy(c)),button("Print",()=>printCards([c])),button("Download artwork",()=>download(c)),button("Lock-screen card",()=>download(c,true)),button("Replay",()=>speak(c)));if(isVault)actions.append(button("Delete",async()=>{if(!window.confirm("Delete this saved affirmation?"))return;await api("affirmation-vault/"+encodeURIComponent(c.id),"DELETE");await loadVault();status("Affirmation removed.");}));el.append(actions);return el;}
+ function unit(c,i,isVault){const el=make("div","card-unit");el.append(artwork(c));const label=make("label","select-card");const cb=make("input");cb.type="checkbox";cb.dataset.cardIndex=i;label.append(cb,document.createTextNode(" Select for printing / download"));el.append(label);const actions=make("div","card-actions");if(!isVault){const sessionId=session.id;actions.append(button("Save to Vault",async b=>{await api("affirmation-vault","POST",{calibration_id:sessionId,card_type:c.type});b.textContent="Saved";b.dataset.saved="true";status("Saved to your Vault.");await loadVault();}));}actions.append(button("Copy",()=>copy(c)),button("Print",()=>printCards([c])),button("Download artwork",()=>download(c)),button("Lock-screen card",()=>download(c,true)),button("Replay",()=>speak(c)));if(isVault)actions.append(button("Delete",async()=>{
+  if(!window.confirm("Delete this saved affirmation?"))return;
+  if(c.workspace_deck_id)await api("affirmation-workspace/saved-decks/"+
+    encodeURIComponent(c.workspace_deck_id)+"/"+encodeURIComponent(c.card_type||c.type),"DELETE");
+  else await api("affirmation-vault/"+encodeURIComponent(c.id),"DELETE");
+  await loadVault();status("Affirmation removed.");
+ }));
+ if(!isVault)actions.append(button("Refine this affirmation",()=>window.AneiraAdaptiveWorkspace?.openAtelier(c.type)));el.append(actions);return el;}
  function renderCards(){$("cards").replaceChildren(...session.cards.map((c,i)=>unit(c,i,false)));$("results").hidden=false;}
- async function loadVault(){try{vault=(await api("affirmation-vault")).cards||[];$("vault-count").textContent=vault.length+" saved "+(vault.length===1?"affirmation":"affirmations");$("vault").replaceChildren(...(vault.length?vault.map((c,i)=>unit(c,i,true)):[make("p","","Your saved affirmations will appear here.")]));}catch(e){$("vault").textContent=e.message;}}
+ async function loadVault(){try{
+  const [legacy,library]=await Promise.all([api("affirmation-vault"),
+    api("affirmation-workspace/saved-decks").catch(()=>({decks:[]}))]);
+  const complete=(library.decks||[]).flatMap(deck=>(deck.cards||[]).map(c=>({
+   ...c,id:deck.id+":"+c.type,card_type:c.type,workspace_deck_id:deck.id,
+   source_calibration:deck.calibration_id
+  })));
+  vault=[...(legacy.cards||[]),...complete];
+  $("vault-count").textContent=vault.length+" saved "+(vault.length===1?"affirmation":"affirmations");
+  $("vault").replaceChildren(...(vault.length?vault.map((c,i)=>unit(c,i,true)):
+   [make("p","","Your saved affirmations will appear here.")]));
+  document.dispatchEvent(new CustomEvent("aneira-vault-updated",{detail:{count:vault.length}}));
+ }catch(e){$("vault").textContent=e.message;}}
  async function startRecord(){if(recorder&&recorder.state==="recording"){recorder.stop();return;}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error("Voice recording is unavailable.");mic=await navigator.mediaDevices.getUserMedia({audio:true});try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();const dest=audioCtx.createMediaStreamDestination();audioCtx.createMediaStreamSource(mic).connect(dest);ambient=new Audio("/recovery-studio/ocean-night-sky/sounds/soft-wind.mp3");ambient.loop=true;const source=audioCtx.createMediaElementSource(ambient),gain=audioCtx.createGain();gain.gain.value=.14;source.connect(gain);gain.connect(dest);gain.connect(audioCtx.destination);await ambient.play().catch(()=>{});recorder=new MediaRecorder(dest.stream);const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=()=>{ambient?.pause();mic?.getTracks().forEach(t=>t.stop());audioCtx?.close().catch(()=>{});if(recordedURL)URL.revokeObjectURL(recordedURL);recording=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});recordedURL=URL.createObjectURL(recording);$("play").disabled=false;$("stop").disabled=false;$("record").textContent="Record my voice";};recorder.start();$("record").textContent="Finish recording";status("Recording your voice.");}catch(e){mic?.getTracks().forEach(t=>t.stop());ambient?.pause();audioCtx?.close().catch(()=>{});throw e;}}
  $("affirmation-form").onsubmit=e=>{e.preventDefault();generate();};$("regenerate").onclick=generate;$("refresh-vault").onclick=loadVault;
  $("print-selected").onclick=()=>printCards(checked("cards",session?.cards||[]));$("download-selected").onclick=()=>downloadCollection(checked("cards",session?.cards||[])).catch(e=>status(e.message));$("print-vault").onclick=()=>printCards(checked("vault",vault));$("download-vault").onclick=()=>downloadCollection(checked("vault",vault)).catch(e=>status(e.message));
@@ -50,17 +69,26 @@
     selectionSummary(k);},
   generate:()=>generate(true),
   async saveDeck(){
-    if(!session?.id||!session.cards?.length)throw Error("Generate your affirmations first.");
-    const current=session;
-    const saved=await api("affirmation-vault");
-    const types=new Set((saved.cards||[]).filter(card=>card.source_calibration===current.id).map(card=>card.card_type));
-    for(const card of current.cards){
-      if(types.has(card.type))continue;
-      await api("affirmation-vault","POST",{calibration_id:current.id,card_type:card.type});
-    }
-    await loadVault();
+    if(!session?.id||session.cards?.length!==3)throw Error("Generate your affirmations first.");
+    const result=await api("affirmation-workspace/saved-decks","POST",{
+      calibration_id:session.id,cards:session.cards.map(c=>({type:c.type,text:c.text}))
+    });
+    await loadVault();return result;
   },
   printDeck(){printCards(session?.cards||[]);},
+  getSession:()=>session?{id:session.id,cards:session.cards.map(c=>({...c}))}:null,
+  getVault:()=>vault.map(c=>({...c})),
+  refreshVault:loadVault,
+  printCards,
+  downloadCollection,
+  async setCard(kind,value){
+    if(!session)throw Error("Generate your affirmations first.");
+    const card=session.cards.find(c=>c.type===kind);
+    if(!card)throw Error("Card not found.");
+    card.text=value;
+    renderCards();
+    document.dispatchEvent(new CustomEvent("am-results",{detail:session}));
+  },
   openResults(i){openPanel("results");const cards=$("cards").querySelectorAll(".card-unit");if(i!=null&&cards[i]){cards[i].scrollIntoView({block:"nearest"});cards[i].querySelector("button")?.focus();}},
  });
  async function init(){try{const data=await api("affirmation-unified/catalog");machineCatalog=data.machine;for(const k of Object.keys(selected))groups(k,{"Affirmation Machine":machineCatalog[k],...Object.fromEntries(Object.entries(data[k]).map(([label,values])=>[label,values.filter(value=>!machineCatalog[k].includes(value))]))});$("generate").disabled=false;document.dispatchEvent(new Event("am-ready"));}catch(e){status(e.message);document.dispatchEvent(new CustomEvent("am-failure",{detail:e.message}));}await loadVault();}
