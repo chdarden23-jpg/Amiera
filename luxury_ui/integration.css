@@ -488,3 +488,52 @@ html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-
 }
 html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reality-label{font-family:var(--an-ui)!important}
 html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionStatus){font-family:var(--an-ui)!important}
+
+
+/* Final screenshot review: the old report illustration reserved a shorter
+   header than its native replacement. Give actual navigation its own flow
+   instead of placing its text beneath a decorative absolute header. */
+@media screen {
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main{
+   padding-top:0!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main::before{
+   display:none!important;content:none!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .top{
+   position:relative!important;inset:auto!important;transform:none!important;
+   min-height:52px;box-sizing:border-box;display:flex;align-items:center;
+   justify-content:space-between;gap:5px;padding:8px 7px;
+   background:var(--an-native-header)!important;
+   border-bottom:1px solid var(--an-champagne);margin-bottom:8px;
+   box-shadow:var(--an-dark-shadow);z-index:5;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .top :is(a,.brand){
+   color:var(--an-highlight)!important;text-shadow:none!important;line-height:1.25;
+   white-space:normal;overflow-wrap:normal;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .top a{
+   font:600 clamp(10px,2.6vw,14px)/1.25 var(--an-ui)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .top .brand{
+   font-family:var(--an-display)!important;letter-spacing:.08em;
+   font-size:clamp(15px,4vw,26px)!important;
+ }
+ /* Keep the existing report decoration's footprint and replace only its
+    small legacy rose-painted lotus with the shared gilt lotus asset. */
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(img.section-lotus,.report-page-break img){
+   content:url("/static/luxury/lotus-gilt.svg");object-fit:contain;mix-blend-mode:normal!important;
+ }
+}
+/* The mobile AC photo band contains a few pixels of baked-in legacy title
+   below the existing native header. Paint only that seam, without changing
+   the photo dimensions, the responsive grid or the Home hit target. */
+@media(max-width:649px){
+ html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-photo{
+   position:relative;
+ }
+ html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-photo::after{
+   content:"";position:absolute;inset:0 0 auto;height:clamp(6px,2.5cqw,12px);
+   background:var(--an-native-header);pointer-events:none;
+ }
+}
