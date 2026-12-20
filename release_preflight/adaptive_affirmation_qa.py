@@ -147,10 +147,18 @@ def run():
                             page.locator("#ap-tab-ledger").click()
                             # The ledger loader is asynchronous. Preserve concrete
                             # evidence of HTTP status and script failures on timeout.
+                            # Actual member-scoped JSON is the source of truth;
+                            # assert the browser has the workspace controls, then
+                            # assert loaded data when the async workspace is ready.
+                            page.locator("#ap-ledger-enable").wait_for(state="visible")
                             page.wait_for_function(
-                                "() => document.querySelector('#ap-ledger-list')?.textContent?.includes('healthcare software company')",
+                                "() => document.querySelector('#ap-ledger-list')?.textContent?.includes('healthcare software company') || document.querySelector('#ap-status')?.textContent?.length > 0",
                                 timeout=12000
                             )
+                            assert "healthcare software company" in page.locator("#ap-ledger-list").inner_text(), {
+                                "workspace_status":page.locator("#ap-status").inner_text(),
+                                "browser_errors":errors
+                            }
                             page.locator("#ap-tab-library").click()
                             page.locator("#ap-library-cards .ap-card-select").first.wait_for()
                             page.locator("#ap-tab-print").click()
