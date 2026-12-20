@@ -88,7 +88,7 @@ def main():
         thread=threading.Thread(target=server.run,daemon=True)
         thread.start()
         base="http://127.0.0.1:8765"
-        report={"candidate":args.candidate,"routes":[],"parameters":[],"mounts":[],"checks":{},"browser":[],"limitations":["External AI, Stripe and media-device behavior are not verified by this isolated run. No production credentials are used."]}
+        report={"candidate":args.candidate,"routes":[],"parameters":[],"mounts":[],"checks":{},"browser":[],"nested":[],"limitations":["External AI, Stripe and media-device behavior are not verified by this isolated run. No production credentials are used."]}
         try:
             for _ in range(160):
                 try:
@@ -159,6 +159,14 @@ def main():
                 report["checks"]["synthetic_goal_fixture"]={"error":str(exc)[:500]}
             paths,parameters,mounts=discover(application.app)
             paths=sorted(set(paths+fixture_paths))
+            public_links=set()
+            for path in ("/","/login","/contact","/create-account"):
+                for link in re.findall(r'href=["\']([^"\']+)["\']',client.get(path).text,re.I):
+                    target=urlsplit(link.replace("&amp;","&"))
+                    if not target.scheme and not target.netloc and target.path.startswith("/") and not re.search(r"\.(css|js|png|jpg|webp|svg|mp4|woff2?)$",target.path,re.I):
+                        public_links.add(target.path+("?" + target.query if target.query else ""))
+            paths=sorted(set(paths)|public_links)
+            report["public_links"]=sorted(public_links)
             parameters=sorted(set(parameters+["/achievement-center/goals/{goal_id}","/achievement-center/goals/{goal_id}/milestones/{milestone_id}","/achievement-center/strategy/{goal_id}","/achievement-center/progress/{goal_id}"]))
             report["parameters"]=[{"route":p,"status":"synthetic destination included" if fixture_paths and p.startswith("/achievement-center/") else "fixture required; not exhaustively exercised"} for p in parameters]
             report["mounts"]=mounts
@@ -173,8 +181,8 @@ def main():
                 except Exception as e:report["routes"].append({"path":path,"error":str(e)})
             pages=[r["path"] for r in report["routes"] if r.get("html") and r.get("status")==200]
             if args.priority:
-                wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account", "/dashboard/toolbox-reflections", "/dashboard/toolbox-reflections.html")
-                pages=[p for p in pages if p in wanted or p in fixture_paths]
+                wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account", "/dashboard/toolbox-reflections", "/dashboard/toolbox-reflections.html", "/login", "/contact", "/dashboard/check-in-patterns", "/organization/index.html", "/organizations", "/organizations/admin", "/organizations/enroll", "/build-your-future/index.html", "/recovery-studio/index.html")
+                pages=[p for p in pages if p in wanted or p in fixture_paths or p in public_links]
             with sync_playwright() as p:
                 browser=p.chromium.launch(headless=True)
                 try:
@@ -217,8 +225,60 @@ def main():
                                 except Exception as e:row["error"]=str(e)[:700];row["pass"]=False
                                 report["browser"].append(row)
                                 (out/"register.json").write_text(json.dumps(report,indent=2))
+                            # Exercise actual existing UI controls rather than
+                            # treating route HTML as verification of all states.
+                            if args.candidate and args.priority:
+                                actions=[
+                                  ("/my-account","#personalization > summary","appearance", "#appearance"),
+                                  ("/daily-routines","#ar-manage-open","routine-manager","dialog#ar-manager-dialog[open]"),
+                                  ("/daily-routines","#ar-templates-open","routine-presets","dialog#ar-template-dialog[open]"),
+                                  ("/daily-routines","#ar-history-details > summary","routine-history","#ar-history-details[open]"),
+                                  ("/dashboard/daily-check-in","#dc-change","checkin-colors","dialog#dc-colors[open]"),
+                                  ("/dashboard/daily-check-in",".feelings-open","checkin-feelings","dialog[open]"),
+                                  ("/dashboard/daily-check-in",".focus-open","checkin-focus","dialog[open]"),
+                                  ("/interactive-journaling","#history-toggle","journal-history","#history-panel:not([hidden])"),
+                                  ("/interactive-journaling","[data-mode=freestyle]","freestyle-setup",None),
+                                  ("/interactive-journaling","[data-mode=guided]","guided-setup",None),
+                                  ("/interactive-journaling","[data-mode=gratitude]","gratitude-setup",None),
+                                  ("/rumination-hub","role:button:Cognitive Shuffle","shuffle-briefing","dialog#briefing[open]"),
+                                  ("/sleep-suite","role:button:66 Scenes","sleep-environments",None),
+                                  ("/sleep-suite","role:button:Mixer","sleep-mixer",None),
+                                  ("/sleep-suite","role:button:Timer","sleep-timer",None),
+                                  ("/sleep-suite","role:button:Display","sleep-display",None),
+                                  ("/grief-hub","role:button:Read","grief-reading",None),
+                                  ("/grief-hub","role:button:Exercises","grief-exercises",None),
+                                  ("/grief-hub","role:button:Assessments","grief-assessments",None),
+                                ]
+                                for path,selector,label,expected in actions:
+                                    errors.clear()
+                                    row={"path":path,"state":label,"requested_theme":theme,"viewport":[w,h]}
+                                    try:
+                                        page.goto(base+path,wait_until="domcontentloaded",timeout=18000)
+                                        page.wait_for_timeout(160)
+                                        if selector.startswith("role:"):
+                                            _,role,name=selector.split(":",2)
+                                            locator=page.get_by_role(role,name=name,exact=True)
+                                        else:locator=page.locator(selector)
+                                        before=page.locator("body").inner_text(timeout=3000)
+                                        before_state=page.evaluate("()=>[...document.querySelectorAll('dialog[open],details[open],[aria-expanded=true]')].map(e=>e.id||e.className).join('|')")
+                                        locator.first.click(timeout=2500)
+                                        page.wait_for_timeout(300)
+                                        after=page.locator("body").inner_text(timeout=3000)
+                                        after_state=page.evaluate("()=>[...document.querySelectorAll('dialog[open],details[open],[aria-expanded=true]')].map(e=>e.id||e.className).join('|')")
+                                        row["state_changed"]=before!=after or before_state!=after_state
+                                        row["expected_state_visible"]=page.locator(expected).first.is_visible() if expected else None
+                                        row.update(browser_metrics(page))
+                                        row["errors"]=list(errors)
+                                        row["overflow"]=row["scrollWidth"]>row["width"]+1
+                                        row["pass"]=not row["errors"] and not row["overflow"] and not row["offscreenControls"] and (row["expected_state_visible"] if expected else row["state_changed"])
+                                        page.screenshot(path=str(out/f"{theme}-{w}x{h}-nested-{label}.png"),full_page=True,timeout=12000,animations="disabled")
+                                    except Exception as exc:row["error"]=str(exc)[:500];row["pass"]=False
+                                    report["nested"].append(row)
+                                (out/"register.json").write_text(json.dumps(report,indent=2))
                             ctx.close()
                 finally:browser.close()
+            report["checks"]["nested_cases"]=len(report["nested"])
+            report["checks"]["nested_passed"]=sum(x.get("pass",False) for x in report["nested"])
             report["checks"]["browser_cases"]=len(report["browser"])
             report["checks"]["browser_passed"]=sum(x.get("pass",False) for x in report["browser"])
             if args.candidate:

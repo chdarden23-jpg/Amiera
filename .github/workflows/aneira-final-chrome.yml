@@ -2,7 +2,7 @@ name: ANEIRA final chrome priority browser verification
 on:
   push:
     branches: [design/aneira-botanical-luxury-20261220]
-    paths: ['luxury_ui/master.css','aneira_luxury_art.py','.github/workflows/aneira-final-chrome.yml']
+    paths: ['luxury_ui/master.css','luxury_ui/integration.css','luxury_ui/qa.py','aneira_luxury_art.py','.github/workflows/aneira-final-chrome.yml']
   workflow_dispatch:
 permissions: {contents: read}
 jobs:

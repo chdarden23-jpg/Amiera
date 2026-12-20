@@ -136,3 +136,223 @@ html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal){
   left:83.3%;width:16.7%;top:0;height:97%;
  }
 }
+/* Final luxury finish — owner directive 2026-12-20.
+   One light geometry for both themes; intentional high-contrast shine rather
+   than a flat base color. No new layout dimensions or motion. */
+html[data-aneira-theme=botanical],.an-theme-preview[data-theme=botanical]{
+ --an-brand:radial-gradient(ellipse at 13% -8%,#6CBBA35C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#237F6259,transparent 65%),linear-gradient(145deg,#102D27 0%,#173D32 30%,#214F43 48%,#102D27 74%,#34594A 100%);
+ --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#78BCA952,transparent 58%),radial-gradient(ellipse at 92% 110%,#00665E94,transparent 59%),linear-gradient(156deg,#34594A 0%,#173D32 32%,#102D27 66%,#173D32 89%,#34594A 100%);
+ --an-cta:linear-gradient(172deg,#B8D7C720 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#4D968722,transparent 56%),linear-gradient(162deg,#116C63 0%,#00665E 35%,#004641 72%,#00665E 100%);
+ --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#B8D7C77A,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#E8F0EB 100%);
+ --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#E8F0EB 100%);
+ --an-depth-color:#102D27;
+}
+html[data-aneira-theme=amethyst],.an-theme-preview[data-theme=amethyst]{
+ --an-brand:radial-gradient(ellipse at 13% -8%,#B477DF5C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#7837A959,transparent 65%),linear-gradient(145deg,#210B35 0%,#35134E 30%,#512270 48%,#210B35 74%,#63278A 100%);
+ --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#B477DF52,transparent 58%),radial-gradient(ellipse at 92% 110%,#60238894,transparent 59%),linear-gradient(156deg,#63278A 0%,#35134E 32%,#210B35 66%,#35134E 89%,#63278A 100%);
+ --an-cta:linear-gradient(172deg,#DEC0F420 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#9851C622,transparent 56%),linear-gradient(162deg,#74309D 0%,#602388 35%,#40145D 72%,#602388 100%);
+ --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#DEC0F457,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#F0E8F2 100%);
+ --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#F0E8F2 100%);
+ --an-depth-color:#210B35;
+}
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]),.an-theme-preview{
+ --an-metal:linear-gradient(128deg,#825723 0%,#C5A059 10%,#FFF0C4 20%,#F3D89F 25%,#A77D42 39%,#D9C5A1 51%,#FFF0C4 57%,#B78A47 73%,#E8CC92 86%,#8D612D 100%);
+ --an-dark-shadow:inset 0 1px 0 #FFF0C477,inset 0 -2px 2px #0004,inset 1px 0 #FFF0C41A,0 3px 5px #0003,0 9px 18px #0003;
+ --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C440,0 3px 6px #00000012,0 8px 16px #00000012;
+ --an-native-header:var(--an-gold-wave),linear-gradient(177deg,#FFF0C42B 0%,transparent 47%,#0002 100%),var(--an-header-surface);
+ --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
+}
+/* Public marketing page. Keep the original breathing artwork and its
+   animation, marketing copy, video, purchase links and audio controls. */
+html[data-aneira-surface=landing] body{
+ background:var(--an-brand)!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-surface=landing] :is(header,.top,.topbar,.masthead){
+ background:var(--an-native-header)!important;border-bottom:1px solid var(--an-champagne)!important;
+ box-shadow:var(--an-dark-shadow);
+}
+html[data-aneira-surface=landing] :is(.features,.pricing,.plans,.membership,.membership-section){
+ background:var(--an-brand)!important;
+}
+html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;color:var(--an-ivory)!important;box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"],
+html[data-aneira-surface=landing] :is(a,button)[href*="/organizations"]{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border:1px solid transparent!important;box-shadow:var(--an-dark-shadow)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-surface=landing] :is(h1,h2,h3,.brand){font-family:var(--an-display)!important}
+html[data-aneira-surface=landing] :is(footer,.site-footer){
+ background:var(--an-footer-surface)!important;border-top:1px solid var(--an-champagne)!important;
+ box-shadow:inset 0 1px #FFF0C44A;
+}
+/* Auth and contact panels: the actual screens showed plum forms under
+   Botanical. Map those form surfaces without touching any request handler. */
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) body{
+ background:var(--an-brand)!important;color:var(--an-ivory)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(.card,.panel,.auth-card,.login-card,.login-panel,.login-box,.auth-panel,.form-card,.contact-card,.contact-panel,main>section,main>article):has(form),
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) form{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ color:var(--an-ivory)!important;border-color:var(--an-champagne)!important;box-shadow:var(--an-dark-shadow)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(main,section,article,div):has(>form){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border-color:var(--an-champagne)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(input:not([type=checkbox]):not([type=radio]),textarea){
+ background:var(--an-paper)!important;border-color:var(--an-border)!important;
+ color:var(--an-ink)!important;font-family:var(--an-ui)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(input,textarea)::placeholder{color:var(--an-muted)!important;opacity:1}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(button[type=submit],form button:not([type=button]),#submit){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border:1px solid transparent!important;box-shadow:var(--an-dark-shadow)!important;font-family:var(--an-ui)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(.google-button,.google-signin,button[type=button],a.button):not([hidden]){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border-color:var(--an-champagne)!important;font-family:var(--an-ui)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(h1,h2,h3,.brand){color:var(--an-highlight)!important;font-family:var(--an-display)!important}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(label,p,small,form a,form button){font-family:var(--an-ui)!important}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) form :is(label,p,small){color:var(--an-ivory)!important}
+html[data-aneira-theme=botanical][data-aneira-surface=login] :is(img[src*=petal i],img[src*=login i],img[src*=orchid i],img[src*=flower i]):not([class*=logo i]){
+ filter:hue-rotate(-117deg) saturate(.82);
+}
+html[data-aneira-surface=organization] :is(header,.top,.topbar,footer){background:var(--an-native-header)!important;color:var(--an-highlight)!important}
+html[data-aneira-surface=organization] :is(.eyebrow,.brand,.tagline,.muted,header a,footer p){color:var(--an-ivory)!important}
+html[data-aneira-surface=organization] :is(button[type=submit],.primary){background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important}
+html[data-aneira-mode=public] form :is(input,textarea,select,button,label){font-family:var(--an-ui)!important}
+/* Native routine management and history: retain dimensions and the dialog
+   state machine, including selected presets, save/edit and delete actions. */
+html[data-aneira-theme] body.aneira-routines-luxe :is(dialog.ar-manager-dialog,dialog.ar-template-dialog){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;
+ color:var(--an-ink)!important;box-shadow:0 22px 70px #0006,var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(dialog.ar-manager-dialog,dialog.ar-template-dialog)::backdrop{
+ background:color-mix(in srgb,var(--an-depth-color) 68%,transparent)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-dialog-heading h2,.ar-manager-dialog h3,.ar-template-dialog h3,.ar-list h2,.ar-list h3){
+ font-family:var(--an-display)!important;font-style:normal!important;color:var(--an-forest)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(dialog p,dialog label,dialog select,dialog input,dialog textarea,dialog button,.ar-list,.ar-history-content){
+ font-family:var(--an-ui)!important;color:var(--an-ink)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.routine-toolbar button,.ar-close,dialog select,dialog input:not([type=checkbox]):not([type=radio]),dialog textarea){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(dialog button[type=submit],dialog .primary,.routine-toolbar button[aria-pressed=true]){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(input[type=checkbox],input[type=radio]){accent-color:var(--an-teal)}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-chevron,.ar-empty,.ar-progress-caption span){color:var(--an-muted)!important}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-ornate::before,
+html[data-aneira-theme] body.aneira-routines-luxe .ar-ornate::after{filter:saturate(.45)}
+/* Check-In report: all data cards and chart fills now use the same palette
+   as the rest of the member app. No value, calculation, print or export change. */
+html[data-aneira-theme] .pattern-luxe{
+ --report-ink:var(--an-ink);--report-sub:var(--an-muted);
+ color:var(--an-ink)!important;background:var(--an-canvas)!important;
+}
+html[data-aneira-theme] .pattern-luxe :is(.report-section,.metric-box,.analysis-card,.finding-lines,.activity-row,.sleep-line,.activity-count){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ color:var(--an-ink)!important;box-shadow:var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] .pattern-luxe .section-ribbon{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-highlight)!important;border:1px solid transparent!important;
+}
+html[data-aneira-theme] .pattern-luxe .am-export-actions button{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border:1px solid transparent!important;font-family:var(--an-ui)!important;box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-theme] .pattern-luxe :is(h1,h2,h3,h4,.top .brand){font-family:var(--an-display)!important;font-style:normal!important;color:var(--an-forest)!important}
+html[data-aneira-theme] .pattern-luxe :is(p,span,strong,.metric,.row,.top a,.activity-count):not(.section-lotus):not(.section-ribbon){font-family:var(--an-ui)!important;color:var(--an-ink)!important}
+html[data-aneira-theme] .pattern-luxe :is(.section-lotus,.activity-mark,.report-page-break span){color:var(--an-gold)!important;text-shadow:none!important}
+html[data-aneira-theme] .pattern-luxe :is(.bar,.row::before){background:var(--an-cta)!important}
+html[data-aneira-theme] .pattern-luxe .report-page-break::before,html[data-aneira-theme] .pattern-luxe .report-page-break::after{background:var(--an-metal)!important;border-color:var(--an-antique)!important}
+html[data-aneira-theme] .pattern-luxe .section-ribbon :is(span,strong){color:var(--an-highlight)!important}
+html[data-aneira-theme] .pattern-luxe :is(.fact,.row,.finding-lines p){border-color:var(--an-champagne)!important}
+/* Legacy standalone non-immersive destinations. Recovery content retains
+   specialized palette when reached from a protected hub. */
+html[data-aneira-surface=future] body,html[data-aneira-surface=recovery-index] body{
+ background:var(--an-canvas)!important;color:var(--an-ink)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-surface=future] :is(header,footer,.topbar),html[data-aneira-surface=recovery-index] :is(header,footer,.topbar){
+ background:var(--an-native-header)!important;color:var(--an-highlight)!important;border-color:var(--an-champagne)!important;
+}
+html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(h1,h2,h3){font-family:var(--an-display)!important;color:var(--an-forest)!important}
+html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(.card,.panel,.tile,main>article,main>section){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;box-shadow:var(--an-paper-shadow)!important;color:var(--an-ink)!important;
+}
+html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(.primary,.button,.btn,button[type=submit]){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;border:1px solid transparent!important;font-family:var(--an-ui)!important;
+}
+/* Shared specialist chrome: preserve designated hues and safety controls.
+   Never reuse the global Botanical or Amethyst paint in protected hubs. */
+html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub]{
+ --grief-serif:var(--an-display);
+ --grief-cream:radial-gradient(ellipse at 10% 0%,#fffdf8,transparent 76%),linear-gradient(146deg,#fff8ef,#fcece0 55%,#f5d9cf);
+ --grief-action:linear-gradient(165deg,#fff0c426,transparent 42%),radial-gradient(ellipse at 24% 0%,#bd59766b,transparent 65%),linear-gradient(148deg,#9d2956,#76123e 52%,#4d092c);
+ --grief-depth:inset 0 1px #fffdf7,inset 0 -1px #8a29431c,0 5px 14px #96523735;
+}
+html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub] :is(p,li,button,input,textarea,select,label,summary,.eyebrow){
+ font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub] .brandrow{
+ background:radial-gradient(ellipse at 18% -30%,#d878a170,transparent 64%),linear-gradient(130deg,#4d092c,#8e1b49 42%,#5a1039 75%,#8e1b49)!important;
+ border-bottom:2px solid var(--grief-edge);box-shadow:inset 0 1px #fff0c455,0 4px 10px #2d0c2633;
+}
+html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub] .brandrow .brand::after{
+ content:"ANEIRA";position:absolute;inset:0;display:grid;place-items:center;
+ color:#fff0c4;font:600 clamp(18px,5cqw,34px)/1 var(--an-display);letter-spacing:.1em;
+}
+html[data-aneira-theme=protected][data-aneira-layout^=dv-hub] :is(.card,.panel,.tile,.tool-card,.hub-card){
+ background:radial-gradient(ellipse at 8% 0%,#fffdf8,transparent 74%),linear-gradient(145deg,#fffdfb,#f7f3ef) padding-box,var(--an-metal) border-box;
+ box-shadow:inset 0 1px #fff,0 4px 12px #382c2d15;border-color:transparent;
+}
+html[data-aneira-theme=protected][data-aneira-layout^=dv-hub] :is(h1,h2,h3,h4){font-family:var(--an-display)!important}
+html[data-aneira-theme=protected][data-aneira-layout^=dv-hub] :is(p,li,label,button,input,select,textarea){font-family:var(--an-ui)!important}
+/* Do not style the protected interactive player internals. Only the known
+   outer Sleep Suite drawer controls and Breathing Bubble navigation. */
+html[data-aneira-theme] .ss-chrome :is(header,.topbar){background:var(--an-native-header)!important}
+html[data-aneira-theme] body.breathing-hub .bb-topbar{background:var(--an-native-header)!important}
+html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal) :is(button,a):not([aria-pressed=true]){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border-color:var(--an-champagne)!important;font-family:var(--an-ui)!important;
+}
+/* Native footer and header for shared workspaces and account: existing
+   positions, links and target areas are unchanged. */
+html[data-aneira-theme] .account>header{
+ background:var(--an-native-header) padding-box,var(--an-metal) border-box!important;
+ box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-theme] .account :is(.directory,.sections>details){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+ box-shadow:var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] .account[data-theme=contrast] :is(.directory,.sections>details){
+ border-color:var(--an-border)!important;
+}
+html[data-aneira-theme] .account :is(h1,h2,summary strong,.directory label){font-family:var(--an-display)!important}
+html[data-aneira-theme] .account :is(p,small,button,input,textarea,select,label,summary){font-family:var(--an-ui)!important}
+html[data-aneira-theme] .lg-fluid :is(.lg-action,.lg-percent,.lg-live-card){
+ box-shadow:var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] .lg-fluid :is(.lg-live-tab.selected,.lg-wide-create,.lg-live-fill){box-shadow:var(--an-dark-shadow)!important}
+html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content :is(.line,form,details){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;box-shadow:var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content :is(.primary,button[type=submit]):not(.danger):not([id*=delete]){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;box-shadow:var(--an-dark-shadow)!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] :is(body[data-sessions-master=hub] > main > header,body[data-sessions-master] .sm-hub-finish){
+ background:var(--an-native-header)!important;
+}
+html[data-aneira-theme] body[data-sessions-master] :is(#history-panel,#notice:not(:empty)){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border-color:var(--an-champagne)!important;
+}
+@media print{
+ html[data-aneira-theme] .pattern-luxe :is(.report-section,.metric-box,.analysis-card,.finding-lines,.activity-row){box-shadow:none!important}
+}

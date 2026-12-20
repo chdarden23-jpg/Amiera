@@ -13,10 +13,10 @@ from starlette.concurrency import run_in_threadpool
 LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEMES = frozenset(("botanical", "amethyst"))
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261220-visual-contract">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261220-luxury-polish">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
-THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode)="[^"]*"', re.I)
+THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode|surface)="[^"]*"', re.I)
 PROTECTED = ("/grief-hub", "/dv-hub", "/assessments", "/education", "/emotions", "/rcdi", "/ipsd", "/integrated-assessment", "/aneira-triggered", "/i-feel-triggered", "/recovery-studio/triggered", "/recovery-studio/affirmations", "/journal-studio")
 IMMERSIVE = ("/breathing-bubble", "/sleep-suite", "/rumination", "/rumination-hub", "/cognitive-shuffle", "/emotion-vs-logic", "/reality-check", "/recovery-studio/sleep-breathing-suite")
 ARTWORK = ("/dashboard/daily-check-in", "/dashboard/daily-checkin", "/daily-check-in", "/interactive-journaling", "/daily-reflections", "/affirmations", "/dashboard/affirmation-calibrator", "/disengagement-chamber", "/stillness-key", "/betrayal-recovery")
@@ -74,7 +74,15 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     tag = THEME_ATTR.sub(b"", match.group())
     if b"data-aneira-luxury=" not in tag.lower():
         tag = tag[:-1] + b' data-aneira-luxury="standard">'
-    tag = tag[:-1] + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}">'.encode("ascii")
+    clean=path.rstrip("/") or "/"
+    surface="standard"
+    if clean=="/" or clean=="/static/public_landing.html":surface="landing"
+    elif clean in ("/login","/static/public_login.html"):surface="login"
+    elif clean in ("/contact","/static/contact.html"):surface="contact"
+    elif prefix(clean,("/organizations","/organization")):surface="organization"
+    elif clean=="/build-your-future/index.html":surface="future"
+    elif clean=="/recovery-studio/index.html":surface="recovery-index"
+    tag = tag[:-1] + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}" data-aneira-surface="{surface}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
     if chosen in THEMES and b'aneira-luxe-diary' in body:
         for name in ("cover","open-book"):

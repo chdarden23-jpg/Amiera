@@ -38,7 +38,12 @@ def check_visual_contract(page, theme):
       check('.bb-topbar','theme');check('.bb-title','font');
       check('.ss-chrome > header,.ss-chrome > .topbar','theme');
       check('.account>header','theme');check('.account h1','font');
-      if(mode==='public'){check('h1','font');check('a[href*="/login"]','theme');}
+      check('.pattern-luxe .report-section,.pattern-luxe .metric-box,.pattern-luxe .activity-row','paper');
+      check('.pattern-luxe .am-export-actions button','theme');
+      check('.pattern-luxe h1','font');
+      if(mode==='public'){check('h1','font');check('a[href*="/login"]','theme');
+        if(['login','contact'].includes(root.dataset.aneiraSurface)){check('form','theme');check('form button[type=submit]','theme');}
+      }
       const nav=[...document.querySelectorAll('.ac-engine-brand a,.mh-extract-header>a')].filter(visible);
       for(let i=0;i<nav.length;i++)for(let j=i+1;j<nav.length;j++){
         const a=nav[i].getBoundingClientRect(),b=nav[j].getBoundingClientRect();
