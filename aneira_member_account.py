@@ -62,6 +62,7 @@ class EmailConfirm(Input):
 
 class Preferences(Input):
     theme: Literal["classic", "contrast"] | None = None
+    global_theme: Literal["botanical", "amethyst"] | None = None
     voice_enabled: bool | None = None
     style: Literal["natural", "direct", "analytical", "casual", "humorous", "reflective"] | None = None
     detail: Literal["concise", "balanced", "in_depth"] | None = None
@@ -367,7 +368,8 @@ def install_account(runtime):
     def preferences(user: int=Depends(member)):
         saved=storage.load(user,PROFILE_KIND,"appearance") or {}
         voice=freestyle_intelligence.load_preferences(storage,user)
-        return {"theme":saved.get("theme","classic"),"voice_preferences_supported":True,"conversation_preferences_supported":True,
+        from aneira_luxury_presentation import load_global_theme
+        return {"theme":saved.get("theme","classic"),"global_theme":load_global_theme(storage,user),"voice_preferences_supported":True,"conversation_preferences_supported":True,
                 "voice_enabled":voice["voice_enabled"],"style":voice["style"],"detail":voice["detail"],
                 "memory_enabled":voice["memory_enabled"],"playback_rate":voice["voice_rate"],"styles":STYLES,"details":DETAILS}
 
@@ -376,6 +378,9 @@ def install_account(runtime):
         origin(request)
         fields=p.model_dump(exclude_none=True)
         theme=fields.pop("theme",None)
+        global_theme=fields.pop("global_theme",None)
+        if global_theme:
+            storage.save(user,PROFILE_KIND,"global_theme",{"theme":global_theme})
         if "playback_rate" in fields:
             fields["voice_rate"]=fields.pop("playback_rate")
         if theme:

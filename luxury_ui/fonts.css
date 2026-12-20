@@ -1,0 +1,7 @@
+/* Authentic, locally served SIL Open Font License variable font resources.
+   Specimen family names match upstream; final display choice awaits approval. */
+@font-face{font-family:"Cormorant Garamond";src:url("fonts/cormorant-garamond.ttf") format("truetype");font-style:normal;font-weight:300 700;font-display:swap}
+@font-face{font-family:"Bodoni Moda";src:url("fonts/bodoni-moda.ttf") format("truetype");font-style:normal;font-weight:400 900;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url("fonts/playfair-display.ttf") format("truetype");font-style:normal;font-weight:400 900;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url("fonts/source-serif-4.ttf") format("truetype");font-style:normal;font-weight:200 900;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/inter.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:swap}

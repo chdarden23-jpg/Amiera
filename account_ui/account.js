@@ -349,6 +349,9 @@
     preferenceData = value;
     preferences.elements.theme.value = value.theme === 'contrast' ? 'contrast' : 'classic';
     $('account').dataset.theme = preferences.elements.theme.value;
+    const globalTheme = value.global_theme === 'amethyst' ? 'amethyst' : 'botanical';
+    preferences.elements.global_theme.value = globalTheme;
+    document.documentElement.dataset.aneiraTheme = globalTheme;
     if (value.voice_preferences_supported === true) {
       $('voice-preferences').hidden = false;
       preferences.elements.voice_enabled.checked = value.voice_enabled === true;
@@ -367,6 +370,9 @@
       $('conversation-preferences').hidden = false;
     }
   }
+  preferences.addEventListener('change', event => {
+    if (event.target.name === 'global_theme') document.documentElement.dataset.aneiraTheme = event.target.value;
+  });
   const prefsLoad = api('preferences').then(value => {
     fillPreferences(value); return value;
   }).catch(() => undefined);
@@ -377,7 +383,7 @@
   preferences.addEventListener('submit', event => {
     event.preventDefault();
     run(preferences,event.submitter,async () => {
-      const payload = {theme:preferences.elements.theme.value};
+      const payload = {theme:preferences.elements.theme.value, global_theme:preferences.elements.global_theme.value};
       if (!$('voice-preferences').hidden) {
         payload.voice_enabled = preferences.elements.voice_enabled.checked;
         payload.playback_rate = Number(preferences.elements.playback_rate.value);

@@ -36,7 +36,10 @@
 <details id="my-library"><summary><span><strong>My Library &amp; Favorites</strong><small>Access your saved journals, affirmations and more.</small></span></summary><div class="panel" id="library-panel" aria-live="polite"></div></details>
 <details id="personalization"><summary><span><strong>Personalization &amp; Preferences</strong><small>Customize your experience, voice and appearance.</small></span></summary>
 <div class="panel"><form id="preferences-form" action="" method="post">
-<label>My Account appearance<select name="theme"><option value="classic">Ivory &amp; Champagne</option><option value="contrast">High Contrast</option></select></label>
+<fieldset class="an-appearance" id="appearance"><legend>Appearance — Change Color</legend><p>Choose the color of your ANEIRA sanctuary. Your selection is saved to your account.</p><div class="an-theme-options">
+<label class="an-theme-choice"><span class="an-theme-preview" data-theme="botanical" aria-hidden="true"><strong>ANEIRA</strong><span class="an-preview-rule"></span><span class="an-preview-surface">Your daily sanctuary</span><span class="an-preview-button">Continue</span></span><span><input type="radio" name="global_theme" value="botanical" checked>Botanical Reserve</span></label>
+<label class="an-theme-choice"><span class="an-theme-preview" data-theme="amethyst" aria-hidden="true"><strong>ANEIRA</strong><span class="an-preview-rule"></span><span class="an-preview-surface">Your daily sanctuary</span><span class="an-preview-button">Continue</span></span><span><input type="radio" name="global_theme" value="amethyst">Royal Amethyst</span></label>
+</div></fieldset><label>My Account readability<select name="theme"><option value="classic">Standard</option><option value="contrast">High Contrast</option></select></label>
 <div id="voice-preferences" hidden>
 <label class="check"><input name="voice_enabled" type="checkbox">Enable voice playback</label>
 <label>Playback speed<input name="playback_rate" type="number" min=".75" max="1.2" step=".01" required></label>

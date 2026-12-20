@@ -1,0 +1,146 @@
+"""Presentation-only integration: a late same-origin stylesheet on HTML pages.
+No route, authentication, entitlement, payment, intelligence, or content changes.
+The user's global theme uses an independent existing encrypted record key.
+"""
+from __future__ import annotations
+import logging
+import re
+from pathlib import Path
+from shutil import copy2, copytree
+from starlette.requests import Request
+from starlette.concurrency import run_in_threadpool
+
+LOG = logging.getLogger(__name__)
+UI = Path(__file__).with_name("luxury_ui")
+THEMES = frozenset(("botanical", "amethyst"))
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220">'
+HTML = re.compile(rb"<html\b[^>]*>", re.I)
+HEAD = re.compile(rb"</head\s*>", re.I)
+THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode)="[^"]*"', re.I)
+PROTECTED = ("/grief-hub", "/dv-hub", "/assessments", "/education", "/emotions", "/rcdi", "/ipsd", "/integrated-assessment", "/aneira-triggered", "/i-feel-triggered")
+IMMERSIVE = ("/breathing-bubble", "/sleep-suite", "/rumination", "/cognitive-shuffle", "/emotion-vs-logic", "/reality-check", "/recovery-studio/sleep-breathing-suite")
+ARTWORK = ("/dashboard/daily-check-in", "/dashboard/daily-checkin", "/daily-check-in", "/interactive-journaling", "/daily-reflections", "/affirmations", "/dashboard/affirmation-calibrator", "/disengagement-chamber", "/stillness-key", "/betrayal-recovery")
+PUBLIC = ("/login", "/create-account", "/register", "/membership", "/contact", "/terms", "/privacy", "/terms-of-service", "/privacy-policy", "/preview")
+
+def prefix(path, choices):
+    return any(path == p or path.startswith(p + "/") for p in choices)
+
+def load_global_theme(storage, user):
+    if user is None:
+        return "botanical"
+    saved = storage.load(user, "member_account_profile", "global_theme") or {}
+    theme = saved.get("theme")
+    return theme if theme in THEMES else "botanical"
+
+def page_mode(path, body):
+    path = path.rstrip("/") or "/"
+    lower = body.lower()
+    if prefix(path, PROTECTED) or b'data-aneira-layout="dashboard-grief-hub"' in lower or b'data-aneira-layout="dv-hub-index"' in lower:
+        return "specialized"
+    if prefix(path, IMMERSIVE) or any(x in lower for x in (b'class="breathing-hub',b'id="lotusstage"',b'class="rc-master',b'id="shuffle-stage"')):
+        return "immersive"
+    if prefix(path, ARTWORK) or any(x in lower for x in (b'class="mh-exact-home',b'id="dc-locked"',b'id="am-machine"',b'data-sessions-master=',b'class="lg-stage')):
+        return "artwork"
+    if path == "/" or prefix(path, PUBLIC):
+        return "public"
+    if prefix(path, ("/my-account", "/achievement-center", "/goals", "/dashboard/toolbox-routines", "/dashboard/check-in-patterns")):
+        return "native"
+    # Unknown legacy pages inherit tokens and safe sizing, not blind palette
+    # or control overrides: their native selector audit is still required.
+    return "legacy"
+
+def decorate_html(body: bytes, path: str, theme: str) -> bytes:
+    match = HTML.search(body)
+    end = HEAD.search(body)
+    if not match or not end or match.end() >= end.start():
+        return body
+    mode = page_mode(path, body)
+    theme = theme if theme in THEMES else "botanical"
+    # Specialized tools retain their original colors irrespective of selection.
+    chosen = "protected" if mode == "specialized" else theme
+    tag = THEME_ATTR.sub(b"", match.group())
+    if b"data-aneira-luxury=" not in tag.lower():
+        tag = tag[:-1] + b' data-aneira-luxury="standard">'
+    tag = tag[:-1] + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}">'.encode("ascii")
+    body = body[:match.start()] + tag + body[match.end():]
+    if LINK not in body:
+        body = HEAD.sub(lambda m: LINK + m.group(), body, count=1)
+    return body
+
+class LuxuryHTMLMiddleware:
+    """Only transform complete, uncompressed, successful HTML GET responses.
+    Other messages, cookies, CSP and status are passed through. No body parser,
+    JavaScript rewriting, production calls, or authorization decision.
+    """
+    def __init__(self, app, storage):
+        self.app, self.storage = app, storage
+
+    async def __call__(self, scope, receive, send):
+        path = scope.get("path", "")
+        if scope["type"] != "http" or scope.get("method") != "GET" or prefix(path, ("/api", "/admin", "/static", "/member-account-static")):
+            return await self.app(scope, receive, send)
+        pending = None
+        chunks = []
+        size = 0
+        async def forward(message):
+            nonlocal pending, size
+            if message["type"] == "http.response.start":
+                headers = dict(message["headers"])
+                if (message["status"] == 200 and b"text/html" in headers.get(b"content-type", b"").lower()
+                    and not headers.get(b"content-encoding") and not headers.get(b"content-range")
+                    and b"attachment" not in headers.get(b"content-disposition",b"").lower()):
+                    pending = message
+                    return
+            if pending is None:
+                return await send(message)
+            if message["type"] != "http.response.body":
+                await send(pending)
+                pending = None
+                for old in chunks:
+                    await send(old)
+                chunks.clear()
+                return await send(message)
+            chunks.append(message)
+            size += len(message.get("body", b""))
+            # Fail open for unexpectedly large or streaming documents.
+            if size > 8 * 1024 * 1024:
+                await send(pending)
+                pending = None
+                for old in chunks:
+                    await send(old)
+                chunks.clear()
+                return
+            if message.get("more_body", False):
+                return
+            original = b"".join(x.get("body", b"") for x in chunks)
+            theme = "botanical"
+            try:
+                token = Request(scope).cookies.get("aneira_session")
+                if token:
+                    user = await run_in_threadpool(self.storage.identify, token)
+                    if user is not None:
+                        theme = await run_in_threadpool(load_global_theme, self.storage, user)
+            except Exception:
+                LOG.warning("Global appearance could not be loaded; using default")
+            body = decorate_html(original, path, theme)
+            if body != original:
+                headers = [(k,v) for k,v in pending["headers"] if k.lower() not in (b"content-length",b"etag",b"last-modified",b"cache-control")]
+                headers.extend([(b"content-length",str(len(body)).encode()),(b"cache-control",b"private, no-store")])
+                pending = {**pending, "headers":headers}
+            await send(pending)
+            pending = None
+            chunks.clear()
+            await send({"type":"http.response.body","body":body,"more_body":False})
+        # Uvicorn sends file bodies normally. Suppress pathsend optimisation so
+        # file-backed HTML gets the same injection as HTMLResponse templates.
+        adjusted = dict(scope)
+        adjusted["extensions"] = {k:v for k,v in scope.get("extensions",{}).items() if k != "http.response.pathsend"}
+        await self.app(adjusted, receive, forward)
+
+def install_luxury_presentation(app, storage, root):
+    target = Path(root) / "static" / "luxury"
+    target.mkdir(parents=True, exist_ok=True)
+    for name in ("master.css","fonts.css"):
+        copy2(UI / name, target / name)
+    copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
+    app.add_middleware(LuxuryHTMLMiddleware, storage=storage)
