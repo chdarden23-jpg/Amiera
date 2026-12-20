@@ -20,6 +20,18 @@
  }
  const tabs=[...ui.querySelectorAll("[data-ap-tab]")];
  for(const button of tabs)button.onclick=()=>tab(button.dataset.apTab);
+ const portal=document.querySelector(".ap-portal-link");
+ if(portal)portal.addEventListener("click",event=>{
+   event.preventDefault();
+   const dialog=$("am-tools");
+   if(!dialog)return;
+   tab("atelier");
+   const destination=ui.getBoundingClientRect().top-dialog.getBoundingClientRect().top
+                    +dialog.scrollTop-12;
+   dialog.scrollTo({top:destination,behavior:"auto"});
+   ui.setAttribute("tabindex","-1");
+   ui.focus({preventScroll:true});
+ });
  $("adaptive-workspace").querySelector(".ap-tabs").addEventListener("keydown",event=>{
   if(!["ArrowRight","ArrowLeft","Home","End"].includes(event.key))return;
   const i=tabs.indexOf(document.activeElement);
