@@ -15,7 +15,8 @@ for i in range(1,6):
     encoded=base64.b64encode((ROOT/"source"/"affirmation-machine-v2"/f"{i}.png").read_bytes()).decode("ascii")
     CSS=CSS.replace(f"/static/affirmation-machine-v2/{i}.png",f"data:image/png;base64,{encoded}")
 FAKE="""<script>
-window.__qa={calls:[],saved:0,tools:[]};
+window.__qa={calls:[],saved:0,tools:[],favorites:[]};
+window.fetch=async (url,options)=>{if(url.endsWith('/favorites')){window.__qa.favorites.push(JSON.parse(options.body).card_id);return new Response('{}',{status:200});}throw Error('Unexpected request');};
 window.AneiraAffirmationMachine=(()=>{
  const state={feelings:[],needs:[],desired:[]},custom={feelings:'',needs:'',desired:''};
  return {
@@ -33,7 +34,7 @@ window.AneiraAffirmationMachine=(()=>{
    {type:'standard',text:'I am making steady and measurable progress.'}
   ]};
  },
- async saveDeck(){window.__qa.saved++;return {saved:true};},
+ async saveDeck(){window.__qa.saved++;return {id:"saved-deck",cards:[{type:"reality"},{type:"mantra"},{type:"standard"}]};},
  openResults(i){window.__qa.tools.push(i);}
  };
 })();
@@ -52,6 +53,8 @@ with sync_playwright() as p:
         assert page.locator(".am-v2-moods button").count()==9
         assert page.locator(".am-v2-goals button").count()==7
         assert page.locator("svg").count()==0
+        assert page.locator(".am-v2-tools-open,.am-v2-crest").count()==0
+        assert not page.locator("#am-tools").evaluate("(el)=>el.open")
         page.get_by_role("button",name="Anxious",exact=True).click()
         if label=="iphone-390":page.screenshot(path=str(out/"emotional-state.png"))
         page.locator(".am-v2-next").click()
@@ -93,6 +96,10 @@ with sync_playwright() as p:
             page.get_by_role("button",name="Save Set").click()
             page.wait_for_function("window.__qa.saved===1")
             page.get_by_role("button",name="Add to Favorites").click()
+            page.wait_for_function("window.__qa.favorites.length===3")
+            assert not page.locator("#am-tools").evaluate("(el)=>el.open")
+            assert page.evaluate("window.__qa.favorites")==["saved-deck:reality","saved-deck:mantra","saved-deck:standard"]
+            page.locator(".am-v2-card").first.click()
             assert page.locator("#am-tools").evaluate("(el)=>el.open")
             page.locator("#am-tools-close").click()
         reports.append({"viewport":label,"size":[w,h],"scroll":qa["scroll"],"board":qa["board"],"errors":errors})

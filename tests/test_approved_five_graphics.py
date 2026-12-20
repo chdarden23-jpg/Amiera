@@ -85,3 +85,15 @@ def test_missing_or_changed_binary_fails_closed(tmp_path):
     p.write_bytes(p.read_bytes() + b"\0")
     with pytest.raises(ValueError, match="source differs"):
         verify(root)
+
+
+def test_machine_does_not_expose_duplicate_questionnaire_controls():
+    markup = (ROOT / "affirmation_machine_ui" / "approved_v2.html").read_text()
+    script = (ROOT / "affirmation_machine_ui" / "approved_v2.js").read_text()
+    assert "All Options" not in markup
+    assert "am-v2-tools-open" not in markup
+    assert "am-v2-crest" not in markup
+    assert "oldForm.hidden=true" in script
+    assert "oldForm.inert=true" in script
+    assert "stage!==5" in script
+    assert "favoriteSet()" in script
