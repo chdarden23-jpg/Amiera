@@ -62,7 +62,7 @@ class BreathingEngineRepairTests(unittest.TestCase):
             "static/audio/breathing-affirmations/safety-1.mp3",
         ]
         old = {p: hashlib.sha256((self.root / p).read_bytes()).hexdigest() for p in files}
-        self.installer(self.root)
+        type(self).installer(self.root)
         new = {p: hashlib.sha256((self.root / p).read_bytes()).hexdigest() for p in files}
         self.assertEqual(old, new)
 
