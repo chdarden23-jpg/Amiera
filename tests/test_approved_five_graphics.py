@@ -53,35 +53,25 @@ def test_no_regenerated_artwork_and_no_clipped_vault_or_print(tmp_path):
     assert rendered.count("approved_v2.css") == 1
 
 
-def test_production_waits_for_real_existing_provider_and_preserves_old_page(tmp_path, monkeypatch):
-    import aneira_affirmation_graphical_v2 as bridge
-    root = fresh_root(tmp_path)
-    html = root / "dashboard" / "affirmation_calibrator.html"
-    before = html.read_bytes()
+def test_production_activates_checkout_art_in_separate_runtime(tmp_path, monkeypatch):
+    from aneira_affirmation_machine import install_affirmation_machine
+    runtime = tmp_path / "extracted-runtime"
+    (runtime / "dashboard").mkdir(parents=True)
+    html = runtime / "dashboard" / "affirmation_calibrator.html"
+    copyfile(ROOT / "unified_affirmation_ui" / "index.html", html)
     monkeypatch.setenv("RENDER_SERVICE_ID", "srv-db5j8najnfac73amo9i0")
-    events = []
-    app = SimpleNamespace(router=SimpleNamespace(on_startup=events))
-    class RunImmediately:
-        def __init__(self, target, **kwargs):
-            self.target = target
-        def start(self):
-            self.target()
-    monkeypatch.setattr(bridge, "Thread", RunImmediately)
     def unavailable(*args):
-        raise RuntimeError("Simulated provider unavailability")
-    install_affirmation_machine_v2(root, app, unavailable)
-    assert html.read_bytes() == before
-    assert len(events) == 1
-    events.pop()()
-    assert html.read_bytes() == before
-    def provider(inputs, prior, checkin):
-        assert inputs["feelings"] and inputs["needs"] and inputs["desired"]
-        assert prior == [] and checkin is None
-        return [{"type": t, "text": "Valid synthetic card."} for t in ("reality", "mantra", "standard")]
-    install_affirmation_machine_v2(root, app, provider)
-    events.pop()()
-    assert "id=\"am-v2\"" in html.read_text()
-    assert (root / "static" / "affirmation-machine-v2" / "release-ready.json").exists()
+        raise AssertionError("Artwork installation must not consume a provider request")
+    install_affirmation_machine(runtime, verify_live=unavailable)
+    rendered = html.read_text()
+    assert 'id="am-v2"' in rendered
+    assert 'id="am-machine"' not in rendered
+    assert "/static/affirmation-machine/" not in rendered
+    public = runtime / "static" / "affirmation-machine-v2"
+    for i in range(1, 6):
+        assert (public / f"{i}.png").read_bytes() == (ROOT / "source" / "affirmation-machine-v2" / f"{i}.png").read_bytes()
+    assert json.loads((public / "release-ready.json").read_text())["active"]
+    assert not (runtime / "static" / "affirmation-machine").exists()
 
 
 def test_missing_or_changed_binary_fails_closed(tmp_path):

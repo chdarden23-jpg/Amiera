@@ -60,3 +60,8 @@ html:has(#am-v2) body{background:#edae1d!important;color:#113b2a}
 #am-tools .am-close{display:block;position:sticky;top:0;z-index:12;margin:0 0 9px auto;border:1px solid #cc9844;border-radius:999px;padding:9px 18px;background:linear-gradient(160deg,#fff6d9,#dba64c);color:#16432d;font:700 15px Georgia,serif;cursor:pointer}
 .am-v2-board.am-v2-transition::after{content:"";position:absolute;inset:13.93229167% 0 18.9453125%;pointer-events:none;background:#fff9d9;opacity:0;z-index:3;animation:am-question-in .21s ease-out both}
 @keyframes am-question-in{from{opacity:.12}to{opacity:0}}
+
+/* Existing full three-axis selections, Vault and print controls remain accessible. */
+.am-v2-tools-open{position:absolute;left:24%;right:24%;bottom:9%;z-index:8;min-height:34px;border:1px solid #d3a151;border-radius:999px;background:linear-gradient(155deg,#fff1c9,#c89949);color:#163e2b;font:600 clamp(11px,3.1cqw,20px)/1.1 Georgia,serif;cursor:pointer;padding:4px 8px}
+#am-v2[data-state="4"] .am-v2-tools-open{display:none}
+@media(prefers-reduced-motion:reduce){.am-v2-card{opacity:1!important}}
