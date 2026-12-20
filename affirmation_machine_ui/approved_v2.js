@@ -23,16 +23,25 @@
    rect(b,...geometry);if(fn)b.addEventListener("click",fn);parent.appendChild(b);return b;
  }
  const engineReady=()=>Boolean(machine()&&machine().catalog()&&typeof machine().generate==="function");
- function clearOldSelections(){
-   const m=machine();if(!m)return;
-   for(const k of ["feelings","needs","desired"])for(const old of m.values(k)||[])m.toggle(k,old);
- }
+ const bridgeText={};
  function prepareInputs(){
-   const m=machine();clearOldSelections();
+   const m=machine();
    const extra=input.value.trim();
-   m.setCustom("feelings","My current emotional state is "+(moodMap[mood]||mood)+".");
-   m.setCustom("needs","My goal today is "+goal+"."+(extra?" Personal intention: "+extra:""));
-   m.setCustom("desired","I want to feel "+(goalMap[goal]||goal)+" as I work toward "+goal+".");
+   const generated={
+     feelings:"My current emotional state is "+(moodMap[mood]||mood)+".",
+     needs:"My goal today is "+goal+"."+(extra?" Personal intention: "+extra:""),
+     desired:"I want to feel "+(goalMap[goal]||goal)+" as I work toward "+goal+"."
+   };
+   // Preserve all existing native choices and user-authored answers.
+   // Replace only this bridge's preceding text during regeneration.
+   const nextText={};
+   for(const key of Object.keys(generated)){
+     const current=m.custom(key).trim(),previous=bridgeText[key]||"";
+     const custom=previous&&current.endsWith(previous)?current.slice(0,-previous.length).trim():current;
+     nextText[key]=[custom,generated[key]].filter(Boolean).join(" ");
+     if(nextText[key].length>350)throw Error("Your "+key+" answer is too long. Edit your custom answer in All Options or shorten your intention.");
+   }
+   for(const key of Object.keys(nextText)){m.setCustom(key,nextText[key]);bridgeText[key]=generated[key];}
  }
  function paintMoods(){
    moodHost.replaceChildren();
@@ -120,6 +129,7 @@
  });
  back.addEventListener("click",()=>{if(!busy&&stage===2)show(1);else if(!busy&&stage===3)show(2)});
  root.querySelector(".am-v2-crest").addEventListener("click",()=>openTools());
+ root.querySelector(".am-v2-tools-open").addEventListener("click",()=>openTools());
  root.querySelector(".am-v2-retry").addEventListener("click",()=>void generate());
  root.querySelector(".am-v2-edit").addEventListener("click",()=>show(3));
  input.addEventListener("input",()=>{count.textContent=input.value.length+" / 280"});

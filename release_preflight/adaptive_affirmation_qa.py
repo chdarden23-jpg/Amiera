@@ -133,9 +133,9 @@ def run():
                             page=ctx.new_page();errors=[]
                             page.on("pageerror",lambda err:errors.append(str(err)))
                             page.goto(url+"/affirmations",wait_until="domcontentloaded")
-                            page.wait_for_selector("#am-machine")
-                            assert page.locator(".am-card").count()==3
-                            btn=page.locator(".am-tools-open")
+                            page.wait_for_selector("#am-v2")
+                            assert page.locator("#am-machine").count()==0
+                            btn=page.locator(".am-v2-tools-open")
                             btn.click()
                             page.locator("#am-tools[open]").wait_for()
                             page.locator("#adaptive-workspace").wait_for(state="attached")
