@@ -78,6 +78,16 @@
   printDeck(){printCards(session?.cards||[]);},
   getSession:()=>session?{id:session.id,cards:session.cards.map(c=>({...c}))}:null,
   getVault:()=>vault.map(c=>({...c})),
+  async playPersonalOnce(volume=0.8){
+    if(!recordedURL)throw Error("Record your personal voice in the Affirmation Machine first.");
+    const audio=new Audio(recordedURL);
+    audio.volume=Math.max(0,Math.min(1,Number(volume)||0));
+    return new Promise((resolve,reject)=>{
+      audio.onended=()=>{audio.removeAttribute("src");resolve();};
+      audio.onerror=()=>reject(Error("Personal recording could not be replayed."));
+      audio.play().catch(reject);
+    });
+  },
   refreshVault:loadVault,
   printCards,
   downloadCollection,
