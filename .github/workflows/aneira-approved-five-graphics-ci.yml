@@ -16,6 +16,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
+      - name: Install application and verification dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run targeted five-screen and existing intelligence regression tests
+        run: python -m pytest -q tests/test_approved_five_graphics.py tests/test_affirmation_machine_art.py tests/test_adaptive_affirmations.py tests/test_unified_affirmations.py
       - name: Check Python bridge, existing provider and unchanged files
         run: |
           python -m py_compile aneira_affirmation_machine.py aneira_affirmation_graphical_v2.py release_preflight/verify_approved_five_graphics.py
