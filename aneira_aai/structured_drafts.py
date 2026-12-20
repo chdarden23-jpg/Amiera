@@ -15,8 +15,10 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, ConfigDict
 
 from .structured_planning import generate, validate_response, InvalidPlan, PlanningUnavailable
-from .approval import approve_draft, save_draft_revision
+from .approval import approve_draft, save_draft_revision, transaction
+from .ai_usage import provider_call, usage_scope, record_success, summary
 from .goal_research import automatic_research
+from .workload_intelligence import assess_workload, explicit_daily_minutes
 
 KIND = "dashboard_goal_achievement_draft"
 
@@ -25,11 +27,12 @@ def gemini_provider(system: str, member_data: str) -> str:
     # Identical underlying call used by aneira_reality_check_engine._generate.
     # Keep prompts, storage, and member context independent of other tools.
     from interactive_journal_engine import _generate_journal_payload
-    data = _generate_journal_payload({
+    stage = "independent_review" if "CURRENT ROLE: strategic quality reviewer" in system else "planning_or_synthesis"
+    data = provider_call(_generate_journal_payload,{
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": member_data}]}],
         "generationConfig": {"temperature": 0.25, "responseMimeType": "application/json"},
-    }, timeout=25, retry=False)
+    }, stage=stage, timeout=25, retry=False)
     candidates = data.get("candidates") or []
     if not candidates:
         raise PlanningUnavailable("No Gemini planning response.")
@@ -110,7 +113,8 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
                 report=automatic_research(topics)
                 row["public_research"]=report
                 return report
-            return generate(gemini_provider, goal=row["goal"], answers=row["answers"],
+            with usage_scope(storage,uid,"strategic_revision" if revision is not None else "goal_planning"):
+                return generate(gemini_provider, goal=row["goal"], answers=row["answers"],
                             routines=routines, checkin=checkin,
                             checkin_authorized=row["checkin_opt_in"], today=date.today(),
                             prior={**row["response"],"saved_research":row.get("research_library",[])} if row.get("response") else None, revision=revision if revision is not None else row.get("member_revision"),
@@ -127,6 +131,10 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
                 "generation_source": "gemini", "response": visible,
                 "approved_goal_id":row.get("approved_goal_id"), "research_library":row.get("research_library",[])}
 
+    @router.get("/api/achievement/ai-usage")
+    def member_usage(request:Request):
+        return summary(storage,member(request))
+
     @router.post("/api/achievement/goals/draft")
     def start(payload: DraftInput, request: Request):
         uid = member(request)
@@ -140,7 +148,10 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
                "local_date": payload.local_date.isoformat(), "checkin_opt_in": payload.checkin_opt_in,
                "answers": {}, "version": 1}
         row["response"] = calculate(uid, row)
-        storage.save(uid, KIND, draft_id, row)
+        with transaction(storage,uid) as tx:
+            tx.put(KIND,draft_id,row)
+            if row["response"].get("status")=="proposal":
+                record_success(tx,"new_goals",draft_id)
         return response(draft_id, row)
 
     @router.get("/api/achievement/goals/draft/{draft_id}")
@@ -200,7 +211,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             raise HTTPException(422, "Enter the change you want.")
         updated = {**row, "version": row["version"] + 1, "member_revision": payload.revision.strip()}
         updated["response"] = calculate(uid, updated, payload.revision.strip())
-        save_draft_revision(storage, uid, draft_id, payload.version, updated)
+        save_draft_revision(storage, uid, draft_id, payload.version, updated,usage_category="strategic_revisions")
         return response(draft_id, updated)
 
     # A proposed revision is separate from the member's saved draft.
@@ -227,7 +238,8 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             raise HTTPException(422, "These changes conflict with a deadline, dependency, or plan requirement. Review the selection.") from exc
         if validated["status"] != "proposal":
             raise HTTPException(422, "A complete proposal is required.")
-        return {**proposal, **validated}
+        return {**proposal, **validated,
+                "workload_assessment":assess_workload(validated,date.today(),explicit_daily_minutes(row["goal"],row["answers"]))}
 
     @router.post("/api/achievement/goals/draft/{draft_id}/refinement")
     def refinement(draft_id: str, payload: DraftRevision, request: Request):
@@ -244,7 +256,11 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         if not changes:
             return {"changes": {}, "version": row["version"]}
         token = uuid.uuid4().hex
-        storage.save(uid, "dashboard_goal_draft_refinement", token, {"scope":"mainstream","draft_id":draft_id,"version":row["version"],"changes":changes})
+        with transaction(storage,uid) as tx:
+            tx.put("dashboard_goal_draft_refinement", token, {"scope":"mainstream","draft_id":draft_id,"version":row["version"],"changes":changes})
+            import hashlib
+            key=f"{draft_id}:{row['version']}:"+hashlib.sha256(payload.revision.strip().encode()).hexdigest()
+            record_success(tx,"strategic_revisions",key)
         return {"id":token,"changes":changes,"version":row["version"]}
 
     @router.post("/api/achievement/goals/draft/{draft_id}/apply-refinement")

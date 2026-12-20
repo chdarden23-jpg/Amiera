@@ -15,6 +15,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Callable, Mapping, Any
 from .goal_research import analysis_report
 from .goal_cognition import intake_receipt, COGNITIVE_DIRECTIVE
+from .workload_intelligence import explicit_objectives, explicit_daily_minutes, assess_workload
 
 
 class InvalidPlan(ValueError):
@@ -297,7 +298,7 @@ logger = logging.getLogger(__name__)
 
 # A narrow, deterministic feasibility check: use explicit quantity/time evidence only.
 # No user facts, conversions or financial assumptions are manufactured.
-def evidence_ledger(goal, answers):
+def evidence_ledger(goal, answers, today=None):
     text = "\n".join([goal] + [v.split("\nMember answer: ", 1)[-1] for v in answers.values()])
     rates = []
     pattern = r"(?i)\b(\d[\d,]*(?:\.\d+)?)\s*(k|thousand)?\s+(subscribers|customers|users|sales|signups|sign-ups|orders|applications)\b.{0,60}?\b(?:within|in|over|during|per)\s+(?:the\s+)?(?:next\s+)?(\d+)\s+days?\b"
@@ -310,7 +311,11 @@ def evidence_ledger(goal, answers):
             rates.append({"stated_target": str(amount), "unit": m[3].lower(), "days": days,
                           "daily_rate_if_incremental_or_zero_baseline": str((amount / days).quantize(Decimal("0.01"))),
                           "condition": "If target is incremental or starting count is zero; otherwise use remaining target minus verified baseline."})
+    for row in explicit_objectives(goal,today):
+        matching=next((r for r in rates if r["unit"]==row["unit"] and Decimal(r["stated_target"])==Decimal(row["stated_target"])),None)
+        if matching is None:rates.append(row)
     return {"stated_objective": goal, "explicit_target_rates": rates,
+            "explicit_daily_available_minutes":explicit_daily_minutes(goal,answers),
             "unverified_capacity_and_market_assumptions": "Unknown unless explicitly supplied."}
 
 def _normalize_shape(raw):
@@ -397,7 +402,7 @@ def generate(provider: Callable[[str, str], str], *, goal: str,
              "checkin":selected,"checkin_usage":"Scheduling capacity only; never redefine the objective.",
              "current_date":today.isoformat(),"prior_validated_response":prior,"member_revision":revision,
              "cognitive_intake":intake_receipt(goal,clean_answers,revision),
-             "evidence_ledger":evidence_ledger(goal,clean_answers),
+             "evidence_ledger":evidence_ledger(goal,clean_answers,today),
              "public_research":research or {"status":"not_requested","sources":[]},
              "native_analysis":analysis_report(analytical_inputs,clean_answers)}
     owned={r["id"] for r in clean_routines}
@@ -428,9 +433,11 @@ def generate(provider: Callable[[str, str], str], *, goal: str,
             if result["status"]=="proposal":
                 for target in context["evidence_ledger"]["explicit_target_rates"]:
                     unit=target["unit"].casefold().rstrip("s")
-                    metrics=[m for m in result["measurements"] if unit in (m.get("name","")+" "+m.get("unit","")).casefold() and m.get("kind")=="increase"]
+                    aliases=(unit,"dollar","$") if unit=="usd" else (unit,)
+                    metrics=[m for m in result["measurements"] if any(u in (m.get("name","")+" "+m.get("unit","")).casefold() for u in aliases) and m.get("kind") in ("increase","duration","frequency","quality")]
                     if not any(number(m.get("target")) is not None and number(m.get("target"))>=Decimal(target["stated_target"]) for m in metrics):
                         raise InvalidPlan("explicit member target omitted or reduced")
+                result["workload_assessment"]=assess_workload(result,today,context["evidence_ledger"]["explicit_daily_available_minutes"])
                 referenced=set(re.findall(r"\[(E\d+)\]",json.dumps(result,ensure_ascii=False)))
                 if referenced-available_ids:raise InvalidPlan("unsupported research citation ID")
         except (InvalidPlan,TypeError,KeyError,AttributeError,ArithmeticError) as exc:
@@ -461,8 +468,9 @@ def generate(provider: Callable[[str, str], str], *, goal: str,
             researched=True
         if review:
             # Attach only host-computed reports, never model-supplied metadata.
-            result["evidence_report"]={"public_research":context["public_research"],"native_analysis":context["native_analysis"],"target_requirements":context["evidence_ledger"]["explicit_target_rates"]}
+            result["evidence_report"]={"public_research":context["public_research"],"native_analysis":context["native_analysis"],"target_requirements":context["evidence_ledger"]["explicit_target_rates"],"workload_assessment":result["workload_assessment"]}
             return result
+        context["workload_assessment"]=result["workload_assessment"]
         review=True
         attempt_context={**context,"review_required":True,"candidate_plan":result,
                          "instruction":"Act as a separate strategic quality reviewer. Challenge objective alignment, unsupported psychological or commercial assumptions, practicality, causal ordering, feasibility math, specific deliverables, and duplication. Return a complete corrected proposal in the original schema, or focused questions only when critical unknowns prevent a useful plan. Do not simply paraphrase the candidate."}
