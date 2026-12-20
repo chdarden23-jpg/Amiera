@@ -1,0 +1,35 @@
+name: ANEIRA exact phone viewport acceptance
+on:
+  push:
+    branches: ['repair/aneira-final-mobile-luxury-20261220']
+permissions: {contents: read}
+jobs:
+  phone:
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [botanical, amethyst]
+        width: [375, 390]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -r requirements.txt playwright
+      - run: python -m playwright install chromium
+      - run: python luxury_ui/qa.py --repo . --out phone-qa --candidate --home-only --theme "${{ matrix.theme }}" --viewport "${{ matrix.width }}"
+      - run: |
+          python - <<'PY'
+          import json
+          r=json.load(open('phone-qa/register.json'))
+          a=[x for x in r['browser'] if x.get('path')=='/dashboard/']
+          assert a and all(x.get('home_single_screen') and x.get('pass') for x in a),a
+          print('PASS exact single screen homepage with ten links, all text and footer')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-${{ matrix.theme }}-${{ matrix.width }}
+          path: phone-qa/
+          retention-days: 7
