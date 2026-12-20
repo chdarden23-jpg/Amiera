@@ -26,9 +26,13 @@
    const dialog=$("am-tools");
    if(!dialog)return;
    tab("atelier");
-   const destination=ui.getBoundingClientRect().top-dialog.getBoundingClientRect().top
-                    +dialog.scrollTop-12;
-   dialog.scrollTo({top:destination,behavior:"auto"});
+   // The inherited mobile tool owns a nested 100dvh scroll container.
+   // Scroll its real overflow owner; scrolling the outer dialog only moves
+   // a few pixels and leaves the Atelier inaccessible on mobile devices.
+   const scrollOwner=ui.closest(".unified-app") || dialog;
+   const destination=ui.getBoundingClientRect().top-scrollOwner.getBoundingClientRect().top
+                    +scrollOwner.scrollTop-12;
+   scrollOwner.scrollTo({top:destination,behavior:"auto"});
    ui.setAttribute("tabindex","-1");
    ui.focus({preventScroll:true});
  });
