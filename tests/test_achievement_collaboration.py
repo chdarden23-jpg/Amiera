@@ -56,7 +56,11 @@ def test_refinement_daily_preview_research_and_export(tmp_path):
     assert revised["response"]["new_routines"][0]["steps"]==["Review progress","Record results"]
     assert not storage.list_records("one","dashboard_goal")
     report={"sources":[{"title":"Example public source","url":"https://example.org/","text":"Test source","kind":"Discovery lead"}],"limitations":["Test fixture"],"grounded_discovery_leads":[]}
-    with patch("aneira_aai.structured_drafts.gemini_provider",lambda *_:'{"topics":["public savings guidance"]}'),patch("aneira_aai.structured_drafts.automatic_research",lambda _:report):
+    def research_fixture(topics, *, question):
+        assert topics==["public savings guidance"]
+        assert question=="Find savings information"
+        return report
+    with patch("aneira_aai.structured_drafts.gemini_provider",lambda *_:'{"topics":["public savings guidance"]}'),patch("aneira_aai.structured_drafts.automatic_research",research_fixture):
         revised=ok(post(path+"/research-library",{"version":3,"revision":"Find savings information"}))
     assert revised["version"]==4
     assert revised["research_library"][0]["report"]==report
