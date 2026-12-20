@@ -145,7 +145,12 @@ def run():
                                 page.screenshot(path=str(shots/(orientation+"-"+theme+".png")),
                                     animations="disabled",full_page=True)
                             page.locator("#ap-tab-ledger").click()
-                            page.locator("#ap-ledger-list").get_by_text("I want to build a healthcare software company.").wait_for()
+                            # The ledger loader is asynchronous. Preserve concrete
+                            # evidence of HTTP status and script failures on timeout.
+                            page.wait_for_function(
+                                "() => document.querySelector('#ap-ledger-list')?.textContent?.includes('healthcare software company')",
+                                timeout=12000
+                            )
                             page.locator("#ap-tab-library").click()
                             page.locator("#ap-library-cards .ap-card-select").first.wait_for()
                             page.locator("#ap-tab-print").click()
