@@ -147,8 +147,13 @@ def run():
                             # Capture the actual new Atelier in view, reached
                             # through the customer-visible luxury entry link.
                             page.locator(".ap-portal-link").click()
-                            page.locator("#ap-title").scroll_into_view_if_needed()
                             page.wait_for_timeout(120)
+                            gap=page.evaluate("""() => {
+                               const d=document.getElementById('am-tools');
+                               const w=document.getElementById('adaptive-workspace');
+                               return w.getBoundingClientRect().top - d.getBoundingClientRect().top;
+                            }""")
+                            assert -36 <= gap <= 65, ("Atelier portal must actually reveal workspace", gap)
                             for theme in ("botanical","royal-amethyst"):
                                 page.evaluate("(theme)=>document.documentElement.dataset.aneiraTheme=theme",theme)
                                 page.screenshot(path=str(shots/("atelier-"+orientation+"-"+theme+".png")),
