@@ -254,7 +254,8 @@ def enforce_shaping_rules(cards, inputs, plan):
         if re.fullmatch(r"I am (?:strong|worthy|powerful|beautiful|enough|amazing)(?:[, ]+(?:and )?(?:strong|worthy|powerful|beautiful|enough|amazing))*[.!]?",text,re.I):
             raise ValueError("generic self-praise")
     for card in cards:
-        validate_personal_declaration(card["text"], card["type"], inputs)
+        if "type" in card:
+            validate_personal_declaration(card["text"], card["type"], inputs)
     if not relevant_domains(cards,inputs):
         raise ValueError("misaligned with member's stated objective")
     if "rest_without_earning" in plan["bridges"] and any(re.search(
