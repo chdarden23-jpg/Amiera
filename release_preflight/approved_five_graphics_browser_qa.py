@@ -1,0 +1,93 @@
+"""Browser exercise of the exact GitHub-integrated five-screen art.
+
+The browser engine is synthetic; separately test the real configured Gemini
+provider before enabling ANEIRA's production presentation.
+"""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import base64, json
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[1]
+HTML=(ROOT/"affirmation_machine_ui"/"approved_v2.html").read_text()
+CSS=(ROOT/"affirmation_machine_ui"/"approved_v2.css").read_text()
+JS=(ROOT/"affirmation_machine_ui"/"approved_v2.js").read_text()
+for i in range(1,6):
+    encoded=base64.b64encode((ROOT/"source"/"affirmation-machine-v2"/f"{i}.png").read_bytes()).decode("ascii")
+    CSS=CSS.replace(f"/static/affirmation-machine-v2/{i}.png",f"data:image/png;base64,{encoded}")
+FAKE="""<script>
+window.__qa={calls:[],saved:0,tools:[]};
+window.AneiraAffirmationMachine=(()=>{
+ const state={feelings:[],needs:[],desired:[]},custom={feelings:'',needs:'',desired:''};
+ return {
+ catalog(){return {feelings:['Anxious'],needs:['Clarity'],desired:['Focused']};},
+ values:k=>state[k],
+ toggle(k,v){if(state[k].includes(v))state[k].splice(state[k].indexOf(v),1);else state[k].push(v);},
+ custom:k=>custom[k],
+ setCustom(k,v){custom[k]=v},
+ async generate(){
+  window.__qa.calls.push({custom:{...custom}});
+  await new Promise(resolve=>setTimeout(resolve,700));
+  return {id:'qa-only',cards:[
+   {type:'reality',text:'I am capable of making deliberate decisions.'},
+   {type:'mantra',text:'I am ready to take the next meaningful step.'},
+   {type:'standard',text:'I am making steady and measurable progress.'}
+  ]};
+ },
+ async saveDeck(){window.__qa.saved++;return {saved:true};},
+ openResults(i){window.__qa.tools.push(i);}
+ };
+})();
+</script>"""
+doc=f'<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>{CSS}</style></head><body>{HTML}<dialog id="am-tools"><button id="am-tools-close" type="button">Close</button><h2>Vault</h2></dialog>{FAKE}<script>{JS}</script></body></html>'
+reports=[]
+out=ROOT/"qa-artifacts"/"five-graphics";out.mkdir(parents=True,exist_ok=True)
+with sync_playwright() as p:
+    browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
+    for label,w,h in (("iphone-390",390,844),("iphone-375",375,812),("iphone-se",375,667),("landscape",812,375),("tablet",768,1024),("desktop",1440,900)):
+        page=browser.new_page(viewport={"width":w,"height":h},device_scale_factor=1,has_touch=True)
+        errors=[]
+        page.on("pageerror",lambda e: errors.append(str(e)))
+        page.set_content(doc,wait_until="load")
+        assert page.locator("#am-v2").get_attribute("data-state")=="1"
+        assert page.locator(".am-v2-moods button").count()==9
+        assert page.locator(".am-v2-goals button").count()==7
+        assert page.locator("svg").count()==0
+        page.get_by_role("button",name="Anxious",exact=True).click()
+        if label=="iphone-390":page.screenshot(path=str(out/"emotional-state.png"))
+        page.locator(".am-v2-next").click()
+        assert page.locator("#am-v2").get_attribute("data-state")=="2"
+        page.get_by_role("button",name="Growth & Transformation").click()
+        if label=="iphone-390":page.screenshot(path=str(out/"goal-alignment.png"))
+        page.locator(".am-v2-next").click()
+        assert page.locator("#am-v2").get_attribute("data-state")=="3"
+        page.locator("#am-v2-input").fill("I will finish my book this year.")
+        if label=="iphone-390":page.screenshot(path=str(out/"custom-intention.png"))
+        page.locator(".am-v2-next").click()
+        page.wait_for_selector('#am-v2[data-state="4"]',timeout=5000)
+        if label=="iphone-390":page.screenshot(path=str(out/"processing.png"))
+        page.wait_for_selector('#am-v2[data-state="5"]',timeout=10000)
+        if label=="iphone-390":page.screenshot(path=str(out/"results.png"))
+        qa=page.evaluate("""() => ({
+          state:document.querySelector('#am-v2').dataset.state,
+          scroll:document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1,
+          board:(()=>{let r=document.querySelector('.am-v2-board').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})(),
+          cards:[...document.querySelectorAll('.am-v2-card span')].map(x=>x.textContent),
+          calls:window.__qa.calls
+        })""")
+        assert qa["state"]=="5" and len(qa["cards"])==3,(label,qa)
+        assert not qa["scroll"],(label,qa["board"])
+        assert "Anxious" in qa["calls"][0]["custom"]["feelings"],label
+        assert "Growth & Transformation" in qa["calls"][0]["custom"]["needs"],label
+        assert "finish my book" in qa["calls"][0]["custom"]["needs"],label
+        assert not errors,(label,errors)
+        if label=="iphone-390":
+            page.get_by_role("button",name="Save Set").click()
+            page.wait_for_function("window.__qa.saved===1")
+            page.get_by_role("button",name="Add to Favorites").click()
+            assert page.locator("#am-tools").evaluate("(el)=>el.open")
+            page.locator("#am-tools-close").click()
+        reports.append({"viewport":label,"size":[w,h],"scroll":qa["scroll"],"board":qa["board"],"errors":errors})
+        page.close()
+    browser.close()
+(out/"qa.json").write_text(json.dumps(reports,indent=2))
+print("PASS real Chromium five stages x six sizes, safe-area no scrolling, dynamic engine values, result texts, Vault, zero JS errors")

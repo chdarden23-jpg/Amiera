@@ -136,6 +136,11 @@ def prepare_graphics(target):
         save(tile,f"card-{i}")
 
 def install_affirmation_machine(root, app=None, verify_live=None):
+    # Exact source PNGs opt in to the owner-approved five-screen presentation.
+    # Without them the fully operational original machine is retained.
+    if all((Path(root) / "source" / "affirmation-machine-v2" / f"{i}.png").is_file() for i in range(1, 6)):
+        from aneira_affirmation_graphical_v2 import install_affirmation_machine_v2
+        return install_affirmation_machine_v2(root, app, verify_live)
     root=Path(root)
     content=root/"static"/"affirmation-machine"
     prepare_graphics(content)
