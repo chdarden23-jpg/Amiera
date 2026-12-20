@@ -22,7 +22,7 @@ EXTRA_RULES = {
         "existing_strength": r"hopeful|proud|grateful|excited|inspired|motivated|determined|joyful|relieved|confident|optimistic",
     },
     "needs": {
-        "worth_or_validation": r"respect|dignity|recognition|feel seen|appreciat(?:ed|ion)|worth|authenticity",
+        "worth_or_validation": r"respect|dignity|recognition|feel seen|appreciat(?:ed|ion)|worth|authenticity|reassurance|validation|encouragement",
         "self_direction": r"clarity|direction|decid(?:e|ing)|discipline|focus|boundar(?:y|ies)|agency|control|initiative|leadership",
         "rest_or_stability": r"rest|recover|sleep|steady|calm|peace|stability|safety",
         "connection": r"connect(?:ion)?|support|belong(?:ing)?|love|friendship",
@@ -136,7 +136,7 @@ def semantic_repetition(a: str, b: str, lexical=None, legacy=None) -> bool:
                         float(legacy(a,b)) if legacy else overlap)
     if sa and sb:
         shared=len(sa&sb)/len(sa|sb)
-        if shared >= .67 and (len(sa&sb)>=2 or overlap>=.25 or len(ca&cb)>=2):
+        if (shared >= .67 and (len(sa&sb)>=2 or overlap>=.25 or len(ca&cb)>=2)) or (shared>=.3 and overlap>=.2 and len(ca&cb)>=2):
             return True
         if not sa&sb:
             return lexical_score>=.92 and overlap>=.85
