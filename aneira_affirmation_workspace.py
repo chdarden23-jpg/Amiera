@@ -284,7 +284,9 @@ def install_workspace(app,root):
         try:enforce_shaping_rules(cards,session.get("inputs",{}),{"bridges":{}})
         except ValueError:raise HTTPException(422,"Deck did not pass the affirmation quality check.") from None
         previous=[d for d in _list(member,"deck") if d.get("calibration_id")==p.calibration_id]
-        if previous:return previous[0]
+        if previous and previous[0]["cards"]==cards:return previous[0]
+        # A deliberate refinement creates a new complete deck version and
+        # never overwrites the original member-approved declarations.
         return _put(member,"deck",{"title":p.title.strip(),"calibration_id":p.calibration_id,
                     "cards":cards})
 
