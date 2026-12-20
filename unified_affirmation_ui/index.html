@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-aneira-luxury="affirmations" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F7F1E7"><meta name="robots" content="noindex,nofollow"><title>Affirmations | ANEIRA</title><link rel="stylesheet" href="/dashboard/affirmation-intelligence.css"><script src="/dashboard/affirmation-intelligence.js" defer></script><link rel="stylesheet" href="/static/aneira_responsive.css?v=botanical-20261220"></head>
+<html data-aneira-luxury="affirmations" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F7F1E7"><meta name="robots" content="noindex,nofollow"><title>Affirmations | ANEIRA</title><link rel="stylesheet" href="/dashboard/affirmation-intelligence.css"><script src="/dashboard/affirmation-intelligence.js" defer></script><script src="/dashboard/affirmation_workspace.js" defer></script><link rel="stylesheet" href="/static/aneira_responsive.css?v=botanical-20261220"></head>
 <body class="unified-body"><main class="unified-app" id="affirmation-app">
 <header class="unified-header"><a href="/dashboard/" class="home-link">Home</a><div class="brandline">A N E I R A</div><h1>Affirmations</h1><p>Personalized I AM affirmations</p></header>
 <form id="affirmation-form"><div class="unified-questions">
@@ -9,4 +9,109 @@
 </div><div class="unified-generate"><label class="sync-option"><input type="checkbox" id="checkin"> Include today's Check-In state</label><button id="generate" class="ai-primary" type="submit" disabled>Generate my affirmations</button><p role="status" aria-live="polite" id="status"></p></div></form>
 <details id="results" class="lux-panel collection-panel unified-results" data-panel="results" hidden><summary class="lux-summary"><div class="panel-heading"><span class="panel-index">YOUR PERSONAL WORDS</span><h2>My Affirmations</h2><span class="selection-summary">Your three personalized I AM affirmations</span></div><span class="panel-toggle" aria-hidden="true"></span></summary><div class="lux-content"><div class="collection-actions"><button id="regenerate" type="button" class="ai-secondary">Generate new affirmations</button></div><div id="cards" class="unified-cards"></div><div class="collection-actions"><button id="print-selected" class="ai-secondary" type="button">Print selected affirmations</button><button id="download-selected" class="ai-secondary" type="button">Download selected artwork</button></div><details class="voice-panel"><summary>Record and replay my own voice</summary><p>Your recording stays on this device for this session.</p><div class="collection-actions"><button type="button" id="record" class="ai-secondary">Record my voice</button><button type="button" id="play" class="ai-secondary" disabled>Replay / loop</button><button type="button" id="stop" class="ai-secondary" disabled>Stop</button></div></details><button class="panel-done ai-secondary" type="button" data-close="results">Done</button></div></details>
 <details class="lux-panel collection-panel unified-vault" id="panel-vault" data-panel="vault"><summary class="lux-summary"><div class="panel-heading"><span class="panel-index">YOUR PRIVATE COLLECTION</span><h2>My Affirmation Vault</h2><span id="vault-count" class="selection-summary">Saved affirmations</span></div><span class="panel-toggle" aria-hidden="true"></span></summary><div class="lux-content"><div class="collection-actions"><button type="button" class="ai-secondary" id="refresh-vault">Refresh</button></div><div class="collection-actions"><button type="button" class="ai-secondary" id="print-vault">Print selected</button><button type="button" class="ai-secondary" id="download-vault">Download selected</button></div><div id="vault" class="vault-list"><p>Loading saved affirmations...</p></div><button class="panel-done ai-secondary" type="button" data-close="vault">Done</button></div></details>
-</main><div id="print-root" aria-hidden="true"></div></body></html>
+
+<section id="adaptive-workspace" class="ap-shell" aria-labelledby="ap-title">
+  <header class="ap-masthead">
+    <div class="ap-kicker">A N E I R A · THE PERSONAL IDENTITY ATELIER</div>
+    <h2 id="ap-title">The Living Affirmation Collection</h2>
+    <p>Make each declaration your own. Refine, collect, revisit and give your words a life beyond the moment.</p>
+  </header>
+  <nav class="ap-tabs" role="tablist" aria-label="Adaptive affirmation workspaces">
+    <button type="button" role="tab" id="ap-tab-atelier" aria-controls="ap-panel-atelier" aria-selected="true" data-ap-tab="atelier">Identity Atelier</button>
+    <button type="button" role="tab" id="ap-tab-ledger" aria-controls="ap-panel-ledger" aria-selected="false" data-ap-tab="ledger">Identity Ledger</button>
+    <button type="button" role="tab" id="ap-tab-library" aria-controls="ap-panel-library" aria-selected="false" data-ap-tab="library">Living Collection</button>
+    <button type="button" role="tab" id="ap-tab-evolution" aria-controls="ap-panel-evolution" aria-selected="false" data-ap-tab="evolution">Evolution</button>
+    <button type="button" role="tab" id="ap-tab-rituals" aria-controls="ap-panel-rituals" aria-selected="false" data-ap-tab="rituals">Rituals</button>
+    <button type="button" role="tab" id="ap-tab-print" aria-controls="ap-panel-print" aria-selected="false" data-ap-tab="print">Print Studio</button>
+  </nav>
+  <div role="status" aria-live="polite" id="ap-status" class="ap-status"></div>
+  <section id="ap-panel-atelier" role="tabpanel" aria-labelledby="ap-tab-atelier" class="ap-panel">
+    <div class="ap-section-head"><span class="ap-overline">THE ART OF AN INDIVIDUAL DECLARATION</span><h3>Identity Atelier</h3><p>Refine one card without disturbing the other two.</p></div>
+    <div class="ap-grid">
+      <div class="ap-paper">
+        <label for="ap-card-kind">Choose a declaration</label>
+        <select id="ap-card-kind"><option value="reality">Reality — what I am worthy of</option><option value="mantra">Mantra — what I am capable of</option><option value="standard">Standard — what I am committed to</option></select>
+        <blockquote class="ap-preview" id="ap-card-preview">Generate a personal deck to begin refining an individual affirmation.</blockquote>
+        <label for="ap-feedback">How should this affirmation change?</label>
+        <select id="ap-feedback">
+          <option value="too_weak">More commanding</option>
+          <option value="misaligned">More elegant and personal</option>
+          <option value="too_strong">More grounded and believable</option>
+          <option value="not_specific">More specific</option>
+          <option value="not_ambitious">More ambitious</option>
+          <option value="authentic">Keep my authentic voice, refine its expression</option>
+        </select>
+        <label for="ap-refine-direction">My direction (optional)</label>
+        <textarea id="ap-refine-direction" maxlength="180" rows="2" placeholder="Describe precisely how you want this one affirmation to sound."></textarea>
+        <label class="ap-check"><input type="checkbox" id="ap-keep-history" checked> Keep this version in my Evolution Timeline</label>
+        <button type="button" id="ap-refine-button" class="ap-gold-action">Refine This Declaration</button>
+      </div>
+      <div class="ap-artpiece"><span>AN EVOLVING DECLARATION</span><p id="ap-refined-copy">Your chosen words will be illuminated here.</p><div class="ap-divider"></div><button type="button" id="ap-apply-refinement" disabled>Apply to My Current Deck</button></div>
+    </div>
+  </section>
+  <section id="ap-panel-ledger" role="tabpanel" aria-labelledby="ap-tab-ledger" class="ap-panel" hidden>
+    <div class="ap-section-head"><span class="ap-overline">ONLY WHAT YOU CHOOSE TO PRESERVE</span><h3>Personal Identity Ledger</h3><p>A private library of your values, strengths, goals and meaningful achievements.</p></div>
+    <div class="ap-paper">
+      <label for="ap-ledger-category">What kind of declaration is this?</label>
+      <select id="ap-ledger-category">
+        <option value="value">Personal value</option><option value="strength">Existing strength</option>
+        <option value="identity">Aspirational identity</option><option value="goal">My goal</option>
+        <option value="accomplishment">Meaningful accomplishment</option><option value="milestone">Completed milestone</option>
+        <option value="declaration">Endorsed declaration</option>
+      </select>
+      <label for="ap-ledger-text">In my own words</label>
+      <textarea rows="2" maxlength="350" id="ap-ledger-text" placeholder="Only information you deliberately choose to record."></textarea>
+      <label class="ap-check"><input type="checkbox" id="ap-ledger-used"> Allow this entry to inform future affirmations</label>
+      <button type="button" id="ap-ledger-save" class="ap-gold-action">Add to My Ledger</button>
+      <label class="ap-check"><input type="checkbox" id="ap-ledger-enable"> Enable member-approved Identity Ledger context during generation</label>
+      <div id="ap-ledger-list" class="ap-items"></div>
+    </div>
+  </section>
+  <section id="ap-panel-library" role="tabpanel" aria-labelledby="ap-tab-library" class="ap-panel" hidden>
+    <div class="ap-section-head"><span class="ap-overline">CREATED TO KEEP</span><h3>The Living Collection</h3><p>Organize cherished affirmations into bespoke personal decks.</p></div>
+    <div class="ap-paper">
+      <label for="ap-library-search">Find an affirmation</label>
+      <input id="ap-library-search" type="search" placeholder="Search your saved declarations">
+      <div id="ap-library-cards" class="ap-items"></div>
+      <label for="ap-collection-title">New collection title</label>
+      <input id="ap-collection-title" maxlength="80" placeholder="e.g., The Woman I Am Becoming">
+      <button type="button" id="ap-collection-save" class="ap-gold-action">Create My Collection from Selected Cards</button>
+      <h4>My Bespoke Collections</h4><div id="ap-collections-list" class="ap-items"></div>
+    </div>
+  </section>
+  <section id="ap-panel-evolution" role="tabpanel" aria-labelledby="ap-tab-evolution" class="ap-panel" hidden>
+    <div class="ap-section-head"><span class="ap-overline">AN ELEGANT RECORD OF CHANGE</span><h3>Affirmation Evolution Timeline</h3><p>See how your own declarations change. Previous versions remain yours to revisit or delete.</p></div>
+    <div id="ap-evolution-list" class="ap-items"></div>
+  </section>
+  <section id="ap-panel-rituals" role="tabpanel" aria-labelledby="ap-tab-rituals" class="ap-panel" hidden>
+    <div class="ap-section-head"><span class="ap-overline">PERSONALLY COMPOSED MOMENTS</span><h3>Affirmation Rituals</h3><p>Use your saved words in a timed spoken experience with intentional silence and ambient sound.</p></div>
+    <div class="ap-paper">
+      <div class="ap-form-grid">
+        <label>Ritual name<input id="ap-ritual-name" maxlength="80" value="Morning Ritual"></label>
+        <label>Session duration<select id="ap-ritual-duration"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></label>
+        <label>Repetitions per card<select id="ap-ritual-repeats"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></label>
+        <label>Silence after each card<select id="ap-ritual-pause"><option value="0">None</option><option value="4" selected>4 seconds</option><option value="8">8 seconds</option><option value="15">15 seconds</option></select></label>
+        <label>Voice<select id="ap-ritual-voice"><option value="device">Available device narration</option><option value="personal">My recorded voice (this session)</option></select></label>
+        <label>Ambience<select id="ap-ritual-ambient"><option value="off">No ambience</option><option value="soft-wind">Soft wind</option></select></label>
+      </div>
+      <label for="ap-ritual-volume">Narration volume</label><input id="ap-ritual-volume" type="range" min="0" max="1" step=".05" value=".8">
+      <label for="ap-ritual-ambient-volume">Ambient volume</label><input id="ap-ritual-ambient-volume" type="range" min="0" max="1" step=".05" value=".15">
+      <p class="ap-instruction">Rituals use affirmations selected in your Living Collection above. Personal recordings remain on this device during the current session.</p>
+      <div class="ap-actions"><button type="button" id="ap-ritual-save" class="ap-gold-action">Save My Ritual</button><button type="button" id="ap-ritual-start">Begin Ritual</button><button type="button" id="ap-ritual-pause-button">Pause / Resume</button><button type="button" id="ap-ritual-stop">Stop</button></div>
+      <p id="ap-ritual-now" role="status" aria-live="polite"></p><h4>Saved Rituals</h4><div id="ap-ritual-list" class="ap-items"></div>
+    </div>
+  </section>
+  <section id="ap-panel-print" role="tabpanel" aria-labelledby="ap-tab-print" class="ap-panel" hidden>
+    <div class="ap-section-head"><span class="ap-overline">PERSONAL ARTISTRY · PROFESSIONAL FINISH</span><h3>The Print & Export Studio</h3><p>Your own words, crafted as beautiful cards and statement prints.</p></div>
+    <div class="ap-paper">
+      <div class="ap-form-grid">
+        <label>Card format<select id="ap-print-format"><option value="pocket">Pocket · 2 × 3.5 in</option><option value="collector" selected>Collector · 2.5 × 3.5 in</option><option value="desk">Desk · 3 × 5 in</option><option value="statement">Statement · 8.5 × 11 in</option></select></label>
+        <label>Design<select id="ap-print-theme"><option value="botanical">Botanical Reserve</option><option value="amethyst">Royal Amethyst</option></select></label>
+        <label class="ap-check"><input type="checkbox" id="ap-print-ink"> Ink-saving edition</label>
+        <label>Collection title<input type="text" id="ap-print-title" maxlength="80" placeholder="Optional collection title"></label>
+      </div>
+      <p class="ap-instruction">Select cards in the Living Collection, then download a vector-typography PDF sheet with proper trim guides.</p>
+      <button type="button" id="ap-print-pdf" class="ap-gold-action">Download My Professional PDF</button>
+    </div>
+  </section>
+</section></main><div id="print-root" aria-hidden="true"></div></body></html>
