@@ -49,7 +49,9 @@ def build_presentation(root: Path, source_root: Path | None = None):
         expected,
         '<body class="unified-body am-v2-body">' + html +
         '<dialog id="am-tools" aria-label="Affirmations, Vault, Identity Atelier and Living Collection">'
-        '<button class="am-close" id="am-tools-close" type="button">Close</button>',
+        '<nav class="am-v2-nav am-v2-tools-nav" aria-label="ANEIRA navigation">'
+        '<a href="/dashboard/">Home</a><a href="/my-account">My Account</a>'
+        '<button class="am-close" id="am-tools-close" type="button">Close</button></nav>',
         1,
     )
     page = page.replace(print_root, "", 1).replace(

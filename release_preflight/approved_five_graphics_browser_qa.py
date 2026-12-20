@@ -42,6 +42,15 @@ window.fetch=async (url,options={})=>{
 };
 </script>""".replace("__CATALOG__",CATALOG)
 doc=f'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>{CSS}</style></head><body>{HTML}<dialog id="am-tools"><button id="am-tools-close" type="button">Close</button>{NATIVE_BODY}</dialog>{MOCK}<script>{NATIVE_JS}</script><script>{JS}</script></body></html>'
+def verify_exits(page, selector, min_top=0):
+    links=page.locator(selector).get_by_role("link")
+    assert links.count()==2
+    for link,label,target in zip(links.all(),("Home","My Account"),("/dashboard/","/my-account")):
+        assert link.inner_text()==label and link.get_attribute("href")==target
+        bounds=link.bounding_box()
+        assert bounds and bounds["height"]>=44 and bounds["y"]>=min_top
+        link.click(trial=True)
+
 reports=[]
 out=ROOT/"qa-artifacts"/"five-graphics";out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as p:
@@ -63,6 +72,7 @@ with sync_playwright() as p:
                 el.style.setProperty('--am-safe-top', insets[0] + 'px');
                 el.style.setProperty('--am-safe-bottom', insets[1] + 'px');
             }""", [top,bottom])
+        verify_exits(page, "#am-v2 > .am-v2-nav", top)
         assert page.locator("#am-v2").get_attribute("data-state")=="1"
         assert page.locator("[data-am-v2-question] button[data-am-v2-value]").count()==36
         assert page.locator("[data-am-v2-custom][maxlength='350']").count()==3
@@ -76,6 +86,7 @@ with sync_playwright() as p:
         markers=("emotional-state","goal-alignment","custom-intention")
         for i,(axis,values) in enumerate(OPTIONS.items(),1):
             panel=page.locator(f'[data-am-v2-question="{i}"]')
+            verify_exits(page, "#am-v2 > .am-v2-nav", top)
             assert panel.is_visible(),(label,i)
             options=panel.locator("button[data-am-v2-value]")
             assert options.evaluate_all("opts=>opts.map(o=>o.dataset.amV2Value)")==list(values)
@@ -106,8 +117,10 @@ with sync_playwright() as p:
             if label in ("iphone-390","iphone-393"):page.screenshot(path=str(out/f"{w}-{markers[i-1]}.png"))
             page.locator(".am-v2-next").click()
         page.wait_for_selector('#am-v2[data-state="4"]',timeout=5000)
+        verify_exits(page, "#am-v2 > .am-v2-nav", top)
         if label in ("iphone-390","iphone-393"):page.screenshot(path=str(out/f"{w}-processing.png"))
         page.wait_for_selector('#am-v2[data-state="5"]',timeout=10000)
+        verify_exits(page, "#am-v2 > .am-v2-nav", top)
         if label in ("iphone-390","iphone-393"):page.screenshot(path=str(out/f"{w}-results.png"))
         qa=page.evaluate("""() => ({
           state:document.querySelector('#am-v2').dataset.state,
