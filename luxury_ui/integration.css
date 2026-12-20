@@ -541,12 +541,12 @@ html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionSta
 /* Owner-approved Botanical homepage correction: reuse the original plaque
    artwork and the existing champagne support-card surface. Geometry untouched. */
 @media screen {
- html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-affirmation {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation {
   background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
  }
- html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-affirmation>.mh-mobile-band {visibility:visible!important}
- html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-affirmation::before,
- html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-affirmation::after {content:none!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation>.mh-mobile-band {visibility:visible!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation::before,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation::after {content:none!important}
  html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-daily [data-home-tool]::before {
   --mh-surface:url("/static/member-home/garamond-master/pieces/grief.webp");
   background:none!important;border:solid transparent!important;
@@ -559,3 +559,23 @@ html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionSta
   color:var(--an-forest)!important;
  }
 }
+
+/* Explicit daily-card override: outrank the two :not() core-card selectors. */
+@media screen {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement])::before {
+  background:none!important;border:solid transparent!important;border-radius:0!important;
+  border-image:url("/static/member-home/garamond-master/pieces/grief.webp") 52 fill stretch!important;
+  border-image-width:clamp(15px,4.7cqw,30px)!important;
+  box-shadow:none!important;filter:drop-shadow(0 .35cqw .45cqw #68362048)!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy :is(strong,span) {color:var(--an-forest)!important}
+}
+html[data-aneira-surface=landing] {
+ --an-sales-glow:radial-gradient(ellipse at 15% 0%,#fff0c44d,transparent 48%),radial-gradient(ellipse at 90% 45%,#ffffff19,transparent 58%),var(--an-brand);
+ --an-sales-jewel:linear-gradient(125deg,#fff0c42b,transparent 36%,#fff0c414 62%,transparent 80%),var(--an-feature);
+}
+html[data-aneira-surface=landing] body,
+html[data-aneira-surface=landing] :is(.features,.pricing,.plans,.membership,.membership-section){background:var(--an-sales-glow)!important}
+html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){background:var(--an-sales-jewel) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;box-shadow:inset 0 1px 2px #fff0c480,0 5px 15px #10251f55!important}
+html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;color:var(--an-forest)!important;box-shadow:inset 0 1px 2px #fff9e9,0 4px 14px #10251f55!important}
