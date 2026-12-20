@@ -5,6 +5,8 @@ inspect the outgoing payload without contacting production or Gemini.
 """
 from pathlib import Path
 import base64, json, os
+from io import BytesIO
+from PIL import Image
 from playwright.sync_api import sync_playwright
 from aneira_affirmation_machine import OPTIONS
 ROOT=Path(__file__).resolve().parents[1]
@@ -72,6 +74,16 @@ with sync_playwright() as p:
                 el.style.setProperty('--am-safe-top', insets[0] + 'px');
                 el.style.setProperty('--am-safe-bottom', insets[1] + 'px');
             }""", [top,bottom])
+        if label == "iphone-390":
+            snapshots={}
+            for theme,rgb in (("botanical",(16,45,39)),("amethyst",(33,11,53))):
+                page.evaluate("(theme)=>document.documentElement.dataset.aneiraTheme=theme", theme)
+                snapshots[theme]=Image.open(BytesIO(page.screenshot(
+                    path=str(out/f"390-insets-{theme}.png"), animations="disabled"))).convert("RGB")
+                assert snapshots[theme].getpixel((w//2,top//2))==rgb
+                assert snapshots[theme].getpixel((w//2,h-bottom//2))==rgb
+            assert snapshots["botanical"].crop((0,top+1,w,h-bottom-1)).tobytes()==snapshots["amethyst"].crop((0,top+1,w,h-bottom-1)).tobytes()
+            page.evaluate("document.documentElement.dataset.aneiraTheme='botanical'")
         verify_exits(page, "#am-v2 > .am-v2-nav", top)
         assert page.locator("#am-v2").get_attribute("data-state")=="1"
         assert page.locator("[data-am-v2-question] button[data-am-v2-value]").count()==36

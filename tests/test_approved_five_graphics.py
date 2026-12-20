@@ -97,3 +97,20 @@ def test_machine_does_not_expose_duplicate_questionnaire_controls():
     assert "oldForm.inert=true" in script
     assert "stage!==5" in script
     assert "favoriteSet()" in script
+
+
+@pytest.mark.parametrize("theme,color", [("botanical","#102D27"),("amethyst","#210B35")])
+def test_machine_chrome_follows_site_theme_without_moving_artwork(tmp_path,theme,color):
+    from aneira_luxury_presentation import decorate_html
+
+    _,page,_ = build_presentation(fresh_root(tmp_path))
+    rendered = decorate_html(page.encode(), "/affirmations", theme).decode()
+    assert rendered.count('name="theme-color"') == 1
+    assert f'name="theme-color" content="{color}"' in rendered
+    assert rendered.count('name="viewport"') == 1
+    assert 'content="width=device-width,initial-scale=1,viewport-fit=cover"' in rendered
+    assert f'data-aneira-theme="{theme}"' in rendered
+    dv = decorate_html(b'<html><head><meta name="theme-color" content="#572780"></head>'
+                       b'<body></body></html>', "/dv-hub/", theme)
+    assert b'content="#572780"' in dv
+    assert b'data-aneira-theme="protected"' in dv
