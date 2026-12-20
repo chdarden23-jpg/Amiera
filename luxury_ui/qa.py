@@ -18,6 +18,7 @@ from cryptography.fernet import Fernet
 import httpx
 import uvicorn
 from playwright.sync_api import sync_playwright
+from visual_contract import check_visual_contract
 
 parser=argparse.ArgumentParser()
 parser.add_argument("--repo",required=True)
@@ -200,6 +201,8 @@ def main():
                                     row["http"]=response.status if response else (200 if "#" in path else None)
                                     row.update(browser_metrics(page))
                                     row["errors"]=list(errors)
+                                    if args.candidate:
+                                        row["visual_contract"]=check_visual_contract(page, theme)
                                     row["overflow"]=row["scrollWidth"]>row["width"]+1
                                     row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"] in (theme,"protected")))
                                     name=re.sub(r"[^a-zA-Z0-9]+","-",path).strip("-")[:80] or "landing"
@@ -212,6 +215,12 @@ def main():
                 finally:browser.close()
             report["checks"]["browser_cases"]=len(report["browser"])
             report["checks"]["browser_passed"]=sum(x.get("pass",False) for x in report["browser"])
+            if args.candidate:
+                checked=[x for x in report["browser"] if x.get("visual_contract",{}).get("checks")]
+                report["checks"]["visual_contract_cases"]=len(checked)
+                report["checks"]["visual_contract_passed"]=sum(x["visual_contract"]["pass"] for x in checked)
+                report["checks"]["visual_contract_failures"]=[{"path":x["path"],"viewport":x["viewport"],"theme":x["requested_theme"],"checks":[c for c in x["visual_contract"]["checks"] if not c["pass"]]} for x in checked if not x["visual_contract"]["pass"]]
+                report["checks"]["visual_contract_uncovered"]=[{"path":x["path"],"theme":x["requested_theme"],"viewport":x["viewport"]} for x in report["browser"] if not x.get("visual_contract",{}).get("checks")]
         finally:
             (out/"register.json").write_text(json.dumps(report,indent=2))
             server.should_exit=True

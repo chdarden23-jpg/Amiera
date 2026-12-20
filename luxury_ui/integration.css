@@ -1,0 +1,122 @@
+/* Final cascade: mapped shared brand chrome and remaining legacy controls.
+   This complements the existing master native-layout integration. No layout,
+   route, animation, audio, or application handler changes. */
+:root{
+ --an-divider:linear-gradient(90deg,transparent,#a77d42 18%,#fff0c4 50%,#a77d42 82%,transparent);
+ --an-chrome-shadow:inset 0 1px 0 #fff0c455,0 3px 10px #10251f33;
+ --an-native-header:var(--an-gold-wave),var(--an-header-surface);
+ --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
+}
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,.ss-chrome>.topbar,.ss-chrome>header,body:has(#panel-shuffle)>.topbar){
+ background:var(--an-native-header)!important;border-color:var(--an-champagne)!important;
+ box-shadow:var(--an-chrome-shadow)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-footer-art{background:var(--an-native-footer)!important}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-footer-art::after{content:none!important}
+@media screen{
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header{background:var(--an-native-header)!important}
+ html[data-aneira-theme] .mh-exact-home .mh-extract-lotus{background:var(--an-native-footer)!important}
+ html[data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){
+  background:var(--an-canvas)!important;
+ }
+ /* The master shows the live affirmation title in its own pseudo element;
+    do not expose a duplicate hidden heading over the live affirmation. */
+ html[data-aneira-theme] .mh-exact-home .mh-extract-affirmation>h2.am-master-sr{
+  position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;
+  clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;overflow:hidden!important;
+ }
+ html[data-aneira-theme] .mh-exact-home [data-home-tool]:not([data-home-tool=grief]):not([data-home-tool=dv])::before{
+  border-image:none!important;border:1px solid transparent!important;border-radius:var(--an-card-radius);
+  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+  box-shadow:var(--an-dark-shadow);filter:none;
+ }
+ html[data-aneira-theme] .mh-exact-home [data-home-tool]:not([data-home-tool=grief]):not([data-home-tool=dv])::after{content:none!important}
+}
+html[data-aneira-theme] .mh-exact-home :is(.mh-mobile-copy>span,#am-checkin-streak-count){font-family:var(--an-ui)!important}
+/* Force native paints above generated art.css, including the wide viewport
+   header variant, without changing existing intrinsic layout dimensions. */
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-intro,.ac-workspace-copy,.ac-input-band,.ac-submit-band,.ac-row){
+ background:var(--an-canvas)!important;color:var(--an-forest)!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-divider,.ac-wave,.ac-foot){
+ background:var(--an-divider) center/100% 1px no-repeat,var(--an-canvas)!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-card{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-submit,
+html[data-aneira-theme] body.ac-home-v2 .ac-home-nav a{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
+ color:var(--an-ivory)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-header{
+ background:var(--an-native-header)!important;border-color:var(--an-champagne)!important;
+}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-brand img{visibility:hidden!important}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-brand::before{content:none!important}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-brand .ac-brand-hit{
+ display:flex!important;align-items:center;justify-content:center;
+}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-brand .ac-brand-hit::after{
+ content:"ANEIRA";font:600 clamp(19px,4.8vw,36px)/1 var(--an-display);letter-spacing:.12em;color:var(--an-highlight);
+}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-brand .ac-home-hit::after{
+ content:"Home";font:600 clamp(12px,2.6vw,21px)/1 var(--an-ui);color:var(--an-highlight);
+}
+@media(min-width:650px){
+ /* Wide native header already exists. Do not paint a second header over
+    the photograph or reposition the approved wide layout. */
+ html[data-aneira-theme] body.ac-home-v2 #home.ac-v2::before{content:none!important}
+}
+html[data-aneira-theme] body.ac-locked-goals .lg-fluid :is(.lg-workspace,.lg-live-tabs,.lg-source-header){
+ background:var(--an-canvas)!important;color:var(--an-ink)!important;
+}
+html[data-aneira-theme] body.ac-locked-goals .lg-fluid :is(.lg-live-card,.lg-percent,.lg-action,.lg-live-track){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;color:var(--an-ink)!important;
+}
+html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-live-tab.selected{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-empty-message{color:var(--an-ink)!important}
+@media(max-width:649px){
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-art{visibility:hidden!important}
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header::before{
+  content:"";position:absolute;inset:0 0 auto;height:27%;background:var(--an-native-header);pointer-events:none;
+ }
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header::after{
+  content:"My Current Goals";position:absolute;left:0;right:0;top:34%;text-align:center;
+  font:600 clamp(19px,6cqw,33px)/1.12 var(--an-display);color:var(--an-forest);pointer-events:none;
+ }
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit{display:grid!important;place-items:center}
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit::after{
+  content:attr(aria-label);font:600 clamp(10px,2.5cqw,16px)/1.1 var(--an-ui);color:var(--an-highlight);text-align:center;white-space:normal;
+ }
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit[aria-label="ANEIRA Achievement Center"]::after{
+  content:"ANEIRA";font:600 clamp(18px,5cqw,28px)/1 var(--an-display);letter-spacing:.12em;
+ }
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit[aria-label="Create New Goal"]{
+  border:1px solid transparent!important;border-radius:999px!important;background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
+ }
+}
+html[data-aneira-mode=public] body :is(h1,h2,h3),
+html[data-aneira-mode=specialized] body :is(h1,h2,h3,h4){
+ font-family:var(--an-display)!important;
+}
+html[data-aneira-theme] body[data-sessions-master=hub] .sm-hub-intro{font-family:var(--an-display)!important;font-style:normal!important;color:var(--an-forest)!important}
+html[data-aneira-mode=public] :is(a,button)[href*="/login"]{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ font-family:var(--an-ui)!important;border:1px solid transparent!important;
+}
+/* Keep the user's separate diary stationery, handwriting and protected
+   SleepScapes visual text unchanged. Only map known outer chrome. */
+html[data-aneira-theme] body.aneira-luxe-diary :is(.top,.diary-view-bar,.diary-bottom-controls){
+ background:var(--an-native-header)!important;color:var(--an-highlight)!important;border-color:var(--an-champagne)!important;
+}
+html[data-aneira-theme] body.aneira-luxe-diary :is(.diary-name-dialog h2,.diary-index-content h2,.diary-index-content h3){
+ font-family:var(--an-display)!important;
+}
+html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal) :is(h1,h2,h3){font-family:var(--an-display)!important}
+html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+}
