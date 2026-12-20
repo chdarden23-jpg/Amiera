@@ -348,7 +348,7 @@ def install(app,root):
             return synthesize(inputs,prior,checkin,generate=lambda system,prompt:provider(system,prompt,("gemini-3.8-flash",)))
     install_affirmation_machine(root,app,check_recovery)
     from aneira_affirmation_workspace import install_workspace
-    install_workspace(app)
+    install_workspace(app,root)
 
     @app.get("/api/private-dashboard/affirmation-unified/catalog")
     def options(req:Request):
