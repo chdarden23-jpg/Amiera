@@ -75,6 +75,7 @@ def main():
                         if scene == "starlight_veil":
                             page.locator("#bbVisualPick").click()
                             page.locator(".bb-option-card").filter(has_text=label).first.click()
+                            page.locator("#bbDrawerClose").click()
                         assert page.locator("#bbLotusStage").get_attribute("data-visual") == scene, (name, scene)
                         metrics = page.evaluate("""() => {
                           const stage=document.getElementById('bbLotusStage').getBoundingClientRect();
