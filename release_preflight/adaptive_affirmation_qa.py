@@ -148,12 +148,14 @@ def run():
                             # through the customer-visible luxury entry link.
                             page.locator(".ap-portal-link").click()
                             page.wait_for_timeout(120)
+                            page.locator("#ap-advanced-dialog[open]").wait_for(state="visible")
+                            assert not page.locator("#am-tools").evaluate("(e)=>e.open")
                             gap=page.evaluate("""() => {
-                               const d=document.getElementById('am-tools');
+                               const d=document.getElementById('ap-advanced-dialog');
                                const w=document.getElementById('adaptive-workspace');
                                return w.getBoundingClientRect().top - d.getBoundingClientRect().top;
                             }""")
-                            assert -36 <= gap <= 65, ("Atelier portal must actually reveal workspace", gap)
+                            assert -18 <= gap <= 110, ("Atelier independent dialog must reveal workspace", gap)
                             for theme in ("botanical","royal-amethyst"):
                                 page.evaluate("(theme)=>document.documentElement.dataset.aneiraTheme=theme",theme)
                                 page.screenshot(path=str(shots/("atelier-"+orientation+"-"+theme+".png")),
