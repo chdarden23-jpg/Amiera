@@ -3,17 +3,16 @@
  const root=document.getElementById("am-v2");if(!root)return;
  const board=root.querySelector(".am-v2-board"),tools=document.getElementById("am-tools");
  const status=root.querySelector(".am-v2-status"),next=root.querySelector(".am-v2-next"),back=root.querySelector(".am-v2-back");
- const input=root.querySelector("#am-v2-input"),count=root.querySelector("#am-v2-count"),error=root.querySelector(".am-v2-error");
+ const error=root.querySelector(".am-v2-error");
  const deck=root.querySelector(".am-v2-deck"),results=root.querySelector(".am-v2-results");
- const moodHost=root.querySelector(".am-v2-moods"),goalHost=root.querySelector(".am-v2-goals");
- const suggestions=root.querySelector(".am-v2-suggestions"),actions=root.querySelector(".am-v2-actions");
- const moods=["Radiant","Calm","Balanced","Reflective","Tender","Overwhelmed","Anxious","Hopeful","Motivated"];
- const goals=["Inner Peace & Calm","Confidence & Self-Belief","Focus & Productivity","Emotional Balance","Healing & Letting Go","Growth & Transformation","Relationships & Connection"];
- const suggestionsList=["Stay consistent","Build self-trust","Release self-doubt"];
- const moodMap={"Radiant":"Happy","Calm":"Peaceful","Balanced":"Content","Reflective":"Curious","Tender":"Vulnerable","Overwhelmed":"Overwhelmed","Anxious":"Anxious","Hopeful":"Hopeful","Motivated":"Motivated"};
- const goalMap={"Inner Peace & Calm":"Calm","Confidence & Self-Belief":"Confident","Focus & Productivity":"Focused","Emotional Balance":"Balanced","Healing & Letting Go":"Free","Growth & Transformation":"Inspired","Relationships & Connection":"Connected"};
- const names=["Emotional State Selection","Goal Alignment Selection","Custom Intention","Creating Your Affirmations","Your Affirmations"];
- let stage=1,mood="Calm",goal="Focus & Productivity",busy=false,cards=[],focusBack=null;
+ const actions=root.querySelector(".am-v2-actions");
+ const axes=["feelings","needs","desired"];
+ const questions=axes.map((axis,i)=>{
+   const panel=root.querySelector('[data-am-v2-question="'+(i+1)+'"]');
+   return {axis,panel,choices:new Set(),custom:panel.querySelector("textarea[data-am-v2-custom]")};
+ });
+ const names=["How do you feel right now?","What do you need right now?","What do you want to feel?","Creating Your Affirmations","Your Affirmations"];
+ let stage=1,busy=false,cards=[],focusBack=null;
  const machine=()=>window.AneiraAffirmationMachine;
  const report=s=>{status.textContent=s||""};
  const pct=(n,dim)=>(100*n/dim).toFixed(5)+"%";
@@ -23,41 +22,34 @@
    rect(b,...geometry);if(fn)b.addEventListener("click",fn);parent.appendChild(b);return b;
  }
  const engineReady=()=>Boolean(machine()&&machine().catalog()&&typeof machine().generate==="function");
- const bridgeText={};
+ // The mounted questionnaire is the sole source of inputs for the native
+ // engine. Do not substitute preset selections, infer goals, or append text.
  function prepareInputs(){
-   const m=machine();
-   const extra=input.value.trim();
-   const generated={
-     feelings:"My current emotional state is "+(moodMap[mood]||mood)+".",
-     needs:"My goal today is "+goal+"."+(extra?" Personal intention: "+extra:""),
-     desired:"I want to feel "+(goalMap[goal]||goal)+" as I work toward "+goal+"."
-   };
-   // Preserve all existing native choices and user-authored answers.
-   // Replace only this bridge's preceding text during regeneration.
-   const nextText={};
-   for(const key of Object.keys(generated)){
-     const current=m.custom(key).trim(),previous=bridgeText[key]||"";
-     const custom=previous&&current.endsWith(previous)?current.slice(0,-previous.length).trim():current;
-     nextText[key]=[custom,generated[key]].filter(Boolean).join(" ");
-     if(nextText[key].length>350)throw Error("Your "+key+" answer is too long. Shorten your personal intention and try again.");
+   const m=machine(),catalog=m.catalog();
+   for(const {axis,choices,custom} of questions){
+     if(custom.value.length>350)throw Error("Each written response must be 350 characters or fewer.");
+     for(const value of choices)if(!catalog[axis]?.includes(value))throw Error("An answer is no longer available. Please edit your answers.");
    }
-   for(const key of Object.keys(nextText)){m.setCustom(key,nextText[key]);bridgeText[key]=generated[key];}
- }
- function paintMoods(){
-   moodHost.replaceChildren();
-   for(let i=0;i<moods.length;i++){
-     const value=moods[i],b=hit("am-v2-choice"+(value==="Calm"?" am-v2-baked":""),value,[107+170*(i%3),645+113*Math.floor(i/3),154,102],moodHost,()=>{mood=value;paintMoods();report("")});
-     b.dataset.value=value;b.setAttribute("aria-pressed",String(mood===value));
-     if((value==="Calm"&&mood!==value)||(value!=="Calm"&&mood===value))b.textContent=value;
+   for(const {axis,choices,custom} of questions){
+     const values=[...choices],prior=m.values(axis);
+     if(prior.length!==values.length||prior.some((value,i)=>value!==values[i])){
+       for(const value of prior)m.toggle(axis,value);
+       for(const value of values)m.toggle(axis,value);
+     }
+     m.setCustom(axis,custom.value);
    }
  }
- function paintGoals(){
-   goalHost.replaceChildren();
-   for(let i=0;i<goals.length;i++){
-     const value=goals[i],b=hit("am-v2-choice"+(i===2?" am-v2-baked":""),value,[92,601+58*i,526,49],goalHost,()=>{goal=value;paintGoals();report("")});
-     b.style.borderRadius="999px";b.setAttribute("aria-pressed",String(goal===value));
-     if((i===2&&goal!==value)||(i!==2&&goal===value))b.textContent=value;
+ for(const {panel,choices,custom} of questions){
+   for(const option of panel.querySelectorAll("button[data-am-v2-value]")){
+     option.setAttribute("aria-pressed","false");
+     option.addEventListener("click",()=>{
+       const value=option.dataset.amV2Value;
+       if(choices.has(value))choices.delete(value);else choices.add(value);
+       option.setAttribute("aria-pressed",String(choices.has(value)));
+       report("");
+     });
    }
+   custom.addEventListener("input",()=>report(""));
  }
  // Only generated cards may open their existing result-specific actions.
  // The original form remains in the DOM solely for its intelligence bridge.
@@ -92,12 +84,6 @@
    }catch(e){report(e.message||"Unable to add set to Favorites.");}
    finally{favoriting=false;}
  }
- function paintSuggestions(){
-   suggestions.replaceChildren();
-   suggestionsList.forEach((value,i)=>hit("am-v2-hotspot","Use "+value,[116,855+i*53,477,43],suggestions,()=>{
-     input.value=value;count.textContent=input.value.length+" / 280";input.focus({preventScroll:true});report("");
-   }));
- }
  function paintActions(){
    actions.replaceChildren();
    const list=[
@@ -129,16 +115,18 @@
    if(n<4){board.classList.remove("am-v2-transition");void board.offsetWidth;board.classList.add("am-v2-transition")}else board.classList.remove("am-v2-transition");
    next.hidden=n===4;back.hidden=n===1||n===4||n===5;error.hidden=true;results.hidden=n!==5;
    root.setAttribute("aria-label","ANEIRA Intelligent Affirmations: "+names[n-1]);
-   if(n===3)count.textContent=input.value.length+" / 280";
+   questions.forEach(({panel},i)=>{panel.hidden=n!==i+1;});
    if(n===5)paintActions();
    rect(next,...(n===1?[117,1039,475,69]:n===2?[202,1055,414,61]:n===3?[205,1055,390,65]:[120,1054,471,68]));
    rect(back,...(n===2?[98,1055,85,66]:n===3?[116,1055,78,65]:[0,0,0,0]));
-   next.setAttribute("aria-label",n===1?"Next: Align Your Goal":n===2?"Next: Make It Yours":n===3?"Generate Affirmations":"Create Another Set");
+   next.setAttribute("aria-label",n===1?"Next: What do you need right now?":n===2?"Next: What do you want to feel?":n===3?"Generate Affirmations":"Create Another Set");
    if(focus){board.tabIndex=-1;board.focus({preventScroll:true})}
  }
  async function generate(){
    if(busy)return;
    if(!engineReady()){report("Existing affirmation intelligence has not loaded.");return}
+   const empty=questions.findIndex(({choices,custom})=>!choices.size&&!custom.value.trim());
+   if(empty!==-1){show(empty+1);report("Select an answer or write your own response for this question.");return}
    busy=true;next.disabled=true;report("");
    try{
      prepareInputs();show(4,false);
@@ -158,12 +146,11 @@
  back.addEventListener("click",()=>{if(!busy&&stage===2)show(1);else if(!busy&&stage===3)show(2)});
  root.querySelector(".am-v2-retry").addEventListener("click",()=>void generate());
  root.querySelector(".am-v2-edit").addEventListener("click",()=>show(3));
- input.addEventListener("input",()=>{count.textContent=input.value.length+" / 280"});
  tools?.querySelector("#am-tools-close")?.addEventListener("click",()=>tools.close());
  tools?.addEventListener("close",()=>focusBack?.focus({preventScroll:true}));
  tools?.addEventListener("click",e=>{if(e.target===tools)tools.close()});
  document.addEventListener("am-ready",()=>report(""));
  document.addEventListener("am-failure",e=>report(e.detail||"Affirmation engine unavailable"));
  document.addEventListener("am-results",e=>{if(e.detail?.cards?.length===3){drawCards(e.detail.cards);show(5,false)}});
- paintMoods();paintGoals();paintSuggestions();show(1,false);
+ show(1,false);
 })();
