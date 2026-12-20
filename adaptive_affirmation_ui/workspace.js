@@ -21,18 +21,28 @@
  const tabs=[...ui.querySelectorAll("[data-ap-tab]")];
  for(const button of tabs)button.onclick=()=>tab(button.dataset.apTab);
  const portal=document.querySelector(".ap-portal-link");
+ // Advanced secondary tools must live in their own accessible top-layer
+ // dialog. The original five-screen tool uses a 100dvh flex layout that
+ // necessarily collapses/clips longer advanced pages when nested within it.
+ const advancedDialog=document.createElement("dialog");
+ advancedDialog.id="ap-advanced-dialog";
+ advancedDialog.setAttribute("aria-label","ANEIRA Personal Identity Atelier and Living Collection");
+ const advancedClose=node("button","ap-dialog-close","Close Atelier");
+ advancedClose.type="button";
+ advancedClose.setAttribute("aria-label","Close advanced affirmation workspace");
+ advancedClose.onclick=()=>advancedDialog.close();
+ advancedDialog.append(advancedClose,ui);
+ document.body.append(advancedDialog);
+ advancedDialog.addEventListener("close",()=>{
+    document.querySelector(".am-tools-open")?.focus({preventScroll:true});
+ });
  if(portal)portal.addEventListener("click",event=>{
    event.preventDefault();
-   const dialog=$("am-tools");
-   if(!dialog)return;
+   const originalDialog=$("am-tools");
+   if(originalDialog?.open)originalDialog.close();
    tab("atelier");
-   // The inherited mobile tool owns a nested 100dvh scroll container.
-   // Scroll its real overflow owner; scrolling the outer dialog only moves
-   // a few pixels and leaves the Atelier inaccessible on mobile devices.
-   const scrollOwner=ui.closest(".unified-app") || dialog;
-   const destination=ui.getBoundingClientRect().top-scrollOwner.getBoundingClientRect().top
-                    +scrollOwner.scrollTop-12;
-   scrollOwner.scrollTo({top:destination,behavior:"auto"});
+   if(!advancedDialog.open)advancedDialog.showModal();
+   advancedDialog.scrollTop=0;
    ui.setAttribute("tabindex","-1");
    ui.focus({preventScroll:true});
  });
@@ -352,11 +362,13 @@
  };
  window.AneiraAdaptiveWorkspace=Object.freeze({
   openAtelier(kind){
-   const dialog=$("am-tools");
-   if(dialog&&!dialog.open)dialog.showModal();
+   const originalDialog=$("am-tools");
+   if(originalDialog?.open)originalDialog.close();
    tab("atelier");
    if(kind)$("ap-card-kind").value=kind;
-   updatePreview();ui.scrollIntoView({block:"start"});
+   updatePreview();
+   if(!advancedDialog.open)advancedDialog.showModal();
+   advancedDialog.scrollTop=0;
   },
   refresh:()=>Promise.allSettled([loadLibrary(),loadCollections(),loadEvolution()])
  });
