@@ -90,7 +90,8 @@ def run():
                 assert b.get(API+"/preferences").json()["allow_identity_context"] is False
                 calibration={"feelings":["Hopeful"],"needs":["Courage"],
                   "desired":["Strong"],"local_date":date.today().isoformat()}
-                with patch.object(aff,"provider",lambda *_args,**_kw:json.dumps({"cards":CARDS})):
+                from dashboard import affirmation_intelligence as legacy
+                with patch.object(aff,"synthesize",return_value=CARDS):
                     made=a.post(AFF,json=calibration)
                 assert made.status_code==200,made.text
                 sid=made.json()["id"]
