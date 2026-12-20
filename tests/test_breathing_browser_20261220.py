@@ -88,6 +88,7 @@ def main():
                             documentH:document.documentElement.scrollHeight};
                         }""")
                         assert metrics["overflow"] <= 2, (name, scene, "horizontal overflow", metrics)
+                        assert metrics["documentH"] <= height+2, (name, scene, "vertical overflow", metrics)
                         assert metrics["stageW"] >= 200 and metrics["stageH"] >= 180, (name, scene, metrics)
                         assert metrics["buttonH"] >= 36 and metrics["voiceH"] >= 36, (name, scene, metrics)
                         file = CAPTURES / f"{name}-{scene}.png"
