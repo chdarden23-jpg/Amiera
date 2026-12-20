@@ -37,6 +37,9 @@ class PreferenceInput(BaseModel):
     strength: Literal["foundational","developmental","assertive"] = "developmental"
     preferred_style: str = Field(default="elegant",max_length=60)
     allow_identity_context: bool = False
+    allow_goals_context: bool = False
+    allow_checkin_context: bool = False
+    selected_goal_ids: list[str] = Field(default_factory=list,max_length=8)
     last_feedback: str = Field(default="",max_length=32)
 
 
@@ -249,7 +252,28 @@ def install_workspace(app,root):
         member=_auth(req)
         record=_read(member,"preferences","0"*32)
         return record or {"strength":"developmental","preferred_style":"elegant",
-                          "allow_identity_context":False,"last_feedback":""}
+                          "allow_identity_context":False,"allow_goals_context":False,
+                          "allow_checkin_context":False,"selected_goal_ids":[],
+                          "last_feedback":""}
+
+    @app.get("/api/private-dashboard/affirmation-workspace/context-candidates")
+    def context_candidates(req:Request):
+        """Read-only canonical Achievement Center data; no journal content."""
+        member=_auth(req)
+        storage,_=_deps()
+        try:
+            from aneira_aai.achievement_progress import scoped,GOAL
+            goals=scoped(storage,member,GOAL)
+        except (ImportError,AttributeError):
+            goals=[]
+        result=[]
+        for row in goals:
+            value=row["data"]
+            result.append({"id":row["key"],"title":str(value.get("title") or "")[:160],
+                           "status":str(value.get("status") or "active"),
+                           "completed_milestones":sum(bool(m.get("done")) for m in value.get("steps",[])
+                                                      if isinstance(m,dict))})
+        return {"goals":result[:100]}
 
     @app.put("/api/private-dashboard/affirmation-workspace/preferences")
     def update_preferences(p:PreferenceInput,req:Request):
@@ -262,9 +286,12 @@ def install_workspace(app,root):
         old=_read(member,"preferences","0"*32) or {}
         changes=preference_instruction(p.feedback,old)
         sanitized={k:changes.get(k) for k in
-            ("strength","preferred_style","allow_identity_context","last_feedback")}
+            ("strength","preferred_style","allow_identity_context","allow_goals_context","allow_checkin_context","selected_goal_ids","last_feedback")}
         sanitized["preferred_style"]=sanitized["preferred_style"] or "elegant"
         sanitized["allow_identity_context"]=bool(sanitized["allow_identity_context"])
+        sanitized["allow_goals_context"]=bool(sanitized["allow_goals_context"])
+        sanitized["allow_checkin_context"]=bool(sanitized["allow_checkin_context"])
+        sanitized["selected_goal_ids"]=list(sanitized["selected_goal_ids"] or [])[:8]
         return _put(member,"preferences",sanitized,"0"*32)
 
     @app.get("/api/private-dashboard/affirmation-workspace/saved-decks")
