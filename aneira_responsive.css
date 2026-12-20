@@ -355,7 +355,7 @@ html[data-aneira-layout="static-public-landing"] .pricing .aneira-membership-lin
   --an-feature:radial-gradient(ellipse at 24% -10%,#FFF0C422 0%,transparent 59%),
     radial-gradient(ellipse at 90% 80%,#4D96873D 0%,transparent 62%),
     linear-gradient(150deg,#34594A 0%,#173D32 47%,#102D27 100%);
-  --an-cta:radial-gradient(ellipse at 24% 0%,#B8D7C733,transparent 64%),
+  --an-cta:radial-gradient(ellipse at 24% 0%,#B8D7C719,transparent 64%),
     linear-gradient(160deg,#17786E 0%,#00665E 46%,#004B45 100%);
   --an-canvas:radial-gradient(ellipse at 14% 0%,#FFF9E9 0%,transparent 53%),
     radial-gradient(ellipse at 95% 92%,#B8D7C747 0%,transparent 65%),
@@ -430,7 +430,7 @@ html:is([data-aneira-layout="dashboard-checkin-patterns"],[data-aneira-layout="d
   background:var(--an-brand)
 }
 html:is([data-aneira-layout="dashboard-checkin-patterns"],[data-aneira-layout="dashboard-toolbox-goals"],[data-aneira-layout="assessments-index"],[data-aneira-layout="static-education-hub"],[data-aneira-layout^="static-reader"],[data-aneira-layout="build-your-future-index"],[data-aneira-layout="journal-studio-index"],[data-aneira-layout="emotions-index"],[data-aneira-layout="recovery-studio-index"],[data-aneira-layout="integrated-assessment-index"],[data-aneira-layout="ipsd-index"],[data-aneira-layout="rcdi-index"]) body{
-  font-family:var(--an-ui);color:var(--an-ink)
+  font-family:var(--an-ui)
 }
 html[data-aneira-layout="dashboard-checkin-patterns"] :is(.report-section,.metric-box,.analysis-card) {
   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
@@ -450,7 +450,6 @@ html[data-aneira-luxury="account"] body {
 html[data-aneira-luxury="account"] .account {
   --ink:var(--an-ink);--label:var(--an-forest);--muted:var(--an-muted);
   --rim:var(--an-antique);--line:var(--an-champagne);--surface:var(--an-paper);
-  --gold:var(--an-cta);
   width:min(100%,900px);
   padding:max(var(--an-space-4),env(safe-area-inset-top)) max(var(--an-gutter),env(safe-area-inset-right)) max(var(--an-space-6),env(safe-area-inset-bottom)) max(var(--an-gutter),env(safe-area-inset-left));
 }
