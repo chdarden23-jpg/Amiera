@@ -10,7 +10,7 @@
   --an-ink:#20342D; --an-muted:#52665C; --an-danger:#9E2F43;
   --an-champagne:#D9C5A1; --an-highlight:#FFF0C4;
   --an-antique:#A77D42; --an-gold:#C5A059; --an-border:#75877D;
-  --an-display:"Source Serif 4",Georgia,"Times New Roman",serif; /* provisional until typography approval */
+  --an-display:"Playfair Display",Georgia,"Times New Roman",serif; /* owner approved 2026-12-20 */
   --an-ui:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --an-h1:clamp(30px,4vw,40px); --an-h2:24px; --an-h3:20px;
   --an-body:16px; --an-small:14px; --an-leading:1.5; --an-display-leading:1.2;
@@ -460,3 +460,121 @@ html[data-aneira-luxury="achievement"] body:has(#page-content[data-machine="over
    white-space:normal!important;flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;
  }
 }
+
+/* OWNER APPROVAL 20261220 — shared brand chrome. Existing dimensions and
+   position rules remain in place; no new navigation or interaction handlers. */
+:root{
+ --an-header-surface:radial-gradient(ellipse at 50% -35%,#FFF0C43B,transparent 69%),var(--an-brand);
+ --an-footer-surface:radial-gradient(ellipse at 50% 105%,#FFF0C44A,transparent 66%),var(--an-brand);
+ --an-gold-wave:radial-gradient(ellipse 125% 120% at 28% 145%,transparent 48%,#9A7038 49%,#FFF0C4 50%,#C5A059 51%,transparent 53%);
+}
+html[data-aneira-theme]:not([data-aneira-mode=immersive]):not([data-aneira-mode=specialized]) :is(.ar-header-art,.ar-footer-art,.ac-engine-brand,.studio-brand,.sm-hub-finish){
+ --an-chrome-line:var(--an-metal);
+}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-header-art{
+ background:var(--an-gold-wave),var(--an-header-surface)!important;
+ border-bottom:2px solid transparent;border-image:var(--an-metal) 1;
+ display:grid;place-content:center;text-align:center;
+ box-shadow:inset 0 1px #FFF0C459,0 3px 12px #10251F38;
+}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-header-art::before{
+ content:"ANEIRA";font:600 clamp(20px,5.5vw,36px)/1.12 var(--an-display);letter-spacing:.16em;
+ color:var(--an-highlight);text-shadow:0 2px 3px #0005;
+}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-header-art::after{
+ content:"DAILY TOOLS";font:500 clamp(8px,2.2vw,12px)/1.3 var(--an-ui);letter-spacing:.22em;color:var(--an-champagne);
+}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-footer-art{
+ background:var(--an-gold-wave),var(--an-footer-surface)!important;
+ border-top:2px solid transparent;border-image:var(--an-metal) 1;
+}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-footer-art::after{
+ content:"";display:block;width:100%;height:100%;
+ background:url("/static/luxury/lotus-gilt.svg") center/auto 83% no-repeat;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-page-title,.ar-progress h2,.ar-today>h2,.ar-routine-name,.ar-history strong){font-family:var(--an-display)!important;font-style:normal;color:var(--an-forest)!important}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-home,.ar-option strong,.ar-option small,.ar-progress-caption span,.ar-progress-caption strong,.ar-routine-count,.ar-history small){font-family:var(--an-ui)!important}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-lotus{background:url("/static/luxury/lotus-gilt.svg") center/80% auto no-repeat!important}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-manage-icon,.ar-template-icon,.ar-history-icon){background-image:none!important;width:0!important;border:0!important}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-today{background:var(--an-paper) padding-box,var(--an-metal) border-box!important}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-today>h2{background:var(--an-paper)!important;color:var(--an-forest)!important}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-history,.ar-track){background:var(--an-paper)!important;border-color:var(--an-antique)}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-history,.ar-history strong,.ar-history small){color:var(--an-forest)!important}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-option,.ar-home){background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-option small{color:var(--an-ivory)!important}
+/* Existing ordinary page headers/footer chrome; do not apply to raster hot
+   targets, specialty hubs, the protected players or private staff tools. */
+html[data-aneira-mode=native] :is(.account>header,.studio-brand),
+html[data-aneira-mode=public] body:not(:has(.org-master)) :is(.topbar,.masthead),
+html[data-aneira-mode=legacy] body:not(:has(.rc-master,.org-master,.sm-sheet)) > :is(header,footer){
+ background:var(--an-header-surface)!important;border-color:var(--an-champagne)!important;color:var(--an-highlight)!important;
+}
+html[data-aneira-mode=native] .account>header{
+ padding:var(--an-space-4);border:1px solid transparent;border-radius:var(--an-card-radius);
+ background:var(--an-header-surface) padding-box,var(--an-metal) border-box!important;
+}
+html[data-aneira-mode=native] .account>header :is(h1,p){color:var(--an-highlight)!important}
+html[data-aneira-mode=native] .account>header h1{font-family:var(--an-display)!important}
+html[data-aneira-mode=public] footer{background:var(--an-footer-surface)!important;color:var(--an-ivory)!important;border-top:1px solid var(--an-champagne)}
+html[data-aneira-mode=public] footer :is(a,p,small){color:var(--an-ivory)!important}
+/* Explicit typography roles — no size, line-height or geometry reset. */
+html[data-aneira-theme]:not([data-aneira-mode=immersive]) :is(.account,.destination,.studio-main,.unified-app,.aneira-routine-dashboard,.pattern-luxe,.sm-hub-cards,.sm-hub-hero,.sm-hub-intro) :is(h1,h2,h3,h4,h5,.card-title,.panel-heading,.sm-hub-name){
+ font-family:var(--an-display)!important;font-style:normal;
+}
+html[data-aneira-theme]:not([data-aneira-mode=immersive]) :is(.account,.destination,.studio-main,.unified-app,.aneira-routine-dashboard,.pattern-luxe) :is(p,li,label,legend,input,select,textarea,button,summary,output,small,.status,.muted):not(.sr):not(.visually-hidden){
+ font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme] :is(.mh-mobile-copy strong,#am-affirmation,#home.ac-v2 .ac-intro h1,#home.ac-v2 .ac-workspace-copy h2,#home.ac-v2 .ac-card strong,.lg-goal-title,#master-question,.sm-hub-name){font-family:var(--an-display)!important}
+html[data-aneira-theme] :is(.mh-mobile-copy>span,#home.ac-v2 .ac-intro p,#home.ac-v2 .ac-workspace-copy p,#home.ac-v2 .ac-card span,#home.ac-v2 #home-input,#home.ac-v2 .ac-submit,.lg-footer-link,.sm-hub-description,.sm-hub-kind,#master-entry,#reply){font-family:var(--an-ui)!important}
+html[data-aneira-mode=specialized] :is(header,main,article) :is(h1,h2,h3,h4){font-family:var(--an-display)!important}
+html[data-aneira-mode=specialized] :is(header,main,article) :is(label,button,input,select,textarea,p,li):not(.sr):not(.visually-hidden){font-family:var(--an-ui)}
+/* Native achievement workspaces. Preserve source art crop and every hot area. */
+html[data-aneira-luxury=achievement] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals){
+ --ac-ink:var(--an-forest);--ac-card:var(--an-paper);--ac-pill:var(--an-paper);
+ --ac-rim:var(--an-metal);--ac-pill-rim:var(--an-metal);--ac-shadow:var(--an-paper-shadow);--ac-wine:var(--an-feature);
+ background:var(--an-brand)!important;
+}
+html[data-aneira-luxury=achievement] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .achievement-shell{background:var(--an-canvas)!important}
+html[data-aneira-luxury=achievement] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) :is(#page-content,#page-title){color:var(--an-ink)}
+html[data-aneira-luxury=achievement] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content :is(input:not([type=checkbox]),select,textarea){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;color:var(--an-ink)!important;
+}
+html[data-aneira-theme] #home.ac-v2,html[data-aneira-theme] body.ac-home-v2 .achievement-shell,
+html[data-aneira-theme] body.ac-locked-goals .achievement-shell{
+ background:var(--an-canvas)!important;
+}
+html[data-aneira-theme] #home.ac-v2 :is(.ac-intro,.ac-workspace-copy){color:var(--an-forest)!important}
+html[data-aneira-theme] #home.ac-v2 #home-input{color:var(--an-ink)!important}
+html[data-aneira-theme] #home.ac-v2 #home-input::placeholder{color:var(--an-muted)!important}
+html[data-aneira-theme] body.ac-locked-goals,html[data-aneira-theme] body.ac-home-v2{background:var(--an-brand)!important}
+html[data-aneira-theme] .lg-fluid :is(.lg-footer-link,.lg-empty,.lg-stage){color:var(--an-forest)!important}
+/* Journal art coordinates are preserved. Only static presentation assets and
+   native reading/writing surfaces are themed. */
+html[data-aneira-theme] body[data-sessions-master]{background:var(--an-brand)!important;color:var(--an-ink)}
+html[data-aneira-theme] body[data-sessions-master=hub] #mode-list{background:var(--an-canvas)!important;border-color:var(--an-antique)}
+html[data-aneira-theme] body[data-sessions-master=hub] > main > header{background:var(--an-header-surface)!important}
+html[data-aneira-theme] body[data-sessions-master=hub] > main > header :is(.back,#history-toggle){background:var(--an-cta)!important;color:var(--an-ivory)!important;font-family:var(--an-ui)!important}
+html[data-aneira-theme] body[data-sessions-master=hub] #mode-list .mode-option{
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;color:var(--an-forest)!important;box-shadow:var(--an-paper-shadow)
+}
+html[data-aneira-theme] body[data-sessions-master=hub] :is(.sm-hub-intro,.sm-hub-description){color:var(--an-ink)!important}
+html[data-aneira-theme] body[data-sessions-master] :is(#master-entry,#reply,#master-old-entry,#master-question,.sm-topic select,.sm-prompt-select){color:var(--an-ink)!important}
+html[data-aneira-theme] body[data-sessions-master] :is(#notice:not(:empty),#history-panel){background:var(--an-paper)!important;color:var(--an-ink)!important}
+html[data-aneira-theme] body[data-sessions-master] .sm-checkin input:checked{background:var(--an-cta)!important}
+html[data-aneira-theme] body[data-sessions-master] .sm-checkin input{border-color:var(--an-antique)}
+html[data-aneira-theme] body[data-sessions-master] .sm-hub-finish{background:var(--an-gold-wave),var(--an-footer-surface)!important}
+/* Daily Check-In uses existing two geometry presets. Both raster sets inherit
+   global color while retaining the separate existing layout-selection control. */
+html[data-aneira-theme][data-dc-appearance]{--dc-bg-top:var(--an-midnight);--dc-bg-bottom:var(--an-night);--dc-text:var(--an-ink);--dc-writing:var(--an-ivory)}
+html[data-aneira-theme][data-dc-appearance] body{background:var(--an-brand)!important}
+html[data-aneira-theme][data-dc-appearance] #dc-locked :is(output,#streak,#sleep-hours,#sleep-quality,textarea){font-family:var(--an-ui)!important}
+html[data-aneira-theme][data-dc-appearance] :is(.choice-dialog,#dc-colors){font-family:var(--an-ui);border-color:var(--an-champagne)}
+html[data-aneira-theme][data-dc-appearance] .choice-dialog h2{font-family:var(--an-display)!important}
+/* Patterns report: themed working surfaces, branded top/bottom art is supplied
+   by generated asset CSS. Preserve chart/data rendering and print rules. */
+html[data-aneira-theme] body.pattern-luxe{--report-ink:var(--an-ink);--report-sub:var(--an-muted);--report-gilt:var(--an-metal);--report-glass:var(--an-paper) padding-box;color:var(--an-ink)}
+html[data-aneira-theme] body.pattern-luxe main{background:var(--an-canvas)!important}
+html[data-aneira-theme] body.pattern-luxe :is(h1,h2,h3,.top .brand,.metric,.fact strong){color:var(--an-forest)!important}
+html[data-aneira-theme] body.pattern-luxe main :is(.report-section,.analysis-card,.metric-box){background:var(--an-paper) padding-box,var(--an-metal) border-box!important;color:var(--an-ink)!important}
+html[data-aneira-theme] body.pattern-luxe main .section-ribbon{background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-highlight)!important}
+@media(prefers-reduced-motion:reduce){html[data-aneira-theme] :is(.ar-header-art,.ar-footer-art,.ac-engine-brand,.sm-hub-finish){animation:none!important}}

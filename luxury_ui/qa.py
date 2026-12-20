@@ -23,6 +23,7 @@ parser=argparse.ArgumentParser()
 parser.add_argument("--repo",required=True)
 parser.add_argument("--out",required=True)
 parser.add_argument("--candidate",action="store_true")
+parser.add_argument("--priority",action="store_true")
 args=parser.parse_args()
 repo=Path(args.repo).resolve()
 out=Path(args.out).resolve()
@@ -71,7 +72,7 @@ def browser_metrics(page):
       const r=document.documentElement,b=document.body;
       const visible=e=>{const z=e.getBoundingClientRect(),s=getComputedStyle(e);return z.width>0&&z.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
       const off=[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).map(e=>{const z=e.getBoundingClientRect();return {id:e.id||'',text:(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,70),left:Math.round(z.left),right:Math.round(z.right)}}).filter(z=>(z.left<-2||z.right>innerWidth+2)&&z.left>-9000);
-      return {theme:r.dataset.aneiraTheme||null,mode:r.dataset.aneiraMode||null,master:[...document.styleSheets].some(s=>s.href?.includes('/static/luxury/master.css')),width:innerWidth,scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),height:innerHeight,scrollHeight:Math.max(r.scrollHeight,b?.scrollHeight||0),offscreenControls:off.slice(0,30),headings:[...document.querySelectorAll('h1,h2')].filter(visible).slice(0,5).map(e=>({text:e.textContent.trim().slice(0,70),family:getComputedStyle(e).fontFamily})),controlCount:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),source:document.fonts.check('30px "Source Serif 4"')}}
+      return {theme:r.dataset.aneiraTheme||null,mode:r.dataset.aneiraMode||null,master:[...document.styleSheets].some(s=>s.href?.includes('/static/luxury/master.css')),width:innerWidth,scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),height:innerHeight,scrollHeight:Math.max(r.scrollHeight,b?.scrollHeight||0),offscreenControls:off.slice(0,30),headings:[...document.querySelectorAll('h1,h2')].filter(visible).slice(0,5).map(e=>({text:e.textContent.trim().slice(0,70),family:getComputedStyle(e).fontFamily})),controlCount:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
     }""")
 
 def main():
@@ -139,6 +140,9 @@ def main():
                     report["routes"].append(row)
                 except Exception as e:report["routes"].append({"path":path,"error":str(e)})
             pages=[r["path"] for r in report["routes"] if r.get("html") and r.get("status")==200]
+            if args.priority:
+                wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account")
+                pages=[p for p in pages if p in wanted]
             with sync_playwright() as p:
                 browser=p.chromium.launch(headless=True)
                 try:

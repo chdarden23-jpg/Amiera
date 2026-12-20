@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEMES = frozenset(("botanical", "amethyst"))
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode)="[^"]*"', re.I)
@@ -160,7 +160,9 @@ class LuxuryHTMLMiddleware:
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
+    from aneira_luxury_art import build_art
+    build_art(root, target)
     app.add_middleware(LuxuryHTMLMiddleware, storage=storage)
