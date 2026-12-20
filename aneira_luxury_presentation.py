@@ -3,6 +3,7 @@ No route, authentication, entitlement, payment, intelligence, or content changes
 The user's global theme uses an independent existing encrypted record key.
 """
 from __future__ import annotations
+from hashlib import sha256
 import logging
 import re
 from pathlib import Path
@@ -14,6 +15,7 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEMES = frozenset(("botanical", "amethyst"))
 LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261220-approved-restore">'
+DV_MOBILE_LINK = b'<link rel="stylesheet" href="/static/luxury/dv-mobile.css?v=20261220-1" media="screen and (max-width: 650px)">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode|surface)="[^"]*"', re.I)
@@ -82,6 +84,7 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     elif prefix(clean,("/organizations","/organization")):surface="organization"
     elif clean=="/build-your-future/index.html":surface="future"
     elif clean=="/recovery-studio/index.html":surface="recovery-index"
+    elif clean=="/dv-hub/goals":surface="dv-goals"
     tag = tag[:-1] + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}" data-aneira-surface="{surface}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
     # Only the actual member homepage opts into the iOS safe area. Existing
@@ -127,6 +130,8 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
             closing = re.search(rb"</body\s*>|</html\s*>", body, re.I)
             offset = closing.start() if closing else len(body)
             body = body[:offset] + LINK + body[offset:]
+    if clean in ("/dv-hub", "/dv-hub/index.html", "/dv-hub/goals") and DV_MOBILE_LINK not in body:
+        body = HEAD.sub(lambda m: DV_MOBILE_LINK + m.group(), body, count=1)
     return body
 
 class LuxuryHTMLMiddleware:
@@ -199,12 +204,32 @@ class LuxuryHTMLMiddleware:
         adjusted["extensions"] = {k:v for k,v in scope.get("extensions",{}).items() if k != "http.response.pathsend"}
         await self.app(adjusted, receive, forward)
 
+# Recognize only the original information-dialog controller, fix its trailing
+# unmatched parenthesis, and serve it under the existing script-src 'self'.
+_DV_INFO_CONTROLLER_SHA256 = "a3d24c0f038b34f1b3c4f951e78b3192c68e9631f6a6975f3ae8410f2e6be892"
+
+def install_dv_info_controller(root, target):
+    page = Path(root) / "dv-hub" / "index.html"
+    if not page.is_file():
+        return
+    html = page.read_bytes()
+    for match in re.finditer(rb"<script>(.*?)</script>", html, re.S):
+        if sha256(match.group(1)).hexdigest() != _DV_INFO_CONTROLLER_SHA256:
+            continue
+        script = match.group(1)
+        (target / "dv-hub-info.js").write_bytes(script[:-4] + b"});")
+        page.write_bytes(html[:match.start()] +
+                         b'<script src="/static/luxury/dv-hub-info.js" defer></script>' +
+                         html[match.end():])
+        return
+
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","dv-mobile.css"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
+    install_dv_info_controller(root, target)
     from aneira_luxury_art import build_art
     build_art(root, target)
     app.add_middleware(LuxuryHTMLMiddleware, storage=storage)

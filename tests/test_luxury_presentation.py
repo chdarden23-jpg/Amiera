@@ -68,3 +68,14 @@ def test_organization_documents_with_omitted_optional_tags():
         assert b'<form id="org"><input name="code"></form>' in result
         assert b'<script src="/static/org.js"></script>' in result
         assert result==decorate_html(result,path,"amethyst")
+
+
+def test_dv_mobile_styles_are_scoped_to_the_two_hub_views():
+    for path in ("/dv-hub", "/dv-hub/", "/dv-hub/index.html", "/dv-hub/goals"):
+        out = decorate_html(PAGE, path, "amethyst")
+        assert b'data-aneira-theme="protected"' in out
+        assert out.count(b"/static/luxury/dv-mobile.css") == 1
+        assert out == decorate_html(out, path, "amethyst")
+    assert b'data-aneira-surface="dv-goals"' in decorate_html(PAGE, "/dv-hub/goals", "botanical")
+    for path in ("/dashboard/", "/goals", "/education", "/dv-hub/unrelated", "/grief-hub"):
+        assert b"dv-mobile.css" not in decorate_html(PAGE, path, "botanical")
