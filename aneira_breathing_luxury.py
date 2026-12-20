@@ -824,36 +824,36 @@ def install_breathing_luxury(root: Path) -> None:
             "I am free to soften my shoulders and unclench my jaw.",
             "I am returning to myself with every comfortable breath.",
         ],
-        'tenderness': [
-            'Holding my heart',
-            'Present here',
-            'Softening the ache',
-            'I meet myself kindly',
-            'Room to feel',
-            'Wave after wave',
-            'Allowed to go slow',
-            'Warm and steady',
-            'I can take my time',
-            'Caring for myself',
-            'Quiet shelter',
-            'One soft exhale',
+        "tenderness": [
+            "I am holding my heart with care.",
+            "I am present here.",
+            "I am softening around the ache.",
+            "I am kind to myself.",
+            "I am making room to feel.",
+            "I am here, wave after wave.",
+            "I am allowed to go slowly.",
+            "I am warm and steady.",
+            "I am taking my time.",
+            "I am caring for myself.",
+            "I am creating quiet shelter.",
+            "I am here for one soft exhale.",
         ],
-        'clarity': [
-            'Clear and centered',
-            'Anchored here',
-            'Letting noise fade',
-            'Steady rhythm',
-            'Calm focus',
-            'Moving with grace',
-            'Gathering calm',
-            'Balanced and still',
-            'Releasing urgency',
-            'Present and whole',
-            'Grounded center',
-            'Ready when I am',
+        "clarity": [
+            "I am clear and centered.",
+            "I am anchored here.",
+            "I am letting the noise fade.",
+            "I am finding a steady rhythm.",
+            "I am focused and calm.",
+            "I am moving with grace.",
+            "I am gathering calm.",
+            "I am balanced and still.",
+            "I am releasing urgency.",
+            "I am present and whole.",
+            "I am grounded and centered.",
+            "I am ready in my own time.",
         ],
     }
-    # Tenderness and Quiet Clarity restore the existing deck phrases in order.
+    # Keep each deck’s original themes and order; every line is a complete I am statement.
     from hashlib import sha256
     from shutil import copyfile
     import json
@@ -872,6 +872,10 @@ def install_breathing_luxury(root: Path) -> None:
     narrator_js = (narration_dir / "player.js").read_text(encoding="utf-8")
     # The selector, session display, and narration share one ordered catalog.
     affirmation_js = "const ANEIRA_BREATH_AFFIRMATIONS=" + json.dumps(affirmation_lines,ensure_ascii=False) + ";"
+    # Version prerecorded audio separately so a cached old line cannot be
+    # played over the new wording. The timing clock and clip order are unchanged.
+    versions = {key: record["sha256"][:16] for key,record in manifest.items()}
+    affirmation_js += "const ANEIRA_BREATH_RECORDING_VERSIONS=" + json.dumps(versions) + ";"
     old_words = (
         "function words(key){const e=$('bbAffirmationLine');"
         "if(!s.prefs.affirmations_enabled){e.classList.add('is-hidden');return;}"
@@ -888,7 +892,7 @@ def install_breathing_luxury(root: Path) -> None:
  return {clip:deck+'-'+(i+1),text:lines[i]};
 }
 function affirmationClip(id,index){return affirmationLine(id,index).clip;}
-const bbNarrator=createAffirmationNarrator(audio,notice,()=>s.status==='running',affirmationClip);
+const bbNarrator=createAffirmationNarrator(audio,notice,()=>s.status==='running',affirmationClip,ANEIRA_BREATH_RECORDING_VERSIONS);
 const spokenControl=$('bbSpokenBtn');
 function warmAffirmation(deck,index){
  void bbNarrator.prepare(deck,index).catch(()=>{});
