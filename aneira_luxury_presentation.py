@@ -14,6 +14,7 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEMES = frozenset(("botanical", "amethyst"))
 LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261220-approved-restore">'
+DV_APP_LINK = b'<link rel="stylesheet" href="/static/luxury/dv-mobile.css?v=20261220-app">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode|surface)="[^"]*"', re.I)
@@ -127,6 +128,8 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
             closing = re.search(rb"</body\s*>|</html\s*>", body, re.I)
             offset = closing.start() if closing else len(body)
             body = body[:offset] + LINK + body[offset:]
+    if clean in ("/dv-hub", "/dv-hub/index.html") and DV_APP_LINK not in body:
+        body = HEAD.sub(lambda m: DV_APP_LINK + m.group(), body, count=1)
     return body
 
 class LuxuryHTMLMiddleware:
@@ -202,9 +205,11 @@ class LuxuryHTMLMiddleware:
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","dv-mobile.css"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
+    from aneira_dv_app_shell import install_dv_app_shell
+    install_dv_app_shell(Path(root), target)
     from aneira_luxury_art import build_art
     build_art(root, target)
     app.add_middleware(LuxuryHTMLMiddleware, storage=storage)
