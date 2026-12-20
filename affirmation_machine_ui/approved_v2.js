@@ -39,7 +39,7 @@
      const current=m.custom(key).trim(),previous=bridgeText[key]||"";
      const custom=previous&&current.endsWith(previous)?current.slice(0,-previous.length).trim():current;
      nextText[key]=[custom,generated[key]].filter(Boolean).join(" ");
-     if(nextText[key].length>350)throw Error("Your "+key+" answer is too long. Edit your custom answer in All Options or shorten your intention.");
+     if(nextText[key].length>350)throw Error("Your "+key+" answer is too long. Shorten your personal intention and try again.");
    }
    for(const key of Object.keys(nextText)){m.setCustom(key,nextText[key]);bridgeText[key]=generated[key];}
  }
@@ -59,10 +59,38 @@
      if((i===2&&goal!==value)||(i!==2&&goal===value))b.textContent=value;
    }
  }
+ // Only generated cards may open their existing result-specific actions.
+ // The original form remains in the DOM solely for its intelligence bridge.
+ const oldForm=tools?.querySelector("#affirmation-form");
+ if(oldForm){oldForm.hidden=true;oldForm.inert=true;}
+ const oldHeader=tools?.querySelector(".unified-header");
+ const portal=oldHeader?.querySelector(".ap-portal-link");
+ const resultContent=tools?.querySelector("#results .lux-content");
+ if(portal&&resultContent)resultContent.append(portal);
+ if(oldHeader){oldHeader.hidden=true;oldHeader.inert=true;}
+ const duplicateRegenerate=tools?.querySelector("#regenerate");
+ if(duplicateRegenerate){duplicateRegenerate.hidden=true;duplicateRegenerate.inert=true;}
  function openTools(index){
-   if(!engineReady()||!tools){report("Existing affirmation tools are unavailable.");return}
+   if(stage!==5||!cards.length||!Number.isInteger(index))return;
+   if(!engineReady()||!tools){report("Affirmation actions are unavailable.");return}
    focusBack=document.activeElement;tools.showModal();
-   if(index!==undefined)machine().openResults(index);
+   machine().openResults(index);
+ }
+ let favoriting=false;
+ async function favoriteSet(){
+   if(favoriting||stage!==5||!cards.length)return;
+   favoriting=true;
+   try{
+     const saved=await machine().saveDeck();
+     if(!saved?.id||!Array.isArray(saved.cards)||saved.cards.length!==3)throw Error("Unable to identify the saved set.");
+     for(const card of saved.cards){
+       const response=await fetch("/api/private-dashboard/affirmation-workspace/favorites",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({card_id:saved.id+":"+card.type})});
+       if(!response.ok){const data=await response.json().catch(()=>({}));throw Error(typeof data.detail==="string"?data.detail:"Unable to add affirmation to favorites.");}
+     }
+     await window.AneiraAdaptiveWorkspace?.refresh();
+     report("Set added to your Favorites.");
+   }catch(e){report(e.message||"Unable to add set to Favorites.");}
+   finally{favoriting=false;}
  }
  function paintSuggestions(){
    suggestions.replaceChildren();
@@ -82,7 +110,7 @@
          else throw Error("Sharing unavailable");
        }catch(e){if(e.name!=="AbortError")report(e.message||"Sharing unavailable")}
      }],
-     ["Add to Favorites",[498,908,105,99],()=>openTools(0)]
+     ["Add to Favorites",[498,908,105,99],()=>void favoriteSet()]
    ];
    for(const [label,position,fn] of list)hit("am-v2-action",label,position,actions,fn);
  }
@@ -128,8 +156,6 @@
    if(stage===1)show(2);else if(stage===2)show(3);else if(stage===3)void generate();else if(stage===5)show(1);
  });
  back.addEventListener("click",()=>{if(!busy&&stage===2)show(1);else if(!busy&&stage===3)show(2)});
- root.querySelector(".am-v2-crest").addEventListener("click",()=>openTools());
- root.querySelector(".am-v2-tools-open").addEventListener("click",()=>openTools());
  root.querySelector(".am-v2-retry").addEventListener("click",()=>void generate());
  root.querySelector(".am-v2-edit").addEventListener("click",()=>show(3));
  input.addEventListener("input",()=>{count.textContent=input.value.length+" / 280"});
