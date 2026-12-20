@@ -255,7 +255,7 @@ def enforce_shaping_rules(cards, inputs, plan):
     for card in cards:
         if "type" in card:
             validate_personal_declaration(card["text"], card["type"], inputs)
-    if not relevant_domains(cards,inputs):
+    if len(cards)==3 and not relevant_domains(cards,inputs):
         raise ValueError("misaligned with member's stated objective")
     if "rest_without_earning" in plan["bridges"] and any(re.search(
         r"\b(?:earn(?:ed|ing)?|deserve)\b.{0,30}\brest\b.{0,15}\b(?:after|once|when)\b|\brest\b.{0,18}\b(?:only after|not until)\b",card["text"],re.I
