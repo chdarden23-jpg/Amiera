@@ -208,7 +208,16 @@ def _require_owned_card_ids(member,ids):
     return available
 
 
-def install_workspace(app):
+def install_workspace(app,root):
+    from pathlib import Path
+    import shutil
+    source=Path(__file__).resolve().parent/"adaptive_affirmation_ui"
+    target=Path(root)/"dashboard"
+    shutil.copyfile(source/"workspace.js",target/"affirmation_workspace.js")
+    sheet=target/"affirmation_intelligence.css"
+    css=sheet.read_text(encoding="utf-8")
+    addition=(source/"workspace.css").read_text(encoding="utf-8")
+    sheet.write_text(css+"\n"+addition,encoding="utf-8")
     app.add_event_handler("startup",init_workspace)
 
     @app.get("/api/private-dashboard/affirmation-workspace/identity")
