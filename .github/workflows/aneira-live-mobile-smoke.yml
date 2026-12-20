@@ -1,0 +1,35 @@
+name: ANEIRA live mobile release smoke
+on:
+  push:
+    branches: ['verify/aneira-final-mobile-live-20261220']
+permissions: {contents: read}
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify exact production stylesheet and public routes (read-only)
+        run: |
+          python - <<'PY'
+          import urllib.request,time
+          base='https://aneiraapp.com'
+          def get(path):
+              req=urllib.request.Request(base+path,headers={'Cache-Control':'no-cache','User-Agent':'ANEIRA-release-readonly-check'})
+              with urllib.request.urlopen(req,timeout=10) as r:
+                  return r.status,r.read()
+          for attempt in range(18):
+              try:
+                  code,css=get('/static/luxury/integration.css?release=0afb4bb3')
+                  if code==200 and b'Owner\'s final homepage correction' in css and b'height:100dvh!important;min-height:100dvh!important' in css:
+                      break
+              except Exception as exc:
+                  print('Release readiness check:',type(exc).__name__,flush=True)
+              time.sleep(8)
+          else:
+              raise SystemExit('Expected production stylesheet not available')
+          for path in ('/health','/','/login','/create-account?plan=monthly','/create-account?plan=annual','/static/luxury/fonts.css','/static/luxury/integration.css?release=0afb4bb3'):
+              status,body=get(path)
+              assert status==200,(path,status)
+              print('LIVE HTTP 200',path,flush=True)
+          print('PASS exact deployed CSS; no account, subscription or payment changes')
+          PY
