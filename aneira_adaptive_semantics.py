@@ -32,7 +32,7 @@ EXTRA_RULES = {
         "agency": r"capable|strong|powerful|independent|decisive|confident|brave|empowered|commanding|leader",
         "worth_or_connection": r"worthy|deserving|respected|loved|connected|authentic|valued",
         "rest_or_steadiness": r"calm|steady|balanced|relaxed|peaceful|rested|secure|grounded",
-        "growth": r"inspired|hopeful|motivated|ambitious|successful|accomplished|excited|ready|fluent|skilled",
+        "growth": r"inspired|hopeful|motivated|ambitious|successful|accomplished|excited|fluent|skilled",
     },
 }
 DOMAINS = {
