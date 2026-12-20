@@ -8,14 +8,14 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Query
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field, ConfigDict
 
 from .approval import transaction, owned
 from .achievement_progress import portfolio, scoped, feasibility_scenario, GOAL, ROUTINE, BARRIER, HISTORY, REVIEW, MEASUREMENT
 from .achievement_mutations import (patch_goal, add_milestone, update_milestone, add_action, update_action,
-    link_routine, record_measurement, complete_goal, goal_in, validate_text, valid_day)
+    link_routine, record_measurement, complete_goal, goal_in, validate_text, valid_day, delete_goal_atomic)
 from .achievement_strategy import consult, reassess, decide, make_review, ask_json, PROPOSAL
 
 HERE=Path(__file__).resolve().parent.parent/"achievement_center_ui"
@@ -229,9 +229,11 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
         return patch_goal(storage,uid_write(req),gid,changes)
 
     @router.delete("/api/achievement/goals/{gid}")
-    def delete(gid:str,req:Request):
-        # The established deletion route preserves independent routine and check-in records.
-        return legacy_delete(gid,req)
+    def delete(gid:str,req:Request,delete_routine_ids:list[str]=Query(default=[])):
+        # No explicit routine selection means the existing goal-only behavior.
+        if not delete_routine_ids:
+            return legacy_delete(gid,req)
+        return delete_goal_atomic(storage,uid_write(req),gid,delete_routine_ids)
 
     @router.post("/api/achievement/goals/{gid}/complete")
     def complete(gid:str,p:CompleteInput,req:Request):

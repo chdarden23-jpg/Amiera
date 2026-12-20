@@ -268,15 +268,38 @@ def complete_goal(store,uid,gid,verification):
         save_goal(tx,gid,g,"goal_completed")
         return {"saved":True,"goal_id":gid}
 
-def delete_goal_atomic(store,uid,gid):
+def delete_goal_atomic(store,uid,gid,delete_routine_ids=()):
     with transaction(store,uid) as tx:
         g=goal_in(tx,gid)
-        for rid in g.get("linked_routine_ids") or ([g["routine_id"]] if g.get("routine_id") else []):
+        def routine_ids(goal):
+            return set(goal.get("linked_routine_ids") or []) | ({goal["routine_id"]} if goal.get("routine_id") else set())
+        linked=routine_ids(g)
+        requested=set(delete_routine_ids)
+        if not requested <= linked:
+            raise HTTPException(409,"Linked routines changed. Reopen the goal and try again.")
+        other_links=set()
+        if requested:
+            for other_id,other in tx.list(GOAL).items():
+                if other_id!=gid and owned(other):
+                    other_links.update(routine_ids(other))
+        deleted_routines=[]
+        for rid in sorted(linked):
             r=tx.get(ROUTINE,rid)
-            if not owned(r):continue
+            if not owned(r):
+                if rid in requested:
+                    raise HTTPException(409,"A selected routine is no longer available.")
+                continue
             links=dict(r.get("links") or {})
-            links["goal_ids"]=[x for x in links.get("goal_ids",[]) if x!=gid]
-            tx.put(ROUTINE,rid,{**r,"links":links})
+            remaining=[x for x in (links.get("goal_ids") or []) if x!=gid]
+            if rid in requested:
+                if rid in other_links or remaining:
+                    raise HTTPException(409,"A selected routine supports another goal. Reopen the goal and try again.")
+                # Remove the active routine, not historical completion or check-in records.
+                tx.erase(ROUTINE,rid)
+                deleted_routines.append(rid)
+            else:
+                links["goal_ids"]=remaining
+                tx.put(ROUTINE,rid,{**r,"links":links})
         draft_id=(g.get("achievement_plan") or {}).get("draft_id")
         if draft_id:
             for key,row in tx.list("dashboard_goal_draft_refinement").items():
@@ -288,4 +311,4 @@ def delete_goal_atomic(store,uid,gid):
                 if owned(row) and (row.get("goal_id")==gid or row.get("approved_goal_id")==gid):
                     tx.erase(kind,key)
         tx.erase(GOAL,gid)
-        return {"deleted":True,"goal_id":gid}
+        return {"deleted":True,"goal_id":gid,"deleted_routine_ids":deleted_routines}
