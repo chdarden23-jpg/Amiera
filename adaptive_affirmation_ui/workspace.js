@@ -203,6 +203,22 @@
   await api("collections","POST",{title,card_ids:selected});
   $("ap-collection-title").value="";status("Your personal collection was created.");await loadCollections();
  };
+ $("ap-share-cards").onclick=async()=>{
+   const cards=selectedCards();
+   if(!cards.length){status("Choose the affirmations you want to share.");return;}
+   const text=cards.map(c=>c.text).join("\n\n");
+   try{
+     if(navigator.share){
+       await navigator.share({title:"ANEIRA Personal Affirmations",text});
+       status("Only your selected declarations were shared. No Ledger or account details were included.");
+     }else{
+       await navigator.clipboard.writeText(text);
+       status("Selected declarations copied for sharing. No Ledger or account details were included.");
+     }
+   }catch(e){
+     if(e.name!=="AbortError")status("Sharing could not be completed on this device.");
+   }
+ };
  async function loadEvolution(){
   store.evolution=(await api("evolution")).events||[];
   const host=$("ap-evolution-list");host.replaceChildren();
