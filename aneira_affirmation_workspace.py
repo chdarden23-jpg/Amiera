@@ -69,6 +69,18 @@ class RitualInput(BaseModel):
     voice: Literal["device","personal"] = "device"
     ambient: Literal["off","soft-wind"] = "off"
 
+class PrintInput(BaseModel):
+    card_ids: list[str] = Field(min_length=1,max_length=60)
+    format: Literal["pocket","collector","desk","statement"] = "collector"
+    theme: Literal["botanical","amethyst"] = "botanical"
+    title: str = Field(default="",max_length=80)
+    ink_saving: bool = False
+
+
+class FavoriteInput(BaseModel):
+    card_id: str = Field(min_length=1,max_length=100)
+
+
 
 class RefinementInput(BaseModel):
     calibration_id: str
@@ -303,6 +315,34 @@ def install_workspace(app):
     @app.delete("/api/private-dashboard/affirmation-workspace/collections/{item_id}")
     def remove_collection(item_id:str,req:Request):
         return _delete(_auth(req),"collection",item_id)
+
+    @app.get("/api/private-dashboard/affirmation-workspace/favorites")
+    def list_favorites(req:Request):
+        return {"favorites":_list(_auth(req),"favorite")}
+
+    @app.post("/api/private-dashboard/affirmation-workspace/favorites")
+    def add_favorite(p:FavoriteInput,req:Request):
+        member=_auth(req);_require_owned_card_ids(member,[p.card_id])
+        existing=[v for v in _list(member,"favorite") if v["card_id"]==p.card_id]
+        if existing:return existing[0]
+        return _put(member,"favorite",{"card_id":p.card_id})
+
+    @app.delete("/api/private-dashboard/affirmation-workspace/favorites/{item_id}")
+    def remove_favorite(item_id:str,req:Request):
+        return _delete(_auth(req),"favorite",item_id)
+
+    @app.post("/api/private-dashboard/affirmation-workspace/print-pdf")
+    def print_pdf(p:PrintInput,req:Request):
+        from fastapi.responses import Response
+        from aneira_affirmation_print_studio import render_pdf
+        member=_auth(req); owned=_require_owned_card_ids(member,p.card_ids)
+        try:
+            data=render_pdf([owned[k] for k in p.card_ids],p.format,p.theme,p.title,p.ink_saving)
+        except ValueError as exc:
+            raise HTTPException(422,str(exc)) from None
+        return Response(data,media_type="application/pdf",
+                        headers={"Content-Disposition":"attachment; filename=ANEIRA-Affirmation-Collection.pdf",
+                                 "Cache-Control":"no-store"})
 
     @app.get("/api/private-dashboard/affirmation-workspace/rituals")
     def rituals(req:Request):
