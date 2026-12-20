@@ -537,3 +537,25 @@ html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionSta
    background:var(--an-native-header);pointer-events:none;
  }
 }
+
+/* Owner-approved Botanical homepage correction: reuse the original plaque
+   artwork and the existing champagne support-card surface. Geometry untouched. */
+@media screen {
+ html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-affirmation {
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ }
+ html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-affirmation>.mh-mobile-band {visibility:visible!important}
+ html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-affirmation::before,
+ html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-affirmation::after {content:none!important}
+ html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-daily [data-home-tool]::before {
+  --mh-surface:url("/static/member-home/garamond-master/pieces/grief.webp");
+  background:none!important;border:solid transparent!important;
+  border-image:var(--mh-surface) 52 fill stretch!important;
+  border-image-width:clamp(15px,4.7cqw,30px)!important;
+  box-shadow:none!important;filter:drop-shadow(0 .35cqw .45cqw #68362048)!important;
+ }
+ html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-daily [data-home-tool] .mh-mobile-copy,
+ html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-daily [data-home-tool] .mh-mobile-copy strong {
+  color:var(--an-forest)!important;
+ }
+}
