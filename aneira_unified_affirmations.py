@@ -12,6 +12,11 @@ from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from aneira_affirmation_machine import OPTIONS as MACHINE_OPTIONS, install_affirmation_machine
+from aneira_adaptive_semantics import (
+    VERSION as ADAPTIVE_VERSION, classify as adaptive_classify,
+    domains as adaptive_domains, concepts as adaptive_concepts,
+    semantic_repetition, validate_personal_declaration, relevant_domains,
+)
 
 LOG = logging.getLogger("aneira.unified_affirmations")
 FEELINGS = {
@@ -121,14 +126,10 @@ CUSTOM_RULES = {
 
 
 def _rule_matches(values, note, groups, custom):
-    chosen = {v.casefold().strip() for v in values}
-    selected = [name for name, labels in groups.items() if chosen.intersection(x.casefold() for x in labels)]
-    # An explicit selection outranks a lexical hint. Negated or ambiguous
-    # notes still go to Gemini as data but do not get a direction from Python.
-    if not re.search(r"\b(?:not|never|no longer|don't|didn't|isn't|wasn't)\b", note, re.I):
-        selected.extend(name for name, pattern in custom.items()
-                        if name not in selected and re.search(r"\b(?:"+pattern+r")\b", note, re.I))
-    return selected
+    """Resolve every emotional clause; keep explicit selections authoritative."""
+    axis = ("feelings" if groups is FEELING_RULES
+            else "needs" if groups is NEED_RULES else "desired")
+    return adaptive_classify(axis,values,note,groups)
 
 
 def build_card_plan(inputs, checkin=None):
@@ -186,6 +187,15 @@ def build_card_plan(inputs, checkin=None):
     standard_focus = ("Make rest a protected standard, not a task to earn."
                       if "rest_without_earning" in directions else
                       "Name a self-owned boundary or value that protects the stated need; make it distinct from the capacity.")
+    current_domains=adaptive_domains(" ".join(str(inputs.get(k,"")) if not isinstance(inputs.get(k),list)
+                              else " ".join(inputs[k]) for k in
+                              ("feelings","feeling_text","needs","need_text","desired","desired_text")))
+    for domain in current_domains:
+        if domain in ("entrepreneurship","finances","education","career","achievement"):
+            capacity_focus += " Apply this capacity to the explicitly reported "+domain+" goal."
+            standard_focus += " Preserve the member's exact "+domain+" objective without reducing its ambition."
+    if current_domains:
+        directions["stated_domains"]=current_domains
     return {
         "ruleset": PLAN_VERSION,
         "reported_feeling_signals": f,
@@ -243,6 +253,10 @@ def enforce_shaping_rules(cards, inputs, plan):
             raise ValueError("declare a constructive identity, capacity, or standard without affirming distress")
         if re.fullmatch(r"I am (?:strong|worthy|powerful|beautiful|enough|amazing)(?:[, ]+(?:and )?(?:strong|worthy|powerful|beautiful|enough|amazing))*[.!]?",text,re.I):
             raise ValueError("generic self-praise")
+    for card in cards:
+        validate_personal_declaration(card["text"], card["type"], inputs)
+    if not relevant_domains(cards,inputs):
+        raise ValueError("misaligned with member's stated objective")
     if "rest_without_earning" in plan["bridges"] and any(re.search(
         r"\b(?:earn(?:ed|ing)?|deserve)\b.{0,30}\brest\b.{0,15}\b(?:after|once|when)\b|\brest\b.{0,18}\b(?:only after|not until)\b",card["text"],re.I
     ) for card in cards):
@@ -269,7 +283,8 @@ def validate_cards(raw,prior,legacy_similarity=similarity):
         if not 35<=len(text)<=240 or not text.startswith("I am ") or re.search(r"[<>?\r\n]|\b(?:you|your|yours|yourself)\b",text,re.I): raise ValueError("invalid wording")
         if any(re.search(r"\b"+re.escape(word)+r"\b",text,re.I) for word in BANNED): raise ValueError("prohibited wording")
         if re.search(r"[.!;]\s+(?!I am )\w",text) or len(re.findall(r"\bI am\b",text))!=1: raise ValueError("one first-person statement required")
-        if any(max(similarity(text,old),legacy_similarity(text,old))>=.52 for old in prior+[c["text"] for c in approved]): raise ValueError("repetitive wording")
+        if any(semantic_repetition(text,old,similarity,legacy_similarity)
+               for old in prior+[c["text"] for c in approved]): raise ValueError("repetitive wording")
         approved.append({"type":kind,"text":text})
     return approved
 
@@ -278,7 +293,15 @@ MACHINE_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
 
 def provider(system,prompt,models=MACHINE_MODELS):
     from interactive_journal_engine import _generate_journal_payload
+    started=time.perf_counter()
     data=_generate_journal_payload({"systemInstruction":{"parts":[{"text":system}]},"contents":[{"role":"user","parts":[{"text":json.dumps(prompt,ensure_ascii=False)}]}],"generationConfig":{"temperature":.7,"responseMimeType":"application/json","maxOutputTokens":2300}},timeout=14,retry=True,model_candidates=models)
+    usage=data.get("usageMetadata") or {}
+    if usage:
+        LOG.info("Affirmation provider usage: input=%d output=%d thinking=%d duration_ms=%d",
+                 int(usage.get("promptTokenCount") or 0),
+                 int(usage.get("candidatesTokenCount") or 0),
+                 int(usage.get("thoughtsTokenCount") or 0),
+                 int((time.perf_counter()-started)*1000))
     candidate=(data.get("candidates") or [{}])[0]
     if candidate.get("finishReason") not in (None,"STOP"): raise ValueError("Incomplete response")
     return "".join(p.get("text","") for p in candidate.get("content",{}).get("parts",[]) if not p.get("thought"))
@@ -297,7 +320,7 @@ def synthesize(inputs,prior,checkin,generate=provider,legacy_similarity=similari
             # A known rule name is safe to send; never send rejected output or raw exception details.
             rule=str(exc)
             known={"echoed private wording","exposed contact details","unsupported certainty","generic self-praise","made rest conditional on performance","repetitive wording","prohibited wording","declare a constructive identity, capacity, or standard without affirming distress"}
-            known.update({"invalid schema","invalid card","invalid card count","invalid wording","one first-person statement required","Incomplete response","use the specific Python declaration anchor for each card"})
+            known.update({"invalid schema","invalid card","invalid card count","invalid wording","one first-person statement required","Incomplete response","use the specific Python declaration anchor for each card","incorrect declaration role","negative identity reinforcement","unsupported future guarantee","exposed identifying name","unsupported identifying name","misaligned with member\'s stated objective"})
             safe_rule=rule if rule in known else "format or wording"
             LOG.info("Affirmation quality check requested a retry: %s",safe_rule)
             prompt["revision_instruction"]="Return three new distinct I am sentences using the card anchors. Correct: "+safe_rule+"."
@@ -324,6 +347,8 @@ def install(app,root):
         except HTTPException:
             return synthesize(inputs,prior,checkin,generate=lambda system,prompt:provider(system,prompt,("gemini-3.8-flash",)))
     install_affirmation_machine(root,app,check_recovery)
+    from aneira_affirmation_workspace import install_workspace
+    install_workspace(app)
 
     @app.get("/api/private-dashboard/affirmation-unified/catalog")
     def options(req:Request):
