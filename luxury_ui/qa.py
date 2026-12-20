@@ -26,7 +26,7 @@ parser.add_argument("--out",required=True)
 parser.add_argument("--candidate",action="store_true")
 parser.add_argument("--priority",action="store_true")
 parser.add_argument("--theme",choices=("botanical","amethyst"))
-parser.add_argument("--viewport",type=int,choices=(375,768,1024,1440))
+parser.add_argument("--viewport",type=int,choices=(320,375,390,414,768,1024,1440))
 parser.add_argument("--nested",action="store_true")
 args=parser.parse_args()
 repo=Path(args.repo).resolve()
@@ -44,7 +44,7 @@ SEEDS=(
 "/interactive-journaling","/interactive-journaling#history-toggle","/rumination-hub","/rumination-hub#panel-shuffle",
 "/rumination-hub/emotion-vs-logic","/grief-hub","/dv-hub/","/dv-hub/goals","/education/","/emotions/","/assessments/",
 "/journal-studio/","/recovery-studio/triggered","/recovery-studio/affirmations/","/daily-reflections","/dashboard/toolbox-reflections","/dashboard/toolbox-reflections.html","/disengagement-chamber/")
-SIZES=((375,812),(768,1024),(1024,768),(1440,900))
+SIZES=((320,568),(375,667),(390,844),(414,896),(768,1024),(1024,768),(1440,900))
 def excluded(path):
     p=path.rstrip("/")
     return (p.startswith(("/api/","/admin","/auth/")) or p in ("/health","/release-version") or
@@ -218,6 +218,14 @@ def main():
                                     page.evaluate("document.fonts.ready")
                                     row["http"]=response.status if response else (200 if "#" in path else None)
                                     row.update(browser_metrics(page))
+                                    if page.locator(".mh-exact-home").count() and page.locator(".mh-exact-home").is_visible():
+                                        row["home_fit"]=page.evaluate("""()=>{
+                                          const h=document.querySelector('.mh-exact-home'), rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right}};
+                                          const cards=[...h.querySelectorAll('[data-home-tool]')].map(a=>({key:a.dataset.homeTool,box:rect(a),text:rect(a.querySelector('.mh-mobile-copy')),description:a.querySelector('.mh-mobile-copy').textContent}));
+                                          return {stage:rect(h),footer:rect(h.querySelector('footer')),header:rect(h.querySelector('header')),cards,bodyHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight,viewportWidth:innerWidth,medal:rect(h.querySelector('[data-home-streak]'))}
+                                        }""")
+                                        f=row["home_fit"]
+                                        row["home_single_screen"]=f["bodyHeight"]<=h+1 and f["footer"]["bottom"]<=h+1 and f["header"]["y"]>=-1 and len(f["cards"])==10 and all(x["box"]["h"]>=44 and x["box"]["x"]>=-1 and x["box"]["right"]<=w+1 and x["box"]["bottom"]<=h+1 and x["text"]["bottom"]<=x["box"]["bottom"]+1 and x["text"]["y"]>=x["box"]["y"]-1 for x in f["cards"])
                                     row["errors"]=list(errors)
                                     if args.candidate:
                                         row["visual_contract"]=check_visual_contract(page, theme)
@@ -225,6 +233,7 @@ def main():
                                     row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"] in (theme,"protected")))
                                     name=re.sub(r"[^a-zA-Z0-9]+","-",path).strip("-")[:80] or "landing"
                                     key=hashlib.sha256(path.encode()).hexdigest()[:7]
+                                    if w<=600 and "home_single_screen" in row:row["pass"]=row["pass"] and row["home_single_screen"]
                                     page.screenshot(path=str(out/f"{theme}-{w}x{h}-{name}-{key}.png"),full_page=True,timeout=15000,animations="disabled")
                                 except Exception as e:row["error"]=str(e)[:700];row["pass"]=False
                                 report["browser"].append(row)

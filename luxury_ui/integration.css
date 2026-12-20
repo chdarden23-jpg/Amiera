@@ -579,3 +579,143 @@ html[data-aneira-surface=landing] body,
 html[data-aneira-surface=landing] :is(.features,.pricing,.plans,.membership,.membership-section){background:var(--an-sales-glow)!important}
 html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){background:var(--an-sales-jewel) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;box-shadow:inset 0 1px 2px #fff0c480,0 5px 15px #10251f55!important}
 html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;color:var(--an-forest)!important;box-shadow:inset 0 1px 2px #fff9e9,0 4px 14px #10251f55!important}
+
+/* Owner's final homepage correction: one live layout; no replaced controls,
+   hidden descriptions, global zoom or overflow clipping. All visual roles
+   share the existing theme variables and the original plaque and medal. */
+@media screen {
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]):has(.mh-exact-home),
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home:has(.mh-exact-home){
+  background:var(--an-brand)!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{
+  background:var(--an-brand)!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
+  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+  border:2px solid transparent!important;border-radius:clamp(8px,3cqw,18px)!important;
+  box-shadow:inset 0 1px 2px #fff0c4,inset 0 0 0 2px #ae854455,0 3px 10px #0005!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation>.mh-mobile-band{
+  visibility:visible!important;display:block!important;width:100%;height:auto;object-fit:contain;
+  border-radius:inherit;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation::before,
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation::after{content:none!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-exact-affirmation #am-affirmation{
+  color:var(--an-forest)!important;font-family:var(--an-display)!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading){
+  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+  border:2px solid transparent!important;border-radius:9px!important;
+  box-shadow:inset 0 1px 1px #fff0c477,0 2px 5px #0004!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)::before,
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)::after{
+  content:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>h2.am-master-sr{
+  position:absolute!important;inset:0!important;display:grid!important;place-items:center;
+  width:100%!important;height:100%!important;clip:auto!important;clip-path:none!important;
+  margin:0!important;color:var(--an-highlight)!important;text-shadow:0 1px 2px #0006;
+  font:600 clamp(13px,3.6cqw,24px)/1.1 var(--an-display)!important;
+  overflow:visible!important;white-space:normal!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>.mh-mobile-band{
+  visibility:hidden!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){
+  background:transparent!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-support) [data-home-tool]::before{
+  background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;
+  border:2px solid transparent!important;border-image:none!important;border-radius:12px!important;
+  box-shadow:inset 0 1px 2px #fff8dc,inset 0 -2px 2px #94662e60,0 2px 5px #0005!important;filter:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-support) [data-home-tool] .mh-mobile-copy :is(strong,span){
+  color:var(--an-forest)!important;text-shadow:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-support) [data-home-tool]::after{
+  content:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool]::before{
+  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+  border:2px solid transparent!important;border-image:none!important;border-radius:12px!important;
+  box-shadow:var(--an-dark-shadow)!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool] .mh-mobile-copy strong{color:var(--an-highlight)!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool] .mh-mobile-copy>span{color:var(--an-ivory)!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy strong{font-family:var(--an-display)!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy>span{font-family:var(--an-ui)!important}
+}
+@media screen and (max-width:600px) and (orientation:portrait){
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-exact-home){
+  padding:0!important;min-height:100dvh!important;max-width:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{
+  --mh-medal:clamp(43px,14cqw,58px);
+  --mh-row:clamp(46px,8.7dvh,73px);
+  display:grid!important;
+  grid-template-rows:clamp(39px,6dvh,53px) auto minmax(min-content,2fr) minmax(min-content,3fr) minmax(min-content,1fr) clamp(25px,4.2dvh,40px);
+  gap:3px;align-content:stretch;justify-content:stretch;
+  box-sizing:border-box;height:auto!important;min-height:100dvh!important;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav{
+  display:grid!important;min-height:0!important;gap:3px;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav[aria-label="Daily Tools"]{
+  grid-template-rows:clamp(24px,3.7dvh,32px) minmax(min-content,1fr);
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools{
+  grid-template-rows:clamp(24px,3.7dvh,32px) repeat(3,minmax(min-content,1fr));
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#hubs{
+  grid-template-rows:clamp(24px,3.7dvh,32px) minmax(min-content,1fr);
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-header,.mh-extract-lotus,.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading){
+  width:100%!important;height:100%!important;align-self:stretch;box-sizing:border-box;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-header,.mh-extract-lotus,.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>.mh-mobile-band{
+  display:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-header,.mh-extract-lotus)::before,
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-header,.mh-extract-lotus)::after{content:none!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
+  width:100%!important;box-sizing:border-box;align-self:center;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){
+  gap:3px!important;padding:0 4px!important;height:100%!important;min-height:0!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-daily{
+  grid-template-columns:minmax(0,1fr) var(--mh-medal) minmax(0,1fr);
+  grid-template-rows:repeat(2,minmax(min-content,1fr));
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool]{
+  min-height:var(--mh-row)!important;padding:3px 5px!important;align-self:stretch;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy strong{
+  font-size:clamp(12px,3.45cqw,15px)!important;line-height:1.05!important;margin:0 0 2px!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy>span{
+  font-size:clamp(10px,2.68cqw,12px)!important;line-height:1.1!important;text-wrap:wrap;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy strong{white-space:normal!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(a[data-home-streak],.mh-exact-count){width:var(--mh-medal)!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-exact-count #am-checkin-streak-count{font-size:calc(var(--mh-medal)*.37)!important}
+}
+@media screen and (max-width:600px) and (max-height:700px) and (orientation:portrait){
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{--mh-row:44px;gap:2px}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav{gap:2px}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool]{padding:2px 4px!important}
+}
+/* Unfinished exterior canvas only. Preserve intentional reading/writing
+   surfaces, protected specialized palettes and immersive scene backgrounds. */
+@media screen{
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]):is([data-aneira-mode=native],[data-aneira-mode=legacy],[data-aneira-mode=public]){
+  min-height:100%;background:var(--an-brand)!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]):is([data-aneira-mode=native],[data-aneira-mode=legacy]) body:not(.am-body):not(:has(#dc-locked,.am-scene,.rc-master,.ss-chrome,.bb-stage,.sm-sheet)){
+  min-height:100dvh;background-color:var(--an-depth-color)!important;
+ }
+}
