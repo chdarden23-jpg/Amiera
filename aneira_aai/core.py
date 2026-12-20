@@ -87,9 +87,9 @@ def metric_progress(kind: str, baseline: Any, target: Any, current: Any) -> dict
     if t is None or c is None:
         return {"status": "unmeasured", "raw_percent": None, "display_percent": None}
     if kind == MetricKind.BINARY.value:
-        if c not in (Decimal(0), Decimal(1)):
+        if c not in (Decimal(0), Decimal(1)) or t not in (Decimal(0), Decimal(1)):
             return {"status": "invalid_binary", "raw_percent": None, "display_percent": None}
-        raw = c * 100
+        raw = Decimal(100) if c == t else Decimal(0)
     else:
         if b is None or t == b:
             return {"status": "invalid_baseline_target", "raw_percent": None, "display_percent": None}

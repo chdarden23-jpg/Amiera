@@ -5,6 +5,8 @@ by the backend as general subject matter only. Search snippets and academic meta
 not verified full-text facts; integrity checks do not verify substantive truth.
 """
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+from .ai_usage import provider_call
 from datetime import datetime, timezone, date
 from html import unescape
 from html.parser import HTMLParser
@@ -317,8 +319,8 @@ def grounded_leads(topics):
       "population, denominator, pricing and distribution where applicable. Use Google Search. "
       "Return concise source-linked findings, including contradictory evidence. Do not invent estimates, "
       "personal facts, market ceilings, or treat an exceptional result as typical.")
-    data=_generate_journal_payload({"contents":[{"role":"user","parts":[{"text":prompt}]}],
-        "tools":[{"google_search":{}}],"generationConfig":{"temperature":0.1}},timeout=15,retry=False)
+    data=provider_call(_generate_journal_payload,{"contents":[{"role":"user","parts":[{"text":prompt}]}],
+        "tools":[{"google_search":{}}],"generationConfig":{"temperature":0.1}},stage="research_grounding",timeout=15,retry=False)
     out=[]
     for c in (data.get("candidates") or [])[:1]:
         g=c.get("groundingMetadata") or {}
@@ -365,7 +367,7 @@ def automatic_research(topics,*,question=None):
     # source adapter receives a generalized public query, never full member context.
     with ThreadPoolExecutor(max_workers=3) as pool:
         jobs=[pool.submit(research_public,t) for t in safe]
-        ground=pool.submit(grounded_leads,safe)
+        ground=pool.submit(copy_context().run,grounded_leads,safe)
         for job in jobs:
             try:reports.append(job.result())
             except Exception as e:log.warning("goal_research public_failure=%s",type(e).__name__)

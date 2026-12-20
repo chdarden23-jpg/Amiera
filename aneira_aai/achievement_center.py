@@ -17,6 +17,7 @@ from .achievement_progress import portfolio, scoped, feasibility_scenario, GOAL,
 from .achievement_mutations import (patch_goal, add_milestone, update_milestone, add_action, update_action,
     link_routine, record_measurement, complete_goal, goal_in, validate_text, valid_day)
 from .achievement_strategy import consult, reassess, decide, make_review, ask_json, PROPOSAL
+from .ai_usage import usage_scope
 
 HERE=Path(__file__).resolve().parent.parent/"achievement_center_ui"
 ROUTINE_PROPOSAL="dashboard_goal_achievement_routine_proposal"
@@ -355,13 +356,15 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     @router.post("/api/achievement/strategy/consult")
     def consultation(p:Question,req:Request):
         uid=uid_write(req)
-        return consult([{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)}] if p.goal_id else data(uid)["goals"],p.question)
+        with usage_scope(storage,uid,"consultation"):
+            return consult([{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)}] if p.goal_id else data(uid)["goals"],p.question)
 
     @router.post("/api/achievement/strategy/reassess")
     def reassessment(p:Question,req:Request):
         uid=uid_write(req)
         if not p.goal_id:raise HTTPException(422,"Select a goal for the proposed change.")
-        return reassess(storage,uid,{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)},p.question)
+        with usage_scope(storage,uid,"strategic_reassessment"):
+            return reassess(storage,uid,{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)},p.question)
 
     @router.post("/api/achievement/recommendations/{pid}/approve")
     def accept(pid:str,req:Request):
