@@ -135,3 +135,60 @@ def test_python_converts_anxious_urgency_into_three_positive_declaration_anchors
     assert "choose priorities" in p["cards"][1]["focus"]
     assert "Declare the capacity, not the pressure." in p["bridges"]["credible_capacity"]
     assert "distinct" in p["cards"][2]["focus"]
+
+
+@pytest.mark.parametrize("wanted", [
+    "I want freedom to change course without explaining myself.",
+    "I need to feel free to change course.",
+    "I want to be comfortable changing course when priorities shift.",
+])
+def test_direction_change_is_not_an_education_goal(wanted):
+    seen = []
+
+    def gen(system, prompt):
+        seen.append(prompt)
+        return payload()
+
+    inputs = {
+        "feelings": [],
+        "needs": [],
+        "desired": [],
+        "feeling_text": "I am adjusting to several changes at once.",
+        "need_text": "I need room to decide what matters first.",
+        "desired_text": wanted,
+    }
+    assert synthesize(inputs, [], None, generate=gen) == CARDS
+    assert len(seen) == 1
+    assert seen[0]["desired_text"] == wanted
+    assert "education" not in seen[0]["aneira_card_plan"]["bridges"].get("stated_domains", [])
+
+
+@pytest.mark.parametrize("wanted", [
+    "I want to change my course.",
+    "I want to change course requirements for my program.",
+    "I want to change course. I also need to prepare for an exam.",
+])
+def test_real_education_signals_remain_checked(wanted):
+    from aneira_unified_affirmations import build_card_plan, enforce_shaping_rules
+
+    inputs = {"desired_text": wanted}
+    plan = build_card_plan(inputs)
+    assert "education" in plan["bridges"]["stated_domains"]
+    with pytest.raises(ValueError, match="misaligned"):
+        enforce_shaping_rules(CARDS, inputs, plan)
+    educational = [
+        CARDS[0],
+        {"type": "mantra", "text": "I am capable of organizing study topics into a clear learning plan."},
+        CARDS[2],
+    ]
+    assert enforce_shaping_rules(educational, inputs, plan) == educational
+
+
+def test_idiom_keeps_its_field_boundary_for_planning_and_validation():
+    from aneira_unified_affirmations import build_card_plan, enforce_shaping_rules
+
+    inputs = {"need_text": "I need to be able to change course",
+              "desired_text": "I want to feel independent"}
+    plan = build_card_plan(inputs)
+    assert "education" not in plan["bridges"].get("stated_domains", [])
+    assert enforce_shaping_rules(CARDS, inputs, plan) == CARDS
