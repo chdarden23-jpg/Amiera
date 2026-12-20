@@ -39,7 +39,7 @@ SEEDS=(
 "/achievement-center/achievements","/achievement-center/reviews","/breathing-bubble","/sleep-suite","/affirmations",
 "/interactive-journaling","/interactive-journaling#history-toggle","/rumination-hub","/rumination-hub#panel-shuffle",
 "/rumination-hub/emotion-vs-logic","/grief-hub","/dv-hub/","/dv-hub/goals","/education/","/emotions/","/assessments/",
-"/journal-studio/","/recovery-studio/triggered","/recovery-studio/affirmations/","/daily-reflections","/disengagement-chamber/")
+"/journal-studio/","/recovery-studio/triggered","/recovery-studio/affirmations/","/daily-reflections","/dashboard/toolbox-reflections","/dashboard/toolbox-reflections.html","/disengagement-chamber/")
 SIZES=((375,812),(768,1024),(1024,768),(1440,900))
 def excluded(path):
     p=path.rstrip("/")
@@ -126,7 +126,32 @@ def main():
                         html=client.get(path)
                         assert html.status_code==200 and 'data-aneira-theme="protected"' in html.text,path
                 report["checks"]["theme_roundtrip_cross_device_and_member_isolation"]=True
+            # Exercise actual parameterized goal destinations with synthetic
+            # approved records using the existing test plan. External provider
+            # remains mocked in this isolated verification only.
+            fixture_paths=[]
+            try:
+                from unittest.mock import patch
+                from datetime import date,timedelta
+                sys.path.insert(0,str(repo/"tests"))
+                from test_structured_planning import plan
+                p=plan()
+                p["target_date"]=(date.today()+timedelta(days=60)).isoformat()
+                with patch("aneira_aai.structured_drafts.gemini_provider",lambda *_:json.dumps(p)):
+                    draft=client.post("/api/achievement/goals/draft",json={"goal":"Save for a car","local_date":date.today().isoformat()})
+                assert draft.status_code==200,draft.text
+                approval=client.post("/api/achievement/goals/draft/"+draft.json()["draft_id"]+"/approve",json={"version":1,"existing_routine_ids":[],"new_routine_indices":[]})
+                assert approval.status_code==200,approval.text
+                gid=approval.json()["goal_id"]
+                goal=client.get("/api/achievement/goals/"+gid)
+                assert goal.status_code==200,goal.text
+                mid=goal.json()["milestones"][0]["id"]
+                fixture_paths=["/achievement-center/goals/"+gid,"/achievement-center/goals/"+gid+"/milestones/"+mid,"/achievement-center/strategy/"+gid,"/achievement-center/progress/"+gid]
+                report["checks"]["synthetic_goal_fixture"]=True
+            except Exception as exc:
+                report["checks"]["synthetic_goal_fixture"]={"error":str(exc)[:500]}
             paths,parameters,mounts=discover(application.app)
+            paths=sorted(set(paths+fixture_paths))
             parameters=sorted(set(parameters+["/achievement-center/goals/{goal_id}","/achievement-center/goals/{goal_id}/milestones/{milestone_id}","/achievement-center/strategy/{goal_id}","/achievement-center/progress/{goal_id}"]))
             report["parameters"]=[{"route":p,"status":"fixture required; not exhaustively exercised"} for p in parameters]
             report["mounts"]=mounts
@@ -141,8 +166,8 @@ def main():
                 except Exception as e:report["routes"].append({"path":path,"error":str(e)})
             pages=[r["path"] for r in report["routes"] if r.get("html") and r.get("status")==200]
             if args.priority:
-                wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account")
-                pages=[p for p in pages if p in wanted]
+                wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account", "/dashboard/toolbox-reflections", "/dashboard/toolbox-reflections.html")
+                pages=[p for p in pages if p in wanted or p in fixture_paths]
             with sync_playwright() as p:
                 browser=p.chromium.launch(headless=True)
                 try:
@@ -176,7 +201,7 @@ def main():
                                     row.update(browser_metrics(page))
                                     row["errors"]=list(errors)
                                     row["overflow"]=row["scrollWidth"]>row["width"]+1
-                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or row["master"])
+                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"] in (theme,"protected")))
                                     name=re.sub(r"[^a-zA-Z0-9]+","-",path).strip("-")[:80] or "landing"
                                     key=hashlib.sha256(path.encode()).hexdigest()[:7]
                                     page.screenshot(path=str(out/f"{theme}-{w}x{h}-{name}-{key}.png"),full_page=True,timeout=15000,animations="disabled")

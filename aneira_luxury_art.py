@@ -21,20 +21,25 @@ def transform(src, dest, theme, keep_rect=None):
         rgba=image.convert("RGBA")
         hsv=np.asarray(rgba.convert("RGB").convert("HSV"),dtype=np.float32)/255
         h,s,v=hsv[:,:,0],hsv[:,:,1],hsv[:,:,2]
-        # Target saturated cool blue, magenta, rose and burgundy. Preserve
-        # warm champagne/gold/skin (hue 12–65 degrees), neutral paper, black.
-        red=((h<.033)|(h>.78))
-        cool=(h>.53)&(h<.78)
-        gate=(red|cool).astype(np.float32)
-        strength=np.clip((s-.085)/.16,0,1)*gate
-        target, saturation=THEMES[theme]
-        # Keep luminance texture; lighten pale paper toward neutral ivory.
-        delta=(target-h+.5)%1-.5
-        nh=(h+delta*strength)%1
-        ns=s*(1-strength)+np.minimum(s,saturation)*strength
-        ns=np.where((v>.82)&(s<.36),ns*(1-.48*strength),ns)
-        data=np.stack([nh,ns,v],axis=-1)
-        rgb=Image.fromarray(np.round(data*255).astype("uint8"),"HSV").convert("RGB")
+        # Smooth circular gold protection and luminance-preserving RGB blend.
+        # No hard hue boundaries: these caused posterization on peach paper.
+        # Pale paper approaches warm ivory, never pastel green or lavender.
+        def smooth(x):
+            x=np.clip(x,0,1)
+            return x*x*(3-2*x)
+        gold_distance=np.abs((h-42/360+.5)%1-.5)*360
+        gold=np.exp(-.5*(gold_distance/13)**2)*smooth((s-.22)/.25)
+        chroma=smooth((s-.025)/.15)
+        strength=chroma*(1-gold)
+        target,saturation=THEMES[theme]
+        original_rgb=np.asarray(rgba.convert("RGB"),dtype=np.float32)/255
+        mapped=np.stack([np.full_like(h,target),np.minimum(s,saturation),v],axis=-1)
+        themed=np.asarray(Image.fromarray(np.round(mapped*255).astype("uint8"),"HSV").convert("RGB"),dtype=np.float32)/255
+        pale=smooth((v-.65)/.25)*smooth((.62-s)/.4)*(1-gold)
+        ivory=np.stack([v,v*.988,v*.966],axis=-1)
+        mixed=original_rgb*(1-strength[...,None])+themed*strength[...,None]
+        mixed=mixed*(1-pale[...,None])+ivory*pale[...,None]
+        rgb=Image.fromarray(np.round(np.clip(mixed,0,1)*255).astype("uint8"),"RGB")
         if keep_rect:
             w,hh=rgba.size
             rect=tuple(round(n*d) for n,d in zip(keep_rect,(w,hh,w,hh)))
@@ -84,6 +89,9 @@ def build_art(root,target):
     # Older fallback check-in form, if installed, remains geometrically intact.
     for f in (HERE/"static/checkin-master").glob("*"):
         if f.suffix.lower() in EXTS:add("checkin-old-"+f.stem,f)
+    for f in (root/"dashboard/aneira_luxe_assets").glob("*"):
+        if f.name in ("approved-cover.jpg","approved-open-book.jpg","cover.webp","index.webp"):
+            add("diary-"+f.stem,f)
     for f in (HERE/"org_access_ui").glob("*"):
         if f.suffix.lower() in EXTS:add("org-"+f.stem,f)
     rules=[]
@@ -156,6 +164,14 @@ def build_art(root,target):
         if k in assets:selector(scope+f'.dc-option[data-color="{mode}"]',f'background-image:{var(k)}!important')
     if "checkin-old-daily-check-in-original" in assets:
         selector(scope+'img.dc-master',f'content:{var("checkin-old-daily-check-in-original")}!important')
+    for name,sel in (("cover","#diary-cover-stage"),("open-book","#diary-choice")):
+        k="diary-approved-"+name
+        if k in assets:
+            selector(scope+'body.aneira-luxe-diary '+sel,f'--art-image:{var(k)}')
+    if "diary-cover" in assets:
+        selector(scope+'body.aneira-luxe-diary .diary-cover',f'background-image:{var("diary-cover")}!important')
+    if "diary-index" in assets:
+        selector(scope+'body.aneira-luxe-diary .diary-index-leaf',f'background-image:{var("diary-index")}!important')
     for name,pseudo in (("top","before"),("bottom","after")):
         k="patterns-"+name
         if k in assets:selector(scope+f'body.pattern-luxe main::{pseudo}',f'background-image:{var(k)}!important')

@@ -76,6 +76,12 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
         tag = tag[:-1] + b' data-aneira-luxury="standard">'
     tag = tag[:-1] + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
+    if chosen in THEMES and b'aneira-luxe-diary' in body:
+        for name in ("cover","open-book"):
+            original=f'/dashboard/aneira-diary-assets/approved-{name}.jpg'.encode()
+            derivative=f'/static/luxury/art/{chosen}/diary-approved-{name}.webp'.encode()
+            # Only replace SVG image href attributes, not controller scripts.
+            body=body.replace(b'<image href="'+original+b'"',b'<image href="'+derivative+b'"')
     if LINK not in body:
         if HEAD.search(body):
             body = HEAD.sub(lambda m: LINK + m.group(), body, count=1)

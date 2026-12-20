@@ -644,3 +644,205 @@ html[data-aneira-mode="native"] :is(.account>footer,.studio-footer,.unified-foot
  background:var(--an-footer-surface)!important;border-top-color:var(--an-champagne)!important;color:var(--an-highlight)!important;
 }
 html[data-aneira-mode="native"] :is(.account>footer,.studio-footer,.unified-footer) :is(a,p,small){color:var(--an-ivory)!important;font-family:var(--an-ui)}
+
+/* 2026-12-20 owner-approved visual completion: native typography and theme
+   surfaces replace baked branding while retaining the measured layout. */
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home{
+ background:var(--an-canvas)!important;
+}
+html[data-aneira-layout=dashboard-index][data-aneira-theme] body.aneira-member-home:has(.mh-exact-home){
+ background:var(--an-brand)!important;
+}
+@media screen{
+ html[data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){
+   background:var(--an-canvas)!important;
+ }
+ html[data-aneira-theme] .mh-exact-home :is(.mh-extract-header,.mh-extract-affirmation,.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading,.mh-extract-lotus)>.mh-mobile-band{visibility:hidden}
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header{
+  background:var(--an-header-surface)!important;
+  border-bottom:1px solid var(--an-champagne)!important;
+  box-shadow:0 2px 5px #0003!important;
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header::before,
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header::after{
+  background:var(--an-header-surface)!important;
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header>a{
+  display:flex!important;align-items:center;justify-content:center;gap:.6cqw;
+  color:var(--an-highlight);font:600 clamp(10px,2.65cqw,16px)/1.12 var(--an-ui);
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header>a:first-of-type::before{
+  content:"";width:clamp(18px,6cqw,43px);aspect-ratio:2;background:url("/static/luxury/lotus-gilt.svg") center/contain no-repeat;
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header>a:first-of-type::after{
+  content:"ANEIRA";font:600 clamp(16px,4.1cqw,28px)/1 var(--an-display);letter-spacing:.1em;
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header>a:not(:first-of-type) .am-master-sr{
+  position:static!important;width:auto!important;height:auto!important;margin:0!important;clip:auto!important;clip-path:none!important;white-space:normal!important;
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header>a:not(:first-of-type){border-left:1px solid #D9C5A155}
+ html[data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
+   background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+   border:2px solid transparent!important;border-radius:clamp(12px,4cqw,25px)!important;box-shadow:var(--an-paper-shadow)!important;
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract-affirmation::before{
+  content:"Your Daily Affirmation";left:0;right:0;top:8%;bottom:auto;width:100%;height:auto;
+  background:none!important;font:600 clamp(18px,5cqw,32px)/1.1 var(--an-display);
+  color:var(--an-forest);text-align:center;
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract-affirmation::after{
+   content:"";left:35%;right:auto;top:36%;bottom:auto;width:30%;height:1px;background:var(--an-metal)!important;
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-exact-affirmation #am-affirmation{font-family:var(--an-display)!important}
+ html[data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading){
+  background:var(--an-canvas)!important;
+ }
+ html[data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)::before,
+ html[data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)::after{
+  top:50%;height:1px;background:var(--an-metal)!important;
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract>h2.am-master-sr{
+   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:grid;place-items:center;
+   padding:0!important;margin:0!important;clip:auto!important;clip-path:none!important;white-space:normal!important;overflow:visible!important;
+   font:600 clamp(12px,3.4cqw,21px)/1 var(--an-display);color:var(--an-forest);
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract-lotus{
+   background:url("/static/luxury/lotus-gilt.svg") center/auto 90% no-repeat,var(--an-gold-wave),var(--an-footer-surface)!important;
+   border-top:1px solid var(--an-champagne)!important;
+ }
+ html[data-aneira-theme] .mh-exact-home .mh-extract-lotus::before,
+ html[data-aneira-theme] .mh-exact-home .mh-extract-lotus::after{background:var(--an-footer-surface)!important}
+ html[data-aneira-theme] .mh-exact-home .mh-mobile-copy strong{font-family:var(--an-display)!important}
+ html[data-aneira-theme] .mh-exact-home .mh-mobile-copy>span{font-family:var(--an-ui)!important}
+}
+/* Native Achievement Center title and action components. The original hero
+   photograph and exact responsive component positioning are retained. */
+html[data-aneira-theme] body.ac-home-v2 .ac-home-nav a{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
+ color:var(--an-white)!important;border:1px solid transparent!important;font-family:var(--an-ui)!important;
+ box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-theme] #home.ac-v2::before{
+ content:"ANEIRA\A ACHIEVEMENT CENTER";white-space:pre;position:absolute;inset:0 0 auto;height:clamp(45px,13cqw,90px);
+ display:grid;align-content:center;text-align:center;z-index:2;pointer-events:none;
+ font:600 clamp(14px,3.75cqw,30px)/1.15 var(--an-display);letter-spacing:.07em;
+ color:var(--an-highlight);background:var(--an-header-surface);border-bottom:1px solid var(--an-champagne);
+}
+html[data-aneira-theme] #home.ac-v2 :is(.ac-intro,.ac-workspace-copy){
+ background:var(--an-canvas)!important;color:var(--an-forest)!important;font-style:normal!important;
+}
+html[data-aneira-theme] #home.ac-v2 :is(.ac-intro h1,.ac-workspace-copy h2){font-family:var(--an-display)!important;font-style:normal!important}
+html[data-aneira-theme] #home.ac-v2 :is(.ac-intro p,.ac-workspace-copy p){font-family:var(--an-ui)!important;font-style:normal!important}
+html[data-aneira-theme] #home.ac-v2 :is(.ac-divider,.ac-wave,.ac-foot){
+ background:var(--an-gold-wave),var(--an-footer-surface)!important;
+}
+html[data-aneira-theme] #home.ac-v2 .ac-input-band{background:var(--an-canvas)!important}
+html[data-aneira-theme] #home.ac-v2 #home-input{
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;border-radius:var(--an-control-radius)!important;
+ color:var(--an-ink)!important;font-style:normal!important;
+}
+html[data-aneira-theme] #home.ac-v2 .ac-submit-band,
+html[data-aneira-theme] #home.ac-v2 .ac-row{background:var(--an-canvas)!important}
+html[data-aneira-theme] #home.ac-v2 :is(.ac-input-band,.ac-submit-band,.ac-row)::before{
+ border-image:none!important;
+}
+html[data-aneira-theme] #home.ac-v2 .ac-submit{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;border-radius:var(--an-control-radius)!important;
+ color:var(--an-white)!important;box-shadow:var(--an-dark-shadow)!important;
+ font-family:var(--an-ui)!important;font-style:normal!important;font-size:clamp(15px,4cqw,26px);
+}
+html[data-aneira-theme] #home.ac-v2 .ac-card{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ box-shadow:var(--an-dark-shadow)!important;color:var(--an-ivory)!important;font-style:normal!important;
+}
+html[data-aneira-theme] #home.ac-v2 .ac-card strong{color:var(--an-highlight);font-family:var(--an-display)!important}
+html[data-aneira-theme] #home.ac-v2 .ac-card span{color:var(--an-ivory);font-family:var(--an-ui)!important}
+html[data-aneira-theme] #home.ac-v2 .ac-card :is(strong,span){opacity:1!important}
+@media(min-width:650px){
+ html[data-aneira-theme] #home.ac-v2 .ac-intro{bottom:0;height:34%;opacity:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 4%;box-sizing:border-box}
+ html[data-aneira-theme] #home.ac-v2 .ac-intro h1{margin:0 0 3px;font-size:clamp(22px,4.4cqw,39px);line-height:1.1}
+ html[data-aneira-theme] #home.ac-v2 .ac-intro p{margin:0;font-size:clamp(14px,2.5cqw,22px);line-height:1.2}
+ html[data-aneira-theme] #home.ac-v2 .ac-workspace-copy{bottom:0;height:100%;opacity:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 3%;box-sizing:border-box}
+ html[data-aneira-theme] #home.ac-v2 .ac-workspace-copy h2{font-size:clamp(22px,4.2cqw,36px);margin:0 0 4px}
+ html[data-aneira-theme] #home.ac-v2 .ac-workspace-copy p{font-size:clamp(14px,2.4cqw,20px);margin:0}
+ html[data-aneira-theme] #home.ac-v2 .ac-card strong{font-size:clamp(16px,3.1cqw,26px)}
+ html[data-aneira-theme] #home.ac-v2 .ac-card span{font-size:clamp(12px,2.15cqw,18px)}
+}
+html[data-aneira-theme] body.ac-engine .ac-engine-brand{
+ background:var(--an-header-surface)!important;border-bottom:1px solid var(--an-champagne);
+}
+html[data-aneira-theme] body.ac-engine .ac-engine-brand img{visibility:hidden}
+html[data-aneira-theme] body.ac-engine .ac-engine-brand::before{
+ content:"ANEIRA";position:absolute;inset:0 auto 0 0;width:48%;display:grid;place-items:center;
+ font:600 clamp(17px,5cqw,38px)/1 var(--an-display);letter-spacing:.1em;color:var(--an-highlight);
+}
+html[data-aneira-theme] body.ac-engine .ac-engine-brand .ac-center-hit{
+ display:flex!important;align-items:center;justify-content:center;color:var(--an-highlight)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme] body.ac-engine .ac-engine-brand .ac-home-hit::after{
+ content:"Home";position:absolute;inset:0;display:grid;place-items:center;color:var(--an-ivory);font:600 clamp(11px,2.9cqw,20px)/1 var(--an-ui);
+}
+html[data-aneira-theme] body.ac-engine .ac-engine-flourish{background:var(--an-metal)!important;height:1px!important}
+html[data-aneira-theme] .lg-fluid :is(.lg-workspace,.lg-stage){background:var(--an-canvas)!important}
+html[data-aneira-theme] .lg-fluid :is(.lg-live-card,.lg-live-tabs,.lg-action,.lg-percent,.lg-live-track){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border-color:transparent!important;color:var(--an-ink)!important;
+}
+html[data-aneira-theme] .lg-fluid :is(.lg-live-tab.selected,.lg-live-fill,.lg-wide-create){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-white)!important;
+}
+html[data-aneira-theme] .lg-fluid :is(.lg-title,.lg-collapsed-title,.lg-wide-title h1){font-family:var(--an-display)!important;color:var(--an-forest)!important;font-style:normal!important}
+html[data-aneira-theme] .lg-fluid :is(.lg-meta,.lg-percent,.lg-stats,.lg-next,.lg-action,.lg-footer-link,.lg-live-tab,.lg-empty-message){font-family:var(--an-ui)!important;font-style:normal!important}
+html[data-aneira-theme] .lg-fluid .lg-live-tab:not(.selected){color:var(--an-ink)!important}
+html[data-aneira-theme] .lg-fluid .lg-source-header .lg-hit[aria-label="Create New Goal"]{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;border-radius:999px!important;
+}
+html[data-aneira-theme] .lg-fluid .lg-source-header .lg-hit[aria-label="Create New Goal"]::after{
+ content:"Create New Goal";display:grid;place-items:center;height:100%;font:600 clamp(11px,3.3cqw,24px)/1 var(--an-ui);color:var(--an-ivory);
+}
+/* Daily Check-In live controls now use the approved font pairing. Static
+   frame lettering remains embedded where there is no native overlay. */
+html[data-aneira-theme][data-dc-appearance] #dc-locked :is(.app-back,#dc-change,#dc-account,#patterns,#submit,.feelings-open,.focus-open,.chip){
+ color:var(--an-ink)!important;background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;border-radius:999px!important;
+ font:600 max(8px,2.35cqw)/1 var(--an-ui)!important;
+ display:flex!important;align-items:center;justify-content:center;
+ text-align:center;white-space:nowrap;
+}
+html[data-aneira-theme][data-dc-appearance] #dc-locked :is(#dc-change,#patterns,#submit,.feelings-open,.focus-open,.chip[aria-pressed=true]){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-white)!important;
+}
+html[data-aneira-theme][data-dc-appearance] #dc-locked #submit{font:600 max(12px,3.3cqw)/1 var(--an-display)!important}
+html[data-aneira-theme][data-dc-appearance] #dc-locked .chip{font-size:max(8px,2.2cqw)!important}
+html[data-aneira-theme][data-dc-appearance] #dc-locked :is(#streak,output){font-family:var(--an-ui)!important}
+/* Diary: preserve the user's personal stationery and handwriting choices,
+   theme surrounding brand/navigation and the original book artwork. */
+html[data-aneira-theme] body.aneira-luxe-diary{background:var(--an-brand)!important}
+html[data-aneira-theme] body.aneira-luxe-diary :is(header.top,.diary-heading){
+ background:var(--an-header-surface)!important;color:var(--an-highlight)!important;border-color:var(--an-champagne)!important;
+}
+html[data-aneira-theme] body.aneira-luxe-diary :is(header.top a,header.top span,.diary-heading h1){color:var(--an-highlight)!important}
+html[data-aneira-theme] body.aneira-luxe-diary :is(.diary-heading h1,.ref-question-full,.diary-index-title){font-family:var(--an-display)!important}
+html[data-aneira-theme] body.aneira-luxe-diary :is(button,select,label,.diary-top-save,.diary-options-link):not(.diary-ink){font-family:var(--an-ui)!important}
+html[data-aneira-theme] body.aneira-luxe-diary :is(.diary-top-save,.diary-save,.diary-options-link){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] body.aneira-luxe-diary .diary-choice-buttons button{
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;color:var(--an-forest)!important;font-family:var(--an-display)!important;
+}
+/* Journal operational controls replace baked labels only on known existing
+   hotspot buttons. The portrait hotspot remains completely untouched. */
+html[data-aneira-theme] body[data-sessions-master] .sm-hit:not(.sm-free-portrait){
+ color:var(--an-highlight)!important;background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;border-radius:var(--an-control-radius);
+ font-family:var(--an-ui)!important;font-size:clamp(9px,2.45cqw,20px);font-weight:600;
+ display:flex;align-items:center;justify-content:center;
+}
+html[data-aneira-theme] body[data-sessions-master] .sm-hit:not(.sm-free-portrait)>.sr{
+ position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;white-space:normal!important;margin:0!important;
+}
+html[data-aneira-theme] body[data-sessions-master] .sm-hit:not(.sm-free-portrait):focus-visible{outline:2px solid var(--an-highlight)}
+html[data-aneira-theme] body[data-sessions-master=hub] .sm-hub-name{font-family:var(--an-display)!important;font-style:normal!important}
+html[data-aneira-theme] body[data-sessions-master=hub] .sm-hub-kind{background:var(--an-paper)!important;color:var(--an-ink)!important}
+html[data-aneira-theme] body[data-sessions-master=hub] [data-mode=freestyle] .sm-hub-kind{background:var(--an-cta)!important;color:var(--an-ivory)!important}
