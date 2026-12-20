@@ -29,6 +29,7 @@ parser.add_argument("--theme",choices=("botanical","amethyst"))
 parser.add_argument("--viewport",type=int,choices=(320,375,390,414,768,1024,1440))
 parser.add_argument("--nested",action="store_true")
 parser.add_argument("--home-only",action="store_true")
+parser.add_argument("--engine",choices=("chromium","webkit"),default="chromium")
 args=parser.parse_args()
 repo=Path(args.repo).resolve()
 out=Path(args.out).resolve()
@@ -189,7 +190,7 @@ def main():
                 wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account", "/dashboard/toolbox-reflections", "/dashboard/toolbox-reflections.html", "/login", "/contact", "/dashboard/check-in-patterns", "/organization/index.html", "/organizations", "/organizations/admin", "/organizations/enroll", "/build-your-future/index.html", "/recovery-studio/index.html", "/rumination-hub/emotion-vs-logic", "/breathing-bubble")
                 pages=[p for p in pages if p in wanted or p in fixture_paths or p in public_links]
             with sync_playwright() as p:
-                browser=p.chromium.launch(headless=True)
+                browser=getattr(p,args.engine).launch(headless=True)
                 try:
                     if args.candidate:
                         for name in ("Cormorant Garamond","Bodoni Moda","Playfair Display","Source Serif 4","Inter"):
@@ -225,6 +226,12 @@ def main():
                                           const h=document.querySelector('.mh-exact-home'), rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right}};
                                           const cards=[...h.querySelectorAll('[data-home-tool]')].map(a=>({key:a.dataset.homeTool,box:rect(a),text:rect(a.querySelector('.mh-mobile-copy')),description:a.querySelector('.mh-mobile-copy').textContent}));
                                           return {stage:rect(h),footer:rect(h.querySelector('footer')),header:rect(h.querySelector('header')),cards,bodyHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight,viewportWidth:innerWidth,medal:rect(h.querySelector('[data-home-streak]'))}
+                                        }""")
+                                        row["home_visual_restore"]=page.evaluate("""()=>{
+                                          const h=document.querySelector('.mh-exact-home'), a=h.querySelector('.mh-extract-affirmation'), s=getComputedStyle(a);
+                                          const d=[...h.querySelectorAll('.mh-extract-daily [data-home-tool]')];
+                                          const heads=[...h.querySelectorAll('.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading')];
+                                          return {plaque:parseFloat(s.borderTopWidth)===0 && s.boxShadow==='none' && getComputedStyle(a.querySelector('.mh-mobile-band')).visibility==='visible',canvas:getComputedStyle(h).backgroundImage,champagne:d.length===3&&d.every(e=>getComputedStyle(e,'::before').borderImageSource.includes('grief.webp')),compactHeadings:heads.length===3&&heads.every(e=>parseFloat(getComputedStyle(e).borderTopWidth)===0),themeColor:document.querySelector('meta[name="theme-color"]')?.content,viewport:document.querySelector('meta[name="viewport"]')?.content}
                                         }""")
                                         f=row["home_fit"]
                                         row["home_single_screen"]=f["bodyHeight"]<=h+1 and f["footer"]["bottom"]<=h+1 and f["header"]["y"]>=-1 and len(f["cards"])==10 and all(x["box"]["h"]>=44 and x["box"]["x"]>=-1 and x["box"]["right"]<=w+1 and x["box"]["bottom"]<=h+1 and x["text"]["bottom"]<=x["box"]["bottom"]+1 and x["text"]["y"]>=x["box"]["y"]-1 for x in f["cards"])
