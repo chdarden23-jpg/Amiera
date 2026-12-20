@@ -1,0 +1,28 @@
+name: ANEIRA Breathing Bubble Surgical Repair Verification
+on:
+  push:
+    branches: ['repair/breathing-engine-20261220']
+    paths:
+      - 'aneira_breathing_luxury.py'
+      - 'breathing_affirmation_audio/player.js'
+      - 'tests/test_breathing_engine_repair_20261220.py'
+      - '.github/workflows/aneira-breathing-engine-repair.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile original installer without importing production app
+        run: python -m py_compile aneira_breathing_luxury.py
+      - name: Extract original application and run independent engine regressions
+        run: python -m unittest discover -s tests -p 'test_breathing_engine_repair_20261220.py' -v
