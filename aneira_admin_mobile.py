@@ -41,8 +41,25 @@ def patch_admin_layout(html, script):
     return html, script
 
 
+# Temporarily hide the two Google login buttons until OAuth is launch-ready.
+# This only removes presentation markup; the provider routes and setup stay intact.
+def hide_google_signin(static):
+    launch_hold = {
+        "public_login.html": ('<div class="divider">or</div>'
+                              '<a class="btn outline" href="/auth/google">Continue with Google</a>'),
+        "admin.html": '<p><a class="primary" href="/auth/google">Sign in with Google</a></p>',
+    }
+    for name, button_markup in launch_hold.items():
+        page = static / name
+        original = page.read_text(encoding="utf-8")
+        hidden = original.replace(button_markup, "", 1)
+        if hidden != original:
+            page.write_text(hidden, encoding="utf-8")
+
+
 def install_admin_mobile(root):
     static = Path(root) / "static"
+    hide_google_signin(static)
     admin = static / "admin.html"
     script = static / "admin.js"
     org = static / "org_admin_v2.html"
