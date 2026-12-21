@@ -2,12 +2,8 @@
 /* Existing authenticated achievement endpoints and goal-specific views remain authoritative. */
 window.AneiraLockedGoals=async function(ctx){
  const {base,root,status,read,today,esc,run,deleteGoal}=ctx;
- const A=base+'/assets/';document.documentElement.classList.add('ac-locked-goals-page');document.body.classList.add('ac-locked-goals');document.body.dataset.goalsRenderer='approved-source-v4';
+ document.documentElement.classList.add('ac-locked-goals-page');document.body.classList.add('ac-locked-goals');document.body.dataset.goalsRenderer='native-signature-v1';
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=String(txt);return e;};
- const rect=(e,x,y,w,h,sw=1024,sh=1536)=>{Object.assign(e.style,{left:100*x/sw+'%',top:100*y/sh+'%',width:100*w/sw+'%',height:100*h/sh+'%'});return e;};
- const image=(file,cls='lg-overlay')=>{const el=make('img',cls);el.src=A+file;el.alt='';el.draggable=false;el.setAttribute('aria-hidden','true');return el;};
- const field=(p,cls,txt,x,y,w,h,sw,sh)=>{const e=rect(make('div','lg-field '+cls,txt),x,y,w,h,sw,sh);p.append(e);return e;};
- const hit=(p,label,fn,x,y,w,h,sw,sh)=>{const e=rect(make(typeof fn==='string'?'a':'button','lg-hit'),x,y,w,h,sw,sh);e.setAttribute('aria-label',label);if(typeof fn==='string')e.href=fn;else{e.type='button';e.addEventListener('click',()=>run(e,fn));}p.append(e);return e;};
  const stat=r=>String(r.status||'active').replace(/^./,v=>v.toUpperCase());
  const date=raw=>{if(!raw)return '';const d=new Date(raw+'T12:00:00');return Number.isNaN(+d)?raw:d.toLocaleDateString(undefined,{month:'long',year:'numeric'});};
  const meta=r=>stat(r)+(r.goal?.target_date?' · Target: '+date(r.goal.target_date):'');
@@ -15,20 +11,17 @@ window.AneiraLockedGoals=async function(ctx){
  const metric=r=>(r.metrics||[]).find(m=>m.id===r.goal?.aai?.primary_metric_id&&m.progress?.display_percent!=null)||(r.metrics||[]).find(m=>m.progress?.display_percent!=null);
  const value=(v,u)=>{if(v==null)return '';const n=Number(v);if(!Number.isFinite(n))return String(v);return /^(usd|\$|dollars?)$/i.test(u||'')?n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}):n.toLocaleString(undefined,{maximumFractionDigits:4})+(u?' '+u:'');};
  const follow=r=>r.status==='active'&&((r.recommendations||[]).some(x=>x.kind==='follow_up')||(r.milestones||[]).some(x=>x.overdue&&!x.done));
- const query=new URLSearchParams(location.search);const tab=query.get('tab');let selection=['active','followup','completed'].includes(tab)?tab:tab==='follow_up'?'followup':'active',expanded=query.get('goal'),data,observer;
+ const query=new URLSearchParams(location.search);const tab=query.get('tab')||query.get('status');let selection=['active','followup','completed'].includes(tab)?tab:tab==='follow_up'?'followup':'active',expanded=query.get('goal'),data,observer;
  async function load(){status.textContent='Loading your goals…';try{data=await read('/goals?local_date='+today());status.textContent='';render();}catch(e){status.textContent=e.message||'Unable to load goals.';}}
  function render(){
   if(observer)observer.disconnect();
   root.replaceChildren();const stage=make('div','lg-stage lg-fluid');stage.setAttribute('role','region');stage.setAttribute('aria-label','My Current Goals');root.append(stage);
-  // The supplied source artwork supplies the complete branded top, title,
-  // ornamental flourish and create button. No distortion or mock goal data.
-  const header=make('div','lg-source-header');stage.append(header);
-  header.append(image('my-current-goals-master.webp','lg-art'));
-  hit(header,'ANEIRA Achievement Center',base,0,0,518,132,1024,490);
-  hit(header,'Achievement Center',base,520,0,333,132,1024,490);
-  hit(header,'Home','/dashboard/',854,0,170,132,1024,490);
-  hit(header,'My Account','/my-account',786,0,238,132,1024,490);
-  hit(header,'Create New Goal',base+'/create-goal',270,284,486,92,1024,490);
+  const header=make('header','lg-source-header');stage.append(header);
+  const brand=make('nav','lg-brand');brand.setAttribute('aria-label','Member navigation');
+  for(const [label,url] of [['ANEIRA · Achievement Center',base],['Home','/dashboard/'],['My Account','/my-account']]){
+   const a=make('a','',label);a.href=url;brand.append(a);
+  }
+  header.append(brand);
   const wide=make('div','lg-wide-title');const wideTitle=make('h1','','My Current Goals');const wideCreate=make('a','lg-wide-create','Create New Goal');wideCreate.href=base+'/create-goal';wide.append(wideTitle,wideCreate);header.append(wide);
   const tabs=make('div','lg-live-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Goal status');header.append(tabs);
   for(const [key,label] of [['active','Active'],['followup','Needs Follow-Up'],['completed','Completed']]){
@@ -58,9 +51,12 @@ window.AneiraLockedGoals=async function(ctx){
   const nextRow=make('p','lg-next');nextRow.append(make('strong','','Next action: '),document.createTextNode(next));card.append(nextRow);
   const state=make('div','lg-stats lg-state');state.append(make('span','','Linked routines: '+(r.linked_routines||[]).length),make('span','',String(r.goal?.achievement_plan?.strategy||'').trim()?'Strategy established':'Strategy not established'));card.append(state);
   const grid=make('div','lg-live-actions');card.append(grid);
-  link(grid,'View Milestones',target(gid,'milestones'));
-  link(grid,'View Strategy',base+'/strategy/'+esc(gid));
-  link(grid,'Linked Routines',target(gid,'routines'));
+  link(grid,'View / Update Milestones',target(gid,'milestones'));
+  link(grid,'View / Reassess Strategy',base+'/strategy/'+esc(gid));
+  link(grid,'View Overview',target(gid,'overview'));
+  link(grid,'View / Manage Routines',target(gid,'routines'));
+  link(grid,'Add / View Notes',target(gid,'notes'));
+  link(grid,'Daily Check-Off Steps',target(gid,'daily'));
   link(grid,'View Progress',base+'/progress/'+esc(gid));
   const footer=make('div','lg-goal-footer');card.append(footer);
   if(r.status!=='completed'){link(footer,'Edit Goal',target(gid,'edit'),'lg-footer-link');link(footer,'Complete Goal',target(gid,'complete'),'lg-footer-link');}
