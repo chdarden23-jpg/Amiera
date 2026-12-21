@@ -32,7 +32,25 @@ def _zone(name, href, box):
             f'style="left:{left:.8f}%;top:{top:.8f}%;width:{width:.8f}%;height:{height:.8f}%"></a>')
 
 
+def _install_assessment_mobile_layout(root):
+    # Keep the canonical assessment chooser, wording, and destinations.
+    folder = Path(root) / "assessments"
+    page = folder / "index.html"
+    markup = page.read_text(encoding="utf-8")
+    if '/assessments/mobile-fit.css' in markup:
+        return
+    if markup.count("</head>") != 1 or 'data-aneira-layout="assessments-index"' not in markup:
+        raise RuntimeError("Assessment index structure changed")
+    stylesheet = (SOURCE / "assessment-mobile.css").read_bytes()
+    version = sha256(stylesheet).hexdigest()[:12]
+    (folder / "mobile-fit.css").write_bytes(stylesheet)
+    page.write_text(markup.replace("</head>",
+        f'<link rel="stylesheet" href="/assessments/mobile-fit.css?v={version}"></head>', 1),
+        encoding="utf-8")
+
+
 def install_dv_exact_artwork(root):
+    _install_assessment_mobile_layout(root)
     hub_dir = Path(root) / "dv-hub"
     page = hub_dir / "index.html"
     markup = page.read_text(encoding="utf-8")
@@ -45,7 +63,9 @@ def install_dv_exact_artwork(root):
             or struct.unpack(">II", source[16:24]) != (WIDTH, HEIGHT)):
         raise RuntimeError("Owner-approved DV artwork did not match the original")
     (hub_dir / "approved-mobile.png").write_bytes(source)
-    (hub_dir / "approved-mobile.css").write_bytes((SOURCE / "mobile.css").read_bytes())
+    stylesheet = (SOURCE / "mobile.css").read_bytes()
+    version = sha256(stylesheet).hexdigest()[:12]
+    (hub_dir / "approved-mobile.css").write_bytes(stylesheet)
     hotspots = "".join(_zone(*item) for item in ZONES)
     panel = ('<section id="dv-approved-mobile" aria-label="Domestic Violence Hub">'
              '<nav class="dv-x-nav" aria-label="Domestic Violence Hub navigation">'
@@ -54,5 +74,5 @@ def install_dv_exact_artwork(root):
              '<img src="/dv-hub/approved-mobile.png" width="709" height="1536" alt="" '
              'decoding="sync" fetchpriority="high">' + hotspots + '</div></main></section>')
     markup = markup.replace("</head>",
-        '<link rel="stylesheet" href="/dv-hub/approved-mobile.css?v=e2f0ae65"></head>', 1)
+        f'<link rel="stylesheet" href="/dv-hub/approved-mobile.css?v={version}"></head>', 1)
     page.write_text(markup.replace("<body>", "<body>" + panel, 1), encoding="utf-8")
