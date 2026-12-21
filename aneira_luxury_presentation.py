@@ -114,6 +114,10 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
         body = HEAD.sub(lambda m: additions + m.group(), body, count=1)
     # Set the browser chrome to the same depth color as the Machine's margins.
     # Do not modify its approved viewport directives or any other route.
+    if chosen in THEMES and clean == "/rumination-hub/acoustic" and b'data-acoustic-hypnosis="luxury"' in body:
+        body = re.sub(rb"""<meta\b(?=[^>]*\bname\s*=\s*['"]theme-color['"])[^>]*>""", b"", body, flags=re.I)
+        chrome = b"#102D27" if chosen == "botanical" else b"#210B35"
+        body = HEAD.sub(lambda m: b'<meta name="theme-color" content="' + chrome + b'">' + m.group(), body, count=1)
     if chosen in THEMES and clean == "/affirmations" and b'id="am-v2"' in body:
         body = re.sub(rb"""<meta\b(?=[^>]*\bname\s*=\s*['"]theme-color['"])[^>]*>""",
                       b"", body, flags=re.I)
