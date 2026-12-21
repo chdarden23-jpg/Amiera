@@ -15,7 +15,7 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEME_EDGE_COLORS = {"botanical": b"#102D23", "amethyst": b"#2D1133"}
 THEMES = frozenset(THEME_EDGE_COLORS)
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261221-reference"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-reference"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261221-reference"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-reference"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff"><link rel="stylesheet" href="/static/luxury/native.css?v=20261221-native">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -131,6 +131,15 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
             derivative=f'/static/luxury/art/{chosen}/diary-approved-{name}.webp'.encode()
             # Only replace SVG image href attributes, not controller scripts.
             body=body.replace(b'<image href="'+original+b'"',b'<image href="'+derivative+b'"')
+    if chosen in THEMES and b'id="dc-locked"' in body:
+        # The existing form and controller stay mounted; switch from the retired
+        # independent rose/sapphire art layer to the global account preference.
+        body = re.sub(rb'(<html\\b[^>]*?)\\sdata-dc-appearance="[^"]*"', rb'\\1 data-aneira-checkin-native="true"', body, count=1)
+        body = re.sub(rb'<link\\b[^>]*href="/static/checkin-themes/appearance\\.css[^"]*"[^>]*>', b'', body, count=1)
+        body = re.sub(rb'<script\\b[^>]*src="/static/checkin-themes/appearance\\.js[^"]*"[^>]*></script>', b'', body, count=1)
+        body = body.replace(b'data-color="rose"', b'data-color="amethyst"').replace(b'data-color="sapphire"', b'data-color="botanical"')
+        body = body.replace(b'Rose &amp; Gold', b'Royal Amethyst').replace(b'Sapphire &amp; Gold', b'Sanctuary Green')
+        body = HEAD.sub(lambda m: b'<script defer src="/static/luxury/native-checkin.js?v=20261221-native"></script>' + m.group(), body, count=1)
     if LINK not in body:
         if HEAD.search(body):
             body = HEAD.sub(lambda m: LINK + m.group(), body, count=1)
@@ -255,7 +264,7 @@ class LuxuryHTMLMiddleware:
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","return-nav.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","return-nav.css","native.css","native-checkin.js"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     from aneira_luxury_art import build_art
