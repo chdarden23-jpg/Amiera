@@ -1,7 +1,7 @@
-name: ANEIRA native luxury repair verification
+name: ANEIRA source-native dashboard verification
 on:
   push:
-    branches: ['aneira-native-luxury-repair-20261221']
+    branches: ['aneira-source-presentation-20261221']
 permissions: {contents: read}
 jobs:
   browser:
@@ -30,6 +30,9 @@ jobs:
           a=[x for x in r['browser'] if x.get('path')=='/dashboard/']
           assert a and all(x.get('http')==200 and not x.get('errors') and not x.get('overflow') for x in a),a
           for x in a:
+              v=x["home_visual_restore"]
+              assert v["sourceNative"] and v["artwork"]==0 and v["plaque"] and v["champagne"],v
+              assert not any(s and ('integration.css' in s or 'art.css' in s or 'member_home.css' in s or '/static/luxury/master.css' in s) for s in v['styles']),v
               if x['viewport'][0]<=600:
                   assert x.get('home_single_screen'),x.get('home_fit')
           print('PASS live-markup homepage fit and all ten tool links')

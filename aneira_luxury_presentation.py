@@ -34,6 +34,21 @@ def _remove_chrome_meta(head):
         head,
     )
 
+NATIVE_HOME_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/theme-tokens.css?v=20261221-source"><link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-source">'
+HOME_HEAD_PARTS = re.compile(rb"""<!--.*?-->|<(script|style|template)\b[^>]*>.*?</\1\s*>|<link\b[^>]*>""", re.I | re.S)
+def _native_home_head(body):
+    end = HEAD.search(body)
+    if not end:
+        return body
+    def keep(m):
+        tag=m.group()
+        if tag.lower().startswith(b"<style"):
+            return b""
+        if tag.lower().startswith(b"<link") and re.search(rb"""\brel\s*=\s*(?:"stylesheet"|'stylesheet'|stylesheet\b)""",tag,re.I):
+            return b""
+        return tag
+    return HOME_HEAD_PARTS.sub(keep,body[:end.start()])+NATIVE_HOME_LINK+body[end.start():]
+
 THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode|surface)="[^"]*"', re.I)
 PROTECTED = ("/grief-hub", "/dv-hub", "/assessments", "/education", "/emotions", "/rcdi", "/ipsd", "/integrated-assessment", "/aneira-triggered", "/i-feel-triggered", "/recovery-studio/triggered", "/recovery-studio/affirmations", "/journal-studio")
 IMMERSIVE = ("/breathing-bubble", "/sleep-suite", "/rumination", "/rumination-hub", "/cognitive-shuffle", "/emotion-vs-logic", "/reality-check", "/recovery-studio/sleep-breathing-suite")
@@ -143,7 +158,12 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
         body = body.replace(b'data-color="rose"', b'data-color="amethyst"').replace(b'data-color="sapphire"', b'data-color="botanical"')
         body = body.replace(b'Rose &amp; Gold', b'Royal Amethyst').replace(b'Sapphire &amp; Gold', b'Sanctuary Green')
         body = HEAD.sub(lambda m: b'<script defer src="/static/luxury/native-checkin.js?v=20261221-native"></script>' + m.group(), body, count=1)
-    if LINK not in body:
+    native_home = (chosen in THEMES and clean in ("/dashboard", "/app")
+                   and b'data-native-home="20261221"' in body
+                   and "view=account" not in query)
+    if native_home:
+        body = _native_home_head(body)
+    elif LINK not in body:
         if HEAD.search(body):
             body = HEAD.sub(lambda m: LINK + m.group(), body, count=1)
         else:
@@ -267,7 +287,7 @@ class LuxuryHTMLMiddleware:
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","return-nav.css","native.css","native-checkin.js"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","return-nav.css","native.css","native-checkin.js","theme-tokens.css","dashboard-native.css"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     from aneira_luxury_art import build_art

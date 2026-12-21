@@ -115,3 +115,14 @@ def test_daily_checkin_uses_global_theme_and_keeps_live_bindings():
         assert decorate_html(page,"/dashboard/daily-check-in",theme) == page
     protected = decorate_html(original,"/dv-hub/","amethyst")
     assert b'data-dc-appearance="rose"' in protected and b'data-aneira-checkin-native' not in protected
+
+
+def test_native_home_removes_legacy_styles_and_keeps_controller():
+    fixture=PAGE.replace(b"</head>",b'<link rel="stylesheet" href="/dashboard/member_home.css"><style>body{color:red}</style></head>').replace(b"</body>",b'<div data-native-home="20261221" class="mh-exact-home"><strong id="am-checkin-streak-count">0</strong></div></body>')
+    page=decorate_html(fixture,"/dashboard/","amethyst")
+    assert b"/static/luxury/dashboard-native.css" in page
+    assert b"/dashboard/member_home.css" not in page and b"/static/luxury/art.css" not in page
+    assert b'<script>const a=1;</script>' in page and b'id="am-checkin-streak-count"' in page
+    assert decorate_html(page,"/dashboard/","amethyst")==page
+    account=decorate_html(fixture,"/dashboard/","amethyst","view=account")
+    assert b"/dashboard/member_home.css" in account
