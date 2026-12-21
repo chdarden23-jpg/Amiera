@@ -49,8 +49,30 @@ def _install_assessment_mobile_layout(root):
         encoding="utf-8")
 
 
+def _install_integrated_assessment_fit(root):
+    folder = Path(root) / "integrated-assessment"
+    page = folder / "index.html"
+    markup = page.read_text(encoding="utf-8")
+    href = "/integrated-assessment/phone-fit.css"
+    if href in markup:
+        return
+    if markup.count("</head>") != 1 or 'data-aneira-layout="integrated-assessment-index"' not in markup:
+        raise RuntimeError("Integrated assessment index structure changed")
+    css = (SOURCE / "integrated-phone.css").read_bytes()
+    version = sha256(css).hexdigest()[:12]
+    (folder / "phone-fit.css").write_bytes(css)
+    script = (SOURCE / "integrated-phone.js").read_bytes()
+    script_version = sha256(script).hexdigest()[:12]
+    (folder / "phone-fit.js").write_bytes(script)
+    page.write_text(markup.replace("</head>",
+        f'<link rel="stylesheet" href="{href}?v={version}">'
+        f'<script defer src="/integrated-assessment/phone-fit.js?v={script_version}"></script></head>',
+        1), encoding="utf-8")
+
+
 def install_dv_exact_artwork(root):
     _install_assessment_mobile_layout(root)
+    _install_integrated_assessment_fit(root)
     hub_dir = Path(root) / "dv-hub"
     page = hub_dir / "index.html"
     markup = page.read_text(encoding="utf-8")
