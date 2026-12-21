@@ -6,11 +6,27 @@
   if (!root || !['integrated-assessment','rcdi','ipsd'].includes(route)) return;
   const phone = matchMedia('screen and (max-width:650px) and (orientation:portrait)');
   const direct = (selector) => root.querySelector(':scope > ' + selector);
+  const usable = () => phone.matches && (window.visualViewport?.scale ?? 1) <= 1.05;
+  const resetScroll = () => root.scrollTo({top:0,behavior:'instant'});
   const head = (node) => node.querySelector('h2,h3')?.textContent.trim();
   const page = (title, ...nodes) => ({title, nodes:nodes.filter(Boolean)});
   const mark = 'data-dv-report-part';
   const conceal = 'data-dv-report-inactive';
   let reader = null;
+  const priorTabIndex = root.getAttribute('tabindex');
+  let scrollFocus = false;
+
+  function setReportScroll(on) {
+    root.toggleAttribute('data-dv-report-shell',on);
+    if (on && !scrollFocus) {
+      root.tabIndex = 0;
+      scrollFocus = true;
+    } else if (!on && scrollFocus) {
+      if (priorTabIndex === null) root.removeAttribute('tabindex');
+      else root.setAttribute('tabindex',priorTabIndex);
+      scrollFocus = false;
+    }
+  }
 
   function make(tag, name, cls) {
     const el = document.createElement(tag);
@@ -151,21 +167,19 @@
     root.dataset.dvReportReader='active';
     let selection=0;
     function jump(index, focus) {
-      if (!phone.matches || index<0 || index>=pages.length) return;
+      if (!usable() || index<0 || index>=pages.length) return;
       selection=index;
       pages.forEach((p,i)=>p.nodes.forEach(n=>n.toggleAttribute(conceal,i!==index)));
       chooser.value=String(index);
       status.textContent=(index+1)+' of '+pages.length;
       previous.disabled=index===0;
       next.disabled=index===pages.length-1;
-      if (focus) {
-        window.scrollTo(0,0);
-        chooser.focus({preventScroll:true});
-      }
+      resetScroll();
+      if (focus) chooser.focus();
     }
     previous.onclick=()=>jump(selection-1,true);
     next.onclick=()=>jump(selection+1,true);
-    back.onclick=()=>{window.scrollTo(0,0);chooser.focus({preventScroll:true})};
+    back.onclick=()=>{resetScroll();chooser.focus()};
     chooser.onchange=()=>jump(Number(chooser.value),false);
     const nativeJump=definition.jump ? () => {
       const index=pages.findIndex(p=>p.nodes.includes(definition.jump));
@@ -177,13 +191,19 @@
   }
 
   function scan() {
-    if (!phone.matches) {clear();return;}
+    if (!usable()) {clear();setReportScroll(false);return;}
     if (reader?.nav.isConnected) return;
     clear();
     const definition=describe();
+    // The native review and encrypted-draft screens also need a bounded
+    // reading area, even though they do not have a multi-section report.
+    setReportScroll(Boolean(definition || direct('.privacybox') ||
+      (route==='integrated-assessment' && root.querySelector('#calculate,#fix'))));
     if (definition) install(definition);
+
   }
   new MutationObserver(scan).observe(root,{childList:true});
   phone.addEventListener('change',scan);
+  window.visualViewport?.addEventListener('resize',scan,{passive:true});
   scan();
 })();

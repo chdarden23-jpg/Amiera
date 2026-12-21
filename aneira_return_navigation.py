@@ -18,7 +18,7 @@ _DOC_PREFIXES = {
     "/rcdi": frozenset(("", "/index.html")),
     "/ipsd": frozenset(("", "/index.html")),
 }
-NAV_STYLES = b'<link rel="stylesheet" href="/static/luxury/return-nav.css?v=20261221-3">'
+NAV_STYLES = b'<link rel="stylesheet" href="/static/luxury/return-nav.css?v=20261221-signoff">'
 _SESSIONS = frozenset(("/interactive-journaling", "/interactive-journaling/index.html"))
 
 
@@ -29,6 +29,11 @@ def nav_destination(path, query):
         return ("/dv-hub/", "DV Hub", "dv-sessions") if via == ["dv-hub"] else (
             "/interactive-journaling", "Sessions Hub", "active-sessions"
         )
+    if path in ("/daily-reflections", "/dashboard/daily-reflections"):
+        return (None, "", "diary-cover")
+    if path in ("/recovery-studio", "/recovery-studio/index.html", "/build-your-future/index.html",
+                "/stillness-key", "/betrayal-recovery", "/disengagement-chamber"):
+        return (None, "", "legacy-member")
     if path == "/recovery-studio/ocean-night-sky" or path == "/recovery-studio/ocean-night-sky/index.html":
         return ("/recovery-studio/", "Recovery Studio", "recovery")
     for prefix in _DV_PREFIXES:
@@ -56,6 +61,7 @@ class _Slots(HTMLParser):
         self.head = None
         self.body = None
         self.header = None
+        self.diary_dialog = None
         self.in_header = False
         self.template = 0
         self.anchor = None
@@ -74,6 +80,8 @@ class _Slots(HTMLParser):
         if self.template:
             return
         props = dict(attrs)
+        if tag == "dialog" and props.get("id") == "diary-name-dialog" and self.diary_dialog is None:
+            self.diary_dialog = self.after_tag()
         if tag == "body" and self.body is None:
             self.body = self.after_tag()
         if tag == "header" and self.body is not None and self.header is None:
@@ -99,7 +107,7 @@ class _Slots(HTMLParser):
             # Drop only redundant explicit labels. Keep branded links and
             # every secondary tool and safety control where it was.
             text = " ".join(chunks).strip().lower()
-            if not props.get("id") and text in ("home", "aneira home", "my account"):
+            if not props.get("id") and text in ("home", "← home", "aneira home", "my account"):
                 self.legacy.append(start)
             self.anchor = None
         if tag == "header" and self.in_header:
@@ -126,11 +134,14 @@ def decorate_return_navigation(body, path, query, *, signed_in):
     nav = (
         f'<nav class="aneira-return-nav" data-aneira-return-nav="{mode}" aria-label="Return navigation">'
         '<a href="/dashboard/">Home</a>'
-        f'<a href="{hub}">{label}</a>'
+        + (f'<a href="{hub}">{label}</a>' if hub else "")
+        +
         '<a href="/my-account">My Account</a></nav>'
     ).encode("ascii")
     patches = [(slots.head, NAV_STYLES), (attach, nav)]
-    if not sessions:
+    if mode == "diary-cover" and slots.diary_dialog is not None:
+        patches.append((slots.diary_dialog, nav.replace(b'"diary-cover"', b'"diary-dialog"', 1)))
+    if not sessions and mode != "diary-cover":
         patches.extend((offset + 2, b' data-aneira-return-redundant=""') for offset in slots.legacy)
     for offset, addition in sorted(patches, reverse=True):
         body = body[:offset] + addition + body[offset:]

@@ -1,0 +1,150 @@
+/* Cover handset insets on public documents without recoloring the content.
+   The border is outside the page paint and is zero on rectangular screens. */
+@media screen and (max-width:950px) and (forced-colors:none) {
+ html[data-aneira-mode="public"]:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):not([data-aneira-layout="static-org-enroll-v2"]):not(:has(.am-org-member-nav)) > body {
+   box-sizing:border-box;
+   border-block-start:env(safe-area-inset-top,0px) solid var(--an-depth-color)!important;
+   border-block-end:env(safe-area-inset-bottom,0px) solid var(--an-depth-color)!important;
+   border-inline-start:env(safe-area-inset-left,0px) solid var(--an-depth-color)!important;
+   border-inline-end:env(safe-area-inset-right,0px) solid var(--an-depth-color)!important;
+ }
+ html[data-aneira-mode="public"]:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):not([data-aneira-layout="static-org-enroll-v2"]):not(:has(.am-org-member-nav))
+ :is(header a[href="/"],a.login-brand) {
+   min-height:44px;align-items:center;
+ }
+}
+
+/* The legacy room collections scroll intentionally. Their outside rails
+   still belong to the selected palette, not the interior card surface. */
+@media screen and (max-width:950px) and (forced-colors:none) {
+ html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"])
+ body:has(nav:is([data-aneira-return-nav="legacy-member"],[data-aneira-return-nav="recovery"])) {
+   border-block-start:env(safe-area-inset-top,0px) solid var(--an-depth-color)!important;
+   border-block-end:env(safe-area-inset-bottom,0px) solid var(--an-depth-color)!important;
+   border-inline-start:env(safe-area-inset-left,0px) solid var(--an-depth-color)!important;
+   border-inline-end:env(safe-area-inset-right,0px) solid var(--an-depth-color)!important;
+   box-sizing:border-box;
+ }
+}
+
+/* Paint solely the padding the member Sessions and Breathing headers reserve. */
+@media screen and (max-width:950px) and (forced-colors:none) {
+ html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"])
+ body[data-sessions-master]:not([data-dv-journal]) {
+   min-height:100dvh;
+   background:
+    var(--an-safe-fill) bottom/100% env(safe-area-inset-bottom,0px) no-repeat,
+    var(--an-brand)!important;
+ }
+ html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"])
+ body[data-sessions-master=hub]:not([data-dv-journal]) > main > header,
+ html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]) body.breathing-hub .bb-topbar {
+   background:
+    var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,
+    var(--an-native-header)!important;
+ }
+}
+
+/* The private diary's open book retains its drawn controls. Its cover
+   had none; keep this header outside the cover's own art and tap area. */
+body.aneira-luxe-diary nav[data-aneira-return-nav="diary-cover"] {display:none}
+body.aneira-luxe-diary:has(#diary-cover-stage:not([hidden])) nav[data-aneira-return-nav="diary-cover"] {
+ position:fixed;inset:0 0 auto;z-index:20;display:flex;
+ padding-top:env(safe-area-inset-top,0px);
+ border:0;background:
+  var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,var(--an-native-header);
+}
+html[data-aneira-theme] body.aneira-luxe-diary:has(nav[data-aneira-return-nav="diary-cover"]) #diary-cover-stage:not([hidden]) {
+ inset-block-start:calc(45px + env(safe-area-inset-top,0px))!important;
+ height:calc(100dvh - 45px - env(safe-area-inset-top,0px))!important;
+ --safe-top:0px;
+ --available-h:calc(100dvh - 45px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+}
+
+/* Legacy Recovery room lists use the same native mobile frame. The contents
+   remain reachable in their own reading pane while return links stay put. */
+@media screen and (max-width:690px) and (orientation:portrait),
+       screen and (max-width:950px) and (max-height:500px) and (orientation:landscape) {
+ html[data-aneira-layout="recovery-studio-index"]:has(nav[data-aneira-return-nav="legacy-member"]),
+ html[data-aneira-layout="recovery-studio-index"] > body:has(nav[data-aneira-return-nav="legacy-member"]),
+ html[data-aneira-layout="recovery-studio-ocean-night-sky-index"]:has(nav[data-aneira-return-nav="recovery"]),
+ html[data-aneira-layout="recovery-studio-ocean-night-sky-index"] > body:has(nav[data-aneira-return-nav="recovery"]) {
+   min-height:0!important;height:100dvh!important;overflow:hidden!important;
+ }
+ html[data-aneira-layout="recovery-studio-index"] body:has(nav[data-aneira-return-nav="legacy-member"]) > .shell {
+   box-sizing:border-box;height:100%;min-height:0;display:flex;flex-direction:column;
+   max-width:none;width:100%;padding:0 7px;overflow:auto;overscroll-behavior:contain;
+ }
+ html[data-aneira-layout="recovery-studio-index"] .shell > nav[data-aneira-return-nav="legacy-member"] {
+   position:sticky;top:0;z-index:3;flex:none;
+ }
+ html[data-aneira-layout="recovery-studio-index"] .shell > header.bar {min-height:44px;padding:3px 0;flex:none}
+ html[data-aneira-layout="recovery-studio-index"] .shell :is(.intro,.grid) {margin-block:5px;}
+ html[data-aneira-layout="recovery-studio-index"] .shell .intro :is(h1,p) {margin-block:4px}
+ html[data-aneira-layout="recovery-studio-index"] .shell > section[aria-label="Immediate emotional support"] {
+   padding:7px 9px!important;margin-block:5px!important;
+ }
+ html[data-aneira-layout="recovery-studio-index"] .shell .grid {grid-template-columns:1fr;gap:4px}
+ html[data-aneira-layout="recovery-studio-index"] .shell .card {padding:7px 9px;min-height:0}
+ html[data-aneira-layout="recovery-studio-index"] .shell .card :is(h2,p) {margin-block:3px}
+ html[data-aneira-layout="recovery-studio-ocean-night-sky-index"] body:has(>nav[data-aneira-return-nav="recovery"]) {
+   display:flex;flex-direction:column;
+ }
+ html[data-aneira-layout="recovery-studio-ocean-night-sky-index"] body:has(>nav[data-aneira-return-nav="recovery"]) > main {
+   flex:1 1 0;min-height:0;min-width:0;width:100%;padding-top:5px;
+   overflow:auto;overscroll-behavior:contain;
+ }
+ html[data-aneira-layout="recovery-studio-ocean-night-sky-index"] body > header.top {flex:none}
+}
+/* Narrow hardware-bar clearance for the compact fullscreen Sleep warning. */
+.ss-error {bottom:max(14px,env(safe-area-inset-bottom,0px))}
+
+/* Keep theme colors in actual reserved padding even when an older shared
+   branded-header rule has higher specificity than the local stylesheet. */
+@media screen and (max-width:950px) and (forced-colors:none) {
+ html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):has(body #bbVisualPick) body.breathing-hub .bb-topbar,
+ html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):has(body #panel-shuffle) body:has(#panel-shuffle)>.topbar {
+  background:
+   var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,
+   var(--an-native-header)!important;
+ }
+ html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):has(body #panel-shuffle) body:has(#panel-shuffle) {
+  padding-bottom:0;box-sizing:border-box;
+  border-bottom:env(safe-area-inset-bottom,0px) solid var(--an-depth-color);
+ }
+}
+@media screen and (max-width:699px) and (orientation:portrait) and (forced-colors:none) {
+ html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"])
+ body:has(#emotionText):has(.rc-master) {
+  background:
+   var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,
+   var(--an-safe-fill) bottom/100% env(safe-area-inset-bottom,0px) no-repeat,
+   var(--an-brand)!important;
+ }
+}
+body.aneira-luxe-diary #diary-name-dialog>nav[data-aneira-return-nav="diary-dialog"] {
+ max-width:100%;margin-bottom:8px;border-radius:0;
+}
+
+/* Shallow phones keep a real header and an internal tool viewport when the
+   approved artwork and controls together are taller than landscape. */
+@media (max-width:950px) and (max-height:500px) and (orientation:landscape) {
+ html:has(>body[data-sessions-master]:not([data-dv-journal])),
+ html:has(>body #panel-shuffle),
+ html:has(>body .rc-master) {height:100%;overflow:hidden}
+ body[data-sessions-master]:not([data-dv-journal]),
+ body:has(#panel-shuffle),
+ body:has(.rc-master) {
+  display:flex!important;flex-direction:column;height:100dvh!important;min-height:0!important;overflow:hidden!important;
+ }
+ :is(body[data-sessions-master]:not([data-dv-journal]),body:has(#panel-shuffle),body:has(.rc-master)) > main {
+  flex:1 1 0!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain;
+ }
+ body[data-sessions-master=hub]:not([data-dv-journal]) > main > header {
+  position:sticky;top:0;z-index:4;
+ }
+ body:has(.rc-master) nav.rc-return {top:0;}
+ html[data-aneira-theme] body:has(#panel-shuffle)>.topbar {
+  padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))!important;
+ }
+}
