@@ -111,3 +111,24 @@
   display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px!important;
  }
 }
+
+/* Fixed phone question shell. Only the labeled native question region scrolls. */
+@media screen and (max-width:650px) and (orientation:portrait){
+ html[data-aneira-layout="integrated-assessment-index"]:has(#app[data-dv-question-scroll]),
+ html[data-aneira-layout="integrated-assessment-index"]:has(#app[data-dv-question-scroll]) body{
+  height:100%;min-height:0;overflow:hidden;
+ }
+ html[data-aneira-layout="integrated-assessment-index"] .shell:has(#app[data-dv-question-scroll]){
+  display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;
+  box-sizing:border-box;overflow:hidden;
+ }
+ .shell:has(#app[data-dv-question-scroll]) > :not(#app){flex:none}
+ .shell > #app[data-dv-question-scroll]{
+  display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:0;
+ }
+ #app[data-dv-question-scroll] > :not(.questioncard){flex:none}
+ #app[data-dv-question-scroll] > .questioncard {
+  flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:6px;
+ }
+ #app[data-dv-question-scroll] > .questioncard:focus-visible{outline-offset:-2px}
+}

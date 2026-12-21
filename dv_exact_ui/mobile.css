@@ -1,5 +1,6 @@
 #dv-approved-mobile{display:none}
-@media screen and (max-width:650px) and (orientation:portrait){
+@media screen and (max-width:650px) and (orientation:portrait),
+       screen and (max-width:960px) and (max-height:550px) and (orientation:landscape){
   html:has(#dv-approved-mobile),html:has(#dv-approved-mobile) body{
     width:100%;max-width:none;height:100%;min-height:0;margin:0;
     overflow:hidden;overscroll-behavior:none;background:#190724;
@@ -49,4 +50,19 @@
   }
   #dv-approved-mobile .dv-x-hotspot{position:absolute;z-index:1;display:block;background:none;border:0;padding:0}
   #dv-approved-mobile a:focus-visible{outline:3px solid #fff1ad;outline-offset:-3px}
+}
+@media screen and (max-width:960px) and (max-height:550px) and (orientation:landscape){
+  #dv-approved-mobile {
+    --dv-left:env(safe-area-inset-left,0px);
+    --dv-right:env(safe-area-inset-right,0px);
+    --dv-art-width:min(calc(100vw - var(--dv-left) - var(--dv-right)),
+                       max(0px,calc(var(--dv-inner-height) * 709 / 1031)));
+  }
+  #dv-approved-mobile .dv-x-nav {
+    inset-inline:var(--dv-left) var(--dv-right);
+    top:calc(var(--dv-top) + 2px);
+  }
+  #dv-approved-mobile .dv-x-workspace {
+    padding-inline:var(--dv-left) var(--dv-right);
+  }
 }

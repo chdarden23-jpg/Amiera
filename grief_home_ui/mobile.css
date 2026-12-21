@@ -55,3 +55,16 @@
   }
   .gh-return-home{display:inline}
 }
+
+/* Use the existing toolbar/safe-space, not the protected artwork. */
+#gh-approved-home .gh-home-nav {justify-content:space-between;gap:8px}
+#gh-approved-home .gh-home-nav a,
+html[data-aneira-layout="dashboard-grief-hub"] .brandrow :is(.home,.gh-account-link) {
+  display:inline-flex;align-items:center;min-height:44px;min-width:44px;
+  padding-inline:6px;border:0;border-radius:0;box-shadow:none;background:none;
+  color:#fff1cf;font:600 14px/1.2 Georgia,serif;text-decoration:none;
+}
+html[data-aneira-layout="dashboard-grief-hub"] .brandrow .gh-account-link {margin-left:auto;z-index:1}
+html[data-aneira-layout="dashboard-grief-hub"] .brandrow :is(.home,.gh-account-link):focus-visible {
+  outline:2px solid #fff0bb;outline-offset:-2px;
+}

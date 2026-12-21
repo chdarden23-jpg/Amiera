@@ -1264,6 +1264,36 @@ function words(key){
  body.breathing-hub .bb-notice{grid-area:notice}
 }
 """
+    css += r"""
+/* Compact phone controls. Keep existing art and center-stage behavior. */
+body.breathing-hub .bb-topbar .bb-nav-link {
+  display:inline-flex!important;align-items:center;min-height:44px!important;
+  min-width:44px!important;width:max-content;max-width:100%;white-space:normal;
+}
+@media (max-width:699px) and (orientation:portrait) and (min-height:741px) {
+  body.breathing-hub .bb-topbar {padding-top:max(8px,env(safe-area-inset-top,0px))!important}
+  body.breathing-hub .bb-lotus-stage {
+    height:clamp(282px,calc(47svh - 15px - max(0px,env(safe-area-inset-top,0px) - 8px)),480px)!important;
+  }
+}
+@media (max-width:699px) and (orientation:portrait) and (max-height:740px) {
+  body.breathing-hub .bb-topbar {padding-block:max(2px,env(safe-area-inset-top,0px)) 2px!important}
+  body.breathing-hub .bb-shell {
+    --bb-compact-stage:clamp(128px,calc(100svh - 425px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),282px);
+    padding-bottom:max(4px,env(safe-area-inset-bottom,0px))!important;
+  }
+  body.breathing-hub .bb-lotus-stage {height:var(--bb-compact-stage)!important;margin-bottom:3px!important}
+  body.breathing-hub .bb-home-lotus .lotus-breath-sphere {width:min(72vw,calc(var(--bb-compact-stage)*.84),325px)!important}
+  body.breathing-hub .bb-home-lotus--moonlight .bb-moon-disc {width:min(64vw,calc(var(--bb-compact-stage)*.81),330px)!important}
+  body.breathing-hub .bb-cta-row {gap:4px!important;padding-inline:6px!important;margin-block:0 4px!important}
+  body.breathing-hub .bb-cta-row>button {
+    flex:1 1 0!important;min-width:0!important;min-height:44px!important;
+    white-space:normal!important;text-align:center;line-height:1.1!important;padding:4px!important;
+  }
+  body.breathing-hub .bb-dock {margin-top:2px!important;padding-top:4px!important}
+  body.breathing-hub .bb-progress-track {margin-bottom:3px!important}
+}
+"""
     asset_token=sha256((js+css).encode("utf-8")).hexdigest()[:12]
     html=html.replace("/static/css/breathing_bubble.css", "/static/css/breathing_bubble.css?v="+asset_token,1)
     html=html.replace("/static/js/breathing_bubble_controller.js", "/static/js/breathing_bubble_controller.js?v="+asset_token,1)
