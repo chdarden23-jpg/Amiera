@@ -124,7 +124,7 @@ html[data-aneira-theme] #account .account-theme p.status[data-error=true]{color:
  #account .sections > details{min-width:0}
  #account .sections > details[open]{grid-column:1/-1}
  #account .sections summary{
-  min-height:44px;padding:.29rem .36rem .29rem .45rem;gap:.27rem
+  min-height:44px;position:relative;padding:.29rem .36rem .29rem .45rem;gap:.27rem
  }
  #account .sections summary::after{margin-inline-end:.14rem;width:.35rem;height:.35rem}
  #account .sections summary strong{font-size:clamp(.82rem,3.3vw,1.06rem);line-height:1.13}
