@@ -6,7 +6,7 @@ body :is(main,div,section):has(.an-native-home):not(.an-native-home){display:con
 body > :not(.an-native-home,:has(.an-native-home),script,style,link){display:none}
 body :is(main,div,section):has(> .an-native-home)>:not(.an-native-home,script,style,link){display:none}
 [hidden]{display:none}
-.an-native-home{width:min(100%,1180px);min-height:100dvh;margin:auto;padding:max(7px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:grid;grid-template-rows:auto minmax(70px,1fr) auto auto auto auto;align-content:center;gap:8px}
+.an-native-home{width:min(100%,1180px);min-height:100dvh;margin:auto;padding:max(7px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:grid;grid-template-rows:auto minmax(70px,.8fr) auto auto auto auto;align-content:center;gap:8px}
 .an-native-home a{text-decoration:none;color:inherit;min-width:0}
 .an-native-home a:focus-visible{outline:2px solid var(--an-highlight);outline-offset:3px}
 .mh-extract-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 6px;border-bottom:1px solid var(--an-antique);min-height:39px;background:var(--an-brand)}
@@ -21,7 +21,7 @@ body :is(main,div,section):has(> .an-native-home)>:not(.an-native-home,script,st
 .an-home-section h2::before,.an-home-section h2::after{content:"";height:1px;flex:1;background:var(--an-metal)}
 .an-home-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
 .an-home-card,.an-home-streak{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:7px 6px;border:2px solid transparent;border-radius:13px;background:var(--an-feature) padding-box,var(--an-metal) border-box;box-shadow:var(--an-dark-shadow)}
-.mh-extract-daily .an-home-card,.an-home-streak{background:var(--an-paper) padding-box,var(--an-metal) border-box;color:var(--an-ink);box-shadow:var(--an-paper-shadow)}
+.mh-extract-daily .an-home-card,.an-native-home .an-home-streak{background:var(--an-paper) padding-box,var(--an-metal) border-box;color:var(--an-ink);box-shadow:var(--an-paper-shadow)}
 .mh-mobile-copy{display:grid;gap:3px;align-content:center;justify-items:center;min-width:0}
 .mh-mobile-copy strong{font:600 clamp(13px,3.4vw,23px)/1.1 var(--an-display);text-wrap:balance}
 .mh-mobile-copy>span{font:400 clamp(10px,2.4vw,14px)/1.18 var(--an-ui);text-wrap:pretty}

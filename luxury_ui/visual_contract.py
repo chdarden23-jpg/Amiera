@@ -24,7 +24,16 @@ def check_visual_contract(page, theme):
       check('.ar-header-art','theme');check('.ar-footer-art','theme');
       check('.ar-header-art','font','::before');check('.ar-page-title','font');
       check('.mh-exact-home .mh-extract-header','theme');check('.mh-exact-home .mh-extract-lotus','theme');
-      check('.mh-exact-home .mh-extract-header>a:first-of-type','native-label','::after');
+      if(document.querySelector('.an-native-home')){
+        const brand=document.querySelector('.an-home-brand');
+        checks.push({kind:'native-brand',pass:!!brand&&visible(brand)&&brand.textContent.trim()==='ANEIRA'});
+        check('.an-home-brand','font');check('.mh-extract-affirmation','paper');check('.mh-extract-daily .an-home-card','paper');
+        const streak=document.querySelector('.an-home-streak');
+        checks.push({kind:'streak-contrast',pass:!!streak&&visible(streak)&&getComputedStyle(streak).color===getComputedStyle(document.querySelector('.mh-extract-affirmation')).color});
+      }else check('.mh-exact-home .mh-extract-header>a:first-of-type','native-label','::after');
+      check('#dc-locked .panel','paper');check('#dc-locked h1','font');check('#dc-locked #submit','theme');
+      check('#am-v2 .am-v2-board','theme');check('#am-v2 .am-v2-question h2','font');check('#am-v2 .am-v2-question','paper');
+      check('.rc-master .rc-writing-panel','paper');check('.rc-master .rc-title-sr','font');check('#analyzeEmotion','theme');
       check('.mh-exact-home .mh-mobile-copy strong','font');
       check('.ac-home-nav a','theme');check('.ac-engine-header','theme');check('.ac-engine-brand','theme');
       check('.ac-engine-brand .ac-brand-hit','font','::after');
