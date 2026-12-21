@@ -69,36 +69,6 @@ html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals)
     the photograph or reposition the approved wide layout. */
  html[data-aneira-theme] body.ac-home-v2 #home.ac-v2::before{content:none!important}
 }
-html[data-aneira-theme] body.ac-locked-goals .lg-fluid :is(.lg-workspace,.lg-live-tabs,.lg-source-header){
- background:var(--an-canvas)!important;color:var(--an-ink)!important;
-}
-html[data-aneira-theme] body.ac-locked-goals .lg-fluid :is(.lg-live-card,.lg-percent,.lg-action,.lg-live-track){
- background:var(--an-paper) padding-box,var(--an-metal) border-box!important;color:var(--an-ink)!important;
-}
-html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-live-tab.selected{
- background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
-}
-html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-empty-message{color:var(--an-ink)!important}
-@media(max-width:649px){
- html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-art{visibility:hidden!important}
- html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header::before{
-  content:"";position:absolute;inset:0 0 auto;height:27%;background:var(--an-native-header);pointer-events:none;
- }
- html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header::after{
-  content:"My Current Goals";position:absolute;left:0;right:0;top:34%;text-align:center;
-  font:600 clamp(19px,6cqw,33px)/1.12 var(--an-display);color:var(--an-forest);pointer-events:none;
- }
- html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit{display:grid!important;place-items:center}
- html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit::after{
-  content:attr(aria-label);font:600 clamp(10px,2.5cqw,16px)/1.1 var(--an-ui);color:var(--an-highlight);text-align:center;white-space:normal;
- }
- html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit[aria-label="ANEIRA Achievement Center"]::after{
-  content:"ANEIRA";font:600 clamp(18px,5cqw,28px)/1 var(--an-display);letter-spacing:.12em;
- }
- html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit[aria-label="Create New Goal"]{
-  border:1px solid transparent!important;border-radius:999px!important;background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
- }
-}
 html[data-aneira-mode=public] body :is(h1,h2,h3),
 html[data-aneira-mode=specialized] body :is(h1,h2,h3,h4){
  font-family:var(--an-display)!important;

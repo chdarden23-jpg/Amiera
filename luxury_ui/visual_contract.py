@@ -12,13 +12,13 @@ def check_visual_contract(page, theme):
         const matches=[...document.querySelectorAll(sel)].filter(visible);
         for(const e of matches){
           const s=getComputedStyle(e,pseudo), value=kind==='font'?s.fontFamily:kind==='ui'?s.fontFamily:kind==='native-label'?s.content:s.backgroundImage;
-          const rgb=theme==='botanical'?['8, 31, 24','16, 45, 35','21, 61, 46','28, 80, 60','33, 103, 79','50, 133, 104','101, 183, 154']:['32, 13, 33','45, 17, 51','54, 22, 61','69, 23, 76','82, 21, 92','118, 54, 138','180, 99, 208'];
+          const rgb=theme==='burgundy'?['56, 4, 16','73, 6, 21','113, 11, 39','139, 16, 48','103, 7, 30','59, 3, 18','168, 27, 64','121, 9, 35','75, 4, 22']:['20, 20, 22','36, 36, 39','52, 52, 56','85, 84, 89','51, 51, 55','23, 23, 25','100, 100, 106','59, 59, 64','32, 32, 35'];
           const pass=kind==='font'?value.includes('Playfair Display'):kind==='ui'?value.includes('Inter'):kind==='native-label'?value!=='none'&&value!=='normal'&&value!=='""':kind==='paper'?value.includes('gradient')&&(!value.includes('url(')):value.includes('gradient')&&rgb.some(x=>value.includes(x))&&!value.includes('data:image');
           checks.push({selector:sel,kind,pseudo,value:value.slice(0,500),pass});
         }
       };
       if(mode==='specialized'){
-        checks.push({kind:'specialized-palette',value:root.dataset.aneiraTheme,pass:root.dataset.aneiraTheme==='protected'});
+        checks.push({kind:'specialized-palette',value:root.dataset.aneiraTheme,pass:root.dataset.aneiraTheme===theme});
         return {status:'checked',checks,pass:checks.every(x=>x.pass)};
       }
       check('.ar-header-art','theme');check('.ar-footer-art','theme');

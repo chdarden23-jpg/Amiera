@@ -251,24 +251,6 @@ html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .rc-master :i
 }
 
 @media screen{
-/* Current Goals mobile: replace the header image and its overlapping hit map. */
-@media(max-width:649px){
- html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-locked-goals .lg-fluid .lg-source-header{
-  display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;aspect-ratio:auto!important;min-height:0!important;padding:8px!important;background:var(--an-brand)!important
- }
- html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-locked-goals .lg-fluid .lg-source-header>.lg-art,
- html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit:is([aria-label="ANEIRA Achievement Center"],[aria-label="Create New Goal"]){display:none!important}
- html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-locked-goals .lg-fluid .lg-source-header::before,
- html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-locked-goals .lg-fluid .lg-source-header::after{content:none!important}
- html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit:is([aria-label="Achievement Center"],[aria-label="Home"],[aria-label="My Account"]){
-  position:relative!important;inset:auto!important;width:auto!important;height:auto!important;flex:1 1 auto;min-height:36px!important;padding:4px!important;
-  display:grid!important;place-items:center;border:1px solid transparent!important;border-radius:8px!important;background:var(--an-native-action)!important
- }
- html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-locked-goals .lg-fluid .lg-wide-title{display:grid!important;width:100%;grid-template-columns:1fr auto;align-items:center;gap:8px}
- html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-locked-goals .lg-fluid .lg-wide-title h1{margin:0;color:var(--an-highlight)!important;font:600 21px/1.15 var(--an-display)!important}
- html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-locked-goals .lg-fluid .lg-wide-create{font:600 13px/1.2 var(--an-ui);padding:8px;border:1px solid transparent;border-radius:10px}
- html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-locked-goals .lg-fluid .lg-live-tabs{position:relative!important;inset:auto!important;width:100%!important;height:42px!important}
-}
 /* Routine icons were purely decorative; labels and event bindings remain. */
 html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.aneira-routines-luxe :is(.ar-option-art,.ar-history-icon){display:none!important}
 html:is([data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.aneira-routines-luxe .ar-option{justify-content:center;text-align:center}

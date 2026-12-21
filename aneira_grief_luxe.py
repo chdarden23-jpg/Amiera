@@ -51,9 +51,7 @@ GRIEF_HOME_SHA256 = "2cad2b9b05829956d9a76059751f77ddf325869ce6a225a1c83c515d4e4
 def _art_button(label, action, bounds):
     x0, y0, x1, y1 = bounds
     assert 0 <= x0 < x1 <= 709 and 214 <= y0 < y1 <= 1245
-    rect = x0 / 709, (y0 - 214) / 1031, (x1 - x0) / 709, (y1 - y0) / 1031
-    style = ";".join(f"{name}:{value:.8%}" for name,value in zip(("left","top","width","height"),rect))
-    return f'<button type="button" class="gh-hotspot" aria-label="{label}" data-gh-open="{action}" style="{style}"></button>'
+    return f'<button type="button" class="gh-hotspot" aria-label="{label}" data-gh-open="{action}">{label}</button>'
 
 
 def _install_approved_mobile_home(page, css, markup):
@@ -79,8 +77,8 @@ def _install_approved_mobile_home(page, css, markup):
         '<nav class="gh-home-nav" aria-label="Grief Hub navigation"><a href="/dashboard/">Home</a>'
         '<a href="/my-account">My Account</a></nav>'
         '<div class="gh-workspace"><div class="gh-art">'
-        f'<img src="/grief-hub/assets/approved-home.png?v={token}" width="709" height="1536" alt="" decoding="sync" fetchpriority="high">'
-        '<p class="gh-sr">Understanding loss. Navigating grief. Rebuilding life. '
+        '<h1>Grief Hub</h1>'
+        '<p class="gh-intro">Understanding loss. Navigating grief. Rebuilding life. '
         '24 educational chapters, 7 interactive workspaces, 4 structured assessments, and personalized practical tools. '
         'Self-directed support for your individual loss. Assessments are not diagnostic.</p>'
         + buttons + '</div></div>'

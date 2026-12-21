@@ -225,10 +225,8 @@ def decorate_support_mobile(body: bytes, path: str) -> bytes:
     tagged = match.group()[:-1] + b' data-aneira-support-edge="' + family + b'">'
     body = body[:match.start()] + tagged + body[match.end():]
     head_end = HEAD.search(body)
-    edge = b"#400119" if family == b"grief" else b"#190724"
-    head = _remove_chrome_meta(body[:head_end.start()])
-    links = (b'<meta name="theme-color" content="' + edge + b'">'
-             b'<link rel="stylesheet" href="/static/luxury/protected-mobile.css?v=20261221-1">')
+    head = body[:head_end.start()]
+    links = b'<link rel="stylesheet" href="/static/luxury/protected-mobile.css?v=20261221-signature-v1">'
     return head + links + body[head_end.start():]
 
 
@@ -291,6 +289,7 @@ class LuxuryHTMLMiddleware:
             body = decorate_html(original, path, theme, scope.get("query_string", b"").decode("latin-1"))
             body = decorate_return_navigation(body, path, scope.get("query_string", b"").decode("latin-1"),
                                               signed_in=user is not None)
+            body = decorate_support_mobile(body, path)
             if body != original:
                 headers = [(k,v) for k,v in pending["headers"] if k.lower() not in (b"content-length",b"etag",b"last-modified",b"cache-control")]
                 headers.extend([(b"content-length",str(len(body)).encode()),(b"cache-control",b"private, no-store")])

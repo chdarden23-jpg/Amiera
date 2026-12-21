@@ -25,7 +25,7 @@ parser.add_argument("--repo",required=True)
 parser.add_argument("--out",required=True)
 parser.add_argument("--candidate",action="store_true")
 parser.add_argument("--priority",action="store_true")
-parser.add_argument("--theme",choices=("botanical","amethyst"))
+parser.add_argument("--theme",choices=("burgundy","charcoal"))
 parser.add_argument("--viewport",type=int,choices=(320,375,390,414,768,1024,1440))
 parser.add_argument("--nested",action="store_true")
 parser.add_argument("--home-only",action="store_true")
@@ -118,7 +118,7 @@ def main():
             report["checks"]["preferences_api"]=original.status_code
             if args.candidate:
                 old=original.json()
-                for theme in ("amethyst","botanical"):
+                for theme in ("charcoal","burgundy"):
                     saved=client.patch("/api/member-account/preferences",json={"global_theme":theme})
                     assert saved.status_code==200,saved.text
                     assert saved.json()["global_theme"]==theme
@@ -127,10 +127,10 @@ def main():
                     with httpx.Client(base_url=base,cookies={"aneira_session":users[0][1]},timeout=20) as second_device:
                         assert second_device.get("/api/member-account/preferences").json()["global_theme"]==theme
                         assert f'data-aneira-theme="{theme}"' in second_device.get("/my-account").text
-                    assert other.get("/api/member-account/preferences").json()["global_theme"]=="botanical"
+                    assert other.get("/api/member-account/preferences").json()["global_theme"]=="burgundy"
                     for path in ("/grief-hub","/dv-hub/"):
                         html=client.get(path)
-                        assert html.status_code==200 and 'data-aneira-theme="protected"' in html.text,path
+                        assert html.status_code==200 and f'data-aneira-theme="{theme}"' in html.text,path
                 report["checks"]["theme_roundtrip_cross_device_and_member_isolation"]=True
             # Exercise actual parameterized goal destinations with synthetic
             # approved records using the existing test plan. External provider
@@ -201,7 +201,7 @@ def main():
                             report["checks"]["font_"+name]=info
                             if name=="Inter":fpage.screenshot(path=str(out/"typography-actual-fonts.png"),full_page=True)
                             fpage.close()
-                    themes=(args.theme,) if args.theme else (("botanical","amethyst") if args.candidate else ("checkpoint",))
+                    themes=(args.theme,) if args.theme else (("burgundy","charcoal") if args.candidate else ("checkpoint",))
                     for theme in themes:
                         if args.candidate:assert client.patch("/api/member-account/preferences",json={"global_theme":theme}).status_code==200
                         for w,h in SIZES:
@@ -239,7 +239,7 @@ def main():
                                     if args.candidate:
                                         row["visual_contract"]=check_visual_contract(page, theme)
                                     row["overflow"]=row["scrollWidth"]>row["width"]+1
-                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"] in (theme,"protected")))
+                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"]==theme))
                                     name=re.sub(r"[^a-zA-Z0-9]+","-",path).strip("-")[:80] or "landing"
                                     key=hashlib.sha256(path.encode()).hexdigest()[:7]
                                     if w<=600 and "home_single_screen" in row:row["pass"]=row["pass"] and row["home_single_screen"]
@@ -301,7 +301,7 @@ def main():
                                     report["nested"].append(row)
                                 (out/"register.json").write_text(json.dumps(report,indent=2))
                             if args.candidate and (args.nested or args.priority):
-                                if theme=="botanical":
+                                if theme=="burgundy":
                                     public_ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1)
                                     public_ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
                                     pp=public_ctx.new_page()
@@ -311,7 +311,7 @@ def main():
                                             resp=pp.goto(base+path,wait_until="domcontentloaded",timeout=18000)
                                             pp.evaluate("document.fonts.ready")
                                             row.update(browser_metrics(pp));row["http"]=resp.status if resp else None
-                                            row["pass"]=row["http"]==200 and row["scrollWidth"]<=w+1 and row["theme"] in ("botanical","protected")
+                                            row["pass"]=row["http"]==200 and row["scrollWidth"]<=w+1 and row["theme"]=="burgundy"
                                             key=hashlib.sha256(path.encode()).hexdigest()[:7]
                                             pp.screenshot(path=str(out/f"anonymous-{w}x{h}-{key}.png"),full_page=True,timeout=12000,animations="disabled")
                                         except Exception as exc:row["error"]=str(exc)[:500];row["pass"]=False

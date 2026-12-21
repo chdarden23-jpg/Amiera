@@ -1,77 +1,15 @@
-#gh-approved-home,.gh-return-home{display:none}
-@media screen and (max-width:650px) and (orientation:portrait),
-       screen and (max-width:960px) and (max-height:550px) and (orientation:landscape){
-  html:has(#gh-approved-home:not([hidden])),
-  html:has(#gh-approved-home:not([hidden])) body{
-    width:100%;max-width:none;height:100%;min-height:0;
-    padding:0;margin:0;overflow:hidden!important;overscroll-behavior:none;
-    background:#400119!important;
-  }
-  html:has(#gh-approved-home:not([hidden])) body>#app{display:none!important}
-  #gh-approved-home:not([hidden]){
-    --gh-safe-top:env(safe-area-inset-top,0px);
-    --gh-safe-bottom:env(safe-area-inset-bottom,0px);
-    --gh-inner:calc(100dvh - var(--gh-safe-top) - var(--gh-safe-bottom) - 48px);
-    --gh-art-w:min(100vw,max(0px,calc(var(--gh-inner) * 709 / 1031)));
-    position:relative;display:grid;grid-template-rows:calc(var(--gh-safe-top) + 48px) minmax(0,1fr);
-    width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;
-  }
-  #gh-approved-home .gh-home-nav{
-    display:flex;align-items:end;padding:var(--gh-safe-top) 9px 2px;z-index:3;
-  }
-  #gh-approved-home .gh-home-nav a{
-    min-height:44px;display:inline-flex;align-items:center;padding:0 10px;
-    border:1px solid #e6be78;border-radius:8px;background:#46071f;color:#fff1cf;
-    font:600 14px/1.2 Georgia,serif;text-decoration:none;
-  }
-  #gh-approved-home .gh-workspace{
-    display:grid;place-items:center;width:100%;min-width:0;min-height:0;
-    padding:0 0 var(--gh-safe-bottom);margin:0;box-sizing:border-box;
-  }
-  #gh-approved-home .gh-art{
-    /* Keep the original canvas centered unless a short screen or inset
-       requires shifting the whole art. Never change its proportions. */
-    position:absolute;isolation:isolate;line-height:0;
-    left:50%;transform:translateX(-50%);
-    top:clamp(calc(var(--gh-safe-top) + 48px),
-              calc(50% - var(--gh-art-w) * 554 / 709),
-              calc(100% - var(--gh-safe-bottom) - var(--gh-art-w) * 1031 / 709));
-    width:var(--gh-art-w);aspect-ratio:709/1031;
-  }
-  #gh-approved-home .gh-art img{
-    position:absolute;left:0;top:calc(-214 * 100% / 1031);
-    width:100%;height:auto;max-width:none;max-height:none;display:block;pointer-events:none;
-  }
-  #gh-approved-home .gh-hotspot{
-    position:absolute;z-index:1;display:block;padding:0;border:0;
-    background:none;box-shadow:none;color:transparent;cursor:pointer;
-  }
-  #gh-approved-home :is(a,button):focus-visible{outline:3px solid #fff0bb;outline-offset:-3px}
-  #gh-approved-home .gh-sr{
-    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;
-  }
-  #gh-approved-home .gh-home-error:not(:empty){
-    position:absolute;z-index:4;bottom:calc(var(--gh-safe-bottom) + 4px);left:8px;right:8px;
-    margin:0;padding:8px;background:#fff2db;color:#48051e;text-align:center;border-radius:7px;
-  }
-  .gh-return-home{display:inline}
-}
+/* Native member support entrance, using the universal theme variables. */
+:root:has(#gh-approved-home:not([hidden])),:root:has(#gh-approved-home:not([hidden])) body{margin:0!important;min-height:100dvh;background:var(--an-canvas)!important}
+#gh-approved-home:not([hidden]){display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;width:100%;max-width:1080px;height:100dvh;min-height:0;overflow:hidden;margin:auto;background:var(--an-canvas);color:var(--an-ink);box-sizing:border-box}
+#gh-approved-home .gh-home-nav{display:flex!important;position:static!important;justify-content:space-between;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 8px!important;background:var(--an-brand) padding-box,var(--an-metal) border-box!important;border-bottom:1px solid transparent;min-height:44px}
+#gh-approved-home .gh-home-nav a{display:inline-flex;align-items:center;min-height:44px;padding:4px 8px!important;color:var(--an-ivory)!important;background:none!important;text-decoration:none;font:600 14px/1.2 var(--an-display)!important}
+#gh-approved-home .gh-home-nav a:before{content:none!important}
+#gh-approved-home .gh-workspace{display:flex!important;align-items:stretch;justify-content:center;width:100%;max-width:none;min-height:0;overflow:auto;padding:8px 8px max(10px,env(safe-area-inset-bottom));box-sizing:border-box;margin:0}
+#gh-approved-home .gh-art{position:static!important;transform:none!important;width:100%!important;aspect-ratio:auto!important;max-width:800px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(48px,auto);align-content:start;gap:8px;line-height:1.3}
+#gh-approved-home h1{grid-column:1/-1;text-align:center;font:italic 600 clamp(25px,5vw,42px)/1.15 var(--an-display);margin:8px 0;color:var(--an-ink)}
+#gh-approved-home h1:after{content:"";display:block;height:1px;width:70%;margin:8px auto 0;background:var(--an-divider)}
+#gh-approved-home .gh-hotspot{position:static!important;width:auto!important;height:auto!important;min-width:0;min-height:48px;display:flex!important;align-items:center;justify-content:center;text-align:center;padding:8px!important;border:1px solid transparent!important;border-radius:12px;background:var(--an-paper) padding-box,var(--an-metal) border-box!important;box-shadow:var(--an-paper-shadow);color:var(--an-ink)!important;font:600 clamp(13px,3.6vw,20px)/1.25 var(--an-display);text-decoration:none;white-space:normal;overflow-wrap:anywhere}
+#gh-approved-home :is(a,button):focus-visible{outline:3px solid var(--an-antique);outline-offset:2px}
+@media(min-width:701px){#gh-approved-home .gh-art{gap:14px}#gh-approved-home .gh-hotspot{min-height:68px}}
 
-/* Use the existing toolbar/safe-space, not the protected artwork. */
-#gh-approved-home .gh-home-nav {justify-content:space-between;gap:8px}
-#gh-approved-home .gh-home-nav a,
-html[data-aneira-layout="dashboard-grief-hub"] .brandrow :is(.home,.gh-account-link) {
-  display:inline-flex;align-items:center;min-height:44px;min-width:44px;
-  padding-inline:6px;border:0;border-radius:0;box-shadow:none;background:none;
-  color:#fff1cf;font:600 14px/1.2 Georgia,serif;text-decoration:none;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .brandrow .gh-account-link {margin-left:auto;z-index:1}
-html[data-aneira-layout="dashboard-grief-hub"] .brandrow :is(.home,.gh-account-link):focus-visible {
-  outline:2px solid #fff0bb;outline-offset:-2px;
-}
-
-@media screen and (max-width:960px) and (max-height:550px) and (orientation:landscape){
-  #gh-approved-home .gh-home-nav{
-    padding-inline:max(9px,env(safe-area-inset-left,0px)) max(9px,env(safe-area-inset-right,0px));
-  }
-}
+#gh-approved-home[hidden]{display:none!important}html:has(#gh-approved-home:not([hidden])) body>#app{display:none!important}#gh-approved-home .gh-intro{grid-column:1/-1;font:400 14px/1.45 var(--an-ui);margin:0 0 5px;text-align:center}#gh-approved-home [data-gh-open="wave"]{grid-column:1/-1;background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important}#gh-home-error:not(:empty){padding:6px 12px;color:var(--an-danger)}.gh-return-home{display:inline}
