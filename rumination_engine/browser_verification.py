@@ -61,7 +61,9 @@ with tempfile.TemporaryDirectory() as tmp:
         with sync_playwright() as playwright:
             browser=playwright.chromium.launch(headless=True,args=["--no-sandbox","--autoplay-policy=no-user-gesture-required"])
             try:
-                for width,height in ((320,568),(375,667),(390,844),(430,932),(768,1024),(1280,800)):
+                for theme in ("botanical","amethyst"):
+                  mod.storage.save(uid,"member_account_profile","global_theme",{"theme":theme})
+                  for width,height in ((320,568),(375,667),(390,844),(430,932),(768,1024),(1280,800),(812,375)):
                     context=browser.new_context(viewport={"width":width,"height":height})
                     context.add_cookies([{"name":"aneira_session","value":token,"url":base}])
                     page=context.new_page()
@@ -74,6 +76,15 @@ with tempfile.TemporaryDirectory() as tmp:
                     assert response.status==200
                     expect(page.locator("h1")).to_have_text("Acoustic Hypnosis")
                     assert page.title()=="ANEIRA — Acoustic Hypnosis"
+                    assert page.locator("html").get_attribute("data-aneira-theme")==theme
+                    assert page.locator("meta[name=theme-color]").get_attribute("content")==("#102D27" if theme=="botanical" else "#210B35")
+                    assert page.locator(".hyp-chrome").is_visible() and page.locator(".hyp-footer").is_visible()
+                    assert page.locator("#beatDisplay").is_hidden()
+                    assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--an-depth-color').trim()").lower()==("#102d27" if theme=="botanical" else "#210b35")
+                    assert page.evaluate("getComputedStyle(document.body).backgroundImage.includes('gradient')")
+                    assert page.evaluate("getComputedStyle(document.querySelector('.hyp-stage')).backgroundImage.includes('gradient')")
+                    assert page.evaluate("getComputedStyle(document.querySelector('.hyp-title h1')).fontFamily.includes('Playfair Display')")
+                    assert page.evaluate("getComputedStyle(document.body).fontFamily.includes('Inter')")
                     assert page.locator("#sditWord,#cadenceSelect,.sdit-word").count()==0
                     assert "SDIT" not in page.locator("body").inner_text()
                     for selector in ("#startBtn","#pauseBtn","#interruptBtn","#stopBtn","#profileSelect","#durationSelect","#volume"):
@@ -100,7 +111,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     assert page.locator("#timeDisplay").inner_text()=="00:00 / 03:00"
                     assert not word_requests,word_requests
                     assert not errors,(width,height,errors)
-                    print("PASS real app Chromium viewport",width,height,"both profiles start/pause/resume/interrupt/stop")
+                    print("PASS real app Chromium viewport",theme,width,height,"both profiles start/pause/resume/interrupt/stop")
                     context.close()
             finally:
                 browser.close()
