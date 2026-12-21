@@ -18,7 +18,7 @@ _DOC_PREFIXES = {
     "/rcdi": frozenset(("", "/index.html")),
     "/ipsd": frozenset(("", "/index.html")),
 }
-NAV_STYLES = b'<link rel="stylesheet" href="/static/luxury/return-nav.css?v=20261221-2">'
+NAV_STYLES = b'<link rel="stylesheet" href="/static/luxury/return-nav.css?v=20261221-3">'
 _SESSIONS = frozenset(("/interactive-journaling", "/interactive-journaling/index.html"))
 
 

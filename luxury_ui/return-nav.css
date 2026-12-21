@@ -88,3 +88,13 @@ body[data-sessions-master="hub"]:has(nav[data-aneira-return-nav="dv-sessions"]) 
     margin-top:5px;
   }
 }
+
+/* This tool can enter with its introduction scrolled past. Keep its return
+   links reachable there without pinning other headers over their controls. */
+@media (min-width:701px), (orientation:landscape) {
+  html[data-aneira-layout="aneira-affirmations-index"] nav.aneira-return-nav {
+    position:sticky;
+    top:env(safe-area-inset-top,0px);
+    z-index:10;
+  }
+}
