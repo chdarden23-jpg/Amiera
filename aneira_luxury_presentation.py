@@ -137,9 +137,9 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
     if chosen in THEMES and b'id="dc-locked"' in body and b'data-dc-appearance=' in tag:
         # The existing form and controller stay mounted; switch from the retired
         # independent rose/sapphire art layer to the global account preference.
-        body = re.sub(rb'(<html\\b[^>]*?)\\sdata-dc-appearance="[^"]*"', rb'\\1 data-aneira-checkin-native="true"', body, count=1)
-        body = re.sub(rb'<link\\b[^>]*href="/static/checkin-themes/appearance\\.css[^"]*"[^>]*>', b'', body, count=1)
-        body = re.sub(rb'<script\\b[^>]*src="/static/checkin-themes/appearance\\.js[^"]*"[^>]*></script>', b'', body, count=1)
+        body = re.sub(rb'(<html\b[^>]*?)\sdata-dc-appearance="[^"]*"', rb'\1 data-aneira-checkin-native="true"', body, count=1)
+        body = re.sub(rb'<link\b[^>]*href="/static/checkin-themes/appearance\.css[^"]*"[^>]*>', b'', body, count=1)
+        body = re.sub(rb'<script\b[^>]*src="/static/checkin-themes/appearance\.js[^"]*"[^>]*></script>', b'', body, count=1)
         body = body.replace(b'data-color="rose"', b'data-color="amethyst"').replace(b'data-color="sapphire"', b'data-color="botanical"')
         body = body.replace(b'Rose &amp; Gold', b'Royal Amethyst').replace(b'Sapphire &amp; Gold', b'Sanctuary Green')
         body = HEAD.sub(lambda m: b'<script defer src="/static/luxury/native-checkin.js?v=20261221-native"></script>' + m.group(), body, count=1)
