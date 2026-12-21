@@ -13,9 +13,9 @@ from starlette.concurrency import run_in_threadpool
 
 LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
-THEME_EDGE_COLORS = {"botanical": b"#102D23", "amethyst": b"#2D1133"}
+THEME_EDGE_COLORS = {"burgundy": b"#490615", "charcoal": b"#242427"}
 THEMES = frozenset(THEME_EDGE_COLORS)
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261221-recovery-framework"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-recovery-framework"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff"><link rel="stylesheet" href="/static/luxury/native.css?v=20261221-native">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261221-signature-v1"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-signature-v1"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff"><link rel="stylesheet" href="/static/luxury/native.css?v=20261221-signature-v1">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -34,7 +34,7 @@ def _remove_chrome_meta(head):
         head,
     )
 
-NATIVE_HOME_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/theme-tokens.css?v=20261221-recovery-framework"><link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-recovery-framework">'
+NATIVE_HOME_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/theme-tokens.css?v=20261221-signature-v1"><link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-signature-v1">'
 HOME_HEAD_PARTS = re.compile(rb"""<!--.*?-->|<(script|style|template)\b[^>]*>.*?</\1\s*>|<link\b[^>]*>""", re.I | re.S)
 def _native_home_head(body, links=NATIVE_HOME_LINK):
     end = HEAD.search(body)
@@ -60,10 +60,10 @@ def prefix(path, choices):
 
 def load_global_theme(storage, user):
     if user is None:
-        return "botanical"
+        return "burgundy"
     saved = storage.load(user, "member_account_profile", "global_theme") or {}
     theme = saved.get("theme")
-    return theme if theme in THEMES else "botanical"
+    return theme if theme in THEMES else "burgundy"
 
 def page_mode(path, body):
     path = path.rstrip("/") or "/"
@@ -104,9 +104,9 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
     destination = nav_destination(path, query)
     if destination and destination[2] == "dv-sessions":
         mode = "specialized"
-    theme = theme if theme in THEMES else "botanical"
-    # Specialized tools retain their original colors irrespective of selection.
-    chosen = "protected" if mode == "specialized" else theme
+    theme = theme if theme in THEMES else "burgundy"
+    # All destinations use the member-selected palette.
+    chosen = theme
     tag = THEME_ATTR.sub(b"", match.group())
     if b"data-aneira-luxury=" not in tag.lower():
         tag = tag[:-1] + b' data-aneira-luxury="standard">'
@@ -155,9 +155,9 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
         body = re.sub(rb'(<html\b[^>]*?)\sdata-dc-appearance="[^"]*"', rb'\1 data-aneira-checkin-native="true"', body, count=1)
         body = re.sub(rb'<link\b[^>]*href="/static/checkin-themes/appearance\.css[^"]*"[^>]*>', b'', body, count=1)
         body = re.sub(rb'<script\b[^>]*src="/static/checkin-themes/appearance\.js[^"]*"[^>]*></script>', b'', body, count=1)
-        body = body.replace(b'data-color="rose"', b'data-color="amethyst"').replace(b'data-color="sapphire"', b'data-color="botanical"')
-        body = body.replace(b'Rose &amp; Gold', b'Royal Amethyst').replace(b'Sapphire &amp; Gold', b'Sanctuary Green')
-        body = HEAD.sub(lambda m: b'<script defer src="/static/luxury/native-checkin.js?v=20261221-native"></script>' + m.group(), body, count=1)
+        body = body.replace(b'data-color="rose"', b'data-color="charcoal"').replace(b'data-color="sapphire"', b'data-color="burgundy"')
+        body = body.replace(b'Rose &amp; Gold', b'Charcoal').replace(b'Sapphire &amp; Gold', b'Signature Burgundy')
+        body = HEAD.sub(lambda m: b'<script defer src="/static/luxury/native-checkin.js?v=20261221-signature-v1"></script>' + m.group(), body, count=1)
     native_home = (chosen in THEMES and clean in ("/dashboard", "/app")
                    and b'data-native-home="20261221"' in body
                    and "view=account" not in query)
@@ -182,7 +182,7 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
         # Keep the existing vault/print/dialog sheets and source stage stylesheet.
         # Do not apply legacy art or global coordinate adapters to this machine.
         affirmation_links = NATIVE_HOME_LINK.replace(
-            b'<link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-recovery-framework">', b'')
+            b'<link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-signature-v1">', b'')
         if affirmation_links not in body:
             body = HEAD.sub(lambda m: affirmation_links + m.group(), body, count=1)
     elif LINK not in body:
@@ -278,7 +278,7 @@ class LuxuryHTMLMiddleware:
             if message.get("more_body", False):
                 return
             original = b"".join(x.get("body", b"") for x in chunks)
-            theme = "botanical"
+            theme = "burgundy"
             user = None
             try:
                 token = Request(scope).cookies.get("aneira_session")
@@ -291,7 +291,6 @@ class LuxuryHTMLMiddleware:
             body = decorate_html(original, path, theme, scope.get("query_string", b"").decode("latin-1"))
             body = decorate_return_navigation(body, path, scope.get("query_string", b"").decode("latin-1"),
                                               signed_in=user is not None)
-            body = decorate_support_mobile(body, path)
             if body != original:
                 headers = [(k,v) for k,v in pending["headers"] if k.lower() not in (b"content-length",b"etag",b"last-modified",b"cache-control")]
                 headers.extend([(b"content-length",str(len(body)).encode()),(b"cache-control",b"private, no-store")])

@@ -14,7 +14,7 @@ from PIL import Image
 
 LOG=logging.getLogger(__name__)
 HERE=Path(__file__).resolve().parent
-THEMES={"botanical":(151/360,.68),"amethyst":(278/360,.72)}
+THEMES={"burgundy":(345/360,.72),"charcoal":(0,.0)}
 EXTS={".webp",".jpg",".jpeg",".png"}
 def transform(src, dest, theme, keep_rect=None):
     with Image.open(src) as image:
@@ -105,7 +105,7 @@ def build_art(root,target):
     def selector(sel,props):
         rules.append(sel+"{"+props+"}")
     def var(key):return f"var(--art-{key})"
-    scope='html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]) '
+    scope='html:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"]) '
     for name,sel in (("manage",".ar-manage-icon"),("template",".ar-template-icon"),("history",".ar-history-icon")):
         if "routine-"+name in assets:
             selector(scope+"body.aneira-routines-luxe "+sel,f'background-image:{var("routine-"+name)}!important')

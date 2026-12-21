@@ -1,14 +1,14 @@
 /* Cover handset insets on public documents without recoloring the content.
    The border is outside the page paint and is zero on rectangular screens. */
 @media screen and (max-width:950px) and (forced-colors:none) {
- html[data-aneira-mode="public"]:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):not([data-aneira-layout="static-org-enroll-v2"]):not(:has(.am-org-member-nav)) > body {
+ html[data-aneira-mode="public"]:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"]):not([data-aneira-layout="static-org-enroll-v2"]):not(:has(.am-org-member-nav)) > body {
    box-sizing:border-box;
    border-block-start:env(safe-area-inset-top,0px) solid var(--an-depth-color)!important;
    border-block-end:env(safe-area-inset-bottom,0px) solid var(--an-depth-color)!important;
    border-inline-start:env(safe-area-inset-left,0px) solid var(--an-depth-color)!important;
    border-inline-end:env(safe-area-inset-right,0px) solid var(--an-depth-color)!important;
  }
- html[data-aneira-mode="public"]:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):not([data-aneira-layout="static-org-enroll-v2"]):not(:has(.am-org-member-nav))
+ html[data-aneira-mode="public"]:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"]):not([data-aneira-layout="static-org-enroll-v2"]):not(:has(.am-org-member-nav))
  :is(header a[href="/"],a.login-brand) {
    min-height:44px;align-items:center;
  }
@@ -17,7 +17,7 @@
 /* The legacy room collections scroll intentionally. Their outside rails
    still belong to the selected palette, not the interior card surface. */
 @media screen and (max-width:950px) and (forced-colors:none) {
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"])
+ html:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"])
  body:has(nav:is([data-aneira-return-nav="legacy-member"],[data-aneira-return-nav="recovery"])) {
    border-block-start:env(safe-area-inset-top,0px) solid var(--an-depth-color)!important;
    border-block-end:env(safe-area-inset-bottom,0px) solid var(--an-depth-color)!important;
@@ -29,16 +29,16 @@
 
 /* Paint solely the padding the member Sessions and Breathing headers reserve. */
 @media screen and (max-width:950px) and (forced-colors:none) {
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"])
+ html:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"])
  body[data-sessions-master]:not([data-dv-journal]) {
    min-height:100dvh;
    background:
     var(--an-safe-fill) bottom/100% env(safe-area-inset-bottom,0px) no-repeat,
     var(--an-brand)!important;
  }
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"])
+ html:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"])
  body[data-sessions-master=hub]:not([data-dv-journal]) > main > header,
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]) body.breathing-hub .bb-topbar {
+ html:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"]) body.breathing-hub .bb-topbar {
    background:
     var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,
     var(--an-native-header)!important;
@@ -102,19 +102,19 @@ html[data-aneira-theme] body.aneira-luxe-diary:has(nav[data-aneira-return-nav="d
 /* Keep theme colors in actual reserved padding even when an older shared
    branded-header rule has higher specificity than the local stylesheet. */
 @media screen and (max-width:950px) and (forced-colors:none) {
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):has(body #bbVisualPick) body.breathing-hub .bb-topbar,
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):has(body #panel-shuffle) body:has(#panel-shuffle)>.topbar {
+ html:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"]):has(body #bbVisualPick) body.breathing-hub .bb-topbar,
+ html:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"]):has(body #panel-shuffle) body:has(#panel-shuffle)>.topbar {
   background:
    var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,
    var(--an-native-header)!important;
  }
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):has(body #panel-shuffle) body:has(#panel-shuffle) {
+ html:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"]):has(body #panel-shuffle) body:has(#panel-shuffle) {
   padding-bottom:0;box-sizing:border-box;
   border-bottom:env(safe-area-inset-bottom,0px) solid var(--an-depth-color);
  }
 }
 @media screen and (max-width:699px) and (orientation:portrait) and (forced-colors:none) {
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"])
+ html:is([data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"])
  body:has(#emotionText):has(.rc-master) {
   background:
    var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,

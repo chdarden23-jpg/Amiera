@@ -578,7 +578,7 @@ html[data-aneira-mode="native"] :is(.account>footer,.studio-footer,.unified-foot
 
 /* 2026-12-20 owner-approved visual completion: native typography and theme
    surfaces replace baked branding while retaining the measured layout. */
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home{
+html:is([data-aneira-theme=burgundy],[data-aneira-theme=charcoal]) .mh-exact-home{
  background:var(--an-canvas)!important;
 }
 html[data-aneira-layout=dashboard-index][data-aneira-theme] body.aneira-member-home:has(.mh-exact-home){

@@ -62,7 +62,7 @@ class EmailConfirm(Input):
 
 class Preferences(Input):
     theme: Literal["classic", "contrast"] | None = None
-    global_theme: Literal["botanical", "amethyst"] | None = None
+    global_theme: Literal["burgundy", "charcoal"] | None = None
     voice_enabled: bool | None = None
     style: Literal["natural", "direct", "analytical", "casual", "humorous", "reflective"] | None = None
     detail: Literal["concise", "balanced", "in_depth"] | None = None

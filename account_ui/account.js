@@ -347,11 +347,11 @@
   const appearance = $('appearance');
   const themeButtons = [...appearance.querySelectorAll('[data-choice]')];
   const root = document.documentElement;
-  let selectedTheme = root.dataset.aneiraTheme === 'amethyst' ? 'amethyst' : 'botanical';
+  let selectedTheme = root.dataset.aneiraTheme === 'charcoal' ? 'charcoal' : 'burgundy';
   let savingTheme = false;
   let preferenceData;
   function paintGlobalTheme(theme) {
-    selectedTheme = theme === 'amethyst' ? 'amethyst' : 'botanical';
+    selectedTheme = theme === 'charcoal' ? 'charcoal' : 'burgundy';
     root.dataset.aneiraTheme = selectedTheme;
     for (const button of themeButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.choice === selectedTheme));
