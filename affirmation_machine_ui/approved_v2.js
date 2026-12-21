@@ -18,7 +18,7 @@
  const pct=(n,dim)=>(100*n/dim).toFixed(5)+"%";
  const rect=(el,x,y,w,h)=>{el.style.left=pct(x,709);el.style.top=pct(y,1536);el.style.width=pct(w,709);el.style.height=pct(h,1536)};
  function hit(cls,label,geometry,parent,fn){
-   const b=document.createElement("button");b.type="button";b.className=cls;b.setAttribute("aria-label",label);
+   const b=document.createElement("button");b.type="button";b.className=cls;b.setAttribute("aria-label",label);if(cls==="am-v2-action")b.textContent=label;
    rect(b,...geometry);if(fn)b.addEventListener("click",fn);parent.appendChild(b);return b;
  }
  const engineReady=()=>Boolean(machine()&&machine().catalog()&&typeof machine().generate==="function");
@@ -129,6 +129,8 @@
    rect(next,...(n===1?[117,1039,475,69]:n===2?[202,1055,414,61]:n===3?[205,1055,390,65]:[120,1054,471,68]));
    rect(back,...(n===2?[98,1055,85,66]:n===3?[116,1055,78,65]:[0,0,0,0]));
    next.setAttribute("aria-label",n===1?"Next: What do you need right now?":n===2?"Next: What do you want to feel?":n===3?"Generate Affirmations":"Create Another Set");
+   next.textContent=n===3?"Generate Affirmations":n===5?"Create Another Set":"Continue";
+   back.textContent="Back";
    if(focus){board.tabIndex=-1;board.focus({preventScroll:true})}
  }
  async function generate(){
