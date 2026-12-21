@@ -206,6 +206,8 @@ def _start_aneira():
     _aneira_install_golden_vault(mod.app, mod.storage, mod.membership)
     from aneira_reality_check_router import install as _aneira_install_reality_check
     _aneira_install_reality_check(mod.app, mod.storage, mod.membership)
+    from rumination_engine import install as _aneira_install_acoustic
+    _aneira_install_acoustic(mod.app, mod.storage, mod.membership)
     from aneira_goal_tracker_live import install as _aneira_install_goal_tracker
     _aneira_install_goal_tracker(mod.app, mod.storage, mod.membership)
     from stillness_key_integration import install as _aneira_install_stillness_key

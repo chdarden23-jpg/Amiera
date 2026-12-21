@@ -1,0 +1,26 @@
+name: ANEIRA Acoustic Rumination verification
+on:
+  push:
+    branches: [feat/rumination-acoustic-engine]
+  pull_request:
+    paths:
+      - 'rumination_engine/**'
+      - 'main.py'
+      - 'aneira_rumination_reality.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install fastapi 'pydantic>=2,<3' httpx numpy scipy
+      - run: python rumination_engine/5_verification_tests.py
+      - run: |
+          python -m py_compile main.py aneira_rumination_reality.py rumination_engine/3_backend_router.py
+          node --input-type=module --check < rumination_engine/1_web_audio_engine.js
+          node --input-type=module --check < rumination_engine/2_session_state_machine.js
