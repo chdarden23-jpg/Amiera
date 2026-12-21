@@ -67,7 +67,7 @@ def test_organization_documents_with_omitted_optional_tags():
         assert b'/static/luxury/master.css' in result
         assert b'<form id="org"><input name="code"></form>' in result
         assert result.count(b'name="theme-color"') == 1
-        assert b'<meta name="theme-color" content="#210B35">' in result
+        assert b'<meta name="theme-color" content="#2D1133">' in result
         assert b'<script src="/static/org.js"></script>' in result
         assert result==decorate_html(result,path,"amethyst")
 
@@ -85,7 +85,7 @@ def test_sitewide_browser_chrome_follows_member_theme_without_edits_to_hubs():
     for route in ("/my-account", "/achievement-center", "/breathing-bubble", "/sleep-suite",
                   "/daily-routines", "/dashboard/daily-check-in", "/interactive-journaling",
                   "/rumination-hub", "/", "/contact"):
-        for theme, color in (("botanical", b"#102D27"),("amethyst", b"#210B35")):
+        for theme, color in (("botanical", b"#102D23"),("amethyst", b"#2D1133")):
             decorated = decorate_html(base, route, theme)
             assert decorated == decorate_html(decorated, route, theme)
             assert script in decorated and viewport in decorated
@@ -95,4 +95,4 @@ def test_sitewide_browser_chrome_follows_member_theme_without_edits_to_hubs():
     for route in ("/dv-hub/", "/grief-hub", "/education/module01", "/integrated-assessment/"):
         rendered = decorate_html(base, route, "amethyst")
         assert b'name=theme-color media=' in rendered and b'NAME="theme-color"' in rendered
-        assert b"#210B35" not in rendered and b"#102D27" not in rendered
+        assert b"#2D1133" not in rendered and b"#102D23" not in rendered
