@@ -80,7 +80,7 @@ ROOT = Path(__file__).resolve().parent
 CUES = (
     ("INTERRUPT", "Shift your attention to the tone. Drop your shoulders one inch.", 115, 1800, "neutral_firm", 9.5),
     ("INTERRUPT", "Notice the solid contact of both feet against the floor.", 105, 2200, "downward", 9.5),
-    ("CAPTURE_INDUCE", "Picture each object briefly as it appears. Let the previous image fade.", 95, 2500, "downward", 9.0),
+    ("CAPTURE_INDUCE", "Let your attention rest on the sound. With every easy breath, allow your body to relax a little more.", 95, 2500, "downward", 9.0),
     ("REDIRECT", "Bring your focus back to the room. Name one concrete action for the next ten minutes.", 108, 2000, "steady_declarative", 9.5),
     ("REDIRECT", "Take one steady exhale. Your attention is anchored and ready to move.", 112, 1500, "downward", 9.5),
 )

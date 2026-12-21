@@ -27,7 +27,6 @@ select:focus{border-color:var(--gold)}
 .stage{background:rgba(30,19,42,.72);border:1px solid var(--border);border-radius:16px;padding:36px 24px;text-align:center;
 margin-bottom:20px;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
 .phase-label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.sdit-word{font-size:clamp(2rem,6vw,3.1rem);font-weight:500;letter-spacing:.03em;color:var(--cream);min-height:3.6rem;transition:opacity .25s ease;overflow-wrap:anywhere;max-width:100%}
 .cue-text{font-size:1rem;line-height:1.5;color:var(--cream-muted);max-width:48ch;min-height:3rem}
 .telemetry{display:flex;justify-content:space-between;font-size:.8rem;color:var(--cream-muted);margin-bottom:8px;font-variant-numeric:tabular-nums}
 .progress-track{width:100%;height:6px;background:var(--plum-dark);border-radius:999px;overflow:hidden;margin-bottom:22px}
@@ -52,7 +51,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
  label{font-size:.66rem;line-height:1.2;margin-bottom:3px;letter-spacing:.03em}
  select,input[type="range"]{font-size:16px;padding:7px 6px;min-height:44px}
  .stage{flex:1;min-height:132px;max-height:260px;margin-bottom:6px;padding:12px 8px;gap:7px}
- .sdit-word{min-height:2.4rem;font-size:clamp(1.6rem,7vw,2.6rem)}
  .cue-text{font-size:.94rem;line-height:1.32;min-height:2.8rem}
  .progress-track{margin-bottom:5px}.telemetry{margin-bottom:3px}
  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -61,7 +59,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:540px) and (max-height:650px){
  .hub-shell{gap:1px;padding:8px}.controls-grid{gap:5px}
  .stage{min-height:102px;padding:5px;gap:3px}
- .sdit-word{min-height:1.9rem;font-size:1.65rem}.cue-text{font-size:.86rem;min-height:2.2rem}
  .back{min-height:40px} header{padding-bottom:4px}
 }
 </style>
@@ -76,11 +73,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <option value="speaker">Speaker (Missing Fundamental)</option></select></div>
 <div><label for="durationSelect">Session Duration</label><select id="durationSelect">
 <option value="acute">Acute Circuit-Breaker (3 min)</option><option value="standard" selected>Standard Reset (7 min)</option><option value="deep">Deep Redirection (12 min)</option></select></div>
-<div><label for="cadenceSelect">SDIT Word Cadence</label><select id="cadenceSelect"><option value="standard">Standard (8s interval)</option><option value="adaptive">Adaptive (5s → 8s ramp)</option></select></div>
 <div><label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="65" /></div>
 </section>
-<section class="stage" aria-live="polite"><div id="phaseLabel" class="phase-label">READY</div><div id="sditWord" class="sdit-word">—</div>
-<div id="cueText" class="cue-text">Select your output profile and press Start.</div></section>
+<section class="stage" aria-live="polite"><div id="phaseLabel" class="phase-label">READY</div>
+<div id="cueText" class="cue-text">Choose your output profile, get comfortable, and listen with your eyes closed.</div></section>
 <div class="telemetry"><span id="timeDisplay">00:00 / 07:00</span><span id="beatDisplay">Beat: 10.00 Hz</span></div>
 <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
 <div class="actions"><button id="startBtn" class="btn-primary">Start</button><button id="pauseBtn" class="btn-secondary" disabled>Pause</button>
