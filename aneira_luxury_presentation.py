@@ -17,6 +17,7 @@ THEMES = frozenset(THEME_EDGE_COLORS)
 LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-theme-edges">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
+ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
 THEME_COLOR_META = re.compile(
     rb"""<meta\b(?=[^>]*\sname\s*=\s*(?:"theme-color"|'theme-color'|theme-color(?=\s|/?>)))[^>]*>""",
     re.I,
@@ -150,8 +151,10 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
         elif org_form:
             # The two organization documents rely on the HTML implicit head.
             root_end = HTML.search(body).end()
-            old = THEME_COLOR_META.match(body, root_end)
-            body = body[:root_end] + chrome + body[old.end() if old else root_end:]
+            first_body = ORG_BODY_START.search(body, root_end)
+            implicit_head_end = first_body.start() if first_body else root_end
+            body = (body[:root_end] + chrome + _remove_chrome_meta(body[root_end:implicit_head_end])
+                    + body[implicit_head_end:])
     return body
 
 class LuxuryHTMLMiddleware:
