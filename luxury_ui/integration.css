@@ -730,6 +730,13 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
    var(--an-canvas)!important;
   background-color:var(--an-depth-color)!important;
  }
+ @media (max-width:600px) and (orientation:portrait){
+  html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home{
+   /* The approved content plane is unchanged; only its outer inset fill changes. */
+   background:var(--an-canvas) content-box,var(--an-depth-color) border-box!important;
+   background-clip:content-box,content-box,content-box,border-box!important;
+  }
+ }
  @media (max-width:649px) and (orientation:portrait){
   html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.ac-home-v2 .achievement-shell{
    background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,var(--an-canvas)!important;
@@ -745,6 +752,12 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
    background-size:100% var(--an-safe-bottom)!important;
    background-repeat:no-repeat!important;
   }
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.breathing-hub{
+  /* Tall phones can leave the document padding below the breathing shell. */
+  background:
+   var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,
+   radial-gradient(ellipse 74% 66% at 49% 38%,#48194d 0%,#310f3d 52%,#1d092b 100%)!important;
  }
  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.breathing-hub .bb-shell{
   /* The bottom reserved padding is outside the artwork and sound controls. */
