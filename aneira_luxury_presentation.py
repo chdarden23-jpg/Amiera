@@ -15,7 +15,7 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEME_EDGE_COLORS = {"botanical": b"#102D23", "amethyst": b"#2D1133"}
 THEMES = frozenset(THEME_EDGE_COLORS)
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261221-reference"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-reference"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff"><link rel="stylesheet" href="/static/luxury/native.css?v=20261221-native">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261221-recovery-framework"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-recovery-framework"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff"><link rel="stylesheet" href="/static/luxury/native.css?v=20261221-native">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -34,7 +34,7 @@ def _remove_chrome_meta(head):
         head,
     )
 
-NATIVE_HOME_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/theme-tokens.css?v=20261221-source"><link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-source">'
+NATIVE_HOME_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/theme-tokens.css?v=20261221-recovery-framework"><link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-recovery-framework">'
 HOME_HEAD_PARTS = re.compile(rb"""<!--.*?-->|<(script|style|template)\b[^>]*>.*?</\1\s*>|<link\b[^>]*>""", re.I | re.S)
 def _native_home_head(body, links=NATIVE_HOME_LINK):
     end = HEAD.search(body)
@@ -182,7 +182,7 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
         # Keep the existing vault/print/dialog sheets and source stage stylesheet.
         # Do not apply legacy art or global coordinate adapters to this machine.
         affirmation_links = NATIVE_HOME_LINK.replace(
-            b'<link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-source">', b'')
+            b'<link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-recovery-framework">', b'')
         if affirmation_links not in body:
             body = HEAD.sub(lambda m: affirmation_links + m.group(), body, count=1)
     elif LINK not in body:

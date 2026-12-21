@@ -1,4 +1,4 @@
-:root{--an-native-panel:var(--an-paper) padding-box,var(--an-metal) border-box;--an-native-action:var(--an-cta) padding-box,var(--an-metal) border-box;--an-native-tile:var(--an-feature) padding-box,var(--an-metal) border-box;--an-native-outline:2px solid transparent}
+:root{--an-native-panel:var(--an-panel-paint);--an-native-action:var(--an-control-paint);--an-native-tile:var(--an-tile-paint);--an-native-outline:2px solid transparent}
 *,*::before,*::after{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button,a{cursor:pointer}button:disabled{opacity:.55;cursor:wait}[hidden]{display:none}
 /* Daily Check-In: a native form, not invisible controls over a bitmap. */
 html[data-aneira-checkin-native][data-aneira-theme]{
@@ -13,7 +13,7 @@ html[data-aneira-checkin-native] :is(.dc-pad-top,.dc-pad-bottom,#dc-locked .dc-m
 html[data-aneira-checkin-native] #dc-locked{
  position:relative;isolation:isolate;display:grid;gap:8px;
  width:min(100%,1120px);max-width:none;height:auto;min-height:100dvh;
- margin:0 auto;padding:max(7px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+ margin:0 auto;padding:var(--an-frame-block-start) var(--an-frame-inline-end) var(--an-frame-block-end) var(--an-frame-inline-start);
  background:none;box-sizing:border-box;align-content:center;
 }
 html[data-aneira-checkin-native] #dc-locked :is(.app-head,.summary-row,#daily-form,.primary-grid,.panel,.feelings-content,.chips,.meters,.sleep,.field,.submit-area){position:relative;min-width:0}
@@ -94,7 +94,7 @@ html[data-aneira-checkin-native] #result :is(h2,.aneira-v2-label){font-family:va
 html[data-aneira-checkin-native] #result .aneira-v2-text{font-family:var(--an-ui)}
 html[data-aneira-checkin-native] #result .aneira-v2-text:last-child{background:var(--an-paper);border-color:var(--an-gold)}
 @media(min-width:701px){
- html[data-aneira-checkin-native] #dc-locked{gap:12px;padding:24px}
+ html[data-aneira-checkin-native] #dc-locked{gap:var(--an-frame-gap);padding:var(--an-frame-block-start) var(--an-frame-inline-end) var(--an-frame-block-end) var(--an-frame-inline-start)}
  html[data-aneira-checkin-native] #dc-locked .panel{padding:18px;gap:12px}
  html[data-aneira-checkin-native] #dc-locked .chip{min-height:42px;font-size:15px}
  html[data-aneira-checkin-native] #dc-locked :is(.field,.meter-name,.meter-ring){font-size:15px}
@@ -105,7 +105,7 @@ html[data-aneira-checkin-native] #result .aneira-v2-text:last-child{background:v
    the compact design's existing legibility threshold. Very short screens may
    scroll naturally rather than clipping the last action or trapping a field. */
 @media(max-width:700px) and (max-height:900px){
- html[data-aneira-checkin-native] #dc-locked{gap:5px;padding:max(4px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom));align-content:center}
+ html[data-aneira-checkin-native] #dc-locked{gap:5px;padding:var(--an-frame-block-start) var(--an-frame-inline-end) var(--an-frame-block-end) var(--an-frame-inline-start);align-content:center}
  html[data-aneira-checkin-native] #dc-locked .app-head{gap:4px;padding:2px 0}
  html[data-aneira-checkin-native] #dc-locked h1{margin:1px 0}
  html[data-aneira-checkin-native] #dc-locked #daily-form{gap:5px}
@@ -153,3 +153,6 @@ body:has(#result:not([hidden]))::before{content:"";position:fixed;inset:0;z-inde
 #result .aneira-v2-text:last-child{border:1px solid var(--an-gold);border-radius:12px;padding:10px}
 #result .affirmation-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #result .affirmation-actions a{display:flex;align-items:center;justify-content:center;min-height:42px;border:2px solid transparent;border-radius:10px;background:var(--an-native-action);color:var(--an-highlight);font:600 12px/1.2 var(--an-ui);text-decoration:none}
+
+html[data-aneira-checkin-native] #dc-locked .app-head{background:var(--an-chrome-paint);border-bottom:var(--an-chrome-border)}
+@media(max-width:700px){html[data-aneira-checkin-native] #dc-locked{width:100%;max-width:none}}

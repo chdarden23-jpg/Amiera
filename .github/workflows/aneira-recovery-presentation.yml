@@ -1,0 +1,56 @@
+name: ANEIRA recovery branch presentation and regression
+on:
+  push:
+    branches: ['recovery/aneira-launch-candidate']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt playwright mutagen
+      - run: python -m pytest -q tests/test_luxury_presentation.py tests/test_daily_checkin_appearances.py tests/test_daily_checkin_locked_frame.py tests/test_achievement_center_lifecycle.py tests/test_achievement_collaboration.py tests/test_structured_planning.py tests/test_structured_drafts.py tests/test_adaptive_affirmations.py tests/test_unified_affirmations.py tests/test_affirmation_machine_art.py tests/test_sleep_suite_optimization.py tests/test_breathing_engine_repair_20261220.py tests/test_independent_reality_check.py tests/test_admin_private_previews.py tests/test_admin_stripe_delete.py tests/test_goal_deletion_contract.py
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        theme: [botanical, amethyst]
+        width: [375, 390, 768, 1440]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt playwright mutagen
+      - run: python -m playwright install --with-deps "${{ matrix.engine }}"
+      - run: python luxury_ui/qa.py --repo . --out recovery-qa --candidate --nested --engine "${{ matrix.engine }}" --theme "${{ matrix.theme }}" --viewport "${{ matrix.width }}"
+      - name: Fail on browser or nested-state regression
+        run: |
+          python - <<'PY'
+          import json
+          r=json.load(open('recovery-qa/register.json'))
+          failures=[]
+          for group in ('browser','nested','public_anonymous','private_diary'):
+              rows=r[group]
+              assert rows, group+' has no executed cases'
+              failures.extend((group,x.get('path',x.get('state')),x.get('viewport'),x.get('errors',x.get('error'))) for x in rows if not x.get('pass'))
+          print('Discovered routes:',len(r['routes']))
+          print('Parameterized destinations not fully exercised:',r['parameters'])
+          print('Failures:',failures)
+          assert not failures, 'Recovery branch is not release-ready'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovery-${{ matrix.engine }}-${{ matrix.theme }}-${{ matrix.width }}
+          path: recovery-qa/
+          retention-days: 7
