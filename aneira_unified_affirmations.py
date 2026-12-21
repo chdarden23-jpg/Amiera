@@ -463,7 +463,7 @@ def synthesize(inputs,prior,checkin,generate=provider,legacy_similarity=similari
         "use the specific Python declaration anchor for each card":"Begin each card with its exact supplied anchor, including capitalization.",
         "incorrect declaration role":"Begin each card with its exact supplied anchor, including capitalization.",
         "misaligned with member's stated objective":"Connect the capacity or standard explicitly to the member's stated goal, without inventing an achievement.",
-        "echoed private wording":"Use original language, not quotations or seven consecutive words from private input.",
+        "echoed private wording":"Correct echoed private wording: use original language, not quotations or seven consecutive words from private input.",
         "exposed contact details":"Exclude all contact details.",
         "exposed identifying name":"Exclude all personal names.",
         "unsupported identifying name":"Exclude all personal names.",
@@ -472,7 +472,7 @@ def synthesize(inputs,prior,checkin,generate=provider,legacy_similarity=similari
         "negative identity reinforcement":"Declare the constructive identity without labeling the member with distress.",
         "generic self-praise":"Name a concrete capacity or standard rather than generic praise.",
         "made rest conditional on performance":"Make rest unconditional.",
-        "declare a constructive identity, capacity, or standard without affirming distress":"Use the exact constructive anchor and omit distress predicates.",
+        "declare a constructive identity, capacity, or standard without affirming distress":"Use the exact constructive anchor and omit distress predicates; declare a constructive identity, capacity, or standard.",
         "Incomplete response":"Return a complete compact JSON object."
     }
     # Model transport success is not generation success. On repeated quality
