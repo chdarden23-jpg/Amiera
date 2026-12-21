@@ -440,7 +440,8 @@ def install(extraction):
     html = template.read_text(encoding="utf-8")
     nav = ('<nav class="rumination-tool-nav" aria-label="Rumination Hub tools">'
            '<button type="button" id="protocolOpen" aria-haspopup="dialog" aria-controls="briefing" aria-expanded="false">Cognitive Shuffle</button>'
-           f'<a href="{REALITY}">Emotion vs. Logic</a></nav>')
+           f'<a href="{REALITY}">Emotion vs. Logic</a>'
+           '<a href="/rumination-hub/acoustic/">Acoustic Reset</a></nav>')
     html = _pattern(html,r'<nav class="tabs" aria-label="Rumination tools">.*?</nav>',nav)
     html = _pattern(html,r'<section class="tool-panel reflection-panel" id="panel-reflection" hidden>.*?</section>\s*(?=<div class="status" id="status")',"")
     html = _pattern(html,r'<button id="unpack" class="outline-button">.*?</button>',

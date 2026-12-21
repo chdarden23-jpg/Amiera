@@ -1,0 +1,70 @@
+name: ANEIRA Acoustic Rumination verification
+on:
+  push:
+    branches: [feat/rumination-acoustic-engine]
+  pull_request:
+    paths:
+      - 'rumination_engine/**'
+      - 'main.py'
+      - 'aneira_rumination_reality.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: synthetic_ci_only
+          POSTGRES_DB: aneira_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test_user -d aneira_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt playwright
+      - name: Verify committed prerecorded cue inventory
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("rumination_engine/audio")
+          assert {x.name for x in p.iterdir()}=={"1.mp3","2.mp3","3.mp3","4.mp3","5.mp3","manifest.json"}
+          data=json.loads((p/"manifest.json").read_text())
+          assert len(data["recordings"])==5
+          for clip in data["recordings"]:
+              assert (p/clip["clip"]).stat().st_size>1000
+              assert abs(clip["duration_sec"]-clip["target_spoken_sec"])<0.2
+          print("PASS five committed prerecorded cues and calibrated durations")
+          PY
+      - run: python rumination_engine/5_verification_tests.py
+      - name: Validate real PostgreSQL DSN integration
+        env:
+          ANEIRA_DB_BACKEND: postgres
+          ANEIRA_POSTGRES_DSN: postgresql://test_user:synthetic_ci_only@localhost:5432/aneira_test
+        run: |
+          PYTHONPATH=rumination_engine python - <<'PY'
+          import importlib.util,sys
+          spec=importlib.util.spec_from_file_location("rumination_router","rumination_engine/3_backend_router.py")
+          mod=importlib.util.module_from_spec(spec);sys.modules[spec.name]=mod;spec.loader.exec_module(mod)
+          repo=mod.SessionRepository()
+          assert repo.is_postgres
+          item=repo.create(mod.SessionLogCreate(user_id="test-user",preset_key="acute",hardware_profile="speaker",duration_sec=180))
+          assert repo.list_by_user("test-user")[0].session_id==item.session_id
+          assert repo.list_by_user("other-user")==[]
+          print("PASS real PostgreSQL session persistence through ANEIRA_POSTGRES_DSN")
+          PY
+      - run: |
+          python -m py_compile main.py aneira_rumination_reality.py rumination_engine/3_backend_router.py
+          node --input-type=module --check < rumination_engine/1_web_audio_engine.js
+          node --input-type=module --check < rumination_engine/2_session_state_machine.js
+          node --input-type=module --check < rumination_engine/hub_controller.js
+      - run: python -m playwright install chromium
+      - run: python rumination_engine/browser_verification.py
