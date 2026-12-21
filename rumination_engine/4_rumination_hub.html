@@ -1,87 +1,104 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-acoustic-hypnosis="luxury">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ANEIRA — Acoustic Hypnosis</title>
 <style>
-:root {
-  --plum-deep:#2D1E3E;--plum-mid:#3C2A52;--plum-dark:#1E132A;
-  --cream:#FAF8F5;--cream-muted:rgba(250,248,245,.72);
-  --gold:#C5A059;--gold-soft:rgba(197,160,89,.22);--border:rgba(197,160,89,.32);
+html[data-acoustic-hypnosis]{background:var(--an-brand,linear-gradient(145deg,#102D27,#34594A))!important;min-height:100%;color-scheme:light}
+body.hypnosis-luxe,body.hypnosis-luxe *{box-sizing:border-box}
+body.hypnosis-luxe{margin:0;min-height:100vh;min-height:100dvh;background:var(--an-brand,linear-gradient(145deg,#102D27,#34594A))!important;color:var(--an-ivory,#F5F3EE);font:400 16px/1.4 var(--an-ui,Inter,system-ui,sans-serif);display:flex;flex-direction:column;padding:0;overflow-x:hidden}
+.hypnosis-luxe .hyp-chrome{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:60px;padding:max(8px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left));border-bottom:2px solid transparent;border-image:var(--an-metal) 1;background:var(--an-native-header,var(--an-brand));box-shadow:var(--an-dark-shadow);gap:8px}
+.hypnosis-luxe .hyp-brand{font:600 clamp(20px,3.4vw,32px)/1.15 var(--an-display,"Playfair Display",Georgia,serif);letter-spacing:.15em;color:var(--an-highlight,#FFF0C4);text-shadow:0 2px 3px #0005;text-decoration:none;grid-column:2}
+.hypnosis-luxe .hyp-home{grid-column:3;justify-self:end;text-decoration:none;color:var(--an-highlight,#FFF0C4);min-height:44px;display:flex;align-items:center;padding:0 8px;font-size:14px}
+.hypnosis-luxe .hyp-workspace{flex:1;min-height:0;width:100%;max-width:1100px;align-self:center;display:flex;flex-direction:column;justify-content:center;padding:clamp(14px,3vh,30px) clamp(15px,5vw,58px);gap:clamp(10px,1.8vh,18px)}
+.hypnosis-luxe .hyp-title{text-align:center;margin:0;position:relative;padding:2px 0 10px}
+.hypnosis-luxe .hyp-title:after{content:"";display:block;width:70%;max-width:420px;height:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,#C5A059,#FFF0C4,#C5A059,transparent)}
+.hypnosis-luxe .hyp-title h1{font:500 clamp(28px,4.8vw,46px)/1.12 var(--an-display,"Playfair Display",Georgia,serif);color:var(--an-highlight,#FFF0C4);margin:0;text-shadow:0 2px 6px #0006;letter-spacing:0}
+.hypnosis-luxe .hyp-title p{margin:8px 0 0;color:var(--an-ivory,#F5F3EE);font-size:clamp(12px,1.8vw,15px);letter-spacing:.035em}
+.hypnosis-luxe .hyp-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch;min-width:0}
+.hypnosis-luxe .hyp-stage{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:300px;padding:24px 18px;border:1.5px solid transparent;border-radius:28px;background:var(--an-feature) padding-box,var(--an-metal) border-box;box-shadow:var(--an-dark-shadow);gap:10px}
+.hypnosis-luxe .hyp-stage:before{content:"";position:absolute;inset:4px;z-index:-1;border:1px solid #E8CC9266;border-radius:23px;pointer-events:none;background:radial-gradient(ellipse at 50% 15%,#FFF0C41A,transparent 62%)}
+.hypnosis-luxe .hyp-aura{width:clamp(100px,19vh,178px);aspect-ratio:1;flex:none;position:relative;border-radius:50%;background:radial-gradient(circle at 35% 28%,#FFF8DB 0%,#F7DC99 9%,#D4A958 22%,#9B7038 38%,#FFF0C4 40%,#E6C67C 42%,#9F733F44 44%,transparent 62%),radial-gradient(circle,#FFF0C440 0%,transparent 72%);filter:drop-shadow(0 0 18px #F3D89F38)}
+.hypnosis-luxe .hyp-aura:before,.hypnosis-luxe .hyp-aura:after{content:"";position:absolute;border-radius:50%;inset:9%;border:1px solid #F3D89F88;box-shadow:0 0 9px #FFF0C422,inset 0 0 12px #FFF0C422}
+.hypnosis-luxe .hyp-aura:after{inset:1%;border-color:#E8CC9244}
+.hypnosis-luxe .hyp-stage #phaseLabel{color:var(--an-highlight,#FFF0C4);font:500 clamp(18px,2.5vw,26px)/1.2 var(--an-display,"Playfair Display",Georgia,serif);text-transform:none;letter-spacing:.015em}
+.hypnosis-luxe #cueText{color:var(--an-ivory,#F5F3EE);font-size:14px;line-height:1.45;max-width:36ch;margin:0;min-height:2.9em}
+.hypnosis-luxe .hyp-controls{display:flex;flex-direction:column;justify-content:center;gap:13px;min-width:0;padding:20px;border:1px solid transparent;border-radius:25px;background:radial-gradient(ellipse at 22% -5%,#FFFDF5 0%,transparent 65%),linear-gradient(150deg,#FFF9E9,#F3E5C9 65%,#DFC498) padding-box,var(--an-metal) border-box;box-shadow:var(--an-paper-shadow);color:var(--an-ink,#20342D)}
+.hypnosis-luxe .hyp-controls h2{font:500 clamp(19px,2.4vw,26px)/1.2 var(--an-display,"Playfair Display",Georgia,serif);text-align:center;color:var(--an-forest,#173D32);margin:0 0 2px}
+.hypnosis-luxe .hyp-field label{display:block;color:var(--an-forest,#173D32);font-weight:600;font-size:12px;margin:0 0 5px}
+.hypnosis-luxe select{display:block;width:100%;min-width:0;min-height:44px;appearance:auto;padding:8px 9px;border:1px solid #C6A466;border-radius:11px;background:linear-gradient(165deg,#FFFDF4,#F7EEDC);color:var(--an-forest,#173D32);font:500 16px/1.2 var(--an-ui,Inter,system-ui,sans-serif)}
+.hypnosis-luxe input[type=range]{display:block;width:100%;height:30px;margin:0;accent-color:var(--an-forest,#173D32);background:transparent}
+.hypnosis-luxe .hyp-telemetry{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--an-forest,#173D32);font-variant-numeric:tabular-nums}
+.hypnosis-luxe .hyp-progress{height:6px;border-radius:99px;overflow:hidden;background:#AD8A4F35;margin:5px 0 0}
+.hypnosis-luxe #progressFill{height:100%;width:0%;background:var(--an-metal,linear-gradient(90deg,#A77D42,#FFF0C4,#A77D42));transition:width .35s linear}
+.hypnosis-luxe .hyp-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hypnosis-luxe button{min-width:0;min-height:44px;padding:8px 5px;border:1px solid transparent;border-radius:999px;background:var(--an-cta) padding-box,var(--an-metal) border-box;color:var(--an-ivory,#F5F3EE);font:600 13px/1.15 var(--an-ui,Inter,system-ui,sans-serif);box-shadow:var(--an-dark-shadow);cursor:pointer}
+.hypnosis-luxe #startBtn{grid-column:1/-1;font:600 17px/1.2 var(--an-display,"Playfair Display",Georgia,serif);min-height:49px;color:var(--an-forest,#173D32);background:linear-gradient(170deg,#FFF9DA 0%,#E8C980 42%,#C6A05B 58%,#F8E5B2 100%) padding-box,var(--an-metal) border-box}
+.hypnosis-luxe button:disabled{opacity:.55;cursor:default;box-shadow:none}
+.hypnosis-luxe :focus-visible{outline:2px solid var(--an-gold,#C5A059);outline-offset:3px}
+.hypnosis-luxe .hyp-back{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:13px;text-decoration:none;color:var(--an-highlight,#FFF0C4);text-align:center;align-self:center;padding:5px 20px}
+.hypnosis-luxe .hyp-footer{min-height:34px;display:grid;place-items:center;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--an-gold-wave),var(--an-footer-surface,var(--an-brand));border-top:1px solid transparent;border-image:var(--an-metal) 1;color:var(--an-highlight,#FFF0C4);font:500 11px/1.2 var(--an-display,"Playfair Display",Georgia,serif);letter-spacing:.17em}
+@media(max-width:700px){
+ .hypnosis-luxe .hyp-chrome{min-height:50px;padding-top:max(2px,env(safe-area-inset-top));padding-bottom:2px}
+ .hypnosis-luxe .hyp-workspace{padding:8px max(10px,env(safe-area-inset-right)) 3px max(10px,env(safe-area-inset-left));gap:7px}
+ .hypnosis-luxe .hyp-title{padding:0}
+ .hypnosis-luxe .hyp-title h1{font-size:clamp(25px,7.5vw,36px)}
+ .hypnosis-luxe .hyp-title p{margin-top:4px;font-size:12px}
+ .hypnosis-luxe .hyp-title:after{margin-top:6px}
+ .hypnosis-luxe .hyp-layout{grid-template-columns:1fr;gap:8px}
+ .hypnosis-luxe .hyp-stage{min-height:0;padding:12px 12px 9px;gap:4px;border-radius:21px}
+ .hypnosis-luxe .hyp-stage:before{border-radius:17px}
+ .hypnosis-luxe .hyp-aura{width:clamp(66px,13vh,125px)}
+ .hypnosis-luxe .hyp-stage #phaseLabel{font-size:19px}
+ .hypnosis-luxe #cueText{font-size:12px;min-height:2.5em;max-width:39ch;line-height:1.3}
+ .hypnosis-luxe .hyp-controls{padding:10px 12px;gap:7px;border-radius:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hypnosis-luxe .hyp-controls h2,.hypnosis-luxe .hyp-volume,.hypnosis-luxe .hyp-timing,.hypnosis-luxe .hyp-actions{grid-column:1/-1}
+ .hypnosis-luxe .hyp-controls h2{font-size:18px;margin:0}
+ .hypnosis-luxe .hyp-field label{font-size:11px;margin-bottom:3px}
+ .hypnosis-luxe select{font-size:16px;padding:5px 4px;min-height:44px}
+ .hypnosis-luxe .hyp-actions{gap:5px}
+ .hypnosis-luxe #startBtn{min-height:44px}
+ .hypnosis-luxe .hyp-back{min-height:44px}
+ .hypnosis-luxe .hyp-footer{min-height:27px}
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(circle at top,var(--plum-mid) 0%,var(--plum-dark) 100%);color:var(--cream);
-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
-.hub-shell{width:100%;max-width:680px;background:rgba(45,30,62,.88);border:1px solid var(--border);
-border-radius:20px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(12px)}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:22px}
-h1{font-size:1.35rem;font-weight:600;letter-spacing:.04em;color:var(--cream)}
-.badge{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);border:1px solid var(--gold);padding:3px 9px;border-radius:999px}
-.back{display:block;color:var(--gold);font-size:.85rem;text-decoration:none;min-height:44px;align-content:center}
-.controls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
-label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cream-muted);margin-bottom:6px}
-select,input[type="range"]{width:100%;min-width:0;background:var(--plum-dark);color:var(--cream);border:1px solid var(--border);
-border-radius:10px;padding:10px 12px;font-size:.9rem;outline:none;min-height:44px}
-select:focus{border-color:var(--gold)}
-.stage{background:rgba(30,19,42,.72);border:1px solid var(--border);border-radius:16px;padding:36px 24px;text-align:center;
-margin-bottom:20px;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
-.phase-label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.cue-text{font-size:1rem;line-height:1.5;color:var(--cream-muted);max-width:48ch;min-height:3rem}
-.telemetry{display:flex;justify-content:space-between;font-size:.8rem;color:var(--cream-muted);margin-bottom:8px;font-variant-numeric:tabular-nums}
-.progress-track{width:100%;height:6px;background:var(--plum-dark);border-radius:999px;overflow:hidden;margin-bottom:22px}
-.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),#e0c285);transition:width .35s linear}
-.actions{display:flex;flex-wrap:wrap;gap:10px}
-button{flex:1 1 120px;padding:12px 16px;border-radius:10px;border:1px solid var(--gold);font-size:.9rem;font-weight:600;
-letter-spacing:.03em;cursor:pointer;transition:background .18s ease,transform .08s ease;min-height:44px}
-button:active{transform:scale(.98)}
-.btn-primary{background:var(--gold);color:var(--plum-dark)}
-.btn-secondary{background:transparent;color:var(--cream)}
-.btn-secondary:hover{background:var(--gold-soft)}
-button:disabled{opacity:.4;cursor:not-allowed}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-@media(max-width:540px){
- body{padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));align-items:stretch}
- .hub-shell{padding:12px;max-width:none;border-radius:16px;display:flex;flex-direction:column;justify-content:center;min-width:0;gap:4px}
- .back{min-height:44px;display:flex;align-items:center}
- header{margin-bottom:5px;padding-bottom:8px;align-items:center}
- h1{font-size:1.14rem}.badge{font-size:.63rem;text-align:center}
- .controls-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
- .controls-grid>div:nth-child(2){grid-column:1/-1;grid-row:1}
- label{font-size:.66rem;line-height:1.2;margin-bottom:3px;letter-spacing:.03em}
- select,input[type="range"]{font-size:16px;padding:7px 6px;min-height:44px}
- .stage{flex:1;min-height:132px;max-height:260px;margin-bottom:6px;padding:12px 8px;gap:7px}
- .cue-text{font-size:.94rem;line-height:1.32;min-height:2.8rem}
- .progress-track{margin-bottom:5px}.telemetry{margin-bottom:3px}
- .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- button{padding:8px 4px;min-height:44px}
+@media(max-width:700px) and (max-height:650px){
+ .hypnosis-luxe .hyp-workspace{gap:4px;padding-top:3px}
+ .hypnosis-luxe .hyp-title p{font-size:11px}
+ .hypnosis-luxe .hyp-stage{padding:5px 8px;gap:3px}
+ .hypnosis-luxe .hyp-aura{width:49px}
+ .hypnosis-luxe .hyp-stage #phaseLabel{font-size:17px}
+ .hypnosis-luxe #cueText{min-height:0;font-size:11px}
+ .hypnosis-luxe .hyp-controls{gap:4px;padding:7px 8px}
+ .hypnosis-luxe .hyp-controls h2{font-size:16px}
+ .hypnosis-luxe input[type=range]{height:24px}
+ .hypnosis-luxe .hyp-footer{min-height:20px;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
 }
-@media(max-width:540px) and (max-height:650px){
- .hub-shell{gap:1px;padding:8px}.controls-grid{gap:5px}
- .stage{min-height:102px;padding:5px;gap:3px}
- .back{min-height:40px} header{padding-bottom:4px}
-}
+@media(prefers-reduced-motion:reduce){.hypnosis-luxe #progressFill{transition:none}}
 </style>
 </head>
-<body>
-<main class="hub-shell">
-<a class="back" href="/rumination-hub">Back to Rumination Hub</a>
-<header><h1>Acoustic Hypnosis</h1><span class="badge">Rumination Hub</span></header>
-<section class="controls-grid">
-<div><label for="profileSelect">Output Profile</label><select id="profileSelect">
-<option value="headphones">Headphones (Binaural · 400 Hz)</option>
-<option value="speaker">Speaker (Missing Fundamental)</option></select></div>
-<div><label for="durationSelect">Session Duration</label><select id="durationSelect">
-<option value="acute">Acute Circuit-Breaker (3 min)</option><option value="standard" selected>Standard Reset (7 min)</option><option value="deep">Deep Redirection (12 min)</option></select></div>
-<div><label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="65" /></div>
+<body class="hypnosis-luxe">
+<header class="hyp-chrome"><a class="hyp-brand" href="/dashboard">ANEIRA</a><a class="hyp-home" href="/dashboard">Home</a></header>
+<main class="hyp-workspace">
+<div class="hyp-title"><h1>Acoustic Hypnosis</h1><p>Thought interruption &amp; positive redirection</p></div>
+<div class="hyp-layout">
+<section class="hyp-stage" aria-label="Hypnosis session">
+<div class="hyp-aura" aria-hidden="true"></div>
+<div id="phaseLabel" aria-live="polite">READY</div>
+<p id="cueText" aria-live="polite">Find a comfortable position. Listen with your eyes closed.</p>
 </section>
-<section class="stage" aria-live="polite"><div id="phaseLabel" class="phase-label">READY</div>
-<div id="cueText" class="cue-text">Choose your output profile, get comfortable, and listen with your eyes closed.</div></section>
-<div class="telemetry"><span id="timeDisplay">00:00 / 07:00</span><span id="beatDisplay">Beat: 10.00 Hz</span></div>
-<div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
-<div class="actions"><button id="startBtn" class="btn-primary">Start</button><button id="pauseBtn" class="btn-secondary" disabled>Pause</button>
-<button id="interruptBtn" class="btn-secondary" disabled>Interrupt Now</button><button id="stopBtn" class="btn-secondary" disabled>Stop</button></div>
+<section class="hyp-controls" aria-label="Session controls">
+<h2>Your session</h2>
+<div class="hyp-field"><label for="profileSelect">Listen through</label><select id="profileSelect"><option value="headphones">Headphones</option><option value="speaker">Speaker</option></select></div>
+<div class="hyp-field"><label for="durationSelect">Duration</label><select id="durationSelect"><option value="acute">3 minutes</option><option value="standard" selected>7 minutes</option><option value="deep">12 minutes</option></select></div>
+<div class="hyp-field hyp-volume"><label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="65"></div>
+<div class="hyp-timing"><div class="hyp-telemetry"><span>Session progress</span><span id="timeDisplay">00:00 / 07:00</span><span id="beatDisplay" hidden>Beat: 10.00 Hz</span></div><div class="hyp-progress"><div id="progressFill"></div></div></div>
+<div class="hyp-actions"><button id="startBtn">Start</button><button id="pauseBtn" disabled>Pause</button><button id="interruptBtn" disabled>Interrupt Now</button><button id="stopBtn" disabled>Stop</button></div>
+</section>
+</div>
+<a class="hyp-back" href="/rumination-hub">Back to Rumination Hub</a>
 </main>
+<footer class="hyp-footer">ANEIRA</footer>
 <script type="module" src="./hub_controller.js"></script>
 </body>
 </html>

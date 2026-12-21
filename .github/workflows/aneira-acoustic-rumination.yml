@@ -1,7 +1,7 @@
 name: ANEIRA Acoustic Rumination verification
 on:
   push:
-    branches: [feat/rumination-acoustic-engine, aneira-postgres-migration, fix/hypnosis-remove-shuffle-words]
+    branches: [feat/rumination-acoustic-engine, aneira-postgres-migration, fix/hypnosis-remove-shuffle-words, fix/acoustic-hypnosis-luxury]
   pull_request:
     paths:
       - 'rumination_engine/**'
