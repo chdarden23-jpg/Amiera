@@ -80,3 +80,13 @@
   html[data-aneira-layout="assessments-index"] .card p{font-size:.9375rem}
   html[data-aneira-layout="assessments-index"] .card h2{font-size:1.125rem}
 }
+
+@media screen and (max-width:360px) and (orientation:portrait){
+  html[data-aneira-layout="assessments-index"] .shell{padding-inline:8px}
+  html[data-aneira-layout="assessments-index"] .bar nav{gap:4px}
+  html[data-aneira-layout="assessments-index"] .bar nav a{font-size:.75rem;padding-inline:6px}
+  html[data-aneira-layout="assessments-index"] .intro p,
+  html[data-aneira-layout="assessments-index"] .card p{font-size:.75rem;line-height:1.17}
+  html[data-aneira-layout="assessments-index"] .card .count{font-size:.625rem}
+  html[data-aneira-layout="assessments-index"] .card{padding-inline:8px}
+}
