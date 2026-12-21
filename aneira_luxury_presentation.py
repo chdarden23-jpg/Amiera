@@ -131,7 +131,7 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
             derivative=f'/static/luxury/art/{chosen}/diary-approved-{name}.webp'.encode()
             # Only replace SVG image href attributes, not controller scripts.
             body=body.replace(b'<image href="'+original+b'"',b'<image href="'+derivative+b'"')
-    if chosen in THEMES and b'id="dc-locked"' in body:
+    if chosen in THEMES and b'id="dc-locked"' in body and b'data-dc-appearance=' in tag:
         # The existing form and controller stay mounted; switch from the retired
         # independent rose/sapphire art layer to the global account preference.
         body = re.sub(rb'(<html\\b[^>]*?)\\sdata-dc-appearance="[^"]*"', rb'\\1 data-aneira-checkin-native="true"', body, count=1)
