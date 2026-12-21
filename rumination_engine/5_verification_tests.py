@@ -102,7 +102,7 @@ class TestHTTPIntegration(unittest.TestCase):
         res=self.client.post("/api/rumination-engine/sdit-words",json={"count":10})
         self.assertEqual(res.status_code,200)
         self.assertEqual(len(res.json()["words"]),10)
-        for f in ["1_web_audio_engine.js","2_session_state_machine.js"]:
+        for f in ["1_web_audio_engine.js","2_session_state_machine.js","hub_controller.js"]:
             r=self.client.get("/rumination-hub/acoustic/"+f)
             self.assertEqual(r.status_code,200)
             self.assertIn("application/javascript",r.headers["content-type"])

@@ -8,7 +8,7 @@ from pathlib import Path
 from cryptography.fernet import Fernet
 import httpx
 import uvicorn
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
@@ -66,6 +66,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     page=context.new_page()
                     errors=[]
                     page.on("pageerror",lambda error:errors.append(str(error)))
+                    page.on("console",lambda message: errors.append(message.text) if message.type=="error" and ("Content Security Policy" in message.text or "Refused to execute" in message.text) else None)
                     response=page.goto(base+"/rumination-hub/acoustic/",wait_until="networkidle")
                     assert response.status==200
                     for selector in ("#startBtn","#pauseBtn","#interruptBtn","#stopBtn","#profileSelect","#durationSelect","#cadenceSelect","#volume"):
@@ -74,20 +75,21 @@ with tempfile.TemporaryDirectory() as tmp:
                     assert page.evaluate("document.documentElement.scrollHeight <= innerHeight+1"),(width,height,"vertical",page.evaluate("document.documentElement.scrollHeight"))
                     page.locator("#durationSelect").select_option("acute")
                     page.locator("#profileSelect").select_option("speaker")
-                    page.locator("#startBtn").click()
-                    page.wait_for_function("document.getElementById('phaseLabel').textContent === 'INTERRUPT'")
+                    with page.expect_response(lambda response: "/rumination-hub/acoustic/audio/1.mp3" in response.url and response.status == 200,timeout=12000):
+                        page.locator("#startBtn").click()
+                    expect(page.locator("#phaseLabel")).to_have_text("INTERRUPT",timeout=12000)
                     page.wait_for_timeout(1200)
                     page.locator("#pauseBtn").click()
-                    page.wait_for_function("document.getElementById('pauseBtn').textContent === 'Resume'")
+                    expect(page.locator("#pauseBtn")).to_have_text("Resume",timeout=12000)
                     paused=page.locator("#timeDisplay").inner_text()
                     page.wait_for_timeout(1200)
                     assert page.locator("#timeDisplay").inner_text()==paused
                     page.locator("#pauseBtn").click()
-                    page.wait_for_function("document.getElementById('pauseBtn').textContent === 'Pause'")
+                    expect(page.locator("#pauseBtn")).to_have_text("Pause",timeout=12000)
                     page.locator("#profileSelect").select_option("headphones")
                     page.locator("#interruptBtn").click()
                     page.locator("#stopBtn").click()
-                    page.wait_for_function("document.getElementById('phaseLabel').textContent === 'READY'")
+                    expect(page.locator("#phaseLabel")).to_have_text("READY",timeout=12000)
                     assert page.locator("#timeDisplay").inner_text()=="00:00 / 03:00"
                     assert not errors,(width,height,errors)
                     print("PASS real app Chromium viewport",width,height,"both profiles start/pause/resume/interrupt/stop")

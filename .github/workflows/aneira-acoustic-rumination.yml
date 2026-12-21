@@ -30,21 +30,20 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt playwright
-      - name: Generate exact prerecorded cues if not committed
+      - name: Verify committed prerecorded cue inventory
         run: |
-          if [ ! -f rumination_engine/audio/manifest.json ]; then
-            pip install 'piper-tts==1.9.0' 'imageio-ffmpeg==0.6.0' 'mutagen==1.47.0'
-            python -m piper_tts.download_voices en_GB-cori-high --data-dir /tmp
-            python rumination_engine/generate_recordings.py /tmp/en_GB-cori-high.onnx
-            python - <<'PY'
-          import base64
+          python - <<'PY'
+          import json
           from pathlib import Path
-          for path in sorted(Path("rumination_engine/audio").iterdir()):
-              encoded=base64.b64encode(path.read_bytes()).decode()
-              for start in range(0,len(encoded),3000):
-                  print("ACOUSTIC_ASSET|"+path.name+"|"+str(start)+"|"+encoded[start:start+3000])
+          p=Path("rumination_engine/audio")
+          assert {x.name for x in p.iterdir()}=={"1.mp3","2.mp3","3.mp3","4.mp3","5.mp3","manifest.json"}
+          data=json.loads((p/"manifest.json").read_text())
+          assert len(data["recordings"])==5
+          for clip in data["recordings"]:
+              assert (p/clip["clip"]).stat().st_size>1000
+              assert abs(clip["duration_sec"]-clip["target_spoken_sec"])<0.2
+          print("PASS five committed prerecorded cues and calibrated durations")
           PY
-          fi
       - run: python rumination_engine/5_verification_tests.py
       - name: Validate real PostgreSQL DSN integration
         env:
@@ -66,5 +65,6 @@ jobs:
           python -m py_compile main.py aneira_rumination_reality.py rumination_engine/3_backend_router.py
           node --input-type=module --check < rumination_engine/1_web_audio_engine.js
           node --input-type=module --check < rumination_engine/2_session_state_machine.js
+          node --input-type=module --check < rumination_engine/hub_controller.js
       - run: python -m playwright install chromium
       - run: python rumination_engine/browser_verification.py

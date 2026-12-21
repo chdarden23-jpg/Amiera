@@ -268,7 +268,7 @@ def install(app, storage, membership, database_url=None):
         return FileResponse(ROOT/"4_rumination_hub.html",media_type="text/html")
     @ui.get("/rumination-hub/acoustic/{filename}")
     def acoustic_module(filename: str, uid: str = Depends(current_member)):
-        if filename not in {"1_web_audio_engine.js","2_session_state_machine.js"}:
+        if filename not in {"1_web_audio_engine.js","2_session_state_machine.js","hub_controller.js"}:
             raise HTTPException(404,"Unknown asset")
         return FileResponse(ROOT/filename,media_type="application/javascript")
     @ui.get("/rumination-hub/acoustic/audio/{filename}")
