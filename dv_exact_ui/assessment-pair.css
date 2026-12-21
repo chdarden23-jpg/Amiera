@@ -175,3 +175,10 @@
   white-space:normal;padding-inline:3px;
  }
 }
+@media screen and (max-width:360px) and (max-height:630px) and (orientation:portrait){
+ main[data-dp-view="rc-question"][data-dp-tools="open"]>.intro{padding:0 1px}
+ main[data-dp-view="rc-question"][data-dp-tools="open"] .dim-detail{margin:1px 0;padding:2px}
+ main[data-dp-view="rc-question"][data-dp-tools="open"]>.intro .eyebrow{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+ }
+}
