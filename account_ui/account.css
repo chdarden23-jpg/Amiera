@@ -66,11 +66,11 @@ html[data-aneira-theme] #account .account-theme legend{
 html[data-aneira-theme] #account .account-theme .account-theme-option{
  justify-self:stretch;min-width:0;min-height:44px;padding:.36rem .35rem;
  border:1px solid #d3b57b!important;border-radius:.52rem;font-size:.83rem!important;line-height:1.12!important;
- color:#fff5df!important;background:linear-gradient(154deg,#356352,#183f34 55%,#102d27)!important;
+ color:#fff5df!important;background:radial-gradient(ellipse at 48% 0%,#f9a07455,transparent 48%),linear-gradient(155deg,#a71b3d,#720921 45%,#470415)!important;
  box-shadow:inset 0 1px 0 #fff2c548,0 2px 6px #0a071a48!important
 }
 html[data-aneira-theme] #account .account-theme .account-theme-option[data-choice=charcoal]{
- background:linear-gradient(154deg,#71548d,#452363 55%,#28113e)!important
+ background:radial-gradient(ellipse at 48% 0%,#fff2c335,transparent 48%),linear-gradient(155deg,#646369,#38383c 45%,#1c1c1f)!important
 }
 html[data-aneira-theme] #account .account-theme .account-theme-option[aria-pressed=true]{
  border:2px solid #fff0c7!important;box-shadow:inset 0 0 0 1px #f9d69799,0 2px 7px #0a071a99!important

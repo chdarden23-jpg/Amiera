@@ -42,9 +42,12 @@ jobs:
           for group in ('browser','nested','public_anonymous','private_diary'):
               rows=r[group]
               assert rows, group+' has no executed cases'
-              failures.extend((group,x.get('path',x.get('state')),x.get('viewport'),x.get('errors',x.get('error'))) for x in rows if not x.get('pass'))
+              failures.extend({'group':group,'path':x.get('path'),'state':x.get('state'),'viewport':x.get('viewport'),'errors':x.get('errors'),'error':x.get('error'),'overflow':x.get('overflow'),'offscreen':x.get('offscreenControls'),'expected_state':x.get('expected_state_visible')} for x in rows if not x.get('pass'))
           print('Discovered routes:',len(r['routes']))
           print('Parameterized destinations not fully exercised:',r['parameters'])
+          print('Cases:',{g:len(r[g]) for g in ('browser','nested','public_anonymous','private_diary')})
+          print('Computed visual contract failures:',r['checks'].get('visual_contract_failures',[]))
+          print('Computed visual contract unassessed:',r['checks'].get('visual_contract_uncovered',[]))
           print('Failures:',failures)
           assert not failures, 'Recovery branch is not release-ready'
           PY

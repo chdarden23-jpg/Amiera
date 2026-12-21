@@ -102,16 +102,21 @@ def test_daily_checkin_uses_global_theme_and_keeps_live_bindings():
         b'<link rel="stylesheet" href="/static/checkin-themes/appearance.css?v=approved">'
         b'<script defer src="/static/checkin-themes/appearance.js?v=approved"></script>'
         b'</head><body><main id="dc-locked"><form id="daily-form"><input id="energy">'
-        b'<button id="submit">Complete</button></form></main><button data-color="rose">Rose &amp; Gold</button>'
-        b'<button data-color="sapphire">Sapphire &amp; Gold</button></body></html>')
+        b'<button id="submit">Complete</button></form><button id="dc-change" type="button">Change Color</button>'
+        b'<a id="dc-account" href="/my-account">My Account</a></main>'
+        b'<dialog id="dc-colors"><button data-color="rose">Rose &amp; Gold</button>'
+        b'<button data-color="sapphire">Sapphire &amp; Gold</button></dialog></body></html>')
     for theme in ("charcoal","burgundy"):
         page = decorate_html(original,"/dashboard/daily-check-in",theme)
         assert b'data-aneira-checkin-native="true"' in page
         assert b'data-dc-appearance=' not in page
         assert b'/static/checkin-themes/appearance.' not in page
         assert b'/static/luxury/checkin-native.css' in page
-        assert page.count(b'/static/luxury/native-checkin.js') == 1
-        assert b'data-color="charcoal"' in page and b'data-color="burgundy"' in page
+        assert b'/static/luxury/native-checkin.js' not in page
+        assert b'id="dc-change"' not in page and b'id="dc-colors"' not in page
+        assert b'data-color=' not in page
+        assert page.count(b'id="dc-account"') == 1
+        assert b'href="/my-account"' in page
         assert b'<form id="daily-form"><input id="energy"><button id="submit">Complete</button>' in page
         assert decorate_html(page,"/dashboard/daily-check-in",theme) == page
     protected = decorate_html(original,"/dv-hub/","charcoal")

@@ -255,7 +255,7 @@ def main():
                                   ("/daily-routines","#ar-manage-open","routine-manager","dialog#ar-manager-dialog[open]"),
                                   ("/daily-routines","#ar-templates-open","routine-presets","dialog#ar-template-dialog[open]"),
                                   ("/daily-routines","#ar-history-details > summary","routine-history","#ar-history-details[open]"),
-                                  ("/dashboard/daily-check-in","#dc-change","checkin-colors","dialog#dc-colors[open]"),
+                                  ("/dashboard/daily-check-in","#dc-account","checkin-account-navigation","#account #appearance"),
                                   ("/dashboard/daily-check-in",".feelings-open","checkin-feelings","dialog[open]"),
                                   ("/dashboard/daily-check-in",".focus-open","checkin-focus","dialog[open]"),
                                   ("/interactive-journaling","#history-toggle","journal-history","#history-panel:not([hidden])"),
@@ -301,22 +301,54 @@ def main():
                                     report["nested"].append(row)
                                 (out/"register.json").write_text(json.dumps(report,indent=2))
                             if args.candidate and (args.nested or args.priority):
-                                if theme=="burgundy":
-                                    public_ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1)
-                                    public_ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
-                                    pp=public_ctx.new_page()
-                                    for path in ("/","/login","/create-account?plan=annual","/contact","/static/privacy-policy.html","/static/terms-of-service.html","/breathing","/rumination"):
-                                        row={"path":path,"viewport":[w,h]}
-                                        try:
-                                            resp=pp.goto(base+path,wait_until="domcontentloaded",timeout=18000)
-                                            pp.evaluate("document.fonts.ready")
-                                            row.update(browser_metrics(pp));row["http"]=resp.status if resp else None
-                                            row["pass"]=row["http"]==200 and row["scrollWidth"]<=w+1 and row["theme"]=="burgundy"
-                                            key=hashlib.sha256(path.encode()).hexdigest()[:7]
-                                            pp.screenshot(path=str(out/f"anonymous-{w}x{h}-{key}.png"),full_page=True,timeout=12000,animations="disabled")
-                                        except Exception as exc:row["error"]=str(exc)[:500];row["pass"]=False
-                                        report["public_anonymous"].append(row)
-                                    public_ctx.close()
+                                # Verify the actual account-only controls, including persisted theme.
+                                errors.clear()
+                                row={"path":"/my-account","state":"account-theme-roundtrip","requested_theme":theme,"viewport":[w,h]}
+                                try:
+                                    page.goto(base+"/my-account",wait_until="domcontentloaded",timeout=18000)
+                                    selected=page.locator("#appearance [data-choice='"+theme+"']")
+                                    alternative="charcoal" if theme=="burgundy" else "burgundy"
+                                    alternate=page.locator("#appearance [data-choice='"+alternative+"']")
+                                    assert selected.count()==1 and alternate.count()==1
+                                    alternate.click(timeout=10000)
+                                    page.wait_for_function("(t)=>document.documentElement.dataset.aneiraTheme===t",arg=alternative,timeout=10000)
+                                    assert alternate.get_attribute("aria-pressed")=="true"
+                                    page.reload(wait_until="domcontentloaded",timeout=18000)
+                                    page.wait_for_function("(t)=>document.documentElement.dataset.aneiraTheme===t",arg=alternative,timeout=10000)
+                                    assert client.get("/api/member-account/preferences").json()["global_theme"]==alternative
+                                    selected.click(timeout=10000)
+                                    page.wait_for_function("(t)=>document.documentElement.dataset.aneiraTheme===t",arg=theme,timeout=10000)
+                                    assert client.get("/api/member-account/preferences").json()["global_theme"]==theme
+                                    page.goto(base+"/dashboard/daily-check-in",wait_until="domcontentloaded",timeout=18000)
+                                    assert page.locator("#dc-change,#dc-colors").count()==0
+                                    assert page.locator("#dc-account").is_visible()
+                                    row.update(browser_metrics(page))
+                                    row["errors"]=list(errors)
+                                    row["pass"]=not row["errors"] and row["theme"]==theme and row["scrollWidth"]<=w+1
+                                except Exception as exc:
+                                    row["error"]=str(exc)[:700]
+                                    row["pass"]=False
+                                finally:
+                                    restored=client.patch("/api/member-account/preferences",json={"global_theme":theme})
+                                    if restored.status_code!=200:
+                                        row["pass"]=False
+                                        row["restore_error"]=restored.status_code
+                                report["nested"].append(row)
+                                public_ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1)
+                                public_ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
+                                pp=public_ctx.new_page()
+                                for path in ("/","/login","/create-account?plan=annual","/contact","/static/privacy-policy.html","/static/terms-of-service.html","/breathing","/rumination"):
+                                    row={"path":path,"viewport":[w,h]}
+                                    try:
+                                        resp=pp.goto(base+path,wait_until="domcontentloaded",timeout=18000)
+                                        pp.evaluate("document.fonts.ready")
+                                        row.update(browser_metrics(pp));row["http"]=resp.status if resp else None
+                                        row["pass"]=row["http"]==200 and row["scrollWidth"]<=w+1 and row["theme"]=="burgundy"
+                                        key=hashlib.sha256(path.encode()).hexdigest()[:7]
+                                        pp.screenshot(path=str(out/f"anonymous-{w}x{h}-{key}.png"),full_page=True,timeout=12000,animations="disabled")
+                                    except Exception as exc:row["error"]=str(exc)[:500];row["pass"]=False
+                                    report["public_anonymous"].append(row)
+                                public_ctx.close()
                                 # Second account becomes administrator only inside the temporary
                                 # synthetic database, after the member-isolation assertions.
                                 # Preserve existing private access guards and do not expose the

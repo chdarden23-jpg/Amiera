@@ -15,7 +15,7 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEME_EDGE_COLORS = {"burgundy": b"#490615", "charcoal": b"#242427"}
 THEMES = frozenset(THEME_EDGE_COLORS)
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261221-signature-v1"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-signature-v1"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff"><link rel="stylesheet" href="/static/luxury/native.css?v=20261221-signature-v1">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261221-signature-v2"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-signature-v2"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff"><link rel="stylesheet" href="/static/luxury/native.css?v=20261221-signature-v2">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -34,7 +34,7 @@ def _remove_chrome_meta(head):
         head,
     )
 
-NATIVE_HOME_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/theme-tokens.css?v=20261221-signature-v1"><link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-signature-v1">'
+NATIVE_HOME_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/theme-tokens.css?v=20261221-signature-v2"><link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-signature-v2">'
 HOME_HEAD_PARTS = re.compile(rb"""<!--.*?-->|<(script|style|template)\b[^>]*>.*?</\1\s*>|<link\b[^>]*>""", re.I | re.S)
 def _native_home_head(body, links=NATIVE_HOME_LINK):
     end = HEAD.search(body)
@@ -155,9 +155,9 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
         body = re.sub(rb'(<html\b[^>]*?)\sdata-dc-appearance="[^"]*"', rb'\1 data-aneira-checkin-native="true"', body, count=1)
         body = re.sub(rb'<link\b[^>]*href="/static/checkin-themes/appearance\.css[^"]*"[^>]*>', b'', body, count=1)
         body = re.sub(rb'<script\b[^>]*src="/static/checkin-themes/appearance\.js[^"]*"[^>]*></script>', b'', body, count=1)
-        body = body.replace(b'data-color="rose"', b'data-color="charcoal"').replace(b'data-color="sapphire"', b'data-color="burgundy"')
-        body = body.replace(b'Rose &amp; Gold', b'Charcoal').replace(b'Sapphire &amp; Gold', b'Signature Burgundy')
-        body = HEAD.sub(lambda m: b'<script defer src="/static/luxury/native-checkin.js?v=20261221-signature-v1"></script>' + m.group(), body, count=1)
+        # Remove the obsolete local chooser; the existing My Account link remains.
+        body = re.sub(rb'<button\b(?=[^>]*\bid="dc-change")[^>]*>.*?</button\s*>', b'', body, count=1, flags=re.I | re.S)
+        body = re.sub(rb'<dialog\b(?=[^>]*\bid="dc-colors")[^>]*>.*?</dialog\s*>', b'', body, count=1, flags=re.I | re.S)
     native_home = (chosen in THEMES and clean in ("/dashboard", "/app")
                    and b'data-native-home="20261221"' in body
                    and "view=account" not in query)
@@ -182,7 +182,7 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
         # Keep the existing vault/print/dialog sheets and source stage stylesheet.
         # Do not apply legacy art or global coordinate adapters to this machine.
         affirmation_links = NATIVE_HOME_LINK.replace(
-            b'<link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-signature-v1">', b'')
+            b'<link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-signature-v2">', b'')
         if affirmation_links not in body:
             body = HEAD.sub(lambda m: affirmation_links + m.group(), body, count=1)
     elif LINK not in body:
@@ -226,7 +226,7 @@ def decorate_support_mobile(body: bytes, path: str) -> bytes:
     body = body[:match.start()] + tagged + body[match.end():]
     head_end = HEAD.search(body)
     head = body[:head_end.start()]
-    links = b'<link rel="stylesheet" href="/static/luxury/protected-mobile.css?v=20261221-signature-v1">'
+    links = b'<link rel="stylesheet" href="/static/luxury/protected-mobile.css?v=20261221-signature-v2">'
     return head + links + body[head_end.start():]
 
 
@@ -307,7 +307,7 @@ class LuxuryHTMLMiddleware:
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","return-nav.css","native.css","native-checkin.js","theme-tokens.css","dashboard-native.css","checkin-native.css","reality-native.css","achievement-native.css","sessions-native.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","return-nav.css","native.css","theme-tokens.css","dashboard-native.css","checkin-native.css","reality-native.css","achievement-native.css","sessions-native.css"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     from aneira_luxury_art import build_art
