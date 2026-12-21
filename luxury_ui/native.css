@@ -319,3 +319,17 @@ html:is([data-aneira-theme=amethyst],[data-aneira-theme=botanical]) :is(.hyp-chr
 html:is([data-aneira-theme=amethyst],[data-aneira-theme=botanical]) .hyp-controls :is(button,select){border:1px solid transparent!important;border-radius:10px;background:var(--an-native-action)!important;color:var(--an-highlight)!important;font-family:var(--an-ui)}
 html:is([data-aneira-theme=amethyst],[data-aneira-theme=botanical]) .hyp-title h1{font-family:var(--an-display)!important;color:var(--an-highlight)!important}
 }
+
+
+/* Native header layout: never let legacy absolute navigation cover the title. */
+html:is([data-aneira-theme=amethyst],[data-aneira-theme=botanical]) body.ac-home-v2 .achievement-shell>.ac-home-nav{
+ position:relative!important;inset:auto!important;width:100%;box-sizing:border-box;justify-content:center!important;align-items:center;gap:8px;padding:6px 12px!important;background:var(--an-brand);flex:none
+}
+html:is([data-aneira-theme=amethyst],[data-aneira-theme=botanical]) body.ac-home-v2 #home.ac-v2::before{
+ min-height:0!important;padding:4px 0 8px!important;text-align:center;white-space:normal;line-height:1.2!important
+}
+@media(max-width:649px){
+ html:is([data-aneira-theme=amethyst],[data-aneira-theme=botanical]) body.ac-home-v2 #home.ac-v2{gap:7px!important;padding:0 12px 10px!important;overflow-y:auto!important;max-height:calc(100dvh - 56px)!important;min-height:0!important}
+ html:is([data-aneira-theme=amethyst],[data-aneira-theme=botanical]) body.ac-home-v2 #home.ac-v2 :is(.ac-intro,.ac-workspace-copy){padding:8px!important}
+ html:is([data-aneira-theme=amethyst],[data-aneira-theme=botanical]) body.ac-home-v2 #home.ac-v2 .ac-card{min-height:58px!important;padding:8px 6px!important}
+}
