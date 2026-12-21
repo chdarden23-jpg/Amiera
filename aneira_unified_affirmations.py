@@ -309,25 +309,60 @@ def provider(system,prompt,models=MACHINE_MODELS):
 def synthesize(inputs,prior,checkin,generate=provider,legacy_similarity=similarity,plan=None,member_context=None):
     plan=build_card_plan(inputs,checkin) if plan is None else plan
     prompt={**inputs,"aneira_card_plan":plan,"previous_wording_to_avoid":prior,"authorized_checkin":checkin,"member_approved_context":member_context or {}}
-    system=SYSTEM + " Follow the application-owned ANEIRA card plan. Declare the positive identity, not their current distress."
-    for attempt in range(2):
+    system=SYSTEM + " Follow the application-owned ANEIRA card plan. Declare the positive identity, not their current distress. Use different concrete actions, objects and vocabulary for the three roles; do not paraphrase the same idea. Shared mandatory anchors are not a reason to reuse the rest of a sentence."
+    corrections={
+        "repetitive wording":"Give each card a genuinely different object and action; avoid paraphrases of all previous cards and use distinct concrete vocabulary across this deck.",
+        "prohibited wording":"Avoid every prohibited expression, including in negated statements; express the positive capacity directly.",
+        "invalid schema":"Return only the exact JSON object with the cards key, no Markdown or commentary.",
+        "invalid card":"Use exactly the type and text keys for each card and the specified role order.",
+        "invalid card count":"Return exactly three cards in reality, mantra, standard order.",
+        "invalid wording":"Use one first-person I am sentence, 35 to 180 characters, with no question or second person.",
+        "one first-person statement required":"Use exactly one I am declaration per card and no additional sentences.",
+        "use the specific Python declaration anchor for each card":"Begin each card with its exact supplied anchor, including capitalization.",
+        "incorrect declaration role":"Begin each card with its exact supplied anchor, including capitalization.",
+        "misaligned with member's stated objective":"Connect the capacity or standard explicitly to the member's stated goal, without inventing an achievement.",
+        "echoed private wording":"Use original language, not quotations or seven consecutive words from private input.",
+        "exposed contact details":"Exclude all contact details.",
+        "exposed identifying name":"Exclude all personal names.",
+        "unsupported identifying name":"Exclude all personal names.",
+        "unsupported certainty":"Use a credible present capacity or value, not an absolute promise.",
+        "unsupported future guarantee":"Use a present capacity, not a prediction.",
+        "negative identity reinforcement":"Declare the constructive identity without labeling the member with distress.",
+        "generic self-praise":"Name a concrete capacity or standard rather than generic praise.",
+        "made rest conditional on performance":"Make rest unconditional.",
+        "declare a constructive identity, capacity, or standard without affirming distress":"Use the exact constructive anchor and omit distress predicates.",
+        "Incomplete response":"Return a complete compact JSON object."
+    }
+    # Model transport success is not generation success. On repeated quality
+    # failures, route the next attempt to the alternate configured model.
+    # Explicit injected generators retain the original two-attempt contract.
+    routes=(MACHINE_MODELS[0],MACHINE_MODELS[0],MACHINE_MODELS[1],MACHINE_MODELS[1]) if generate is provider else (None,None)
+    feedback=[]
+    rejected=False
+    for attempt,model in enumerate(routes,1):
         try:
-            cards=enforce_shaping_rules(validate_cards(generate(system,prompt),prior,legacy_similarity),inputs,plan)
+            raw=provider(system,prompt,(model,)) if model else generate(system,prompt)
+            cards=enforce_shaping_rules(validate_cards(raw,prior,legacy_similarity),inputs,plan)
             if any(not card["text"].startswith(spec["anchor"]+" ") for card,spec in zip(cards,plan["cards"])):
                 raise ValueError("use the specific Python declaration anchor for each card")
             return cards
         except (ValueError,TypeError,KeyError,IndexError) as exc:
-            # A known rule name is safe to send; never send rejected output or raw exception details.
+            rejected=True
             rule=str(exc)
-            known={"echoed private wording","exposed contact details","unsupported certainty","generic self-praise","made rest conditional on performance","repetitive wording","prohibited wording","declare a constructive identity, capacity, or standard without affirming distress"}
-            known.update({"invalid schema","invalid card","invalid card count","invalid wording","one first-person statement required","Incomplete response","use the specific Python declaration anchor for each card","incorrect declaration role","negative identity reinforcement","unsupported future guarantee","exposed identifying name","unsupported identifying name","misaligned with member\'s stated objective"})
-            safe_rule=rule if rule in known else "format or wording"
-            LOG.info("Affirmation quality check requested a retry: %s",safe_rule)
-            prompt["revision_instruction"]="Return three new distinct I am sentences using the card anchors. Correct: "+safe_rule+"."
+            safe_rule=rule if rule in corrections else "format or wording"
+            LOG.warning("Affirmation quality rejection: attempt=%d model=%s rule=%s",attempt,model or "injected",safe_rule)
+            instruction=corrections.get(safe_rule,"Return valid JSON using the exact three anchors and all output requirements.")
+            if instruction not in feedback:
+                feedback.append(instruction)
+            prompt["revision_instruction"]="Return three new distinct I am sentences. Apply all corrections: "+" ".join(feedback)
         except Exception:
-            LOG.warning("Affirmation provider unavailable")
-            raise HTTPException(503,"Affirmation generation is temporarily unavailable. Your selections are still here.") from None
+            LOG.warning("Affirmation provider unavailable: attempt=%d model=%s",attempt,model or "injected")
+            if model is None:
+                raise HTTPException(503,"Affirmation generation is temporarily unavailable. Your selections are still here.") from None
+    if not rejected:
+        raise HTTPException(503,"Affirmation generation is temporarily unavailable. Your selections are still here.")
     raise HTTPException(502,"The generated affirmations did not pass quality checks. Please generate again.")
+
 
 def install(app,root):
     from dashboard import affirmation_intelligence as engine
