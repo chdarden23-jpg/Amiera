@@ -55,6 +55,41 @@
   by("master-match-slot").append(match);
   match.setAttribute("aria-label","Consider my latest Daily Check-In");
   topic.removeAttribute("aria-describedby");
+  let setDVJournalPane = () => {};
+  if (new URLSearchParams(location.search).get("via") === "dv-hub") {
+    body.dataset.dvJournal = "";
+    const bar = document.createElement("nav");
+    bar.className = "dv-journal-panes";
+    bar.setAttribute("aria-label","Guided Journaling sections");
+    const setup = document.createElement("button"), write = document.createElement("button");
+    const exit = document.createElement("a");
+    setup.type=write.type="button";
+    setup.textContent="Questions"; write.textContent="Write";
+    exit.textContent="Quick Exit"; exit.href="https://www.google.com/"; exit.rel="noreferrer";
+    exit.title="Leave this website. This does not clear browser history.";
+    bar.append(setup,write,exit);
+    prompted.querySelector(".sm-guided-top").after(bar);
+    setDVJournalPane=(pane)=>{
+      prompted.dataset.dvJournalPane=pane;
+      setup.setAttribute("aria-pressed",String(pane==="questions"));
+      write.setAttribute("aria-pressed",String(pane==="write"));
+    };
+    setup.addEventListener("click",()=>setDVJournalPane("questions"));
+    write.addEventListener("click",()=>setDVJournalPane("write"));
+    const top=prompted.querySelector(".sm-guided-top");
+    const fields=document.createElement("section");
+    fields.className="dv-journal-fields";
+    fields.setAttribute("aria-label","Choose a topic and prompt");
+    const label=(text,to)=>{
+      const node=document.createElement("label");node.textContent=text;node.htmlFor=to;return node;
+    };
+    by("master-topic-slot").prepend(label("Choose a Topic","topic"));
+    const promptWrap=document.createElement("div");
+    promptWrap.append(label("Choose a Prompt","master-prompt-select"),options);
+    fields.append(by("master-topic-slot"),promptWrap,by("master-match-slot"),top.querySelector(".sm-different"));
+    top.append(fields);
+    setDVJournalPane("questions");
+  }
   const notice=by("notice");
   let activeMode = "hub", shownId=null, shownPrompt="";
   function syncPrompt(s, prefer="") {
@@ -112,6 +147,7 @@
     buttons.filter(b=>["different","choose","prompt-save"].includes(b.dataset.smAction)).forEach(b=>b.disabled=!!s.completed);
   }
   function freshGuided() {
+    setDVJournalPane("questions");
     current=null;
     activeMode="guided";body.dataset.sessionsMaster="guided";
     by("setup").hidden=true;by("session").hidden=false;
