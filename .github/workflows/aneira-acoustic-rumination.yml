@@ -1,7 +1,7 @@
 name: ANEIRA Acoustic Rumination verification
 on:
   push:
-    branches: [feat/rumination-acoustic-engine]
+    branches: [feat/rumination-acoustic-engine, aneira-postgres-migration]
   pull_request:
     paths:
       - 'rumination_engine/**'
@@ -54,8 +54,15 @@ jobs:
           import importlib.util,sys
           spec=importlib.util.spec_from_file_location("rumination_router","rumination_engine/3_backend_router.py")
           mod=importlib.util.module_from_spec(spec);sys.modules[spec.name]=mod;spec.loader.exec_module(mod)
+          import os,psycopg
+          with psycopg.connect(os.environ["ANEIRA_POSTGRES_DSN"]) as conn:
+              conn.execute("CREATE TABLE rumination_sessions (id TEXT PRIMARY KEY, user_id BIGINT NOT NULL, tool_type TEXT NOT NULL)")
+              conn.execute("INSERT INTO rumination_sessions VALUES ('legacy-record',1,'cognitive-shuffle')")
           repo=mod.SessionRepository()
           assert repo.is_postgres
+          with psycopg.connect(os.environ["ANEIRA_POSTGRES_DSN"]) as conn:
+              assert conn.execute("SELECT id,user_id,tool_type FROM rumination_sessions").fetchall()==[("legacy-record",1,"cognitive-shuffle")]
+          print("PASS existing legacy rumination table is preserved")
           item=repo.create(mod.SessionLogCreate(user_id="test-user",preset_key="acute",hardware_profile="speaker",duration_sec=180))
           assert repo.list_by_user("test-user")[0].session_id==item.session_id
           assert repo.list_by_user("other-user")==[]

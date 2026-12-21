@@ -147,7 +147,7 @@ class SessionRepository:
         return "%s" if self.is_postgres else "?"
     def _init_schema(self) -> None:
         ddl = """
-        CREATE TABLE IF NOT EXISTS rumination_sessions (
+        CREATE TABLE IF NOT EXISTS rumination_acoustic_sessions (
             session_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, preset_key TEXT NOT NULL,
             hardware_profile TEXT NOT NULL, cadence_mode TEXT NOT NULL, duration_sec INTEGER NOT NULL,
             words_shown INTEGER NOT NULL, pre_intensity INTEGER, post_intensity INTEGER, created_at TEXT NOT NULL
@@ -166,7 +166,7 @@ class SessionRepository:
         now = datetime.now(timezone.utc).isoformat()
         ph = self._placeholder()
         sql = f"""
-        INSERT INTO rumination_sessions (
+        INSERT INTO rumination_acoustic_sessions (
             session_id, user_id, preset_key, hardware_profile, cadence_mode,
             duration_sec, words_shown, pre_intensity, post_intensity, created_at
         ) VALUES ({", ".join([ph] * 10)})
@@ -187,7 +187,7 @@ class SessionRepository:
         sql = f"""
         SELECT session_id, user_id, preset_key, hardware_profile, cadence_mode, duration_sec,
                words_shown, pre_intensity, post_intensity, created_at
-        FROM rumination_sessions WHERE user_id = {ph} ORDER BY created_at DESC LIMIT {ph}
+        FROM rumination_acoustic_sessions WHERE user_id = {ph} ORDER BY created_at DESC LIMIT {ph}
         """
         conn = self._connect()
         try:

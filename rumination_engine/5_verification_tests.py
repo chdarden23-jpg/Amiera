@@ -47,6 +47,20 @@ class TestBackendService(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mod=_load_router_module()
+    def test_legacy_rumination_table_is_preserved(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as tmp:
+            path=os.path.join(tmp,"legacy.db")
+            conn=sqlite3.connect(path)
+            conn.execute("CREATE TABLE rumination_sessions (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, tool_type TEXT NOT NULL)")
+            conn.execute("INSERT INTO rumination_sessions VALUES ('legacy-record', 1, 'cognitive-shuffle')")
+            conn.commit()
+            repo=self.mod.SessionRepository("sqlite:///"+path)
+            created=repo.create(self.mod.SessionLogCreate(user_id="1",preset_key="acute",hardware_profile="speaker",duration_sec=180))
+            self.assertEqual(repo.list_by_user("1")[0].session_id,created.session_id)
+            self.assertEqual(conn.execute("SELECT * FROM rumination_sessions").fetchall(),[("legacy-record",1,"cognitive-shuffle")])
+            self.assertEqual([x[1] for x in conn.execute("PRAGMA table_info(rumination_sessions)")],["id","user_id","tool_type"])
+            conn.close()
     def test_sdit_word_pool_uniqueness_and_size(self):
         pool=self.mod.SDIT_WORD_POOL
         self.assertEqual(len(pool),len(set(w.lower() for w in pool)))
