@@ -1,0 +1,90 @@
+/* Shared return navigation. No graphic changes or pill-shaped controls. */
+nav.aneira-return-nav[data-aneira-return-nav] {
+  --return-edge: #102d27;
+  --return-light: #244740;
+  --return-text: #fff1d3;
+  --return-rule: #c8a371;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:0 clamp(10px,4vw,34px);
+  flex:0 0 auto;
+  width:100%;
+  max-width:none;
+  min-height:45px;
+  margin:0 auto;
+  padding:0 max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));
+  box-sizing:border-box;
+  color:var(--return-text);
+  background:linear-gradient(165deg,var(--return-light),var(--return-edge) 78%);
+  border:0;
+  border-bottom:1px solid var(--return-rule);
+  border-radius:0;
+  box-shadow:none;
+}
+html[data-aneira-theme="amethyst"] nav.aneira-return-nav[data-aneira-return-nav],
+nav.aneira-return-nav:is([data-aneira-return-nav="dv"],[data-aneira-return-nav="dv-sessions"]) {
+  --return-edge:#241432;
+  --return-light:#412c56;
+}
+nav.aneira-return-nav[data-aneira-return-nav] > a {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  padding:0 3px; margin:0; text-align:center; color:var(--return-text);
+  font:600 clamp(.8125rem,2.25vw,.9375rem)/1.2 Inter,system-ui,sans-serif;
+  text-decoration:none; border:0; border-radius:0; box-shadow:none; background:none;
+}
+nav.aneira-return-nav[data-aneira-return-nav] > a:hover {
+  text-decoration:underline; text-underline-offset:.25em;
+}
+nav.aneira-return-nav[data-aneira-return-nav] > a:focus-visible {
+  outline:2px solid var(--return-text); outline-offset:-3px;
+}
+[data-aneira-return-redundant] {display:none!important}
+body > nav.aneira-return-nav:is([data-aneira-return-nav="dv-sessions"],[data-aneira-return-nav="active-sessions"]) {
+  width:min(100%,864px); border-top:env(safe-area-inset-top,0px) solid var(--return-edge);
+}
+body[data-sessions-master="hub"] > nav[data-aneira-return-nav="active-sessions"],
+body[data-sessions-master="hub"]:has(nav[data-aneira-return-nav="dv-sessions"]) > main > header .back {
+  display:none!important;
+}
+/* Keep safe-area padding only once on the DV entry, above its nav. */
+@media (max-width:600px) {
+  body[data-dv-journal][data-sessions-master="guided"]:has(> nav.aneira-return-nav) > main {
+    padding-top:0!important;
+  }
+  body[data-dv-journal][data-sessions-master="guided"]:has(> nav.aneira-return-nav) .sm-prompt-paper {
+    --paper-h:max(200px,calc(100svh - 65cqw - 105px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+  }
+}
+@media print {
+  nav.aneira-return-nav[data-aneira-return-nav] {display:none!important}
+}
+
+/* Give the compact studio's nav its own grid track, leaving its editor sized
+   to the remaining viewport and its Quick Exit in the existing header. */
+@media (max-width:700px) and (orientation:portrait) {
+  html.dv-studio-phone .site-shell:has(> nav.aneira-return-nav),
+  html.dv-studio-phone body:has(> nav.aneira-return-nav):not(:has(>.site-shell)) {
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+  }
+}
+/* Recover the height of the decorative masthead on the one-question views.
+   The question, answers and progress label are unchanged. */
+@media (max-width:650px) and (orientation:portrait) {
+  html[data-aneira-layout="integrated-assessment-index"] .shell:has(>nav.aneira-return-nav):has(#app>.questioncard)>header {
+    display:none;
+  }
+  html[data-aneira-layout="assessments-index"] .shell:has(nav.aneira-return-nav) {
+    justify-content:safe center;
+  }
+  html[data-aneira-layout="assessments-index"] .shell:has(nav.aneira-return-nav) .intro {
+    margin-block:5px;
+  }
+  html[data-aneira-layout="assessments-index"] .shell:has(nav.aneira-return-nav) .card {
+    padding-block:4px;
+  }
+  html[data-aneira-layout="assessments-index"] .shell:has(nav.aneira-return-nav) .foot {
+    margin-top:5px;
+  }
+}

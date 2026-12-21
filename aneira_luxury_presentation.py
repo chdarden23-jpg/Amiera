@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from shutil import copy2, copytree
 from starlette.requests import Request
+from aneira_return_navigation import decorate_return_navigation
 from starlette.concurrency import run_in_threadpool
 
 LOG = logging.getLogger(__name__)
@@ -204,6 +205,7 @@ class LuxuryHTMLMiddleware:
                 return
             original = b"".join(x.get("body", b"") for x in chunks)
             theme = "botanical"
+            user = None
             try:
                 token = Request(scope).cookies.get("aneira_session")
                 if token:
@@ -213,6 +215,8 @@ class LuxuryHTMLMiddleware:
             except Exception:
                 LOG.warning("Global appearance could not be loaded; using default")
             body = decorate_html(original, path, theme)
+            body = decorate_return_navigation(body, path, scope.get("query_string", b"").decode("latin-1"),
+                                              signed_in=user is not None)
             if body != original:
                 headers = [(k,v) for k,v in pending["headers"] if k.lower() not in (b"content-length",b"etag",b"last-modified",b"cache-control")]
                 headers.extend([(b"content-length",str(len(body)).encode()),(b"cache-control",b"private, no-store")])
@@ -230,7 +234,7 @@ class LuxuryHTMLMiddleware:
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","return-nav.css"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     from aneira_luxury_art import build_art
