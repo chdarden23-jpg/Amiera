@@ -1,7 +1,7 @@
-name: ANEIRA reference theme foundation verification
+name: ANEIRA native luxury repair verification
 on:
   push:
-    branches: ['aneira-luxury-theme-foundation-20261221']
+    branches: ['aneira-native-luxury-repair-20261221']
 permissions: {contents: read}
 jobs:
   browser:
