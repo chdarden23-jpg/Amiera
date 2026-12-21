@@ -12,15 +12,59 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: synthetic_ci_only
+          POSTGRES_DB: aneira_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test_user -d aneira_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install fastapi 'pydantic>=2,<3' httpx numpy scipy
+      - run: pip install -r requirements.txt playwright
+      - name: Generate exact prerecorded cues if not committed
+        run: |
+          if [ ! -f rumination_engine/audio/manifest.json ]; then
+            pip install 'piper-tts==1.9.0'
+            python -m piper_tts.download_voices en_GB-cori-high --data-dir /tmp
+            python rumination_engine/generate_recordings.py /tmp/en_GB-cori-high.onnx
+            python - <<'PY'
+          import base64
+          from pathlib import Path
+          for path in sorted(Path("rumination_engine/audio").iterdir()):
+              encoded=base64.b64encode(path.read_bytes()).decode()
+              for start in range(0,len(encoded),3000):
+                  print("ACOUSTIC_ASSET|"+path.name+"|"+str(start)+"|"+encoded[start:start+3000])
+          PY
+          fi
       - run: python rumination_engine/5_verification_tests.py
+      - name: Validate real PostgreSQL DSN integration
+        env:
+          ANEIRA_DB_BACKEND: postgres
+          ANEIRA_POSTGRES_DSN: postgresql://test_user:synthetic_ci_only@localhost:5432/aneira_test
+        run: |
+          PYTHONPATH=rumination_engine python - <<'PY'
+          import importlib.util,sys
+          spec=importlib.util.spec_from_file_location("rumination_router","rumination_engine/3_backend_router.py")
+          mod=importlib.util.module_from_spec(spec);sys.modules[spec.name]=mod;spec.loader.exec_module(mod)
+          repo=mod.SessionRepository()
+          assert repo.is_postgres
+          item=repo.create(mod.SessionLogCreate(user_id="test-user",preset_key="acute",hardware_profile="speaker",duration_sec=180))
+          assert repo.list_by_user("test-user")[0].session_id==item.session_id
+          assert repo.list_by_user("other-user")==[]
+          print("PASS real PostgreSQL session persistence through ANEIRA_POSTGRES_DSN")
+          PY
       - run: |
           python -m py_compile main.py aneira_rumination_reality.py rumination_engine/3_backend_router.py
           node --input-type=module --check < rumination_engine/1_web_audio_engine.js
           node --input-type=module --check < rumination_engine/2_session_state_machine.js
+      - run: python -m playwright install chromium
+      - run: python rumination_engine/browser_verification.py

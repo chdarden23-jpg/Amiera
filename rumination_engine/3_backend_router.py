@@ -121,7 +121,13 @@ class SessionLogResponse(SessionLogCreate):
 
 class SessionRepository:
     def __init__(self, database_url: Optional[str] = None) -> None:
-        self.database_url = database_url or os.getenv("DATABASE_URL") or "sqlite:///./rumination_hub.db"
+        if database_url is None:
+            database_url = os.getenv("DATABASE_URL") or os.getenv("ANEIRA_POSTGRES_DSN")
+            if os.getenv("ANEIRA_DB_BACKEND", "").lower() == "postgres" and not database_url:
+                raise RuntimeError("ANEIRA PostgreSQL connection is not configured")
+            if not database_url:
+                database_url = "sqlite:///" + os.getenv("ANEIRA_DATABASE", "./rumination_hub.db")
+        self.database_url = database_url
         self.is_postgres = self.database_url.startswith(("postgres://", "postgresql://"))
         self._init_schema()
     def _connect(self):
