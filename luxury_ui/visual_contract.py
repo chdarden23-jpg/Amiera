@@ -12,7 +12,7 @@ def check_visual_contract(page, theme):
         const matches=[...document.querySelectorAll(sel)].filter(visible);
         for(const e of matches){
           const s=getComputedStyle(e,pseudo), value=kind==='font'?s.fontFamily:kind==='ui'?s.fontFamily:kind==='native-label'?s.content:s.backgroundImage;
-          const rgb=theme==='botanical'?['23, 61, 50','52, 89, 74','0, 102, 94','16, 45, 39']:['53, 19, 78','99, 39, 138','96, 35, 136','33, 11, 53'];
+          const rgb=theme==='botanical'?['8, 31, 24','16, 45, 35','21, 61, 46','28, 80, 60','33, 103, 79','50, 133, 104','101, 183, 154']:['32, 13, 33','45, 17, 51','54, 22, 61','69, 23, 76','82, 21, 92','118, 54, 138','180, 99, 208'];
           const pass=kind==='font'?value.includes('Playfair Display'):kind==='ui'?value.includes('Inter'):kind==='native-label'?value!=='none'&&value!=='normal'&&value!=='""':kind==='paper'?value.includes('gradient')&&(!value.includes('url(')):value.includes('gradient')&&rgb.some(x=>value.includes(x))&&!value.includes('data:image');
           checks.push({selector:sel,kind,pseudo,value:value.slice(0,500),pass});
         }
