@@ -96,3 +96,22 @@ def test_sitewide_browser_chrome_follows_member_theme_without_edits_to_hubs():
         rendered = decorate_html(base, route, "amethyst")
         assert b'name=theme-color media=' in rendered and b'NAME="theme-color"' in rendered
         assert b"#2D1133" not in rendered and b"#102D23" not in rendered
+
+def test_daily_checkin_uses_global_theme_and_keeps_live_bindings():
+    original = (b'<!doctype html><html lang="en" data-dc-appearance="rose"><head>'
+        b'<link rel="stylesheet" href="/static/checkin-themes/appearance.css?v=approved">'
+        b'<script defer src="/static/checkin-themes/appearance.js?v=approved"></script>'
+        b'</head><body><main id="dc-locked"><form id="daily-form"><input id="energy">'
+        b'<button id="submit">Complete</button></form></main><button data-color="rose">Rose &amp; Gold</button>'
+        b'<button data-color="sapphire">Sapphire &amp; Gold</button></body></html>')
+    for theme in ("amethyst","botanical"):
+        page = decorate_html(original,"/dashboard/daily-check-in",theme)
+        assert b'data-aneira-checkin-native="true"' in page
+        assert b'data-dc-appearance=' not in page
+        assert b'/static/checkin-themes/appearance.' not in page
+        assert page.count(b'/static/luxury/native-checkin.js') == 1
+        assert b'data-color="amethyst"' in page and b'data-color="botanical"' in page
+        assert b'<form id="daily-form"><input id="energy"><button id="submit">Complete</button>' in page
+        assert decorate_html(page,"/dashboard/daily-check-in",theme) == page
+    protected = decorate_html(original,"/dv-hub/","amethyst")
+    assert b'data-dc-appearance="rose"' in protected and b'data-aneira-checkin-native' not in protected
