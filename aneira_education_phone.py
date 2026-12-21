@@ -16,6 +16,10 @@ def install_education_phone(root):
         data = (SOURCE / asset).read_bytes()
         (folder / asset).write_bytes(data)
         additions[ext] = f"/static/{asset}?v={sha256(data).hexdigest()[:12]}"
+    narration = "dv-education-narration.js"
+    narration_content = (SOURCE / narration).read_bytes()
+    (folder / narration).write_bytes(narration_content)
+    narration_url = f"/static/{narration}?v={sha256(narration_content).hexdigest()[:12]}"
     for name in TEMPLATES:
         page = folder / name
         markup = page.read_text(encoding="utf-8")
@@ -24,6 +28,8 @@ def install_education_phone(root):
         if markup.count("</head>") != 1:
             raise RuntimeError(f"Education template structure changed: {name}")
         tags = f'<link rel="stylesheet" href="{additions["css"]}">'
+        if name.startswith("reader"):
+            tags += f'<script defer src="{narration_url}"></script>'
         if name == "education_hub.html":
             # The global CSP rejects the extracted template's legacy inline script.
             # Serve that exact script same-origin, without relaxing the policy.
