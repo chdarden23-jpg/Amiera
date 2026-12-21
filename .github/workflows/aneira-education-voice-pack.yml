@@ -24,8 +24,8 @@ jobs:
           python-version: '3.12'
       - name: Install renderer
         run: |
-          python -m pip install 'kokoro-onnx==0.4.9' 'cryptography>=43,<48'
-          command -v ffmpeg
+          python -m pip install 'kokoro-onnx==0.4.9' 'cryptography>=43,<48' 'imageio-ffmpeg==0.6.0'
+          python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())'
       - name: Verify the existing ANEIRA voice model files
         run: |
           mkdir model

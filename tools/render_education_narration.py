@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -78,7 +79,11 @@ def make(item):
     with tempfile.NamedTemporaryFile(dir=out,suffix='.mp3',delete=False) as f:
         tmp=Path(f.name)
     try:
-        subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','f32le','-ar','24000','-ac','1',
+        encoder = shutil.which('ffmpeg')
+        if encoder is None:
+            from imageio_ffmpeg import get_ffmpeg_exe
+            encoder = get_ffmpeg_exe()
+        subprocess.run([encoder,'-hide_banner','-loglevel','error','-y','-f','f32le','-ar','24000','-ac','1',
                         '-i','pipe:0','-c:a','libmp3lame','-b:a','40k','-write_xing','1',str(tmp)],
                        input=combined.tobytes(),check=True)
         recording=tmp.read_bytes()
