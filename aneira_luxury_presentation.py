@@ -13,9 +13,9 @@ from starlette.concurrency import run_in_threadpool
 
 LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
-THEME_EDGE_COLORS = {"botanical": b"#102D27", "amethyst": b"#210B35"}
+THEME_EDGE_COLORS = {"botanical": b"#102D23", "amethyst": b"#2D1133"}
 THEMES = frozenset(THEME_EDGE_COLORS)
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-signoff"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261221-reference"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-reference"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
