@@ -36,7 +36,7 @@ def _remove_chrome_meta(head):
 
 NATIVE_HOME_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/theme-tokens.css?v=20261221-source"><link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-source">'
 HOME_HEAD_PARTS = re.compile(rb"""<!--.*?-->|<(script|style|template)\b[^>]*>.*?</\1\s*>|<link\b[^>]*>""", re.I | re.S)
-def _native_home_head(body):
+def _native_home_head(body, links=NATIVE_HOME_LINK):
     end = HEAD.search(body)
     if not end:
         return body
@@ -47,7 +47,7 @@ def _native_home_head(body):
         if tag.lower().startswith(b"<link") and re.search(rb"""\brel\s*=\s*(?:"stylesheet"|'stylesheet'|stylesheet\b)""",tag,re.I):
             return b""
         return tag
-    return HOME_HEAD_PARTS.sub(keep,body[:end.start()])+NATIVE_HOME_LINK+body[end.start():]
+    return HOME_HEAD_PARTS.sub(keep,body[:end.start()])+links+body[end.start():]
 
 THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode|surface)="[^"]*"', re.I)
 PROTECTED = ("/grief-hub", "/dv-hub", "/assessments", "/education", "/emotions", "/rcdi", "/ipsd", "/integrated-assessment", "/aneira-triggered", "/i-feel-triggered", "/recovery-studio/triggered", "/recovery-studio/affirmations", "/journal-studio")
@@ -163,6 +163,13 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
                    and "view=account" not in query)
     if native_home:
         body = _native_home_head(body)
+    elif chosen in THEMES and b'data-aneira-checkin-native="true"' in body:
+        body = _native_home_head(body, NATIVE_HOME_LINK.replace(b"dashboard-native.css", b"checkin-native.css"))
+        # Artwork is purely decorative. All original live controls remain in place.
+        body = re.sub(rb'<div class="dc-master" aria-hidden="true"></div>', b'', body, count=1)
+        body = re.sub(rb'<div class="dc-pad-(?:top|bottom)" aria-hidden="true"></div>', b'', body)
+    elif chosen in THEMES and b'class="rc-master"' in body and b'id="emotionText"' in body:
+        body = _native_home_head(body, NATIVE_HOME_LINK.replace(b"dashboard-native.css", b"reality-native.css"))
     elif LINK not in body:
         if HEAD.search(body):
             body = HEAD.sub(lambda m: LINK + m.group(), body, count=1)
@@ -287,7 +294,7 @@ class LuxuryHTMLMiddleware:
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","return-nav.css","native.css","native-checkin.js","theme-tokens.css","dashboard-native.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","return-nav.css","native.css","native-checkin.js","theme-tokens.css","dashboard-native.css","checkin-native.css","reality-native.css"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     from aneira_luxury_art import build_art

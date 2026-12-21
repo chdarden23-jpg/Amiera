@@ -109,6 +109,7 @@ def test_daily_checkin_uses_global_theme_and_keeps_live_bindings():
         assert b'data-aneira-checkin-native="true"' in page
         assert b'data-dc-appearance=' not in page
         assert b'/static/checkin-themes/appearance.' not in page
+        assert b'/static/luxury/checkin-native.css' in page
         assert page.count(b'/static/luxury/native-checkin.js') == 1
         assert b'data-color="amethyst"' in page and b'data-color="botanical"' in page
         assert b'<form id="daily-form"><input id="energy"><button id="submit">Complete</button>' in page

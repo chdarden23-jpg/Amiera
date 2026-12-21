@@ -1,0 +1,155 @@
+:root{--an-native-panel:var(--an-paper) padding-box,var(--an-metal) border-box;--an-native-action:var(--an-cta) padding-box,var(--an-metal) border-box;--an-native-tile:var(--an-feature) padding-box,var(--an-metal) border-box;--an-native-outline:2px solid transparent}
+*,*::before,*::after{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button,a{cursor:pointer}button:disabled{opacity:.55;cursor:wait}[hidden]{display:none}
+/* Daily Check-In: a native form, not invisible controls over a bitmap. */
+html[data-aneira-checkin-native][data-aneira-theme]{
+ background:var(--an-brand);min-height:100%;color-scheme:light;
+}
+html[data-aneira-checkin-native][data-aneira-theme] body{
+ background:var(--an-brand);color:var(--an-ivory);margin:0;
+ padding:0;min-height:100dvh;font:400 14px/1.25 var(--an-ui);
+ overflow-x:clip;
+}
+html[data-aneira-checkin-native] :is(.dc-pad-top,.dc-pad-bottom,#dc-locked .dc-master,.app-monogram,.heading-mark,.streak-glow,.patterns-bars){display:none}
+html[data-aneira-checkin-native] #dc-locked{
+ position:relative;isolation:isolate;display:grid;gap:8px;
+ width:min(100%,1120px);max-width:none;height:auto;min-height:100dvh;
+ margin:0 auto;padding:max(7px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+ background:none;box-sizing:border-box;align-content:center;
+}
+html[data-aneira-checkin-native] #dc-locked :is(.app-head,.summary-row,#daily-form,.primary-grid,.panel,.feelings-content,.chips,.meters,.sleep,.field,.submit-area){position:relative;min-width:0}
+html[data-aneira-checkin-native] #dc-locked .app-head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 0}
+html[data-aneira-checkin-native] #dc-locked .app-title{grid-column:1/-1;text-align:center;display:block}
+html[data-aneira-checkin-native] #dc-locked .brand-label{display:block;letter-spacing:.18em;font:500 11px/1.2 var(--an-ui);color:var(--an-highlight)}
+html[data-aneira-checkin-native] #dc-locked h1{font:500 clamp(26px,5vw,42px)/1.12 var(--an-display);color:var(--an-highlight);margin:4px 0}
+html[data-aneira-checkin-native] #dc-locked .summary-row{display:block}
+html[data-aneira-checkin-native] #dc-locked .summary{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html[data-aneira-checkin-native] #dc-locked .streak{display:flex;align-items:center;justify-content:center;gap:4px;text-align:center}
+html[data-aneira-checkin-native] #dc-locked .date-line{display:none}
+html[data-aneira-checkin-native] #dc-locked :is(.app-back,#dc-change,#dc-account,.streak,.patterns-btn,.option-trigger,#submit),
+html[data-aneira-checkin-native] :is(.choice-dialog .choice-done,#dc-colors .dc-option){
+ display:flex;align-items:center;justify-content:center;text-align:center;gap:4px;
+ width:auto;min-width:0;min-height:36px;padding:6px 8px;border:var(--an-native-outline);border-radius:12px;
+ background:var(--an-native-action);color:var(--an-highlight);
+ box-shadow:var(--an-dark-shadow);font:600 12px/1.15 var(--an-ui);text-decoration:none;
+}
+html[data-aneira-checkin-native] #dc-locked #daily-form{display:grid;gap:8px}
+html[data-aneira-checkin-native] #dc-locked .primary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+html[data-aneira-checkin-native] #dc-locked .panel{
+ display:flex;flex-direction:column;gap:6px;padding:9px 7px;min-width:0;
+ border:var(--an-native-outline);border-radius:17px;background:var(--an-native-panel);
+ box-shadow:var(--an-paper-shadow);color:var(--an-ink);
+}
+html[data-aneira-checkin-native] #dc-locked .panel-heading{display:block;text-align:center;margin:0 0 2px}
+html[data-aneira-checkin-native] #dc-locked h2{font:600 clamp(15px,3.7vw,24px)/1.1 var(--an-display);margin:0;color:var(--an-forest)}
+html[data-aneira-checkin-native] #dc-locked .hint{margin:3px 0;font:400 italic 11px/1.15 var(--an-ui);color:var(--an-muted)}
+html[data-aneira-checkin-native] #dc-locked .feelings-content{display:grid;gap:5px}
+html[data-aneira-checkin-native] #dc-locked .chips{display:grid;gap:4px}
+html[data-aneira-checkin-native] #dc-locked .featured-feelings{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-aneira-checkin-native] #dc-locked .focus-chips{grid-template-columns:repeat(4,minmax(0,1fr))}
+html[data-aneira-checkin-native] :is(#dc-locked,.choice-dialog) .chip{
+ min-width:0;min-height:30px;padding:5px 3px;border:1px solid transparent;
+ border-radius:10px;background:var(--an-native-panel);color:var(--an-ink);
+ box-shadow:var(--an-paper-shadow);font:500 12px/1.15 var(--an-ui);text-align:center;
+ overflow-wrap:normal;white-space:normal;
+}
+html[data-aneira-checkin-native] :is(#dc-locked,.choice-dialog) .chip[aria-pressed=true]{
+ background:var(--an-native-action);color:var(--an-highlight);box-shadow:var(--an-dark-shadow);
+}
+html[data-aneira-checkin-native] #dc-locked .field{display:block;font:600 12px/1.2 var(--an-ui);color:var(--an-ink)}
+html[data-aneira-checkin-native] #dc-locked :is(textarea,select,input[type=number]){
+ display:block;width:100%;min-width:0;margin:3px 0 0;padding:6px 7px;border:1px solid var(--an-antique);
+ border-radius:8px;background:var(--an-paper);color:var(--an-ink);font:400 13px/1.2 var(--an-ui);box-sizing:border-box;
+}
+html[data-aneira-checkin-native] #dc-locked textarea{min-height:36px;height:40px;resize:vertical}
+html[data-aneira-checkin-native] #dc-locked :is(textarea,select,input[type=number]):focus{font-size:16px}
+html[data-aneira-checkin-native] #dc-locked .meters{display:grid;gap:5px;flex:1}
+html[data-aneira-checkin-native] #dc-locked .meter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 4px;align-items:center;color:var(--an-ink)}
+html[data-aneira-checkin-native] #dc-locked .meter-name{grid-row:1;grid-column:1;font:600 11px/1.1 var(--an-ui)}
+html[data-aneira-checkin-native] #dc-locked .meter-ring{grid-row:1;grid-column:2;font:600 11px/1.1 var(--an-ui)}
+html[data-aneira-checkin-native] #dc-locked input[type=range]{grid-column:1/-1;width:100%;height:20px;margin:0;accent-color:var(--an-teal);cursor:pointer}
+html[data-aneira-checkin-native] #dc-locked .sleep{display:grid;grid-template-columns:1fr 1fr;gap:5px;border-top:1px solid var(--an-antique);padding-top:6px}
+html[data-aneira-checkin-native] #dc-locked #submit{width:100%;min-height:43px;font:600 18px/1.2 var(--an-display)}
+html[data-aneira-checkin-native] #dc-locked #status{font-size:13px;color:var(--an-highlight);margin:0}
+html[data-aneira-checkin-native] #status:empty{display:none}
+html[data-aneira-checkin-native] :is(.choice-dialog,#dc-colors){
+ width:min(94vw,580px);max-height:88dvh;padding:14px;border:var(--an-native-outline);border-radius:24px;
+ color:var(--an-highlight);background:var(--an-native-tile);box-shadow:0 15px 45px #0007;
+}
+html[data-aneira-checkin-native] :is(.choice-dialog,#dc-colors)::backdrop{background:#170d1bb3;backdrop-filter:blur(3px)}
+html[data-aneira-checkin-native] .choice-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+html[data-aneira-checkin-native] .choice-dialog h2{font:500 26px/1.1 var(--an-display);color:var(--an-highlight);margin:0}
+html[data-aneira-checkin-native] .choice-dialog-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px;background:var(--an-paper);border-radius:14px}
+html[data-aneira-checkin-native] .choice-dialog .chip{min-height:38px}
+html[data-aneira-checkin-native] .choice-close{min-width:38px;min-height:38px;border:1px solid var(--an-gold);border-radius:50%;background:var(--an-paper);color:var(--an-ink);font-size:22px}
+html[data-aneira-checkin-native] .choice-dialog .choice-done{margin:10px 0 0 auto;min-width:100px}
+html[data-aneira-checkin-native] .dc-color-options{display:grid;gap:8px}
+html[data-aneira-checkin-native] #dc-colors .dc-option[aria-pressed=true]{outline:2px solid var(--an-highlight);outline-offset:-5px}
+html[data-aneira-checkin-native] #dc-color-status{font-size:13px;color:var(--an-highlight)}
+html[data-aneira-checkin-native] body .dc-mirror-host #result:not([hidden]){
+ background:var(--an-native-panel);color:var(--an-ink);box-shadow:var(--an-paper-shadow)
+}
+html[data-aneira-checkin-native] #result :is(.ack-art,.heading-mark){display:none}
+html[data-aneira-checkin-native] #result :is(h2,#affirmation,.aneira-v2-label,.aneira-v2-text){color:var(--an-ink)}
+html[data-aneira-checkin-native] #result :is(h2,.aneira-v2-label){font-family:var(--an-display)}
+html[data-aneira-checkin-native] #result .aneira-v2-text{font-family:var(--an-ui)}
+html[data-aneira-checkin-native] #result .aneira-v2-text:last-child{background:var(--an-paper);border-color:var(--an-gold)}
+@media(min-width:701px){
+ html[data-aneira-checkin-native] #dc-locked{gap:12px;padding:24px}
+ html[data-aneira-checkin-native] #dc-locked .panel{padding:18px;gap:12px}
+ html[data-aneira-checkin-native] #dc-locked .chip{min-height:42px;font-size:15px}
+ html[data-aneira-checkin-native] #dc-locked :is(.field,.meter-name,.meter-ring){font-size:15px}
+ html[data-aneira-checkin-native] #dc-locked :is(textarea,select,input[type=number]){font-size:16px}
+}
+@media(max-width:360px){html[data-aneira-checkin-native] #dc-locked .focus-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Fit the check-in form without removing any input or reducing body copy below
+   the compact design's existing legibility threshold. Very short screens may
+   scroll naturally rather than clipping the last action or trapping a field. */
+@media(max-width:700px) and (max-height:900px){
+ html[data-aneira-checkin-native] #dc-locked{gap:5px;padding:max(4px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom));align-content:start}
+ html[data-aneira-checkin-native] #dc-locked .app-head{gap:4px;padding:2px 0}
+ html[data-aneira-checkin-native] #dc-locked h1{margin:1px 0}
+ html[data-aneira-checkin-native] #dc-locked #daily-form{gap:5px}
+ html[data-aneira-checkin-native] #dc-locked .panel{gap:4px;padding:6px}
+ html[data-aneira-checkin-native] #dc-locked .panel-heading{margin:0}
+ html[data-aneira-checkin-native] #dc-locked .hint{margin:1px 0}
+ html[data-aneira-checkin-native] #dc-locked .feelings-content{gap:3px}
+ html[data-aneira-checkin-native] #dc-locked .chips{gap:3px}
+ html[data-aneira-checkin-native] #dc-locked .chip{min-height:28px;padding:3px}
+ html[data-aneira-checkin-native] #dc-locked textarea{height:34px;min-height:34px}
+ html[data-aneira-checkin-native] #dc-locked .sleep{padding-top:3px}
+ html[data-aneira-checkin-native] #dc-locked .meters{gap:3px}
+ html[data-aneira-checkin-native] #dc-locked :is(.app-back,#dc-change,#dc-account,.streak,.patterns-btn,.option-trigger){min-height:32px;padding:4px 6px}
+}
+
+/* Native form and result view own all geometry. */
+#dc-locked{max-width:980px;grid-template-rows:auto auto auto;align-content:center}
+#dc-locked .app-title{grid-row:1}
+#dc-locked .app-back,#dc-locked #dc-account{text-decoration:none}
+#dc-locked .streak{color:var(--an-ink);background:var(--an-native-panel)}
+#dc-locked .streak .micro{display:block;font-size:10px}
+#dc-locked .streak strong{font-size:16px}
+#dc-locked .focus-chips .chip{min-height:34px}
+#dc-locked .panel-heading h2{font-weight:600}
+#dc-locked .sleep .field{font-size:11px}
+#dc-locked .meter-ring-inner{display:block}
+#dc-locked .more-count{font-size:10px}
+#dc-locked .field .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#dc-locked .reflection-panel h2{font-size:clamp(14px,3.6vw,22px)}
+#dc-locked .option-trigger{font-size:11px}
+#dc-locked :is(a,button,input,select,textarea):focus-visible,dialog :is(button,a):focus-visible{outline:2px solid var(--an-antique);outline-offset:2px}
+#dc-locked .focus-open{min-height:34px}
+html[data-aneira-checkin-native] .choice-dialog:not([open]),html[data-aneira-checkin-native] #dc-colors:not([open]){display:none}
+html[data-aneira-checkin-native] #dc-colors[open]{display:block}
+#dc-colors .dc-option{width:100%}
+#dc-colors #dc-color-status:empty{display:none}
+body:has(#result:not([hidden]))::before{content:"";position:fixed;inset:0;z-index:29;background:#160d1bc7;backdrop-filter:blur(5px)}
+#result:not([hidden]){position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:30;width:min(92vw,560px);max-height:90dvh;overflow:auto;padding:22px 16px;border:3px solid transparent;border-radius:20px;text-align:center}
+#result[hidden]{display:none}
+#result h2{font:600 21px/1.2 var(--an-display);margin:0 25px 12px}
+#result .close-result{position:absolute;right:8px;top:8px;border-radius:50%;width:32px;height:32px;background:var(--an-paper);border:1px solid var(--an-antique);font-size:22px;color:var(--an-ink)}
+#result #affirmation{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+#result .aneira-v2-label{display:block;font:600 24px/1.2 var(--an-display);margin:10px 0 5px}
+#result .aneira-v2-text{display:block;font:400 15px/1.45 var(--an-ui);margin:0 0 10px}
+#result .aneira-v2-text:last-child{border:1px solid var(--an-gold);border-radius:12px;padding:10px}
+#result .affirmation-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#result .affirmation-actions a{display:flex;align-items:center;justify-content:center;min-height:42px;border:2px solid transparent;border-radius:10px;background:var(--an-native-action);color:var(--an-highlight);font:600 12px/1.2 var(--an-ui);text-decoration:none}
