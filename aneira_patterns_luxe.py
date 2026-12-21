@@ -317,6 +317,13 @@ DENSITY_STYLE = r"""
  .pattern-luxe .top{padding:0 3px;min-height:25px}
  .pattern-luxe .top .brand{font-size:24px;letter-spacing:.12em;line-height:1}
  .pattern-luxe .top a{font-size:10px}
+ .pattern-luxe header.top{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;
+ }
+ .pattern-luxe header.top .brand{font-size:clamp(16px,5vw,24px);text-align:center}
+ .pattern-luxe header.top>a{
+  min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;
+ }
  .pattern-luxe h1{font-size:clamp(21px,5.7vw,26px);line-height:1.05;margin:2px 0 1px}
  .pattern-luxe h1+p{font-size:10px;line-height:1.15}
  .pattern-luxe .am-export-actions{margin:4px 0 7px;gap:8px}
@@ -496,6 +503,10 @@ def install_patterns_luxe(root: Path) -> None:
     a = original_html.index(HTML_START)
     b = original_html.index(HTML_END, a) + len("</div>")
     updated = original_html[:a] + REPORT + original_html[b:]
+    home = '<a href="/dashboard/">Member Home</a></header>'
+    if updated.count(home) != 1:
+        raise RuntimeError("Patterns navigation: original Home anchor changed")
+    updated = updated.replace(home, home.replace('</header>', '<a href="/my-account">My Account</a></header>'), 1)
     updated = updated.replace("<body>", '<body class="pattern-luxe">', 1)
     updated = updated.replace("</style></head>", "</style><style>" + STYLE + ART_STYLE + DENSITY_STYLE + "</style></head>", 1)
     for item in STABLE_IDS:

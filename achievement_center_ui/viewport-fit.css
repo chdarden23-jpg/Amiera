@@ -133,3 +133,44 @@
  body.ac-home-v2 #home.ac-v2 .ac-card{position:absolute;left:4.1%;width:45.4%;top:4%;height:91%;border:0;background:none;box-shadow:none;padding:4px 8px}
  body.ac-home-v2 #home.ac-v2 .ac-card:nth-child(2){left:50.7%;width:45.5%}
 }
+
+/* Add a real account destination without changing the approved header art
+   or height. On themed phones all four controls share the existing bar. */
+.ac-engine-brand .ac-account-hit,
+.lg-source-header > .lg-hit[aria-label="My Account"]{display:none!important}
+.ac-home-nav .ac-account-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;white-space:nowrap}
+@media (min-width:650px) {
+  body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .ac-engine-brand .ac-account-hit {
+    display:flex!important;
+    border-left:1px solid var(--an-champagne,#d5a64e);
+    padding-left:clamp(10px,2vw,30px);
+    color:var(--an-highlight,#fff3df);
+  }
+}
+@media (max-width:649px) {
+  html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .achievement-shell .ac-engine-brand .ac-brand-hit {
+    left:0;width:27%;
+  }
+  html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .achievement-shell .ac-engine-brand .ac-center-hit {
+    left:27%;width:34%;
+  }
+  html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .achievement-shell .ac-engine-brand .ac-home-hit {
+    left:61%;width:16%;
+  }
+  html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .achievement-shell .ac-engine-brand .ac-account-hit {
+    left:77%;width:23%;top:0;height:97%;display:flex!important;align-items:center;justify-content:center;
+    color:var(--an-highlight)!important;font:600 clamp(10px,2.6vw,16px)/1.12 var(--an-ui)!important;text-align:center;
+  }
+  html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header > .lg-hit[aria-label="ANEIRA Achievement Center"] {
+    left:0!important;width:27%!important;
+  }
+  html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header > .lg-hit[aria-label="Achievement Center"] {
+    left:27%!important;width:34%!important;
+  }
+  html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header > .lg-hit[aria-label="Home"] {
+    left:61%!important;width:16%!important;
+  }
+  html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header > .lg-hit[aria-label="My Account"] {
+    left:77%!important;width:23%!important;display:grid!important;
+  }
+}

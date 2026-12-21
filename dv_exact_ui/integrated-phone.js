@@ -1,12 +1,10 @@
-/* Presentation only: native input nodes and handlers stay in charge.
-   When choices don't fit, paginate the existing labels without cloning,
-   moving, disabling, or writing a response. */
+/* Mobile viewport adapter only. The native controls and scoring stay in charge. */
 (() => {
   'use strict';
   const root = document.getElementById('app');
   if (!root) return;
   const phone = matchMedia('(max-width:650px) and (orientation:portrait)');
-  let screen = null, page = 0, layoutQueued = false;
+  let layoutQueued = false;
   const focused = () => document.activeElement;
   const make = (tag, text, classname) => {
     const e = document.createElement(tag);
@@ -16,12 +14,16 @@
     return e;
   };
   const usable = () => phone.matches && (window.visualViewport?.scale ?? 1) <= 1.05;
-  const fits = () => document.documentElement.scrollHeight <= window.innerHeight;
-  let rememberedChoice = null;
+  let lastChoice = null;
   root.addEventListener('change', (event) => {
-    if (event.target.matches('.questioncard input[name="answer"]') && focused() === event.target) {
-      rememberedChoice = event.target.value;
-    }
+    if (!usable() || !event.target.matches('.questioncard input[name="answer"]')) return;
+    const card=event.target.closest('.questioncard');
+    lastChoice = {
+      key: card.querySelector('.number')?.textContent,
+      value: event.target.value,
+      scroll: card.scrollTop,
+      focus: document.activeElement === event.target
+    };
   }, true);
 
   function overview() {
@@ -54,79 +56,28 @@
     } else if (toggle.getAttribute('aria-expanded') === 'false') {
       tiles.hidden = true;
     }
-    screen = null; page = 0; rememberedChoice = null;
     return true;
   }
 
   function layout() {
-    if (overview()) return;
     const card = root.querySelector(':scope > .questioncard');
-    if (!card) {screen = null; page = 0; rememberedChoice = null; return;}
-    const key = card.querySelector('.number')?.textContent;
-    if (screen !== key) {screen = key; page = 0; rememberedChoice = null;}
-    const rows = Array.from(card.querySelectorAll('.choices > .choice'));
-    let pager = card.querySelector('.ia-choice-nav');
-    const prior = pager?.contains(focused()) ? focused().dataset.nav : '';
-    pager?.remove();
-    rows.forEach(row => {row.hidden = false;});
-    if (!usable() || fits()) {
-      refocus();
-      return;
-    }
-    pager = make('nav','', 'ia-choice-nav');
-    pager.setAttribute('aria-label','Answer choice pages');
-    const back = make('button','Previous choices','btn');
-    const more = make('button','More choices','btn');
-    back.dataset.nav = 'back'; more.dataset.nav = 'more';
-    const status = make('span','Choices 00–00 of 00 · Selected: A, B, C, D, E, F, G, H', 'ia-choice-status');
-    status.setAttribute('aria-live','polite');
-    pager.append(status,back,more); card.appendChild(pager);
-    const groups = [];
-    rows.forEach(row => {row.hidden = true;});
-    let group = [];
-    for (const row of rows) {
-      row.hidden = false;
-      if (group.length && !fits()) {
-        groups.push(group);
-        group.forEach(item => {item.hidden = true;});
-        group = [];
+    root.toggleAttribute('data-dv-question-scroll', Boolean(card && usable()));
+    if (card && usable()) {
+      card.tabIndex = 0;
+      card.setAttribute('role','region');
+      card.setAttribute('aria-label','Question and answer choices');
+      if (lastChoice && card.querySelector('.number')?.textContent === lastChoice.key) {
+        const input=[...card.querySelectorAll('input')].find(node=>node.value===lastChoice.value);
+        if (lastChoice.focus) input?.focus({preventScroll:true});
+        card.scrollTop=lastChoice.scroll;
       }
-      group.push(row);
+    } else if (card) {
+      card.removeAttribute('tabindex');
+      card.removeAttribute('role');
+      card.removeAttribute('aria-label');
     }
-    if (group.length) groups.push(group);
-    if (groups.length <= 1) {
-      pager.remove();
-      rows.forEach(row => {row.hidden = false;});
-      refocus();
-      return;
-    }
-    const focusedIndex = rememberedChoice === null ? -1 :
-      groups.findIndex(items => items.some(x=>x.querySelector('input').value===rememberedChoice));
-    if (focusedIndex >= 0) page = focusedIndex;
-    page = Math.min(page, groups.length - 1);
-    function show() {
-      const from = groups.slice(0,page).reduce((n,g)=>n+g.length,0);
-      const shown = groups[page];
-      rows.forEach(row => {row.hidden = !shown.includes(row);});
-      const selected = rows.filter(row => row.querySelector('input').checked)
-        .map(row=>row.querySelector('input').value).join(', ');
-      status.textContent = 'Choices '+(from+1)+'–'+(from+shown.length)+' of '+rows.length+
-        (selected ? ' · Selected: '+selected : '');
-      back.disabled = page === 0;
-      more.disabled = page === groups.length - 1;
-    }
-    back.onclick = () => {page--; show(); if (back.disabled) more.focus({preventScroll:true});};
-    more.onclick = () => {page++; show(); if (more.disabled) back.focus({preventScroll:true});};
-    show();
-    if (prior) (prior==='back' && !back.disabled ? back : !more.disabled ? more : back).focus({preventScroll:true});
-    refocus();
-    function refocus() {
-      if (rememberedChoice !== null) {
-        rows.find(x=>!x.hidden && x.querySelector('input').value===rememberedChoice)
-          ?.querySelector('input').focus({preventScroll:true});
-        rememberedChoice = null;
-      }
-    }
+    lastChoice=null;
+    if (!card) overview();
   }
 
   function queue() {
@@ -136,6 +87,7 @@
   }
   new MutationObserver(queue).observe(root,{childList:true});
   window.addEventListener('resize',queue,{passive:true});
+  window.visualViewport?.addEventListener('resize',queue,{passive:true});
   if (phone.addEventListener) phone.addEventListener('change',queue);
   document.fonts?.ready.then(queue);
   queue();
