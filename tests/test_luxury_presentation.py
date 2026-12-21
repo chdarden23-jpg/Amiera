@@ -60,12 +60,14 @@ def test_public_lotus_does_not_turn_marketing_into_immersive_mode():
     assert b'data-aneira-mode="public"' in decorate_html(landing,"/","amethyst")
 
 def test_organization_documents_with_omitted_optional_tags():
-    fragment=b'<!doctype html><meta charset="utf-8"><title>Enrollment</title><style>body{color:#fff}</style><main><form id="org"><input name="code"></form></main><script src="/static/org.js"></script>'
+    fragment=b'<!doctype html><meta charset="utf-8"><meta name="theme-color" content="#2D1E3E"><title>Enrollment</title><style>body{color:#fff}</style><main><form id="org"><input name="code"></form></main><script src="/static/org.js"></script>'
     for path in ("/organizations/admin","/organizations/enroll"):
         result=decorate_html(fragment,path,"amethyst")
         assert b'data-aneira-theme="amethyst"' in result
         assert b'/static/luxury/master.css' in result
         assert b'<form id="org"><input name="code"></form>' in result
+        assert result.count(b'name="theme-color"') == 1
+        assert b'<meta name="theme-color" content="#210B35">' in result
         assert b'<script src="/static/org.js"></script>' in result
         assert result==decorate_html(result,path,"amethyst")
 
