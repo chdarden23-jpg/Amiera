@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as tmp:
         with httpx.Client(base_url=base,cookies={"aneira_session":token},follow_redirects=True,timeout=20) as c:
             assert mod.membership.access(uid)["active"]
             hub=c.get("/rumination-hub")
-            assert hub.status_code==200 and "Cognitive Shuffle" in hub.text and "Emotion vs. Logic" in hub.text and "/rumination-hub/acoustic/" in hub.text,hub.status_code
+            assert hub.status_code==200 and "Cognitive Shuffle" in hub.text and "Emotion vs. Logic" in hub.text and "/rumination-hub/acoustic/" in hub.text and "Acoustic Hypnosis" in hub.text and "Acoustic Reset" not in hub.text,hub.status_code
             for path in ["/rumination-hub/acoustic/","/rumination-hub/emotion-vs-logic","/api/rumination-engine/presets","/api/rumination-engine/scripts/standard"]:
                 r=c.get(path)
                 assert r.status_code==200,(path,r.status_code,r.text[:160])
@@ -69,6 +69,8 @@ with tempfile.TemporaryDirectory() as tmp:
                     page.on("console",lambda message: errors.append(message.text) if message.type=="error" and ("Content Security Policy" in message.text or "Refused to execute" in message.text) else None)
                     response=page.goto(base+"/rumination-hub/acoustic/",wait_until="networkidle")
                     assert response.status==200
+                    expect(page.locator("h1")).to_have_text("Acoustic Hypnosis")
+                    assert page.title()=="ANEIRA — Acoustic Hypnosis"
                     for selector in ("#startBtn","#pauseBtn","#interruptBtn","#stopBtn","#profileSelect","#durationSelect","#cadenceSelect","#volume"):
                         assert page.locator(selector).is_visible(),(width,height,selector)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),(width,height,"horizontal")

@@ -441,7 +441,7 @@ def install(extraction):
     nav = ('<nav class="rumination-tool-nav" aria-label="Rumination Hub tools">'
            '<button type="button" id="protocolOpen" aria-haspopup="dialog" aria-controls="briefing" aria-expanded="false">Cognitive Shuffle</button>'
            f'<a href="{REALITY}">Emotion vs. Logic</a>'
-           '<a href="/rumination-hub/acoustic/">Acoustic Reset</a></nav>')
+           '<a href="/rumination-hub/acoustic/">Acoustic Hypnosis</a></nav>')
     html = _pattern(html,r'<nav class="tabs" aria-label="Rumination tools">.*?</nav>',nav)
     html = _pattern(html,r'<section class="tool-panel reflection-panel" id="panel-reflection" hidden>.*?</section>\s*(?=<div class="status" id="status")',"")
     html = _pattern(html,r'<button id="unpack" class="outline-button">.*?</button>',
@@ -522,4 +522,4 @@ def update_home_description(runtime_root):
     markup = home.read_text(encoding="utf-8")
     old = "Cognitive Shuffle &amp; Guided Reflection to interrupt overthinking and gain perspective."
     if old in markup:
-        home.write_text(_once(markup,old,"Cognitive Shuffle &amp; Emotion vs. Logic to interrupt overthinking and gain perspective."),encoding="utf-8")
+        home.write_text(_once(markup,old,"Cognitive Shuffle, Emotion vs. Logic &amp; Acoustic Hypnosis."),encoding="utf-8")
