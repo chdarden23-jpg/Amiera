@@ -90,6 +90,15 @@
     top.append(fields);
     setDVJournalPane("questions");
   }
+  const historyClose=by("sm-history-close");
+  historyClose?.addEventListener("click",()=>{
+    by("history-panel").hidden=true;
+    const nativeToggle=by("history-toggle");
+    nativeToggle.setAttribute("aria-expanded","false");
+    const back=body.dataset.sessionsMaster==="hub" ? nativeToggle :
+      document.querySelector("#master-free [data-sm-action='history']");
+    (back || document.querySelector("nav.aneira-return-nav a"))?.focus();
+  });
   const notice=by("notice");
   let activeMode = "hub", shownId=null, shownPrompt="";
   function syncPrompt(s, prefer="") {
@@ -228,10 +237,22 @@
     if(control.dataset.mode==="guided")freshGuided();
     else run(()=>startPrompt("gratitude"));
   },true);
+  function canLeavePromptDraft() {
+    return activeMode==="hub" || activeMode==="freestyle" || !entry.value.trim() ||
+      entry.readOnly || confirm("Leave this unsaved draft?");
+  }
+  // The shared return links must keep the same draft protection as the
+  // original Sessions Hub button. Quick Exit is not part of this landmark.
+  document.querySelector("body > nav.aneira-return-nav")?.addEventListener("click",e=>{
+    const link=e.target.closest("a[href]");
+    if(!link || e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey ||
+      e.shiftKey || e.altKey || (link.target && link.target!=="_self"))return;
+    if(!canLeavePromptDraft())e.preventDefault();
+  });
   by("session").addEventListener("click",e=>{
     const button=e.target.closest("[data-sm-action]");if(!button||busy)return;
     const action=button.dataset.smAction;
-    if((action==="hub"||action==="prompt-new")&&activeMode!=="freestyle"&&entry.value.trim()&&!entry.readOnly&&!confirm("Leave this unsaved draft?"))return;
+    if((action==="hub"||action==="prompt-new")&&!canLeavePromptDraft())return;
     if(action==="hub"){showModeChoices();return}
     if(action==="history"){showHistoryPanel();return}
     if(action==="settings"){settings.open=!settings.open;button.setAttribute("aria-expanded",String(settings.open));return}
