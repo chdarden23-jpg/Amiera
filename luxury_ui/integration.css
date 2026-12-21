@@ -706,3 +706,51 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
   grid-template-rows:minmax(min-content,1fr) minmax(min-content,.8fr);
  }
 }
+
+/* Global account-matched perimeter. Paint only the page background and
+   padding that these layouts already reserve; never cover live controls,
+   expand the viewport, or repaint a protected hub or a scene canvas. */
+@media screen and (forced-colors:none) {
+ html[data-aneira-mode]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]){
+  --an-safe-fill:linear-gradient(var(--an-depth-color),var(--an-depth-color));
+  --an-safe-top:env(safe-area-inset-top,0px);
+  --an-safe-bottom:env(safe-area-inset-bottom,0px);
+  --an-safe-left:env(safe-area-inset-left,0px);
+  --an-safe-right:env(safe-area-inset-right,0px);
+  /* Transparent document gutters and overscroll, underneath the existing images. */
+  background-color:var(--an-depth-color)!important;
+ }
+ html[data-aneira-luxury=account]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body{
+  /* My Account already reserves these insets on its centered content. */
+  background:
+   var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,
+   var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,
+   var(--an-safe-fill) left/var(--an-safe-left) 100% no-repeat,
+   var(--an-safe-fill) right/var(--an-safe-right) 100% no-repeat,
+   var(--an-canvas)!important;
+  background-color:var(--an-depth-color)!important;
+ }
+ @media (max-width:649px) and (orientation:portrait){
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.ac-home-v2 .achievement-shell{
+   background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,var(--an-canvas)!important;
+  }
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.ac-home-v2 #home.ac-v2{
+   background:var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,var(--an-canvas)!important;
+  }
+ }
+ @media (max-width:600px){
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.aneira-routines-luxe .aneira-routine-dashboard{
+   background-image:var(--an-safe-fill)!important;
+   background-position:center bottom!important;
+   background-size:100% var(--an-safe-bottom)!important;
+   background-repeat:no-repeat!important;
+  }
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.breathing-hub .bb-shell{
+  /* The bottom reserved padding is outside the artwork and sound controls. */
+  background-image:var(--an-safe-fill)!important;
+  background-position:center bottom!important;
+  background-size:100% var(--an-safe-bottom)!important;
+  background-repeat:no-repeat!important;
+ }
+}
