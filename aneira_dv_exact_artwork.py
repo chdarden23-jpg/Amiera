@@ -70,9 +70,30 @@ def _install_integrated_assessment_fit(root):
         1), encoding="utf-8")
 
 
+def _install_dv_assessment_pair_fit(root):
+    assets = {kind: (SOURCE / f"assessment-pair.{kind}").read_bytes()
+              for kind in ("css", "js")}
+    for route in ("rcdi", "ipsd"):
+        folder = Path(root) / route
+        page = folder / "index.html"
+        markup = page.read_text(encoding="utf-8")
+        prefix = f"/{route}/phone-assessment."
+        if prefix in markup:
+            continue
+        if markup.count("</head>") != 1 or f'data-aneira-layout="{route}-index"' not in markup:
+            raise RuntimeError(f"{route} assessment index structure changed")
+        for kind, content in assets.items():
+            (folder / f"phone-assessment.{kind}").write_bytes(content)
+        css, js = (sha256(assets[kind]).hexdigest()[:12] for kind in ("css", "js"))
+        page.write_text(markup.replace("</head>",
+            f'<link rel="stylesheet" href="{prefix}css?v={css}">'
+            f'<script defer src="{prefix}js?v={js}"></script></head>', 1), encoding="utf-8")
+
+
 def install_dv_exact_artwork(root):
     _install_assessment_mobile_layout(root)
     _install_integrated_assessment_fit(root)
+    _install_dv_assessment_pair_fit(root)
     hub_dir = Path(root) / "dv-hub"
     page = hub_dir / "index.html"
     markup = page.read_text(encoding="utf-8")
