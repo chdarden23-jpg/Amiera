@@ -46,6 +46,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 r=c.get(path)
                 assert r.status_code==200,(path,r.status_code,r.text[:160])
             cues=c.get("/api/rumination-engine/scripts/standard").json()["cues"]
+            assert cues[2]["text"]=="Let your attention rest on the sound. With every easy breath, allow your body to relax a little more."
             for cue in cues:
                 assert cue["audio_url"],cue
                 r=c.get(cue["audio_url"])
@@ -65,13 +66,17 @@ with tempfile.TemporaryDirectory() as tmp:
                     context.add_cookies([{"name":"aneira_session","value":token,"url":base}])
                     page=context.new_page()
                     errors=[]
+                    word_requests=[]
+                    page.on("request",lambda request: word_requests.append(request.url) if "/sdit-words" in request.url else None)
                     page.on("pageerror",lambda error:errors.append(str(error)))
                     page.on("console",lambda message: errors.append(message.text) if message.type=="error" and ("Content Security Policy" in message.text or "Refused to execute" in message.text) else None)
                     response=page.goto(base+"/rumination-hub/acoustic/",wait_until="networkidle")
                     assert response.status==200
                     expect(page.locator("h1")).to_have_text("Acoustic Hypnosis")
                     assert page.title()=="ANEIRA — Acoustic Hypnosis"
-                    for selector in ("#startBtn","#pauseBtn","#interruptBtn","#stopBtn","#profileSelect","#durationSelect","#cadenceSelect","#volume"):
+                    assert page.locator("#sditWord,#cadenceSelect,.sdit-word").count()==0
+                    assert "SDIT" not in page.locator("body").inner_text()
+                    for selector in ("#startBtn","#pauseBtn","#interruptBtn","#stopBtn","#profileSelect","#durationSelect","#volume"):
                         assert page.locator(selector).is_visible(),(width,height,selector)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),(width,height,"horizontal")
                     assert page.evaluate("document.documentElement.scrollHeight <= innerHeight+1"),(width,height,"vertical",page.evaluate("document.documentElement.scrollHeight"))
@@ -79,7 +84,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     page.locator("#profileSelect").select_option("speaker")
                     with page.expect_response(lambda response: "/rumination-hub/acoustic/audio/1.mp3" in response.url and response.status == 200,timeout=12000):
                         page.locator("#startBtn").click()
-                    expect(page.locator("#phaseLabel")).to_have_text("INTERRUPT",timeout=12000)
+                    expect(page.locator("#phaseLabel")).to_have_text("INTERRUPTION",timeout=12000)
                     page.wait_for_timeout(1200)
                     page.locator("#pauseBtn").click()
                     expect(page.locator("#pauseBtn")).to_have_text("Resume",timeout=12000)
@@ -93,6 +98,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     page.locator("#stopBtn").click()
                     expect(page.locator("#phaseLabel")).to_have_text("READY",timeout=12000)
                     assert page.locator("#timeDisplay").inner_text()=="00:00 / 03:00"
+                    assert not word_requests,word_requests
                     assert not errors,(width,height,errors)
                     print("PASS real app Chromium viewport",width,height,"both profiles start/pause/resume/interrupt/stop")
                     context.close()
