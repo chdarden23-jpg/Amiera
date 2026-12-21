@@ -1294,6 +1294,18 @@ body.breathing-hub .bb-topbar .bb-nav-link {
   body.breathing-hub .bb-progress-track {margin-bottom:3px!important}
 }
 """
+    css += r"""
+@media(max-width:899px) and (max-height:500px) and (orientation:landscape) {
+ body.breathing-hub .bb-topbar {
+   padding:max(5px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px))
+      5px max(10px,env(safe-area-inset-left,0px))!important;
+ }
+ body.breathing-hub .bb-shell {
+   min-height:calc(100svh - 54px - max(0px,env(safe-area-inset-top,0px) - 5px))!important;
+   padding-inline:max(9px,env(safe-area-inset-left,0px)) max(9px,env(safe-area-inset-right,0px))!important;
+ }
+}
+"""
     asset_token=sha256((js+css).encode("utf-8")).hexdigest()[:12]
     html=html.replace("/static/css/breathing_bubble.css", "/static/css/breathing_bubble.css?v="+asset_token,1)
     html=html.replace("/static/js/breathing_bubble_controller.js", "/static/js/breathing_bubble_controller.js?v="+asset_token,1)

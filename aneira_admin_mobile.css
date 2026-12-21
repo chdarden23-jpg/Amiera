@@ -45,3 +45,22 @@ html[data-aneira-theme="botanical"] .am-org-member-nav {
   }
   .am-admin-stack select {font-size:16px;width:100%}
 }
+
+/* Keep the administrator console's own existing chrome palette. */
+@media (max-width:950px) and (forced-colors:none) {
+ html[data-aneira-layout="static-admin"] > body {
+  border-block-start:env(safe-area-inset-top,0px) solid #2d1e3e;
+  border-block-end:env(safe-area-inset-bottom,0px) solid #2d1e3e;
+  border-inline-start:env(safe-area-inset-left,0px) solid #2d1e3e;
+  border-inline-end:env(safe-area-inset-right,0px) solid #2d1e3e;
+ }
+ html[data-aneira-layout="static-admin"] .masthead {padding-top:5px}
+ :is(html[data-aneira-theme=botanical],html[data-aneira-theme=amethyst]) .am-org-member-nav {
+  background:
+   var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,
+   var(--an-native-header);
+ }
+ :is(html[data-aneira-theme=botanical],html[data-aneira-theme=amethyst]) body:has(>.am-org-member-nav) {
+  border-bottom:env(safe-area-inset-bottom,0px) solid var(--an-depth-color);
+ }
+}

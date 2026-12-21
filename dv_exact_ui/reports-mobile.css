@@ -50,3 +50,21 @@
  [data-aneira-layout="ipsd-index"] #app>.privacybox input{width:100%;max-width:100%;min-width:0;font-size:1rem}
  [data-aneira-layout="ipsd-index"] #app>.privacybox .actions button{width:100%;min-height:44px}
 }
+
+/* Result pages retain the native printable document. On a portrait phone,
+   reserve a real viewport row for the return links, then scroll the report. */
+@media screen and (max-width:650px) and (orientation:portrait){
+ html:is([data-aneira-layout="integrated-assessment-index"],[data-aneira-layout="rcdi-index"],[data-aneira-layout="ipsd-index"]):has(main:is([data-dv-report-reader],[data-dv-report-shell])),
+ html:is([data-aneira-layout="integrated-assessment-index"],[data-aneira-layout="rcdi-index"],[data-aneira-layout="ipsd-index"]):has(main:is([data-dv-report-reader],[data-dv-report-shell])) body{
+  height:100%;min-height:0;overflow:hidden;
+ }
+ :is(.shell,.layout):has(>main:is([data-dv-report-reader],[data-dv-report-shell])){
+  display:flex;flex-direction:column;height:100vh;height:100dvh;
+  min-height:0;overflow:hidden;box-sizing:border-box;
+ }
+ :is(.shell,.layout):has(>main:is([data-dv-report-reader],[data-dv-report-shell])) > :not(main){flex:none}
+ :is(.shell,.layout) > main:is([data-dv-report-reader],[data-dv-report-shell]){
+  flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:8px;
+ }
+ :is(.shell,.layout) > main:is([data-dv-report-reader],[data-dv-report-shell]):focus-visible{outline-offset:-3px}
+}

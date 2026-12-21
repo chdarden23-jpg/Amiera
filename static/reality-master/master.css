@@ -190,3 +190,16 @@ body:has(#emotionText):has(.rc-master) nav.rc-return a:focus-visible {
  }
  body:has(#emotionText):has(.rc-master) .rc-master:has(#analysis:not([hidden])) .rc-submit-strip {flex:none}
 }
+
+@media (max-width:699px) and (orientation:portrait) {
+ body:has(#emotionText):has(.rc-master) {
+   padding-top:env(safe-area-inset-top,0px)!important;
+   background:
+    var(--an-safe-fill,linear-gradient(#210326,#210326)) top/100% env(safe-area-inset-top,0px) no-repeat,
+    var(--an-safe-fill,linear-gradient(#210326,#210326)) bottom/100% env(safe-area-inset-bottom,0px) no-repeat,
+    #210326!important;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-master:has(#analysis:not([hidden])) {
+   height:calc(100dvh - 100cqw * 108 / 1039 - 45px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+ }
+}

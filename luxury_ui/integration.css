@@ -767,3 +767,68 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
   background-repeat:no-repeat!important;
  }
 }
+
+/* Preserve the approved artwork and report flow; paint only the actual
+   physical safe areas on these member surfaces. */
+@media screen and (max-width:649px) and (orientation:portrait) and (forced-colors:none) {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-dc-appearance] body {
+  background:var(--an-safe-fill) top/100% var(--dc-safe-top) no-repeat,
+    var(--an-safe-fill) bottom/100% var(--dc-safe-bottom) no-repeat,
+    linear-gradient(var(--dc-bg-top),var(--dc-bg-bottom))!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-dc-appearance] :is(.dc-pad-top,.dc-pad-bottom){
+  position:relative;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-dc-appearance] :is(.dc-pad-top,.dc-pad-bottom)::after{
+  content:"";position:absolute;inset-inline:0;background:var(--an-depth-color);pointer-events:none;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-dc-appearance] .dc-pad-top::after{
+  top:0;height:var(--dc-safe-top);
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-dc-appearance] .dc-pad-bottom::after{
+  bottom:0;height:var(--dc-safe-bottom);
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe::before,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe::after {
+  content:"";display:block;background:var(--an-depth-color);pointer-events:none;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe::before{
+  height:var(--an-safe-top);
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe::after{
+  height:var(--an-safe-bottom);
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.aneira-routines-luxe .aneira-routine-dashboard {
+  background-image:var(--an-safe-fill),var(--an-safe-fill)!important;
+  background-position:center top,center bottom!important;
+  background-size:100% var(--an-safe-top),100% var(--an-safe-bottom)!important;
+  background-repeat:no-repeat!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) {
+  background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,
+    var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,var(--an-canvas)!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-locked-goals {
+  background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,var(--an-brand)!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-locked-goals #destination{
+  background:var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat!important;
+ }
+}
+
+/* Keep Goal Overview a single continuous report, but scroll its content
+   within the same safe-area shell as the rest of Achievement. */
+@media screen and (max-width:649px) and (orientation:portrait) {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-engine:has(#page-content[data-machine=overview]) {
+  height:100dvh!important;overflow:hidden!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-engine .achievement-shell:has(#page-content[data-machine=overview]) {
+  height:100%!important;min-height:0!important;overflow:hidden!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-engine #destination:has(#page-content[data-machine=overview]) {
+  flex:1 1 0!important;min-height:0!important;overflow:hidden!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-engine #page-content[data-machine=overview] {
+  flex:1 1 0!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain;
+ }
+}

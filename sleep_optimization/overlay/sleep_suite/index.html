@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120A20"><title>Sleep &amp; Soundscapes | ANEIRA</title>
-<link rel="stylesheet" href="/static/css/sleep_suite.css?v=20261220sleep1">
+<link rel="stylesheet" href="/static/css/sleep_suite.css?v=20261221edge1">
 <script defer src="/static/js/sleep_visual_engine.js?v=20261220sleep1"></script>
 <script defer src="/static/js/sleep_audio_engine.js?v=20261220sleep1"></script>
 <script defer src="/static/js/sleep_suite_controller.js?v=20261220sleep1"></script>
@@ -13,7 +13,7 @@
    <header class="ss-topbar">
     <a class="ss-nav" href="/dashboard/">‹ Home</a>
     <div class="ss-wordmark">ANEIRA <span>· SLEEP</span></div>
-    <button id="sleepFullscreenBtn" class="ss-nav" type="button" aria-pressed="false">Expand</button>
+    <div class="ss-header-actions"><a class="ss-return-link" href="/my-account">My Account</a><button id="sleepFullscreenBtn" class="ss-nav" type="button" aria-pressed="false">Expand</button></div>
    </header>
    <section class="ss-hero" aria-live="polite">
     <span class="ss-eyebrow">THE PRIVATE SANCTUARY</span>
@@ -37,7 +37,7 @@
    </footer>
   </div>
   <aside class="ss-sheet" id="sleepSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sleepSheetTitle">
-    <div class="ss-sheet-head"><h2 id="sleepSheetTitle">Sleep Sanctuaries</h2><button id="sleepSheetClose" type="button">Done</button></div>
+    <div class="ss-sheet-head"><h2 id="sleepSheetTitle">Sleep Sanctuaries</h2><nav class="ss-sheet-returns" aria-label="Sleep Suite navigation"><a class="ss-return-link" href="/dashboard/">Home</a><a class="ss-return-link" href="/my-account">My Account</a><button id="sleepSheetClose" type="button">Done</button></nav></div>
     <div class="ss-sheet-body" id="sleepSheetBody"></div>
   </aside>
   <button id="sleepBlackoutWake" class="ss-blackout" type="button" hidden aria-label="Restore your sanctuary display">Tap to restore your sanctuary</button>
