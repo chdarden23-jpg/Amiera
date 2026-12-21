@@ -33,7 +33,7 @@ jobs:
       - name: Generate exact prerecorded cues if not committed
         run: |
           if [ ! -f rumination_engine/audio/manifest.json ]; then
-            pip install 'piper-tts==1.9.0'
+            pip install 'piper-tts==1.9.0' 'imageio-ffmpeg==0.6.0' 'mutagen==1.47.0'
             python -m piper_tts.download_voices en_GB-cori-high --data-dir /tmp
             python rumination_engine/generate_recordings.py /tmp/en_GB-cori-high.onnx
             python - <<'PY'

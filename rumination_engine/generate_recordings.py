@@ -7,6 +7,8 @@ import tempfile
 import wave
 from pathlib import Path
 from piper_tts import PiperVoice, SynthesisConfig
+import imageio_ffmpeg
+from mutagen.mp3 import MP3
 
 root=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location("acoustic_generation",root/"3_backend_router.py")
@@ -28,9 +30,9 @@ with tempfile.TemporaryDirectory() as temp:
         speed=original/desired
         assert 0.5<=speed<=2.0,(i,original,desired)
         target=out/f"{i}.mp3"
-        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(wav),
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),"-hide_banner","-loglevel","error","-y","-i",str(wav),
              "-af",f"atempo={speed:.8f},alimiter=limit=0.85","-ar","22050","-ac","1","-codec:a","libmp3lame","-b:a","48k",str(target)],check=True)
-        duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(target)],text=True))
+        duration=MP3(target).info.length
         assert abs(duration-desired)<0.2,(i,duration,desired)
         report.append({"clip":target.name,"text":text,"target_wpm":wpm,"duration_sec":round(duration,3),"target_spoken_sec":round(desired,3),"pause_after_ms":pause,"target_inflection":inflection,"target_snr_db":snr})
 (out/"manifest.json").write_text(json.dumps({"voice":"Piper en_GB-cori-high","voice_model_card":"https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/high/MODEL_CARD","recordings":report},indent=2)+"\n")
