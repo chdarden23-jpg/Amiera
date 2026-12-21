@@ -170,6 +170,14 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
         body = re.sub(rb'<div class="dc-pad-(?:top|bottom)" aria-hidden="true"></div>', b'', body)
     elif chosen in THEMES and b'class="rc-master"' in body and b'id="emotionText"' in body:
         body = _native_home_head(body, NATIVE_HOME_LINK.replace(b"dashboard-native.css", b"reality-native.css"))
+    elif chosen in THEMES and clean == "/achievement-center" and b'id="home" class="ac-v2"' in body:
+        body = _native_home_head(body, NATIVE_HOME_LINK.replace(b"dashboard-native.css", b"achievement-native.css"))
+    elif chosen in THEMES and clean in ("/interactive-journaling", "/interactive-journaling/index.html") and b'id="aneira-session-masters"' in body:
+        # Standard Sessions only; protected DV keeps its original presentation.
+        body = re.sub(rb'<link\b[^>]*href="/interactive-journaling/design/master\.css[^"]*"[^>]*>', b'', body, count=1)
+        sessions_links = NATIVE_HOME_LINK.replace(b"dashboard-native.css", b"sessions-native.css")
+        if sessions_links not in body:
+            body = HEAD.sub(lambda m: sessions_links + m.group(), body, count=1)
     elif chosen in THEMES and b'id="am-v2"' in body:
         # Keep the existing vault/print/dialog sheets and source stage stylesheet.
         # Do not apply legacy art or global coordinate adapters to this machine.
@@ -301,7 +309,7 @@ class LuxuryHTMLMiddleware:
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","return-nav.css","native.css","native-checkin.js","theme-tokens.css","dashboard-native.css","checkin-native.css","reality-native.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","return-nav.css","native.css","native-checkin.js","theme-tokens.css","dashboard-native.css","checkin-native.css","reality-native.css","achievement-native.css","sessions-native.css"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     from aneira_luxury_art import build_art

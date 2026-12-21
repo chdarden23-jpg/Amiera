@@ -5,10 +5,10 @@ body{margin:0;min-height:100dvh;background:var(--an-brand)}
 .glow,.brand-mark,.topbar-tools{display:none}
 .topbar{width:min(100%,900px);margin:auto;padding:8px 12px;text-align:center;border-bottom:1px solid var(--an-antique)}
 .topbar .brand{font:500 24px/1.2 var(--an-display);letter-spacing:.2em;text-decoration:none;color:var(--an-highlight)}
-body>main{width:min(100%,900px);margin:auto;padding:6px 10px max(12px,env(safe-area-inset-bottom));min-width:0}
+body>main{width:min(100%,900px);min-height:calc(100dvh - 46px);margin:auto;padding:6px 10px max(12px,env(safe-area-inset-bottom));min-width:0}
 .rc-return{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:0 0 8px}
 .rc-return a{flex:1 1 auto;text-align:center;padding:8px 5px;border:1px solid transparent;border-radius:8px;background:var(--an-cta) padding-box,var(--an-metal) border-box;color:var(--an-highlight);text-decoration:none;font:600 11px/1.2 var(--an-ui)}
-.rc-master{display:grid;gap:9px}
+.rc-master{display:grid;gap:9px;align-content:center;min-height:calc(100dvh - 106px)}
 .rc-master .hero{display:grid;gap:5px;margin:0;text-align:center}
 .rc-title-sr{margin:2px 0;font:600 clamp(24px,5vw,38px)/1.15 var(--an-display);color:var(--an-highlight)}
 .rc-master .rc-portrait-window{position:relative;aspect-ratio:1039/504;overflow:hidden;}
@@ -49,7 +49,7 @@ body>main{width:min(100%,900px);margin:auto;padding:6px 10px max(12px,env(safe-a
 .emotion-entry{display:grid;gap:8px}
 .rc-writing-panel{background:var(--an-paper) padding-box,var(--an-metal) border-box;border:2px solid transparent;border-radius:16px;padding:14px;color:var(--an-ink);box-shadow:var(--an-paper-shadow);display:grid;gap:8px}
 .rc-input-label{font:600 14px/1.35 var(--an-ui)}
-#emotionText{display:block;width:100%;min-height:clamp(100px,22dvh,200px);resize:vertical;background:var(--an-paper);border:1px solid var(--an-antique);border-radius:10px;padding:10px;font:400 16px/1.45 var(--an-ui);color:var(--an-ink)}
+#emotionText{display:block;width:100%;min-height:clamp(100px,30dvh,310px);resize:vertical;background:var(--an-paper);border:1px solid var(--an-antique);border-radius:10px;padding:10px;font:400 16px/1.45 var(--an-ui);color:var(--an-ink)}
 #emotionText::placeholder{color:var(--an-muted)}
 #analysis[hidden]{display:none}
 #analysis:not([hidden]){border-top:1px solid var(--an-gold);padding-top:12px;max-height:40dvh;overflow:auto;color:var(--an-ink);font:400 15px/1.5 var(--an-ui)}
@@ -60,4 +60,4 @@ body>main{width:min(100%,900px);margin:auto;padding:6px 10px max(12px,env(safe-a
 #emotionStatus{color:var(--an-highlight);font:400 13px/1.3 var(--an-ui);text-align:center}
 #emotionStatus:empty{display:none}
 :where(a,button,textarea):focus-visible{outline:2px solid var(--an-gold);outline-offset:2px}
-@media(max-height:720px){.rc-master .rc-portrait-window{max-height:100px}.rc-writing-panel{padding:10px}.rc-input-label{font-size:12px}#emotionText{min-height:95px}.topbar{padding:5px}.rc-return a{padding:6px 4px}}
+@media(max-height:720px){.rc-master{min-height:0}.rc-master .rc-portrait-window{max-height:100px}.rc-writing-panel{padding:10px}.rc-input-label{font-size:12px}#emotionText{min-height:95px}.topbar{padding:5px}.rc-return a{padding:6px 4px}}

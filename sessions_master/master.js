@@ -18,9 +18,9 @@
   const art=document.createElement("img");
   art.src=artUrl; art.alt=""; art.width=864; art.height=1536;
   const headline=document.createElement("h1");
-  headline.className="sr"; headline.textContent="Sessions Hub · Interactive Journaling";
+  headline.className=new URLSearchParams(location.search).get("via")==="dv-hub"?"sr":"sm-native-title"; headline.textContent="Sessions Hub · Interactive Journaling";
   art.addEventListener("error",()=>{art.hidden=true;headline.classList.remove("sr")});
-  hero.append(headline,art);
+  hero.append(headline);if(new URLSearchParams(location.search).get("via")==="dv-hub")hero.append(art);else art.removeAttribute("src");
   const intro=document.createElement("h2");
   intro.className="sm-hub-intro"; intro.textContent="Choose your journaling style";
   const cards=document.createElement("div");
