@@ -271,13 +271,13 @@ def similarity(a,b):
     x,y=tokens(a),tokens(b)
     return len(x&y)/len(x|y) if x|y else 1.0
 
-def validate_cards(raw,prior,legacy_similarity=similarity):
+def validate_cards(raw,prior,legacy_similarity=similarity,expected_types=TYPES):
     data=json.loads(raw)
     if not isinstance(data,dict) or set(data)!={"cards"}: raise ValueError("invalid schema")
     cards=data["cards"]
-    if not isinstance(cards,list) or len(cards)!=3: raise ValueError("invalid card count")
+    if not isinstance(cards,list) or len(cards)!=len(expected_types): raise ValueError("invalid card count")
     approved=[]
-    for kind,card in zip(TYPES,cards):
+    for kind,card in zip(expected_types,cards):
         if not isinstance(card,dict) or set(card)!={"type","text"} or card["type"]!=kind or not isinstance(card["text"],str): raise ValueError("invalid card")
         text=" ".join(card["text"].split())
         if not 35<=len(text)<=240 or not text.startswith("I am ") or re.search(r"[<>?\r\n]|\b(?:you|your|yours|yourself)\b",text,re.I): raise ValueError("invalid wording")
@@ -305,6 +305,148 @@ def provider(system,prompt,models=MACHINE_MODELS):
     candidate=(data.get("candidates") or [{}])[0]
     if candidate.get("finishReason") not in (None,"STOP"): raise ValueError("Incomplete response")
     return "".join(p.get("text","") for p in candidate.get("content",{}).get("parts",[]) if not p.get("thought"))
+
+
+# Local synthesis operates on the same three-axis plan and full validators.
+# It never exposes rejected text or lowers the acceptance criteria.
+class _LocallyCorrectedDeck(list):
+    generation_source = "python_corrected"
+
+def _local_candidate_pools(raw, inputs, plan, member_context):
+    pools={kind:[] for kind in TYPES}
+    def add(kind,text):
+        text=" ".join(text.split()).strip()
+        if text and text not in pools[kind]:
+            pools[kind].append(text)
+    # Recover structured content even if the writer wrapped it in Markdown,
+    # added metadata or returned the cards in a different order.
+    try:
+        cleaned=raw.strip()
+        if cleaned.startswith("```"):
+            cleaned=re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$","",cleaned,flags=re.I)
+        data=json.loads(cleaned)
+        items=data.get("cards",[]) if isinstance(data,dict) else data
+        if not isinstance(items,list): items=[]
+    except (ValueError,TypeError,AttributeError):
+        items=[]
+    patterns={
+        "reality": (r"^i am (?:worthy of|deserving of)\s+",r"^i deserve\s+"),
+        "mantra": (r"^i am (?:capable of|able to)\s+",r"^i can\s+"),
+        "standard": (r"^i am (?:committed to|dedicated to|devoted to)\s+",)
+    }
+    anchors={s["type"]:s["anchor"]+" " for s in plan["cards"]}
+    for item in items:
+        if not isinstance(item,dict) or not isinstance(item.get("text"),str):continue
+        kind=item.get("type")
+        if kind not in TYPES:continue
+        original=" ".join(item["text"].split()).strip()
+        if original.startswith(anchors[kind]):add(kind,original)
+        for pattern in patterns[kind]:
+            match=re.match(pattern,original,re.I)
+            if not match:continue
+            tail=original[match.end():]
+            # "able to" / "I can" require a grammatical gerund conversion;
+            # only apply known inflections, never guess from arbitrary prose.
+            if kind=="mantra" and not re.match(r"^i am capable of\s+",original,re.I):
+                inflections={"make":"making","choose":"choosing","set":"setting","build":"building",
+                             "create":"creating","learn":"learning","protect":"protecting","find":"finding",
+                             "take":"taking","trust":"trusting","recognize":"recognizing","focus":"focusing",
+                             "develop":"developing","ask":"asking","decide":"deciding","manage":"managing",
+                             "honor":"honoring","express":"expressing","accept":"accepting","plan":"planning"}
+                verb,sep,rest=tail.partition(" ")
+                if verb.casefold() not in inflections:continue
+                tail=inflections[verb.casefold()]+sep+rest
+            add(kind,anchors[kind]+tail)
+    # Compose alternatives locally only where the structured plan provides
+    # sufficient context. Arbitrary free text or approved identity/goal
+    # context must not be replaced by a generic categorical approximation.
+    if any(str(inputs.get(k,"")).strip() for k in ("feeling_text","need_text","desired_text")):
+        return pools
+    context=member_context or {}
+    if any(context.get(k) for k in ("approved_identity_entries","member_selected_goals","approved_daily_checkin")):
+        return pools
+    if (context.get("preferences") or {}).get("strength") in ("assertive","foundational"):
+        return pools
+    bridges=plan["bridges"]
+    needs=set(plan["stated_need_signals"])
+    desired=set(plan["desired_capacity_signals"])
+    feelings=set(plan["reported_feeling_signals"])
+    # Each group supplies different semantic objects for each declaration role.
+    # These are compositional fragments, not stored full affirmation decks.
+    lexicon={
+      "worth_or_validation":(
+        ("recognition of my inherent dignity","respect that does not depend on outside approval","care that acknowledges my individuality"),
+        ("recognizing the qualities that make my voice meaningful","evaluating my choices by my own values","expressing my perspective with conviction"),
+        ("upholding the personal values that define me","refusing to measure my significance by external approval","treating my contributions as meaningful")),
+      "self_direction":(
+        ("freedom to direct my own decisions","room to exercise independent judgment","respect for my capacity to choose"),
+        ("identifying the priorities that matter most","making deliberate choices based on available information","setting boundaries around competing demands"),
+        ("protecting the time needed for thoughtful decisions","taking ownership of the standards that guide my choices","maintaining limits that support independent action")),
+      "rest_or_stability":(
+        ("rest without having to prove my productivity","space for restoration and uninterrupted quiet","care that recognizes my need for recovery"),
+        ("adjusting demands to match my available energy","creating room for focused and deliberate thinking","recognizing when a pause supports clearer decisions"),
+        ("protecting opportunities for genuine rest","keeping recovery independent of completed tasks","maintaining a sustainable rhythm of effort and renewal")),
+      "connection":(
+        ("relationships grounded in mutual consideration","meaningful companionship that respects individuality","a sense of belonging without surrendering my identity"),
+        ("expressing my needs clearly in relationships","recognizing supportive behavior through consistent actions","seeking connection while retaining independent judgment"),
+        ("maintaining relationships that respect my boundaries","making space for reciprocal care and honest communication","protecting my individuality while welcoming support")),
+      "growth":(
+        ("opportunities to develop my abilities","recognition of progress that reflects sustained effort","space for exploration and meaningful achievement"),
+        ("identifying practical steps toward meaningful goals","building knowledge through consistent practice","recognizing evidence of my developing abilities"),
+        ("investing effort in skills aligned with my purpose","evaluating progress through meaningful milestones","creating opportunities to explore new possibilities")),
+    }
+    order=[]
+    def prioritize(key):
+        if key not in order:order.append(key)
+    if "rest_without_earning" in bridges:prioritize("rest_or_stability")
+    if "intact_worth" in bridges:prioritize("worth_or_validation")
+    for key in lexicon:
+        if key in needs:prioritize(key)
+    for target,key in (("agency","self_direction"),("worth_or_connection","worth_or_validation"),("rest_or_steadiness","rest_or_stability"),("growth","growth")):
+        if target in desired:prioritize(key)
+    if not order:return pools
+    endings=("", " in my everyday life", " as part of my own decisions")
+    for i,kind in enumerate(TYPES):
+        role_order=list(order)
+        if kind=="standard" and "rest_without_earning" in bridges:
+            role_order=["rest_or_stability"]+[k for k in role_order if k!="rest_or_stability"]
+        for group in role_order:
+            for phrase in lexicon[group][i]:
+                for ending in endings:
+                    add(kind,anchors[kind]+phrase+ending+".")
+    return pools
+
+def _locally_correct(raw, inputs, prior, plan, legacy_similarity, member_context):
+    pools=_local_candidate_pools(raw,inputs,plan,member_context)
+    valid={kind:[] for kind in TYPES}
+    for kind in TYPES:
+        for candidate in pools[kind]:
+            card={"type":kind,"text":candidate}
+            try:
+                # Reuse the exact per-card validators, including history and
+                # sensitive information checks, rather than duplicating them.
+                validate_cards(json.dumps({"cards":[card]}),prior,legacy_similarity,expected_types=(kind,))
+                enforce_shaping_rules([card],inputs,plan)
+            except (ValueError,TypeError,KeyError,IndexError):
+                continue
+            valid[kind].append(card)
+    # Depth-first constrained search rejects incompatible combinations early.
+    # A full deck is accepted only by the original complete-deck validators.
+    def search(chosen):
+        if len(chosen)==len(TYPES):
+            try:
+                result=validate_cards(json.dumps({"cards":chosen}),prior,legacy_similarity)
+                return _LocallyCorrectedDeck(enforce_shaping_rules(result,inputs,plan))
+            except (ValueError,TypeError,KeyError,IndexError):
+                return None
+        for card in valid[TYPES[len(chosen)]]:
+            if any(semantic_repetition(card["text"],c["text"],similarity,legacy_similarity) for c in chosen):
+                continue
+            result=search(chosen+[card])
+            if result is not None:return result
+        return None
+    return search([])
+
 
 def synthesize(inputs,prior,checkin,generate=provider,legacy_similarity=similarity,plan=None,member_context=None):
     plan=build_card_plan(inputs,checkin) if plan is None else plan
@@ -340,6 +482,7 @@ def synthesize(inputs,prior,checkin,generate=provider,legacy_similarity=similari
     feedback=[]
     rejected=False
     for attempt,model in enumerate(routes,1):
+        raw=""
         try:
             raw=provider(system,prompt,(model,)) if model else generate(system,prompt)
             cards=enforce_shaping_rules(validate_cards(raw,prior,legacy_similarity),inputs,plan)
@@ -351,6 +494,13 @@ def synthesize(inputs,prior,checkin,generate=provider,legacy_similarity=similari
             rule=str(exc)
             safe_rule=rule if rule in corrections else "format or wording"
             LOG.warning("Affirmation quality rejection: attempt=%d model=%s rule=%s",attempt,model or "injected",safe_rule)
+            # First recruit the local computational repair engine, retaining
+            # the same full quality checks and member context.
+            if model is not None:
+                corrected=_locally_correct(raw,inputs,prior,plan,legacy_similarity,member_context)
+                if corrected is not None:
+                    LOG.warning("Affirmation locally corrected: attempt=%d rule=%s",attempt,safe_rule)
+                    return corrected
             instruction=corrections.get(safe_rule,"Return valid JSON using the exact three anchors and all output requirements.")
             if instruction not in feedback:
                 feedback.append(instruction)
@@ -446,14 +596,15 @@ def install(app,root):
         cards=synthesize(data,previous,checkin,legacy_similarity=engine._jaccard,
                          plan=plan,member_context=context)
         stamp=time.time()
+        generation_source=getattr(cards,"generation_source","gemini")
         record={"id":secrets.token_hex(16),"created_at":stamp,"day":p.local_date.isoformat(),
                 "feeling_now":", ".join(data["feelings"]+[data["feeling_text"]]).strip(", "),
                 "need_now":", ".join(data["needs"]+[data["need_text"]]).strip(", "),
                 "desired_now":", ".join(data["desired"]+[data["desired_text"]]).strip(", "),
                 "inputs":data,"use_checkin":p.use_checkin,"high_activation":False,"timezone_offset":p.timezone_offset,
-                "cards":cards,"generation_source":"gemini","structure_id":"three_axis","grounding_id":"first_person",
+                "cards":cards,"generation_source":generation_source,"structure_id":"three_axis","grounding_id":"first_person",
                 "theme":"unified","lead_in":"self_authorized_standard","recalibrated_from":p.previous_id or None,"signals":{"ruleset":PLAN_VERSION,"current":plan["reported_feeling_signals"],"need":plan["stated_need_signals"],"desired":plan["desired_capacity_signals"]},"tension":None}
         with storage.connect() as conn:
             conn.execute("INSERT INTO affirmation_calibrations (id,member_id,created_at,feeling_now,need_now,payload) VALUES(?,?,?,?,?,?)",
                          (record["id"],member,stamp,engine.enc(record["feeling_now"]),engine.enc(record["need_now"]),engine.enc(json.dumps(record,ensure_ascii=False))))
-        return {"id":record["id"],"cards":cards,"generation_source":"gemini"}
+        return {"id":record["id"],"cards":cards,"generation_source":generation_source}
