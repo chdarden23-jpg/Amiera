@@ -170,6 +170,13 @@ def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
         body = re.sub(rb'<div class="dc-pad-(?:top|bottom)" aria-hidden="true"></div>', b'', body)
     elif chosen in THEMES and b'class="rc-master"' in body and b'id="emotionText"' in body:
         body = _native_home_head(body, NATIVE_HOME_LINK.replace(b"dashboard-native.css", b"reality-native.css"))
+    elif chosen in THEMES and b'id="am-v2"' in body:
+        # Keep the existing vault/print/dialog sheets and source stage stylesheet.
+        # Do not apply legacy art or global coordinate adapters to this machine.
+        affirmation_links = NATIVE_HOME_LINK.replace(
+            b'<link rel="stylesheet" href="/static/luxury/dashboard-native.css?v=20261221-source">', b'')
+        if affirmation_links not in body:
+            body = HEAD.sub(lambda m: affirmation_links + m.group(), body, count=1)
     elif LINK not in body:
         if HEAD.search(body):
             body = HEAD.sub(lambda m: LINK + m.group(), body, count=1)

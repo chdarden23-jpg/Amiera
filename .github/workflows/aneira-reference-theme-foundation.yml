@@ -35,7 +35,10 @@ jobs:
               assert not any(s and ('integration.css' in s or 'art.css' in s or 'member_home.css' in s or '/static/luxury/master.css' in s) for s in v['styles']),v
               if x['viewport'][0]<=600:
                   assert x.get('home_single_screen'),x.get('home_fit')
-          print('PASS live-markup homepage fit and all ten tool links')
+          for x in r['browser']:
+              if x.get('path') in ('/dashboard/daily-check-in','/rumination-hub/emotion-vs-logic','/affirmations'):
+                  assert x.get('http')==200 and not x.get('errors') and not x.get('overflow'),x
+          print('PASS native dashboard fit, tool links, and primary repaired routes')
           PY
       - uses: actions/upload-artifact@v4
         if: always()

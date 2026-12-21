@@ -72,7 +72,7 @@ def install_affirmation_machine_v2(root, app=None, verify_live=None, *, source_r
     temporary.write_text(page, encoding="utf-8")
     temporary.replace(path)
     (public / "release-ready.json").write_text(
-        json.dumps({"active": True, "source": "five owner-approved unmodified PNGs"}),
+        json.dumps({"active": True, "source": "native CSS stages; archived original approved PNGs retained"}),
         encoding="utf-8",
     )
     LOG.info("Owner-approved five-screen presentation activated; original intelligence retained")
