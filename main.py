@@ -214,6 +214,8 @@ def _start_aneira():
     _aneira_install_betrayal_recovery(mod.app, mod.storage, mod.membership, root, approved_name='Betrayal Recovery', admin_only=True)
     from aneira_member_account import install_account
     install_account(mod)
+    from aneira_education_narration import install_education_narration
+    install_education_narration(mod)
     from aneira_unified_affirmations import install as _install_unified_affirmations
     _install_unified_affirmations(mod.app, root)
     from aneira_private_diary_chamber import install_access
