@@ -63,7 +63,7 @@ with tempfile.TemporaryDirectory() as tmp:
             try:
                 for theme in ("botanical","amethyst"):
                   mod.storage.save(uid,"member_account_profile","global_theme",{"theme":theme})
-                  for width,height in ((320,568),(375,667),(390,844),(430,932),(768,1024),(1280,800)):
+                  for width,height in ((320,568),(375,667),(390,844),(430,932),(768,1024),(1280,800),(812,375)):
                     context=browser.new_context(viewport={"width":width,"height":height})
                     context.add_cookies([{"name":"aneira_session","value":token,"url":base}])
                     page=context.new_page()
