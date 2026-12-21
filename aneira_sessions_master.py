@@ -19,8 +19,8 @@ def install_sessions_master(root: Path) -> None:
     # the new visual controls alongside them, using the same existing IDs and handlers.
     html=root/'interactive_journal.html'
     page=html.read_text()
-    link='<link rel="stylesheet" href="/interactive-journaling/design/master.css?v=hub-responsive-1">'
-    page=_replace(page,'</head>',link+'<script defer src="/interactive-journaling/design/master.js?v=hub-responsive-1"></script>\n</head>')
+    link='<link rel="stylesheet" href="/interactive-journaling/design/master.css?v=hub-responsive-2">'
+    page=_replace(page,'</head>',link+'<script defer src="/interactive-journaling/design/master.js?v=hub-responsive-2"></script>\n</head>')
     page=_replace(page,'>← Core Tools</a>','>Home</a>')
     page=_replace(page,'aria-controls="history-panel">Sessions</button>','aria-controls="history-panel">Journal History</button>')
     page=_replace(page,'</main>',(assets/'controls.html').read_text()+'\n</main>')

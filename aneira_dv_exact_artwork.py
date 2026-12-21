@@ -12,11 +12,11 @@ WIDTH, HEIGHT, TOP, ART_HEIGHT = 709, 1536, 214, 1031
 ZONES = (
     ("Assessments — Start Here", "/assessments/", (32, 554, 677, 730)),
     ("Education Center", "/education/", (32, 746, 348, 873)),
-    ("Journal Atelier", "/journal-studio/", (361, 746, 677, 873)),
-    ("Guided Journaling", "/interactive-journaling", (32, 884, 348, 1013)),
+    ("Journal Atelier", "/journal-studio/?via=dv-hub", (361, 746, 677, 873)),
+    ("Guided Journaling", "/interactive-journaling?via=dv-hub", (32, 884, 348, 1013)),
     ("Emotion-Led Interactives", "/emotions/", (361, 884, 677, 1013)),
-    ("Interactive Affirmations", "/recovery-studio/affirmations/", (32, 1025, 348, 1152)),
-    ("I Feel Triggered", "/recovery-studio/triggered", (361, 1025, 677, 1152)),
+    ("Interactive Affirmations", "/recovery-studio/affirmations/?via=dv-hub", (32, 1025, 348, 1152)),
+    ("I Feel Triggered", "/recovery-studio/triggered?via=dv-hub", (361, 1025, 677, 1152)),
 )
 EXIT = ('<a class="dv-x-exit" href="https://www.google.com/" rel="noreferrer" '
         'title="Leave this website. This does not clear browser history.">Quick Exit</a>')
@@ -90,10 +90,39 @@ def _install_dv_assessment_pair_fit(root):
             f'<script defer src="{prefix}js?v={js}"></script></head>', 1), encoding="utf-8")
 
 
+def _install_dv_triggered_fit(root):
+    root = Path(root)
+    folder = root / "dv-hub"
+    page = root / "aneira_triggered" / "index.html"
+    markup = page.read_text(encoding="utf-8")
+    if '/dv-hub/triggered-phone.css' in markup:
+        return
+    if markup.count("</head>") != 1 or 'data-aneira-layout="aneira-triggered-index"' not in markup:
+        raise RuntimeError("Triggered entry structure changed")
+    assets = {kind: (SOURCE / f"triggered-phone.{kind}").read_bytes()
+              for kind in ("css", "js")}
+    for kind, content in assets.items():
+        (folder / f"triggered-phone.{kind}").write_bytes(content)
+    css, js = (sha256(assets[kind]).hexdigest()[:12] for kind in ("css", "js"))
+    page.write_text(markup.replace("</head>",
+        f'<link rel="stylesheet" href="/dv-hub/triggered-phone.css?v={css}">'
+        f'<script defer src="/dv-hub/triggered-phone.js?v={js}"></script></head>',
+        1), encoding="utf-8")
+
+
 def install_dv_exact_artwork(root):
     _install_assessment_mobile_layout(root)
     _install_integrated_assessment_fit(root)
     _install_dv_assessment_pair_fit(root)
+    _install_dv_triggered_fit(root)
+    from aneira_dv_affirm_journal_phone import install_dv_affirm_journal_phone
+    install_dv_affirm_journal_phone(root)
+    from aneira_dv_reports_mobile import install_dv_reports_mobile
+    install_dv_reports_mobile(root)
+    from aneira_education_phone import install_education_phone
+    install_education_phone(root)
+    from aneira_dv_emotional_mobile import install_emotions_mobile
+    install_emotions_mobile(root)
     hub_dir = Path(root) / "dv-hub"
     page = hub_dir / "index.html"
     markup = page.read_text(encoding="utf-8")
