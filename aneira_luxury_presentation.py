@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from shutil import copy2, copytree
 from starlette.requests import Request
-from aneira_return_navigation import decorate_return_navigation
+from aneira_return_navigation import decorate_return_navigation, nav_destination
 from starlette.concurrency import run_in_threadpool
 
 LOG = logging.getLogger(__name__)
@@ -69,7 +69,7 @@ def page_mode(path, body):
     # or control overrides: their native selector audit is still required.
     return "legacy"
 
-def decorate_html(body: bytes, path: str, theme: str) -> bytes:
+def decorate_html(body: bytes, path: str, theme: str, query: str = "") -> bytes:
     match = HTML.search(body)
     end = HEAD.search(body)
     # The two original organization forms are full documents that omit optional
@@ -86,6 +86,9 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     if not end and not org_form:
         return body
     mode = page_mode(path, body)
+    destination = nav_destination(path, query)
+    if destination and destination[2] == "dv-sessions":
+        mode = "specialized"
     theme = theme if theme in THEMES else "botanical"
     # Specialized tools retain their original colors irrespective of selection.
     chosen = "protected" if mode == "specialized" else theme
@@ -243,7 +246,7 @@ class LuxuryHTMLMiddleware:
                         theme = await run_in_threadpool(load_global_theme, self.storage, user)
             except Exception:
                 LOG.warning("Global appearance could not be loaded; using default")
-            body = decorate_html(original, path, theme)
+            body = decorate_html(original, path, theme, scope.get("query_string", b"").decode("latin-1"))
             body = decorate_return_navigation(body, path, scope.get("query_string", b"").decode("latin-1"),
                                               signed_in=user is not None)
             body = decorate_support_mobile(body, path)
