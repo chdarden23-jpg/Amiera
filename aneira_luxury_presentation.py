@@ -12,10 +12,27 @@ from starlette.concurrency import run_in_threadpool
 
 LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
-THEMES = frozenset(("botanical", "amethyst"))
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261220-approved-restore">'
+THEME_EDGE_COLORS = {"botanical": b"#102D27", "amethyst": b"#210B35"}
+THEMES = frozenset(THEME_EDGE_COLORS)
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261221-theme-edges">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
+ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
+THEME_COLOR_META = re.compile(
+    rb"""<meta\b(?=[^>]*\sname\s*=\s*(?:"theme-color"|'theme-color'|theme-color(?=\s|/?>)))[^>]*>""",
+    re.I,
+)
+HEAD_TOKENS = re.compile(
+    rb"<!--.*?-->|<(script|style|template)\b[^>]*>.*?</\1\s*>|<meta\b[^>]*>",
+    re.I | re.S,
+)
+
+def _remove_chrome_meta(head):
+    return HEAD_TOKENS.sub(
+        lambda tag: b"" if THEME_COLOR_META.fullmatch(tag.group()) else tag.group(),
+        head,
+    )
+
 THEME_ATTR = re.compile(rb'\sdata-aneira-(?:theme|mode|surface)="[^"]*"', re.I)
 PROTECTED = ("/grief-hub", "/dv-hub", "/assessments", "/education", "/emotions", "/rcdi", "/ipsd", "/integrated-assessment", "/aneira-triggered", "/i-feel-triggered", "/recovery-studio/triggered", "/recovery-studio/affirmations", "/journal-studio")
 IMMERSIVE = ("/breathing-bubble", "/sleep-suite", "/rumination", "/rumination-hub", "/cognitive-shuffle", "/emotion-vs-logic", "/reality-check", "/recovery-studio/sleep-breathing-suite")
@@ -89,14 +106,11 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     if chosen in THEMES and clean in ("/dashboard", "/app") and b"mh-exact-home" in body and b"data-aneira-account-view" not in tag:
         meta = re.compile(rb"<meta\b[^>]*>", re.I)
         viewport_name = re.compile(rb"\bname\s*=\s*(['\"])viewport\1", re.I)
-        color_name = re.compile(rb"\bname\s*=\s*(['\"])theme-color\1", re.I)
         content_attr = re.compile(rb"(\bcontent\s*=\s*)(['\"])(.*?)\2", re.I)
         found_viewport = False
         def home_meta(m):
             nonlocal found_viewport
             value = m.group()
-            if color_name.search(value):
-                return b""
             if viewport_name.search(value):
                 attr = content_attr.search(value)
                 if attr:
@@ -107,23 +121,9 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
                     return value[:attr.start(3)] + new_content + value[attr.end(3):]
             return value
         body = meta.sub(home_meta, body)
-        chrome = b"#102D27" if chosen == "botanical" else b"#210B35"
-        additions = b'<meta name="theme-color" content="' + chrome + b'">'
         if not found_viewport:
-            additions += b'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-        body = HEAD.sub(lambda m: additions + m.group(), body, count=1)
-    # Set the browser chrome to the same depth color as the Machine's margins.
-    # Do not modify its approved viewport directives or any other route.
-    if chosen in THEMES and clean == "/rumination-hub/acoustic" and b'data-acoustic-hypnosis="luxury"' in body:
-        body = re.sub(rb"""<meta\b(?=[^>]*\bname\s*=\s*['"]theme-color['"])[^>]*>""", b"", body, flags=re.I)
-        chrome = b"#102D27" if chosen == "botanical" else b"#210B35"
-        body = HEAD.sub(lambda m: b'<meta name="theme-color" content="' + chrome + b'">' + m.group(), body, count=1)
-    if chosen in THEMES and clean == "/affirmations" and b'id="am-v2"' in body:
-        body = re.sub(rb"""<meta\b(?=[^>]*\bname\s*=\s*['"]theme-color['"])[^>]*>""",
-                      b"", body, flags=re.I)
-        chrome = b"#102D27" if chosen == "botanical" else b"#210B35"
-        additions = b'<meta name="theme-color" content="' + chrome + b'">'
-        body = HEAD.sub(lambda m: additions + m.group(), body, count=1)
+            additions = b'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+            body = HEAD.sub(lambda m: additions + m.group(), body, count=1)
     if chosen in THEMES and b'aneira-luxe-diary' in body:
         for name in ("cover","open-book"):
             original=f'/dashboard/aneira-diary-assets/approved-{name}.jpg'.encode()
@@ -139,6 +139,22 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
             closing = re.search(rb"</body\s*>|</html\s*>", body, re.I)
             offset = closing.start() if closing else len(body)
             body = body[:offset] + LINK + body[offset:]
+    # Keep browser/system chrome aligned on every themed document. Never
+    # override a protected hub, change the viewport, or edit its body/content.
+    if chosen in THEMES:
+        chrome = b'<meta name="theme-color" content="' + THEME_EDGE_COLORS[chosen] + b'">'
+        head_end = HEAD.search(body)
+        if head_end:
+            prefix_bytes = body[:head_end.start()]
+            # Only parse the head: application markup and JS literals stay intact.
+            body = _remove_chrome_meta(prefix_bytes) + chrome + body[head_end.start():]
+        elif org_form:
+            # The two organization documents rely on the HTML implicit head.
+            root_end = HTML.search(body).end()
+            first_body = ORG_BODY_START.search(body, root_end)
+            implicit_head_end = first_body.start() if first_body else root_end
+            body = (body[:root_end] + chrome + _remove_chrome_meta(body[root_end:implicit_head_end])
+                    + body[implicit_head_end:])
     return body
 
 class LuxuryHTMLMiddleware:

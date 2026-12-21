@@ -345,13 +345,20 @@
   const preferences = $('preferences-form');
   preferences.querySelector('button').disabled = true;
   let preferenceData;
+  function paintGlobalTheme(theme) {
+    const root = document.documentElement;
+    root.dataset.aneiraTheme = theme === 'amethyst' ? 'amethyst' : 'botanical';
+    const chrome = document.querySelector('meta[name="theme-color"]');
+    const edge = getComputedStyle(root).getPropertyValue('--an-depth-color').trim();
+    if (chrome && /^#[0-9a-f]{6}$/i.test(edge)) chrome.content = edge;
+  }
   function fillPreferences(value) {
     preferenceData = value;
     preferences.elements.theme.value = value.theme === 'contrast' ? 'contrast' : 'classic';
     $('account').dataset.theme = preferences.elements.theme.value;
     const globalTheme = value.global_theme === 'amethyst' ? 'amethyst' : 'botanical';
     preferences.elements.global_theme.value = globalTheme;
-    document.documentElement.dataset.aneiraTheme = globalTheme;
+    paintGlobalTheme(globalTheme);
     if (value.voice_preferences_supported === true) {
       $('voice-preferences').hidden = false;
       preferences.elements.voice_enabled.checked = value.voice_enabled === true;
@@ -371,7 +378,7 @@
     }
   }
   preferences.addEventListener('change', event => {
-    if (event.target.name === 'global_theme') document.documentElement.dataset.aneiraTheme = event.target.value;
+    if (event.target.name === 'global_theme') paintGlobalTheme(event.target.value);
   });
   const prefsLoad = api('preferences').then(value => {
     fillPreferences(value); return value;

@@ -60,11 +60,39 @@ def test_public_lotus_does_not_turn_marketing_into_immersive_mode():
     assert b'data-aneira-mode="public"' in decorate_html(landing,"/","amethyst")
 
 def test_organization_documents_with_omitted_optional_tags():
-    fragment=b'<!doctype html><meta charset="utf-8"><title>Enrollment</title><style>body{color:#fff}</style><main><form id="org"><input name="code"></form></main><script src="/static/org.js"></script>'
+    fragment=b'<!doctype html><meta charset="utf-8"><meta name="theme-color" content="#2D1E3E"><title>Enrollment</title><style>body{color:#fff}</style><main><form id="org"><input name="code"></form></main><script src="/static/org.js"></script>'
     for path in ("/organizations/admin","/organizations/enroll"):
         result=decorate_html(fragment,path,"amethyst")
         assert b'data-aneira-theme="amethyst"' in result
         assert b'/static/luxury/master.css' in result
         assert b'<form id="org"><input name="code"></form>' in result
+        assert result.count(b'name="theme-color"') == 1
+        assert b'<meta name="theme-color" content="#210B35">' in result
         assert b'<script src="/static/org.js"></script>' in result
         assert result==decorate_html(result,path,"amethyst")
+
+def test_sitewide_browser_chrome_follows_member_theme_without_edits_to_hubs():
+    base = (
+        b'<!doctype html><html><head>'
+        b'<meta name=theme-color media="(prefers-color-scheme: dark)" content="#111">'
+        b'<meta content="#aaa" NAME="theme-color">'
+        b'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+        b'<script>const fixture=\'<meta name="theme-color" content="#123">\';</script>'
+        b'</head><body><main>Approved artwork and controls</main></body></html>'
+    )
+    script = b'<script>const fixture=\'<meta name="theme-color" content="#123">\';</script>'
+    viewport = b'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+    for route in ("/my-account", "/achievement-center", "/breathing-bubble", "/sleep-suite",
+                  "/daily-routines", "/dashboard/daily-check-in", "/interactive-journaling",
+                  "/rumination-hub", "/", "/contact"):
+        for theme, color in (("botanical", b"#102D27"),("amethyst", b"#210B35")):
+            decorated = decorate_html(base, route, theme)
+            assert decorated == decorate_html(decorated, route, theme)
+            assert script in decorated and viewport in decorated
+            assert b'<meta name="theme-color" content="' + color + b'">' in decorated
+            assert b'<meta name=theme-color ' not in decorated and b'NAME="theme-color"' not in decorated
+            assert b'<main>Approved artwork and controls</main>' in decorated
+    for route in ("/dv-hub/", "/grief-hub", "/education/module01", "/integrated-assessment/"):
+        rendered = decorate_html(base, route, "amethyst")
+        assert b'name=theme-color media=' in rendered and b'NAME="theme-color"' in rendered
+        assert b"#210B35" not in rendered and b"#102D27" not in rendered
