@@ -30,45 +30,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt playwright
-      - name: Generate revised induction recording on isolated branch
-        if: github.ref == 'refs/heads/fix/hypnosis-remove-shuffle-words'
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          manifest=json.loads(Path("rumination_engine/audio/manifest.json").read_text())
-          Path("/tmp/needs_hypnosis_recording").write_text("yes" if "Picture each object" in manifest["recordings"][2]["text"] else "no")
-          PY
-          if [ "$(cat /tmp/needs_hypnosis_recording)" = yes ]; then
-            pip install 'piper-tts==1.9.0' 'imageio-ffmpeg==0.6.0' 'mutagen==1.47.0'
-            python -m piper_tts.download_voices en_GB-cori-high --data-dir /tmp
-            cp rumination_engine/audio/manifest.json /tmp/prior-manifest.json
-            for n in 1 2 4 5; do cp "rumination_engine/audio/$n.mp3" "/tmp/$n.mp3"; done
-            python rumination_engine/generate_recordings.py /tmp/en_GB-cori-high.onnx
-            for n in 1 2 4 5; do cp "/tmp/$n.mp3" "rumination_engine/audio/$n.mp3"; done
-            python - <<'PY'
-          import json,base64
-          from pathlib import Path
-          p=Path("rumination_engine/audio")
-          old=json.loads(Path("/tmp/prior-manifest.json").read_text())
-          new=json.loads((p/"manifest.json").read_text())
-          old["recordings"][2]=new["recordings"][2]
-          (p/"manifest.json").write_text(json.dumps(old,indent=2)+"\n")
-          for name in ("3.mp3","manifest.json"):
-              encoded=base64.b64encode((p/name).read_bytes()).decode()
-              for offset in range(0,len(encoded),3000):
-                  print("HYPNOSIS_ASSET|"+name+"|"+str(offset)+"|"+encoded[offset:offset+3000])
-          PY
-          fi
       - name: Verify committed prerecorded cue inventory
         run: |
           python - <<'PY'
-          import json
+          import json,importlib.util,sys
           from pathlib import Path
           p=Path("rumination_engine/audio")
           assert {x.name for x in p.iterdir()}=={"1.mp3","2.mp3","3.mp3","4.mp3","5.mp3","manifest.json"}
           data=json.loads((p/"manifest.json").read_text())
           assert len(data["recordings"])==5
+          spec=importlib.util.spec_from_file_location("cue_manifest_check","rumination_engine/3_backend_router.py")
+          mod=importlib.util.module_from_spec(spec);sys.modules[spec.name]=mod;spec.loader.exec_module(mod)
+          assert [r["text"] for r in data["recordings"]]==[c[1] for c in mod.CUES]
           assert "Picture each object" not in data["recordings"][2]["text"]
           for clip in data["recordings"]:
               assert (p/clip["clip"]).stat().st_size>1000
