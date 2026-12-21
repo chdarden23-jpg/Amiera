@@ -1,17 +1,15 @@
 name: ANEIRA Education voice recordings
 on:
-  push:
-    branches: [render/dv-education-aneira-voice]
-    paths:
-      - '.github/workflows/aneira-education-voice-pack.yml'
-      - 'tools/render_education_narration.py'
-      - 'tools/education_narration/**'
+  pull_request:
+    types: [opened, synchronize]
+    branches: [aneira-postgres-migration]
 permissions:
   contents: read
 jobs:
   render:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'render/dv-education-aneira-voice' && github.event.pull_request.user.login != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       max-parallel: 12
@@ -19,6 +17,8 @@ jobs:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -57,6 +57,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -66,7 +68,7 @@ jobs:
           path: sealed-shards
       - name: Stage only the encrypted pack on the dedicated release branch
         run: |
-          test "$GITHUB_REF" = 'refs/heads/render/dv-education-aneira-voice'
+          test "$GITHUB_HEAD_REF" = 'render/dv-education-aneira-voice'
           python tools/education_narration/combine_pack.py sealed-shards education_narration_audio
           test -z "$(find education_narration_audio -name '*.mp3' -print -quit)"
           git add education_narration_audio
