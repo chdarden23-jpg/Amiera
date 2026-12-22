@@ -7,7 +7,7 @@
  --an-native-header:var(--an-gold-wave),var(--an-header-surface);
  --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
 }
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,.ss-chrome>.topbar,.ss-chrome>header,body:has(#panel-shuffle)>.topbar){
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,.ss-chrome>.topbar,.ss-chrome>header,body:has(#panel-shuffle)>.topbar){
  background:var(--an-native-header)!important;border-color:var(--an-champagne)!important;
  box-shadow:var(--an-chrome-shadow)!important;
 }
@@ -155,7 +155,15 @@ html[data-aneira-theme=amethyst],.an-theme-preview[data-theme=amethyst]{
  --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#F0E8F2 100%);
  --an-depth-color:#210B35;
 }
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]),.an-theme-preview{
+html[data-aneira-theme=charcoal],.an-theme-preview[data-theme=charcoal]{
+ --an-brand:radial-gradient(ellipse at 13% -8%,#A3A3AA5C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#66666E59,transparent 65%),linear-gradient(145deg,#26262A 0%,#38383E 30%,#44444B 48%,#26262A 74%,#525258 100%);
+ --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#A3A3AA52,transparent 58%),radial-gradient(ellipse at 92% 110%,#41414894,transparent 59%),linear-gradient(156deg,#525258 0%,#38383E 32%,#26262A 66%,#38383E 89%,#525258 100%);
+ --an-cta:linear-gradient(172deg,#DDD7CE20 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#85858D22,transparent 56%),linear-gradient(162deg,#606067 0%,#414148 35%,#303036 72%,#414148 100%);
+ --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#DDD7CE57,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#ECEAE6 100%);
+ --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#ECEAE6 100%);
+ --an-depth-color:#26262A;
+}
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]),.an-theme-preview{
  --an-metal:linear-gradient(128deg,#825723 0%,#C5A059 10%,#FFF0C4 20%,#F3D89F 25%,#A77D42 39%,#D9C5A1 51%,#FFF0C4 57%,#B78A47 73%,#E8CC92 86%,#8D612D 100%);
  --an-dark-shadow:inset 0 1px 0 #FFF0C477,inset 0 -2px 2px #0004,inset 1px 0 #FFF0C41A,0 3px 5px #0003,0 9px 18px #0003;
  --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C440,0 3px 6px #00000012,0 8px 16px #00000012;
@@ -541,12 +549,12 @@ html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionSta
 /* Owner-approved Botanical homepage correction: reuse the original plaque
    artwork and the existing champagne support-card surface. Geometry untouched. */
 @media screen {
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation {
   background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation>.mh-mobile-band {visibility:visible!important}
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation::before,
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation::after {content:none!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation>.mh-mobile-band {visibility:visible!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation::before,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation::after {content:none!important}
  html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-daily [data-home-tool]::before {
   --mh-surface:url("/static/member-home/garamond-master/pieces/grief.webp");
   background:none!important;border:solid transparent!important;
@@ -562,14 +570,14 @@ html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionSta
 
 /* Explicit daily-card override: outrank the two :not() core-card selectors. */
 @media screen {
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement])::before {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement])::before {
   background:none!important;border:solid transparent!important;border-radius:0!important;
   border-image:url("/static/member-home/garamond-master/pieces/grief.webp") 52 fill stretch!important;
   border-image-width:clamp(15px,4.7cqw,30px)!important;
   box-shadow:none!important;filter:drop-shadow(0 .35cqw .45cqw #68362048)!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy,
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy :is(strong,span) {color:var(--an-forest)!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy :is(strong,span) {color:var(--an-forest)!important}
 }
 html[data-aneira-surface=landing] {
  --an-sales-glow:radial-gradient(ellipse at 15% 0%,#fff0c44d,transparent 48%),radial-gradient(ellipse at 90% 45%,#ffffff19,transparent 58%),var(--an-brand);
@@ -681,10 +689,10 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
 /* Unfinished exterior canvas only. Preserve intentional reading/writing
    surfaces, protected specialized palettes and immersive scene backgrounds. */
 @media screen{
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]):is([data-aneira-mode=native],[data-aneira-mode=legacy],[data-aneira-mode=public]){
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]):is([data-aneira-mode=native],[data-aneira-mode=legacy],[data-aneira-mode=public]){
   min-height:100%;background:var(--an-brand)!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]):is([data-aneira-mode=native],[data-aneira-mode=legacy]) body:not(.am-body):not(:has(#dc-locked,.am-scene,.rc-master,.ss-chrome,.bb-stage,.sm-sheet)){
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]):is([data-aneira-mode=native],[data-aneira-mode=legacy]) body:not(.am-body):not(:has(#dc-locked,.am-scene,.rc-master,.ss-chrome,.bb-stage,.sm-sheet)){
   min-height:100dvh;background-color:var(--an-ivory)!important;
  }
 }
@@ -711,7 +719,7 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
    padding that these layouts already reserve; never cover live controls,
    expand the viewport, or repaint a protected hub or a scene canvas. */
 @media screen and (forced-colors:none) {
- html[data-aneira-mode]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]){
+ html[data-aneira-mode]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]){
   --an-safe-fill:linear-gradient(var(--an-depth-color),var(--an-depth-color));
   --an-safe-top:env(safe-area-inset-top,0px);
   --an-safe-bottom:env(safe-area-inset-bottom,0px);
@@ -720,7 +728,7 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
   /* Transparent document gutters and overscroll, underneath the existing images. */
   background-color:var(--an-depth-color)!important;
  }
- html[data-aneira-luxury=account]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body{
+ html[data-aneira-luxury=account]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body{
   /* My Account already reserves these insets on its centered content. */
   background:
    var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,
@@ -731,35 +739,35 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
   background-color:var(--an-depth-color)!important;
  }
  @media (max-width:600px) and (orientation:portrait){
-  html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home{
+  html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home{
    /* The approved content plane is unchanged; only its outer inset fill changes. */
    background:var(--an-canvas) content-box,var(--an-depth-color) border-box!important;
    background-clip:content-box,content-box,content-box,border-box!important;
   }
  }
  @media (max-width:649px) and (orientation:portrait){
-  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.ac-home-v2 .achievement-shell{
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.ac-home-v2 .achievement-shell{
    background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,var(--an-canvas)!important;
   }
-  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.ac-home-v2 #home.ac-v2{
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.ac-home-v2 #home.ac-v2{
    background:var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,var(--an-canvas)!important;
   }
  }
  @media (max-width:600px){
-  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.aneira-routines-luxe .aneira-routine-dashboard{
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.aneira-routines-luxe .aneira-routine-dashboard{
    background-image:var(--an-safe-fill)!important;
    background-position:center bottom!important;
    background-size:100% var(--an-safe-bottom)!important;
    background-repeat:no-repeat!important;
   }
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.breathing-hub{
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.breathing-hub{
   /* Tall phones can leave the document padding below the breathing shell. */
   background:
    var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,
    radial-gradient(ellipse 74% 66% at 49% 38%,#48194d 0%,#310f3d 52%,#1d092b 100%)!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.breathing-hub .bb-shell{
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.breathing-hub .bb-shell{
   /* The bottom reserved padding is outside the artwork and sound controls. */
   background-image:var(--an-safe-fill)!important;
   background-position:center bottom!important;

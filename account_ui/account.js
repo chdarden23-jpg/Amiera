@@ -347,7 +347,7 @@
   let preferenceData;
   function paintGlobalTheme(theme) {
     const root = document.documentElement;
-    root.dataset.aneiraTheme = theme === 'amethyst' ? 'amethyst' : 'botanical';
+    root.dataset.aneiraTheme = ['botanical','amethyst','charcoal'].includes(theme) ? theme : 'botanical';
     const chrome = document.querySelector('meta[name="theme-color"]');
     const edge = getComputedStyle(root).getPropertyValue('--an-depth-color').trim();
     if (chrome && /^#[0-9a-f]{6}$/i.test(edge)) chrome.content = edge;
@@ -356,9 +356,10 @@
     preferenceData = value;
     preferences.elements.theme.value = value.theme === 'contrast' ? 'contrast' : 'classic';
     $('account').dataset.theme = preferences.elements.theme.value;
-    const globalTheme = value.global_theme === 'amethyst' ? 'amethyst' : 'botanical';
+    const globalTheme = ['botanical','amethyst','charcoal'].includes(value.global_theme) ? value.global_theme : 'botanical';
     preferences.elements.global_theme.value = globalTheme;
     paintGlobalTheme(globalTheme);
+    $("appearance").disabled = false;
     if (value.voice_preferences_supported === true) {
       $('voice-preferences').hidden = false;
       preferences.elements.voice_enabled.checked = value.voice_enabled === true;
@@ -377,8 +378,22 @@
       $('conversation-preferences').hidden = false;
     }
   }
-  preferences.addEventListener('change', event => {
-    if (event.target.name === 'global_theme') paintGlobalTheme(event.target.value);
+  let themePending = Promise.resolve();
+  $("appearance").addEventListener('change', event => {
+    if (event.target.name !== 'global_theme') return;
+    const picker = $("appearance"), value = event.target.value;
+    const prior = preferenceData?.global_theme || document.documentElement.dataset.aneiraTheme;
+    picker.disabled = true;
+    themePending = api('preferences','PATCH',{global_theme:value}).then(saved => {
+      preferenceData = {...preferenceData, global_theme:saved.global_theme};
+      preferences.elements.global_theme.value = saved.global_theme;
+      paintGlobalTheme(saved.global_theme);
+      $("theme-status").textContent = 'Color saved.';
+    }).catch(error => {
+      preferences.elements.global_theme.value = prior;
+      paintGlobalTheme(prior);
+      $("theme-status").textContent = error.message || 'Color could not be saved.';
+    }).finally(() => {picker.disabled = false;});
   });
   const prefsLoad = api('preferences').then(value => {
     fillPreferences(value); return value;
@@ -390,6 +405,7 @@
   preferences.addEventListener('submit', event => {
     event.preventDefault();
     run(preferences,event.submitter,async () => {
+      await themePending;
       const payload = {theme:preferences.elements.theme.value, global_theme:preferences.elements.global_theme.value};
       if (!$('voice-preferences').hidden) {
         payload.voice_enabled = preferences.elements.voice_enabled.checked;
