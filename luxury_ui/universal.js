@@ -11,7 +11,7 @@
   // Approved short-screen isolation: retain original native navigation and
   // full legacy workspace on the exact unresolved compact configurations.
   // This occurs before any retirement, DOM relocation, or frame insertion.
-  const shortNative = new Set(["/dashboard", "/app", "/assessments", "/rcdi", "/ipsd", "/rumination-hub/acoustic", "/breathing-bubble", "/breathing", "/interactive-journaling", "/journal-studio", "/recovery-studio/triggered", "/rumination-hub/emotion-vs-logic", "/emotion-vs-logic", "/emotion-versus-logic", "/disengagement-chamber", "/emotions"]);
+  const shortNative = new Set(["/dashboard", "/app", "/assessments", "/rcdi", "/ipsd", "/rumination-hub/acoustic", "/breathing-bubble", "/breathing", "/interactive-journaling", "/journal-studio", "/recovery-studio", "/recovery-studio/index.html", "/recovery-studio/triggered", "/rumination-hub/emotion-vs-logic", "/emotion-vs-logic", "/emotion-versus-logic", "/disengagement-chamber", "/emotions"]);
   const shortViewport = matchMedia("(max-width:359px) and (max-height:620px) and (orientation:portrait)");
   if (shortNative.has(path) && shortViewport.matches) {
     html.dataset.anNativeShort="1";
