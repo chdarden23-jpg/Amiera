@@ -40,8 +40,8 @@ html[data-an-ready="1"] #an-universal-footer {
    the gilded wordmark and lotus. Only the legacy baked navigation text
    was cleared; live navigation is composited over the original surface. */
 html[data-an-ready="1"] {
-  --an-frame-header-art:url("/static/luxury/frame/header-amethyst.webp");
-  --an-frame-footer-art:url("/static/luxury/frame/footer-amethyst.webp");
+  --an-frame-header-art:url("/static/luxury/frame/header-amethyst-purple.webp");
+  --an-frame-footer-art:url("/static/luxury/frame/footer-amethyst-purple.webp");
 }
 html[data-an-ready="1"][data-aneira-theme="botanical"] {
   --an-frame-header-art:url("/static/luxury/frame/header-botanical.webp");

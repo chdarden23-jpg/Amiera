@@ -18,7 +18,7 @@ UI = Path(__file__).with_name("luxury_ui")
 THEME_EDGE_COLORS = {"botanical": b"#102D27", "amethyst": b"#210B35", "charcoal": b"#26262A"}
 THEMES = frozenset(THEME_EDGE_COLORS)
 PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261222-charcoal">'
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261222-frame"><script defer src="/static/luxury/universal.js?v=20261222-viewport-geometry"></script>'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261222-amethyst-color"><script defer src="/static/luxury/universal.js?v=20261222-viewport-geometry"></script>'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -305,6 +305,50 @@ class LuxuryHTMLMiddleware:
         adjusted["extensions"] = {k:v for k,v in scope.get("extensions",{}).items() if k != "http.response.pathsend"}
         await self.app(adjusted, receive, forward)
 
+def _correct_amethyst_frame(source, destination):
+    """Chromatic derivative only: preserve frame pixels outside rose hues,
+    alpha, intrinsic dimensions, ornamental gold and all original geometry."""
+    import numpy as np
+    from PIL import Image
+    from aneira_luxury_art import THEMES as ART_THEMES
+
+    with Image.open(source) as opened:
+        rgba = opened.convert("RGBA")
+        original = np.array(rgba)
+        hsv = np.array(rgba.convert("RGB").convert("HSV"))
+        hue = hsv[..., 0].astype(np.float32) * (360 / 255)
+        saturation = hsv[..., 1].astype(np.float32) / 255
+        value = hsv[..., 2].astype(np.float32) / 255
+        # Affect only violet-to-red/blush pixels, with a smooth edge.
+        # The existing gold and champagne hues (yellow/orange) are untouched.
+        def smooth(x):
+            x = np.clip(x, 0, 1)
+            return x * x * (3 - 2 * x)
+
+        weight = np.maximum(smooth((hue - 278) / 12),
+                            np.where(hue <= 12, smooth((12 - hue) / 8), 0))
+        weight *= smooth((saturation - .01) / .04)
+        target_hue, target_saturation = ART_THEMES["amethyst"]
+        mapped = hsv.copy()
+        mapped[..., 0] = round(target_hue * 255)
+        mapped[..., 1] = np.minimum(mapped[..., 1], round(target_saturation * 255))
+        purple = np.asarray(Image.fromarray(mapped, "HSV").convert("RGB"), dtype=np.float32)
+        # Reuse the approved champagne highlight (#FFF0C4) for pale blush
+        # reflections, retaining the original per-pixel brightness gradient.
+        pale = smooth((value - .65) / .25) * smooth((.34 - saturation) / .22)
+        champagne = value[..., None] * np.array([255, 240, 196], dtype=np.float32)
+        themed = purple * (1 - pale[..., None]) + champagne * pale[..., None]
+        corrected = original.copy()
+        corrected[..., :3] = np.rint(original[..., :3] * (1 - weight[..., None])
+                                     + themed * weight[..., None]).astype(np.uint8)
+        # Unaffected pixels, including all existing gold hues, remain exact.
+        assert np.array_equal(corrected[weight == 0], original[weight == 0])
+        assert np.array_equal(corrected[..., 3], original[..., 3])
+        Image.fromarray(corrected, "RGBA").save(destination, format="WEBP", lossless=True, method=2)
+        with Image.open(destination) as verified:
+            assert verified.size == rgba.size
+
+
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
@@ -324,6 +368,8 @@ def install_luxury_presentation(app, storage, root):
         if hashlib.sha256(data).hexdigest() != asset["sha256"]:
             raise RuntimeError(f"ANEIRA approved graphical frame checksum differs: {name}")
         (frame / name).write_bytes(data)
+    for part in ("header", "footer"):
+        _correct_amethyst_frame(frame / f"{part}-amethyst.webp", frame / f"{part}-amethyst-purple.webp")
     from aneira_luxury_art import build_art
     build_art(root, target)
     app.add_middleware(LuxuryHTMLMiddleware, storage=storage)
