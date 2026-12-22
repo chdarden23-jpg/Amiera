@@ -196,13 +196,12 @@
     const activeSleep=family==="sleep" && /pause/i.test(document.getElementById("sleepPlayBtn")?.textContent||"");
     if((activeAcoustic||activeBreathing||activeSleep)&&!window.confirm("Leave the current session?"))e.preventDefault();
   });
-  // Work in CSS pixels throughout; screen.height is already CSS-pixel
-  // geometry, not physical pixels. Browser chrome is outside the visible
-  // viewport and gets credited once against the reference perimeter.
-  const safeGauge = document.createElement("div");
-  safeGauge.setAttribute("aria-hidden","true");
-  safeGauge.style.cssText="position:fixed;inset:0 auto auto 0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)";
-  document.body.append(safeGauge);
+  // The approved reference is a 709 x 1536 full-screen composition:
+  // [0,214) reserved, [214,1245) functional, [1245,1536) reserved.
+  // A normal browser already provides a content viewport. Treat that
+  // viewport as the functional region; never estimate browser chrome
+  // from screen.height or subtract CSS safe-area insets a second time.
+  // Only a genuinely full-canvas presentation maps the reference bands.
   let geometryKey="";
   function geometry(){
     const v=window.visualViewport;
@@ -213,20 +212,14 @@
     const w=v?.width||innerWidth, h=v?.height||innerHeight;
     const top=v?.offsetTop||0;
     const sw=screen.width||innerWidth, sh=screen.height||innerHeight;
-    const screenMatches=Math.abs(sw-innerWidth)<3 && sh>=h-2;
-    const portrait=innerWidth<=709 && (screenMatches?sh>=sw:matchMedia("(orientation: portrait)").matches);
-    const canvas=portrait&&screenMatches?Math.max(sh,h):h;
-    const excluded=portrait?Math.max(0,canvas-h):0;
-    const reserved=portrait?Math.max(0,canvas*505/1536-excluded):0;
-    // Safe-area insets are part of the remaining visible perimeter, not
-    // another pair of reserves. Allocate them within that total, unless
-    // the hardware itself requires more space.
-    const safe=getComputedStyle(safeGauge);
-    const safeTop=parseFloat(safe.paddingTop)||0;
-    const safeBottom=parseFloat(safe.paddingBottom)||0;
-    const total=Math.max(reserved,safeTop+safeBottom);
-    const topReserve=Math.min(total-safeBottom,Math.max(safeTop,reserved*214/505));
-    const bottomReserve=total-topReserve;
+    const portrait=innerWidth<=709 && matchMedia("(orientation: portrait)").matches;
+    const fullCanvas=portrait && Math.abs(sw-w)<3 && Math.abs(sh-h)<3 &&
+      (matchMedia("(display-mode: fullscreen)").matches ||
+       matchMedia("(display-mode: standalone)").matches ||
+       navigator.standalone===true);
+    const topReserve=fullCanvas?h*214/1536:0;
+    const bottomReserve=fullCanvas?h*291/1536:0;
+    const total=topReserve+bottomReserve;
     const head=Math.max(44,Math.min(88,w*88/709)),foot=Math.max(22,Math.min(44,w*44/709));
     const workspace=Math.max(0,h-total-head-foot);
     // Owner-approved exception: only these two fixed-art families may use
