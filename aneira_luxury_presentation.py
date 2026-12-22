@@ -4,6 +4,9 @@ The user's global theme uses an independent existing encrypted record key.
 """
 from __future__ import annotations
 import logging
+import base64
+import hashlib
+import json
 import re
 from pathlib import Path
 from shutil import copy2, copytree
@@ -14,7 +17,7 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEME_EDGE_COLORS = {"botanical": b"#102D27", "amethyst": b"#210B35", "charcoal": b"#26262A"}
 THEMES = frozenset(THEME_EDGE_COLORS)
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261222-charcoal">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261222-frame"><script defer src="/static/luxury/universal.js?v=20261222-frame"></script>'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -68,13 +71,72 @@ def page_mode(path, body):
     # or control overrides: their native selector audit is still required.
     return "legacy"
 
-def decorate_html(body: bytes, path: str, theme: str) -> bytes:
+FRAME_LAYOUTS = {
+    "dashboard-index": "dashboard", "dashboard-daily-checkin": "checkin",
+    "dashboard-checkin-patterns": "patterns", "dashboard-toolbox-routines": "routines",
+    "dashboard-toolbox-goals": "dv-goals", "dv-hub-index": "dv-home",
+    "dashboard-grief-hub": "grief", "assessments-index": "assessments",
+    "static-education-hub": "education", "static-reader": "reader",
+    "static-reader-module02": "reader", "static-reader-module03": "reader",
+    "static-module03-tool": "education-tool", "interactive-journal": "sessions",
+    "emotions-index": "emotions", "integrated-assessment-index": "assessment",
+    "rcdi-index": "assessment", "ipsd-index": "assessment", "journal-studio-index": "atelier",
+    "aneira-triggered-index": "triggered", "aneira-triggered-studio": "recovery",
+    "aneira-affirmations-index": "dv-affirmations", "recovery-studio-index": "recovery-index",
+    "recovery-studio-ocean-night-sky-index": "ocean", "breathing-hub-breathing-bubble": "breathing",
+    "sleep-suite-index": "sleep", "static-public-landing": "public-home",
+    "static-public-login": "login", "static-contact": "contact", "create-account": "registration",
+    "static-privacy-policy": "legal", "static-terms-of-service": "legal",
+    "static-org-v2": "org", "static-org-admin-v2": "org-form", "static-org-enroll-v2": "org-form",
+    "organization-index": "organization", "build-your-future-index": "future",
+    "static-admin": "admin", "static-index": "legacy-home", "membership-index":"membership",
+    "dashboard-toolbox-reflections":"diary",
+}
+
+def frame_family(path, body):
+    p = path.rstrip("/") or "/"
+    if p == "/my-account" or b'data-aneira-account-view=' in body:
+        return "account"
+    if p == "/achievement-center":
+        return "achievement-home"
+    if prefix(p, ("/achievement-center", "/goals")):
+        return "achievement"
+    if prefix(p, ("/rumination-hub/acoustic",)):
+        return "acoustic"
+    if p in ("/rumination-hub/emotion-vs-logic","/emotion-vs-logic","/emotion-versus-logic"):
+        return "reality"
+    if p in ("/rumination","/rumination-hub"):
+        return "rumination"
+    if p in ("/dashboard/daily-check-in","/dashboard/daily-checkin","/daily-check-in") and b'id="dc-locked"' in body:
+        return "checkin"
+    if prefix(p, ("/affirmations",)) or (p=="/dashboard/affirmation-calibrator" and b'id="am-v2"' in body):
+        return "affirmation"
+    if prefix(p, ("/education/module03/tools",)):
+        return "education-tool"
+    if p == "/stillness-key":
+        return "stillness"
+    if prefix(p, ("/betrayal-recovery",)):
+        return "betrayal"
+    if prefix(p, ("/disengagement-chamber",)):
+        return "chamber"
+    if p == "/daily-reflections":
+        return "diary"
+    if p in ("/organizations/admin","/organizations/enroll","/static/org_admin_v2.html","/static/org_enroll_v2.html"):
+        return "org-form"
+    if p in ("/dashboard","/app") and b"mh-exact-home" in body:
+        return "dashboard"
+    match = re.search(rb'data-aneira-layout="([^"]+)"', body)
+    if match:
+        return FRAME_LAYOUTS.get(match.group(1).decode("ascii",errors="ignore"))
+    return None
+
+def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = False) -> bytes:
     match = HTML.search(body)
     end = HEAD.search(body)
     # The two original organization forms are full documents that omit optional
     # HTML/head tags. Preserve every original byte of content and script.
     # Add only an explicit document tag for these known routes.
-    org_form = path.rstrip("/") in ("/organizations/admin", "/organizations/enroll")
+    org_form = path.rstrip("/") in ("/organizations/admin", "/organizations/enroll", "/static/org_admin_v2.html", "/static/org_enroll_v2.html")
     if not match and org_form:
         doctype = re.match(rb"\s*(?:<!doctype\s+html[^>]*>)?", body, re.I)
         offset = doctype.end()
@@ -86,9 +148,9 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
         return body
     mode = page_mode(path, body)
     theme = theme if theme in THEMES else "botanical"
-    # Specialized tools retain their original colors irrespective of selection.
-    chosen = "protected" if mode == "specialized" else theme
-    tag = THEME_ATTR.sub(b"", match.group())
+    # Owner-authorized universal colorway: specialized remains a layout family, not a palette exception.
+    chosen = theme
+    tag = re.sub(rb'\sdata-an-(?:family|member)="[^"]*"', b"", THEME_ATTR.sub(b"", match.group()), flags=re.I)
     if b"data-aneira-luxury=" not in tag.lower():
         tag = tag[:-1] + b' data-aneira-luxury="standard">'
     clean=path.rstrip("/") or "/"
@@ -100,6 +162,9 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     elif clean=="/build-your-future/index.html":surface="future"
     elif clean=="/recovery-studio/index.html":surface="recovery-index"
     tag = tag[:-1] + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}" data-aneira-surface="{surface}">'.encode("ascii")
+    family = frame_family(path, body)
+    if family:
+        tag = tag[:-1] + f' data-an-family="{family}" data-an-member="{int(authenticated)}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
     # Only the actual member homepage opts into the iOS safe area. Existing
     # viewport directives (including accessibility/zoom settings) are retained.
@@ -130,6 +195,14 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
             derivative=f'/static/luxury/art/{chosen}/diary-approved-{name}.webp'.encode()
             # Only replace SVG image href attributes, not controller scripts.
             body=body.replace(b'<image href="'+original+b'"',b'<image href="'+derivative+b'"')
+    if family=="checkin":
+        # The original result image is preloaded before the form is used.
+        # Keep that behavior for the actual account-colored derivative as
+        # well, rather than showing an unpainted result on the first reveal.
+        original=b'/static/checkin-master/mirror-complete.png'
+        derivative=f'/static/luxury/art/{chosen}/checkin-mirror-complete.webp'.encode("ascii")
+        for attr in (b'href',b'src'):
+            body=body.replace(attr+b'="'+original+b'"',attr+b'="'+derivative+b'"')
     if LINK not in body:
         if HEAD.search(body):
             body = HEAD.sub(lambda m: LINK + m.group(), body, count=1)
@@ -167,7 +240,7 @@ class LuxuryHTMLMiddleware:
 
     async def __call__(self, scope, receive, send):
         path = scope.get("path", "")
-        if scope["type"] != "http" or scope.get("method") != "GET" or prefix(path, ("/api", "/admin", "/member-account-static")) or (prefix(path, ("/static",)) and not path.lower().endswith(".html")):
+        if scope["type"] != "http" or scope.get("method") != "GET" or prefix(path, ("/api", "/member-account-static")) or (prefix(path, ("/static",)) and not path.lower().endswith(".html")):
             return await self.app(scope, receive, send)
         pending = None
         chunks = []
@@ -204,15 +277,17 @@ class LuxuryHTMLMiddleware:
                 return
             original = b"".join(x.get("body", b"") for x in chunks)
             theme = "botanical"
+            authenticated = False
             try:
                 token = Request(scope).cookies.get("aneira_session")
                 if token:
                     user = await run_in_threadpool(self.storage.identify, token)
                     if user is not None:
+                        authenticated = True
                         theme = await run_in_threadpool(load_global_theme, self.storage, user)
             except Exception:
                 LOG.warning("Global appearance could not be loaded; using default")
-            body = decorate_html(original, path, theme)
+            body = decorate_html(original, path, theme, authenticated)
             if body != original:
                 headers = [(k,v) for k,v in pending["headers"] if k.lower() not in (b"content-length",b"etag",b"last-modified",b"cache-control")]
                 headers.extend([(b"content-length",str(len(body)).encode()),(b"cache-control",b"private, no-store")])
@@ -230,9 +305,22 @@ class LuxuryHTMLMiddleware:
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","universal.css","universal.js"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
+    # Lossless transport of owner-approved graphical assets. Their source
+    # bytes and hashes are retained in the versioned manifest.
+    frame = target / "frame"
+    frame.mkdir(exist_ok=True)
+    assets = json.loads((UI / "frame-assets.json").read_text(encoding="utf-8"))
+    expected = {"brand.png", "lotus.png"} | {f"{part}-{theme}.webp" for part in ("header", "footer") for theme in THEMES}
+    if set(assets) != expected:
+        raise RuntimeError("ANEIRA approved graphical frame manifest is incomplete")
+    for name, asset in assets.items():
+        data = base64.b64decode(asset["base64"], validate=True)
+        if hashlib.sha256(data).hexdigest() != asset["sha256"]:
+            raise RuntimeError(f"ANEIRA approved graphical frame checksum differs: {name}")
+        (frame / name).write_bytes(data)
     from aneira_luxury_art import build_art
     build_art(root, target)
     app.add_middleware(LuxuryHTMLMiddleware, storage=storage)

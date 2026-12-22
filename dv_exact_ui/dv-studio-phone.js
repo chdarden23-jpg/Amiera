@@ -1,6 +1,6 @@
 /* Presentation only: never read or persist the tools' contents. */
 (() => {
-  if (new URLSearchParams(location.search).get('via') !== 'dv-hub') return;
+  if (new URLSearchParams(location.search).get('via') !== 'dv-hub' && !['dv-affirmations','atelier'].includes(document.documentElement.dataset.anFamily)) return;
   const phone = matchMedia('(max-width: 700px) and (orientation: portrait)');
   const main = document.querySelector('main');
   const journal = document.documentElement.dataset.aneiraLayout === 'journal-studio-index';

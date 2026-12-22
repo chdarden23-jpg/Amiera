@@ -1,8 +1,8 @@
-/* DV-entry-only mobile presentation. The native Triggered state
+/* Mobile presentation for the existing Triggered pathway. The native Triggered state
    and every original control continue to own their behavior. */
 (() => {
  'use strict';
- if(new URLSearchParams(location.search).get('via')!=='dv-hub')return;
+ if(new URLSearchParams(location.search).get('via')!=='dv-hub' && document.documentElement.dataset.anFamily!=='triggered')return;
  const root=document.getElementById('root');
  const mq=matchMedia('(max-width:650px) and (orientation:portrait)');
  if(!root)return;
@@ -153,7 +153,10 @@
    for(const row of units) for(const n of row)if(n.classList.contains('dt-hidden'))hide(n,false);
    for(const box of boxes)if(box.classList.contains('dt-hidden'))hide(box,false);
   }
-  function fits(){return document.documentElement.scrollHeight<=window.innerHeight;}
+  function fits(){
+   if(document.documentElement.dataset.anReady==="1"){const body=document.body;return body.scrollHeight<=body.clientHeight+1&&body.scrollWidth<=body.clientWidth+1;}
+   return document.documentElement.scrollHeight<=window.innerHeight;
+  }
   function paginate(){
    reset();
    if(fits()||units.length<2)return;
@@ -181,5 +184,5 @@
   paginate();
   return {panel,fit:paginate,restore:reset};
  }
- observer.observe(root,{childList:true});queue();window.addEventListener('resize',queue,{passive:true});mq.addEventListener?.('change',queue);
+ observer.observe(root,{childList:true});queue();window.addEventListener('resize',queue,{passive:true});window.addEventListener('aneira:workspace-changed',queue);mq.addEventListener?.('change',queue);
 })();

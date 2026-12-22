@@ -7,7 +7,16 @@
   if (!root) return;
   const mq = matchMedia('(max-width:650px) and (orientation:portrait)');
   const usable = () => mq.matches && (window.visualViewport?.scale ?? 1) <= 1.05;
-  const fits = () => document.documentElement.scrollHeight <= window.innerHeight;
+  const fits = () => {
+    // With the universal frame, the usable workspace ends at its footer,
+    // not the bottom of the physical/document viewport. Existing pages
+    // and controls retain their own original pagination behavior.
+    const body=document.body;
+    if(document.documentElement.dataset.anReady==="1"){
+      return body.scrollHeight<=body.clientHeight+1 && body.scrollWidth<=body.clientWidth+1;
+    }
+    return document.documentElement.scrollHeight<=window.innerHeight;
+  };
   function make(tag, text, cls) {
     const e = document.createElement(tag);
     if (text) e.textContent = text;
@@ -227,6 +236,7 @@
     });
   }
   watch();queue();window.addEventListener('resize',queue,{passive:true});
+  window.addEventListener('aneira:workspace-changed',queue);
   mq.addEventListener?.('change',queue);
   document.fonts?.ready.then(queue);
 })();

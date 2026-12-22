@@ -11,6 +11,10 @@
   const mark = 'data-dv-report-part';
   const conceal = 'data-dv-report-inactive';
   let reader = null;
+  function reportTop(){
+    if(document.documentElement.dataset.anReady==="1")document.body.scrollTop=0;
+    else window.scrollTo(0,0);
+  }
 
   function make(tag, name, cls) {
     const el = document.createElement(tag);
@@ -159,13 +163,13 @@
       previous.disabled=index===0;
       next.disabled=index===pages.length-1;
       if (focus) {
-        window.scrollTo(0,0);
+        reportTop();
         chooser.focus({preventScroll:true});
       }
     }
     previous.onclick=()=>jump(selection-1,true);
     next.onclick=()=>jump(selection+1,true);
-    back.onclick=()=>{window.scrollTo(0,0);chooser.focus({preventScroll:true})};
+    back.onclick=()=>{reportTop();chooser.focus({preventScroll:true})};
     chooser.onchange=()=>jump(Number(chooser.value),false);
     const nativeJump=definition.jump ? () => {
       const index=pages.findIndex(p=>p.nodes.includes(definition.jump));

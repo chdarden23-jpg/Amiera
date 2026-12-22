@@ -87,6 +87,24 @@ def _rect_css(rect, top, stop):
         raise RuntimeError(f"Daily Check-In measured rectangle is outside its artwork: {rect}")
     return f"left:{100*x/W:.8f}%;top:{100*(y-top)/(stop-top):.8f}%;width:{100*(r-x)/W:.8f}%;height:{100*(b-y)/(stop-top):.8f}%"
 
+def placement_rectangles(which):
+    """The existing live form hotspot map, shared by presentation crops only."""
+    d=LAYOUT[which]
+    placements=list(zip((".app-back","#dc-change","#dc-account"),d["header"]))
+    x,y,r,b=d["values"][0]
+    streak=(x,y-2,r+7,b-2)
+    placements+=list(zip(("#streak","#patterns"),(streak,d["top"][1])))
+    placements+=list(zip(("#other-feeling","#custom-focus","#reflection"),d["fields"]))
+    placements+=list(zip(("#sleep-hours","#sleep-quality"),d["sleep"]))
+    placements+=list(zip((".feelings-open",".focus-open","#submit","#status"),(*d["more"],d["submit"],d["status"])))
+    placements += [(f'[data-feeling="{label}"]',rect) for label,rect in zip(FEELINGS,d["feelings"])]
+    placements += [(f'[data-focus="{label}"]',rect) for label,rect in zip(FOCUS,d["focus"])]
+    placements += [(f'#{label}{suffix}', rect)
+                   for label, track, out in zip(("energy","stress","clarity","physical"),d["sliders"],d["outputs"])
+                   for suffix,rect in (("",track),("-out",out))]
+    return placements
+
+
 def _theme_files(which, asset, source, output):
     filename, _, top, stop=asset
     d=LAYOUT[which]
@@ -131,18 +149,7 @@ def _theme_files(which, asset, source, output):
         f'{base} .dc-master{{background-image:url(/static/{DIR}/{which}-controls.png),{url};background-size:100% 100%,100% {100*H/(stop-top):.8f}%;background-position:center,center {100*top/(H-(stop-top)):.8f}%}}',
         f'.dc-option[data-color="{which}"]{{background-image:url(/static/{DIR}/{which}-selector.png)}}',
     ]
-    placements=list(zip((".app-back","#dc-change","#dc-account"),d["header"]))
-    x,y,r,b=d["values"][0]
-    streak=(x,y-2,r+7,b-2)
-    placements+=list(zip(("#streak","#patterns"),(streak,d["top"][1])))
-    placements+=list(zip(("#other-feeling","#custom-focus","#reflection"),d["fields"]))
-    placements+=list(zip(("#sleep-hours","#sleep-quality"),d["sleep"]))
-    placements+=list(zip((".feelings-open",".focus-open","#submit","#status"),(*d["more"],d["submit"],d["status"])))
-    placements += [(f'[data-feeling="{label}"]',rect) for label,rect in zip(FEELINGS,d["feelings"])]
-    placements += [(f'[data-focus="{label}"]',rect) for label,rect in zip(FOCUS,d["focus"])]
-    placements += [(f'#{label}{suffix}', rect)
-                   for label, track, out in zip(("energy","stress","clarity","physical"),d["sliders"],d["outputs"])
-                   for suffix,rect in (("",track),("-out",out))]
+    placements=placement_rectangles(which)
     css.extend(f"{base} {selector}{{{_rect_css(rect,top,stop)}}}" for selector,rect in placements)
     return "\n".join(css)
 

@@ -16,7 +16,16 @@
     return e;
   };
   const usable = () => phone.matches && (window.visualViewport?.scale ?? 1) <= 1.05;
-  const fits = () => document.documentElement.scrollHeight <= window.innerHeight;
+  const fits = () => {
+    // With the universal frame, the usable workspace ends at its footer,
+    // not the bottom of the physical/document viewport. Existing pages
+    // and controls retain their own original pagination behavior.
+    const body=document.body;
+    if(document.documentElement.dataset.anReady==="1"){
+      return body.scrollHeight<=body.clientHeight+1 && body.scrollWidth<=body.clientWidth+1;
+    }
+    return document.documentElement.scrollHeight<=window.innerHeight;
+  };
   let rememberedChoice = null;
   root.addEventListener('change', (event) => {
     if (event.target.matches('.questioncard input[name="answer"]') && focused() === event.target) {
@@ -136,6 +145,7 @@
   }
   new MutationObserver(queue).observe(root,{childList:true});
   window.addEventListener('resize',queue,{passive:true});
+  window.addEventListener('aneira:workspace-changed',queue);
   if (phone.addEventListener) phone.addEventListener('change',queue);
   document.fonts?.ready.then(queue);
   queue();

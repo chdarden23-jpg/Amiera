@@ -1,6 +1,7 @@
 """Generate theme-specific decorative artwork derivatives; originals remain
-byte-identical. The allowlist excludes the Breathing Bubble, Cognitive
-Shuffle, SleepScapes, Affirmation Machine, Reality Check, Grief and DV assets.
+byte-identical. The allowlist preserves the Breathing Bubble, Cognitive Shuffle,
+SleepScapes and the Reality Check portrait. Explicitly authorized Grief, DV and
+Affirmation Machine and separate Reality Check ornamental chromatic derivatives leave the source art immutable.
 No geometry or alpha changes. All generated assets are static and contain no
 member data. Color conversion preserves gold, neutral and photographic skin
 hues; it is not a universal filter on the application or on live controls."""
@@ -16,6 +17,8 @@ LOG=logging.getLogger(__name__)
 HERE=Path(__file__).resolve().parent
 THEMES={"botanical":(151/360,.68),"amethyst":(278/360,.72),"charcoal":(0,0.0)}
 EXTS={".webp",".jpg",".jpeg",".png"}
+# Measured form boundaries excluding the separate baked navigation/footer.
+CHECKIN_FRAME_FORM_BOUNDS={"rose":(394,1228),"sapphire":(369,1209)}
 def transform(src, dest, theme, keep_rect=None):
     with Image.open(src) as image:
         rgba=image.convert("RGBA")
@@ -89,11 +92,56 @@ def build_art(root,target):
     # Older fallback check-in form, if installed, remains geometrically intact.
     for f in (HERE/"static/checkin-master").glob("*"):
         if f.suffix.lower() in EXTS:add("checkin-old-"+f.stem,f)
+    # The existing installer assembles the approved Mirror tiles losslessly.
+    # Theme the assembled result surface, never the original tiles or live text.
+    add("checkin-mirror-complete",root/"static/checkin-master/mirror-complete.png")
     for f in (root/"dashboard/aneira_luxe_assets").glob("*"):
         if f.name in ("approved-cover.jpg","approved-open-book.jpg","cover.webp","index.webp"):
             add("diary-"+f.stem,f)
     for f in (HERE/"org_access_ui").glob("*"):
         if f.suffix.lower() in EXTS:add("org-"+f.stem,f)
+    # Emotion vs. Logic uses separate original ornament, writing frame and
+    # action-art files. Recolor only those theme-dependent files; the original
+    # portrait and its surrounding painted scene remain completely untouched.
+    for name in ("title","input","button"):
+        add("reality-"+name, HERE/"static"/"reality-master"/(name+".webp"))
+    # The owner's universal-theme mandate supersedes the original DV/Grief
+    # exclusions. Keep approved originals immutable; chromatic derivatives
+    # retain their dimensions, alpha, gold detailing and measured hotspots.
+    add("dv-home-approved", HERE/"dv_exact_ui"/"approved.png")
+    add("grief-home-approved", HERE/"grief_home_ui"/"approved.png")
+    for stage in range(1,6):
+        add("affirmation-stage-"+str(stage),root/"static"/"affirmation-machine-v2"/(str(stage)+".png"))
+    # Daily Check-In's Home and Account are baked into the approved image.
+    # Remove only their recorded button rectangles in a derivative, retaining
+    # the central Change Color control and every other original source pixel.
+    from aneira_checkin_appearances import ASSETS,LAYOUT,_patch,placement_rectangles,_rect_css
+    for appearance,(filename,_,_,_) in ASSETS.items():
+        original=HERE/"static"/"checkin-themes"/filename
+        dst=target/"source-checkin"/(appearance+".png")
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        with Image.open(original) as src:
+            cropped=src.convert("RGB")
+            for rect in (LAYOUT[appearance]["header"][0],LAYOUT[appearance]["header"][2]):
+                cropped.paste(_patch(cropped,rect),(rect[0],rect[1]))
+            cropped.save(dst)
+            # With the owner's short-screen exception, the same original
+            # form is allowed to reflow. Retain the actual title/base/stone
+            # rails and panel rims as measured source crops, not new art.
+            pieces=(
+                {"title":(0,394,709,552),"base":(0,1160,709,1228),
+                 "rail-left":(0,602,82,638),"rail-right":(627,602,709,638),
+                 "rim":(83,596,369,879)}
+                if appearance=="rose" else
+                {"title":(0,369,709,531),"base":(0,1145,709,1209),
+                 "rail-left":(0,581,82,617),"rail-right":(627,581,709,617),
+                 "rim":(83,574,369,858)}
+            )
+            for name,rect in pieces.items():
+                piece=dst.with_name(appearance+"-"+name+".png")
+                src.crop(rect).save(piece)
+                add("checkin-reflow-"+appearance+"-"+name,piece)
+        add("checkin-frame-"+appearance,dst)
     rules=[]
     for theme in THEMES:
         lines=[]
@@ -164,6 +212,8 @@ def build_art(root,target):
         if k in assets:selector(scope+f'.dc-option[data-color="{mode}"]',f'background-image:{var(k)}!important')
     if "checkin-old-daily-check-in-original" in assets:
         selector(scope+'img.dc-master',f'content:{var("checkin-old-daily-check-in-original")}!important')
+    if "checkin-mirror-complete" in assets:
+        selector(scope+'#result .ack-mirror-art img',f'content:{var("checkin-mirror-complete")}!important')
     for name,sel in (("cover","#diary-cover-stage"),("open-book","#diary-choice")):
         k="diary-approved-"+name
         if k in assets:
@@ -178,5 +228,46 @@ def build_art(root,target):
     for name in ("overview","tools","licensing"):
         k="org-"+name
         if k in assets:selector(scope+f'.org-master img[src*="/{name}."]',f'content:{var(k)}!important')
+    for name in ("title","button"):
+        k="reality-"+name
+        if k in assets:selector(scope+f'.rc-master img[src*="reality-master-{name}.webp"]',f'content:{var(k)}!important')
+    if "reality-input" in assets:
+        selector(scope+'.rc-master .rc-writing-panel',f'border-image-source:{var("reality-input")}!important')
+    if "dv-home-approved" in assets:
+        selector(scope+'#dv-approved-mobile .dv-x-art img',f'content:{var("dv-home-approved")}!important')
+    if "grief-home-approved" in assets:
+        selector(scope+'#gh-approved-home .gh-art img',f'content:{var("grief-home-approved")}!important')
+    for stage in range(1,6):
+        key="affirmation-stage-"+str(stage)
+        if key in assets:
+            selector(scope+f'#am-v2[data-state="{stage}"] .am-v2-board::before',f'background-image:{var(key)}!important')
+    for appearance in ("rose","sapphire"):
+        key="checkin-frame-"+appearance
+        controls="checkin-"+appearance+"-controls"
+        if key in assets and controls in assets:
+            selector(scope.strip()+f'[data-dc-appearance="{appearance}"] #dc-locked .dc-master',
+                     f'background-image:{var(controls)},{var(key)}!important')
+    # The original source contains complete legacy navigation and footer
+    # bands. Clip those bands in the decorative background only, and remap
+    # the identical live controls to the remaining original form pixels.
+    # The independent Change Color button retains its existing handler.
+    for appearance,(first,last) in CHECKIN_FRAME_FORM_BOUNDS.items():
+        _,_,old_first,old_last=ASSETS[appearance]
+        span=last-first
+        old_span=old_last-old_first
+        base=scope.strip()+f'[data-an-ready="1"][data-dc-appearance="{appearance}"]'
+        selector(base,f'--an-dc-span:{span};--an-dc-original-first:{first}')
+        selector(base+' #dc-locked .dc-master',
+                 f'background-image:{var("checkin-"+appearance+"-controls")},{var("checkin-frame-"+appearance)}!important;'
+                 f'background-size:100% {100*old_span/span:.8f}%,100% {100*1536/span:.8f}%!important;'
+                 f'background-position:center {100*(first-old_first)/(old_span-span):.8f}%,center {100*first/(1536-span):.8f}%!important')
+        for sel,rect in placement_rectangles(appearance):
+            if sel in (".app-back","#dc-account","#dc-change"):
+                continue
+            selector(base+" #dc-locked "+sel,_rect_css(rect,first,last))
+        selector(base+' #dc-locked #dc-change',f'background-image:{var("checkin-"+appearance+"-selector")}!important')
+        for part in ("title","base","rail-left","rail-right","rim"):
+            selector(base+'[data-an-checkin-reflow="1"]',f'--an-dc-{part}:{var("checkin-reflow-"+appearance+"-"+part)}')
+        selector(base+'[data-an-checkin-reflow="1"]',f'--an-dc-title-ratio:709/{158 if appearance=="rose" else 162};--an-dc-base-ratio:709/{68 if appearance=="rose" else 64}')
     (target/"art.css").write_text("\n".join(rules),encoding="utf-8")
     return sorted(assets)

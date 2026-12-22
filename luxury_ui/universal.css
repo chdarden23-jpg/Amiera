@@ -1,0 +1,2367 @@
+/* One presentation frame. Only inventoried documents marked by the existing
+   presentation middleware and initialized by universal.js participate.
+   Legacy selectors below are specific to the audited, superseded controls. */
+@media screen {
+html[data-an-ready="1"] {
+  --an-vv-height:100dvh;
+  --an-vv-top:0px;
+  --an-frame-width:100vw;
+  --an-reserve-top:0px;
+  --an-reserve-bottom:0px;
+  --an-top:var(--an-reserve-top);
+  --an-bottom:var(--an-reserve-bottom);
+  /* Reference width-scaled navigation; minimum 44px for touch links and
+     22px for the noninteractive ornament. These are intentionally not
+     height-proportional when the viewport is short. */
+  --an-frame-head:clamp(44px,calc(var(--an-frame-width)*88/709),88px);
+  --an-frame-foot:clamp(22px,calc(var(--an-frame-width)*44/709),44px);
+  --an-work-top:calc(var(--an-vv-top) + var(--an-top) + var(--an-frame-head));
+  --an-work-height:calc(var(--an-vv-height) - var(--an-top) - var(--an-bottom) - var(--an-frame-head) - var(--an-frame-foot));
+  --an-foot-top:calc(var(--an-work-top) + var(--an-work-height));
+  background:var(--an-depth-color)!important;
+  min-height:0!important;height:var(--an-vv-height)!important;overflow:auto!important;
+}
+html[data-an-ready="1"] body {
+  position:absolute!important;inset:var(--an-work-top) 0 auto 0!important;
+  width:100%!important;max-width:none!important;
+  height:var(--an-work-height)!important;min-height:0!important;
+  margin:0!important;padding:0!important;box-sizing:border-box!important;
+}
+html[data-an-ready="1"] [data-an-retired] {display:none!important}
+html[data-an-ready="1"] #an-universal-header,
+html[data-an-ready="1"] #an-universal-footer {
+  position:fixed!important;left:0!important;right:0!important;
+  width:100%!important;margin:0!important;padding:0!important;
+  box-sizing:border-box!important;z-index:100;
+  display:flex!important;align-items:center;justify-content:center;
+  isolation:isolate;
+}
+/* The actual owner-approved reference supplies both ornamental curves,
+   the gilded wordmark and lotus. Only the legacy baked navigation text
+   was cleared; live navigation is composited over the original surface. */
+html[data-an-ready="1"] {
+  --an-frame-header-art:url("/static/luxury/frame/header-amethyst.webp");
+  --an-frame-footer-art:url("/static/luxury/frame/footer-amethyst.webp");
+}
+html[data-an-ready="1"][data-aneira-theme="botanical"] {
+  --an-frame-header-art:url("/static/luxury/frame/header-botanical.webp");
+  --an-frame-footer-art:url("/static/luxury/frame/footer-botanical.webp");
+}
+html[data-an-ready="1"][data-aneira-theme="charcoal"] {
+  --an-frame-header-art:url("/static/luxury/frame/header-charcoal.webp");
+  --an-frame-footer-art:url("/static/luxury/frame/footer-charcoal.webp");
+}
+html[data-an-ready="1"] #an-universal-header {
+  top:calc(var(--an-vv-top) + var(--an-top))!important;height:var(--an-frame-head)!important;
+  color:#fff0c8;
+  background:var(--an-frame-header-art) center/100% 100% no-repeat!important;
+  border:0!important;box-shadow:none!important;
+  gap:clamp(2px,.8vw,12px);
+  padding-inline:clamp(5px,3.5vw,45px)!important;
+}
+#an-universal-header .an-frame-brand{
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  width:42%;max-width:270px;height:100%;padding-bottom:calc(var(--an-frame-head)*.20);
+  box-sizing:border-box;
+}
+#an-universal-header[data-an-nav-count="1"] .an-frame-brand{width:55%;max-width:none}
+#an-universal-header[data-an-nav-count="1"] .an-frame-brand img{width:min(38vw,270px)!important}
+#an-universal-header[data-an-nav-count="1"] .an-frame-navigation>a{flex:0 0 72%}
+#an-universal-header[data-an-nav-count="2"] .an-frame-brand{width:36%}
+#an-universal-header[data-an-nav-count="3"] .an-frame-brand{width:29%}
+#an-universal-header .an-frame-brand img{
+  display:block!important;width:100%!important;height:auto!important;max-height:100%!important;object-fit:contain!important;max-width:none!important;margin:0!important;
+}
+#an-universal-header .an-frame-navigation {
+  display:flex!important;justify-content:flex-end;align-items:stretch;
+  min-width:0;flex:1 1 auto;height:100%;width:auto!important;margin:0!important;padding:0!important;
+  background:none!important;border:0!important;box-shadow:none!important;
+}
+#an-universal-header .an-frame-navigation>a {
+  position:relative!important;display:flex!important;align-items:center;justify-content:center;
+  min-width:0!important;max-width:none!important;height:100%;min-height:0!important;
+  padding:0 clamp(3px,1.4vw,18px) calc(var(--an-frame-head)*.20)!important;margin:0!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;background:none!important;
+  font:600 clamp(11px,2.7vw,19px)/1.08 Georgia,var(--an-display),serif!important;text-align:center;
+  color:#fff0c8!important;text-decoration:none!important;white-space:normal;
+}
+#an-universal-header .an-frame-navigation>a::before {
+  content:""!important;position:absolute!important;left:0;top:15%;bottom:35%;width:1px;
+  background:linear-gradient(180deg,#e5b95b,#fff0c4,#a86624);
+}
+#an-universal-header .an-frame-navigation>a:focus-visible {outline-offset:-3px}
+html[data-an-ready="1"] #an-universal-footer {
+  top:var(--an-foot-top)!important;height:var(--an-frame-foot)!important;
+  background:var(--an-frame-footer-art) center/100% 100% no-repeat!important;
+  border:0!important;box-shadow:none!important;
+}
+#an-universal-footer>img{
+  display:block!important;height:72%!important;width:auto!important;max-width:20%!important;margin:0!important;border:none!important;
+  position:absolute!important;bottom:4%!important;left:50%!important;transform:translateX(-50%);
+}
+/* Existing document-length content remains readable in one workspace.
+   This is not a universal overflow suppression rule. Fixed-screen families
+   below keep their own geometry and remain separately subject to overflow QA. */
+html[data-an-ready="1"]:is([data-an-family=account],[data-an-family=patterns],[data-an-family=education-tool],
+ [data-an-family=legal],[data-an-family=admin],[data-an-family=public-home],[data-an-family=contact],
+ [data-an-family=login],[data-an-family=registration],[data-an-family=organization],[data-an-family=org],
+ [data-an-family=org-form],[data-an-family=legacy-home],[data-an-family=membership],[data-an-family=future],
+ [data-an-family=stillness],[data-an-family=betrayal],[data-an-family=atelier],[data-an-family=recovery-index],
+ [data-an-family=recovery],[data-an-family=ocean],[data-an-family=dv-goals]) body {
+ overflow-y:auto!important;overscroll-behavior-y:contain;
+}
+html[data-an-ready="1"][data-an-family=account] .account {
+  padding-block:10px 16px!important;
+}
+/* Preserve the actual account banner composition and all controls. */
+html[data-an-ready="1"][data-an-family=account] body {background:var(--an-canvas)!important}
+html[data-an-ready="1"][data-an-family=patterns] main {margin-block:0!important;min-height:0!important}
+html[data-an-ready="1"][data-an-family=education-tool] body>header{
+  justify-content:flex-end;background:var(--an-brand);color:var(--an-ivory);padding:5px 10px;
+}
+html[data-an-ready="1"][data-an-family=education-tool] main {margin:10px auto 18px}
+html[data-an-ready="1"][data-an-family=education-tool] :is(textarea,select,input){background:var(--an-paper);color:var(--an-ink)}
+html[data-an-ready="1"][data-an-family=education-tool] button{background:var(--an-cta);color:var(--an-ivory)}
+/* Reading surfaces: preserve the existing chapter book and its controls. */
+html[data-an-ready="1"][data-an-family=reader] .shell{
+  min-height:var(--an-work-height)!important;height:var(--an-work-height)!important;background:var(--an-brand)!important;
+}
+html[data-an-ready="1"][data-an-family=reader] .app-header{
+  flex:0 0 auto;min-height:0!important;height:auto!important;padding:3px 8px!important;justify-content:flex-end;
+}
+html[data-an-ready="1"][data-an-family=reader] .header-actions{
+  padding:0!important;min-height:0!important;height:auto!important;gap:5px!important;
+}
+html[data-an-ready="1"][data-an-family=reader] .reading-stage {min-height:0!important;max-height:var(--an-work-height)!important}
+html[data-an-ready="1"][data-an-family=reader] .book-page{max-height:calc(var(--an-work-height) - 62px)!important}
+html[data-an-ready="1"][data-an-family=education] .hero {margin:0!important}
+html[data-an-ready="1"][data-an-family=education] .content {min-height:0!important;height:auto!important;max-height:calc(var(--an-work-height) - 132px)!important}
+html[data-an-ready="1"][data-an-family=education] body{background:var(--an-canvas)!important}
+/* Native achievement screen selector and navigation stay functional. */
+html[data-an-ready="1"]:is([data-an-family=achievement],[data-an-family=achievement-home]) .achievement-shell {
+  min-height:var(--an-work-height)!important;height:var(--an-work-height)!important;margin-top:0!important;
+}
+html[data-an-ready="1"][data-an-family=achievement-home] #home.ac-v2{
+  height:var(--an-work-height)!important;min-height:0!important;
+}
+html[data-an-ready="1"][data-an-family=achievement-home] #home.ac-v2::before{content:none!important;display:none!important}
+html[data-an-ready="1"][data-an-family=achievement] .destination{min-height:0!important}
+html[data-an-ready="1"][data-an-family=routines] :is(main.shell,.ar-app,.ar-shell){
+  min-height:0!important;height:var(--an-work-height)!important;max-height:var(--an-work-height)!important;
+}
+/* Member homepage: retain every live original card, artwork and medallion;
+   remove only the superseded chrome tracks and use the available content area. */
+html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-exact-home){
+  min-height:0!important;height:var(--an-work-height)!important;padding:0!important;
+}
+html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home{
+  min-height:0!important;height:var(--an-work-height)!important;padding:0!important;
+}
+@media(max-width:600px) and (orientation:portrait){
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home{
+  grid-template-rows:auto minmax(min-content,1fr) minmax(min-content,1.5fr) minmax(min-content,.6fr)!important;
+  --mh-row:44px;gap:2px!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav[aria-label="Daily Tools"]{grid-template-rows:18px minmax(min-content,1fr)!important}
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav#tools{grid-template-rows:18px repeat(3,minmax(min-content,1fr))!important}
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav#hubs{grid-template-rows:18px minmax(min-content,1fr)!important}
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav{gap:2px!important}
+}
+/* Exact mobile artwork workspaces: use one intrinsic aspect ratio and one
+   measured hit-target plane. No distortion. Existing safety exit is retained. */
+@media(max-width:650px) and (orientation:portrait){
+ html[data-an-ready="1"]:has(#dv-approved-mobile) body>#an-universal-header,
+ html[data-an-ready="1"]:has(#dv-approved-mobile) body>#an-universal-footer {display:flex!important}
+ html[data-an-ready="1"][data-an-family=dv-home] #dv-approved-mobile{
+   --dv-top:0px;--dv-bottom:0px;--dv-nav:44px;
+   --dv-inner-height:calc(var(--an-work-height) - var(--dv-nav));
+   height:var(--an-work-height)!important;max-height:var(--an-work-height)!important;
+   background:var(--an-depth-color)!important;
+ }
+ html[data-an-ready="1"][data-an-family=dv-home] .dv-x-nav{top:0!important;justify-content:flex-end!important}
+ html[data-an-ready="1"][data-an-family=dv-home] .dv-x-workspace{padding:0!important}
+ html[data-an-ready="1"][data-an-family=grief] #gh-approved-home:not([hidden]){
+   --gh-safe-top:0px;--gh-safe-bottom:0px;--gh-inner:var(--an-work-height);
+   --gh-art-w:min(100vw,calc(var(--gh-inner)*709/1031));
+   height:var(--an-work-height)!important;grid-template-rows:minmax(0,1fr)!important;
+ }
+ html[data-an-ready="1"][data-an-family=grief] #gh-approved-home .gh-art{
+   top:max(0px,calc((var(--an-work-height) - var(--gh-art-w)*1031/709)/2))!important;
+ }
+}
+html[data-an-ready="1"][data-an-family=grief] #app{
+ min-height:var(--an-work-height)!important;height:var(--an-work-height)!important;
+}
+html[data-an-ready="1"][data-an-family=grief] .page{min-height:0!important;overflow-y:auto}
+html[data-an-ready="1"][data-an-family=grief] .footnav{
+ background:none!important;min-height:0!important;padding:4px!important;
+}
+html[data-an-ready="1"][data-an-family=grief] .footnav>span{font-size:11px}
+html[data-an-ready="1"][data-an-family=affirmation] #am-v2{
+ height:var(--an-work-height)!important;min-height:0!important;
+ --am-safe-top:0px;--am-safe-bottom:0px;--am-art-height:var(--an-work-height);
+}
+html[data-an-ready="1"][data-an-family=affirmation] .am-v2-board{
+ position:absolute;left:50%!important;right:auto!important;
+ width:min(100%,calc(var(--an-work-height)*709/1031))!important;
+ height:calc(min(100vw,var(--an-work-height)*709/1031)*1536/709)!important;
+ transform:translateX(-50%);
+ top:calc((var(--an-work-height) - min(100vw,var(--an-work-height)*709/1031)*1031/709)/2 - min(100vw,var(--an-work-height)*709/1031)*214/709)!important;
+}
+html[data-an-ready="1"][data-an-family=checkin]{
+ --dc-vh:var(--an-work-height)!important;
+ --dc-safe-top:0px!important;--dc-safe-bottom:0px!important;
+ --dc-min-top:0px!important;--dc-min-bottom:0px!important;
+ --dc-bg-top:var(--an-depth-color)!important;--dc-bg-bottom:var(--an-depth-color)!important;
+ --dc-text:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=checkin] body{background:var(--an-depth-color)!important}
+html[data-an-ready="1"][data-an-family=checkin] .dc-pad-top,
+html[data-an-ready="1"][data-an-family=checkin] .dc-pad-bottom{background:var(--an-depth-color)!important}
+/* Sessions preserves live editors, portrait, history and save controls. */
+html[data-an-ready="1"][data-an-family=sessions] body{background:var(--an-brand)!important}
+html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=freestyle] .sm-free-paper{
+ --paper-h:max(120px,calc(var(--an-work-height) - 46.13cqw));
+}
+html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=guided] .sm-prompt-paper{
+ --paper-h:max(120px,calc(var(--an-work-height) - 69.24cqw));
+}
+html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=gratitude] .sm-prompt-paper{
+ --paper-h:max(120px,calc(var(--an-work-height) - 55.06cqw));
+}
+/* Active media stages keep their original playback controllers and artwork.
+   The player remains the viewport inside the frame, not a rebuilt component. */
+html[data-an-ready="1"][data-an-family=sleep] #sleepSuiteRoot:not(.ss-fullscreen){
+ height:var(--an-work-height)!important;min-height:0!important;max-height:var(--an-work-height)!important;
+}
+html[data-an-ready="1"][data-an-family=sleep] .ss-topbar{justify-content:flex-end!important;background:transparent!important;border:none!important;box-shadow:none!important}
+html[data-an-ready="1"][data-an-family=sleep] .ss-sheet{max-height:var(--an-work-height)!important}
+html[data-an-ready="1"][data-an-family=breathing] #bbShell{height:auto!important;min-height:0!important;max-height:var(--an-work-height)!important}
+html[data-an-ready="1"][data-an-family=breathing] .bb-topbar{min-height:0!important;padding:0 8px!important}
+html[data-an-ready="1"][data-an-family=rumination] body>main{height:var(--an-work-height)!important;min-height:0!important}
+html[data-an-ready="1"][data-an-family=acoustic] .hyp-workspace{height:var(--an-work-height)!important;min-height:0!important;max-height:var(--an-work-height)!important}
+html[data-an-ready="1"][data-an-family=reality] body>main{min-height:0!important;max-height:var(--an-work-height)!important}
+/* Existing question and interactive layouts. Their viewport-dependent
+   containers reference the workspace; input/assessment mechanics are intact. */
+html[data-an-ready="1"][data-an-family=assessments] .shell{
+ min-height:var(--an-work-height)!important;padding-block:5px!important;
+}
+html[data-an-ready="1"][data-an-family=assessment] :is(.shell,.layout){min-height:0!important;max-height:var(--an-work-height)!important;padding-block:4px!important}
+html[data-an-ready="1"][data-an-family=assessment] body,
+html[data-an-ready="1"][data-an-family=emotions] body,
+html[data-an-ready="1"][data-an-family=triggered] body,
+html[data-an-ready="1"][data-an-family=dv-affirmations] body{background:var(--an-canvas)!important}
+html[data-an-ready="1"][data-an-family=emotions] .site{min-height:0!important}
+html[data-an-ready="1"][data-an-family=emotions] .site>.masthead{min-height:0!important;position:relative!important;top:auto!important;padding:0 8px!important;justify-content:flex-end}
+html[data-an-ready="1"][data-an-family=triggered] #root{margin-top:0!important}
+html[data-an-ready="1"][data-an-family=dv-affirmations] .sitehead{padding-block:4px!important}
+html[data-an-ready="1"][data-an-family=chamber] main.shell{min-height:0!important;height:var(--an-work-height)!important}
+/* Color tokens replace the specialized palette values only. Preserve
+   gold, paper, semantic warnings, illustrations and active media colors. */
+html[data-an-ready="1"]:is([data-an-family=dv-home],[data-an-family=dv-goals],[data-an-family=education],
+ [data-an-family=reader],[data-an-family=education-tool],[data-an-family=assessments],[data-an-family=assessment],
+ [data-an-family=emotions],[data-an-family=atelier],[data-an-family=dv-affirmations],[data-an-family=triggered],
+ [data-an-family=recovery],[data-an-family=recovery-index],[data-an-family=stillness],[data-an-family=betrayal]){
+ --plum:var(--an-forest)!important;--purple:var(--an-botanical)!important;
+ --royal:var(--an-forest)!important;--mauve:var(--an-botanical)!important;
+ --blackberry:var(--an-midnight)!important;--blush:var(--an-mineral)!important;
+ --lav:var(--an-mineral)!important;--cream:var(--an-ivory)!important;
+ --ivory:var(--an-ivory)!important;--ink:var(--an-ink)!important;
+ --muted:var(--an-muted)!important;--line:var(--an-champagne)!important;
+ --aneira-plum:var(--an-midnight)!important;--aneira-purple:var(--an-forest)!important;
+ --aneira-lavender:var(--an-mineral)!important;--aneira-ink:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=grief]{
+ --grief-ink:var(--an-forest)!important;--grief-body:var(--an-ink)!important;
+ --grief-muted:var(--an-muted)!important;--grief-berry:var(--an-forest)!important;
+ --grief-cream:var(--an-paper)!important;--grief-action:var(--an-feature)!important;
+}
+html[data-an-ready="1"][data-an-family=grief] .app{background:var(--an-canvas)!important}
+html[data-an-ready="1"]:is([data-an-family=dv-home],[data-an-family=assessments],[data-an-family=atelier],
+ [data-an-family=dv-affirmations],[data-an-family=recovery-index],[data-an-family=recovery],[data-an-family=dv-goals]) body{
+ background:var(--an-canvas)!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"]:is([data-an-family=stillness],[data-an-family=betrayal],[data-an-family=legal]) body{
+ background:var(--an-brand)!important;
+}
+html[data-an-ready="1"][data-an-family=assessment] .hero{background:var(--an-feature)!important}
+html[data-an-ready="1"][data-an-family=education] .hero{background-color:var(--an-paper)!important}
+html[data-an-ready="1"][data-an-family=emotions] :is(.panel,.de-stage-section,.emotion-card){border-color:var(--an-champagne)}
+html[data-an-ready="1"][data-an-family=education-tool] body{background:var(--an-canvas)!important;color:var(--an-ink)!important}
+html[data-an-ready="1"][data-an-family=org-form] body{background:var(--an-brand)!important;color:var(--an-ivory)!important}
+
+/* Scoped corrections from the first rendered frame inspection. Keep document
+   overflow observable; only a genuine record/list workspace scrolls. */
+html[data-an-ready="1"][data-an-family=account] {overflow:auto!important}
+html[data-an-ready="1"][data-an-family=account] body{overflow-y:auto!important;overflow-x:auto!important;position:absolute!important}
+html[data-an-ready="1"][data-an-family=account] .account{min-height:0!important}
+html[data-an-ready="1"][data-an-family=grief]:has(#gh-approved-home:not([hidden])),
+html[data-an-ready="1"][data-an-family=grief]:has(#gh-approved-home:not([hidden])) body{
+ background:var(--an-depth-color)!important;
+}
+html[data-an-ready="1"][data-an-family=dv-home] .dv-x-nav a.dv-x-exit::before{
+ background:var(--an-cta)!important;border-color:var(--an-gold)!important;
+}
+html[data-an-ready="1"][data-an-family=checkin][data-dc-appearance] #dc-locked :is(.app-back,#dc-account){
+ display:none!important;
+}
+html[data-an-ready="1"][data-an-family=affirmation]:has(#am-v2),
+html[data-an-ready="1"][data-an-family=affirmation]:has(#am-v2) body{
+ min-height:0!important;
+}
+html[data-an-ready="1"][data-an-family=affirmation]:has(#am-v2) body{
+ height:var(--an-work-height)!important;
+}
+html[data-an-ready="1"][data-an-family=affirmation] #am-v2{
+ --an-machine-width:min(100vw,calc(var(--an-work-height)*709/1031));
+ --an-machine-height:calc(var(--an-machine-width)*1536/709);
+ --an-machine-content:calc(var(--an-machine-width)*1031/709);
+ height:var(--an-work-height)!important;overflow:hidden;
+}
+html[data-an-ready="1"][data-an-family=affirmation] #am-v2 .am-v2-board{
+ width:var(--an-machine-width)!important;height:var(--an-machine-height)!important;
+ top:calc((var(--an-work-height) - var(--an-machine-content))/2 - var(--an-machine-width)*214/709)!important;
+}
+html[data-an-ready="1"][data-an-family=affirmation] #am-v2 .am-v2-board::before{
+ content:"";position:absolute!important;inset:0!important;display:block!important;
+ background-size:100% 100%!important;clip-path:inset(13.9322916667% 0 18.9453125%)!important;
+}
+html[data-an-ready="1"][data-an-family=affirmation] #am-v2[data-state="1"] .am-v2-board::before{background-image:var(--art-affirmation-stage-1)!important}
+html[data-an-ready="1"][data-an-family=affirmation] #am-v2[data-state="2"] .am-v2-board::before{background-image:var(--art-affirmation-stage-2)!important}
+html[data-an-ready="1"][data-an-family=affirmation] #am-v2[data-state="3"] .am-v2-board::before{background-image:var(--art-affirmation-stage-3)!important}
+html[data-an-ready="1"][data-an-family=affirmation] #am-v2[data-state="4"] .am-v2-board::before{background-image:var(--art-affirmation-stage-4)!important}
+html[data-an-ready="1"][data-an-family=affirmation] #am-v2[data-state="5"] .am-v2-board::before{background-image:var(--art-affirmation-stage-5)!important}
+html[data-an-ready="1"][data-an-family=routines] body.aneira-routines-luxe .aneira-routine-dashboard{
+ min-height:0!important;height:var(--an-work-height)!important;gap:5px;
+}
+@media(max-width:700px){
+ html[data-an-ready="1"][data-an-family=routines] body.aneira-routines-luxe .aneira-routine-dashboard{
+  grid-template-rows:auto auto auto minmax(80px,1fr) auto!important;
+ }
+ html[data-an-ready="1"][data-an-family=routines] body.aneira-routines-luxe .ar-today{min-height:0!important}
+ html[data-an-ready="1"][data-an-family=routines] body.aneira-routines-luxe .ar-list{max-height:calc(var(--an-work-height) - 245px)}
+}
+html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub]>main>header .back{display:none!important}
+html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub]>main>header{
+ background:none!important;border:none!important;box-shadow:none!important;justify-content:flex-end!important;
+ min-height:0!important;padding:0!important;
+}
+html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] #mode-list{gap:3px!important}
+html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] .sm-hub-hero{max-width:min(100%,calc(var(--an-work-height)*.72))!important}
+html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] .sm-hub-cards{gap:4px!important}
+html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] .mode-option{min-height:44px!important;padding-block:4px!important}
+html[data-an-ready="1"][data-an-family=sessions] body:has(#history-panel:not([hidden])){overflow-y:auto!important}
+html[data-an-ready="1"][data-an-family=education] .content{overflow-y:auto}
+html[data-an-ready="1"][data-an-family=reader] .reading-stage {overflow-y:visible}
+html[data-an-ready="1"][data-an-family=achievement] body.ac-engine .achievement-shell{min-height:0!important}
+html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 .achievement-shell{min-height:0!important}
+/* The root is the reserved-space surface, not a destination's artwork.
+   Match it to the existing account-selected perimeter color for every family. */
+html[data-an-ready="1"][data-an-family][data-aneira-theme],
+html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme]:has(.mh-exact-home),
+html[data-an-ready="1"]:has(#dc-locked),
+html[data-an-ready="1"]:has(#am-v2),
+html[data-an-ready="1"]:has(#dv-approved-mobile),
+html[data-an-ready="1"]:has(#gh-approved-home:not([hidden])){
+ background:var(--an-depth-color)!important;
+}
+/* The existing OLED blackout is a user-operated audiovisual mode, not
+   a presentation palette. Preserve its black display and restore hotspot. */
+html[data-an-ready="1"][data-an-family=sleep]:has(#sleepBlackoutWake:not([hidden])) #an-universal-header,
+html[data-an-ready="1"][data-an-family=sleep]:has(#sleepBlackoutWake:not([hidden])) #an-universal-footer{visibility:hidden!important}
+html[data-an-ready="1"][data-an-family=sleep]:has(#sleepBlackoutWake:not([hidden])),
+html[data-an-ready="1"][data-an-family=sleep]:has(#sleepBlackoutWake:not([hidden])) body{background:#000!important}
+
+/* A pre-existing skip link positioned relative to the old viewport must not
+   paint into the reserved region. It remains focusable for keyboard users. */
+html[data-an-ready="1"] body :is(.skip-link,.skip):not(:focus){
+ position:fixed!important;top:-10000px!important;left:0!important;
+}
+html[data-an-ready="1"] body :is(.skip-link,.skip):focus{
+ position:fixed!important;top:var(--an-work-top)!important;left:4px!important;z-index:120;
+}
+html[data-an-ready="1"][data-an-family=assessments] .shell .intro{color:var(--an-ink)!important}
+html[data-an-ready="1"][data-an-family=assessments] .shell .card{
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=assessments] .shell :is(.intro h1,.card h2,.count){color:var(--an-forest)!important}
+html[data-an-ready="1"][data-an-family=assessments] .shell .bar nav a{
+ background:var(--an-paper)!important;border-color:var(--an-champagne)!important;color:var(--an-ink)!important;
+}
+@media(max-width:650px){
+ html[data-an-ready="1"][data-an-family=assessments] .shell{justify-content:start!important;gap:3px!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .intro{padding:2px 0!important;margin:0!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .intro h1{font-size:clamp(19px,5vw,24px)!important;margin:2px 0!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .intro p{font-size:13px!important;line-height:1.24!important;margin:4px 0!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .cards{gap:4px!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .card{padding:6px 9px!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .card h2{font-size:16px!important;line-height:1.15!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .card p{font-size:12px!important;line-height:1.2!important;margin:2px 0!important}
+}
+html[data-an-ready="1"][data-an-family=atelier]{
+ --aubergine:var(--an-forest)!important;--deep:var(--an-midnight)!important;
+ --wine:var(--an-botanical)!important;--mauve:var(--an-muted)!important;
+ --rose:var(--an-luminous)!important;--pink:var(--an-mineral)!important;
+}
+html[data-an-ready="1"][data-an-family=emotions]{--rose:var(--an-luminous)!important}
+html[data-an-ready="1"][data-an-family=education] .tabs :is(button,a)[aria-selected=true]{
+ border-color:var(--an-antique)!important;color:var(--an-forest)!important;
+}
+html[data-an-ready="1"][data-an-family=education] .content :is(.edu-page-nav button,.chapter-card,.continue-reading){
+ color:var(--an-forest)!important;border-color:var(--an-champagne)!important;
+}
+html[data-an-ready="1"][data-an-family=reader] :is(.page-button,.header-btn){
+ border-color:var(--an-gold)!important;
+}
+html[data-an-ready="1"][data-an-family=grief] .footnav>span{
+ color:var(--an-muted)!important;background:none!important;box-shadow:none!important;border:none!important;
+}
+html[data-an-ready="1"][data-an-family=acoustic] .hyp-workspace{justify-content:flex-start!important}
+@media(max-width:700px){
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-workspace{gap:4px!important;padding:5px 8px!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-title{padding:0!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-title h1{font-size:24px!important;margin:0!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-title p{font-size:12px!important;margin:2px 0!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-layout{gap:5px!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-stage{min-height:0!important;padding:5px 8px!important;gap:3px!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-aura{width:clamp(40px,calc(var(--an-work-height)*.14),76px)!important}
+ html[data-an-ready="1"][data-an-family=acoustic] #cueText{font-size:12px!important;min-height:0!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-controls{padding:6px 8px!important;gap:4px!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-volume{display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:7px}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-volume label{margin:0!important}
+}
+@media(max-width:700px){
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub .bb-shell{
+  --bb-stage-height:clamp(110px,calc(var(--an-work-height) - 235px),520px)!important;
+ }
+ html[data-an-ready="1"][data-an-family=breathing] .bb-topbar{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+ }
+ html[data-an-ready="1"][data-an-family=breathing] .bb-dock{gap:4px!important}
+ html[data-an-ready="1"][data-an-family=breathing] .bb-dock-pill{min-height:44px!important;padding-block:4px!important}
+}
+
+html[data-an-ready="1"] #an-universal-header .an-frame-navigation>a{
+ color:var(--an-highlight)!important;visibility:visible!important;opacity:1!important;
+}
+html[data-an-ready="1"] #an-universal-header .an-frame-brand img,
+html[data-an-ready="1"] #an-universal-footer img{visibility:visible!important;opacity:1!important}
+@media(max-width:600px) and (orientation:portrait){
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home{
+   grid-template-rows:calc(100cqw*249/1024) minmax(0,2fr) minmax(0,3fr) minmax(0,1.3fr)!important;
+   align-content:start!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
+   align-self:start!important;height:auto!important;min-height:0!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav[aria-label="Daily Tools"]{
+   grid-template-rows:16px minmax(0,1fr)!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav#tools{
+   grid-template-rows:16px repeat(3,minmax(0,1fr))!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav#hubs{
+   grid-template-rows:16px minmax(0,1fr)!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-extract-daily{
+   grid-template-rows:repeat(2,minmax(0,1fr))!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home [data-home-tool]{
+  min-height:44px!important;padding:2px 4px!important;
+ }
+}
+
+/* Wide native achievement variants used a second 100dvh shell and a baked
+   navigation strip. Resize only that shell, retaining its existing cards. */
+html[data-an-ready="1"][data-aneira-luxury=achievement] body:is(.ac-home-v2,.ac-engine,.ac-locked-goals){
+ height:var(--an-work-height)!important;min-height:0!important;
+}
+html[data-an-ready="1"][data-aneira-luxury=achievement] body:is(.ac-home-v2,.ac-engine,.ac-locked-goals) .achievement-shell{
+ height:var(--an-work-height)!important;min-height:0!important;max-height:var(--an-work-height)!important;
+}
+html[data-an-ready="1"][data-aneira-luxury=achievement] body .ac-engine-brand[data-an-retired]{display:none!important}
+@media(max-width:649px){
+ html[data-an-ready="1"][data-an-family=achievement-home] #home.ac-v2 .ac-intro{
+  padding-block:5px!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] #home.ac-v2 .ac-workspace-copy{
+  padding-block:4px!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] #home.ac-v2 .ac-card{
+  min-height:44px!important;padding:5px 7px!important;
+ }
+}
+/* Native long reading/catalog destinations have a single workspace, never
+   competing outer and inner scroll panes. Active media retains fixed geometry. */
+@media(min-width:651px){
+ html[data-an-ready="1"][data-an-family=grief] body{overflow-y:auto!important}
+ html[data-an-ready="1"][data-an-family=grief] #app{height:auto!important;min-height:var(--an-work-height)!important}
+ html[data-an-ready="1"][data-an-family=grief] .page{overflow-y:visible!important}
+ html[data-an-ready="1"][data-an-family=emotions] body{overflow-y:auto!important}
+ html[data-an-ready="1"][data-an-family=emotions] .site{height:auto!important}
+ html[data-an-ready="1"][data-an-family=assessment] body{overflow-y:auto!important}
+ html[data-an-ready="1"][data-an-family=assessment] :is(.shell,.layout){max-height:none!important}
+ html[data-an-ready="1"][data-an-family=triggered] body{overflow-y:auto!important}
+}
+html[data-an-ready="1"][data-an-family=education] body{
+ display:flex!important;flex-direction:column!important;min-height:0!important;
+}
+html[data-an-ready="1"][data-an-family=education] .hero{flex:0 0 auto!important;min-height:0!important}
+html[data-an-ready="1"][data-an-family=education] nav.tabs{flex:0 0 auto!important}
+html[data-an-ready="1"][data-an-family=education] .content{
+ flex:1 1 0!important;min-height:0!important;max-height:none!important;margin-bottom:0!important;overflow-y:auto!important;
+}
+html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub #bbShell{
+ height:calc(var(--an-work-height) - 24px)!important;
+ max-height:calc(var(--an-work-height) - 24px)!important;
+ min-height:0!important;padding:0 0 4px!important;scroll-padding-bottom:0!important;
+}
+@media(max-width:699px){
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub #bbShell .bb-lotus-stage{
+  height:clamp(95px,calc(var(--an-work-height) - 345px),410px)!important;
+  min-height:0!important;max-height:none!important;
+ }
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub .bb-phase-pill{
+  min-height:24px!important;margin-block:2px!important;
+ }
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub .bb-affirmation-line{
+  margin-block:2px!important;min-height:28px!important;
+ }
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] .sm-hub-hero{
+  max-width:min(100%,calc(var(--an-work-height)*.66))!important;
+ }
+}
+
+/* Scene imagery itself is not theme-filtered. Only the existing Breathing
+   Bubble chrome and control surfaces are account-theme materials. */
+html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub{
+ --bb-plum:var(--an-midnight)!important;--bb-cream:var(--an-ivory)!important;
+}
+html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub :is(.bb-phase-pill,.bb-affirmation-line,.bb-dock-pill,.bb-visual-pick,
+ .bb-cta-row .bb-btn-secondary,.bb-dock-sheet,.bb-sheet){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;color:var(--an-ivory)!important;
+}
+html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub :is(.bb-dock-pill__kicker,.bb-dock-pill__value,.bb-title){
+ color:var(--an-highlight)!important;
+}
+@media(max-width:650px){
+ html[data-an-ready="1"][data-an-family=assessments] .shell .cards{gap:2px!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .card{padding:3px 8px!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .card p{margin:1px 0!important}
+}
+
+/* Wide DV and assessment chooser use their original native cards and content.
+   The original one-column/oversized desktop variants exceed the workspace.
+   Reflow the existing cards rather than shrink graphics or clip text. Keep
+   Quick Exit, linked destinations, info dialogs, and all descriptions. */
+@media(min-width:651px){
+ html[data-an-ready="1"][data-an-family=dv-home] .site-header{
+  padding:4px 12px!important;background:var(--an-paper)!important;border-bottom:1px solid var(--an-gold)!important;
+ }
+ html[data-an-ready="1"][data-an-family=dv-home] .header-main{justify-content:flex-end;gap:4px}
+ html[data-an-ready="1"][data-an-family=dv-home] .hub-nav{gap:8px;padding:3px 0;justify-content:center}
+ html[data-an-ready="1"][data-an-family=dv-home] .hub-nav a{color:var(--an-ink)!important;font-size:13px}
+ html[data-an-ready="1"][data-an-family=dv-home] #hub-main{
+  max-width:1200px;padding:6px 10px!important;margin:0 auto!important;
+ }
+ html[data-an-ready="1"][data-an-family=dv-home] .intro{margin:3px auto 7px}
+ html[data-an-ready="1"][data-an-family=dv-home] .intro h1{font-size:clamp(28px,3.5vw,39px);margin:2px 0 4px}
+ html[data-an-ready="1"][data-an-family=dv-home] .subtitle{font-size:14px;line-height:1.35;margin:0 auto 5px}
+ html[data-an-ready="1"][data-an-family=dv-home] .trust{font-size:12px;line-height:1.3;padding:5px}
+ html[data-an-ready="1"][data-an-family=dv-home] .trigger-bar{padding:6px 10px;gap:8px;background:var(--an-paper)!important;border-color:var(--an-gold)!important}
+ html[data-an-ready="1"][data-an-family=dv-home] .trigger-bar small{margin-top:2px;color:var(--an-muted)}
+ html[data-an-ready="1"][data-an-family=dv-home] .trigger-action{padding:8px 10px;background:var(--an-feature)!important;color:var(--an-ivory)!important}
+ html[data-an-ready="1"][data-an-family=dv-home] .orientation{gap:12px;margin:6px 0;padding-bottom:6px}
+ html[data-an-ready="1"][data-an-family=dv-home] .orientation div{gap:3px}
+ html[data-an-ready="1"][data-an-family=dv-home] .tools{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-an-ready="1"][data-an-family=dv-home] .tool-grid{display:contents}
+ html[data-an-ready="1"][data-an-family=dv-home] :is(.tool-card,.hero-card,.final-card){
+  margin:0!important;grid-column:auto!important;padding:8px 10px!important;gap:5px;
+  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ }
+ html[data-an-ready="1"][data-an-family=dv-home] .tool-card h2{font-size:clamp(19px,2.2vw,24px);line-height:1.18}
+ html[data-an-ready="1"][data-an-family=dv-home] .tool-card p{font-size:14px;line-height:1.35}
+ html[data-an-ready="1"][data-an-family=dv-home] .tool-card :is(.primary-cta,.card-link){margin:0;padding:5px 8px;font-size:13px;min-height:40px;display:flex;align-items:center}
+ html[data-an-ready="1"][data-an-family=dv-home] .tool-card .card-link{color:var(--an-ink)!important}
+ html[data-an-ready="1"][data-an-family=dv-home] .micro-tag{color:var(--an-muted)!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell{padding:8px 12px!important}
+ html[data-an-ready="1"][data-an-family=assessments] .bar{padding:2px 0 5px!important;justify-content:center;gap:5px}
+ html[data-an-ready="1"][data-an-family=assessments] .intro{margin:10px auto 8px!important}
+ html[data-an-ready="1"][data-an-family=assessments] .intro h1{font-size:clamp(30px,4vw,45px)!important;margin:4px 0!important}
+ html[data-an-ready="1"][data-an-family=assessments] .intro p{font-size:16px;line-height:1.35;margin:5px auto}
+ html[data-an-ready="1"][data-an-family=assessments] .cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:12px;margin:8px auto}
+ html[data-an-ready="1"][data-an-family=assessments] .card{padding:12px 14px;gap:6px}
+ html[data-an-ready="1"][data-an-family=assessments] .card h2{font-size:clamp(21px,2.4vw,28px);margin:4px 0;line-height:1.2}
+ html[data-an-ready="1"][data-an-family=assessments] .card p{font-size:15px;line-height:1.4;margin:0 0 6px}
+ html[data-an-ready="1"][data-an-family=assessments] .card .cta{background:var(--an-cta)!important;border-color:var(--an-gold)!important;min-height:44px;padding:8px 12px;font-size:14px}
+ html[data-an-ready="1"][data-an-family=assessments] .foot{margin:8px auto;font-size:13px;line-height:1.35;color:var(--an-muted)!important}
+}
+@media(min-width:1000px){
+ html[data-an-ready="1"][data-an-family=dv-home] .tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Rebase existing viewport-relative destination measurements on the actual
+   functional workspace. No clipping, no hidden interactive controls. */
+html[data-an-ready="1"][data-an-family=emotions] .site>main{
+ min-height:0!important;
+}
+html[data-an-ready="1"][data-an-family=emotions] .hero h1 em{color:var(--an-forest)!important}
+html[data-an-ready="1"][data-an-family=emotions] .hero p{color:var(--an-muted)!important}
+html[data-an-ready="1"][data-an-family=reader] .shell{
+ display:flex!important;flex-direction:column!important;
+}
+html[data-an-ready="1"][data-an-family=reader] .app-header{
+ margin:0 auto!important;flex:none!important;
+}
+html[data-an-ready="1"][data-an-family=reader] .module-intro{
+ padding:4px 8px!important;flex:0 0 auto!important;
+}
+html[data-an-ready="1"][data-an-family=reader] .module-intro h1{
+ margin:4px auto!important;font-size:clamp(23px,3.2vw,37px)!important;line-height:1.15;
+}
+html[data-an-ready="1"][data-an-family=reader] .reading-stage:not([hidden]){
+ flex:1 1 0!important;min-height:0!important;max-height:none!important;height:auto!important;
+ width:min(100%,890px)!important;margin:0 auto!important;padding-bottom:8px!important;
+}
+html[data-an-ready="1"][data-an-family=reader] .book-page{
+ height:100%!important;max-height:100%!important;min-height:0!important;
+}
+html[data-an-ready="1"][data-an-family=reader] .book-inner{
+ min-height:0!important;padding-block:10px!important;
+}
+html[data-an-ready="1"][data-an-family=reader] .page-scroll{
+ min-height:0!important;flex:1 1 0!important;overflow-y:auto!important;
+}
+html[data-an-ready="1"][data-an-family=reader] .book-bottom{flex:0 0 auto!important}
+html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub{
+ background:var(--an-brand)!important;
+}
+@media(min-width:700px){
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub #bbShell{
+  --bb-stage-height:clamp(200px,calc(var(--an-work-height) - 320px),650px)!important;
+ }
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub #bbShell .bb-lotus-stage{
+  height:var(--bb-stage-height)!important;
+ }
+ html[data-an-ready="1"][data-an-family=dv-home] #hub-main{padding-bottom:3px!important}
+}
+@media(min-width:760px) and (orientation:landscape){
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub #bbShell{
+  --bb-stage-height:clamp(200px,calc(var(--an-work-height) - 270px),650px)!important;
+ }
+}
+@media(max-width:650px){
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub]>main{
+  padding-bottom:2px!important;
+ }
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] #mode-list{
+  padding-bottom:7px!important;
+ }
+ html[data-an-ready="1"][data-an-family=assessments] .shell{gap:2px!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .bar{padding:0!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .foot{margin:1px auto!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .card{gap:1px 5px!important}
+ html[data-an-ready="1"][data-an-family=assessments] .shell .intro p{margin:1px 0!important}
+ html[data-an-ready="1"][data-an-family=assessment] .layout>footer{
+  margin:0!important;padding:2px 0!important;line-height:1.2!important;
+  display:flex;flex-direction:row!important;align-items:flex-start;justify-content:center;gap:6px!important;
+ }
+ html[data-an-ready="1"][data-an-family=assessment] .layout>footer>span{min-width:0;flex:1 1 0}
+ html[data-an-ready="1"][data-an-family=emotions] #main[data-de-section="intro"]>.hero{padding-block:7px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main[data-de-section="intro"]>.hero h1{margin-block:5px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main[data-de-section="intro"]>.hero p{margin-block:6px!important}
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-photo{
+  height:clamp(44px,calc(var(--an-work-height)*.13),100px)!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-input-band,
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-submit-band{height:44px!important}
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-form{padding-block:2px!important;gap:3px!important}
+}
+
+/* Measured final edge corrections: trim only spare surrounding space, not
+   the card text or any functional control sizes. */
+@media(min-width:700px){
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub #bbShell{
+  height:calc(var(--an-work-height) - 32px)!important;
+  max-height:calc(var(--an-work-height) - 32px)!important;
+  --bb-stage-height:clamp(200px,calc(var(--an-work-height) - 332px),650px)!important;
+ }
+}
+@media(min-width:760px) and (orientation:landscape){
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub #bbShell{
+  --bb-stage-height:clamp(200px,calc(var(--an-work-height) - 282px),650px)!important;
+ }
+}
+@media(max-width:650px){
+ html[data-an-ready="1"][data-an-family=assessments] .shell{padding-block:1px!important}
+ html[data-an-ready="1"][data-an-family=assessment] main[data-dp-view="safety-intro"]>.intro{padding-block:1px!important}
+ html[data-an-ready="1"][data-an-family=assessment] main[data-dp-view="safety-intro"] .purpose{padding-block:4px!important;margin-block:2px!important}
+}
+
+/* Actual legacy CSS uses fixed purple literals on these specific controls.
+   Adapt their existing materials and selection states; leave semantic danger,
+   warning, and original illustration colors intact. */
+html[data-an-ready="1"][data-an-family=assessment] :is(button,a).primary{
+ background:var(--an-cta)!important;color:var(--an-ivory)!important;border-color:var(--an-gold)!important;
+}
+html[data-an-ready="1"][data-an-family=assessment] :is(.panel:not(.result-banner):not(.result-hero),.purpose aside,.hero-aside){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+}
+html[data-an-ready="1"][data-an-family=assessment] .option{
+ background:var(--an-paper)!important;border-color:var(--an-champagne)!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=assessment] .option:is(:hover,.chosen){
+ background:var(--an-mineral)!important;border-color:var(--an-antique)!important;box-shadow:0 0 0 1px var(--an-antique)!important;
+}
+html[data-an-ready="1"][data-an-family=assessment] .option .label{color:var(--an-ink)!important}
+html[data-an-ready="1"][data-an-family=assessment] .option input{accent-color:var(--an-forest)!important}
+html[data-an-ready="1"][data-an-family=assessment] .intro .lead{color:var(--an-muted)!important}
+html[data-an-ready="1"][data-an-family=emotions] .button.primary,
+html[data-an-ready="1"][data-an-family=emotions] .sort-choices button.chosen,
+html[data-an-ready="1"][data-an-family=triggered] .primary{
+ background:var(--an-cta)!important;border-color:var(--an-gold)!important;color:var(--an-ivory)!important;
+}
+html[data-an-ready="1"][data-an-family=emotions] .button.secondary{
+ background:var(--an-paper)!important;border-color:var(--an-gold)!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=emotions] :is(.panel,.option,.sort-card){
+ background:var(--an-paper)!important;border-color:var(--an-champagne)!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=emotions] .option:is(:hover,.chosen){
+ background:var(--an-mineral)!important;border-color:var(--an-antique)!important;
+}
+html[data-an-ready="1"][data-an-family=emotions] .option small{color:var(--an-muted)!important}
+html[data-an-ready="1"][data-an-family=triggered] .panel{
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+}
+html[data-an-ready="1"][data-an-family=triggered] :is(.tile,.option,.pill)[aria-pressed="true"]{
+ background:var(--an-mineral)!important;border-color:var(--an-antique)!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=triggered] :is(.entry-grid section h2,.panel>h2){color:var(--an-forest)!important}
+
+/* The existing status notice may be nonempty in WebKit. Preserve the notice
+   and every action by reclaiming only redundant surrounding gaps. */
+@media(max-width:699px){
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub:has(#bbUiNotice:not(:empty)) .bb-sanctuary-card{padding-bottom:3px!important}
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub:has(#bbUiNotice:not(:empty)) .bb-dock{padding-top:3px!important}
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub:has(#bbUiNotice:not(:empty)) .bb-lotus-stage{margin-bottom:2px!important}
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub:has(#bbUiNotice:not(:empty)) .bb-cta-row{margin-bottom:2px!important}
+ html[data-an-ready="1"][data-an-family=breathing] body.breathing-hub:has(#bbUiNotice:not(:empty)) .bb-visual-pick{margin-top:3px!important}
+}
+@media(min-width:651px){
+ html[data-an-ready="1"][data-an-family=dv-home] #hub-main{padding-bottom:0!important}
+ html[data-an-ready="1"][data-an-family=reader] .book-page{height:calc(100% - 3px)!important;max-height:calc(100% - 3px)!important}
+}
+
+/* Variable-length individualized assessment reports are an expressly
+   permitted workspace-scroll case. Do not apply this to intake or questions. */
+html[data-an-ready="1"][data-an-family=assessment] body:has(#app>.result-banner,#main>.result-hero,#app>.mainresult,[data-dv-report-reader="active"]){
+ overflow-y:auto!important;overscroll-behavior-y:contain;
+}
+
+/* Preserve the approved dark result surfaces and light text rather than
+   treating dark report banners as champagne cards. */
+html[data-an-ready="1"][data-an-family=assessment] :is(.result-banner,.result-hero,.mainresult){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;color:var(--an-ivory)!important;
+}
+html[data-an-ready="1"][data-an-family=assessment] :is(.result-banner,.result-hero,.mainresult) :is(h1,h2,p,.classification,.result-lead,.metric .num,.metric .cap,.value-row span,.value-row strong){
+ color:var(--an-ivory)!important;
+}
+html[data-an-ready="1"][data-an-family=assessment] :is(.result-banner,.result-hero,.mainresult) :is(.overline,.eyebrow){color:var(--an-highlight)!important}
+html[data-an-ready="1"][data-an-family=assessment] :is(.dv-report-nav,.dv-report-bottom){
+ color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=assessment] .dv-report-nav{
+ background:var(--an-paper)!important;border-color:var(--an-gold)!important;
+}
+html[data-an-ready="1"][data-an-family=assessment] :is(.dv-report-nav,.dv-report-bottom) :is(button,select){
+ background:var(--an-paper)!important;border-color:var(--an-antique)!important;color:var(--an-ink)!important;
+}
+
+/* The existing phone studio controller used to be gated by the DV link's
+   query parameter. Its native choice pages now apply to all aliases of
+   these exact destinations; the old full-viewport shell uses the workspace. */
+@media(max-width:700px) and (orientation:portrait){
+ html.dv-studio-phone[data-an-ready="1"]:is([data-an-family=atelier],[data-an-family=dv-affirmations]) .site-shell{
+  height:var(--an-work-height)!important;min-height:0!important;padding:0!important;
+ }
+ html.dv-studio-phone[data-an-ready="1"]:is([data-an-family=atelier],[data-an-family=dv-affirmations]) body{
+  height:var(--an-work-height)!important;min-height:0!important;
+ }
+}
+html[data-an-ready="1"][data-an-family=dv-affirmations]{
+ --wine:var(--an-forest)!important;--lavender:var(--an-mineral)!important;--rose:var(--an-paper)!important;--border:var(--an-champagne)!important;
+}
+html[data-an-ready="1"][data-an-family=dv-affirmations] :is(.topic-card,.choice,.panel){
+ background:var(--an-paper)!important;border-color:var(--an-gold)!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=dv-affirmations] .choice:is(:hover,.chosen){
+ background:var(--an-mineral)!important;border-color:var(--an-antique)!important;
+}
+html[data-an-ready="1"][data-an-family=dv-affirmations] .btn:not(.secondary):not(.soft){
+ background:var(--an-cta)!important;color:var(--an-ivory)!important;border-color:var(--an-gold)!important;
+}
+html[data-an-ready="1"][data-an-family=dv-affirmations] .btn:is(.secondary,.soft){
+ background:var(--an-paper)!important;color:var(--an-ink)!important;border-color:var(--an-antique)!important;
+}
+
+/* Existing private Disengagement Chamber: retain every mode, control, notice
+   and canvas animation. Replace only its independently colored UI surfaces
+   and the old full-viewport spacing. */
+html[data-an-ready="1"][data-an-family=chamber] body{
+ --plum:var(--an-forest)!important;--deep:var(--an-midnight)!important;--cream:var(--an-ivory)!important;
+ background:var(--an-brand)!important;
+}
+html[data-an-ready="1"][data-an-family=chamber] .mode,
+html[data-an-ready="1"][data-an-family=chamber] .controls{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+}
+html[data-an-ready="1"][data-an-family=chamber] .mode.active{box-shadow:inset 0 0 0 1px var(--an-gold)!important}
+html[data-an-ready="1"][data-an-family=chamber] #stage{
+ background:var(--an-brand)!important;
+}
+html[data-an-ready="1"][data-an-family=chamber] .overlay{background:linear-gradient(transparent,var(--an-midnight) 65%)!important}
+@media(max-width:650px){
+ html[data-an-ready="1"][data-an-family=chamber] main.shell{gap:4px!important}
+ html[data-an-ready="1"][data-an-family=chamber] main.shell>header{padding-bottom:3px!important;gap:4px}
+ html[data-an-ready="1"][data-an-family=chamber] main.shell>header h1{margin:2px 0;font-size:21px}
+ html[data-an-ready="1"][data-an-family=chamber] #modes{gap:4px!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-an-ready="1"][data-an-family=chamber] .mode{padding:4px 6px!important;min-height:44px;font-size:14px;line-height:1.18}
+ html[data-an-ready="1"][data-an-family=chamber] .mode span{margin-top:2px}
+ html[data-an-ready="1"][data-an-family=chamber] #stage{min-height:clamp(110px,calc(var(--an-work-height)*.27),240px)!important}
+ html[data-an-ready="1"][data-an-family=chamber] .overlay{padding:12px 10px 5px!important}
+ html[data-an-ready="1"][data-an-family=chamber] #guidance{margin:3px auto;font-size:16px;line-height:1.3}
+ html[data-an-ready="1"][data-an-family=chamber] .controls{padding:5px!important;gap:4px!important}
+ html[data-an-ready="1"][data-an-family=chamber] .actions{gap:4px!important}
+ html[data-an-ready="1"][data-an-family=chamber] .actions button{min-height:44px;padding:4px 6px!important}
+ html[data-an-ready="1"][data-an-family=chamber] .toggles{gap:4px!important}
+ html[data-an-ready="1"][data-an-family=chamber] .volume{gap:4px!important}
+ html[data-an-ready="1"][data-an-family=chamber] main.shell>footer{margin:0!important;font-size:12px;line-height:1.25}
+}
+/* Preserve the original Reality Check portrait; theme only the surrounding
+   original writing/action ornament and existing live text. */
+html[data-an-ready="1"][data-an-family=reality] body:has(.rc-master){
+ background:var(--an-brand)!important;
+}
+html[data-an-ready="1"][data-an-family=reality] .rc-master :is(#emotionText,#realityResponse){color:var(--an-ink)!important}
+html[data-an-ready="1"][data-an-family=reality] .rc-master #emotionText::placeholder{color:var(--an-muted)!important}
+}
+@media print{
+ #an-universal-header,#an-universal-footer{display:none!important}
+}
+
+/* Recompose the independently measured Check-In layers. The existing original
+   form ornament remains full aspect ratio; its baked legacy header/footer
+   bands no longer consume the universal workspace. The independently live
+   appearance control is retained above the form, with its original gold tile. */
+@media screen{
+ html[data-an-ready="1"][data-an-family=checkin][data-dc-appearance]{
+  --an-dc-control:44px;
+  --dc-w:min(var(--an-frame-width),709px,calc((var(--an-work-height) - var(--an-dc-control))*709/var(--an-dc-span)))!important;
+  --dc-core-height:calc(var(--dc-w)*var(--an-dc-span)/709)!important;
+  --dc-top-height:var(--an-dc-control)!important;
+  --dc-bottom-height:0px!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-dc-appearance] .dc-pad-top{
+  width:100%!important;height:var(--an-dc-control)!important;background:transparent!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-dc-appearance] .dc-pad-bottom{display:none!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-dc-appearance] #dc-locked #dc-change{
+  left:50%!important;top:calc(-1*var(--an-dc-control))!important;
+  width:min(216px,100%)!important;height:var(--an-dc-control)!important;
+  transform:translateX(-50%)!important;
+  background-position:center!important;background-size:100% 100%!important;background-repeat:no-repeat!important;
+  font:600 15px/1.1 var(--an-ui)!important;color:var(--an-highlight)!important;
+  text-shadow:0 1px 2px var(--an-midnight)!important;
+ }
+}
+
+/* Reality Check's portrait, title, nine-slice writing ornament and action
+   strip are independent original layers. Put the portrait and writing area
+   beside one another where the old vertical stack exceeds the workspace.
+   Preserve the portrait aspect ratio, the live text field, sibling-tool
+   navigation and the entire original action ornament. */
+@media screen{
+ html[data-an-ready="1"][data-an-family=reality] body:has(.rc-master)>main{
+  width:min(100%,840px)!important;padding:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rumination-reality-context{
+  padding:0!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rumination-reality-context .rumination-tool-nav{
+  margin:0!important;padding:0!important;display:flex!important;justify-content:flex-end!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rumination-reality-context .rumination-tool-nav a:not([data-an-retired]){
+  min-height:44px!important;padding:4px 12px!important;flex:0 1 auto!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))){
+  display:grid!important;grid-template-columns:minmax(0,42fr) minmax(0,58fr);
+  grid-template-areas:"portrait writing" "action action";align-items:center;
+  gap:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) .hero{grid-area:portrait;min-width:0}
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) .emotion-entry{display:contents!important}
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) .rc-writing-panel{
+  grid-area:writing;min-height:0!important;
+  padding:18px 12.8% 20px!important;
+  border-image-width:clamp(16px,9cqw,44px) clamp(11px,6.9cqw,38px) clamp(12px,6.9cqw,38px)!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) #emotionText{
+  min-height:152px!important;font-size:16px!important;line-height:1.5!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) .rc-submit-strip{
+  grid-area:action;width:min(100%,520px);margin-inline:auto;
+ }
+}
+
+/* Verified legacy root colors and duplicate Achievement engine header. */
+@media screen{
+ html[data-an-ready="1"][data-aneira-theme][data-aneira-luxury=achievement]:has(body:is(.ac-engine,.ac-home-v2,.ac-locked-goals)),
+ html[data-an-ready="1"][data-an-family=reality]:has(#emotionText):has(.rc-master){
+  background:var(--an-depth-color)!important;
+ }
+ html[data-an-ready="1"][data-aneira-luxury=achievement] body:is(.ac-engine,.ac-home-v2,.ac-locked-goals) .ac-engine-header[data-an-retired]{
+  display:none!important;
+ }
+}
+/* The separately rendered Reality portrait, title, writing surface and
+   submit strip can remain in their original reading order on taller screens.
+   Calculate each independent layer from the remaining workspace. The
+   original portrait is never stretched; only the writing surface's existing
+   nine-slice center changes. */
+@media screen and (min-width:360px) and (min-height:620px){
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))){
+  --rc-writing-h:clamp(150px,calc(var(--an-work-height)*.22),230px);
+  --rc-action-w:min(100cqw,clamp(310px,calc(var(--an-work-height)*.65),520px));
+  --rc-portrait-w:min(100cqw,calc(max(100px,var(--an-work-height) - 46px - var(--rc-writing-h) - 100cqw*169/1039 - var(--rc-action-w)*342/1039)*1039/504));
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"portrait" "writing" "action"!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) .rc-portrait-window{
+  width:var(--rc-portrait-w)!important;margin-inline:auto!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) .rc-writing-panel{
+  min-height:var(--rc-writing-h)!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) #emotionText{
+  min-height:calc(var(--rc-writing-h) - 38px)!important;line-height:1.45!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) .rc-submit-strip{
+  width:var(--rc-action-w)!important;
+ }
+}
+@media screen and (max-width:359px){
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) .rc-writing-panel{
+  padding-block:14px 17px!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) #emotionText{
+  min-height:132px!important;line-height:1.35!important;
+ }
+}
+/* The Achievement home already has source-derived separate artwork bands.
+   Preserve those assets and the existing six links. Reclaim redundant
+   inter-band gaps and pair the existing form controls on narrower displays
+   so the entire card grid fits without cutting its final row. */
+@media screen and (max-width:649px) and (max-height:920px){
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-form{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(120px,38%);
+  align-items:center;gap:3px!important;padding:2px 6px!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 :is(.ac-input-band,.ac-submit-band){
+  width:100%!important;min-width:0!important;height:44px!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 #home-input{
+  left:0!important;width:100%!important;top:0!important;height:44px!important;min-height:44px!important;padding:4px 7px!important;font-size:16px!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-submit{
+  left:0!important;top:0!important;width:100%!important;height:44px!important;min-height:44px!important;font-size:16px!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 :is(.ac-divider,.ac-wave){
+  height:8px!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-card-grid{
+  flex:1 0 auto!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-row{
+  min-height:66px!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-card{
+  padding:3px 4px!important;
+ }
+}
+
+@media screen{
+ /* The old master retained explicit percentage heights even after this
+    destination switched to independently stacked bands. Never clip header
+    copy beneath the card grid. */
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 :is(.ac-intro,.ac-workspace-copy){
+  position:relative!important;inset:auto!important;height:auto!important;min-height:max-content!important;
+ }
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-workspace-head{
+  height:auto!important;min-height:max-content!important;flex:0 0 auto!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality][data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reality-context,
+ html[data-an-ready="1"][data-an-family=reality][data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reality-context .rumination-tool-nav{
+  background:none!important;border:0!important;box-shadow:none!important;
+ }
+ html[data-an-ready="1"][data-an-family=reality][data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reality-context .rumination-tool-nav a:not([data-an-retired]){
+  background:none!important;border:0!important;box-shadow:none!important;color:var(--an-highlight)!important;
+ }
+}
+@media screen and (min-width:360px) and (min-height:620px){
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) #emotionText{
+  height:calc(var(--rc-writing-h) - 38px)!important;flex:0 0 auto!important;
+ }
+}
+@media screen and (max-width:359px){
+ html[data-an-ready="1"][data-an-family=reality] .rc-master:not(:has(#analysis:not([hidden]))) #emotionText{
+  height:132px!important;flex:0 0 auto!important;
+ }
+}
+
+/* The old Recovery Studio catalogue carried literal plum surfaces and a
+   full-size marketing-style header. Preserve its descriptions, five tools
+   and two unique contextual destinations; remove only redundant branding
+   and Home. Reclaim the surrounding card gaps using the existing nodes. */
+@media screen{
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell{
+  padding:4px 8px 8px!important;margin:0 auto!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > header.bar{
+  justify-content:flex-end!important;gap:3px!important;min-height:0!important;
+  padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > header.bar nav{
+  gap:4px!important;justify-content:flex-end!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > header.bar nav a:not([data-an-retired]){
+  display:inline-flex!important;align-items:center;min-height:44px;padding:4px 9px!important;
+  border:0!important;border-radius:0!important;background:none!important;
+  color:var(--an-forest)!important;font:600 14px/1.2 var(--an-ui)!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > .intro{
+  margin:5px auto 8px!important;padding:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > .intro h1{
+  color:var(--an-forest)!important;font:600 clamp(25px,5.2vw,47px)/1.06 var(--an-display)!important;margin:3px 0 5px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > .intro p{
+  color:var(--an-ink)!important;font:400 14px/1.35 var(--an-ui)!important;margin:4px 0!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > section[aria-label="Immediate emotional support"],
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell .grid > .card,
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell a[href="/recovery-studio/ocean-night-sky/"]{
+  color:var(--an-ink)!important;
+  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+  border:1px solid transparent!important;border-radius:15px!important;
+  box-shadow:0 5px 15px #301e1620,inset 0 1px #fff4df!important;padding:10px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > section[aria-label="Immediate emotional support"]{
+  margin:5px 0 8px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > section[aria-label="Immediate emotional support"] > div,
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell .grid .eyebrow{
+  color:var(--an-muted)!important;letter-spacing:.06em!important;font:600 11px/1.2 var(--an-ui)!important;margin:0 0 4px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell :is(section[aria-label="Immediate emotional support"],.card) h2,
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell a[href="/recovery-studio/ocean-night-sky/"] strong{
+  color:var(--an-forest)!important;font:600 clamp(18px,3.8vw,28px)/1.12 var(--an-display)!important;margin:0 0 4px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell :is(section[aria-label="Immediate emotional support"],.card) p,
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell a[href="/recovery-studio/ocean-night-sky/"] p{
+  color:var(--an-ink)!important;font:400 14px/1.3 var(--an-ui)!important;margin:4px 0 8px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell .grid{
+  margin:5px auto!important;gap:6px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell :is(section[aria-label="Immediate emotional support"] a,.grid .cta){
+  display:flex!important;align-items:center;justify-content:center;min-height:44px!important;
+  background:var(--an-cta) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+  color:var(--an-ivory)!important;font:600 14px/1.18 var(--an-ui)!important;padding:4px 8px!important;border-radius:10px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > div:has(a[href="/recovery-studio/ocean-night-sky/"]){
+  margin:5px auto!important;padding:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell > .foot{
+  color:var(--an-muted)!important;font:400 13px/1.3 var(--an-ui)!important;margin:7px 0!important;
+ }
+}
+@media screen and (max-width:850px){
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html[data-an-ready="1"][data-an-family=recovery-index] main.shell .grid > .card:last-child{grid-column:1/-1}
+}
+@media screen and (max-width:649px){
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-photo{
+  background-position:center calc(-100cqw * 156 / 1024)!important;
+ }
+}
+
+/* On the measured 390px dashboard, intrinsic card copy needs more space
+   than the forced equal tracks assigned it. Use the existing original
+   plaque independently, and allocate rows by their actual content minima.
+   No card label, description, medallion or link is removed. */
+@media screen and (min-width:360px) and (max-width:600px) and (orientation:portrait){
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home{
+  grid-template-rows:calc(92cqw*249/1024) minmax(min-content,1.8fr) minmax(min-content,3fr) minmax(min-content,1.3fr)!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
+  width:92%!important;justify-self:center!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav[aria-label="Daily Tools"],
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav#hubs{
+  grid-template-rows:16px minmax(min-content,1fr)!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav#tools{
+  grid-template-rows:16px minmax(min-content,1fr) minmax(min-content,1fr) minmax(44px,min-content)!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-extract-daily{
+  grid-template-rows:minmax(min-content,1fr) minmax(44px,min-content)!important;
+ }
+}
+@media screen and (min-width:601px){
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home{
+  padding-bottom:4px!important;
+ }
+}
+
+/* The private Chamber's original 780px maximum forced six mode controls into
+   five columns on desktop, while its canvas kept a full 330px minimum.
+   Reflow the existing mode controls, notices and unchanged canvas; retain
+   the original explicit Exit as a distinct safety affordance. */
+@media screen and (min-width:1024px){
+ html[data-an-ready="1"][data-an-family=chamber] main.shell{
+  width:min(100%,1000px)!important;max-width:1000px!important;gap:10px!important;
+ }
+ html[data-an-ready="1"][data-an-family=chamber] #modes{
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ }
+ html[data-an-ready="1"][data-an-family=chamber] #stage{
+  min-height:clamp(240px,calc(var(--an-work-height) - 390px),330px)!important;
+ }
+}
+@media screen and (min-width:651px) and (max-width:1023px){
+ html[data-an-ready="1"][data-an-family=chamber] main.shell{
+  width:min(100%,780px)!important;gap:10px!important;padding-inline:8px!important;
+ }
+ html[data-an-ready="1"][data-an-family=chamber] #modes{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ html[data-an-ready="1"][data-an-family=chamber] #stage{
+  min-height:clamp(200px,calc(var(--an-work-height) - 390px),330px)!important;
+ }
+}
+@media screen and (max-width:650px){
+ html[data-an-ready="1"][data-an-family=chamber] #modes{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ html[data-an-ready="1"][data-an-family=chamber] #exit{min-height:44px!important;display:flex!important;align-items:center;padding:4px 9px!important}
+}
+
+/* Daily Mirror is an original separate artwork stage. Center it on the
+   universal workspace rather than on the physical browser screen, and tint
+   only the artwork/background to the account theme. Preserve its live
+   response and links, its intrinsic ratio and its existing text fitting. */
+@media screen{
+ html[data-an-ready="1"][data-an-family=checkin] body:has(.checkin-shell[data-checkin-master] #result:not([hidden]))::before{
+  inset:var(--an-work-top) 0 auto!important;height:var(--an-work-height)!important;
+  background:var(--an-depth-color)!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin] body .checkin-shell[data-checkin-master] #result:not([hidden]){
+  width:min(var(--an-frame-width),calc(var(--an-work-height)*1086/1448),820px)!important;
+  inset:calc(var(--an-work-top) + var(--an-work-height)/2) auto auto 50%!important;
+  aspect-ratio:1086/1448!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin] body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation > .aneira-v2-text,
+ html[data-an-ready="1"][data-an-family=checkin] body .checkin-shell[data-checkin-master] #result:not([hidden]) #affirmation:not(:has(.aneira-v2-text)){
+  color:var(--an-ink)!important;
+ }
+}
+
+/* QUEEN CHRISSIE'S SPECIFIC EXCEPTION: one content-only scroll on Daily
+   Check-In and Affirmation Machine only, where intrinsic size or accessible
+   targets genuinely requires it. The universal header/footer are fixed and
+   no page scroll or new application stage is introduced. */
+@media screen{
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-scroll="1"] body,
+ html[data-an-ready="1"][data-an-family=affirmation][data-an-machine-scroll="1"] body{
+  overflow-y:auto!important;overscroll-behavior-y:contain;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-scroll="1"][data-an-checkin-reflow="0"]{
+  --dc-w:min(var(--an-frame-width),709px)!important;
+ }
+ html[data-an-ready="1"][data-an-family=affirmation][data-an-machine-scroll="1"] #am-v2{
+  --an-machine-width:var(--an-machine-full-width)!important;
+  --an-machine-height:calc(var(--an-machine-width)*1536/709)!important;
+  --an-machine-content:calc(var(--an-machine-width)*1031/709)!important;
+  height:var(--an-machine-content)!important;min-height:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=affirmation][data-an-machine-scroll="1"] #am-v2 .am-v2-board{
+  top:calc(-1*var(--an-machine-width)*214/709)!important;
+ }
+ /* The original form is not a collection of independently positioned
+    decorative controls at narrow widths. Reuse its source title, base,
+    jewel rails and panel rims, plus the original live control sprites and
+    existing form elements. No new data, handlers or input names. */
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] .dc-pad-top{display:none!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked{
+  --an-dc-rail:clamp(20px,10.7vw,70px);
+  width:min(var(--an-frame-width),709px)!important;height:auto!important;
+  padding:0 var(--an-dc-rail)!important;
+  background:var(--an-dc-rail-left) left top/var(--an-dc-rail) auto repeat-y,var(--an-dc-rail-right) right top/var(--an-dc-rail) auto repeat-y,var(--an-paper)!important;
+  font:400 16px/1.35 var(--an-ui)!important;color:var(--an-ink)!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .dc-master{display:none!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked::after{
+  content:"";display:block;margin-inline:calc(-1*var(--an-dc-rail));aspect-ratio:var(--an-dc-base-ratio);
+  background:var(--an-dc-base) center/contain no-repeat;pointer-events:none;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .app-head{
+  display:flex!important;flex-direction:column;align-items:center;gap:0;padding:0!important;margin:0 calc(-1*var(--an-dc-rail))!important;
+  position:relative!important;background:var(--an-depth-color)!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .app-head::after{
+  content:"";display:block;width:100%;aspect-ratio:var(--an-dc-title-ratio);
+  background:var(--an-dc-title) center/contain no-repeat;pointer-events:none;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked #dc-change{
+  position:static!important;inset:auto!important;transform:none!important;max-width:100%!important;min-height:44px!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked :where(.summary-row,.summary,.streak,.streak>span:last-child,#daily-form,.checkin-fields,.primary-grid,.panel,.feelings-content,.chips,.meters,.meter,.meter-ring,.meter-ring-inner,.meter-ring strong,.sleep,.field,.submit-area){
+  display:block!important;position:static!important;inset:auto!important;width:auto!important;height:auto!important;
+  min-width:0!important;box-sizing:border-box;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .summary{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:5px;padding:6px;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked :is(.streak .micro,.panel-heading,.meter-name){
+  position:static!important;clip-path:none!important;width:auto!important;height:auto!important;white-space:normal!important;overflow:visible!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .streak{
+  padding:5px!important;text-align:center;color:var(--an-ink)!important;border:8px solid transparent!important;
+  border-image:var(--dc-inactive) 10 fill stretch!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .streak .micro{font:600 12px/1.15 var(--an-ui)!important;white-space:nowrap!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked #streak{min-height:0!important;font-size:16px!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked :where(button,a,textarea,select,input,output,#streak,#status):not([data-an-retired]){
+  position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:44px!important;
+  color:var(--an-ink)!important;font:600 15px/1.2 var(--an-ui)!important;overflow:visible;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked #dc-change{
+  width:min(216px,100%)!important;color:var(--an-highlight)!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .panel{
+  border:8px solid transparent!important;border-image:var(--an-dc-rim) 5 14 6 14 stretch!important;border-image-width:5px 8px 6px 8px!important;
+  background:var(--an-paper)!important;padding:4px 4px 8px!important;margin:5px 0!important;border-radius:15px;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .panel-heading{
+  text-align:center;padding:0 0 7px!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .panel-heading h2{
+  color:var(--an-forest)!important;font:600 20px/1.15 var(--an-display)!important;margin:2px 0!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .panel-heading .hint{font:400 13px/1.2 var(--an-ui)!important;margin:3px 0!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked :is(.chips,.sleep){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:6px}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked :is(.chip,.option-trigger,#patterns,#submit){
+  display:flex!important;align-items:center;justify-content:center;text-align:center;white-space:normal!important;
+  padding:6px!important;min-height:44px!important;border:9px solid transparent!important;
+  border-image:var(--dc-inactive) 10 fill stretch!important;border-radius:0!important;background:none!important;
+  box-shadow:none!important;color:var(--an-ink)!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked :is(.chip[aria-pressed=true],.option-trigger,#patterns,#submit){
+  border-image-source:var(--dc-selected)!important;color:var(--an-ivory)!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .field{
+  color:var(--an-ink)!important;font:600 15px/1.25 var(--an-ui)!important;margin:6px 0!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked :is(textarea,input:not([type=range]),select){
+  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;border-radius:10px!important;
+  padding:8px!important;font:400 16px/1.35 var(--an-ui)!important;margin:4px 0 0!important;min-height:44px!important;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked textarea{min-height:65px!important;overflow:auto!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked textarea::placeholder{color:var(--an-muted)!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .meter{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label value" "range range";align-items:center;gap:0 8px;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .meter-name{grid-area:label;font:600 15px/1.2 var(--an-ui)!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .meter-ring{grid-area:value;display:contents!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .meter-ring-inner,
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .meter-ring strong{display:contents!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked output{grid-area:value;min-height:0!important;width:auto!important;text-align:right}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked input[type=range]{grid-area:range;min-height:44px!important;padding:0!important;appearance:none}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked input[type=range]::-webkit-slider-runnable-track{height:8px}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-9px}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked .submit-area{padding:6px!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked #submit{min-height:48px!important}
+ html[data-an-ready="1"][data-an-family=checkin][data-an-checkin-reflow="1"] #dc-locked#dc-locked #status{min-height:0!important;color:var(--an-ivory)!important}
+ /* The existing Daily Mirror is a separate result stage. When shown, remove
+    only the now-hidden form from the scroll extent; its state remains in DOM. */
+ html[data-an-ready="1"][data-an-family=checkin] body:has(#result:not([hidden])) #dc-locked#dc-locked{display:none!important}
+ html[data-an-ready="1"][data-an-family=checkin] body:has(#result:not([hidden])) .dc-pad-top{display:none!important}
+}
+
+/* Rendered Charcoal review exposed literal purple surfaces that bypassed
+   theme variables. Map only the demonstrated existing presentation surfaces,
+   maintaining each original light/dark relationship and semantic safety UI. */
+@media screen{
+ html[data-an-ready="1"][data-an-family=betrayal] main > section,
+ html[data-an-ready="1"][data-an-family=betrayal] :is(article,.tracker,#selection,#trackingPanel,#measurePanel){
+  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+  border:1px solid transparent!important;color:var(--an-ivory)!important;
+ }
+ html[data-an-ready="1"][data-an-family=betrayal] #toolLinks a{
+  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+  border:1px solid transparent!important;color:var(--an-ivory)!important;
+ }
+ html[data-an-ready="1"][data-an-family=betrayal] #toolLinks a:nth-child(4n+2),
+ html[data-an-ready="1"][data-an-family=betrayal] #toolLinks a:nth-child(4n+3),
+ html[data-an-ready="1"][data-an-family=betrayal] #domainMetrics>div{
+  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+  color:var(--an-ink)!important;
+ }
+ html[data-an-ready="1"][data-an-family=betrayal] :is(h1,h2,h3,summary,fieldset legend){color:var(--an-highlight)!important}
+ html[data-an-ready="1"][data-an-family=assessment][data-aneira-layout=rcdi-index] .hero{
+  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+  border:1px solid transparent!important;color:var(--an-ink)!important;
+ }
+ html[data-an-ready="1"][data-an-family=assessment][data-aneira-layout=rcdi-index] .hero :is(h2,p){
+  color:var(--an-ink)!important;
+ }
+ html[data-an-ready="1"][data-an-family=assessment][data-aneira-layout=rcdi-index] .hero-aside{
+  background:var(--an-mineral)!important;color:var(--an-ink)!important;
+ }
+ html[data-an-ready="1"][data-an-family=assessment] :is(.pill,.tag){
+  background:var(--an-mineral)!important;color:var(--an-forest)!important;
+ }
+ html[data-an-ready="1"][data-an-family=atelier] body{
+  background:var(--an-canvas)!important;color:var(--an-ink)!important;
+ }
+ html[data-an-ready="1"][data-an-family=atelier] .hero{
+  background:radial-gradient(ellipse at 72% 55%,var(--an-mineral) 0%,transparent 68%),var(--an-paper)!important;
+ }
+ html[data-an-ready="1"][data-an-family=atelier] .hero h1 em,
+ html[data-an-ready="1"][data-an-family=atelier] :is(.eyebrow,.underlead){color:var(--an-muted)!important}
+ html[data-an-ready="1"][data-an-family=atelier] .hero .lead{color:var(--an-ink)!important}
+ html[data-an-ready="1"][data-an-family=atelier] :is(.masthead,.door,.thin-card,.return-strip,.surface,.writing-shell,.prompt-drawer,.floating-note,.summary,.library-card,.empty,.modal,.rest-space,.privacy){
+  background:var(--an-paper)!important;color:var(--an-ink)!important;border-color:var(--an-champagne)!important;
+ }
+ html[data-an-ready="1"][data-an-family=atelier] :is(.choice,.writing-top,.options-bar button,.chip,.status-pill,.btn.ghost){
+  background:var(--an-mineral)!important;color:var(--an-ink)!important;border-color:var(--an-champagne)!important;
+ }
+ html[data-an-ready="1"][data-an-family=atelier] :is(.choice.selected,.chip.active){
+  background:var(--an-cta)!important;color:var(--an-ivory)!important;border-color:var(--an-gold)!important;
+ }
+ html[data-an-ready="1"][data-an-family=atelier] .hero .arch-inner{
+  background:linear-gradient(150deg,var(--an-mineral),var(--an-paper))!important;
+ }
+ html[data-an-ready="1"][data-an-family=education] .hero{
+  background:linear-gradient(180deg,transparent,var(--an-paper) 96%),url('/static/education_hero.webp') center top/cover no-repeat!important;
+ }
+ html[data-an-ready="1"][data-an-family=education] :is(.continue-reading,.chapter-card){color:var(--an-ink)!important}
+ html[data-an-ready="1"][data-an-family=admin] body{background:var(--an-canvas)!important;color:var(--an-ink)!important}
+}
+@media screen{
+ html[data-an-ready="1"][data-an-family=affirmation][data-an-machine-scroll="1"]:has(#am-v2) body{
+  overflow-y:auto!important;overscroll-behavior-y:contain;
+ }
+ html[data-an-ready="1"][data-an-family=affirmation][data-an-machine-scroll="1"] #am-v2 .am-v2-question-options button{
+  font-size:clamp(11.5px,3.05cqw,21px)!important;
+  letter-spacing:-.02em;overflow-wrap:normal;hyphens:auto;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-mirror-scroll="1"] body:has(#result:not([hidden])){
+  overflow-y:auto!important;overscroll-behavior-y:contain;
+ }
+ html[data-an-ready="1"][data-an-family=checkin][data-an-mirror-scroll="1"] body .checkin-shell[data-checkin-master] #result:not([hidden]){
+  position:relative!important;inset:auto!important;transform:none!important;
+  width:min(var(--an-frame-width),820px)!important;height:auto!important;
+  margin:0 auto!important;aspect-ratio:1086/1448!important;
+ }
+}
+@media screen and (max-width:359px){
+ html[data-an-ready="1"][data-an-family=affirmation][data-an-machine-scroll="1"] #am-v2 .am-v2-question-options{
+  gap:2px!important;
+ }
+ html[data-an-ready="1"][data-an-family=affirmation][data-an-machine-scroll="1"] #am-v2 .am-v2-question{
+  padding-inline:1.4%!important;
+ }
+}
+
+/* Short portrait Acoustic Hypnosis: the original aura and live status/cue
+   are independent layers, and the original horizontal four-action layout
+   already exists in landscape. Recompose those same controls to prevent
+   the start/pause/interrupt/stop row from falling under the fixed footer. */
+@media screen and (max-width:359px) and (orientation:portrait){
+ html[data-an-ready="1"][data-an-family=acoustic] body.hypnosis-luxe .hyp-workspace{
+  gap:3px!important;padding:3px 6px!important;
+ }
+ html[data-an-ready="1"][data-an-family=acoustic] body.hypnosis-luxe .hyp-title h1{
+  font-size:23px!important;line-height:1.05!important;
+ }
+ html[data-an-ready="1"][data-an-family=acoustic] body.hypnosis-luxe .hyp-title p{margin:2px 0!important;line-height:1.2!important}
+ html[data-an-ready="1"][data-an-family=acoustic] body.hypnosis-luxe .hyp-title::after{margin-top:2px!important}
+ html[data-an-ready="1"][data-an-family=acoustic] body.hypnosis-luxe .hyp-layout{gap:3px!important}
+ html[data-an-ready="1"][data-an-family=acoustic] body.hypnosis-luxe .hyp-stage{
+  display:grid!important;grid-template-columns:46px minmax(0,1fr);
+  grid-template-areas:"aura phase" "aura cue";align-items:center;gap:2px 5px!important;padding:5px 8px!important;
+ }
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-stage .hyp-aura{grid-area:aura;width:40px!important;justify-self:center}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-stage #phaseLabel{grid-area:phase;line-height:1.1!important;margin:0!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-stage #cueText{grid-area:cue;line-height:1.25!important;margin:0!important;min-height:0!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-controls{gap:3px!important;padding:5px 6px!important}
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-actions{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;
+ }
+ html[data-an-ready="1"][data-an-family=acoustic] .hyp-actions button{
+  grid-column:auto!important;min-width:0!important;min-height:44px!important;
+  padding:2px!important;font-size:12px!important;line-height:1.13!important;white-space:normal!important;
+ }
+}
+
+/* At 320px the Journal History control occupied an entire obsolete
+   header-sized row. Keep the same original button beside (not over) the
+   independent Sessions artwork; reclaim only noninteractive chip padding. */
+@media screen and (max-width:359px) and (orientation:portrait){
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub]>main{
+  position:relative!important;
+ }
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub]>main>header{
+  position:absolute!important;top:6px!important;right:9px!important;left:auto!important;
+  width:122px!important;min-height:44px!important;height:auto!important;z-index:5;
+ }
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub]>main>header #history-toggle{
+  width:100%!important;min-height:44px!important;padding:4px 5px!important;font-size:13px!important;
+ }
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] #mode-list{
+  gap:2px!important;padding:3px 5px 3px!important;
+ }
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] .sm-hub-hero{
+  width:calc(100% - 145px)!important;max-width:none!important;align-self:flex-start!important;
+ }
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] .sm-hub-intro{
+  font-size:17px!important;line-height:1.1!important;
+ }
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] .sm-hub-cards{gap:1px!important}
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] #mode-list .mode-option{
+  gap:2px!important;padding:2px 6px!important;min-height:44px!important;
+ }
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] .sm-hub-kind{
+  padding:1px 6px!important;margin:0!important;line-height:1.05!important;
+ }
+}
+
+/* The native wider DV landing had three duplicate shortcuts already
+   represented by its original cards. Retain the unique Goals link and the
+   immediate Quick Exit, in one compact existing contextual row. */
+@media screen and (min-width:651px){
+ html[data-an-ready="1"][data-an-family=dv-home] .site-header{
+  display:flex!important;align-items:center;justify-content:space-between!important;gap:6px!important;min-height:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=dv-home] .site-header .header-main{
+  display:flex!important;flex:0 0 auto!important;width:auto!important;order:2;justify-content:flex-end!important;
+ }
+ html[data-an-ready="1"][data-an-family=dv-home] .site-header .hub-nav{flex:0 1 auto!important;order:1;padding:0!important;margin:0!important}
+ html[data-an-ready="1"][data-an-family=dv-home] .site-header :is(.quick-exit,.hub-nav a:not([data-an-retired])){
+  min-height:44px!important;display:inline-flex!important;align-items:center;justify-content:center;
+ }
+ html[data-an-ready="1"][data-an-family=dv-home] .tools{gap:6px!important}
+ html[data-an-ready="1"][data-an-family=dv-home] .tool-card p{margin-block:2px 4px!important}
+}
+
+@media screen and (max-width:359px) and (orientation:portrait){
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub]>main{padding-bottom:0!important}
+ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=hub] #mode-list{padding-bottom:0!important}
+}
+@media screen and (min-width:360px) and (max-width:420px) and (orientation:portrait){
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home{
+  --mh-medal:44px;gap:1px!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav{gap:1px!important}
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){
+  row-gap:1px!important;
+ }
+ html[data-an-ready="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home [data-home-tool]{
+  padding-block:1px!important;
+ }
+}
+
+@media screen and (min-width:651px) and (max-width:760px){
+ html[data-an-ready="1"][data-an-family=dv-home] :is(.tool-card,.hero-card,.final-card){
+  gap:1px!important;padding-block:5px!important;
+ }
+ html[data-an-ready="1"][data-an-family=dv-home] .tool-card :is(.primary-cta,.card-link){min-height:44px!important}
+}
+@media screen and (min-width:360px) and (max-width:650px){
+ html[data-an-ready="1"][data-an-family=chamber] main.shell{gap:3px!important}
+ html[data-an-ready="1"][data-an-family=chamber] .controls{padding:4px!important}
+}
+@media screen and (min-width:360px) and (max-width:650px){
+ html[data-an-ready="1"][data-an-family=chamber] main.shell .mode{font-size:13px!important;line-height:1.16!important}
+ html[data-an-ready="1"][data-an-family=chamber] #stage{min-height:clamp(110px,calc(var(--an-work-height)*.24),240px)!important}
+}
+@media screen{
+ html[data-an-ready="1"][data-an-family=chamber][data-aneira-theme]:has(main.shell),
+ html[data-an-ready="1"][data-an-family=sessions][data-aneira-theme]:has(body[data-sessions-master]){
+  background:var(--an-depth-color)!important;
+ }
+}
+
+/* Actual Emotion-Led subsection captures exposed legacy 22px option
+   margins and 17px card padding on an already-paginated mobile workspace.
+   Keep every original page, action and safety link; reallocate unused
+   spacing instead of creating additional stages or scroll exceptions. */
+@media screen{
+ html[data-an-ready="1"][data-an-family=emotions] .site>.masthead{
+  background:var(--an-paper)!important;border-color:var(--an-champagne)!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] .step-top{color:var(--an-muted)!important}
+ html[data-an-ready="1"][data-an-family=emotions] .step-track{background:var(--an-mineral)!important}
+ html[data-an-ready="1"][data-an-family=emotions] .step-fill{background:var(--an-metal)!important}
+ html[data-an-ready="1"][data-an-family=emotions] :is(.scenario,.feedback,.outcome){
+  background:var(--an-paper)!important;color:var(--an-ink)!important;border-color:var(--an-champagne)!important;
+ }
+}
+@media screen and (max-width:600px){
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience{padding-block:2px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .back-link{margin-bottom:4px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .step-track{margin:4px 0!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience :is(.panel,.sort-card){padding-block:6px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .de-stage-nav{margin-bottom:3px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience :is(.options,.thought-map){margin:5px 0!important;gap:5px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .option{
+  padding:8px 10px!important;min-height:44px!important;gap:4px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience :is(.scenario,.feedback,.outcome){
+  padding:10px 12px!important;margin-block:5px!important;
+ }
+}
+
+/* Existing Recovery Studio affirmations on wide screens. Reclaim oversized
+   legacy hero, panel and catalogue gaps before considering any scrolling.
+   Five original pathway controls and every introductory/privacy sentence
+   remain readable; only superseded branding/footer promotion is retired. */
+@media(min-width:701px){
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .sitehead{padding:3px 12px!important;border:0!important;min-height:0!important;justify-content:flex-end!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .hero{padding:6px 18px 3px!important;max-width:1000px!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .hero h1{font-size:clamp(25px,4vw,40px)!important;margin:4px 0!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .hero p{margin:0 auto 4px!important;font-size:14px!important;line-height:1.3!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .hero .subtle{margin-top:4px!important;font-size:12px!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .stage{margin:4px auto!important;padding:0 12px!important;max-width:1170px!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .panel{padding:12px 18px!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .panel h2{font-size:clamp(24px,3vw,34px)!important;margin:4px 0!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .panel p{margin-block:5px!important;line-height:1.35!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .deck{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin-top:9px!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .topic-card{padding:10px 12px!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .topic-card strong{font-size:clamp(18px,2vw,24px)!important;margin:4px 0!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] .actions{margin-top:9px!important;gap:8px!important}
+ html[data-an-ready="1"][data-an-family=dv-affirmations] body>footer{padding:5px 10px!important;margin:0!important;border:0!important;background:none!important}
+}
+/* The original book spine is eight CSS pixels wider than the page plane at
+   tablet widths. Reserve that width inside the reading composition, rather
+   than clipping the cover or creating a horizontal document scrollbar. */
+@media(min-width:701px) and (max-width:890px){
+ html[data-an-ready="1"][data-an-family=reader] .reading-stage:not([hidden]){
+  width:min(calc(100% - 16px),890px)!important;
+ }
+}
+/* The private recovery catalogue has eight existing tools and three
+   expandable sections. When collapsed, compact the actual redundant
+   card/section spacing without removing any native controls or copy. */
+@media(max-width:709px) and (orientation:portrait){
+ html[data-an-ready="1"][data-an-family=betrayal] body:not([data-view="tool"]) main{
+  padding:4px 8px!important;
+ }
+ html[data-an-ready="1"][data-an-family=betrayal] body:not([data-view="tool"]) main .intro h1{
+  font-size:clamp(23px,6.7vw,29px)!important;line-height:1.1!important;margin:2px 0 5px!important;
+ }
+ html[data-an-ready="1"][data-an-family=betrayal] body:not([data-view="tool"]) #toolLinks{
+  gap:4px!important;margin:0 0 4px!important;
+ }
+ html[data-an-ready="1"][data-an-family=betrayal] body:not([data-view="tool"]) #toolLinks a{
+  min-height:58px!important;padding:4px 6px!important;font-size:clamp(16px,4.4vw,19px)!important;border-radius:16px!important;
+ }
+ html[data-an-ready="1"][data-an-family=betrayal] body:not([data-view="tool"]) :is(#selection,#trackingPanel,#measurePanel):has(>details:not([open])){
+  margin:4px 0!important;padding:0 7px!important;border-radius:12px!important;
+ }
+ html[data-an-ready="1"][data-an-family=betrayal] body:not([data-view="tool"]) :is(#selection,#trackingPanel,#measurePanel)>details:not([open])>summary{
+  min-height:44px!important;line-height:44px!important;font-size:18px!important;
+ }
+}
+/* Wide Emotion-Led stages: reclaim original 130px exterior spacing and
+   redundant ornamental footer space. Keep every actual stage, safety
+   statement, option, reference, response and Continue control intact. */
+@media(min-width:651px){
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience{
+  padding:8px 12px 5px!important;max-width:1050px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .step-track{
+  margin:7px 0 10px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel{
+  padding:12px 18px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience h1{
+  font-size:clamp(28px,3.7vw,38px)!important;line-height:1.13!important;margin:4px 0 8px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience h2{
+  font-size:clamp(21px,2.8vw,28px)!important;margin:4px 0 8px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .stage-caption{
+  margin:4px 0 8px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience :is(p,li){
+  margin-block:7px!important;line-height:1.5!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience :is(.actions,.options,.thought-map,.reference-links,.no-save,.feedback){
+  margin-block:8px!important;gap:7px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .actions{padding-top:7px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience :is(.option,.feedback,.no-save){padding:8px 10px!important}
+ html[data-an-ready="1"][data-an-family=emotions] .site>footer{
+  padding:4px 12px!important;min-height:0!important;margin:0!important;justify-content:center!important;
+ }
+}
+
+/* Distinct native no-slash Recovery Studio landing. Unlike the static
+   catalogue, this route already uses four whole-card anchor controls.
+   Preserve those exact links and copy; reclaim the duplicated Home
+   action, decorative brand label and oversized native panel spacing. */
+@media screen{
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] main{
+  padding:4px 8px!important;margin:0 auto!important;max-width:900px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] main>.panel{
+  margin:0!important;padding:8px 10px!important;min-height:0!important;
+  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+  color:var(--an-ink)!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] .headline{
+  font:600 clamp(23px,5.3vw,36px)/1.1 var(--an-display)!important;color:var(--an-forest)!important;margin:0 0 4px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] .lead{
+  font:400 14px/1.32 var(--an-ui)!important;color:var(--an-ink)!important;margin:0 0 5px!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] .choose{
+  display:grid!important;grid-template-columns:1fr!important;gap:4px!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] .choose>.tile{
+  display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px!important;
+  margin:0!important;padding:6px 9px!important;min-height:44px!important;border-radius:11px!important;
+  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;color:var(--an-ink)!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] .choose>.tile:first-child{
+  background:var(--an-canvas) padding-box,var(--an-metal) border-box!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] .choose>.tile>strong{
+  font:600 16px/1.13 var(--an-display)!important;color:var(--an-forest)!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] .choose>.tile>span{
+  font:400 13px/1.25 var(--an-ui)!important;color:var(--an-ink)!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] .controls{
+  margin:5px 0 0!important;gap:4px!important;padding:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] .controls>a:not([data-an-retired]){
+  min-height:44px!important;display:flex!important;align-items:center;justify-content:center;
+  padding:4px 10px!important;border-radius:10px!important;background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
+  border:1px solid transparent!important;color:var(--an-ivory)!important;font-size:14px!important;
+ }
+}
+@media(min-width:651px){
+ html[data-an-ready="1"][data-an-family=recovery][data-aneira-layout="aneira-triggered-studio"] .choose{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
+
+/* Compact catalogue uses the same real action anchors as the card headings.
+   The existing action labels remain their accessible names; the entire
+   original card is the hit region, not an added or substituted control. */
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ gap:2px!important;align-items:center!important;padding:2px 4px!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell>.intro{display:contents!important}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell>.intro>h1{
+ grid-row:1!important;grid-column:1!important;text-align:left!important;font-size:22px!important;
+ line-height:1.08!important;margin:0!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell>header.bar{
+ grid-row:1!important;grid-column:2!important;padding:0!important;margin:0!important;align-self:center!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell>header.bar nav{gap:2px!important}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell>header.bar nav a:not([data-an-retired]){
+ font-size:12px!important;padding:2px 4px!important;min-width:44px!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell>.intro>p:not([data-an-retired]){
+ grid-row:2!important;grid-column:1/-1!important;text-align:left!important;margin:0!important;font-size:13px!important;line-height:1.16!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell>:is(section:not(.intro),p,div){grid-column:1/-1!important}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell .grid{
+ grid-template-columns:1fr!important;gap:2px!important;margin:1px 0!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell :is(.grid .card,section[aria-label="Immediate emotional support"]){
+ position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-areas:"title label" "copy copy"!important;align-content:center!important;
+ gap:2px 4px!important;padding:4px 5px!important;min-height:44px!important;margin:0!important;border-radius:11px!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell :is(.grid .card,section[aria-label="Immediate emotional support"])>h2{
+ grid-area:title!important;font-size:16px!important;line-height:1.08!important;margin:0!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell :is(.grid .card,section[aria-label="Immediate emotional support"])>h2>a{
+ position:static!important;display:inline!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;
+ background:none!important;box-shadow:none!important;color:var(--an-forest)!important;font:600 16px/1.08 var(--an-display)!important;text-decoration:none!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell :is(.grid .card,section[aria-label="Immediate emotional support"])>h2>a::after{
+ content:"";position:absolute;inset:0;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell :is(.grid .card,section[aria-label="Immediate emotional support"]):focus-within{
+ outline:2px solid var(--an-gold)!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell .grid .card>.eyebrow,
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell>section[aria-label="Immediate emotional support"]>div{
+ grid-area:label!important;font-size:10px!important;line-height:1.08!important;align-self:center;max-width:114px;text-align:right!important;margin:0!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell :is(.grid .card,section[aria-label="Immediate emotional support"])>p{
+ grid-area:copy!important;font-size:13px!important;line-height:1.18!important;margin:0!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell>.foot{margin:0!important;font-size:12px!important;line-height:1.14!important}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell>div:has(a[href="/recovery-studio/ocean-night-sky/"]){margin:1px 0!important}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell a[href="/recovery-studio/ocean-night-sky/"]{
+ padding:4px 5px!important;margin:0!important;display:grid!important;grid-template-columns:36% 64%!important;align-items:center;gap:3px;min-height:44px!important;
+}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell a[href="/recovery-studio/ocean-night-sky/"]>strong{font-size:17px!important;margin:0!important}
+html[data-an-ready="1"][data-an-family=recovery-index][data-an-recovery-compact="1"] main.shell a[href="/recovery-studio/ocean-night-sky/"]>p{font-size:13px!important;line-height:1.2!important;margin:0!important}
+
+/* Existing wide emotion-stage controls: use the available horizontal space
+   rather than preserving stacked desktop rows sized for sparse documents.
+   No question, response, choice, stage, safety control or text is changed. */
+@media(min-width:651px){
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .options:has(>.option:nth-child(3)){
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .options:has(>.option:nth-child(4)){
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .option{
+  min-height:44px!important;padding:7px 9px!important;justify-content:center!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .map-node{
+  padding:7px 9px!important;min-height:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .map-node p{
+  margin:3px 0!important;line-height:1.35!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .sort-card:has(>.sort-choices){
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;align-items:center!important;
+  gap:5px 10px!important;padding:6px 9px!important;margin:5px 0!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .sort-card:has(>.sort-choices)>h3{
+  font-size:18px!important;line-height:1.18!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .sort-choices{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .sort-choices>button{
+  min-height:44px!important;min-width:0!important;padding:3px 2px!important;white-space:normal!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience textarea{
+  min-height:64px!important;line-height:1.35!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience details.sort-card:not([open]){
+  margin:5px 0!important;padding:4px 9px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience details.sort-card:not([open])>summary{
+  min-height:44px!important;display:flex;align-items:center!important;
+ }
+}
+
+/* Native Emotion-Led classification and map surfaces were literal pink
+   despite the selected colorway. Preserve semantic chosen state and gold. */
+html[data-an-ready="1"][data-an-family=emotions] :is(.sort-card h3,.stage-caption,.reference-links a,.back-link){
+ color:var(--an-forest)!important;
+}
+html[data-an-ready="1"][data-an-family=emotions] :is(.map-node,.sort-choices button:not(.chosen),.no-save){
+ background:var(--an-paper)!important;border-color:var(--an-champagne)!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=emotions] :is(.map-node small,.option small,.no-save,.step-top){
+ color:var(--an-muted)!important;
+}
+html[data-an-ready="1"][data-an-family=emotions] .map-node{border-top-color:var(--an-gold)!important}
+html[data-an-ready="1"][data-an-family=emotions] .sort-choices button.chosen{
+ background:var(--an-feature)!important;border-color:var(--an-gold)!important;color:var(--an-ivory)!important;
+}
+
+/* Wide staged reading/form header and label spacing. The back action
+   and existing progress status share the same native stage row; all
+   long-form content and optional assessment controls remain in place. */
+@media(min-width:651px){
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience:has(>.step-top){
+  display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center!important;
+  column-gap:10px!important;row-gap:2px!important;padding-block:3px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience:has(>.step-top)>.back-link{
+  min-height:44px!important;grid-column:1!important;grid-row:1!important;margin:0!important;padding:2px 3px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience:has(>.step-top)>.step-top{
+  grid-column:2!important;grid-row:1!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience:has(>.step-top)>:not(.back-link,.step-top){
+  grid-column:1/-1!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience:has(>.step-top)>.step-track{margin:2px 0 5px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience:has(>.step-top)>.panel{padding-block:9px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .label{margin:6px 0 4px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .options{margin-block:4px!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .no-save{margin:4px 0!important;padding:5px 8px!important}
+}
+
+/* Existing Ocean & Night Sky has three extensive native tool sections.
+   Recompose their original controls and labels, not the animated canvas
+   artwork or its movement/audio engine. The existing long workspace is
+   retained for the complete sound library and guided-response content. */
+html[data-an-ready="1"][data-an-family=ocean] body{background:var(--an-canvas)!important;color:var(--an-ink)!important}
+html[data-an-ready="1"][data-an-family=ocean] body>main{padding:5px 9px 10px!important;max-width:920px!important}
+html[data-an-ready="1"][data-an-family=ocean] :is(h1,h2,h3,.guided-progress){color:var(--an-forest)!important}
+html[data-an-ready="1"][data-an-family=ocean] :is(.eyebrow,.hint,.intro,.audio-note,.ambient-playing p,.ambient-tile small,.journey-clock){
+ color:var(--an-muted)!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] h1{font:600 clamp(25px,5vw,43px)/1.12 var(--an-display)!important;margin:4px 0!important}
+html[data-an-ready="1"][data-an-family=ocean] :is(.ambient-library,.aneira-guided) h2{
+ font:600 clamp(22px,4vw,33px)/1.12 var(--an-display)!important;margin:4px 0!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] :is(.intro,.ambient-library>p,.guided-intro>p,.hint){font:400 14px/1.3 var(--an-ui)!important;margin:4px 0!important}
+html[data-an-ready="1"][data-an-family=ocean] :is(.tabs,.controls,.ambient-actions,.guided-responses){
+ display:flex!important;gap:5px!important;margin:5px 0!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] :is(button,.journey-outline){
+ min-height:44px!important;padding:5px 9px!important;border-radius:11px!important;
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;color:var(--an-forest)!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] :is(button.selected,.controls button:first-child,.ambient-actions button:first-child,.ambient-tile[aria-pressed=true]){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;border:1px solid transparent!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] :is(.settings,.ambient-library,.aneira-guided,.ambient-player,.guided-caption){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ color:var(--an-ink)!important;border-radius:13px!important;padding:8px!important;margin:5px 0!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] .settings{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] .settings>p{grid-column:1/-1;margin:0!important}
+html[data-an-ready="1"][data-an-family=ocean] .settings label{font:400 13px/1.25 var(--an-ui)!important;gap:4px!important}
+html[data-an-ready="1"][data-an-family=ocean] :is(.settings,.ambient-controls) input[type=range]{
+ min-height:44px!important;width:100%!important;max-width:100%!important;accent-color:var(--an-forest)!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] .experience{
+ height:clamp(160px,calc(var(--an-work-height)*.38),310px)!important;border-radius:18px!important;
+ border:1px solid var(--an-gold)!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] :is(.ambient-grid,.guided-choices){
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;margin:5px 0!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] :is(.ambient-tile,.guided-choices button){
+ min-height:72px!important;padding:6px 8px!important;gap:2px!important;
+ font:600 15px/1.16 var(--an-display)!important;box-shadow:0 3px 8px #0001!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] .ambient-tile .sound-symbol{font-size:17px!important;height:auto!important;color:var(--an-forest)!important}
+html[data-an-ready="1"][data-an-family=ocean] .ambient-tile[aria-pressed=true] :is(.sound-symbol,small,em){color:var(--an-ivory)!important}
+html[data-an-ready="1"][data-an-family=ocean] .ambient-tile strong{font-size:15px!important}
+html[data-an-ready="1"][data-an-family=ocean] :is(.ambient-tile small,.guided-choices button span){
+ font:400 13px/1.25 var(--an-ui)!important;margin:0!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] .ambient-tile em{font-size:11px!important;margin:0!important;color:var(--an-muted)!important}
+html[data-an-ready="1"][data-an-family=ocean] .ambient-controls{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] :is(.ambient-controls select,.guided-responses textarea){
+ background:var(--an-paper)!important;color:var(--an-ink)!important;border-color:var(--an-antique)!important;min-height:44px!important;
+}
+html[data-an-ready="1"][data-an-family=ocean] .journey-progress{background:var(--an-mineral)!important;margin:5px 0!important}
+html[data-an-ready="1"][data-an-family=ocean] .journey-progress>div{background:var(--an-metal)!important}
+html[data-an-ready="1"][data-an-family=ocean] .ambient-pulse{background:var(--an-metal)!important}
+@media(min-width:651px){
+ html[data-an-ready="1"][data-an-family=ocean] :is(.ambient-grid,.guided-choices){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+
+/* Public document/form shells used a literal purple background outside
+   their already themed cards. Retain the original policy copy and form
+   controls; apply the existing dark material of the selected colorway. */
+html[data-an-ready="1"]:is([data-an-family=legal],[data-an-family=contact]) body>.shell{
+ background:var(--an-brand)!important;min-height:var(--an-work-height)!important;box-shadow:none!important;
+}
+html[data-an-ready="1"][data-an-family=legal] .policy-container{
+ background:transparent!important;color:var(--an-ivory)!important;
+}
+html[data-an-ready="1"][data-an-family=legal] :is(.policy-intro h1,.policy-section h2,.policy-jump a,.policy-effective,.policy-section a,.policy-footer a){
+ color:var(--an-highlight)!important;
+}
+html[data-an-ready="1"][data-an-family=legal] :is(.policy-intro>p:last-child,.policy-section p,.policy-note,.policy-footer){
+ color:var(--an-ivory)!important;
+}
+html[data-an-ready="1"][data-an-family=contact] .aneira-contact-card{
+ margin:8px auto!important;
+}
+html[data-an-ready="1"][data-an-family=contact] .contact-field-note{color:var(--an-ivory)!important}
+
+/* Actual Stillness Key route: retain its independent original modules
+   and measurement controls. Change the literal plum card material only. */
+html[data-an-ready="1"][data-an-family=stillness] main{
+ padding:6px 9px 12px!important;
+}
+html[data-an-ready="1"][data-an-family=stillness] .intro{margin:0 auto 8px!important}
+html[data-an-ready="1"][data-an-family=stillness] .intro h1{font-size:clamp(26px,5.5vw,44px)!important;margin:4px 0!important}
+html[data-an-ready="1"][data-an-family=stillness] .intro p{font-size:15px!important;line-height:1.35!important;margin:4px 0!important}
+html[data-an-ready="1"][data-an-family=stillness] :is(.modules article,.tracker){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ color:var(--an-ivory)!important;padding:10px 12px!important;
+}
+html[data-an-ready="1"][data-an-family=stillness] :is(.modules article,.tracker) :is(h2,h3,.code){
+ color:var(--an-highlight)!important;
+}
+html[data-an-ready="1"][data-an-family=stillness] .modules{gap:8px!important}
+html[data-an-ready="1"][data-an-family=stillness] :is(.modules article,.tracker) :is(input:not([type=checkbox]),textarea,select){
+ background:var(--an-paper)!important;color:var(--an-ink)!important;border-color:var(--an-antique)!important;
+}
+html[data-an-ready="1"][data-an-family=stillness] :is(.modules article,.tracker) :is(button,select,input[type=number]){
+ min-height:44px!important;
+}
+html[data-an-ready="1"][data-an-family=stillness] :is(.modules article,.tracker) button:not(.start){
+ background:var(--an-feature)!important;border-color:var(--an-gold)!important;color:var(--an-ivory)!important;
+}
+html[data-an-ready="1"][data-an-family=stillness] .modules article button.start{
+ background:var(--an-metal)!important;border-color:var(--an-gold)!important;color:#2b2115!important;
+}
+
+/* Short desktop viewports have ample horizontal width. Use the existing
+   map/optional editor and classification-card layers in a two-column
+   content composition, leaving their native handlers and sequence intact. */
+@media(min-width:1100px) and (max-height:1000px){
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience{
+  max-width:1220px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note){
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-auto-flow:row dense!important;column-gap:10px!important;row-gap:3px!important;align-items:center!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>*{grid-column:1/-1!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>div.label,
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.options{grid-column:1!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>:is(.thought-map,label[for="map-note"],#map-note,.feedback){
+  grid-column:2!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.options:has(>.option:nth-child(4)){
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.actions{grid-column:1/-1!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(>.sort-card>.sort-choices){
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:6px!important;align-items:stretch!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(>.sort-card>.sort-choices)>:not(.sort-card){grid-column:1/-1!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(>.sort-card>.sort-choices)>.sort-card{
+  margin:0!important;min-width:0!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .sort-card:has(>.sort-choices)>.feedback{
+  grid-column:1/-1!important;
+ }
+}
+
+/* Preserve the full post-separation safety message and both references.
+   The final native presentation section had unnecessary nested padding
+   and a literal pink panel, which crossed the functional boundary. */
+html[data-an-ready="1"][data-an-family=emotions] #main .experience .support-links{
+ background:var(--an-paper)!important;color:var(--an-ink)!important;
+ border-left-color:var(--an-gold)!important;
+}
+html[data-an-ready="1"][data-an-family=emotions] #main .experience .concept{
+ background:var(--an-mineral)!important;color:var(--an-ink)!important;
+ border-left-color:var(--an-gold)!important;
+}
+@media(max-width:650px) and (orientation:portrait){
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .support-links{
+  margin:3px 0!important;padding:8px 10px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .support-links .reference-links{
+  margin-top:4px!important;gap:5px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .support-links .reference-links a{
+  display:inline-flex!important;align-items:center;min-height:24px;font-size:13px!important;line-height:1.2!important;
+ }
+}
+
+/* Wide Ocean destinations already contain three independent native
+   sections. Arrange those existing sections across the available width,
+   instead of stacking a narrow single-column website inside the frame. */
+@media(min-width:701px){
+ html[data-an-ready="1"][data-an-family=ocean] body>main{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-areas:"eyebrow ambient" "title ambient" "intro ambient" "tabs ambient" "scene ambient" "controls ambient" "settings ambient" "guided ambient" "hint ambient";
+  align-content:start!important;align-items:start!important;gap:3px 8px!important;max-width:100%!important;
+ }
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.eyebrow{grid-area:eyebrow}
+ html[data-an-ready="1"][data-an-family=ocean] body>main>h1{grid-area:title}
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.intro{grid-area:intro}
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.tabs{grid-area:tabs}
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.experience{grid-area:scene}
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.controls{grid-area:controls}
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.settings{grid-area:settings}
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.ambient-library{grid-area:ambient;min-width:0}
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.aneira-guided{grid-area:guided;min-width:0}
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.hint{grid-area:hint}
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.experience{
+  height:clamp(170px,calc(var(--an-work-height)*.26),240px)!important;
+ }
+ html[data-an-ready="1"][data-an-family=ocean] :is(.ambient-grid,.guided-choices){
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
+@media(min-width:1100px){
+ html[data-an-ready="1"][data-an-family=ocean] body>main{
+  grid-template-columns:minmax(0,1.08fr) minmax(0,1.12fr) minmax(0,.95fr)!important;
+  grid-template-areas:"eyebrow ambient guided" "title ambient guided" "intro ambient guided" "tabs ambient guided" "scene ambient guided" "controls ambient guided" "settings ambient guided" "hint ambient guided";
+ }
+ html[data-an-ready="1"][data-an-family=ocean] body>main>.experience{height:clamp(180px,calc(var(--an-work-height)*.35),270px)!important}
+}
+@media(min-width:1100px){
+ html[data-an-ready="1"][data-an-family=stillness] main{max-width:1360px!important}
+ html[data-an-ready="1"][data-an-family=stillness] .modules{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:start!important;
+ }
+ html[data-an-ready="1"][data-an-family=stillness] .modules article{min-width:0!important}
+ html[data-an-ready="1"][data-an-family=stillness] .modules article .pair{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(min-width:1100px) and (max-height:1000px){
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note){
+  grid-auto-flow:row!important;align-items:start!important;row-gap:2px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>h1{grid-row:1!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.stage-caption{grid-row:2!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>h2{grid-row:3!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>p.lead{grid-row:4!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>div.label{grid-row:5!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>div.label~div.label{grid-row:7!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.options{grid-row:6!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.options~.options{grid-row:8!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.thought-map{grid-row:5/7!important;align-self:center!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>label[for="map-note"]{grid-row:7!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>#map-note{grid-row:8!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.feedback{grid-row:9!important;grid-column:1/-1!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.actions{grid-row:10!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(>.sort-card>.sort-choices){
+  row-gap:2px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(>.sort-card>.sort-choices)>:is(h1,h2,.stage-caption,p.lead,.actions){
+  margin-block:3px!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience details.sort-card:not([open]){margin:2px 0!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience>.no-save{margin:2px 0!important}
+}
+@media(min-width:1100px) and (max-height:1000px){
+ /* Keep the existing map's concluding safety note on its full-width row.
+    Higher specificity overrides the earlier side-column allocation. */
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>:is(#map-note,.feedback).feedback{
+  grid-column:1/-1!important;grid-row:9!important;margin:3px 0!important;padding:6px 9px!important;line-height:1.4!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>h1{
+  font-size:32px!important;margin:2px 0!important;
+ }
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.stage-caption{margin:1px 0!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>h2{font-size:24px!important;margin:2px 0!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>p.lead{margin:2px 0!important;line-height:1.35!important}
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.actions{margin:3px 0!important;padding-top:4px!important}
+}
+@media(min-width:1100px) and (max-height:1000px){
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .panel:has(#map-note)>.options:has(>.option:nth-child(4)){
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ }
+}
+/* Variable-length generated outcomes occupy the existing workspace
+   scroller. Do not leave a second nested result-only scrollbar. */
+@media(min-width:651px){
+ html[data-an-ready="1"][data-an-family=emotions] #main .experience .outcome{
+  max-height:none!important;overflow:visible!important;
+ }
+}
+
+/* Triggered's existing native presentation pager already partitions the
+   original fields; remove its redundant brand-only footer and compact
+   pager status into the same row as the unchanged accessible buttons. */
+html[data-an-ready="1"][data-an-family=triggered] :is(.tile,.option,.pill,.activity-choice,.experience-tile,.secondary){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=triggered] :is(.tile,.option,.pill,.activity-choice,.micro-choice)[aria-pressed="true"]{
+ background:var(--an-mineral)!important;border-color:var(--an-gold)!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=triggered] :is(.kicker,.sub,.stepbar,.micro-caption){color:var(--an-muted)!important}
+html[data-an-ready="1"][data-an-family=triggered] :is(.headline,.label,.micro-label,.panel h2,.panel h3){color:var(--an-forest)!important}
+html[data-an-ready="1"][data-an-family=triggered] :is(.result,.experience-body,.intensity-card,.topic-expander,.micro-workspace,.responsive-reflection,.reading){
+ background:var(--an-paper)!important;color:var(--an-ink)!important;border-color:var(--an-champagne)!important;
+}
+html[data-an-ready="1"][data-an-family=triggered] :is(input,textarea,select){
+ background:var(--an-paper)!important;color:var(--an-ink)!important;border-color:var(--an-antique)!important;
+}
+@media(max-width:650px) and (orientation:portrait){
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] body>main#root{
+  padding:2px 7px!important;
+ }
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root>.panel{
+  padding:4px 8px!important;
+ }
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root :is(.dt-pager,.dt-topics,.dt-stage-pager){
+  grid-template-columns:minmax(0,1fr) auto auto!important;gap:3px!important;margin:3px 0!important;align-items:center!important;
+ }
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root :is(.dt-step-title,.dt-count){
+  grid-column:1!important;font-size:12px!important;line-height:1.15!important;
+ }
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root :is(.dt-pager,.dt-topics,.dt-stage-pager) button{
+  min-height:44px!important;padding:3px 6px!important;font-size:12px!important;
+ }
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root .topic-expander{padding:3px!important;margin:2px 0!important}
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root .entry-grid :is(.tile,.pill){padding:3px 4px!important}
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root .controls{gap:3px!important;margin:3px 0!important}
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root .entry-grid .sub{margin:2px 0!important}
+}
+
+/* Existing Triggered breathing activity: remove the decorative vertical
+   margins inside the native animated orb section, not the orb animation,
+   dial controls or action sequence. */
+html[data-an-ready="1"][data-an-family=triggered] #root .breath-stage{
+ background:var(--an-paper)!important;border-color:var(--an-champagne)!important;color:var(--an-ink)!important;
+}
+html[data-an-ready="1"][data-an-family=triggered] #root .breath-orb{
+ background:radial-gradient(circle at 28% 22%,var(--an-ivory),var(--an-mineral))!important;
+ border-color:var(--an-gold)!important;
+ box-shadow:0 0 0 10px color-mix(in srgb,var(--an-champagne) 24%,transparent)!important;
+}
+html[data-an-ready="1"][data-an-family=triggered] #root .breath-dials input{accent-color:var(--an-forest)!important}
+@media(max-width:650px) and (orientation:portrait){
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root .stepbar{
+  margin:4px 0!important;padding-bottom:4px!important;
+ }
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root .breath-orb{
+  margin:8px auto!important;
+ }
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root .breath-stage{
+  padding:5px 6px!important;margin:3px 0!important;
+ }
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root .breath-stage #breath-cue{
+  margin:4px 0!important;
+ }
+ html.dt-phone[data-an-ready="1"][data-an-family=triggered] #root .breath-dials{
+  margin:3px 0!important;gap:5px!important;
+ }
+}
+
+/* Short portrait Achievement workspace: the source photo, introduction
+   and goal form occupy one column; the complete six native destinations
+   occupy the other. The native workspace description is retained beside
+   the introduction. Grid tracks follow intrinsic text dimensions. */
+@media screen and (max-width:359px) and (orientation:portrait){
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 .achievement-shell,
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2{
+  height:auto!important;min-height:0!important;max-height:none!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:auto 1fr!important;align-items:start!important;gap:3px!important;overflow:visible!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-hero{
+  display:block!important;grid-column:1;grid-row:1;width:100%!important;height:auto!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-photo{
+  height:33px!important;width:100%!important;background-size:100% auto!important;
+  background-position:center calc(-100cqw * 156 / 1024 / 2)!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-intro{
+  width:100%!important;padding:2px 4px!important;line-height:1.16!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-intro h1{
+  display:block;font-size:18px!important;line-height:1.1!important;margin:0 0 3px!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 :is(.ac-intro p,.ac-hero>p[data-an-workspace-copy]){
+  font-size:13px!important;line-height:1.16!important;margin:2px 0!important;text-align:center;
+  color:var(--an-forest)!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 :is(.ac-divider,.ac-wave,.ac-foot){height:3px!important}
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-form{
+  grid-column:1;grid-row:2;padding:0 4px!important;gap:3px!important;display:flex!important;
+  flex-direction:column!important;height:auto!important;width:100%!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 :is(.ac-input-band,.ac-submit-band){
+  height:40px!important;width:100%!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 :is(#home-input,.ac-submit){
+  height:40px!important;width:100%!important;min-height:40px!important;padding:2px 4px!important;font-size:16px!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-workspace{
+  grid-column:2;grid-row:1/3;display:flex!important;flex-direction:column!important;height:auto!important;width:100%!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-workspace-copy{padding:2px 4px!important;line-height:1.12!important}
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-workspace-copy h2{
+  display:block;font-size:16px!important;line-height:1.08!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-card-grid{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(6,minmax(34px,auto))!important;
+  gap:2px!important;padding:0 2px!important;height:auto!important;min-height:0!important;overflow:visible!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-row{display:contents!important}
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-card{
+  display:block!important;text-align:center;position:relative!important;inset:auto!important;height:auto!important;width:auto!important;
+  min-width:0!important;min-height:34px!important;padding:2px 3px!important;line-height:1.12!important;font-size:12.5px!important;grid-column:1;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-card strong{
+  display:inline!important;font-size:14px!important;line-height:1.08!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-card span{
+  display:inline!important;font-size:12.5px!important;line-height:1.12!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-achievement-compact="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-card strong::after{content:" "}
+}
+@media screen and (min-width:360px) and (max-width:430px) and (orientation:portrait){
+ /* The final card has two title lines and two description lines. Give
+    that row its intrinsic additional track height, rather than letting
+    its final line spill across the original illuminated card boundary. */
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-card-grid{
+  grid-template-rows:minmax(55px,1fr) minmax(55px,1fr) minmax(72px,1.14fr)!important;
+ }
+}
+@media screen and (min-width:360px) and (max-width:430px) and (orientation:portrait){
+ html[data-an-ready="1"][data-an-family=achievement-home] body.ac-home-v2 #home.ac-v2 .ac-row:last-child .ac-card:last-child strong{
+  font-size:14px!important;line-height:1.08!important;text-wrap:wrap!important;
+ }
+}
+
+/* Short 320px portrait Dashboard. Independently recompose the existing
+   graphics and native cards into two parallel columns and one full-width
+   Rumination card; keep every title, description and destination. Use
+   the original minimum phone typography, not a scaled image or hidden
+   text. The source plaque's gold border and title remain source-derived. */
+@media screen and (max-width:359px) and (max-height:700px) and (orientation:portrait){
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] body.aneira-member-home .am-shell:has(.mh-exact-home),
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home{
+  height:auto!important;min-height:0!important;max-height:none!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home{
+  display:grid!important;grid-template-columns:minmax(0,var(--an-short-left,48%)) minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;grid-template-areas:"left right" "bottom bottom";
+  gap:.5px 2px!important;align-items:start!important;align-content:start!important;padding:0!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home :is(.an-home-left,.an-home-right){
+  display:flex;flex-direction:column;gap:.5px;min-width:0;position:relative;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"] .mh-exact-home .an-home-left{grid-area:left}
+ html[data-an-ready="1"][data-an-short-home="1"] .mh-exact-home .an-home-right{grid-area:right}
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav{
+  grid-area:auto;width:100%!important;gap:.5px!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home :is(nav[aria-label="Daily Tools"],nav#hubs){
+  grid-template-rows:12px auto!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav#tools{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:12px repeat(4,minmax(26px,auto))!important;padding:0!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-extract-daily{
+  grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"checkin" "checkoff" "achievement"!important;
+  grid-template-rows:repeat(3,minmax(26px,auto))!important;gap:.5px!important;padding:0!important;height:auto!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-extract-support{
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(2,minmax(26px,auto))!important;gap:.5px!important;padding:0!important;height:auto!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home :is(.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third){display:contents!important}
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool]{
+  grid-column:1!important;grid-row:auto!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home :is(.mh-extract-core-heading,.mh-extract-daily-heading,.mh-extract-support-heading){
+  width:100%!important;height:12px!important;min-height:0!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home :is(.mh-extract-core-heading,.mh-extract-daily-heading,.mh-extract-support-heading)::before,
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home :is(.mh-extract-core-heading,.mh-extract-daily-heading,.mh-extract-support-heading)::after{content:none!important}
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav h2{
+  font-size:12px!important;line-height:1!important;white-space:nowrap!important;letter-spacing:-.035em!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home nav[aria-label="Daily Tools"] .mh-extract-daily-heading{width:calc(100% - 35px)!important}
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home [data-home-tool]{
+  position:relative!important;inset:auto!important;width:100%!important;max-width:none!important;height:auto!important;
+  min-height:26px!important;padding:.75px 2px!important;font-size:10px!important;line-height:1.06!important;text-align:left!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home [data-home-tool=checkin]{width:calc(100% - 34px)!important;justify-self:start!important}
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home [data-home-tool=rumination]{
+  grid-area:bottom;grid-column:1/-1!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-mobile-copy{
+  display:block!important;width:100%!important;min-width:0;max-width:none!important;font-size:10px!important;line-height:1.06!important;
+  font-weight:400!important;letter-spacing:-.015em!important;text-align:left!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy strong{
+  display:inline!important;font-size:12px!important;line-height:1.04!important;letter-spacing:-.025em!important;text-wrap:wrap!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy>span{
+  display:inline!important;font-size:10px!important;line-height:1.06!important;font-weight:400!important;letter-spacing:-.015em!important;text-wrap:wrap!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"] .mh-exact-home .mh-mobile-copy strong::after,
+ html[data-an-ready="1"][data-an-short-home="1"] .mh-exact-home .mh-mobile-copy>span:not(:last-child)::after{content:" "}
+ html[data-an-ready="1"][data-an-short-home="1"] .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy>span:first-of-type::before,
+ html[data-an-ready="1"][data-an-short-home="1"] .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy>span:first-of-type::after{display:none!important}
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home :is(a[data-home-streak],.mh-exact-count){
+  position:absolute!important;inset:0 0 auto auto!important;width:34px!important;height:34px!important;grid-area:auto!important;z-index:3;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-exact-count{padding-top:5px!important}
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
+  width:100%!important;height:auto!important;aspect-ratio:auto!important;display:flex!important;flex-direction:column!important;
+  background:var(--an-paper)!important;border:1px solid var(--an-gold)!important;border-radius:5px!important;
+  overflow:visible!important;margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-extract-affirmation>.mh-mobile-band{
+  height:17px!important;width:100%!important;object-fit:cover!important;object-position:center top!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-exact-affirmation{
+  position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;padding:1px 3px!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home #am-affirmation{
+  font-size:11px!important;line-height:1.05!important;text-wrap:wrap!important;
+ }
+}
+@media screen and (max-width:359px) and (max-height:700px) and (orientation:portrait){
+ /* Independent column flows, not intrinsic grid-row caching. WebKit
+    must recalculate each native card when the measured column width
+    changes after the live affirmation arrives. */
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home :is(nav[aria-label="Daily Tools"],nav#hubs,nav#tools,.mh-extract-daily,.mh-extract-support){
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  align-content:start!important;flex:none!important;height:auto!important;min-height:0!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home [data-home-tool]{
+  flex:none!important;padding:1px 2px!important;align-self:stretch!important;
+ }
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home [data-home-tool=checkin]{align-self:start!important}
+ html[data-an-ready="1"][data-an-short-home="1"][data-aneira-layout=dashboard-index][data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
+  border-image:var(--art-home-exact-affirmation) 13 90 13 90 / 1px 5px stretch!important;
+ }
+}
+/* Short Dashboard fallback uses its existing navigation and native grid, not
+   the universal frame. Give the original plaque and card rows their intrinsic
+   height; document flow cannot cut off the support hubs or footer. */
+@media(max-width:359px) and (max-height:620px) and (orientation:portrait){
+ html[data-an-native-short="1"][data-an-family=dashboard],
+ html[data-an-native-short="1"][data-an-family=dashboard] body.aneira-member-home{
+  height:auto!important;min-height:100dvh!important;max-height:none!important;overflow-y:auto!important;
+ }
+ html[data-an-native-short="1"][data-an-family=dashboard] body.aneira-member-home .am-shell:has(.mh-exact-home),
+ html[data-an-native-short="1"][data-an-family=dashboard] .mh-exact-home{
+  height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important;
+ }
+ html[data-an-native-short="1"][data-an-family=dashboard] .mh-exact-home{
+  grid-template-rows:44px auto auto auto auto 27px!important;align-content:start!important;gap:3px!important;
+ }
+ html[data-an-native-short="1"][data-an-family=dashboard] .mh-exact-home [data-home-tool]{min-height:44px!important}
+ html[data-an-native-short="1"][data-an-family=dashboard] .mh-exact-home .mh-mobile-copy>span{font-size:12px!important;line-height:1.15!important}
+}
+@media(max-width:359px) and (max-height:620px) and (orientation:portrait){
+ html[data-an-native-short="1"][data-an-family=dashboard] .mh-exact-home{
+  grid-template-rows:44px auto auto auto auto 24px!important;gap:1px!important;
+ }
+ html[data-an-native-short="1"][data-an-family=dashboard] .mh-exact-home nav[aria-label="Daily Tools"],
+ html[data-an-native-short="1"][data-an-family=dashboard] .mh-exact-home nav#hubs{grid-template-rows:16px auto!important;gap:1px!important}
+ html[data-an-native-short="1"][data-an-family=dashboard] .mh-exact-home nav#tools{grid-template-rows:16px auto auto auto!important;gap:1px!important}
+ html[data-an-native-short="1"][data-an-family=dashboard] .mh-exact-home .mh-extract-affirmation>.mh-mobile-band{height:66px!important;object-fit:fill!important}
+ html[data-an-native-short="1"][data-an-family=dashboard] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){gap:2px!important}
+}
