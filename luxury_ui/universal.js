@@ -212,7 +212,8 @@
     const w=v?.width||innerWidth, h=v?.height||innerHeight;
     const top=v?.offsetTop||0;
     const sw=screen.width||innerWidth, sh=screen.height||innerHeight;
-    const portrait=innerWidth<=709 && matchMedia("(orientation: portrait)").matches;
+    const screenMatches=Math.abs(sw-innerWidth)<3 && sh>=h-2;
+    const portrait=innerWidth<=709 && (screenMatches?sh>=sw:matchMedia("(orientation: portrait)").matches);
     const fullCanvas=portrait && Math.abs(sw-w)<3 && Math.abs(sh-h)<3 &&
       (matchMedia("(display-mode: fullscreen)").matches ||
        matchMedia("(display-mode: standalone)").matches ||
