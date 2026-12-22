@@ -182,31 +182,3 @@
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
  }
 }
-
-/* Keep the native Previous/Next bar outside the labeled question scroller. */
-@media screen and (max-width:650px) and (orientation:portrait){
- html:is([data-aneira-layout="rcdi-index"],[data-aneira-layout="ipsd-index"]):has(main[data-dv-question-scroll]),
- html:is([data-aneira-layout="rcdi-index"],[data-aneira-layout="ipsd-index"]):has(main[data-dv-question-scroll]) body{
-  height:100%;min-height:0;overflow:hidden;
- }
- .layout:has(>main[data-dv-question-scroll]){
-  display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;
-  box-sizing:border-box;overflow:hidden;
- }
- .layout:has(>main[data-dv-question-scroll]) > :not(main){flex:none}
- html:is([data-aneira-layout="rcdi-index"],[data-aneira-layout="ipsd-index"]) .layout > main[data-dv-question-scroll]{
-  display:flex;flex-direction:column;flex:1 1 0;min-height:0;
- }
- main[data-dv-question-scroll] > :not(.panel:has(.dv-question-content)){flex:none}
- main[data-dv-question-scroll] > .panel:has(.dv-question-content){
-  display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
- }
- main[data-dv-question-scroll] > .panel:has(.dv-question-content) > :not(.dv-question-content){flex:none}
- .dv-question-content{
-  flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:5px;
- }
- .dv-question-content:focus-visible{outline-offset:-2px}
- main[data-dv-question-scroll][data-dp-tools="open"]{overflow:auto;overscroll-behavior:contain}
- main[data-dv-question-scroll][data-dp-tools="open"] > .panel:has(.dv-question-content){flex:none}
- main[data-dv-question-scroll][data-dp-tools="open"] .dv-question-content{display:none}
-}

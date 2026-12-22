@@ -1,8 +1,50 @@
-@import url("/static/luxury/theme-tokens.css?v=20261221-source");
 /* ANEIRA_BOTANICAL_RESERVE_20261220
    Central member presentation tokens and native-component adapters.
    No layout rules for artwork hit targets or protected active-session internals.
    Existing single-frame and accessibility contracts remain authoritative. */
+:root {
+  --an-forest:#173D32; --an-botanical:#34594A; --an-teal:#00665E;
+  --an-midnight:#102D27; --an-night:#10251F; --an-jade:#203B31;
+  --an-luminous:#4D9687; --an-seaglass:#B8D7C7;
+  --an-ivory:#F5F3EE; --an-white:#FFFFFF; --an-mineral:#E8F0EB;
+  --an-ink:#20342D; --an-muted:#52665C; --an-danger:#9E2F43;
+  --an-champagne:#D9C5A1; --an-highlight:#FFF0C4;
+  --an-antique:#A77D42; --an-gold:#C5A059; --an-border:#75877D;
+  --an-display:"Playfair Display",Georgia,"Times New Roman",serif; /* owner approved 2026-12-20 */
+  --an-ui:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --an-h1:clamp(30px,4vw,40px); --an-h2:24px; --an-h3:20px;
+  --an-body:16px; --an-small:14px; --an-leading:1.5; --an-display-leading:1.2;
+  --an-space-1:4px; --an-space-2:8px; --an-space-3:12px;
+  --an-space-4:16px; --an-space-5:20px; --an-space-6:24px;
+  --an-space-8:32px; --an-space-10:40px; --an-space-12:48px; --an-space-16:64px;
+  --an-gutter:16px; --an-card-radius:18px; --an-feature-radius:24px;
+  --an-control-radius:12px; --an-control-height:48px;
+  --an-header-height:64px; --an-footer-height:56px;
+  --an-content-width:1280px; --an-reading-width:68ch;
+  --an-metal:linear-gradient(128deg,#86602C 0%,#C5A059 14%,#FFF0C4 29%,#D9C5A1 43%,#9E7137 63%,#E5C98F 82%,#9A7038 100%);
+  --an-gold-action:linear-gradient(160deg,#FFF0C4 0%,#E5CA8E 25%,#B58B48 65%,#D9C5A1 100%);
+  --an-brand:radial-gradient(ellipse at 18% 0%,#D9C5A126 0%,transparent 58%),
+    radial-gradient(ellipse at 88% 35%,#4D968747 0%,transparent 68%),
+    linear-gradient(145deg,#102D27 0%,#173D32 49%,#34594A 100%);
+  --an-feature:radial-gradient(ellipse at 24% -10%,#FFF0C422 0%,transparent 59%),
+    radial-gradient(ellipse at 90% 80%,#4D96873D 0%,transparent 62%),
+    linear-gradient(150deg,#34594A 0%,#173D32 47%,#102D27 100%);
+  --an-cta:radial-gradient(ellipse at 24% 0%,#B8D7C719,transparent 64%),
+    linear-gradient(160deg,#17786E 0%,#00665E 46%,#004B45 100%);
+  --an-canvas:radial-gradient(ellipse at 14% 0%,#FFF9E9 0%,transparent 53%),
+    radial-gradient(ellipse at 95% 92%,#B8D7C747 0%,transparent 65%),
+    linear-gradient(155deg,#FFFFFF 0%,#F5F3EE 48%,#E8F0EB 100%);
+  --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF 0%,transparent 70%),
+    linear-gradient(145deg,#FFFFFF 0%,#F5F3EE 72%,#E8F0EB 100%);
+  --an-dark-shadow:inset 0 1px 0 #FFF0C44D,inset 0 -1px 0 #102D2773,
+    0 3px 10px #102D2738,0 12px 28px #102D2733;
+  --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C438,
+    0 3px 9px #173D3212,0 10px 26px #173D3212;
+  --an-shimmer:linear-gradient(110deg,transparent 15%,#FFF0C42B 44%,transparent 65%);
+}
+@media(min-width:600px){:root{--an-gutter:24px}}
+@media(min-width:1024px){:root{--an-gutter:32px}}
+
 /* Common accessible focus; no animation, sizing, or visibility changes. */
 html[data-aneira-luxury] :is(a,button,input,textarea,select,summary):focus-visible {
   outline:3px solid var(--an-antique);outline-offset:3px;
@@ -219,6 +261,33 @@ html[data-aneira-layout^="dv-hub"] :is(header,.masthead,nav) :is(a,button){
   html[data-aneira-luxury] body:not(.am-body){box-shadow:none}
 }
 
+
+/* Theme variants: only color and illumination tokens differ. */
+html[data-aneira-theme="amethyst"],.an-theme-preview[data-theme="amethyst"]{
+ --an-forest:#35134E;--an-botanical:#63278A;--an-teal:#602388;
+ --an-midnight:#210B35;--an-night:#1C0B2B;--an-jade:#3B1B51;
+ --an-luminous:#9851C6;--an-seaglass:#DEC0F4;
+ --an-mineral:#F0E8F2;--an-ink:#321B42;--an-muted:#654D71;--an-border:#897692;
+ --an-brand:radial-gradient(ellipse at 18% 0%,#D9C5A126 0%,transparent 58%),radial-gradient(ellipse at 88% 35%,#9851C64A 0%,transparent 68%),linear-gradient(145deg,#210B35 0%,#35134E 49%,#63278A 100%);
+ --an-feature:radial-gradient(ellipse at 24% -10%,#FFF0C422 0%,transparent 59%),radial-gradient(ellipse at 90% 80%,#9851C63D 0%,transparent 62%),linear-gradient(150deg,#63278A 0%,#35134E 47%,#210B35 100%);
+ --an-cta:radial-gradient(ellipse at 24% 0%,#DEC0F419,transparent 64%),linear-gradient(160deg,#74309D 0%,#602388 46%,#40145D 100%);
+ --an-canvas:radial-gradient(ellipse at 14% 0%,#FFF9E9 0%,transparent 53%),radial-gradient(ellipse at 95% 92%,#DEC0F42B 0%,transparent 65%),linear-gradient(155deg,#FFFFFF 0%,#F5F3EE 48%,#F0E8F2 100%);
+ --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF 0%,transparent 70%),linear-gradient(145deg,#FFFFFF 0%,#F5F3EE 72%,#F0E8F2 100%);
+ --an-dark-shadow:inset 0 1px 0 #FFF0C44D,inset 0 -1px 0 #210B3573,0 3px 10px #210B3538,0 12px 28px #210B3533;
+ --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C438,0 3px 9px #35134E12,0 10px 26px #35134E12;
+}
+html[data-aneira-theme="botanical"],.an-theme-preview[data-theme="botanical"]{
+ --an-forest:#173D32;--an-botanical:#34594A;--an-teal:#00665E;--an-midnight:#102D27;
+ --an-night:#10251F;--an-jade:#203B31;--an-luminous:#4D9687;--an-seaglass:#B8D7C7;
+ --an-mineral:#E8F0EB;--an-ink:#20342D;--an-muted:#52665C;--an-border:#75877D;
+ --an-brand:radial-gradient(ellipse at 18% 0%,#D9C5A126 0%,transparent 58%),radial-gradient(ellipse at 88% 35%,#4D968747 0%,transparent 68%),linear-gradient(145deg,#102D27 0%,#173D32 49%,#34594A 100%);
+ --an-feature:radial-gradient(ellipse at 24% -10%,#FFF0C422 0%,transparent 59%),radial-gradient(ellipse at 90% 80%,#4D96873D 0%,transparent 62%),linear-gradient(150deg,#34594A 0%,#173D32 47%,#102D27 100%);
+ --an-cta:radial-gradient(ellipse at 24% 0%,#B8D7C719,transparent 64%),linear-gradient(160deg,#17786E 0%,#00665E 46%,#004B45 100%);
+ --an-canvas:radial-gradient(ellipse at 14% 0%,#FFF9E9 0%,transparent 53%),radial-gradient(ellipse at 95% 92%,#B8D7C747 0%,transparent 65%),linear-gradient(155deg,#FFFFFF 0%,#F5F3EE 48%,#E8F0EB 100%);
+ --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF 0%,transparent 70%),linear-gradient(145deg,#FFFFFF 0%,#F5F3EE 72%,#E8F0EB 100%);
+ --an-dark-shadow:inset 0 1px 0 #FFF0C44D,inset 0 -1px 0 #102D2773,0 3px 10px #102D2738,0 12px 28px #102D2733;
+ --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C438,0 3px 9px #173D3212,0 10px 26px #173D3212;
+}
 
 /* Shared component primitives. Applied only to audited native markup, not
    transparent art hotspots or protected immersive session components. */
@@ -578,7 +647,7 @@ html[data-aneira-mode="native"] :is(.account>footer,.studio-footer,.unified-foot
 
 /* 2026-12-20 owner-approved visual completion: native typography and theme
    surfaces replace baked branding while retaining the measured layout. */
-html:is([data-aneira-theme=burgundy],[data-aneira-theme=charcoal]) .mh-exact-home{
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home{
  background:var(--an-canvas)!important;
 }
 html[data-aneira-layout=dashboard-index][data-aneira-theme] body.aneira-member-home:has(.mh-exact-home){

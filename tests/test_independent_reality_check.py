@@ -1,7 +1,6 @@
 import base64
 import io
 import json
-import re
 import sqlite3
 import tarfile
 import tempfile
@@ -30,12 +29,6 @@ def test_exact_approved_page_and_artwork():
             expected = (old/"templates"/name).read_text().replace("/rumination-assets/", "/reality-check-assets/")
             actual = (Path("reality_check_ui/templates")/name).read_text()
             if name == "emotion.html":
-                # The authorized native conversion retires the decorative title image,
-                # not the approved animated portrait or response/control contract.
-                expected = re.sub(r'<img class="rc-decoration " src="/reality-check-assets/reality-master-title\.webp"[^>]*>', "", expected)
-                assert 'reality-master-title.webp' not in actual
-                assert 'reality-master-button.webp' not in actual
-                assert 'id="analyzeEmotion"' in actual
                 assert expected.split('<section class="emotion-entry"')[0].split('{% block body %}', 1)[1] == ("\n<div class=\"rc-master\"" + actual.split('<div class="rc-master"', 1)[1].split('<section class="emotion-entry"')[0])
                 assert actual.index('class="rc-writing-panel"') < actual.index('id="emotionText"') < actual.index('id="analysis"') < actual.index('class="rc-submit-strip"')
                 assert 'id="realityResponse"' in actual

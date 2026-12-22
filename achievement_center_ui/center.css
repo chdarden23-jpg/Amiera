@@ -256,6 +256,3 @@ body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content .ac-machine-
  body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content :is(.primary,.secondary){font-size:22px}
  body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation{font-size:19px}
 }
-
-/* Native engine navigation; no master artwork positioning. */
-.ac-engine-header .ac-native-brand{position:static!important;aspect-ratio:auto!important;background:var(--an-brand) padding-box,var(--an-metal) border-box!important;display:flex!important;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid transparent;padding:12px;min-height:48px;width:100%;box-sizing:border-box}.ac-engine-header .ac-native-brand a{position:static!important;display:block!important;color:var(--an-ivory)!important;font:600 clamp(12px,2.5vw,18px)/1.2 var(--an-display)!important;text-decoration:none!important;width:auto!important;height:auto!important;opacity:1!important}.ac-engine-header .ac-native-brand a:first-child{color:var(--an-highlight)!important;flex:1}

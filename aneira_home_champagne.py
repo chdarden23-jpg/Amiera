@@ -87,30 +87,33 @@ def _overlay(band, rect, html, cls, attrs=""):
 
 
 def _render(affirmation, streak):
-    """Native semantic layout; no image slices, coordinate hit maps or duplicate controls."""
-    def card(key):
-        href, name, description = CARDS[key]
-        return (f'<a class="an-home-card" href="{escape(href, quote=True)}" data-home-tool="{key}">'
-                f'<span class="mh-mobile-copy"><strong>{escape(name)}</strong>'
-                f'<span>{escape(" ".join(description))}</span></span></a>')
-    def section(kind, title, groups, nav_id=""):
-        return (f'<nav class="an-home-section" aria-label="{title}"{nav_id}>'
-                f'<h2 class="mh-extract-{kind}-heading">{title}</h2>'
-                + ''.join(f'<div class="an-home-row mh-extract-{row}">{content}</div>'
-                          for row, content in groups) + '</nav>')
-    count = ('<a class="an-home-streak" href="/dashboard/daily-check-in" data-home-streak '
-             'aria-label="Check-In Streak"><span>Check-In Streak</span>' + streak + '</a>')
-    return ('<div class="mh-exact-home an-native-home" data-member-home-champagne="20261217" data-native-home="20261221">'
-            '<header class="mh-extract-header"><a class="an-home-brand" href="/dashboard/" aria-label="ANEIRA Home">ANEIRA</a>'
-            '<a href="/my-account" data-master-link="account">My Account</a></header>'
-            '<section class="mh-extract-affirmation" aria-labelledby="an-home-affirmation-title">'
-            '<h1 id="an-home-affirmation-title">Your Daily Affirmation</h1>'
-            + affirmation + '</section>'
-            + section("daily", "Daily Tools", [("daily", card("checkin")+card("checkoff")+card("achievement")+count)])
-            + section("core", "Core Tools", [("core-first", card("breathing")+card("sleep")),
-                      ("core-second", card("affirmations")+card("sessions")), ("core-third", card("rumination"))], ' id="tools"')
-            + section("support", "Specialized Support Hubs", [("support", card("grief")+card("dv"))], ' id="hubs"')
-            + '<footer class="mh-extract-lotus"><span>ANEIRA</span></footer></div>')
+    header="".join((_link("/dashboard/", "ANEIRA Home", (75,0,490,94), "header"),
+                   _link("/dashboard/", "My ANEIRA", (513,0,783,94), "header"),
+                   _link("/my-account", "My Account", (785,0,1024,94), "header", 'data-master-link="account"')))
+    plaque=_overlay("affirmation",(160,202,864,321),re.sub(r">.*</div>$", "></div>", affirmation, count=1, flags=re.S),"mh-exact-affirmation")
+    medal=(f'<a href="/dashboard/daily-check-in" aria-label="Check-In Streak" data-home-streak '
+           f'style="{_box((430,448,595,640),"daily")}"><img class="mh-mobile-medal" src="/static/member-home/garamond-master/pieces/medallion.webp" alt="" aria-hidden="true"></a>')
+    count=_overlay("daily",(462,509,563,605),streak,"mh-exact-count")
+    breathing=_overlay("core-first",(55,779,496,812),"Interactive breathing with affirmations and",
+                        "mh-exact-caption", 'aria-hidden="true"')
+    rumination=_overlay("core-third",(55,1031,493,1072),"Cognitive Shuffle &amp; Emotion vs. Logic",
+                         "mh-exact-caption", 'aria-hidden="true"')
+    return (
+        '<div class="mh-champagne mh-exact-home" data-member-home-champagne="20261217" '
+        'data-approved-image="422e67a">' +
+        _section("header",header, "header") +
+        _section("affirmation",plaque,"section","Your Daily Affirmation") +
+        '<nav aria-label="Daily Tools">' + _section("daily-heading",heading="Daily Tools") +
+        _section("daily",_cards("daily","checkin","checkoff","achievement")+medal+count) +
+        '</nav><nav id="tools" aria-label="Core Tools">' + _section("core-heading",heading="Core Tools") +
+        _section("core-first",_cards("core-first","breathing","sleep")+breathing) +
+        _section("core-second",_cards("core-second","affirmations","sessions")) +
+        _section("core-third",_cards("core-third","rumination")+rumination) +
+        '</nav><nav id="hubs" aria-label="Specialized Support Hubs">' +
+        _section("support-heading",heading="Specialized Support Hubs") +
+        _section("support",_cards("support","grief","dv")) + '</nav>' +
+        _section("lotus",tag="footer") + '</div>'
+    )
 
 
 # Presentation adapter only: preserve the original check-in APIs, date selection,

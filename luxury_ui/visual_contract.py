@@ -12,28 +12,19 @@ def check_visual_contract(page, theme):
         const matches=[...document.querySelectorAll(sel)].filter(visible);
         for(const e of matches){
           const s=getComputedStyle(e,pseudo), value=kind==='font'?s.fontFamily:kind==='ui'?s.fontFamily:kind==='native-label'?s.content:s.backgroundImage;
-          const rgb=theme==='burgundy'?['56, 4, 16','73, 6, 21','113, 11, 39','139, 16, 48','103, 7, 30','59, 3, 18','168, 27, 64','121, 9, 35','75, 4, 22']:['20, 20, 22','36, 36, 39','52, 52, 56','85, 84, 89','51, 51, 55','23, 23, 25','100, 100, 106','59, 59, 64','32, 32, 35'];
+          const rgb=theme==='botanical'?['23, 61, 50','52, 89, 74','0, 102, 94','16, 45, 39']:['53, 19, 78','99, 39, 138','96, 35, 136','33, 11, 53'];
           const pass=kind==='font'?value.includes('Playfair Display'):kind==='ui'?value.includes('Inter'):kind==='native-label'?value!=='none'&&value!=='normal'&&value!=='""':kind==='paper'?value.includes('gradient')&&(!value.includes('url(')):value.includes('gradient')&&rgb.some(x=>value.includes(x))&&!value.includes('data:image');
           checks.push({selector:sel,kind,pseudo,value:value.slice(0,500),pass});
         }
       };
       if(mode==='specialized'){
-        checks.push({kind:'specialized-palette',value:root.dataset.aneiraTheme,pass:root.dataset.aneiraTheme===theme});
+        checks.push({kind:'specialized-palette',value:root.dataset.aneiraTheme,pass:root.dataset.aneiraTheme==='protected'});
         return {status:'checked',checks,pass:checks.every(x=>x.pass)};
       }
       check('.ar-header-art','theme');check('.ar-footer-art','theme');
       check('.ar-header-art','font','::before');check('.ar-page-title','font');
       check('.mh-exact-home .mh-extract-header','theme');check('.mh-exact-home .mh-extract-lotus','theme');
-      if(document.querySelector('.an-native-home')){
-        const brand=document.querySelector('.an-home-brand');
-        checks.push({kind:'native-brand',pass:!!brand&&visible(brand)&&brand.textContent.trim()==='ANEIRA'});
-        check('.an-home-brand','font');check('.mh-extract-affirmation','paper');check('.mh-extract-daily .an-home-card','paper');
-        const streak=document.querySelector('.an-home-streak');
-        checks.push({kind:'streak-contrast',pass:!!streak&&visible(streak)&&getComputedStyle(streak).color===getComputedStyle(document.querySelector('.mh-extract-affirmation')).color});
-      }else check('.mh-exact-home .mh-extract-header>a:first-of-type','native-label','::after');
-      check('#dc-locked .panel','paper');check('#dc-locked h1','font');check('#dc-locked #submit','theme');
-      check('#am-v2 .am-v2-board','theme');check('#am-v2 .am-v2-question h2','font');check('#am-v2 .am-v2-question','paper');
-      check('.rc-master .rc-writing-panel','paper');check('.rc-master .rc-title-sr','font');check('#analyzeEmotion','theme');
+      check('.mh-exact-home .mh-extract-header>a:first-of-type','native-label','::after');
       check('.mh-exact-home .mh-mobile-copy strong','font');
       check('.ac-home-nav a','theme');check('.ac-engine-header','theme');check('.ac-engine-brand','theme');
       check('.ac-engine-brand .ac-brand-hit','font','::after');

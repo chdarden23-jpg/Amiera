@@ -7,8 +7,6 @@ _RELEASE = "aneira-org-approved-private-tools-20261219"
 _ASSETS = ("overview.jpg", "tools.jpg", "licensing.webp", "master.css", "support.js")
 
 def install_organization_masters(root: Path) -> None:
-    from aneira_admin_mobile import install_admin_mobile
-    install_admin_mobile(root)
     packaged = Path(__file__).with_name("org_access_ui")
     public = root / "static" / "org-access-approved"
     public.mkdir(exist_ok=True)

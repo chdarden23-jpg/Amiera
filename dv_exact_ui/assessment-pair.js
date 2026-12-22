@@ -15,15 +15,10 @@
     if (tag === 'button') e.type = 'button';
     return e;
   }
-  let intro = null, key = null, focusChoice = null;
+  let intro = null, key = null, choicePage = 0, focusChoice = null;
   root.addEventListener('change', event => {
-    if (usable() && event.target.matches('.choice-list input[type=radio], .options input[type=radio]')) {
-      focusChoice = {
-        value: event.target.value,
-        scroll: event.target.closest('.dv-question-content')?.scrollTop ?? 0,
-        focus: document.activeElement === event.target
-      };
-    }
+    if (event.target.matches('.choice-list input[type=radio], .options input[type=radio]')
+        && document.activeElement === event.target) focusChoice = event.target.value;
   }, true);
 
   function visibility(node, show) {
@@ -157,34 +152,56 @@
     // A width/font change can be measured next time the question is visible.
     if(root.dataset.dpTools==='open') return;
     const label=card.querySelector(rc?'.stephead > span':'.status > span')?.textContent;
-    if (label!==key) {key=label;focusChoice=null;}
-    const field=card.querySelector(rc?'.question-fieldset':'.question');
-    if (!field) return;
-
-    // A fieldset is not a reliable scroll box across mobile browsers.
-    // Wrap that exact native node (keep its legend, controls, listeners and names).
-    let scroller = field.parentElement;
-    if (!scroller.classList.contains('dv-question-content')) {
-      scroller=make('div','','dv-question-content');
-      scroller.tabIndex=0;
-      scroller.setAttribute('role','region');
-      scroller.setAttribute('aria-label','Question and answer choices');
-      field.before(scroller);
-      scroller.appendChild(field);
+    if (label!==key) {key=label;choicePage=0;focusChoice=null;}
+    const options=card.querySelector(rc?'.choice-list':'.options');
+    if (!options) return;
+    const rows=[...options.children].filter(x=>x.matches('label'));
+    const old=card.querySelector('.dp-choice-nav');
+    const restoreButton=old?.contains(document.activeElement) ? document.activeElement.dataset.pg : null;
+    old?.remove(); rows.forEach(restore);
+    if (fits()) {refocus();return;}
+    const controls=make('nav','', 'dp-choice-nav');
+    controls.setAttribute('aria-label','Answer choice pages');
+    const status=make('span','Choices 00–00 of 00 · Selected: Unknown / Prefer not to answer','dp-choice-status');
+    status.setAttribute('aria-live','polite');
+    const prev=make('button','Previous choices','dp-button');
+    const next=make('button','More choices','dp-button');
+    prev.dataset.pg='prev';next.dataset.pg='next';
+    controls.append(status,prev,next);options.after(controls);
+    rows.forEach(x=>visibility(x,false));
+    const parts=[];let part=[];
+    for(const row of rows){
+      visibility(row,true);
+      if(part.length && !fits()){
+        parts.push(part);part.forEach(x=>visibility(x,false));part=[];
+      }
+      part.push(row);
     }
-    root.setAttribute('data-dv-question-scroll','');
-    if (focusChoice) {
-      const input=[...field.querySelectorAll('input')].find(node=>node.value===focusChoice.value);
-      if (focusChoice.focus) input?.focus({preventScroll:true});
-      scroller.scrollTop=focusChoice.scroll;
+    if(part.length)parts.push(part);
+    if(parts.length<=1){controls.remove();rows.forEach(restore);refocus();return;}
+    const focusPage=parts.findIndex(items=>items.some(row=>row.querySelector('input').value===focusChoice));
+    if(focusPage>=0)choicePage=focusPage;
+    choicePage=Math.min(choicePage,parts.length-1);
+    function show(){
+      const first=parts.slice(0,choicePage).reduce((sum,list)=>sum+list.length,0);
+      const shown=parts[choicePage];
+      rows.forEach(x=>visibility(x,shown.includes(x)));
+      const mark=rows.find(row=>row.querySelector('input').checked)?.querySelector('input').value;
+      status.textContent='Choices '+(first+1)+'–'+(first+shown.length)+' of '+rows.length+
+        (mark ? ' · Selected: '+(mark==='U'?'Unknown / Prefer not to answer':mark) : '');
+      prev.disabled=choicePage===0;next.disabled=choicePage===parts.length-1;
+    }
+    prev.onclick=()=>{choicePage--;show();if(prev.disabled)next.focus({preventScroll:true});};
+    next.onclick=()=>{choicePage++;show();if(next.disabled)prev.focus({preventScroll:true});};
+    show();
+    if(restoreButton)(restoreButton==='prev'&&!prev.disabled?prev:!next.disabled?next:prev).focus({preventScroll:true});
+    refocus();
+    function refocus(){
+      if(focusChoice===null)return;
+      rows.find(row=>!row.hidden&&row.querySelector('input').value===focusChoice)
+        ?.querySelector('input').focus({preventScroll:true});
       focusChoice=null;
     }
-  }
-
-  function clearQuestionViewport() {
-    root.removeAttribute('data-dv-question-scroll');
-    const scroller=root.querySelector('.dv-question-content');
-    if (scroller) scroller.replaceWith(...scroller.childNodes);
   }
 
   let writing=false, scheduled=false;
@@ -200,17 +217,16 @@
         if(!usable()){
           root.querySelector('.dp-choice-nav')?.remove();root.querySelector('.dp-question-tools')?.remove();delete root.dataset.dpTools;clearSafetyTools();
           root.querySelectorAll('.dp-hidden').forEach(restore);
-          clearQuestionViewport();delete root.dataset.dpView;focusChoice=null;return;
+          delete root.dataset.dpView;return;
         }
-        if(anchor){clearQuestionViewport();clearSafetyTools();if(!intro)intro=buildGuide(anchor);else intro.draw();key=null;focusChoice=null;return;}
+        if(anchor){clearSafetyTools();if(!intro)intro=buildGuide(anchor);else intro.draw();key=null;choicePage=0;return;}
         const q=rc?root.querySelector(':scope > .question-panel'):root.querySelector('.question')?.closest('.panel');
         if(q){question(q);return;}
-        clearQuestionViewport();clearSafetyTools();delete root.dataset.dpView;key=null;focusChoice=null;
+        clearSafetyTools();delete root.dataset.dpView;key=null;choicePage=0;
       }finally{writing=false;watch();}
     });
   }
   watch();queue();window.addEventListener('resize',queue,{passive:true});
   mq.addEventListener?.('change',queue);
-  window.visualViewport?.addEventListener('resize',queue,{passive:true});
   document.fonts?.ready.then(queue);
 })();

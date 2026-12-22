@@ -344,18 +344,10 @@
 
   const preferences = $('preferences-form');
   preferences.querySelector('button').disabled = true;
-  const appearance = $('appearance');
-  const themeButtons = [...appearance.querySelectorAll('[data-choice]')];
-  const root = document.documentElement;
-  let selectedTheme = root.dataset.aneiraTheme === 'charcoal' ? 'charcoal' : 'burgundy';
-  let savingTheme = false;
   let preferenceData;
   function paintGlobalTheme(theme) {
-    selectedTheme = theme === 'charcoal' ? 'charcoal' : 'burgundy';
-    root.dataset.aneiraTheme = selectedTheme;
-    for (const button of themeButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.choice === selectedTheme));
-    }
+    const root = document.documentElement;
+    root.dataset.aneiraTheme = theme === 'amethyst' ? 'amethyst' : 'botanical';
     const chrome = document.querySelector('meta[name="theme-color"]');
     const edge = getComputedStyle(root).getPropertyValue('--an-depth-color').trim();
     if (chrome && /^#[0-9a-f]{6}$/i.test(edge)) chrome.content = edge;
@@ -364,6 +356,9 @@
     preferenceData = value;
     preferences.elements.theme.value = value.theme === 'contrast' ? 'contrast' : 'classic';
     $('account').dataset.theme = preferences.elements.theme.value;
+    const globalTheme = value.global_theme === 'amethyst' ? 'amethyst' : 'botanical';
+    preferences.elements.global_theme.value = globalTheme;
+    paintGlobalTheme(globalTheme);
     if (value.voice_preferences_supported === true) {
       $('voice-preferences').hidden = false;
       preferences.elements.voice_enabled.checked = value.voice_enabled === true;
@@ -382,32 +377,12 @@
       $('conversation-preferences').hidden = false;
     }
   }
-  paintGlobalTheme(selectedTheme);
-  const prefsLoad = api('preferences').then(value => {
-    if (!savingTheme) paintGlobalTheme(value.global_theme);
-    fillPreferences(value); return value;
-  }).catch(() => undefined).finally(() => {
-    for (const button of themeButtons) button.disabled = false;
+  preferences.addEventListener('change', event => {
+    if (event.target.name === 'global_theme') paintGlobalTheme(event.target.value);
   });
-  for (const button of themeButtons) {
-    button.addEventListener('click', async () => {
-      const theme = button.dataset.choice;
-      if (savingTheme || theme === selectedTheme) return;
-      savingTheme = true;
-      for (const control of themeButtons) control.setAttribute('aria-disabled', 'true');
-      setStatus(appearance, 'Saving…');
-      try {
-        const value = await api('preferences', 'PATCH', {global_theme: theme});
-        paintGlobalTheme(value.global_theme);
-        setStatus(appearance, 'Color scheme saved.');
-      } catch (error) {
-        setStatus(appearance, error.message || 'Could not save your color scheme. Please try again.', true);
-      } finally {
-        savingTheme = false;
-        for (const control of themeButtons) control.removeAttribute('aria-disabled');
-      }
-    });
-  }
+  const prefsLoad = api('preferences').then(value => {
+    fillPreferences(value); return value;
+  }).catch(() => undefined);
   settleOnOpen('personalization', preferences, async () => {
     if (!preferenceData && !await prefsLoad) fillPreferences(await api('preferences'));
     preferences.querySelector('button').disabled = false;
@@ -415,7 +390,7 @@
   preferences.addEventListener('submit', event => {
     event.preventDefault();
     run(preferences,event.submitter,async () => {
-      const payload = {theme:preferences.elements.theme.value};
+      const payload = {theme:preferences.elements.theme.value, global_theme:preferences.elements.global_theme.value};
       if (!$('voice-preferences').hidden) {
         payload.voice_enabled = preferences.elements.voice_enabled.checked;
         payload.playback_rate = Number(preferences.elements.playback_rate.value);
@@ -553,20 +528,6 @@
     });
   });
 
-  const accountSections = [...document.querySelectorAll('#account .sections > details')];
-  const compactAccount = matchMedia('(max-width: 767px), (max-width: 950px) and (max-height: 500px)');
-  for (const section of accountSections) {
-    section.addEventListener('toggle', () => {
-      if (!compactAccount.matches || !section.open) return;
-      for (const other of accountSections) if (other !== section) other.open = false;
-      const pane = document.querySelector('.account-scroll');
-      const viewport = pane.getBoundingClientRect();
-      const top = section.querySelector('summary').getBoundingClientRect();
-      if (top.top < viewport.top || top.bottom > viewport.bottom) {
-        pane.scrollTop += top.top - viewport.top - 5;
-      }
-    });
-  }
   function goToSection() {
     const section = document.getElementById(location.hash.slice(1));
     if (section?.localName === 'details') section.open = true;

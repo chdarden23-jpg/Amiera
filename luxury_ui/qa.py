@@ -25,7 +25,7 @@ parser.add_argument("--repo",required=True)
 parser.add_argument("--out",required=True)
 parser.add_argument("--candidate",action="store_true")
 parser.add_argument("--priority",action="store_true")
-parser.add_argument("--theme",choices=("burgundy","charcoal"))
+parser.add_argument("--theme",choices=("botanical","amethyst"))
 parser.add_argument("--viewport",type=int,choices=(320,375,390,414,768,1024,1440))
 parser.add_argument("--nested",action="store_true")
 parser.add_argument("--home-only",action="store_true")
@@ -78,7 +78,7 @@ def browser_metrics(page):
       const r=document.documentElement,b=document.body;
       const visible=e=>{const z=e.getBoundingClientRect(),s=getComputedStyle(e);return z.width>0&&z.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
       const off=[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).map(e=>{const z=e.getBoundingClientRect();return {id:e.id||'',text:(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,70),left:Math.round(z.left),right:Math.round(z.right)}}).filter(z=>(z.left<-2||z.right>innerWidth+2)&&z.left>-9000);
-      return {theme:r.dataset.aneiraTheme||null,mode:r.dataset.aneiraMode||null,master:[...document.styleSheets].some(s=>s.href?.includes('/static/luxury/master.css')||s.href?.includes('/static/luxury/dashboard-native.css')||s.href?.includes('/static/luxury/checkin-native.css')||s.href?.includes('/static/luxury/reality-native.css')||s.href?.includes('/static/luxury/achievement-native.css')||s.href?.includes('/static/luxury/sessions-native.css')||s.href?.includes('/static/affirmation-machine-v2/approved_v2.css')),width:innerWidth,scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),height:innerHeight,scrollHeight:Math.max(r.scrollHeight,b?.scrollHeight||0),offscreenControls:off.slice(0,30),headings:[...document.querySelectorAll('h1,h2')].filter(visible).slice(0,5).map(e=>({text:e.textContent.trim().slice(0,70),family:getComputedStyle(e).fontFamily})),controlCount:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
+      return {theme:r.dataset.aneiraTheme||null,mode:r.dataset.aneiraMode||null,master:[...document.styleSheets].some(s=>s.href?.includes('/static/luxury/master.css')),width:innerWidth,scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),height:innerHeight,scrollHeight:Math.max(r.scrollHeight,b?.scrollHeight||0),offscreenControls:off.slice(0,30),headings:[...document.querySelectorAll('h1,h2')].filter(visible).slice(0,5).map(e=>({text:e.textContent.trim().slice(0,70),family:getComputedStyle(e).fontFamily})),controlCount:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
     }""")
 
 def main():
@@ -118,7 +118,7 @@ def main():
             report["checks"]["preferences_api"]=original.status_code
             if args.candidate:
                 old=original.json()
-                for theme in ("charcoal","burgundy"):
+                for theme in ("amethyst","botanical"):
                     saved=client.patch("/api/member-account/preferences",json={"global_theme":theme})
                     assert saved.status_code==200,saved.text
                     assert saved.json()["global_theme"]==theme
@@ -127,10 +127,10 @@ def main():
                     with httpx.Client(base_url=base,cookies={"aneira_session":users[0][1]},timeout=20) as second_device:
                         assert second_device.get("/api/member-account/preferences").json()["global_theme"]==theme
                         assert f'data-aneira-theme="{theme}"' in second_device.get("/my-account").text
-                    assert other.get("/api/member-account/preferences").json()["global_theme"]=="burgundy"
+                    assert other.get("/api/member-account/preferences").json()["global_theme"]=="botanical"
                     for path in ("/grief-hub","/dv-hub/"):
                         html=client.get(path)
-                        assert html.status_code==200 and f'data-aneira-theme="{theme}"' in html.text,path
+                        assert html.status_code==200 and 'data-aneira-theme="protected"' in html.text,path
                 report["checks"]["theme_roundtrip_cross_device_and_member_isolation"]=True
             # Exercise actual parameterized goal destinations with synthetic
             # approved records using the existing test plan. External provider
@@ -201,7 +201,7 @@ def main():
                             report["checks"]["font_"+name]=info
                             if name=="Inter":fpage.screenshot(path=str(out/"typography-actual-fonts.png"),full_page=True)
                             fpage.close()
-                    themes=(args.theme,) if args.theme else (("burgundy","charcoal") if args.candidate else ("checkpoint",))
+                    themes=(args.theme,) if args.theme else (("botanical","amethyst") if args.candidate else ("checkpoint",))
                     for theme in themes:
                         if args.candidate:assert client.patch("/api/member-account/preferences",json={"global_theme":theme}).status_code==200
                         for w,h in SIZES:
@@ -231,7 +231,7 @@ def main():
                                           const h=document.querySelector('.mh-exact-home'), a=h.querySelector('.mh-extract-affirmation'), s=getComputedStyle(a);
                                           const d=[...h.querySelectorAll('.mh-extract-daily [data-home-tool]')];
                                           const heads=[...h.querySelectorAll('.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading')];
-                                          return {plaque:s.backgroundImage.includes('gradient')&&!s.backgroundImage.includes('url('),canvas:getComputedStyle(h).backgroundImage,champagne:d.length===3&&d.every(e=>getComputedStyle(e).backgroundImage.includes('gradient')&&!getComputedStyle(e).backgroundImage.includes('url(')),compactHeadings:heads.length===3,sourceNative:h.dataset.nativeHome==='20261221',artwork:h.querySelectorAll('.mh-mobile-band,.mh-mobile-medal,[style*="left:"]').length,styles:[...document.styleSheets].map(s=>s.href||'inline'),themeColor:document.querySelector('meta[name="theme-color"]')?.content,viewport:document.querySelector('meta[name="viewport"]')?.content}
+                                          return {plaque:parseFloat(s.borderTopWidth)===0 && s.boxShadow==='none' && getComputedStyle(a.querySelector('.mh-mobile-band')).visibility==='visible',canvas:getComputedStyle(h).backgroundImage,champagne:d.length===3&&d.every(e=>getComputedStyle(e,'::before').borderImageSource.includes('grief.webp')),compactHeadings:heads.length===3&&heads.every(e=>parseFloat(getComputedStyle(e).borderTopWidth)===0),themeColor:document.querySelector('meta[name="theme-color"]')?.content,viewport:document.querySelector('meta[name="viewport"]')?.content}
                                         }""")
                                         f=row["home_fit"]
                                         row["home_single_screen"]=f["bodyHeight"]<=h+1 and f["footer"]["bottom"]<=h+1 and f["header"]["y"]>=-1 and len(f["cards"])==10 and all(x["box"]["h"]>=44 and x["box"]["x"]>=-1 and x["box"]["right"]<=w+1 and x["box"]["bottom"]<=h+1 and x["text"]["bottom"]<=x["box"]["bottom"]+1 and x["text"]["y"]>=x["box"]["y"]-1 for x in f["cards"])
@@ -239,7 +239,7 @@ def main():
                                     if args.candidate:
                                         row["visual_contract"]=check_visual_contract(page, theme)
                                     row["overflow"]=row["scrollWidth"]>row["width"]+1
-                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"]==theme))
+                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"] in (theme,"protected")))
                                     name=re.sub(r"[^a-zA-Z0-9]+","-",path).strip("-")[:80] or "landing"
                                     key=hashlib.sha256(path.encode()).hexdigest()[:7]
                                     if w<=600 and "home_single_screen" in row:row["pass"]=row["pass"] and row["home_single_screen"]
@@ -255,7 +255,7 @@ def main():
                                   ("/daily-routines","#ar-manage-open","routine-manager","dialog#ar-manager-dialog[open]"),
                                   ("/daily-routines","#ar-templates-open","routine-presets","dialog#ar-template-dialog[open]"),
                                   ("/daily-routines","#ar-history-details > summary","routine-history","#ar-history-details[open]"),
-                                  ("/dashboard/daily-check-in","#dc-account","checkin-account-navigation","#account #appearance"),
+                                  ("/dashboard/daily-check-in","#dc-change","checkin-colors","dialog#dc-colors[open]"),
                                   ("/dashboard/daily-check-in",".feelings-open","checkin-feelings","dialog[open]"),
                                   ("/dashboard/daily-check-in",".focus-open","checkin-focus","dialog[open]"),
                                   ("/interactive-journaling","#history-toggle","journal-history","#history-panel:not([hidden])"),
@@ -267,12 +267,9 @@ def main():
                                   ("/sleep-suite","role:button:Mixer","sleep-mixer",None),
                                   ("/sleep-suite","role:button:Timer","sleep-timer",None),
                                   ("/sleep-suite","role:button:Display","sleep-display",None),
-                                  ("/grief-hub",'button[data-gh-open="A"]',"grief-track-a",None),
-                                  ("/grief-hub",'button[data-gh-open="B"]',"grief-track-b",None),
-                                  ("/grief-hub",'button[data-gh-open="wave"]',"grief-wave-reset",None),
-                                  ("/grief-hub?tab=today","role:button:Read","grief-reading",None),
-                                  ("/grief-hub?tab=today","role:button:Exercises","grief-exercises",None),
-                                  ("/grief-hub?tab=today","role:button:Assessments","grief-assessments",None),
+                                  ("/grief-hub","role:button:Read","grief-reading",None),
+                                  ("/grief-hub","role:button:Exercises","grief-exercises",None),
+                                  ("/grief-hub","role:button:Assessments","grief-assessments",None),
                                 ]
                                 for path,selector,label,expected in actions:
                                     errors.clear()
@@ -301,54 +298,22 @@ def main():
                                     report["nested"].append(row)
                                 (out/"register.json").write_text(json.dumps(report,indent=2))
                             if args.candidate and (args.nested or args.priority):
-                                # Verify the actual account-only controls, including persisted theme.
-                                errors.clear()
-                                row={"path":"/my-account","state":"account-theme-roundtrip","requested_theme":theme,"viewport":[w,h]}
-                                try:
-                                    page.goto(base+"/my-account",wait_until="domcontentloaded",timeout=18000)
-                                    selected=page.locator("#appearance [data-choice='"+theme+"']")
-                                    alternative="charcoal" if theme=="burgundy" else "burgundy"
-                                    alternate=page.locator("#appearance [data-choice='"+alternative+"']")
-                                    assert selected.count()==1 and alternate.count()==1
-                                    alternate.click(timeout=10000)
-                                    page.wait_for_function("(t)=>document.documentElement.dataset.aneiraTheme===t",arg=alternative,timeout=10000)
-                                    assert alternate.get_attribute("aria-pressed")=="true"
-                                    page.reload(wait_until="domcontentloaded",timeout=18000)
-                                    page.wait_for_function("(t)=>document.documentElement.dataset.aneiraTheme===t",arg=alternative,timeout=10000)
-                                    assert client.get("/api/member-account/preferences").json()["global_theme"]==alternative
-                                    selected.click(timeout=10000)
-                                    page.wait_for_function("(t)=>document.documentElement.dataset.aneiraTheme===t",arg=theme,timeout=10000)
-                                    assert client.get("/api/member-account/preferences").json()["global_theme"]==theme
-                                    page.goto(base+"/dashboard/daily-check-in",wait_until="domcontentloaded",timeout=18000)
-                                    assert page.locator("#dc-change,#dc-colors").count()==0
-                                    assert page.locator("#dc-account").is_visible()
-                                    row.update(browser_metrics(page))
-                                    row["errors"]=list(errors)
-                                    row["pass"]=not row["errors"] and row["theme"]==theme and row["scrollWidth"]<=w+1
-                                except Exception as exc:
-                                    row["error"]=str(exc)[:700]
-                                    row["pass"]=False
-                                finally:
-                                    restored=client.patch("/api/member-account/preferences",json={"global_theme":theme})
-                                    if restored.status_code!=200:
-                                        row["pass"]=False
-                                        row["restore_error"]=restored.status_code
-                                report["nested"].append(row)
-                                public_ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1)
-                                public_ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
-                                pp=public_ctx.new_page()
-                                for path in ("/","/login","/create-account?plan=annual","/contact","/static/privacy-policy.html","/static/terms-of-service.html","/breathing","/rumination"):
-                                    row={"path":path,"viewport":[w,h]}
-                                    try:
-                                        resp=pp.goto(base+path,wait_until="domcontentloaded",timeout=18000)
-                                        pp.evaluate("document.fonts.ready")
-                                        row.update(browser_metrics(pp));row["http"]=resp.status if resp else None
-                                        row["pass"]=row["http"]==200 and row["scrollWidth"]<=w+1 and row["theme"]=="burgundy"
-                                        key=hashlib.sha256(path.encode()).hexdigest()[:7]
-                                        pp.screenshot(path=str(out/f"anonymous-{w}x{h}-{key}.png"),full_page=True,timeout=12000,animations="disabled")
-                                    except Exception as exc:row["error"]=str(exc)[:500];row["pass"]=False
-                                    report["public_anonymous"].append(row)
-                                public_ctx.close()
+                                if theme=="botanical":
+                                    public_ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1)
+                                    public_ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
+                                    pp=public_ctx.new_page()
+                                    for path in ("/","/login","/create-account?plan=annual","/contact","/static/privacy-policy.html","/static/terms-of-service.html","/breathing","/rumination"):
+                                        row={"path":path,"viewport":[w,h]}
+                                        try:
+                                            resp=pp.goto(base+path,wait_until="domcontentloaded",timeout=18000)
+                                            pp.evaluate("document.fonts.ready")
+                                            row.update(browser_metrics(pp));row["http"]=resp.status if resp else None
+                                            row["pass"]=row["http"]==200 and row["scrollWidth"]<=w+1 and row["theme"] in ("botanical","protected")
+                                            key=hashlib.sha256(path.encode()).hexdigest()[:7]
+                                            pp.screenshot(path=str(out/f"anonymous-{w}x{h}-{key}.png"),full_page=True,timeout=12000,animations="disabled")
+                                        except Exception as exc:row["error"]=str(exc)[:500];row["pass"]=False
+                                        report["public_anonymous"].append(row)
+                                    public_ctx.close()
                                 # Second account becomes administrator only inside the temporary
                                 # synthetic database, after the member-isolation assertions.
                                 # Preserve existing private access guards and do not expose the

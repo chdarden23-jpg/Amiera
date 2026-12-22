@@ -51,7 +51,9 @@ GRIEF_HOME_SHA256 = "2cad2b9b05829956d9a76059751f77ddf325869ce6a225a1c83c515d4e4
 def _art_button(label, action, bounds):
     x0, y0, x1, y1 = bounds
     assert 0 <= x0 < x1 <= 709 and 214 <= y0 < y1 <= 1245
-    return f'<button type="button" class="gh-hotspot" aria-label="{label}" data-gh-open="{action}">{label}</button>'
+    rect = x0 / 709, (y0 - 214) / 1031, (x1 - x0) / 709, (y1 - y0) / 1031
+    style = ";".join(f"{name}:{value:.8%}" for name,value in zip(("left","top","width","height"),rect))
+    return f'<button type="button" class="gh-hotspot" aria-label="{label}" data-gh-open="{action}" style="{style}"></button>'
 
 
 def _install_approved_mobile_home(page, css, markup):
@@ -74,11 +76,10 @@ def _install_approved_mobile_home(page, css, markup):
     ))
     panel = (
         '<section id="gh-approved-home" aria-label="Grief Hub home">'
-        '<nav class="gh-home-nav" aria-label="Grief Hub navigation"><a href="/dashboard/">Home</a>'
-        '<a href="/my-account">My Account</a></nav>'
+        '<nav class="gh-home-nav" aria-label="Grief Hub navigation"><a href="/dashboard/">Home</a></nav>'
         '<div class="gh-workspace"><div class="gh-art">'
-        '<h1>Grief Hub</h1>'
-        '<p class="gh-intro">Understanding loss. Navigating grief. Rebuilding life. '
+        f'<img src="/grief-hub/assets/approved-home.png?v={token}" width="709" height="1536" alt="" decoding="sync" fetchpriority="high">'
+        '<p class="gh-sr">Understanding loss. Navigating grief. Rebuilding life. '
         '24 educational chapters, 7 interactive workspaces, 4 structured assessments, and personalized practical tools. '
         'Self-directed support for your individual loss. Assessments are not diagnostic.</p>'
         + buttons + '</div></div>'
@@ -88,13 +89,6 @@ def _install_approved_mobile_home(page, css, markup):
     if n != 1 or markup.count('<div class="footnav">') != 1:
         raise RuntimeError("Grief Hub mobile entry points changed")
     markup = markup.replace('<div class="footnav">', '<div class="footnav"><a class="gh-return-home" href="/grief-hub/">Grief Hub Home</a>', 1)
-    old_bar = '<a class="brand" href="/dashboard/" aria-label="ANEIRA dashboard">ANEIRA</a><a class="home" href="/dashboard/">Dashboard</a>'
-    new_bar = ('<a class="brand" href="/grief-hub/" aria-label="Grief Hub Home">ANEIRA</a>'
-               '<a class="home" href="/dashboard/">Home</a><a class="gh-account-link" href="/my-account">My Account</a>')
-    if markup.count(old_bar) != 1:
-        raise RuntimeError("Grief Hub workspace navigation changed")
-    markup = markup.replace(old_bar, new_bar, 1)
-
     markup = markup.replace('grief_hub.css?v=20261217-luxe', f'grief_hub.css?v={token}', 1)
     markup = markup.replace('src="/grief-hub/assets/grief_hub.js"', f'src="/grief-hub/assets/grief_hub.js?v={token}"', 1)
 

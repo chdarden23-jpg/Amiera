@@ -420,28 +420,6 @@ body:has(#panel-shuffle) #briefing .gold-button {
 """
 
 
-SAFE_HEADER_CSS = r"""
-body:has(#panel-shuffle)>.topbar .rv-account {
- display:inline-flex;align-items:center;min-height:44px;min-width:44px;
- color:var(--an-highlight,#fff0d3);font-size:13px;text-decoration:none;white-space:normal;
-}
-@media(max-width:699px) {
- html[data-aneira-theme] body:has(#panel-shuffle)>.topbar {
-  height:auto;min-height:calc(48px + env(safe-area-inset-top,0px));
-  padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));
-  background:var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,var(--an-native-header)!important;
- }
- html[data-aneira-theme] body:has(#panel-shuffle) {
-  background:var(--an-safe-fill) bottom/100% env(safe-area-inset-bottom,0px) no-repeat,var(--an-brand)!important;
- }
-}
-@media(max-width:375px) and (max-height:620px) and (orientation:portrait) {
- body:has(#panel-shuffle) #panel-shuffle:not(:has(#vaultCompletion:not([hidden]))) .vault-stage {
-  width:min(56vw,max(105px,calc(29dvh - 55px)),252px);
- }
-}
-"""
-
 def _once(source, old, new):
     if source.count(old) != 1:
         raise RuntimeError("Unexpected Rumination anchor: " + old[:90])
@@ -468,8 +446,7 @@ def install(extraction):
     html = _pattern(html,r'<section class="tool-panel reflection-panel" id="panel-reflection" hidden>.*?</section>\s*(?=<div class="status" id="status")',"")
     html = _pattern(html,r'<button id="unpack" class="outline-button">.*?</button>',
                     f'<a class="outline-button rumination-reality-next" href="{REALITY}">EMOTION VS. LOGIC</a>')
-    html = _pattern(html,r'{% block topbar %}.*?{% endblock %}',
-                    '{% block topbar %}<a class="rv-account" href="/my-account">My Account</a>{% endblock %}')
+    html = _pattern(html,r'{% block topbar %}.*?{% endblock %}',"")
     html = _once(html,'id="panel-shuffle">','id="panel-shuffle" hidden>')
     html = _pattern(html,r'<div class="brief-stage"><strong>02 · Guided Reflection</strong>.*?</div>',"")
     html = _pattern(html,r'<div class="briefing-backdrop" id="briefing">.*?</div>\s*{% endblock %}',
@@ -528,7 +505,7 @@ if(location.hash==='#cognitive-shuffle'){
     garamond = Path(__file__).resolve().parent / "static" / "fonts" / "checkin" / "cormorant-garamond-600.woff2"
     if garamond.is_file():
         (vault / "static" / "rumination-garamond.woff2").write_bytes(garamond.read_bytes())
-    css.write_text(css.read_text(encoding="utf-8")+"\n"+NAV_CSS+"\n"+MOBILE_FIT_CSS+"\n"+SAFE_HEADER_CSS,encoding="utf-8")
+    css.write_text(css.read_text(encoding="utf-8")+"\n"+NAV_CSS+"\n"+MOBILE_FIT_CSS,encoding="utf-8")
     if old_dashboard_shortcut.exists():
         source = old_dashboard_shortcut.read_text(encoding="utf-8")
         if "installCard" in source and "/emotion-vs-logic" in source:

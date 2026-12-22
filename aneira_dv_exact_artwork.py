@@ -26,8 +26,10 @@ def _zone(name, href, box):
     x0, y0, x1, y1 = box
     if not (0 <= x0 < x1 <= WIDTH and TOP <= y0 < y1 <= TOP + ART_HEIGHT):
         raise ValueError("DV artwork hotspot falls outside the functional panel")
-    return (f'<a class="dv-x-hotspot" href="{escape(href, quote=True)}" aria-label="{escape(name, quote=True)}">'
-            f'{escape(name)}</a>')
+    left, top = x0 * 100 / WIDTH, (y0 - TOP) * 100 / ART_HEIGHT
+    width, height = (x1 - x0) * 100 / WIDTH, (y1 - y0) * 100 / ART_HEIGHT
+    return (f'<a class="dv-x-hotspot" href="{escape(href, quote=True)}" aria-label="{escape(name, quote=True)}" '
+            f'style="left:{left:.8f}%;top:{top:.8f}%;width:{width:.8f}%;height:{height:.8f}%"></a>')
 
 
 def _install_assessment_mobile_layout(root):
@@ -141,7 +143,8 @@ def install_dv_exact_artwork(root):
              '<nav class="dv-x-nav" aria-label="Domestic Violence Hub navigation">'
              '<a href="/dashboard/">Home</a><a href="/my-account">My Account</a>' + EXIT + '</nav>'
              '<main class="dv-x-workspace"><div class="dv-x-art" aria-label="Domestic Violence Hub tools">'
-             '<h1>Domestic Violence Hub</h1>' + hotspots + '</div></main></section>')
+             '<img src="/dv-hub/approved-mobile.png" width="709" height="1536" alt="" '
+             'decoding="sync" fetchpriority="high">' + hotspots + '</div></main></section>')
     markup = markup.replace("</head>",
         f'<link rel="stylesheet" href="/dv-hub/approved-mobile.css?v={version}"></head>', 1)
     page.write_text(markup.replace("<body>", "<body>" + panel, 1), encoding="utf-8")

@@ -37,6 +37,8 @@ $('analyzeEmotion').addEventListener('click',async()=>{
    panel.hidden=false;note('');
    panel.focus({preventScroll:true});
    panel.scrollTop=latest.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop;
+   const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+   panel.scrollIntoView({behavior,block:'nearest'});
  }catch(e){note(e.message)}finally{b.disabled=false;b.setAttribute('aria-busy','false')}
 });
 })();
