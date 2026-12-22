@@ -17,6 +17,7 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEME_EDGE_COLORS = {"botanical": b"#102D27", "amethyst": b"#210B35", "charcoal": b"#26262A"}
 THEMES = frozenset(THEME_EDGE_COLORS)
+PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261222-charcoal">'
 LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261222-frame"><script defer src="/static/luxury/universal.js?v=20261222-frame"></script>'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
@@ -162,7 +163,9 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     elif clean=="/build-your-future/index.html":surface="future"
     elif clean=="/recovery-studio/index.html":surface="recovery-index"
     tag = tag[:-1] + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}" data-aneira-surface="{surface}">'.encode("ascii")
-    family = frame_family(path, body)
+    # Public landing, authentication, enrollment and legal pages retain the pre-rollout presentation.
+    family = None if mode == "public" else frame_family(path, body)
+    presentation_link = PUBLIC_LINK if mode == "public" else LINK
     if family:
         tag = tag[:-1] + f' data-an-family="{family}" data-an-member="{int(authenticated)}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
@@ -203,15 +206,15 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
         derivative=f'/static/luxury/art/{chosen}/checkin-mirror-complete.webp'.encode("ascii")
         for attr in (b'href',b'src'):
             body=body.replace(attr+b'="'+original+b'"',attr+b'="'+derivative+b'"')
-    if LINK not in body:
+    if presentation_link not in body:
         if HEAD.search(body):
-            body = HEAD.sub(lambda m: LINK + m.group(), body, count=1)
+            body = HEAD.sub(lambda m: presentation_link + m.group(), body, count=1)
         else:
             # Stylesheet links are body-ok. For omitted head tags, append
             # after all existing styling but before the optional document end.
             closing = re.search(rb"</body\s*>|</html\s*>", body, re.I)
             offset = closing.start() if closing else len(body)
-            body = body[:offset] + LINK + body[offset:]
+            body = body[:offset] + presentation_link + body[offset:]
     # Keep browser/system chrome aligned on every themed document. Never
     # override a protected hub, change the viewport, or edit its body/content.
     if chosen in THEMES:
