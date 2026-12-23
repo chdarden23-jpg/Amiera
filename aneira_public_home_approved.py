@@ -119,7 +119,6 @@ def public_breathing_controller(source):
     # The original public Web Audio controller is cloned, never overwritten.
     # Keep its 60-second duration, 6-second phases, original tones and noise.
     replacements=(
-        ("function setBreath(b){root.style.setProperty('--breath',b.toFixed(4));", "function setBreath(b){root.style.setProperty('--breath',b.toFixed(4));const sphere=root.querySelector('.lotus-breath-sphere');if(sphere){const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;sphere.style.transform='translate(-50%,-50%) scale('+(reduced?1:(.36+.64*b)).toFixed(4)+')';sphere.style.opacity=(reduced?.82:.72+.28*b).toFixed(4);sphere.dataset.breathScale=(.36+.64*b).toFixed(4);}"),
 
         ("function stopAudio(){if(!audio)return;", "function syncSound(){const on=state==='running' ? !!(audio&&audio.ctx.state==='running'&&!muted) : !muted;mute.textContent=on?'Sound On':'Sound Off';mute.setAttribute('aria-pressed',String(!on));}\nfunction stopAudio(){if(!audio){syncSound();return;}"),
         ("audio=null;setTimeout", "audio=null;syncSound();setTimeout"),
@@ -141,20 +140,20 @@ def public_breathing_controller(source):
 
 CSS = r"""
 html[data-owner-public-home],html[data-owner-public-home] body {
-  margin:0!important;padding:0!important;min-height:100vh!important;min-height:100dvh!important;
+  margin:0!important;padding:0!important;min-height:100vh!important;min-height:var(--oph-visible-height,100dvh)!important;
   background:__EDGE__!important;overscroll-behavior:none;color-scheme:dark;
   color:#fff0d7!important;display:block!important;overflow-x:hidden!important;
 }
 html[data-owner-public-home] body #oph-wrap {
   display:flex!important;flex-direction:column!important;align-items:center!important;
   justify-content:center!important;min-height:100vh!important;min-height:100dvh!important;min-height:var(--oph-visible-height,100dvh)!important;
-  width:100%!important;max-width:none!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;margin:0!important;box-sizing:border-box!important;
+  width:100%!important;max-width:none!important;padding:max(env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px)) env(safe-area-inset-right,0px) max(env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)!important;margin:0!important;box-sizing:border-box!important;
 }
 html[data-owner-public-home] #oph-stage {
   width:min(100%,calc((100vh - 26px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .560597))!important;
-  width:min(100%,calc((var(--oph-visible-height,100dvh) - 26px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .560597))!important;
+  width:min(100%,var(--oph-stage-width,calc((var(--oph-visible-height,100dvh) - 26px - 2 * max(env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px))) * .560597)))!important;
   aspect-ratio:939/1675!important;position:relative!important;margin:0!important;
-  padding:0!important;border:0!important;background:none!important;overflow:hidden!important;
+  padding:0!important;border:0!important;background:none!important;overflow:visible!important;
   flex:none!important;isolation:isolate!important;
 }
 html[data-owner-public-home] #oph-art {
@@ -177,35 +176,35 @@ html[data-owner-public-home] #oph-stage #aneiraGoldenLotus {
   overflow:visible!important;z-index:3!important;display:block!important;
 }
 html[data-owner-public-home] #oph-stage #lotusStage {
-  position:absolute!important;left:33.6%!important;top:43.0%!important;width:32.8%!important;height:18.5%!important;
+  position:absolute!important;left:0!important;top:43.0%!important;width:100%!important;height:18.5%!important;
   min-height:0!important;max-height:none!important;max-width:none!important;aspect-ratio:auto!important;
-  margin:0!important;padding:0!important;border:0!important;background:none!important;overflow:hidden!important;
-  border-radius:50%!important;box-shadow:none!important;
+  margin:0!important;padding:0!important;border:0!important;background:none!important;overflow:visible!important;
+  border-radius:0!important;box-shadow:none!important;
 }
-html[data-owner-public-home] #oph-stage :is(.lotus-art,.lotus-halo,.lotus-cinematic,.lotus-progress) {display:none!important}
-html[data-owner-public-home] #oph-stage .lotus-breath-sphere{
- display:none;position:absolute;left:50%;top:50%;width:92%;height:auto;aspect-ratio:1;border-radius:50%;
- pointer-events:none;z-index:3;transform-origin:center;transform:translate(-50%,-50%) scale(.36);opacity:.72;
- background:radial-gradient(circle at 38% 32%,#ffffff 0%,#fffdf6 32%,#fff9eb 54%,#fff4d9d9 70%,#fff4d95c 88%,transparent 100%);
- box-shadow:0 0 14px #fffdf6,0 0 28px #fff4d9b3;
- will-change:transform,opacity;
-}
-html[data-owner-public-home] #oph-stage .aneira-breath-active .lotus-breath-sphere{display:block!important}
-html[data-owner-public-home] #oph-stage #lotusCue{z-index:4!important}
-html[data-owner-public-home] #oph-stage #lotusParticles{z-index:2}
-@media(prefers-reduced-motion:reduce){html[data-owner-public-home] #oph-stage .lotus-breath-sphere{transform:translate(-50%,-50%)!important;opacity:.82!important}}
+html[data-owner-public-home] #oph-stage :is(.lotus-art,.lotus-cinematic,.lotus-progress) {display:none!important}
+/* Historical public.css translucent sphere and approved editorial illumination.
+   Recovered from aneira_embedded_bundle.py. Geometry adapted only to current fixed artwork. */
+html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-breath-sphere{position:absolute;left:50%;top:48%;right:auto;bottom:auto;z-index:4;width:min(92%,350px);height:auto;aspect-ratio:1;max-height:none;border-radius:50%;pointer-events:none;box-sizing:border-box;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(calc(.76 + var(--breath,0)*.24));transition:transform .12s linear,filter .12s linear;opacity:1;filter:brightness(calc(.96 + var(--breath,0)*.65));border:2px solid rgba(255,248,215,.92);background:radial-gradient(circle at 27% 20%,rgba(255,255,245,.17),transparent 29%),radial-gradient(circle at 73% 70%,rgba(255,235,190,.08),transparent 45%),radial-gradient(circle at 50% 50%,transparent 47%,rgba(255,238,178,.08) 72%,rgba(255,252,226,.19) 100%);box-shadow:inset 0 0 14px 2px rgba(255,249,220,.58),inset 0 0 38px rgba(255,220,170,.26),0 0 10px 3px rgba(255,252,226,.78),0 0 27px 5px rgba(255,224,166,.45),0 0 49px rgba(255,242,208,.35)}
+html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-breath-sphere::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:calc(.64 + var(--breath,0)*.36);background:radial-gradient(circle at 23% 30%,#fffefa 0 1.7px,transparent 3.5px),radial-gradient(circle at 52% 12%,#fff6ce 0 1.2px,transparent 3px),radial-gradient(circle at 78% 35%,#fffefa 0 1.7px,transparent 3.7px),radial-gradient(circle at 17% 63%,#ffefc2 0 1.4px,transparent 3px),radial-gradient(circle at 72% 80%,#fffdf5 0 1.7px,transparent 3.5px),radial-gradient(circle at 40% 86%,#ffe1ad 0 1.1px,transparent 3px),radial-gradient(circle at 89% 56%,#fff8de 0 1.3px,transparent 3px),radial-gradient(circle at 45% 44%,rgba(255,246,224,.75) 0 1px,transparent 2.5px);filter:drop-shadow(0 0 5px #fff4d1)}
+html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-breath-sphere::after{content:"";position:absolute;inset:5%;border-radius:50%;border:1px solid rgba(255,255,235,.56);box-shadow:0 0 14px 1px rgba(255,248,218,.56),inset 0 0 16px rgba(255,249,219,.3);opacity:calc(.52 + var(--breath,0)*.48)}
+html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-halo{position:absolute;width:min(88%,370px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,217,123,.33),rgba(212,144,61,.14) 32%,rgba(177,81,187,.09) 59%,transparent 72%);filter:blur(12px);transform:scale(calc(.82 + var(--breath,0)*.38));transition:transform .12s linear,opacity .12s linear;opacity:calc(.48 + var(--breath,0)*.5)}
+html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-breath-sphere{top:48%!important;width:min(65%,345px)!important;max-width:345px!important;opacity:1!important;visibility:visible!important;border:2px solid rgba(255,250,235,.9)!important;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.29),rgba(244,229,255,.13) 35%,rgba(240,195,255,.08) 68%,rgba(255,255,255,.19))!important;box-shadow:0 0 20px rgba(255,250,235,.6),inset 0 0 28px rgba(255,255,255,.26)!important;filter:brightness(calc(1 + var(--breath,0)*.95)) drop-shadow(0 0 calc(15px + var(--breath,0)*36px) rgba(255,255,255,.96))!important;transition:transform .12s linear,filter .12s linear,box-shadow .12s linear!important}
+html[data-owner-public-home] #oph-stage .aneira-breathing.aneira-breath-active .lotus-breath-sphere{background:radial-gradient(circle at 38% 29%,rgba(255,255,255,calc(.45 + var(--breath,0)*.48)),rgba(255,255,255,calc(.15 + var(--breath,0)*.53)) 54%,rgba(255,255,255,.2) 80%)!important;box-shadow:0 0 calc(22px + var(--breath,0)*64px) rgba(255,255,255,calc(.65 + var(--breath,0)*.35)),inset 0 0 calc(24px + var(--breath,0)*45px) rgba(255,255,255,.88)!important}
+@media(max-width:767px){html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-breath-sphere{width:min(68%,260px)!important;max-width:260px!important}}
+/* Geometry adapter: preserve the existing baked lotus and show the original membrane over it. */
+html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-breath-sphere,html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-halo{display:none;top:50%!important;left:50%;pointer-events:none}
+html[data-owner-public-home] #oph-stage .aneira-breathing.aneira-breath-active .lotus-breath-sphere,html[data-owner-public-home] #oph-stage .aneira-breathing.aneira-breath-active .lotus-halo{display:block!important}
+html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-halo{transform:translate(-50%,-50%) scale(calc(.82 + var(--breath,0)*.38));z-index:1}
+@media(prefers-reduced-motion:reduce){html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-breath-sphere,html[data-owner-public-home] #oph-stage .aneira-breathing .lotus-halo{transition:none!important;transform:translate(-50%,-50%)!important}}
 
 html[data-owner-public-home] #oph-stage #lotusParticles {
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;
 }
 html[data-owner-public-home] #oph-stage .aneira-breath-active #lotusParticles {opacity:1!important}
-html[data-owner-public-home] #oph-stage .aneira-breath-active #lotusStage {
-  box-shadow:0 0 calc(5px + 18px * var(--breath,0)) #ffd77a!important;
-}
 html[data-owner-public-home] #oph-stage #lotusCue {
-  position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;
-  transform:none!important;font:700 clamp(13px,3.9vw,30px)/1 Georgia,serif!important;
-  color:__EDGE__!important;text-shadow:0 0 5px #ffffff!important;pointer-events:none!important;
+  position:absolute!important;top:104%;left:50%;width:86%;min-height:1.2em;display:grid!important;place-items:center!important;
+  transform:translateX(-50%)!important;font:700 clamp(13px,3.9vw,30px)/1 Georgia,serif!important;
+  color:#fff9e8!important;text-shadow:0 1px 7px __EDGE__!important;pointer-events:none!important;z-index:5!important;
 }
 html[data-owner-public-home] #oph-stage .lotus-controls {
   position:absolute!important;inset:0!important;margin:0!important;padding:0!important;
@@ -227,7 +226,7 @@ html[data-owner-public-home] #oph-stage #lotusStart[data-oph-changed="1"] {
 }
 html[data-owner-public-home] #oph-legal {
   display:flex!important;justify-content:center!important;align-items:center!important;gap:12px!important;
-  min-height:26px!important;max-width:100%!important;margin:0!important;padding:0 4px!important;
+  flex:none!important;min-height:26px!important;max-width:100%!important;margin:0!important;padding:0 4px!important;
   font:10px/1.15 system-ui,sans-serif!important;color:#f0d8c0!important;background:none!important;
 }
 html[data-owner-public-home] #oph-legal a {color:inherit!important;text-decoration:underline!important}
@@ -240,7 +239,16 @@ function fitVisibleViewport(){
  // Do not resize the page while the user is pinch-zooming.
  if(vv&&Math.abs(vv.scale-1)>.01)return;
  const height=vv?vv.height:window.innerHeight;
- if(height>0)doc.style.setProperty('--oph-visible-height',height+'px');
+ const wrap=document.getElementById('oph-wrap'),legal=document.getElementById('oph-legal');
+ if(height<=0||!wrap||!legal)return;
+ const style=getComputedStyle(wrap);
+ const horizontal=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
+ const vertical=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+ const availableWidth=(vv?vv.width:document.documentElement.clientWidth)-horizontal;
+ const availableHeight=height-vertical-legal.getBoundingClientRect().height;
+ const width=Math.min(availableWidth,availableHeight*939/1675);
+ doc.style.setProperty('--oph-visible-height',height+'px');
+ if(width>0)doc.style.setProperty('--oph-stage-width',width+'px');
 }
 fitVisibleViewport();
 window.addEventListener('resize',fitVisibleViewport,{passive:true});
@@ -307,7 +315,7 @@ def install_public_home(root):
     head_text=head.group(1)
     # The original metadata and analytics are retained; only the old public layout is replaced.
     head_text=re.sub(r'<link\b[^>]*href="/static/public\.css[^"]*"[^>]*>','',head_text,flags=re.I)
-    head_text+='<link rel="stylesheet" href="/static/owner-public-home.css?v=20261223-orb-viewport">'
-    body='<div id="oph-wrap"><main id="oph-stage" aria-label="ANEIRA — Your Entire Toolkit. One App."><img id="oph-art" src="/static/owner-public-home.png" width="939" height="1675" alt="ANEIRA: Your Entire Toolkit. One App." draggable="false">'+''.join(links)+lotus+'</main><nav id="oph-legal" aria-label="Legal and contact"><a href="/static/privacy-policy.html">Privacy Policy</a><a href="/static/terms-of-service.html">Terms of Service</a><a href="/contact">Contact</a></nav></div>'+script.replace('/static/golden_lotus.js','/static/owner-public-breathing.js?v=20261223-orb-viewport')+'<script src="/static/owner-public-home.js?v=20261223-orb-viewport" defer></script>'
+    head_text+='<link rel="stylesheet" href="/static/owner-public-home.css?v=20261223-original-sphere">'
+    body='<div id="oph-wrap"><main id="oph-stage" aria-label="ANEIRA — Your Entire Toolkit. One App."><img id="oph-art" src="/static/owner-public-home.png" width="939" height="1675" alt="ANEIRA: Your Entire Toolkit. One App." draggable="false">'+''.join(links)+lotus+'</main><nav id="oph-legal" aria-label="Legal and contact"><a href="/static/privacy-policy.html">Privacy Policy</a><a href="/static/terms-of-service.html">Terms of Service</a><a href="/contact">Contact</a></nav></div>'+script.replace('/static/golden_lotus.js','/static/owner-public-breathing.js?v=20261223-original-sphere')+'<script src="/static/owner-public-home.js?v=20261223-original-sphere" defer></script>'
     page.write_text('<!doctype html><html lang="en" '+MARKER+'><head>'+head_text+'</head><body>'+body+'</body></html>',encoding='utf8')
     return True
