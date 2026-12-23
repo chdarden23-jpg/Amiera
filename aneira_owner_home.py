@@ -51,30 +51,31 @@ def _patch(name,box):
     return f'<span class="oh-patch" data-patch="{name}" aria-hidden="true" style="{_rect(box)}"></span>'
 
 def _markup(affirmation,streak):
+    # Real anchors and current live fields, not flattened sample data.
+    # All visible copy is from the four owner-supplied reference images.
     slots = []
-    for n,box in enumerate(SLOTS,1):
-        slots.append(f'<div class="oh-slot" data-slot="{n-1}" style="{_rect(box)}">'
+    for n in range(1,5):
+        slots.append(f'<div class="oh-slot" data-slot="{n-1}">'
                      f'<button type="button" class="oh-slot-main" aria-label="Choose favorite tool {n}"></button>'
-                     f'<button type="button" class="oh-slot-edit" aria-label="Change favorite tool {n}" hidden>Change</button></div>')
-    # The fallback directory is a dialog on this page, not another website
-    # page; the owner will supply the permanent All Tools screen separately.
+                     f'<button type="button" class="oh-slot-edit" aria-label="Change favorite tool {n}" hidden>Change ›</button></div>')
     return (
-      '<div class="mh-owner-home" data-member-home-champagne="20261217" '+MARKER+'>'
-      '<h1 style="grid-column:1/-1">ANEIRA</h1>'
-      + _link('My Account','/my-account',(641,39,852,113))
-      + _link('Daily Check-In','/dashboard/daily-check-in',(29,365,840,527))
-      + _patch('streak',(668,382,722,438))
-      + f'<div class="oh-streak" style="{_rect((641,380,748,438))}">{streak}</div>'
-      + _patch('affirmation',(74,644,807,700))
-      + f'<div class="oh-affirmation-heading-surface" aria-hidden="true" style="{_rect((118,562,749,654))}"></div>'
-      + f'<div class="oh-affirmation-label" style="{_rect((178,567,686,598))}">Your Daily Affirmation</div>'
-      + f'<div class="oh-affirmation" style="{_rect((63,599,810,708))}">{affirmation}</div>'
-      + _link('Daily Check-Off','/daily-routines',(35,849,421,984))
-      + _link('Achievement Center','/achievement-center',(443,850,831,984))
-      + ''.join(slots)
-      + ''.join(f'<span class="oh-favorite-mask" data-patch="slot-{n}" hidden style="{_rect((cx-25,1140,cx+26,1188))}"></span>' for n,cx in enumerate((138,334,531,727),1))
-      + f'<button class="oh-hit oh-all" aria-label="All Tools" style="{_rect((157,1280,703,1377))}" type="button">All Tools</button>'
-      + '</div>')
+      '<div class="mh-owner-home" data-member-home-champagne="20261217" data-approved-native-home="1" '+MARKER+'>'
+      '<header class="oh-approved-nav"><a class="oh-brand" href="/dashboard/">ANEIRA™</a>'
+      '<a href="/dashboard/">Home</a><a href="/dashboard/all-tools">All Tools</a><a href="/my-account">My Account</a></header>'
+      '<section class="oh-approved-welcome"><h1>Welcome Back</h1><p>Your Daily Toolkit for Clarity, Focus &amp; Progress</p><div class="oh-gold-rule" aria-hidden="true"></div></section>'
+      '<section class="oh-approved-checkin"><a class="oh-checkin-title" href="/dashboard/daily-check-in">Daily<br>Check-In</a>'
+      '<a class="oh-checkin-action" href="/dashboard/daily-check-in">Check In Now ›</a>'
+      '<div class="oh-streak">'+streak+'<span>Day<br>Streak</span></div></section>'
+      '<section class="oh-approved-affirmation"><div class="oh-affirmation-label">Your Daily Affirmation</div>'
+      '<div class="oh-affirmation">'+affirmation+'</div></section>'
+      '<section class="oh-approved-daily"><h2 class="oh-section-label"><span>Daily Tools</span></h2><div class="oh-daily-grid">'
+      '<a href="/daily-routines"><strong>Daily Check-Off</strong><small>Stay on track and build momentum.</small></a>'
+      '<a href="/achievement-center"><strong>Achievement Center</strong><small>Set goals, take action and measure progress.</small></a></div></section>'
+      '<section class="oh-approved-my"><h2 class="oh-section-label"><span>My Tools</span></h2><div class="oh-my-grid">'
+      + ''.join(slots) + '</div></section>'
+      '<button class="oh-approved-all oh-all" aria-label="All Tools" type="button">All Tools ›</button>'
+      '<div class="oh-approved-footer" aria-hidden="true"></div></div>')
+
 
 class ShortcutInput(BaseModel):
     slots: list[str | None] = Field(min_length=4,max_length=4)
@@ -92,23 +93,11 @@ def clean_slots(values):
 
 def install_owner_home(runtime, root):
     target = Path(root)/'static'/'member-home'/'owner-home'
-    copytree(ROOT,target,dirs_exist_ok=True)
-    # Publish theme artwork and live-field overlays in one bulk repository tree.
-    # The selected original JPEG and the derived live-field masks restore byte-for-byte.
-    packed=json.loads(Path(__file__).with_name('aneira_owner_home_assets.json').read_text())
-    expected={f'{theme}.jpg' for theme in ('amethyst','botanical','charcoal')} | {f'{theme}-{part}.png' for theme in ('amethyst','botanical','charcoal') for part in ('affirmation','streak','slot-1','slot-2','slot-3','slot-4')}
-    if set(packed)!=expected:raise RuntimeError('Homepage artwork manifest incomplete')
-    for name,asset in packed.items():
-        if Path(name).name!=name or not name.endswith(('.png','.jpg')):
-            raise RuntimeError('Invalid homepage asset name')
-        data=base64.b64decode(asset['base64'],validate=True)
-        if hashlib.sha256(data).hexdigest()!=asset['sha256'] or (name=='amethyst.jpg' and hashlib.sha256(data).hexdigest()!=MASTER_HASH):
-            raise RuntimeError('Homepage theme asset digest mismatch')
-        (target/name).write_bytes(data)
-    from aneira_authorized_palette import burgundy_derivative
-    for source in target.glob('amethyst*'):
-        if source.suffix.lower() in ('.jpg', '.png', '.webp'):
-            burgundy_derivative(source, source.with_name(source.name.replace('amethyst','burgundy',1)))
+    # Native homepage uses live components and the centralized reference design.
+    # Only the existing live shortcut/affirmation controller is needed.
+    target.mkdir(parents=True,exist_ok=True)
+    from shutil import copy2
+    copy2(ROOT/'home.js',target/'home.js')
     page = Path(root)/'dashboard'/'index.html'
     html = page.read_text(encoding='utf8')
     if MARKER not in html:

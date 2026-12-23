@@ -154,12 +154,11 @@
   const header = document.createElement("div");
   header.id = "an-universal-header"; header.setAttribute("role","banner");
   const brand = document.createElement("span"); brand.className = "an-frame-brand";
-  const mark = document.createElement("img"); mark.src = "/static/luxury/frame/brand.png"; mark.alt = "ANEIRA";
-  brand.append(mark);
+  brand.textContent = "ANEIRA™";
   const nav = document.createElement("nav"); nav.className="an-frame-navigation"; nav.setAttribute("aria-label","ANEIRA navigation");
   header.append(brand,nav);
   const footer = document.createElement("div"); footer.id = "an-universal-footer"; footer.setAttribute("role","contentinfo"); footer.setAttribute("aria-label","ANEIRA");
-  const fLotus = document.createElement("img"); fLotus.src="/static/luxury/frame/lotus.png"; fLotus.alt=""; footer.append(fLotus);
+  // Native metallic footer; no superseded artwork is inserted.
   function parent() {
     const viaDV = new URLSearchParams(location.search).get("via")==="dv-hub";
     if (family === "achievement") return ["Achievement Center","/achievement-center"];
@@ -247,7 +246,7 @@
     const topReserve=fullCanvas&&!ownerViewport?h*214/1536:0;
     const bottomReserve=fullCanvas&&!ownerViewport?h*291/1536:0;
     const total=topReserve+bottomReserve;
-    const head=Math.max(44,Math.min(88,w*88/709)),foot=Math.max(22,Math.min(44,w*44/709));
+    const head=Math.max(44,Math.min(56,w*88/709)),foot=Math.max(22,Math.min(32,w*44/709));
     const workspace=Math.max(0,h-total-head-foot);
     // Owner-approved exception: only these two fixed-art families may use
     // a content-only scroller to preserve actual readable hit targets.

@@ -1,0 +1,100 @@
+{
+  "status": "integrated source candidate; exact artwork import and runtime visual verification outstanding",
+  "reference_size": {
+    "width": 1037,
+    "height": 1516
+  },
+  "public_exclusions": [
+    "/",
+    "/login",
+    "/organizations",
+    "/organization",
+    "/create-account",
+    "/register",
+    "/membership"
+  ],
+  "themes": {
+    "amethyst": {
+      "dark": "#2D0420",
+      "mid": "#34062F",
+      "deep": "#3C0734",
+      "light": "#4B0A3D",
+      "ink": "#480147",
+      "paper": "#FDEDDD",
+      "paperDeep": "#FCEAD9",
+      "paperLight": "#FEEEDF",
+      "hash": "79108a49e75c94bbc37177a14c2e9db8437875fe4b4f60203dd4f62e3e95a577",
+      "file": "amethyst.webp"
+    },
+    "burgundy": {
+      "dark": "#300208",
+      "mid": "#3E010D",
+      "deep": "#46000C",
+      "light": "#4B0210",
+      "ink": "#640616",
+      "paper": "#FEEDDA",
+      "paperDeep": "#FCEBD3",
+      "paperLight": "#FEEEDD",
+      "hash": "7b48baf42963c72d2aab1de13c659f6865587ed238ef2af5d9c9ab723d06a554",
+      "file": "burgundy.webp"
+    },
+    "botanical": {
+      "dark": "#001C00",
+      "mid": "#011D0B",
+      "deep": "#01250B",
+      "light": "#0E1E0D",
+      "ink": "#082008",
+      "paper": "#FCEFDD",
+      "paperDeep": "#F8EEDB",
+      "paperLight": "#FCEEE1",
+      "hash": "f63d90635e6359f4c57a464dc768b8baff4370e8dd13a5cc4b720808491bd672",
+      "file": "botanical.webp"
+    },
+    "charcoal": {
+      "dark": "#101213",
+      "mid": "#161817",
+      "deep": "#1C1C1C",
+      "light": "#282828",
+      "ink": "#11150D",
+      "paper": "#FAEDDD",
+      "paperDeep": "#F9EFDE",
+      "paperLight": "#FBEEDE",
+      "hash": "d22d1e0ad8147b9dc9153db7b1c4763585b01923b0475d115a5ac8a2deed90a4",
+      "file": "charcoal.webp"
+    }
+  },
+  "geometry": {
+    "referenceWidth": 1037,
+    "referenceHeight": 1516,
+    "shared": true,
+    "checkin": {
+      "top": 21.3,
+      "height": 11.4
+    },
+    "affirmation": {
+      "top": 34.2,
+      "height": 17
+    },
+    "daily": {
+      "top": 52.4,
+      "height": 17.6
+    },
+    "my": {
+      "top": 70.4,
+      "height": 19
+    },
+    "all": {
+      "top": 90,
+      "height": 5.8
+    }
+  },
+  "typography": {
+    "display": "Playfair Display",
+    "interface": "Inter"
+  },
+  "affirmation": {
+    "surface": "champagne-gold",
+    "ink": "active theme",
+    "allThemes": true
+  }
+}
