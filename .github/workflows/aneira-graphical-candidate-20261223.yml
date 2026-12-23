@@ -1,10 +1,5 @@
 name: ANEIRA graphical candidate browser verification
 on:
-  push:
-    branches:
-      - design/aneira-luxury-reference-20261223
-    paths-ignore:
-      - 'luxury_ui/evidence/**'
   workflow_dispatch:
 permissions:
   contents: read
