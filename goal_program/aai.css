@@ -60,7 +60,7 @@ body.aai-match .aai-progress-track>div {height:100%;width:0%;transition:width .2
 body.aai-match .aai-integrated-navigation {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;}
 body.aai-match .aai-integrated-navigation>a {display:grid;place-items:center;min-height:70px;padding:10px 6px;text-align:center;}
 body.aai-match .aai-integrated-navigation>a:focus-visible,
-body.aai-match .aai-home-button:focus-visible{outline:3px solid #522047;outline-offset:3px;}
+body.aai-match .aai-home-button:focus-visible{outline:2px solid var(--an-ink);outline-offset:3px;}
 body.aai-match .aai-approved-footer {width:100%;height:clamp(55px,14vw,106px);}
 body.aai-match nav:not(.aai-integrated-navigation) {justify-content:center;}
 body.aai-match nav:not(.aai-integrated-navigation) button {padding:8px clamp(7px,2.5vw,15px);}

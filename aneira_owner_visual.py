@@ -11,6 +11,7 @@ UI = ROOT / "luxury_ui"
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 THEME_META = re.compile(rb"""<meta\b(?=[^>]*\sname\s*=\s*(?:"theme-color"|'theme-color'|theme-color(?=\s|/?>)))[^>]*>""", re.I)
+VIEWPORT_META = re.compile(rb"""<meta\b(?=[^>]*\sname\s*=\s*(?:"viewport"|'viewport'|viewport(?=\s|/?>)))[^>]*>""", re.I)
 OWNER = b'data-owner-four-originals="20261223"'
 # Fixed external, administrative and infrastructure surfaces are not members'
 # presentation destinations, even when a signed-in member follows their links.
@@ -45,6 +46,7 @@ def member_visual_document(path, body, page_mode, frame_family):
 _MEMBER_LINK = re.compile(rb"<link\b[^>]*>", re.I)
 _MEMBER_STYLE = re.compile(rb"(<style\b[^>]*>)(.*?)(</style\s*>)", re.I | re.S)
 _MEMBER_HREF = re.compile(rb"""\bhref\s*=\s*(["'])(.*?)\1""", re.I | re.S)
+_MEMBER_MEDIA = re.compile(rb'\bmedia\s*=\s*(["\'])((?:[^"\'])*)\1', re.I)
 _MEMBER_REL = re.compile(rb"""\brel\s*=\s*(["'])[^"']*\bstylesheet\b[^"']*\1|\brel\s*=\s*stylesheet\b""", re.I)
 _MEMBER_CSS_PRIORITY = re.compile(r"!\s*important\b", re.I)
 _MEMBER_PROTECTED_CSS = re.compile(
@@ -117,7 +119,9 @@ def _layer_internal_member_head(head):
             return tag
         if b'"' in url or b"<" in url or b">" in url:
             return tag
-        return b'<style data-an-legacy-link>@import url("' + url + b'") layer(aneira-legacy);</style>'
+        media = _MEMBER_MEDIA.search(tag)
+        condition = b" " + media.group(2) if media and media.group(2) and not re.search(rb'[<>{};]', media.group(2)) else b""
+        return b'<style data-an-legacy-link>@import url("' + url + b'") layer(aneira-legacy)' + condition + b';</style>'
     head = _MEMBER_LINK.sub(link_to_legacy, head)
     def layer_embedded(match):
         opener, css, closer = match.groups()
@@ -177,14 +181,18 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
             rb"""<link\b[^>]*\bhref=["']/dashboard/(?:dashboard|member_home)\.css(?:\?[^"']*)?["'][^>]*>""",
             b"", head, flags=re.I)
         if b'/static/member-home/owner-home/home.js' not in head:
-            head += b'<script defer src="/static/member-home/owner-home/home.js?v=20261223-master-release"></script>'
-    head = THEME_META.sub(b"", head)
-    head += b'<meta name="theme-color" content="' + THEMES[chosen]["reserved" if native_home else "edge"].encode("ascii") + b'">'
+            head += b'<script defer src="/static/member-home/owner-home/home.js?v=20261223-unified-layout"></script>'
+    # The same chosen palette is exposed to browser chrome before any script.
+    # viewport-fit=cover lets native safe-area insets use the colored root.
+    head = VIEWPORT_META.sub(b"", THEME_META.sub(b"", head))
+    meta = (b'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            b'<meta name="theme-color" content="' + THEMES[chosen]["edge"].encode("ascii") + b'">')
+    head = re.sub(rb'(<head\b[^>]*>)', lambda m:m.group(1)+meta, head, count=1, flags=re.I)
     head += b'<link rel="stylesheet" href="/static/luxury/fonts.css">'
-    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-master-release">'
+    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-root-contract">'
     if family:
-        head += b'<script defer src="/static/luxury/universal.js?v=20261223-master-release"></script>'
-    head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-owner-contract"></script>'
+        head += b'<script defer src="/static/luxury/universal.js?v=20261223-root-contract"></script>'
+    head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-root-contract"></script>'
     # Owner-specific decorative dashboard CSS is appended below the head
     # by its older renderer. Retire that unlayered competing presentation.
     remainder = body[end.start():]
@@ -200,6 +208,10 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
             b'<style data-an-css-order>@layer aneira-reset, aneira-legacy, aneira-tokens, aneira-owner-native, aneira-utilities;</style>', b"")
     remainder = _MEMBER_LINK.sub(layer_dashboard_decorative_link, remainder)
     head = _RETIRED_LINK.sub(b"",head)
+    # All remaining local CSS is structural after source retirement. Put it
+    # in the already-declared legacy layer so it cannot outrank the single
+    # master contract simply because it was loaded as an unlayered link.
+    head = _layer_internal_member_head(head)
     return head + remainder
 
 def install_owner_visual(target):
@@ -244,7 +256,7 @@ _IMMERSIVE_SELECTOR = re.compile(r'(?:bubble|orb|lotus|breathe|breath-ring|scene
 _RETIRED_LINK = re.compile(rb'<link\b[^>]*(?:/static/aneira_(?:desktop|responsive|theme_tokens)\.css|/static/theme\.css|/static/luxury/(?:master|art|integration|universal|royal_luxury_finish|plain)\.css)[^>]*>',re.I)
 
 
-def retire_css(css, *, immersive=False):
+def retire_css(css, *, immersive=False, toolbox=False):
     """Strip nonfunctional skin declarations; retain state, layout and media controls."""
     def rules(items):
         out=[]
@@ -272,6 +284,16 @@ def retire_css(css, *, immersive=False):
             for d in tinycss2.parse_declaration_list(rule.content,skip_comments=True,skip_whitespace=True):
                 if d.type!='declaration':continue
                 prop=d.lower_name;value=tinycss2.serialize(d.value).strip()
+                # Document-root geometry belongs to the shared application
+                # shell, not to page-specific full-viewport art systems.
+                compact_selectors=[re.sub(r'/\*.*?\*/','',x,flags=re.S).strip() for x in selector.split(',')]
+                root_target=all(re.fullmatch(r'(?:html|body)(?:[.#][\w-]+|\[[^\]]+\]|:not\([^)]*\)|:has\([^)]*\))*',x) or x=='.unified-body' for x in compact_selectors if x) and bool(compact_selectors)
+                if root_target and not re.search(r'fullscreen|blackout|no-scroll|modal|dialog|open\]',selector,re.I):
+                    if prop in ('height','min-height','max-height','overflow','overflow-y','padding','padding-top','padding-bottom','margin','margin-top','margin-bottom') and (re.search(r'100(?:[dsl]?vh|%)|env\(safe-area|overflow',value,re.I) or prop in ('overflow','overflow-y') and value in ('hidden','auto','scroll')):continue
+                if toolbox and not graphic and not pseudo:
+                    targets=[x.strip().split()[-1] if x.strip() else '' for x in selector.split(',')]
+                    if targets and all(x in ('.shell','.tool-nav','.tool-nav>a','.routine-item','.routine-history','.card','h1','h2','h3','main','header','.heading','.mode-list','#setup') or x in ('a',) and '.tool-nav' in selector for x in targets):
+                        if prop in ('margin','margin-top','margin-bottom','padding','padding-top','padding-bottom','gap','flex','flex-basis','max-width') or ('.tool-nav' in selector and prop in ('display','flex-wrap','grid-template-columns')):continue
                 if "bb-visual-pick" in selector and prop in ("height","min-height","padding","margin","margin-top"):
                     continue
                 if prop.startswith('--') and not prop.startswith('--an-'):
@@ -296,7 +318,7 @@ def retire_internal_sources(root, vault_stage):
         rel=path.relative_to(root).as_posix()
         if rel.startswith(external) or rel in native:continue
         immersive=any(k in rel for k in ('sleep','breathing','acoustic','rumination','disengagement'))
-        path.write_text(retire_css(path.read_text(encoding='utf-8'),immersive=immersive),encoding='utf-8')
+        path.write_text(retire_css(path.read_text(encoding='utf-8'),immersive=immersive,toolbox=(rel in ('dashboard/toolbox.css','interactive_journal.css'))),encoding='utf-8')
     for path in Path(vault_stage).rglob('*.css'):
         path.write_text(retire_css(path.read_text(encoding='utf-8'),immersive=True),encoding='utf-8')
     for path in root.rglob('*.html'):
@@ -311,6 +333,15 @@ def retire_internal_sources(root, vault_stage):
             src=re.sub(rb'<button id="portrait-open"[^>]*>.*?</button>',b'',src,flags=re.S)
             src=re.sub(rb'<dialog id="freestyle-portrait-dialog"[^>]*>.*?</dialog>',b'',src,flags=re.S)
         path.write_bytes(src)
+    # Existing scroll-to-top actions remain functional when the internal body is
+    # the native scrolling region. Exempt public/organization scripts untouched.
+    for path in root.rglob('*.js'):
+        rel=path.relative_to(root).as_posix()
+        if rel.startswith(external):continue
+        source=path.read_text(encoding='utf-8',errors='replace')
+        if 'window.scrollTo(' in source:
+            source=source.replace('window.scrollTo(', '(document.documentElement.hasAttribute("data-owner-four-originals") ? document.body : window).scrollTo(')
+            path.write_text(source,encoding='utf-8')
     journal=root/'interactive_journal.js'
     if journal.is_file():
         source=journal.read_text()

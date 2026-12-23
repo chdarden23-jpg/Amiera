@@ -10,7 +10,7 @@ h2,h3,p{margin:0 0 8px;}
 
 button{cursor:pointer;padding:9px 12px;}
 button:disabled{opacity:.62;cursor:wait;}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #8f4cab;outline-offset:3px;}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--an-ink);outline-offset:3px;}
 
 .top,.goal-head{display:flex;gap:12px;align-items:center;justify-content:space-between;}
 .top p{min-width:0;margin:0;}.top .gold{flex:none;}
@@ -21,7 +21,7 @@ nav button{padding:7px 10px;}
 #goals{display:grid;gap:12px;}
 .panel{padding:14px;margin:0;overflow-wrap:anywhere;}
 .goal-head h2{min-width:0;margin:0;}
-.progress{display:flex;align-items:center;gap:8px;margin:10px 0;}.progress progress{flex:1;accent-color:#a55687;min-width:0;}
+.progress{display:flex;align-items:center;gap:8px;margin:10px 0;}.progress progress{flex:1;accent-color:var(--an-ink);min-width:0;}
 .strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;margin:9px 0;}
 .strip span{min-height:13px;}
 

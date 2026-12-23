@@ -9,6 +9,7 @@
   };
   const rules=[
     ["#an-universal-header","header"],["#an-universal-footer","footer"],
+    ["main nav:not(.an-frame-navigation) a:not([role=tab]),.tool-nav a,.tabs a,.actions a:not(.primary),a[role=button],.header-actions a,.chapter-row,.download-row,.continue,.trigger-bar,.tool-card a,.card a.cta,.hub-nav a,.site-header a:not(.brand),#dc-change","secondary"],
     ["body>.account,body>main,body>.shell,body>.site,body>.layout,body>#ot-area,body>.am-shell","main"],
     [".account h1","page-title"],[".account .directory,.account .sections>details","card"],
     [".account .panel,.account .reminder","nested"],[".account summary strong,.account h2","component-title"],
@@ -23,9 +24,12 @@
     [".ac-card,.ac-panel,.ac-hero,.ac-workspace-copy,main.shell>.grid>.card,main.shell>section[aria-label='Immediate emotional support']","card"],
     ["main .card,main .panel,.site .card,.site .panel,main .tile,main .tool-card,main .ar-ornate,main .ac-row a,dialog[open],[role=dialog]:not([hidden])","card"],
     ["body h1","page-title"],["body h2,body h3","component-title"],
+    // Every existing standalone navigation/action anchor gets the native
+    // control role. Inline citations and continuous reading text are not buttons.
+    ["body a[href]:not(header nav a):not(p a):not(#pageContent a):not(.citation-pill):not(.skip):not(.skip-link):not(.brand):not(.oh-wordmark):not(.an-frame-brand):not(.edu-narration-sr)","secondary"],
     ["input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not([type=button]):not([type=submit]),textarea,select","input"],
     ["button[type=submit],input[type=submit],button.primary,a.primary,.btn-primary,#dc-locked #submit","primary"],
-    ["main button,#am-v2 button,.choice-dialog button,main a[role=button],.site button,dialog button,body>button","secondary"]
+    ["main button,#am-v2 button,.choice-dialog button,main a[role=button],.site button,dialog button,body>button,.tabs button,.header-actions button,.page-nav button,.edu-page-nav button,.content button,.panel button","secondary"]
   ];
   function bind(){
     set(document.body,"shell");

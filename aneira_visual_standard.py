@@ -8,10 +8,10 @@ import json
 from pathlib import Path
 
 THEMES = {
-    'amethyst': dict(reserved='#36163D', environment='#36163D #45174C #52155C #76368A'.split(), core='#200D21 #2D1133 #36163D #45174C #52155C #76368A #B463D0 #F3B4CF'.split(), ink='#36112F', muted='#5A364D', edge='#FAECDF', accent='#45174C #36163D #2D1133 #36163D #45174C'.split(), action='#76368A #52155C #45174C #36163D #2D1133 #200D21'.split()),
-    'botanical': dict(reserved='#153D2E', environment='#153D2E #1C503C #21674F #328568'.split(), core='#081F18 #102D23 #153D2E #1C503C #21674F #328568 #65B79A #B8D7C7'.split(), ink='#153D2E', muted='#405A4C', edge='#FAECDF', accent='#1C503C #153D2E #102D23 #153D2E #1C503C'.split(), action='#328568 #21674F #1C503C #153D2E #102D23 #081F18'.split()),
-    'burgundy': dict(reserved='#780B27', environment='#780B27 #880E30 #9B1537 #A71B3D'.split(), core='#380410 #490615 #710B27 #880E30 #9B1537 #780B27 #B82548 #EFB8B4'.split(), ink='#651024', muted='#793C45', edge='#FAECDF', accent='#A71B3D #720921 #470415'.split(), action='#A81B40 #790923 #4B0416'.split(), additional='#8B1030 #67071E #3B0312'.split()),
-    'charcoal': dict(reserved='#343438', environment='#343438 #414145 #515157 #646369'.split(), core='#141416 #242427 #343438 #414145 #515157 #696970 #3D3D42 #D3CECA'.split(), ink='#29282A', muted='#565254', edge='#FAECDF', accent='#646369 #38383C #1C1C1F'.split(), action='#64646A #3B3B40 #202023'.split(), additional='#555459 #333337 #171719'.split()),
+    'amethyst': dict(reserved='#36163D', environment='#36163D #45174C #52155C #76368A'.split(), core='#200D21 #2D1133 #36163D #45174C #52155C #76368A #B463D0 #F3B4CF'.split(), ink='#36112F', muted='#5A364D', edge='#76368A', accent='#45174C #36163D #2D1133 #36163D #45174C'.split(), action='#76368A #52155C #45174C #36163D #2D1133 #200D21'.split()),
+    'botanical': dict(reserved='#153D2E', environment='#153D2E #1C503C #21674F #328568'.split(), core='#081F18 #102D23 #153D2E #1C503C #21674F #328568 #65B79A #B8D7C7'.split(), ink='#153D2E', muted='#405A4C', edge='#328568', accent='#1C503C #153D2E #102D23 #153D2E #1C503C'.split(), action='#328568 #21674F #1C503C #153D2E #102D23 #081F18'.split()),
+    'burgundy': dict(reserved='#780B27', environment='#780B27 #880E30 #9B1537 #A71B3D'.split(), core='#380410 #490615 #710B27 #880E30 #9B1537 #780B27 #B82548 #EFB8B4'.split(), ink='#651024', muted='#793C45', edge='#A71B3D', accent='#A71B3D #720921 #470415'.split(), action='#A81B40 #790923 #4B0416'.split(), additional='#8B1030 #67071E #3B0312'.split()),
+    'charcoal': dict(reserved='#343438', environment='#343438 #414145 #515157 #646369'.split(), core='#141416 #242427 #343438 #414145 #515157 #696970 #3D3D42 #D3CECA'.split(), ink='#29282A', muted='#565254', edge='#646369', accent='#646369 #38383C #1C1C1F'.split(), action='#64646A #3B3B40 #202023'.split(), additional='#555459 #333337 #171719'.split()),
 }
 METAL = '#68401D #B68A48 #FFF4D2 #D8B16A #91612E #FFE6B0 #B68A48 #FFF4D2 #91612E'.split()
 NEUTRAL = '#FCEBE4 #FAECDF #F5E2CF #F5F3EE'.split()
@@ -55,11 +55,15 @@ def build_css():
   --an-header-h: 44px; --an-margin: 8px; --an-gutter: 6px;
   /* Equal top and bottom reserved bands; no fixed illustrative pixel counts. */
   --an-reserve-min: max(var(--an-margin),env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px));
+  /* Master mobile region: corrected owner-marked composition, never scaled. */
+  --an-reference-region: 613.71875px;
+  --an-region-limit: min(var(--an-reference-region),calc(100vh - 2 * var(--an-reserve-min)));
+  --an-region-limit: min(var(--an-reference-region),calc(100dvh - 2 * var(--an-reserve-min)));
   --an-gap: 8px; --an-pad: 10px; --an-cartouche-h: 24px;
   --an-radius: 10px; --an-rim: 2px; --an-action-h: 44px;
   --an-welcome-size: 20px; --an-page-size: 20px;
   --an-component-size: 16px; --an-body-size: 14px; --an-input-size: 16px;
-  background: var(--an-canvas); color: var(--an-ink);
+  min-height:100vh; min-height:100dvh; background-color:var(--an-edge); background-image:var(--an-environment); color: var(--an-ink);
   color-scheme: light;
 }}''']
     for name, t in THEMES.items():
@@ -70,10 +74,10 @@ def build_css():
         parts.append(f'{SCOPE}[data-aneira-theme="{name}"] {{\n' + '\n'.join(f'  --an-{k}: {v};' for k,v in props.items())+'\n}')
     # Map these explicit presentation roles onto existing native elements. No global selectors.
     rules = {
-      'body': 'margin:0; min-height:100vh; min-height:100dvh; background:var(--an-canvas); color:var(--an-ink); font:400 var(--an-body-size)/1.4 var(--an-ui);',
-      '[data-an-role="shell"]': 'box-sizing:border-box; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; padding:max(var(--an-margin),env(safe-area-inset-top,0px)) max(var(--an-margin),env(safe-area-inset-right,0px)) max(var(--an-margin),env(safe-area-inset-bottom,0px)) max(var(--an-margin),env(safe-area-inset-left,0px)); background:var(--an-canvas);',
+      'body': 'margin:0; min-height:0; background:var(--an-canvas); color:var(--an-ink); font:400 var(--an-body-size)/1.4 var(--an-ui);',
+      '[data-an-role="shell"]': 'box-sizing:border-box; min-height:0; display:flex; flex-direction:column; padding:0 max(var(--an-margin),env(safe-area-inset-right,0px)) 0 max(var(--an-margin),env(safe-area-inset-left,0px)); background:var(--an-canvas);',
       '[data-an-role="header"]': 'flex:0 0 auto; min-height:var(--an-header-h); display:flex; align-items:center; justify-content:space-between; gap:var(--an-gutter); padding-inline:var(--an-pad);',
-      '[data-an-role="main"]': 'flex:1 0 auto; min-width:0; display:flex; flex-direction:column; gap:var(--an-gap); padding-block:var(--an-gap);',
+      '[data-an-role="main"]': 'flex:0 0 auto; min-width:0; display:flex; flex-direction:column; gap:var(--an-gap); padding-block:var(--an-gap);',
       '[data-an-role="footer"]': 'flex:0 0 auto; margin-top:var(--an-gap); position:static; padding:6px var(--an-pad);',
       ':is([data-an-role="header"],[data-an-role="footer"],[data-an-role="primary"],[data-an-role="cartouche"])': 'border:var(--an-rim) solid transparent; background:var(--an-cta) padding-box,var(--an-metal) border-box; color:var(--an-highlight); border-radius:var(--an-radius);',
       ':is([data-an-role="card"],[data-an-role="nested"],[data-an-role="secondary"],[data-an-role="affirmation"])': 'box-sizing:border-box; min-width:0; border:var(--an-rim) solid transparent; background:var(--an-paper) padding-box,var(--an-metal) border-box; color:var(--an-ink); border-radius:var(--an-radius); padding:var(--an-pad); box-shadow:var(--an-frame-shadow);',

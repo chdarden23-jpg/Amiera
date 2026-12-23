@@ -118,9 +118,9 @@
       previous.disabled=page===0;next.disabled=page===pages.length-1;
       previous.hidden=next.hidden=pages.length===1;
       nav.classList.toggle('dp-single-page',pages.length===1);
-      window.scrollTo({top:0,behavior:'instant'});
+      (document.documentElement.hasAttribute("data-owner-four-originals") ? document.body : window).scrollTo({top:0,behavior:'instant'});
     }
-    back.onclick=()=>{overview();nav.querySelector('button')?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});};
+    back.onclick=()=>{overview();nav.querySelector('button')?.focus({preventScroll:true});(document.documentElement.hasAttribute("data-owner-four-originals") ? document.body : window).scrollTo({top:0,behavior:'instant'});};
     previous.onclick=()=>{page--;show();if(previous.disabled)next.focus({preventScroll:true});};
     next.onclick=()=>{page++;show();if(next.disabled)previous.focus({preventScroll:true});};
     overview();
@@ -151,7 +151,7 @@
       button.textContent=open?'Back to question':'Assessment tools';
       button.setAttribute('aria-expanded',String(open));
       if(!open)queue();
-      window.scrollTo({top:0,behavior:'instant'});
+      (document.documentElement.hasAttribute("data-owner-four-originals") ? document.body : window).scrollTo({top:0,behavior:'instant'});
     };
   }
 

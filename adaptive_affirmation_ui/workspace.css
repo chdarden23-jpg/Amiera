@@ -22,14 +22,14 @@
 #adaptive-workspace .ap-paper :is(input:not([type=checkbox]):not([type=range]),select,textarea){width:100%;border:1px solid #DCC696A3;border-radius:11px;min-height:45px;padding:9px 12px;color:#FDF6E9;font:400 15px/1.35 var(--ap-ui);background:linear-gradient(140deg,#143C36F0,#27493FE8);outline-offset:3px;}
 
 
-#adaptive-workspace .ap-paper :is(input[type=range],input[type=checkbox]){accent-color:#F1CD86;}
+#adaptive-workspace .ap-paper :is(input[type=range],input[type=checkbox]){accent-color:var(--an-ink);}
 #adaptive-workspace .ap-paper input[type=range]{width:100%;}
 #adaptive-workspace .ap-check{display:flex;gap:9px;align-items:center;margin:13px 0;line-height:1.4;cursor:pointer;}
 #adaptive-workspace .ap-check input{flex:none;width:17px;height:17px;margin:0;}
 #adaptive-workspace button:not([role=tab]){min-height:44px;padding:10px 16px;cursor:pointer;}
 
 #adaptive-workspace button:disabled{opacity:.52;cursor:not-allowed;}
-#adaptive-workspace :is(button,input,textarea,select):focus-visible{outline:3px solid #FFE6A8;outline-offset:3px;}
+#adaptive-workspace :is(button,input,textarea,select):focus-visible{outline:2px solid var(--an-ink);outline-offset:3px;}
 #adaptive-workspace .ap-preview{padding:15px 14px;margin:15px 0;}
 #adaptive-workspace .ap-artpiece{min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:27px 23px;position:relative;overflow:hidden;}
 #adaptive-workspace .ap-artpiece::before{position:absolute;inset:-60% -20%;pointer-events:none;transform:rotate(20deg);animation:ap-shimmer 7s ease-in-out infinite;}
@@ -68,14 +68,14 @@
 @media print{#adaptive-workspace{display:none!important}}
 
 .ap-portal-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;margin:13px auto 0;padding:10px 20px;}
-.ap-portal-link:focus-visible{outline:3px solid #E1B56D;outline-offset:3px;}
+.ap-portal-link:focus-visible{outline:2px solid var(--an-ink);outline-offset:3px;}
 
 /* Separate advanced workspace: do not place long Atelier content inside
    the protected 100dvh one-screen machine's embedded flex scroll area. */
-#ap-advanced-dialog{box-sizing:border-box;width:min(96vw,1120px);max-width:1120px;max-height:calc(100dvh - 18px);padding:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-color:#D8B675 #16382D;}
+#ap-advanced-dialog{box-sizing:border-box;width:min(96vw,1120px);max-width:1120px;max-height:calc(100dvh - 18px);padding:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-color:var(--an-gold) #F5E2CF;}
 
 #ap-advanced-dialog .ap-dialog-close{display:flex;align-items:center;justify-content:center;position:sticky;top:8px;margin:8px 12px 0 auto;z-index:10;min-height:44px;padding:9px 20px;cursor:pointer;}
-#ap-advanced-dialog .ap-dialog-close:focus-visible{outline:3px solid #FFF1C1;outline-offset:3px;}
+#ap-advanced-dialog .ap-dialog-close:focus-visible{outline:2px solid var(--an-ink);outline-offset:3px;}
 #ap-advanced-dialog #adaptive-workspace{width:100%;max-width:none;height:auto;min-height:max-content;flex:0 0 auto;margin:0!important;}
 @media(max-width:680px){
  #ap-advanced-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding-bottom:env(safe-area-inset-bottom,0px);}

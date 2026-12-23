@@ -51,7 +51,7 @@
         for (const content of hero.children) if (content !== toggle) content.hidden = !showing;
         privacy.hidden = saved.hidden = !showing;
         tiles.hidden = showing;
-        window.scrollTo({top:0,behavior:'instant'});
+        (document.documentElement.hasAttribute("data-owner-four-originals") ? document.body : window).scrollTo({top:0,behavior:'instant'});
       };
     }
     if (!usable()) {

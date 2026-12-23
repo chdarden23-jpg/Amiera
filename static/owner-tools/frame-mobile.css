@@ -1,8 +1,3 @@
 /* Theme-matched root canvas and surrounding space, scoped only to owner artwork. */
 html[data-owner-viewport][data-aneira-theme][data-aneira-theme],
-html[data-owner-viewport][data-aneira-theme][data-aneira-theme] body{
- background:var(--owner-viewport-edge)!important;
- background-color:var(--owner-viewport-edge)!important;
- background-image:none!important;
- color-scheme:dark!important;
-}
+html[data-owner-viewport][data-aneira-theme][data-aneira-theme] body{color-scheme:dark!important;}

@@ -13,7 +13,7 @@
   let reader = null;
   function reportTop(){
     if(document.documentElement.dataset.anReady==="1")document.body.scrollTop=0;
-    else window.scrollTo(0,0);
+    else (document.documentElement.hasAttribute("data-owner-four-originals") ? document.body : window).scrollTo(0,0);
   }
 
   function make(tag, name, cls) {

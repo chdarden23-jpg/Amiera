@@ -1,433 +1,168 @@
 /* Grief Hub only. Approved Daily Routines artwork + Goals visual language. */
-html[data-aneira-layout="dashboard-grief-hub"]{
-  --grief-ink:#5c163b;--grief-body:#573447;--grief-muted:#6d465d;
-  --grief-edge:#bc8439;--grief-shine:#fff0c3;--grief-berry:#74123e;
-  --grief-cream:radial-gradient(ellipse at 10% 0%,#fffdf8 0%,transparent 76%),linear-gradient(146deg,#fff8ef,#fcece0 55%,#f5d9cf);
-  --grief-metal:linear-gradient(150deg,#fff1c6 4%,#d7a45a 37%,#fff1c9 57%,#b77a35 88%);
-  --grief-action:radial-gradient(ellipse at 24% 1%,#bd5976 0%,transparent 65%),linear-gradient(148deg,#9d2956,#76123e 52%,#4d092c);
-  --grief-gold:linear-gradient(180deg,#fff0c1,#edbd66 46%,#c88d36 85%,#a87329);
-  --grief-depth:inset 0 1px 0 #fffdf7,0 6px 14px #96523725;
-  --grief-serif:Georgia,"Times New Roman",serif;
-  height:auto;min-height:100%;overflow-x:clip;
-  background:radial-gradient(ellipse at 50% 0%,#96214f 0%,#4f0d33 48%,#2d0c26 100%);
-}
-html[data-aneira-layout="dashboard-grief-hub"] body{
-  height:auto;min-height:100dvh;overflow:visible;
-  margin:0;background:none;color:var(--grief-body);font:16px/1.52 var(--grief-serif);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .app{
-  width:min(100%,980px);height:auto;min-height:100dvh;max-height:none;overflow:visible;
-  margin-inline:auto;border:0;display:flex;flex-flow:column nowrap;color:var(--grief-body);
-  background:radial-gradient(ellipse at 50% 48%,#fff8ec 0%,transparent 72%),linear-gradient(178deg,#f6c9c6,#ffefe2 44%,#f8dce0 100%);
-  box-shadow:0 0 62px #23091e88;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .masthead{padding:0;color:var(--grief-ink);background:none;border:0;overflow:visible}
-html[data-aneira-layout="dashboard-grief-hub"] .brandrow{
-  overflow:hidden;isolation:isolate;position:relative;display:flex;align-items:center;
-  min-height:clamp(68px,16vw,112px);padding:0 clamp(10px,3vw,28px);
-  background:url("__GRIEF_MASTHEAD__") center/100% 100% no-repeat,linear-gradient(120deg,#8e1b49,#5a1039 50%,#8e1b49);
-  border-bottom:1px solid #c48c42;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .brandrow .brand{
-  position:absolute;inset:5px 29% 5px;color:transparent;font-size:0;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .brandrow .home{
-  z-index:1;color:#fff5e9;background:var(--grief-action);opacity:1;border:1px solid #eac27c;
-  border-radius:999px;min-height:44px;padding:0 10px;display:inline-flex;align-items:center;
-  font-size:clamp(12px,3.1vw,16px);text-decoration:none;box-shadow:inset 0 1px #f3bb9170;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .hero{
-  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:18px var(--gut,14px) 12px;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .hero-heading{text-align:center}
-html[data-aneira-layout="dashboard-grief-hub"] .eyebrow{
-  color:#79512f;font:700 12px/1.25 var(--grief-serif);letter-spacing:.10em;
-}
+html[data-aneira-layout="dashboard-grief-hub"]{--grief-serif:Georgia,"Times New Roman",serif;height:auto;min-height:100%;overflow-x:clip;}
+html[data-aneira-layout="dashboard-grief-hub"] body{height:auto;min-height:100dvh;overflow:visible;margin:0;}
+html[data-aneira-layout="dashboard-grief-hub"] .app{width:min(100%,980px);height:auto;min-height:100dvh;max-height:none;overflow:visible;margin-inline:auto;display:flex;flex-flow:column nowrap;}
+html[data-aneira-layout="dashboard-grief-hub"] .masthead{padding:0;overflow:visible;}
+html[data-aneira-layout="dashboard-grief-hub"] .brandrow{overflow:hidden;isolation:isolate;position:relative;display:flex;align-items:center;min-height:clamp(68px,16vw,112px);padding:0 clamp(10px,3vw,28px);}
+html[data-aneira-layout="dashboard-grief-hub"] .brandrow .brand{position:absolute;inset:5px 29% 5px;}
+html[data-aneira-layout="dashboard-grief-hub"] .brandrow .home{z-index:1;opacity:1;min-height:44px;padding:0 10px;display:inline-flex;align-items:center;}
+html[data-aneira-layout="dashboard-grief-hub"] .hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:18px var(--gut,14px) 12px;}
+html[data-aneira-layout="dashboard-grief-hub"] .hero-heading{text-align:center;}
+
 html[data-aneira-layout="dashboard-grief-hub"] h1,
 html[data-aneira-layout="dashboard-grief-hub"] h2,
 html[data-aneira-layout="dashboard-grief-hub"] h3,
-html[data-aneira-layout="dashboard-grief-hub"] h4{
-  color:var(--grief-ink);font-family:var(--grief-serif);font-weight:700;overflow-wrap:break-word;
-}
-html[data-aneira-layout="dashboard-grief-hub"] h1{
-  font-size:clamp(32px,7.8vw,48px);line-height:1.08;font-style:italic;margin:5px 0 11px;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .track-pill{
-  min-height:44px;width:auto;max-width:100%;white-space:normal;overflow-wrap:break-word;
-  color:var(--grief-ink);background:var(--grief-cream);border:1px solid var(--grief-edge);
-  padding:8px 14px;font:700 15px/1.3 var(--grief-serif);box-shadow:var(--grief-depth);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .wave-quick{
-  justify-self:center;max-width:none;min-height:44px;border:1px solid #e8b772;border-radius:13px;
-  color:#fff7e9;background:var(--grief-action);box-shadow:inset 0 1px #f4bf9e90,0 3px 7px #822e3e38;
-  font:700 17px/1.2 var(--grief-serif);padding:9px 21px;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .wave-quick span{display:none}
-html[data-aneira-layout="dashboard-grief-hub"] .progress{
-  position:relative;min-height:49px;margin:0 var(--gut,14px);gap:8px;
-  background:url("__GRIEF_LOTUS__") 8px center/42px auto no-repeat,var(--grief-cream);
-  padding:10px 13px 9px 57px;color:var(--grief-ink);font-size:15px;font-weight:700;
-  border:1px solid var(--grief-edge);border-radius:15px 15px 0 0;
-  box-shadow:inset 0 1px #fff8ed;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .progress strong{
-  font-size:17px;color:var(--grief-ink);white-space:nowrap;font-variant-numeric:tabular-nums;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .progress-rail{
-  margin:0 var(--gut,14px);height:12px;background:linear-gradient(#fff8ef,#e8c39b);
-  border:1px solid var(--grief-edge);border-top:0;border-radius:0 0 13px 13px;box-shadow:var(--grief-depth);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .progress-rail span{background:var(--grief-gold)}
-html[data-aneira-layout="dashboard-grief-hub"] .tabs{
-  margin-top:13px;padding:2px var(--gut,14px) 12px;background:none;border:0;gap:8px;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-}
-html[data-aneira-layout="dashboard-grief-hub"] .tab{
-  min-height:44px;min-width:0;white-space:normal;line-height:1.2;
-  background:var(--grief-cream);border:1px solid var(--grief-edge);border-radius:999px;
-  color:var(--grief-ink);font-size:16px;font-weight:700;padding:8px 5px;box-shadow:var(--grief-depth);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .tab.active{
-  background:var(--grief-action);color:#fff7eb;border-color:#d69b55;box-shadow:inset 0 1px #ffd2a872,0 3px 8px #84294238;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .page{
-  flex:1 0 auto;min-width:0;overflow:visible;padding:7px var(--gut,14px) 21px;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .page>h2{
-  margin:0 0 7px;font-size:clamp(25px,6vw,34px);line-height:1.15;font-style:italic;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .sub{
-  margin:0 0 15px;color:var(--grief-body);font-size:16px;line-height:1.48;
-}
-html[data-aneira-layout="dashboard-grief-hub"] :is(.panel,.bento,.accordion,.question,.breath-area,.takeaway,.result){
-  min-width:0;color:var(--grief-body);background:var(--grief-cream);
-  border:1px solid var(--grief-edge);border-radius:16px;box-shadow:var(--grief-depth);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .panel{
-  margin:0 0 14px;padding:15px clamp(14px,4vw,22px);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .panel.acute{
-  background:var(--grief-cream) padding-box,var(--grief-metal) border-box;border:2px solid transparent;
-  box-shadow:inset 0 0 0 2px #fff5df,0 7px 16px #a2574f33;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .panel h3{
-  font-size:22px;line-height:1.17;margin:7px 0 8px;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .panel p{
-  color:var(--grief-body);font-size:16px;line-height:1.43;margin:0 0 12px;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .pilltag{
-  font-size:12px;color:#634324;border-color:#bc8d52;background:linear-gradient(#fffaf0,#f7dfc2);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .smallgrid{grid-template-columns:minmax(0,1fr);gap:12px}
-html[data-aneira-layout="dashboard-grief-hub"] .bento{
-  min-height:92px;padding:15px 16px;text-align:left;overflow-wrap:break-word;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .bento strong{
-  display:block;font:700 21px/1.18 var(--grief-serif);color:var(--grief-ink);overflow-wrap:break-word;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .bento small{
-  display:block;color:var(--grief-body);font:16px/1.42 var(--grief-serif);margin:6px 0 0;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .bento .mini-label{color:#735027;font-size:12px;letter-spacing:.08em}
-html[data-aneira-layout="dashboard-grief-hub"] .bento:disabled{opacity:.76}
-html[data-aneira-layout="dashboard-grief-hub"] .accordion{margin:0 0 12px;overflow:hidden}
-html[data-aneira-layout="dashboard-grief-hub"] .accordion summary{
-  gap:12px;min-height:64px;padding:12px 15px;color:var(--grief-ink);font-size:18px;line-height:1.25;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .chapter-list{border-color:#d2a976}
-html[data-aneira-layout="dashboard-grief-hub"] .chapter{
-  width:100%;min-height:52px;gap:8px;color:var(--grief-ink);background:#fffcf35c;border-color:#dec29e;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .chapter span:nth-child(2){
-  min-width:0;overflow-wrap:break-word;font-size:16px;line-height:1.25;text-align:left;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .chapter small{color:#6d465d;font-size:13px}
-html[data-aneira-layout="dashboard-grief-hub"] .action{
-  min-width:0;max-width:100%;min-height:44px;padding:9px 15px;border-radius:13px;
-  background:var(--grief-gold);border:1px solid #a8712e;color:#461126;text-align:center;
-  white-space:normal;overflow-wrap:break-word;font:700 16px/1.22 var(--grief-serif);
-  box-shadow:inset 0 1px #fff6d5,0 3px 8px #93572c30;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .action.secondary{
-  background:var(--grief-cream);border-color:var(--grief-edge);color:var(--grief-ink);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .action.danger{
-  background:var(--grief-action);border-color:#d49a64;color:#fff6ec;box-shadow:inset 0 1px #e6b08b70,0 3px 8px #93572c29;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
-html[data-aneira-layout="dashboard-grief-hub"] .footnav{
-  position:relative;isolation:isolate;flex:none;height:auto;min-height:101px;gap:6px;flex-wrap:wrap;
-  padding:9px var(--gut,14px) calc(61px + env(safe-area-inset-bottom));
-  font-size:13px;color:var(--grief-ink);border:0;
-  background:url("__GRIEF_FOOTER__") center bottom/100% 57px no-repeat,linear-gradient(#fae3d9,#fceddf);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .footnav a{
-  color:var(--grief-ink);min-width:50px;min-height:44px;display:inline-flex;justify-content:center;
-  align-items:center;font-size:15px;text-decoration:underline;text-underline-offset:3px;
-}
-html[data-aneira-layout="dashboard-grief-hub"]:has(#overlay:not([hidden])){overflow:hidden}
-html[data-aneira-layout="dashboard-grief-hub"] .overlay{
-  align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
-}
-html[data-aneira-layout="dashboard-grief-hub"] .shade{background:#321023b5}
-html[data-aneira-layout="dashboard-grief-hub"] .sheet{
-  position:relative;width:min(100%,680px);max-width:100%;
-  max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
-  height:auto;min-height:0;margin:0;border:2px solid transparent;border-radius:20px;overflow:hidden;
-  background:var(--grief-cream) padding-box,var(--grief-metal) border-box;box-shadow:0 10px 42px #310b2880;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .sheet-header{
-  padding:12px clamp(12px,4vw,21px);gap:10px;align-items:flex-start;
-  background:radial-gradient(ellipse at 0% 0%,#fffdf1,transparent 72%),linear-gradient(#f8e1ce,#f7d3ce);
-  border-bottom:1px solid #ba854a;color:var(--grief-ink);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .sheet-header>div{min-width:0}
-html[data-aneira-layout="dashboard-grief-hub"] .sheet-header h2{
-  font-size:clamp(22px,5.7vw,30px);font-style:italic;line-height:1.13;margin:4px 0 0;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .close{
-  width:44px;height:44px;background:var(--grief-cream);border-color:var(--grief-edge);color:var(--grief-ink);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .sheet-body{
-  flex:0 1 auto;min-height:0;min-width:0;padding:15px clamp(13px,4.6vw,27px) 22px;scroll-padding-bottom:18px;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .sheet-body p{color:var(--grief-body);font-size:16px}
-html[data-aneira-layout="dashboard-grief-hub"] .reader-text{
-  max-width:64ch;margin-inline:auto;font:18px/1.62 var(--grief-serif);color:var(--grief-body);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .reader-text p{font:inherit;margin:0 0 1em}
-html[data-aneira-layout="dashboard-grief-hub"] .field{display:block;margin:0 0 14px;min-width:0}
-html[data-aneira-layout="dashboard-grief-hub"] :is(.field span,.question label){font-size:16px;line-height:1.35;color:var(--grief-ink)}
-html[data-aneira-layout="dashboard-grief-hub"] :is(.field input:not([type=checkbox]),.field textarea,.field select,.question select){
-  width:100%;min-width:0;max-width:100%;min-height:44px;border:1px solid #b68153;border-radius:11px;
-  padding:10px 12px;font:16px/1.35 var(--grief-serif);color:var(--grief-ink);
-  background:linear-gradient(#fffdf6,#fdf1e4);box-shadow:inset 0 2px 4px #935b3f16;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .field textarea{min-height:110px;resize:vertical}
-html[data-aneira-layout="dashboard-grief-hub"] input[type=checkbox]{accent-color:#801a49;width:19px;height:19px;vertical-align:middle}
-html[data-aneira-layout="dashboard-grief-hub"] :is(.hint,.status){font-size:14px;color:var(--grief-muted);overflow-wrap:break-word}
-html[data-aneira-layout="dashboard-grief-hub"] :is(.breath-area,.takeaway,.result,.question){padding:13px;margin:10px 0 13px}
-html[data-aneira-layout="dashboard-grief-hub"] .sheet-body a:not(.action),html[data-aneira-layout="dashboard-grief-hub"] .page a:not(.action){color:#732250;text-underline-offset:3px}
-html[data-aneira-layout="dashboard-grief-hub"] :focus-visible{outline:3px solid #8d2658;outline-offset:3px}
+html[data-aneira-layout="dashboard-grief-hub"] h4{overflow-wrap:break-word;}
+html[data-aneira-layout="dashboard-grief-hub"] h1{line-height:1.08;margin:5px 0 11px;}
+html[data-aneira-layout="dashboard-grief-hub"] .track-pill{min-height:44px;width:auto;max-width:100%;white-space:normal;overflow-wrap:break-word;padding:8px 14px;}
+html[data-aneira-layout="dashboard-grief-hub"] .wave-quick{justify-self:center;max-width:none;min-height:44px;padding:9px 21px;}
+html[data-aneira-layout="dashboard-grief-hub"] .wave-quick span{display:none;}
+html[data-aneira-layout="dashboard-grief-hub"] .progress{position:relative;min-height:49px;margin:0 var(--gut,14px);gap:8px;padding:10px 13px 9px 57px;box-shadow:var(--an-frame-shadow);}
+html[data-aneira-layout="dashboard-grief-hub"] .progress strong{white-space:nowrap;}
+html[data-aneira-layout="dashboard-grief-hub"] .progress-rail{margin:0 var(--gut,14px);height:12px;background:var(--an-gold-action);}
+
+html[data-aneira-layout="dashboard-grief-hub"] .tabs{margin-top:13px;padding:2px var(--gut,14px) 12px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));}
+html[data-aneira-layout="dashboard-grief-hub"] .tab{min-height:44px;min-width:0;white-space:normal;line-height:1.2;padding:8px 5px;}
+
+html[data-aneira-layout="dashboard-grief-hub"] .page{flex:1 0 auto;min-width:0;overflow:visible;padding:7px var(--gut,14px) 21px;}
+html[data-aneira-layout="dashboard-grief-hub"] .page>h2{margin:0 0 7px;line-height:1.15;}
+html[data-aneira-layout="dashboard-grief-hub"] .sub{margin:0 0 15px;line-height:1.48;}
+html[data-aneira-layout="dashboard-grief-hub"] :is(.panel,.bento,.accordion,.question,.breath-area,.takeaway,.result){min-width:0;}
+html[data-aneira-layout="dashboard-grief-hub"] .panel{margin:0 0 14px;padding:15px clamp(14px,4vw,22px);}
+
+html[data-aneira-layout="dashboard-grief-hub"] .panel h3{line-height:1.17;margin:7px 0 8px;}
+html[data-aneira-layout="dashboard-grief-hub"] .panel p{line-height:1.43;margin:0 0 12px;}
+
+html[data-aneira-layout="dashboard-grief-hub"] .smallgrid{grid-template-columns:minmax(0,1fr);gap:12px;}
+html[data-aneira-layout="dashboard-grief-hub"] .bento{min-height:92px;padding:15px 16px;text-align:left;overflow-wrap:break-word;}
+html[data-aneira-layout="dashboard-grief-hub"] .bento strong{display:block;overflow-wrap:break-word;}
+html[data-aneira-layout="dashboard-grief-hub"] .bento small{display:block;margin:6px 0 0;}
+
+html[data-aneira-layout="dashboard-grief-hub"] .bento:disabled{opacity:.76;}
+html[data-aneira-layout="dashboard-grief-hub"] .accordion{margin:0 0 12px;overflow:hidden;}
+html[data-aneira-layout="dashboard-grief-hub"] .accordion summary{gap:12px;min-height:64px;padding:12px 15px;line-height:1.25;}
+
+html[data-aneira-layout="dashboard-grief-hub"] .chapter{width:100%;min-height:52px;gap:8px;}
+html[data-aneira-layout="dashboard-grief-hub"] .chapter span:nth-child(2){min-width:0;overflow-wrap:break-word;line-height:1.25;text-align:left;}
+
+html[data-aneira-layout="dashboard-grief-hub"] .action{min-width:0;max-width:100%;min-height:44px;padding:9px 15px;text-align:center;white-space:normal;overflow-wrap:break-word;}
+
+
+html[data-aneira-layout="dashboard-grief-hub"] .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:9px;}
+html[data-aneira-layout="dashboard-grief-hub"] .footnav{position:relative;isolation:isolate;flex:none;height:auto;min-height:101px;gap:6px;flex-wrap:wrap;padding:9px var(--gut,14px) calc(61px + env(safe-area-inset-bottom));}
+html[data-aneira-layout="dashboard-grief-hub"] .footnav a{min-width:50px;min-height:44px;display:inline-flex;justify-content:center;align-items:center;text-underline-offset:3px;}
+html[data-aneira-layout="dashboard-grief-hub"]:has(#overlay:not([hidden])){overflow:hidden;}
+html[data-aneira-layout="dashboard-grief-hub"] .overlay{align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));}
+
+html[data-aneira-layout="dashboard-grief-hub"] .sheet{position:relative;width:min(100%,680px);max-width:100%;max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));height:auto;min-height:0;margin:0;overflow:hidden;}
+html[data-aneira-layout="dashboard-grief-hub"] .sheet-header{padding:12px clamp(12px,4vw,21px);gap:10px;align-items:flex-start;}
+html[data-aneira-layout="dashboard-grief-hub"] .sheet-header>div{min-width:0;}
+html[data-aneira-layout="dashboard-grief-hub"] .sheet-header h2{line-height:1.13;margin:4px 0 0;}
+html[data-aneira-layout="dashboard-grief-hub"] .close{width:44px;height:44px;}
+html[data-aneira-layout="dashboard-grief-hub"] .sheet-body{flex:0 1 auto;min-height:0;min-width:0;padding:15px clamp(13px,4.6vw,27px) 22px;scroll-padding-bottom:18px;}
+
+html[data-aneira-layout="dashboard-grief-hub"] .reader-text{max-width:64ch;margin-inline:auto;}
+html[data-aneira-layout="dashboard-grief-hub"] .reader-text p{margin:0 0 1em;}
+html[data-aneira-layout="dashboard-grief-hub"] .field{display:block;margin:0 0 14px;min-width:0;}
+html[data-aneira-layout="dashboard-grief-hub"] :is(.field span,.question label){line-height:1.35;}
+html[data-aneira-layout="dashboard-grief-hub"] :is(.field input:not([type=checkbox]),.field textarea,.field select,.question select){width:100%;min-width:0;max-width:100%;min-height:44px;border:1px solid #b68153;border-radius:11px;padding:10px 12px;font:16px/1.35 var(--grief-serif);color:var(--grief-ink);background:linear-gradient(#fffdf6,#fdf1e4);box-shadow:inset 0 2px 4px #935b3f16;}
+html[data-aneira-layout="dashboard-grief-hub"] .field textarea{min-height:110px;resize:vertical;}
+html[data-aneira-layout="dashboard-grief-hub"] input[type=checkbox]{accent-color:var(--an-ink);width:19px;height:19px;vertical-align:middle;}
+html[data-aneira-layout="dashboard-grief-hub"] :is(.hint,.status){overflow-wrap:break-word;}
+html[data-aneira-layout="dashboard-grief-hub"] :is(.breath-area,.takeaway,.result,.question){padding:13px;margin:10px 0 13px;}
+html[data-aneira-layout="dashboard-grief-hub"] .sheet-body a:not(.action),html[data-aneira-layout="dashboard-grief-hub"] .page a:not(.action){text-underline-offset:3px;}
+html[data-aneira-layout="dashboard-grief-hub"] :focus-visible{outline:2px solid var(--an-ink);outline-offset:3px;}
 @media(min-width:520px){
- html[data-aneira-layout="dashboard-grief-hub"]{--gut:24px}
- html[data-aneira-layout="dashboard-grief-hub"] .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
- html[data-aneira-layout="dashboard-grief-hub"] .smallgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
- html[data-aneira-layout="dashboard-grief-hub"] .hero{grid-template-columns:minmax(0,1fr) auto;align-items:end}
- html[data-aneira-layout="dashboard-grief-hub"] .hero-heading{text-align:left}
- html[data-aneira-layout="dashboard-grief-hub"] .wave-quick{justify-self:end}
- html[data-aneira-layout="dashboard-grief-hub"] .brandrow{min-height:0;aspect-ratio:450/73;background-size:100% 100%,100% 100%}
- html[data-aneira-layout="dashboard-grief-hub"] .footnav{--footer-art:clamp(74px,11vw,145px);padding-bottom:calc(var(--footer-art) + env(safe-area-inset-bottom));background-size:100% var(--footer-art),100% 100%}
+ html[data-aneira-layout="dashboard-grief-hub"]{--gut:24px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .tabs{grid-template-columns:repeat(4,minmax(0,1fr));}
+ html[data-aneira-layout="dashboard-grief-hub"] .smallgrid{grid-template-columns:repeat(2,minmax(0,1fr));}
+ html[data-aneira-layout="dashboard-grief-hub"] .hero{grid-template-columns:minmax(0,1fr) auto;align-items:end;}
+ html[data-aneira-layout="dashboard-grief-hub"] .hero-heading{text-align:left;}
+ html[data-aneira-layout="dashboard-grief-hub"] .wave-quick{justify-self:end;}
+ html[data-aneira-layout="dashboard-grief-hub"] .brandrow{min-height:0;aspect-ratio:450/73;}
+ html[data-aneira-layout="dashboard-grief-hub"] .footnav{--footer-art:clamp(74px,11vw,145px);padding-bottom:calc(var(--footer-art) + env(safe-area-inset-bottom));}
 }
 @media(min-width:850px){
- html[data-aneira-layout="dashboard-grief-hub"]{--gut:34px}
- html[data-aneira-layout="dashboard-grief-hub"] .page:has(.panel.acute){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-content:start}
- html[data-aneira-layout="dashboard-grief-hub"] .page:has(.panel.acute)>:is(h2,.sub,.datealert){grid-column:1/-1;margin:0}
- html[data-aneira-layout="dashboard-grief-hub"] .page:has(.panel.acute)>.panel{margin:0}
- html[data-aneira-layout="dashboard-grief-hub"] .smallgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html[data-aneira-layout="dashboard-grief-hub"]{--gut:34px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .page:has(.panel.acute){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-content:start;}
+ html[data-aneira-layout="dashboard-grief-hub"] .page:has(.panel.acute)>:is(h2,.sub,.datealert){grid-column:1/-1;margin:0;}
+ html[data-aneira-layout="dashboard-grief-hub"] .page:has(.panel.acute)>.panel{margin:0;}
+ html[data-aneira-layout="dashboard-grief-hub"] .smallgrid{grid-template-columns:repeat(3,minmax(0,1fr));}
 }
 @media(max-width:360px){
- html[data-aneira-layout="dashboard-grief-hub"]{--gut:10px}
- html[data-aneira-layout="dashboard-grief-hub"] .brandrow .home{font-size:12px;padding-inline:7px}
- html[data-aneira-layout="dashboard-grief-hub"] .btnrow>.action{flex:1 1 100%}
+ html[data-aneira-layout="dashboard-grief-hub"]{--gut:10px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .brandrow .home{padding-inline:7px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .btnrow>.action{flex:1 1 100%;}
 }
 /* The inherited shared glass layer uses !important. Replace it only in Grief. */
-html[data-aneira-layout="dashboard-grief-hub"] body{background:none !important}
-html[data-aneira-layout="dashboard-grief-hub"] #page{width:100%;margin-inline:0}
-html[data-aneira-layout="dashboard-grief-hub"] body .panel{
-  background:var(--grief-cream) !important;border:1px solid var(--grief-edge) !important;
-  box-shadow:var(--grief-depth) !important;backdrop-filter:none;-webkit-backdrop-filter:none;
-}
-html[data-aneira-layout="dashboard-grief-hub"] body .panel.acute{
-  background:var(--grief-cream) padding-box,var(--grief-metal) border-box !important;
-  border:2px solid transparent !important;
-  box-shadow:inset 0 0 0 2px #fff5df,0 7px 16px #a2574f33 !important;
-}
-html[data-aneira-layout="dashboard-grief-hub"] button[type=submit].action{
-  background:var(--grief-gold) !important;color:#461126 !important;border-color:#a8712e !important;
-  box-shadow:inset 0 1px #fff6d5,0 3px 8px #93572c30 !important;
-}
-html[data-aneira-layout="dashboard-grief-hub"] button[type=submit].action.secondary{
-  background:var(--grief-cream) !important;color:var(--grief-ink) !important;border-color:var(--grief-edge) !important;
-}
-html[data-aneira-layout="dashboard-grief-hub"] button[type=submit].action.danger{
-  background:var(--grief-action) !important;color:#fff6ec !important;border-color:#d49a64 !important;
-}
+
+html[data-aneira-layout="dashboard-grief-hub"] #page{width:100%;margin-inline:0;}
+html[data-aneira-layout="dashboard-grief-hub"] body .panel{-webkit-backdrop-filter:none;}
+
+
+
+
 
 /* Dimensional finish: curved reflected light, champagne centers and rose depth.
    Pure paint: no sizing, type, reading order or control behavior changes. */
-html[data-aneira-layout="dashboard-grief-hub"]{
-  --grief-cream:
-    radial-gradient(ellipse 107% 68% at 17% -19%,#fffefa 40%,#fff8ecab 61%,transparent 71%),
-    radial-gradient(ellipse 88% 76% at 97% 102%,#eab8af95 0%,#f6cfc755 55%,transparent 94%),
-    radial-gradient(ellipse 86% 70% at 4% 32%,#fff7e8 0%,transparent 91%),
-    linear-gradient(151deg,#fff9ed 2%,#fceada 53%,#f7d6c9 100%);
-  --grief-metal:linear-gradient(142deg,#fff8d2 3%,#e8bb70 26%,#a66b28 44%,#fff2bc 60%,#e7b96b 81%,#b87935 99%);
-  --grief-action:
-    radial-gradient(ellipse 110% 96% at 14% -48%,#efb4c7aa 36%,#e884a477 60%,transparent 67%),
-    radial-gradient(ellipse at 89% 110%,#450827 0%,transparent 78%),
-    linear-gradient(161deg,#ac3b64 0%,#791440 51%,#570b31 100%);
-  --grief-gold:
-    radial-gradient(ellipse 105% 90% at 26% -43%,#fff7d9 46%,#fff0ba8a 66%,transparent 70%),
-    linear-gradient(180deg,#ffe8a5 0%,#efbc61 47%,#d29b40 76%,#ae6f1e 100%);
-  --grief-depth:inset 0 1px 0 #fffef9,inset 0 -2px 4px #b0773c24,0 2px 4px #9d582e30,0 8px 16px #a4555640;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .app{
-  background:
-    radial-gradient(ellipse 112% 48% at 13% 44%,#fff5e9 0%,transparent 75%),
-    radial-gradient(ellipse 95% 24% at 100% 9%,#ef9db080 0%,transparent 93%),
-    radial-gradient(ellipse 118% 33% at 4% 100%,#eea8b3a6 0%,transparent 89%),
-    linear-gradient(166deg,#f7c4c9 0%,#fae1db 30%,#fff0e3 51%,#f3cbd4 100%);
-}
-html[data-aneira-layout="dashboard-grief-hub"] body .panel.acute{
-  box-shadow:inset 0 0 0 2px #fff9e3,inset 0 -3px 6px #c1844855,0 7px 16px #a2574f46 !important;
-}
-html[data-aneira-layout="dashboard-grief-hub"] .chapter{
-  background:radial-gradient(ellipse at 5% 0%,#fffdf5,transparent 76%),linear-gradient(153deg,#fffbf1,#f8dece);
-}
-html[data-aneira-layout="dashboard-grief-hub"] .sheet-header{
-  background:
-    radial-gradient(ellipse 105% 82% at 12% -16%,#fffcee 24%,#fff4dc90 61%,transparent 75%),
-    radial-gradient(ellipse at 95% 100%,#df95a269,transparent 87%),
-    linear-gradient(152deg,#fff0d9,#f5c6cb);
-  box-shadow:inset 0 1px #fff9e6,0 2px 4px #8f49252c;
-}
-html[data-aneira-layout="dashboard-grief-hub"] :is(.field input:not([type=checkbox]),.field textarea,.field select,.question select){
-  background:radial-gradient(ellipse at 7% -32%,#fffef9,transparent 70%),linear-gradient(145deg,#fffdf3,#f8dfd2);
-  box-shadow:inset 0 2px 6px #915b4229,inset 0 -1px #fff9e7;
-}
-html[data-aneira-layout="dashboard-grief-hub"] :is(.wave-quick,.tab.active,.action.danger){
-  box-shadow:inset 0 1px #ffddbf9c,inset 0 -2px 5px #3c062a85,0 3px 8px #84294246;
-}
+
+
+
+
+
+html[data-aneira-layout="dashboard-grief-hub"] :is(.field input:not([type=checkbox]),.field textarea,.field select,.question select){background:radial-gradient(ellipse at 7% -32%,#fffef9,transparent 70%),linear-gradient(145deg,#fffdf3,#f8dfd2);box-shadow:inset 0 2px 6px #915b4229,inset 0 -1px #fff9e7;}
+
 
 /* Phone mode is a single app viewport, not a tall document.
    Keep the artwork, tabs and Home visible; only the selected workspace moves. */
 @media (max-width: 560px), (max-height: 550px) and (pointer: coarse) {
- html[data-aneira-layout="dashboard-grief-hub"]{
-  --gut:clamp(9px,3vw,15px);
-  height:100%;min-height:0;overflow:hidden;
- }
- html[data-aneira-layout="dashboard-grief-hub"] body{
-  height:100%;min-height:0;overflow:hidden;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .app{
-  width:100%;display:flex;flex-direction:column;
-  height:100vh;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .masthead{flex:0 0 auto}
- html[data-aneira-layout="dashboard-grief-hub"] .brandrow{
-  min-height:calc(clamp(49px,14vw,67px) + env(safe-area-inset-top));aspect-ratio:auto;
-  padding-top:env(safe-area-inset-top);background-size:100% 100%,100% 100%;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .hero{
-  position:relative;display:block;padding:6px var(--gut) 5px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .hero-heading{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,31%);
-  text-align:center;column-gap:6px;align-items:center;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .hero-heading :is(.eyebrow,h1){grid-column:1/-1}
- html[data-aneira-layout="dashboard-grief-hub"] .hero-heading .eyebrow{font-size:10px;letter-spacing:.11em}
- html[data-aneira-layout="dashboard-grief-hub"] .hero-heading h1{
-  font-size:clamp(24px,6.4vw,34px);line-height:1.02;margin:2px 0 5px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .track-pill{
-  grid-column:1;min-width:0;min-height:44px;padding:4px 6px;font-size:clamp(12px,3.3vw,15px);
-  line-height:1.13;text-align:center;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .wave-quick{
-  position:absolute;right:var(--gut);bottom:5px;width:calc((100% - 2 * var(--gut)) * .31);
-  min-height:44px;padding:4px;font-size:clamp(13px,3.55vw,16px);
- }
- html[data-aneira-layout="dashboard-grief-hub"] .progress{
-  min-height:30px;padding:3px 8px 3px 35px;font-size:14px;
-  background-size:24px auto,auto,auto,auto,auto;background-position:6px center,center,center,center,center;
-  border-radius:10px 10px 0 0;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .progress strong{font-size:15px}
- html[data-aneira-layout="dashboard-grief-hub"] .progress-rail{height:7px;border-radius:0 0 9px 9px}
- html[data-aneira-layout="dashboard-grief-hub"] .tabs{
-  grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px;padding:2px var(--gut) 6px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .tab{
-  min-height:44px;min-width:0;font-size:clamp(11px,3.05vw,14px);line-height:1.12;padding:4px 2px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page{
-  flex:1 1 0;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;
-  overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
-  scroll-padding:7px;padding:4px var(--gut) 8px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .page>h2{
-  font-size:clamp(20px,5.2vw,26px);line-height:1.12;margin:0 0 3px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .page>.sub{
-  font-size:14px;line-height:1.23;margin:0 0 7px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel{
-  display:flow-root;padding:7px 9px;margin:0 0 6px;border-radius:12px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>h3{
-  font-size:17px;line-height:1.1;margin:3px 0 4px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>p{
-  font-size:14px;line-height:1.23;margin:0 0 4px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>.pilltag{
-  font-size:10px;padding:1px 6px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel .action{
-  min-height:44px;font-size:14px;padding:5px 9px;border-radius:11px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>.btnrow{margin-top:4px !important}
- html[data-aneira-layout="dashboard-grief-hub"] .smallgrid{
-  grid-template-columns:minmax(0,1fr);gap:7px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .bento{
-  min-height:56px;border-radius:12px;padding:8px 10px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .bento strong{font-size:17px;line-height:1.16}
- html[data-aneira-layout="dashboard-grief-hub"] .bento small{font-size:14px;line-height:1.21;margin-top:3px}
- html[data-aneira-layout="dashboard-grief-hub"] .bento .mini-label{font-size:10px}
- html[data-aneira-layout="dashboard-grief-hub"] .accordion{margin-bottom:7px;border-radius:12px}
- html[data-aneira-layout="dashboard-grief-hub"] .accordion summary{
-  min-height:49px;font-size:16px;line-height:1.15;padding:7px 9px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .chapter{min-height:46px}
- html[data-aneira-layout="dashboard-grief-hub"] .chapter span:nth-child(2){font-size:14px}
- html[data-aneira-layout="dashboard-grief-hub"] .footnav{
-  flex:0 0 auto;flex-wrap:nowrap;min-height:calc(44px + env(safe-area-inset-bottom));
-  padding:0 var(--gut) env(safe-area-inset-bottom);font-size:11px;line-height:1.1;
-  background-size:100% 44px,100% 100%;background-position:center bottom,center;
-  color:#fff4e2;text-shadow:0 1px 2px #42061f;
- }
- html[data-aneira-layout="dashboard-grief-hub"] .footnav span{
-  max-width:36%;padding:4px 6px;border-radius:7px;background:var(--grief-action);
- }
- html[data-aneira-layout="dashboard-grief-hub"] .footnav a{
-  min-height:44px;min-width:56px;color:#fff8e8;
-  border:1px solid #e6bb76;border-radius:999px;background:var(--grief-action);text-decoration:none;
- }
+ html[data-aneira-layout="dashboard-grief-hub"]{--gut:clamp(9px,3vw,15px);height:100%;min-height:0;overflow:hidden;}
+ html[data-aneira-layout="dashboard-grief-hub"] body{height:100%;min-height:0;overflow:hidden;}
+ html[data-aneira-layout="dashboard-grief-hub"] .app{width:100%;display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;}
+ html[data-aneira-layout="dashboard-grief-hub"] .masthead{flex:0 0 auto;}
+ html[data-aneira-layout="dashboard-grief-hub"] .brandrow{min-height:calc(clamp(49px,14vw,67px) + env(safe-area-inset-top));aspect-ratio:auto;padding-top:env(safe-area-inset-top);}
+ html[data-aneira-layout="dashboard-grief-hub"] .hero{position:relative;display:block;padding:6px var(--gut) 5px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .hero-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,31%);text-align:center;column-gap:6px;align-items:center;}
+ html[data-aneira-layout="dashboard-grief-hub"] .hero-heading :is(.eyebrow,h1){grid-column:1/-1;}
+
+ html[data-aneira-layout="dashboard-grief-hub"] .hero-heading h1{line-height:1.02;margin:2px 0 5px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .track-pill{grid-column:1;min-width:0;min-height:44px;padding:4px 6px;line-height:1.13;text-align:center;}
+ html[data-aneira-layout="dashboard-grief-hub"] .wave-quick{position:absolute;right:var(--gut);bottom:5px;width:calc((100% - 2 * var(--gut)) * .31);min-height:44px;padding:4px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .progress{min-height:30px;padding:3px 8px 3px 35px;}
+
+ html[data-aneira-layout="dashboard-grief-hub"] .progress-rail{height:7px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px;padding:2px var(--gut) 6px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .tab{min-height:44px;min-width:0;line-height:1.12;padding:4px 2px;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page{flex:1 1 0;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-padding:7px;padding:4px var(--gut) 8px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .page>h2{line-height:1.12;margin:0 0 3px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .page>.sub{line-height:1.23;margin:0 0 7px;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel{display:flow-root;padding:7px 9px;margin:0 0 6px;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>h3{line-height:1.1;margin:3px 0 4px;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>p{line-height:1.23;margin:0 0 4px;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>.pilltag{padding:1px 6px;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel .action{min-height:44px;padding:5px 9px;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>.btnrow{margin-top:4px !important;}
+ html[data-aneira-layout="dashboard-grief-hub"] .smallgrid{grid-template-columns:minmax(0,1fr);gap:7px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .bento{min-height:56px;padding:8px 10px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .bento strong{line-height:1.16;}
+ html[data-aneira-layout="dashboard-grief-hub"] .bento small{line-height:1.21;margin-top:3px;}
+
+ html[data-aneira-layout="dashboard-grief-hub"] .accordion{margin-bottom:7px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .accordion summary{min-height:49px;line-height:1.15;padding:7px 9px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .chapter{min-height:46px;}
+
+ html[data-aneira-layout="dashboard-grief-hub"] .footnav{flex:0 0 auto;flex-wrap:nowrap;min-height:calc(44px + env(safe-area-inset-bottom));padding:0 var(--gut) env(safe-area-inset-bottom);line-height:1.1;}
+ html[data-aneira-layout="dashboard-grief-hub"] .footnav span{max-width:36%;padding:4px 6px;}
+ html[data-aneira-layout="dashboard-grief-hub"] .footnav a{min-height:44px;min-width:56px;}
 }
 /* Keep all primary Today controls visible on portrait phones. Explanations
    use the full row beneath the title and action instead of wrapping in a sliver. */
 @media (min-width:350px) and (max-width:560px) and (orientation:portrait) {
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel:has(.action){
-  display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:0 7px;
-  padding:5px 8px;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel:has(.action)>.pilltag{
-  grid-column:1;grid-row:1;align-self:start;justify-self:start;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel:has(.action)>h3{
-  grid-column:1;grid-row:2;margin:2px 0 3px;align-self:end;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel:has(.action)>:is(p,.datealert){
-  grid-column:1/-1;margin:2px 0 1px;
- }
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel:has(.action){display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:0 7px;padding:5px 8px;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel:has(.action)>.pilltag{grid-column:1;grid-row:1;align-self:start;justify-self:start;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel:has(.action)>h3{grid-column:1;grid-row:2;margin:2px 0 3px;align-self:end;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel:has(.action)>:is(p,.datealert){grid-column:1/-1;margin:2px 0 1px;}
  html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>.action,
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>.btnrow{
-  grid-column:2;grid-row:1/span 2;align-self:center;margin:0 !important;
- }
- html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>.btnrow>.action{width:100%}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>.btnrow{grid-column:2;grid-row:1/span 2;align-self:center;margin:0 !important;}
+ html[data-aneira-layout="dashboard-grief-hub"] #page:has(.panel.acute)>.panel>.btnrow>.action{width:100%;}
 }

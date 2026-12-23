@@ -105,7 +105,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
         locked=req.url.path=="/achievement-center/goals" and req.query_params.get("status")=="active"
         home=req.url.path.rstrip("/") == "/achievement-center"
         html=(HERE/"index.html").read_text(encoding="utf-8")
-        version="achievement-collaboration-20261218-v1"
+        version="achievement-layout-20261223-root-contract"
         for asset in ("center.css","home-v2.css","locked-goals.css","viewport-fit.css","center.js","locked-goals.js"):
             html=html.replace("/achievement-center/assets/"+asset, "/achievement-center/assets/"+asset+"?v="+version,1)
         if locked:

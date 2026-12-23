@@ -1,7 +1,7 @@
 {
   "sleep_suite/index.html": {
     "original_sha256": "cdc84f2f710aef0655e9e3464d51f152949513ba22f6cef107086f8eba46d459",
-    "replacement_sha256": "817b8a963d3e96ec14359915aed71d44751743d8ad48825dd88cd0eb599b63ac"
+    "replacement_sha256": "5db9b54e849c62d91360f1ab9dfb22f4dbaad146eab7e0985255fe4719ee1790"
   },
   "sleep_suite/router.py": {
     "original_sha256": "0a97d2845136a1b8b54b2796c89fcf1095e3425f203c30f4971cc0be826f3f2f",
@@ -13,7 +13,7 @@
   },
   "static/css/sleep_suite.css": {
     "original_sha256": "695a7cebdfc601abd0cccf726f53d6d6cd1da36d0cfaa844eb0951f582806134",
-    "replacement_sha256": "e684d18a06f4ffefcbe4e09962c93c39d7661fe0f45a74f19ec0b5dd28524ba9"
+    "replacement_sha256": "1d4357cd36e1bab2e35ed3f631b8b9b236808bf325534cd8588d1d733cbd2eac"
   },
   "static/js/sleep_suite_controller.js": {
     "original_sha256": "a57a59d9fc9aefacaaf0102842727be405c64f5408f975e6c825df03a5242a1c",

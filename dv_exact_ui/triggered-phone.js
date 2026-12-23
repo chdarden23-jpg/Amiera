@@ -101,7 +101,7 @@
    prev.disabled=index===0;next.disabled=index===pages.length-1;
    showTopics();
   }
-  const switchTo=i=>{index=i;display();window.scrollTo({top:0,behavior:'instant'});};
+  const switchTo=i=>{index=i;display();(document.documentElement.hasAttribute("data-owner-four-originals") ? document.body : window).scrollTo({top:0,behavior:'instant'});};
   prev.onclick=()=>{switchTo(index-1);if(prev.disabled)next.focus({preventScroll:true});};
   next.onclick=()=>{switchTo(index+1);if(next.disabled)prev.focus({preventScroll:true});};
   earlier.onclick=()=>{topicPage--;showTopics();if(earlier.disabled)later.focus({preventScroll:true});};

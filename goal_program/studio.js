@@ -33,7 +33,7 @@
      sec.hidden=key!==room;
      if(key===room)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
    }
-   window.scrollTo({top:0,behavior:'instant'});
+   (document.documentElement.hasAttribute("data-owner-four-originals") ? document.body : window).scrollTo({top:0,behavior:'instant'});
  }
  function allGoals(){return Array.isArray(state.legacy?.goals)?state.legacy.goals:[];}
  function reports(){return Array.isArray(state.ai?.goals)?state.ai.goals:[];}

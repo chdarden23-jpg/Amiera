@@ -44,8 +44,11 @@ def install_routines_luxe(root: Path) -> None:
     if html.count(title_old) != 1:
         raise RuntimeError("Daily Routines design aborted: title changed")
     updated = html.replace(
-        title_old, "<title>Daily Routines / Daily Check-Off | ANEIRA</title>", 1
+        title_old, "<title>Daily Check-Off | ANEIRA</title>", 1
     )
+    # Keep the three real destinations, but replace obsolete toolbox labels.
+    updated = updated.replace('<a href="/daily-routines">Daily Routines</a>', '<a href="/daily-routines" aria-current="page">Daily Check-Off</a>', 1)
+    updated = updated.replace('<a href="/goals">My Goals &amp; Progress</a>', '<a href="/goals">Achievement Center</a>', 1)
     updated = updated.replace(
         "</head>",
         '<style id="aneira-routines-luxe-css">' + css + "</style></head>",
@@ -58,12 +61,12 @@ def install_routines_luxe(root: Path) -> None:
     script_path.write_text(js, encoding="utf-8")
     updated = updated.replace(
         "</body>",
-        '<script id="aneira-routines-luxe-js" src="/dashboard/aneira_routines_luxe_runtime.js"></script></body>',
+        '<script id="aneira-routines-luxe-js" src="/dashboard/aneira_routines_luxe_runtime.js?v=20261223-root-contract"></script></body>',
         1,
     )
     for name in EXPECTED_IDS:
         if updated.count(f'id="{name}"') != 1:
             raise RuntimeError(f"Daily Routines design aborted: hook was duplicated or removed: {name}")
-    if "Daily Routines / Daily Check-Off" not in updated or "aneira-routines-luxe-js" not in updated:
+    if "Daily Check-Off" not in updated or "aneira-routines-luxe-js" not in updated:
         raise RuntimeError("Daily Routines design aborted: required experience missing")
     path.write_text(updated, encoding="utf-8")

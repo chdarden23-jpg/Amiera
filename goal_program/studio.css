@@ -85,7 +85,7 @@ body.aai-match.studio-live #studio-legacy-tools .top,#studio-legacy-tools #tabs{
 body.aai-match.studio-live #studio-legacy-tools #goals .panel{margin:8px 0;}
 body.aai-match.studio-live #studio-results-advanced #aai-intelligence,body.aai-match.studio-live #studio-results-patterns #patterns{display:block;margin:10px 0;}
 
-body.aai-match.studio-live button:focus-visible,body.aai-match.studio-live a:focus-visible,body.aai-match.studio-live select:focus-visible{outline:3px solid #954780;outline-offset:3px;}
+body.aai-match.studio-live button:focus-visible,body.aai-match.studio-live a:focus-visible,body.aai-match.studio-live select:focus-visible{outline:2px solid var(--an-ink);outline-offset:3px;}
 @media(min-width:650px){body.aai-match.studio-live .studio-main{padding-left:30px;padding-right:30px;}}
 @media(max-width:360px){body.aai-match.studio-live .studio-rooms{gap:18px;}body.aai-match.studio-live .studio-main{padding-left:12px;padding-right:12px;}}
 @media(prefers-reduced-motion:no-preference){body.aai-match.studio-live .studio-room:not([hidden]){animation:studioEnter .18s ease;}@keyframes studioEnter{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:none}}}

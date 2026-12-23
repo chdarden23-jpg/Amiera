@@ -178,26 +178,31 @@
     if (family==="org-form" || family==="organization") return ["Organizations","/organizations"];
     return null;
   }
+  const ownerContract=html.hasAttribute("data-owner-four-originals");
+  // Preserve the existing contextual link, but keep the 44px global header
+  // limited to its approved native Home and My Account actions on mobile.
+  const contextNav=document.createElement("nav");contextNav.className="an-context-navigation";contextNav.setAttribute("aria-label","Return to related tool");contextNav.hidden=true;
   let navSignature="";
   function buildNav() {
     const p=parent(), links=[];
     if (member) {
-      if(p)links.push(p);
+      if(p&&!ownerContract)links.push(p);
       if(family!=="dashboard")links.push(["Home","/dashboard/"]);
       links.push(["My Account","/my-account"]);
     } else {
       if(family!=="public-home")links.push(["Home","/"]);
       links.push(family==="login"?["Create Account","/create-account"]:["Member Sign In","/login"]);
     }
-    const sig=JSON.stringify(links);if(sig===navSignature)return;navSignature=sig;
+    const sig=JSON.stringify([links,p]);if(sig===navSignature)return;navSignature=sig;
     header.dataset.anNavCount=String(links.length);
     nav.replaceChildren(...links.map(([label,href])=>{
       const a=document.createElement("a");a.href=href;a.textContent=label;return a;
     }));
+    if(ownerContract&&member&&p){const a=document.createElement("a");a.href=p[1];a.textContent=p[0];a.setAttribute("data-an-role","secondary");contextNav.replaceChildren(a);contextNav.hidden=false;}else{contextNav.replaceChildren();contextNav.hidden=true;}
   }
   // Use the existing Sessions Hub action, which already checks unsaved drafts.
   // A departure to another route needs the same existing draft protection.
-  nav.addEventListener("click",e=>{
+  const protectNavigation=e=>{
     const a=e.target.closest("a[href]");if(!a)return;
     if(family==="sessions"){
       const mode=document.body.dataset.sessionsMaster;
@@ -217,7 +222,7 @@
     const activeBreathing=family==="breathing" && /pause/i.test(document.getElementById("bbBreatheBtn")?.textContent||"");
     const activeSleep=family==="sleep" && /pause/i.test(document.getElementById("sleepPlayBtn")?.textContent||"");
     if((activeAcoustic||activeBreathing||activeSleep)&&!window.confirm("Leave the current session?"))e.preventDefault();
-  });
+  };nav.addEventListener("click",protectNavigation);contextNav.addEventListener("click",protectNavigation);
   // The approved reference is a 709 x 1536 full-screen composition:
   // [0,214) reserved, [214,1245) functional, [1245,1536) reserved.
   // A normal browser already provides a content viewport. Treat that
@@ -278,13 +283,13 @@
   }
   if(!html.hasAttribute("data-owner-four-originals"))geometry();
   buildNav();
-  document.body.prepend(header);if(!html.hasAttribute("data-owner-four-originals"))document.body.append(footer);
+  document.body.prepend(header);if(ownerContract&&member)header.after(contextNav);if(!ownerContract)document.body.append(footer);
   html.dataset.anReady="1";
   window.dispatchEvent(new Event("aneira:workspace-changed"));
   let queued=false;
   new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(()=>{queued=false;retireLegacy();stripRedundantChrome();buildNav();});}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","data-sessions-master"]});
+  if(ownerContract)return;
   window.addEventListener("resize",geometry,{passive:true});
-  if(html.hasAttribute("data-owner-four-originals"))return;
   window.visualViewport?.addEventListener("resize",geometry,{passive:true});
   window.visualViewport?.addEventListener("scroll",geometry,{passive:true});
   window.addEventListener("popstate",buildNav);

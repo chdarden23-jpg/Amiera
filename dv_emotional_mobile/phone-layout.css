@@ -1,72 +1,64 @@
-.de-catalog-nav,.de-category,.de-card-nav{display:none}
-.de-details,.de-privacy{display:contents}
+.de-catalog-nav,.de-category,.de-card-nav{display:none;}
+.de-details,.de-privacy{display:contents;}
 @media (max-width:600px) {
-  html[data-aneira-layout=emotions-index] .site{min-width:0}
-  html[data-aneira-layout=emotions-index] .masthead{
-    align-items:center;position:sticky;top:0;z-index:4;
-    padding:max(7px,env(safe-area-inset-top,0px)) 10px 5px;
-  }
-  html[data-aneira-layout=emotions-index] .masthead nav{gap:2px 7px}
-  html[data-aneira-layout=emotions-index] .masthead nav :is(a,button){
-    display:inline-flex;align-items:center;justify-content:center;min-height:44px;
-    padding:2px 5px;white-space:normal;text-align:center
-  }
-  html[data-aneira-layout=emotions-index] .site:has(main[data-de-section]) footer{position:static}
-  #main[data-de-section] .de-catalog-nav,#main[data-de-section] .de-card-nav {
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
-    align-items:center;text-align:center;
-  }
-  #main[data-de-section] .de-catalog-nav{grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 9px}
-  .de-catalog-nav button,.de-card-nav button{width:100%;min-height:44px;padding:4px;font-size:13px}
-  .de-catalog-nav [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px}
-  #main[data-de-section] .category-tabs{display:none}
-  #main[data-de-section] .de-category{display:block;width:100%;min-height:44px;font:inherit;margin-bottom:6px}
-  #main[data-de-section] .page{padding:8px 12px 16px}
-  #main[data-de-section] .hero{padding-block:14px}
+  html[data-aneira-layout=emotions-index] .site{min-width:0;}
+  html[data-aneira-layout=emotions-index] .masthead{align-items:center;position:sticky;top:0;z-index:4;padding:max(7px,env(safe-area-inset-top,0px)) 10px 5px;}
+  html[data-aneira-layout=emotions-index] .masthead nav{gap:2px 7px;}
+  html[data-aneira-layout=emotions-index] .masthead nav :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:2px 5px;white-space:normal;text-align:center
+  ;}
+  html[data-aneira-layout=emotions-index] .site:has(main[data-de-section]) footer{position:static;}
+  #main[data-de-section] .de-catalog-nav,#main[data-de-section] .de-card-nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:center;text-align:center;}
+  #main[data-de-section] .de-catalog-nav{grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 9px;}
+  .de-catalog-nav button,.de-card-nav button{width:100%;min-height:44px;padding:4px;}
+
+  #main[data-de-section] .category-tabs{display:none;}
+  #main[data-de-section] .de-category{display:block;width:100%;min-height:44px;margin-bottom:6px;}
+  #main[data-de-section] .page{padding:8px 12px 16px;}
+  #main[data-de-section] .hero{padding-block:14px;}
   #main[data-de-section="intro"] > .page,
   #main[data-de-section]:not([data-de-section="intro"]) > .hero,
   #main[data-de-section]:not([data-de-section="details"]) .de-details,
   #main[data-de-section]:not([data-de-section="privacy"]) .de-privacy,
   #main[data-de-section]:is([data-de-section="details"],[data-de-section="privacy"]) :is(.cards,.de-category,.experience-count,.de-card-nav),
-  #main[data-de-section] .emotion-card:not(.de-current){display:none}
-  #main .experience{min-width:0;padding:8px 12px 12px}
-  #main .experience :is(.panel,.sort-card,.thought-map,.map-node,.action-group){min-width:0;max-width:100%}
-  #main .experience :is(.panel,.sort-card){padding:clamp(10px,3.5vw,16px)}
-  #main .experience :is(.actions,.action-group,.card-actions,.reference-links){flex-wrap:wrap;gap:5px}
-  #main .experience :is(button,select,label.button),#main .emotion-card button{min-height:44px;white-space:normal}
-  #main .experience :is(textarea,select){max-inline-size:100%;font-size:16px}
-  #main .experience :is(p,h1,h2,h3,.option,.button,.step-top,.feedback){overflow-wrap:anywhere}
-  #main .experience .thought-map{grid-template-columns:minmax(0,1fr)}
-  #main .experience .no-save{margin-block:8px;padding-block:6px}
-  html[data-aneira-layout=emotions-index] footer{padding:8px 12px max(8px,env(safe-area-inset-bottom,0px))}
+  #main[data-de-section] .emotion-card:not(.de-current){display:none;}
+  #main .experience{min-width:0;padding:8px 12px 12px;}
+  #main .experience :is(.panel,.sort-card,.thought-map,.map-node,.action-group){min-width:0;max-width:100%;}
+  #main .experience :is(.panel,.sort-card){padding:clamp(10px,3.5vw,16px);}
+  #main .experience :is(.actions,.action-group,.card-actions,.reference-links){flex-wrap:wrap;gap:5px;}
+  #main .experience :is(button,select,label.button),#main .emotion-card button{min-height:44px;white-space:normal;}
+  #main .experience :is(textarea,select){max-inline-size:100%;}
+  #main .experience :is(p,h1,h2,h3,.option,.button,.step-top,.feedback){overflow-wrap:anywhere;}
+  #main .experience .thought-map{grid-template-columns:minmax(0,1fr);}
+  #main .experience .no-save{margin-block:8px;padding-block:6px;}
+  html[data-aneira-layout=emotions-index] footer{padding:8px 12px max(8px,env(safe-area-inset-bottom,0px));}
 }
 
-.de-stage-nav{display:none}
-.de-stage-section{display:contents}
+.de-stage-nav{display:none;}
+.de-stage-section{display:contents;}
 @media (max-width:600px){
-  #main .de-stage-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;align-items:center;margin-bottom:7px}
-  #main .de-stage-nav .button{padding-inline:6px}
-  #main .de-stage-section{display:flow-root}
-  #main .de-stage-section:not(.de-active){display:none}
+  #main .de-stage-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;align-items:center;margin-bottom:7px;}
+  #main .de-stage-nav .button{padding-inline:6px;}
+  #main .de-stage-section{display:flow-root;}
+  #main .de-stage-section:not(.de-active){display:none;}
 }
-.masthead nav .de-nav-toggle,.de-section-footer{display:none}
+.masthead nav .de-nav-toggle,.de-section-footer{display:none;}
 @media(max-width:600px) {
-  html[data-aneira-layout=emotions-index] .de-phone .masthead nav .de-nav-toggle{display:inline-flex}
-  .de-phone .masthead nav:not(.de-menu-open) a{display:none!important}
-  .de-phone:has(.de-catalog-nav,.de-stage-nav) > footer{display:none}
-  .de-phone .de-section-footer{display:flex;margin-top:8px}
+  html[data-aneira-layout=emotions-index] .de-phone .masthead nav .de-nav-toggle{display:inline-flex;}
+  .de-phone .masthead nav:not(.de-menu-open) a{display:none!important;}
+  .de-phone:has(.de-catalog-nav,.de-stage-nav) > footer{display:none;}
+  .de-phone .de-section-footer{display:flex;margin-top:8px;}
 }
 @media(max-width:600px) {
-  #main .experience .step-track{margin:6px 0 9px}
-  #main .experience .step-top{gap:5px}
-  #main .experience .stage-caption{margin:3px 0 5px}
-  #main .experience h1{font-size:clamp(22px,7vw,28px);margin:3px 0 6px}
-  #main .experience h2{font-size:clamp(18px,6vw,24px);margin-bottom:6px}
-  #main .experience p,#main .experience li{margin-block:5px;line-height:1.5}
-  #main .experience p.lead{font-size:16px}
-  .de-phone .masthead:not(:has(.de-menu-open)) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
-  .de-phone .masthead:not(:has(.de-menu-open)) .brand{gap:4px}
-  .de-phone .masthead:not(:has(.de-menu-open)) .brand-emblem{width:28px;height:28px;flex:none;font-size:18px}
-  .de-phone .masthead:not(:has(.de-menu-open)) .brand small{letter-spacing:.06em}
-  .de-phone .masthead:not(:has(.de-menu-open)) nav{width:auto}
+  #main .experience .step-track{margin:6px 0 9px;}
+  #main .experience .step-top{gap:5px;}
+  #main .experience .stage-caption{margin:3px 0 5px;}
+  #main .experience h1{margin:3px 0 6px;}
+  #main .experience h2{margin-bottom:6px;}
+  #main .experience p,#main .experience li{margin-block:5px;line-height:1.5;}
+
+  .de-phone .masthead:not(:has(.de-menu-open)) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;}
+  .de-phone .masthead:not(:has(.de-menu-open)) .brand{gap:4px;}
+  .de-phone .masthead:not(:has(.de-menu-open)) .brand-emblem{width:28px;height:28px;flex:none;}
+
+  .de-phone .masthead:not(:has(.de-menu-open)) nav{width:auto;}
 }

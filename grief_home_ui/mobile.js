@@ -12,14 +12,14 @@ function openGriefWorkspace(){
   changeTab('today');
   const first=$('page').querySelector('h2');
   if(first){first.tabIndex=-1;first.focus({preventScroll:true});}
-  window.scrollTo(0,0);
+  (document.documentElement.hasAttribute("data-owner-four-originals") ? document.body : window).scrollTo(0,0);
 }
 approvedGriefHome.hidden=isGriefWorkspaceUrl();
 addEventListener('popstate',()=>{
   if(!isGriefWorkspaceUrl()){
     closeSheet();
     approvedGriefHome.hidden=false;
-    window.scrollTo(0,0);
+    (document.documentElement.hasAttribute("data-owner-four-originals") ? document.body : window).scrollTo(0,0);
     return;
   }
   approvedGriefHome.hidden=true;
