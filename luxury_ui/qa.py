@@ -130,7 +130,7 @@ def main():
                     assert other.get("/api/member-account/preferences").json()["global_theme"]=="botanical"
                     for path in ("/grief-hub","/dv-hub/"):
                         html=client.get(path)
-                        assert html.status_code==200 and 'data-aneira-theme="protected"' in html.text,path
+                        assert html.status_code==200 and 'data-aneira-mode="specialized"' in html.text and f'data-aneira-theme="{theme}"' in html.text, path
                 report["checks"]["theme_roundtrip_cross_device_and_member_isolation"]=True
             # Exercise actual parameterized goal destinations with synthetic
             # approved records using the existing test plan. External provider
