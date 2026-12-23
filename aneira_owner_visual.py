@@ -189,10 +189,10 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
             b'<meta name="theme-color" content="' + THEMES[chosen]["edge"].encode("ascii") + b'">')
     head = re.sub(rb'(<head\b[^>]*>)', lambda m:m.group(1)+meta, head, count=1, flags=re.I)
     head += b'<link rel="stylesheet" href="/static/luxury/fonts.css">'
-    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-root-contract">'
+    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-owner-390-contract">'
     if family:
-        head += b'<script defer src="/static/luxury/universal.js?v=20261223-root-contract"></script>'
-    head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-root-contract"></script>'
+        head += b'<script defer src="/static/luxury/universal.js?v=20261223-owner-390-contract"></script>'
+    head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-owner-390-contract"></script>'
     # Owner-specific decorative dashboard CSS is appended below the head
     # by its older renderer. Retire that unlayered competing presentation.
     remainder = body[end.start():]
