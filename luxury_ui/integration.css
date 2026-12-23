@@ -820,3 +820,33 @@ html[data-aneira-luxury][data-aneira-surface="landing"] :is(.plan,.plan-card,.pr
  color:var(--an-reference-ink)!important;text-shadow:none!important;
 }
 html[data-aneira-luxury][data-aneira-surface="landing"] :is(.plan,.plan-card,.pricing-card) a[href*="create-account"]{color:var(--an-reference-ink)!important}
+
+
+/* Public signup: compact only the existing plan and input form. Long
+   marketing, terms and privacy documents retain their natural reading flow. */
+@media screen and (max-width:709px) and (orientation:portrait){
+ html[data-aneira-luxury][data-aneira-mode="public"]:has(#join) main {
+   width:min(100%,490px)!important;padding:7px 8px 10px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"]:has(#join) main>h1 {
+   margin:0 0 8px!important;font-size:clamp(25px,7vw,35px)!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join fieldset {
+   margin:0 0 8px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join .plans {
+   gap:5px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join .choice {
+   min-height:56px!important;padding:5px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join .entry+.entry {
+   margin-top:6px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join .entry label {
+   margin:0 0 3px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join #submit {
+   margin-top:9px!important;
+ }
+}
