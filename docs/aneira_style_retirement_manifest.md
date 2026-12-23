@@ -62,3 +62,6 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 ## Retired obsolete member-home CSS transports at the source boundary
 - Owner native home alone no longer loads `/dashboard/member_home.css`, `/dashboard/dashboard.css`, or `/rumination-assets/dashboard-card.css`; these legacy sheets competed with the authorized component tokens, white affirmation surface and original footer art.
 - The live member-home controller scripts, affirmative content ID, Daily Check-In streak ID, functional API and profile persistence remain unchanged. All three stylesheets continue to exist for unrelated screens where applicable.
+
+## Fixed malformed owner-native stylesheet parser block
+- Closed the `.mh-owner-home` selector's previously missing `}` after `container-type:inline-size`; the malformed block was swallowing subsequent CSS rules, including important visual geometry. Preserved exact numerical tokens and native event handlers.

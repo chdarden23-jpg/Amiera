@@ -31,7 +31,7 @@ html[data-owner-four-originals="20261223"] [data-an-role="divider"]{height:2px;b
 html[data-owner-four-originals="20261223"] :is([hidden],[data-an-retired]){display:none!important}
 html[data-owner-four-originals="20261223"] :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--an-ink);outline-offset:2px}
 html[data-owner-four-originals="20261223"] :is([aria-pressed=true],[aria-selected=true],button.active){outline:2px solid var(--an-gold);outline-offset:-3px}
-html[data-owner-four-originals="20261223"] .mh-owner-home{position:static;inset:auto;transform:none;width:100%;height:auto;min-height:0;max-width:none;display:flex;flex:1 0 auto;flex-direction:column;overflow:visible;margin:0;padding:0;background:var(--an-canvas);border:0;box-shadow:none;container-type:inline-size
+html[data-owner-four-originals="20261223"] .mh-owner-home{position:static;inset:auto;transform:none;width:100%;height:auto;min-height:0;max-width:none;display:flex;flex:1 0 auto;flex-direction:column;overflow:visible;margin:0;padding:0;background:var(--an-canvas);border:0;box-shadow:none;container-type:inline-size}
 html[data-owner-four-originals="20261223"]:has(.mh-owner-home):not([data-aneira-account-view]) .am-shell{position:static;inset:auto;height:auto;min-height:0;flex:1 0 auto;display:flex;flex-direction:column;width:100%;overflow:visible;background:transparent;border:0;box-shadow:none;padding:0}
 html[data-owner-four-originals="20261223"]:has(.mh-owner-home):not([data-aneira-account-view]) :is(.am-topbar,.am-lower-master,.am-account-nav){display:none}
 html[data-owner-four-originals="20261223"] .oh-native-main{display:flex;flex:1 1 auto;flex-direction:column;justify-content:space-evenly;gap:var(--an-gap);min-width:0;padding:var(--an-gap) 0}

@@ -177,3 +177,10 @@ def test_owner_native_home_retired_dashboard_stylesheet_sources():
     assert b'/rumination-assets/dashboard-card.css' not in out
     assert b'id="am-affirmation"' in out
     assert b'id="am-checkin-streak-count"' in out
+
+
+def test_owner_native_css_balanced_blocks_and_independent_home_container():
+    from pathlib import Path
+    css=Path("luxury_ui/owner-native.css").read_text()
+    assert css.count("{")==css.count("}")
+    assert "container-type:inline-size}\\nhtml[data-owner-four-originals=" in css
