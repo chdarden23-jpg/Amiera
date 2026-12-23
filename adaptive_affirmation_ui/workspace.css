@@ -19,7 +19,7 @@
 #adaptive-workspace .ap-grid{display:grid;grid-template-columns:1.14fr .86fr;gap:16px;align-items:stretch;}
 #adaptive-workspace .ap-paper{padding:clamp(15px,3vw,25px);min-width:0;}
 #adaptive-workspace .ap-paper label:not(.ap-check){display:block;margin:13px 0 6px;}
-#adaptive-workspace .ap-paper :is(input:not([type=checkbox]):not([type=range]),select,textarea){width:100%;border:1px solid #DCC696A3;border-radius:11px;min-height:45px;padding:9px 12px;color:#FDF6E9;font:400 15px/1.35 var(--ap-ui);background:linear-gradient(140deg,#143C36F0,#27493FE8);outline-offset:3px;}
+#adaptive-workspace .ap-paper :is(input:not([type=checkbox]):not([type=range]),select,textarea){width:100%;border:var(--an-rim) solid transparent;border-radius:11px;min-height:45px;padding:9px 12px;color:var(--an-ink);font:400 15px/1.35 var(--ap-ui);background:var(--an-paper) padding-box,var(--an-metal) border-box;outline-offset:3px;}
 
 
 #adaptive-workspace .ap-paper :is(input[type=range],input[type=checkbox]){accent-color:var(--an-ink);}

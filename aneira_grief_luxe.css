@@ -65,7 +65,7 @@ html[data-aneira-layout="dashboard-grief-hub"] .reader-text{max-width:64ch;margi
 html[data-aneira-layout="dashboard-grief-hub"] .reader-text p{margin:0 0 1em;}
 html[data-aneira-layout="dashboard-grief-hub"] .field{display:block;margin:0 0 14px;min-width:0;}
 html[data-aneira-layout="dashboard-grief-hub"] :is(.field span,.question label){line-height:1.35;}
-html[data-aneira-layout="dashboard-grief-hub"] :is(.field input:not([type=checkbox]),.field textarea,.field select,.question select){width:100%;min-width:0;max-width:100%;min-height:44px;border:1px solid #b68153;border-radius:11px;padding:10px 12px;font:16px/1.35 var(--grief-serif);color:var(--grief-ink);background:linear-gradient(#fffdf6,#fdf1e4);box-shadow:inset 0 2px 4px #935b3f16;}
+html[data-aneira-layout="dashboard-grief-hub"] :is(.field input:not([type=checkbox]),.field textarea,.field select,.question select){width:100%;min-width:0;max-width:100%;min-height:44px;border:var(--an-rim) solid transparent;border-radius:11px;padding:10px 12px;font:16px/1.35 var(--grief-serif);color:var(--grief-ink);background:var(--an-paper) padding-box,var(--an-metal) border-box;box-shadow:var(--an-frame-shadow);}
 html[data-aneira-layout="dashboard-grief-hub"] .field textarea{min-height:110px;resize:vertical;}
 html[data-aneira-layout="dashboard-grief-hub"] input[type=checkbox]{accent-color:var(--an-ink);width:19px;height:19px;vertical-align:middle;}
 html[data-aneira-layout="dashboard-grief-hub"] :is(.hint,.status){overflow-wrap:break-word;}
@@ -110,7 +110,7 @@ html[data-aneira-layout="dashboard-grief-hub"] body .panel{-webkit-backdrop-filt
 
 
 
-html[data-aneira-layout="dashboard-grief-hub"] :is(.field input:not([type=checkbox]),.field textarea,.field select,.question select){background:radial-gradient(ellipse at 7% -32%,#fffef9,transparent 70%),linear-gradient(145deg,#fffdf3,#f8dfd2);box-shadow:inset 0 2px 6px #915b4229,inset 0 -1px #fff9e7;}
+html[data-aneira-layout="dashboard-grief-hub"] :is(.field input:not([type=checkbox]),.field textarea,.field select,.question select){background:var(--an-paper) padding-box,var(--an-metal) border-box;box-shadow:var(--an-frame-shadow);}
 
 
 /* Phone mode is a single app viewport, not a tall document.

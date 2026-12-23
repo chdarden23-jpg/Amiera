@@ -185,7 +185,7 @@ body.aai-match.studio-live .studio-planner-head h2{margin:0;min-width:0;overflow
 body.aai-match.studio-live .studio-planner-head button{flex:0 0 auto;}
 body.aai-match.studio-live .studio-planner-intro{margin:5px 0 17px;}
 body.aai-match.studio-live .studio-planner-dialog label:not(.studio-planner-opt):not(.studio-plan-link){display:grid;gap:5px;margin:0 0 13px;}
-body.aai-match.studio-live .studio-planner-dialog textarea,body.aai-match.studio-live .studio-planner-dialog input:not([type=checkbox]),body.aai-match.studio-live .studio-planner-dialog select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;border:1px solid #b98b8c;border-radius:12px;background:#fffaf1;color:#451a39;padding:11px;font:15px/1.4 Georgia,serif;}
+body.aai-match.studio-live .studio-planner-dialog textarea,body.aai-match.studio-live .studio-planner-dialog input:not([type=checkbox]),body.aai-match.studio-live .studio-planner-dialog select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;border:var(--an-rim) solid transparent;border-radius:12px;background:var(--an-paper) padding-box,var(--an-metal) border-box;color:var(--an-ink);padding:11px;font:15px/1.4 Georgia,serif;}
 body.aai-match.studio-live .studio-planner-dialog textarea{resize:vertical;}
 body.aai-match.studio-live .studio-plan-pair{display:grid;grid-template-columns:1fr 1fr;gap:11px;min-width:0;}
 body.aai-match.studio-live .studio-planner-dialog .studio-planner-opt{display:flex;align-items:flex-start;gap:10px;margin:7px 0;}

@@ -27,7 +27,7 @@ html:has(.am-body) body.am-body{margin:0!important;padding:0!important;min-heigh
    translucent teal inset; no replacement text can bleed below a pill. */
 .am-choice[aria-pressed="true"]:not([data-neutral])::before{position:absolute;inset:2px 2px 3px;pointer-events:none;}
 
-.am-input{padding:0 2.1cqw;caret-color:#15394a;}
+.am-input{padding:0 2.1cqw;caret-color:var(--an-ink);}
 .am-input::placeholder{opacity:1;}
 
 
@@ -102,7 +102,7 @@ html:has(#am-machine[data-state="5"]){--am-bottom:calc(max(5px,var(--am-inset-bo
 }
 
 @media print{
-  #print-root[data-machine-deck]{padding:0!important;margin:0!important;color:#261326}
+  #print-root[data-machine-deck]{padding:0!important;margin:0!important;color:var(--an-ink,#36112F)}
   #print-root[data-machine-deck] .am-print-page{
     box-sizing:border-box;display:grid;place-items:center;width:8.5in;min-height:10in;
     padding:.45in;break-inside:avoid;break-after:page;page-break-inside:avoid;page-break-after:always;
@@ -116,6 +116,6 @@ html:has(#am-machine[data-state="5"]){--am-bottom:calc(max(5px,var(--am-inset-bo
     position:absolute;display:grid;place-items:center;margin:0;
     font:italic 700 var(--am-print-size,20pt)/1.12 Georgia,serif;
     -webkit-text-size-adjust:none;text-size-adjust:none;
-    color:#261326;text-align:center;overflow-wrap:anywhere;text-wrap:balance;
+    color:var(--an-ink,#36112F);text-align:center;overflow-wrap:anywhere;text-wrap:balance;
   }
 }

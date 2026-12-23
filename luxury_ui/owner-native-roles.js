@@ -9,7 +9,7 @@
   };
   const rules=[
     ["#an-universal-header","header"],["#an-universal-footer","footer"],
-    ["main nav:not(.an-frame-navigation) a:not([role=tab]),.tool-nav a,.tabs a,.actions a:not(.primary),a[role=button],.header-actions a,.chapter-row,.download-row,.continue,.trigger-bar,.tool-card a,.card a.cta,.hub-nav a,.site-header a:not(.brand),#dc-change","secondary"],
+    ["main nav:not(.an-frame-navigation) a:not([role=tab]):not(.ac-card):not(.ot-hit):not(.dv-x-hotspot):not(.oh-hit),.tool-nav a,.tabs a,.actions a:not(.primary),a[role=button],.header-actions a,.chapter-row,.download-row,.continue,.trigger-bar,.tool-card a,.card a.cta,.hub-nav a,.site-header a:not(.brand),#dc-change","secondary"],
     ["body>.account,body>main,body>.shell,body>.site,body>.layout,body>#ot-area,body>.am-shell","main"],
     [".account h1","page-title"],[".account .directory,.account .sections>details","card"],
     [".account .panel,.account .reminder","nested"],[".account summary strong,.account h2","component-title"],

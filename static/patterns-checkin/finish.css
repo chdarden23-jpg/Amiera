@@ -42,13 +42,13 @@
 }
 
 @media print {
- html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe {background:white!important;color:#38102e!important}
+ html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe {background:white!important;color:var(--an-ink)}
  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main {max-width:none;width:100%;padding:0;}
  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main::before,
  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main::after {display:none!important}
  html[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(.report-section,.metric-box,.analysis-card){
-  background:#fff8f5!important;color:#38102e!important;box-shadow:none!important;
-  border:1px solid #aa758e!important;backdrop-filter:none!important;
+  background:var(--an-paper) padding-box,var(--an-metal) border-box;color:var(--an-ink);box-shadow:none!important;
+  border:var(--an-rim) solid transparent;backdrop-filter:none!important;
  }
 }
 

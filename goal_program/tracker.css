@@ -35,6 +35,6 @@ dialog{width:min(94vw,585px);max-height:91svh;overflow:auto;padding:16px;}
 dialog header{margin-bottom:8px;}
 label{display:grid;gap:4px;margin:0 0 8px;}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-input:not([type=checkbox]),select,textarea{padding:7px 9px;width:100%;min-width:0;color:#37152f;background:#fff7ed;border:1px solid #c8979e;border-radius:9px;}
+input:not([type=checkbox]),select,textarea{padding:7px 9px;width:100%;min-width:0;color:var(--an-ink);background:var(--an-paper) padding-box,var(--an-metal) border-box;border:var(--an-rim) solid transparent;border-radius:9px;}
 fieldset{margin:0 0 12px;}fieldset label{display:flex;gap:7px;align-items:center;}
 @media(max-width:400px){.panel{padding:11px;} main{padding-top:12px;} .actions button{padding:6px 9px;}}
