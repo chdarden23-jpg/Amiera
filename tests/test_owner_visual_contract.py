@@ -98,3 +98,11 @@ def test_rumination_menu_retirement_keeps_active_exercise_scope():
     assert 'body:has(#panel-shuffle:not([hidden])) {' in source
     assert 'html:has(body #panel-shuffle:not([hidden]))' in source
     assert 'exercise_source.count(old_body) == 2' in source
+
+
+def test_my_current_goals_mobile_canvas_has_no_fixed_burgundy():
+    from pathlib import Path
+    css=Path("achievement_center_ui/locked-goals.css").read_text()
+    assert "#3D071B" not in css
+    assert "linear-gradient(var(--an-edge) 0%,var(--an-edge) 10%" in css
+    assert "my-current-goals-edge.png" in css

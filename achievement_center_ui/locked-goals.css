@@ -40,7 +40,7 @@ body.ac-locked-goals .lg-stage{font-family:ACGaramond,ANEIRAGaramond,Garamond,Ge
 .lg-stage .lg-field[data-overflow=true]{align-items:flex-start;overflow:auto;scrollbar-width:thin}
 body.ac-locked-goals #page-status:empty{display:none!important}
 @media(max-width:649px){
- body.ac-locked-goals{min-height:100dvh;background:linear-gradient(#3D071B 0%,#3D071B 10%,#efb8b4 10%,#efb8b4 100%)!important}
+ body.ac-locked-goals{min-height:100dvh;background:linear-gradient(var(--an-edge) 0%,var(--an-edge) 10%,#efb8b4 10%,#efb8b4 100%)}
  body.ac-locked-goals .achievement-shell{width:100%;max-width:none!important;overflow:hidden!important}
  body.ac-locked-goals #destination{padding-bottom:env(safe-area-inset-bottom,0px)!important}
  body.ac-locked-goals .lg-stage{margin-bottom:0}
@@ -83,7 +83,7 @@ body.ac-locked-goals .lg-stage.lg-fluid{width:100%;aspect-ratio:auto;min-height:
 .lg-fluid .lg-empty-card{flex:1;display:grid;place-items:center;text-align:center;justify-content:initial}
 .lg-fluid .lg-empty-message{font:600 clamp(19px,4.8cqw,34px)/1.2 ACGaramond,Georgia,serif;margin:0}
 @media(max-width:649px){
- body.ac-locked-goals{height:100dvh;overflow:hidden;background:#3D071B!important}
+ body.ac-locked-goals{height:100dvh;overflow:hidden;background:var(--an-edge)}
  body.ac-locked-goals .achievement-shell,body.ac-locked-goals #destination,body.ac-locked-goals #page-content{height:100%;min-height:0!important;overflow:hidden!important}
  body.ac-locked-goals #destination{display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)!important}
  body.ac-locked-goals #page-content{flex:1 1 0;overflow-y:auto!important;overscroll-behavior:contain}
