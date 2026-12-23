@@ -32,7 +32,7 @@ def build_css():
   --an-affirm-paper: {gradient([GOLD[0],GOLD[1],GOLD[2],GOLD[0]])};
   --an-highlight: {GOLD[0]};
   --an-gold: #B68A48;
-  --an-display: "Playfair Display", serif;
+  --an-display: "Cormorant Garamond", Georgia, serif;
   --an-ui: "Inter", sans-serif;
   --an-header-h: 44px; --an-margin: 8px; --an-gutter: 6px;
   --an-gap: 8px; --an-pad: 10px; --an-cartouche-h: 24px;
@@ -43,7 +43,7 @@ def build_css():
   color-scheme: light;
 }}''']
     for name, t in THEMES.items():
-        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'brand':gradient(t['accent']),'cta':gradient(t['action']), 'owner-foot':f'url("/static/member-home/owner-home/{name}.jpg")'}
+        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'brand':gradient(t['accent']),'cta':gradient(t['action'])}
         parts.append(f'{SCOPE}[data-aneira-theme="{name}"] {{\n' + '\n'.join(f'  --an-{k}: {v};' for k,v in props.items())+'\n}')
     # Map these explicit presentation roles onto existing native elements. No global selectors.
     rules = {

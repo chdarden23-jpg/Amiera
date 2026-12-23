@@ -68,7 +68,6 @@ def _markup(affirmation,streak):
         '<main class="oh-native-main" data-an-role="main">'
         '<h1 data-an-role="welcome">Welcome Back</h1>'
         '<p class="oh-welcome-caption">Your Daily Toolkit for Clarity, Focus &amp; Progress</p>'
-        '<div data-an-role="divider" aria-hidden="true"></div>'
         '<section class="oh-checkin" data-an-role="card" aria-label="Daily Check-In">'
         '<h2 data-an-role="cartouche">Daily Check-In</h2>'
         '<a class="oh-hit" href="/dashboard/daily-check-in" data-an-role="primary">Check In Now</a>'
@@ -83,7 +82,7 @@ def _markup(affirmation,streak):
         '<h2 data-an-role="cartouche">My Tools</h2>'
         '<div class="oh-favorites" data-an-role="favorites">'+''.join(slots)+'</div>'
         '<button class="oh-hit oh-all" type="button" data-an-role="primary" aria-label="All Tools">All Tools</button>'
-        '</main><footer class="oh-native-footer" data-an-role="footer" aria-label="ANEIRA"></footer></div>')
+        '</main></div>')
 
 class ShortcutInput(BaseModel):
     slots: list[str | None] = Field(min_length=4,max_length=4)
@@ -101,23 +100,9 @@ def clean_slots(values):
 
 def install_owner_home(runtime, root):
     target = Path(root)/'static'/'member-home'/'owner-home'
-    copytree(ROOT,target,dirs_exist_ok=True)
-    # Publish theme artwork and live-field overlays in one bulk repository tree.
-    # The selected original JPEG and the derived live-field masks restore byte-for-byte.
-    packed=json.loads(Path(__file__).with_name('aneira_owner_home_assets.json').read_text())
-    expected={f'{theme}.jpg' for theme in ('amethyst','botanical','charcoal')} | {f'{theme}-{part}.png' for theme in ('amethyst','botanical','charcoal') for part in ('affirmation','streak','slot-1','slot-2','slot-3','slot-4')}
-    if set(packed)!=expected:raise RuntimeError('Homepage artwork manifest incomplete')
-    for name,asset in packed.items():
-        if Path(name).name!=name or not name.endswith(('.png','.jpg')):
-            raise RuntimeError('Invalid homepage asset name')
-        data=base64.b64decode(asset['base64'],validate=True)
-        if hashlib.sha256(data).hexdigest()!=asset['sha256'] or (name=='amethyst.jpg' and hashlib.sha256(data).hexdigest()!=MASTER_HASH):
-            raise RuntimeError('Homepage theme asset digest mismatch')
-        (target/name).write_bytes(data)
-    from aneira_authorized_palette import burgundy_derivative
-    for source in target.glob('amethyst*'):
-        if source.suffix.lower() in ('.jpg', '.png', '.webp'):
-            burgundy_derivative(source, source.with_name(source.name.replace('amethyst','burgundy',1)))
+    target.mkdir(parents=True,exist_ok=True)
+    from shutil import copy2
+    copy2(ROOT / "home.js", target / "home.js")
     page = Path(root)/'dashboard'/'index.html'
     html = page.read_text(encoding='utf8')
     if MARKER not in html:

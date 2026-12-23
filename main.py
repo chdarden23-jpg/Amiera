@@ -239,6 +239,8 @@ def _start_aneira():
     install_owner_checkin(root)
     from aneira_owner_tools import install_owner_tools
     install_owner_tools(mod, root)
+    from aneira_owner_visual import retire_internal_sources
+    retire_internal_sources(root, _vault_stage)
     from aneira_public_home_approved import install_public_home
     install_public_home(root)
     return mod.app

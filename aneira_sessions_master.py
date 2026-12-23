@@ -13,7 +13,7 @@ def install_sessions_master(root: Path) -> None:
     dest=root/'sessions_master_visual'
     dest.mkdir(exist_ok=True)
     for f in assets.iterdir():
-        if f.suffix in ('.webp','.jpg','.css','.js'):
+        if f.suffix in ('.css','.js'):
             copyfile(f,dest/f.name)
     # Keep the native renderer, history controls, and voice implementation. Mount
     # the new visual controls alongside them, using the same existing IDs and handlers.

@@ -123,28 +123,6 @@ def install_dv_exact_artwork(root):
     install_education_phone(root)
     from aneira_dv_emotional_mobile import install_emotions_mobile
     install_emotions_mobile(root)
-    hub_dir = Path(root) / "dv-hub"
-    page = hub_dir / "index.html"
-    markup = page.read_text(encoding="utf-8")
-    if 'id="dv-approved-mobile"' in markup:
-        return
-    if markup.count("</head>") != 1 or markup.count("<body>") != 1:
-        raise RuntimeError("DV page structure changed; refusing to replace the original markup")
-    source = (SOURCE / "approved.png").read_bytes()
-    if (sha256(source).hexdigest() != DIGEST or source[:8] != b"\x89PNG\r\n\x1a\n"
-            or struct.unpack(">II", source[16:24]) != (WIDTH, HEIGHT)):
-        raise RuntimeError("Owner-approved DV artwork did not match the original")
-    (hub_dir / "approved-mobile.png").write_bytes(source)
-    stylesheet = (SOURCE / "mobile.css").read_bytes()
-    version = sha256(stylesheet).hexdigest()[:12]
-    (hub_dir / "approved-mobile.css").write_bytes(stylesheet)
-    hotspots = "".join(_zone(*item) for item in ZONES)
-    panel = ('<section id="dv-approved-mobile" aria-label="Domestic Violence Hub">'
-             '<nav class="dv-x-nav" aria-label="Domestic Violence Hub navigation">'
-             '<a href="/dashboard/">Home</a><a href="/my-account">My Account</a>' + EXIT + '</nav>'
-             '<main class="dv-x-workspace"><div class="dv-x-art" aria-label="Domestic Violence Hub tools">'
-             '<img src="/dv-hub/approved-mobile.png" width="709" height="1536" alt="" '
-             'decoding="sync" fetchpriority="high">' + hotspots + '</div></main></section>')
-    markup = markup.replace("</head>",
-        f'<link rel="stylesheet" href="/dv-hub/approved-mobile.css?v={version}"></head>', 1)
-    page.write_text(markup.replace("<body>", "<body>" + panel, 1), encoding="utf-8")
+    # The canonical native hub already retains every destination and Quick Exit.
+    # Do not install a competing image-only mobile document.
+    return

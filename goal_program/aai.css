@@ -1,182 +1,80 @@
 /* ANEIRA AAI: goal-only visual extension using current approved Daily Routines palette.
  * No selector touches the Daily Routines or Daily Check-In pages. No invented art/icons.
  */
-body.aai-match {
- --aai-plum:#64163e;--aai-cream:#fff7ed;--aai-gold:#d99d49;
- --aai-border:#d29a4d;--aai-rose:#f4c5c0;
- font-family:Georgia,"Times New Roman",serif;
- color:#58173b;
- background:radial-gradient(ellipse 90% 30% at 50% 46%,#fff7ed 0%,transparent 95%),
- linear-gradient(160deg,#f4c5c0,#ffebdd 31%,#fff2e6 70%,#ecb2bc);
-}
-body.aai-match main>header,body.aai-match main>header a {color:#64163e}
-body.aai-match h1 {text-align:center;color:#64163e;font-style:italic;font-weight:600}
-body.aai-match .top p,body.aai-match #status {color:#64163e}
-body.aai-match .panel {
- border:1px solid #d29a4d;
- background:radial-gradient(ellipse 70% 90% at 10% 0%,#fffdf9,transparent 93%),
- linear-gradient(150deg,#fff8ed,#fff0e4 58%,#f8d8c5);
- box-shadow:inset 0 0 0 2px #ffe8c6,inset 0 0 0 4px #ce974e50,
- 0 2px 7px #9b455248,0 0 6px #f6c37b;
- color:#58173b;
-}
-body.aai-match button {border-color:#d99d49;color:#64163e}
-body.aai-match nav button[aria-pressed=true],body.aai-match .gold {
- border:1px solid #d99d49;background:linear-gradient(#ffe8b8,#eeb858 34%,#d89937 68%,#b47422);
- color:#451334;box-shadow:inset 0 1px #fff4da,0 2px 5px #7c31514d;
-}
-body.aai-match .strip .gold{background:linear-gradient(#ffe8b8,#d89937)}
-body.aai-match .strip .ivory_plum{background:#f7d8d3;border-color:#a6596d}
-body.aai-match .strip span{background:#69465e}
-body.aai-match dialog {background:linear-gradient(155deg,#fff8ed,#fff0e4 58%,#f8d8c5);border-color:#d29a4d}
-body.aai-match #aai-today {margin:12px 0 13px;padding:8px 1px;color:#64163e}
-body.aai-match #aai-today:empty {display:none}
-body.aai-match .aai-subhead {font:italic 600 clamp(16px,3.8vw,22px)/1.2 Georgia,serif;color:#64163e}
-body.aai-match .aai-muted {font:400 12px/1.4 Georgia,serif;color:#6c3654}
-body.aai-match .aai-focus-list {padding-left:24px;margin:8px 0}
-body.aai-match .aai-focus-list li {margin:7px 0}
-body.aai-match .aai-focus-list li span {font-size:12px;color:#7d3e62}
-body.aai-match .aai-goal {border-top:1px solid #d5a665;padding:11px 0 5px}
-body.aai-match .aai-goal:first-of-type {border-top:0}
-body.aai-match .aai-goal h3 {font:italic 600 clamp(18px,4.4vw,25px)/1.1 Georgia,serif;color:#64163e}
-body.aai-match .aai-subdetails {border-top:1px solid #e1c6a0;padding:8px 0}
-body.aai-match .aai-subdetails>summary {font:600 14px Georgia,serif;color:#64163e}
-body.aai-match .aai-form {display:grid;gap:8px;margin:10px 0}
-body.aai-match .aai-form label {font:600 13px Georgia,serif;display:grid;gap:5px}
-body.aai-match .aai-form label[hidden] {display:none}
-body.aai-match .aai-form input,body.aai-match .aai-form select {
- width:100%;min-height:40px;background:#fffaf1;color:#64163e;border:1px solid #b97836;border-radius:11px;padding:8px;
-}
-body.aai-match .aai-form button {justify-self:start}
-body.aai-match .aai-proposal {padding:8px 0}
-body.aai-match .aai-buttons {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-body.aai-match .aai-timeform {display:flex;gap:12px;align-items:end;flex-wrap:wrap}
-body.aai-match .aai-timeform label {flex:1;font:600 13px Georgia,serif}
-body.aai-match .aai-timeform input {width:100%;max-width:180px;display:block;min-height:40px}
-body.aai-match #aai-message {color:#64163e;margin:8px 0}
+
+
+body.aai-match h1 {text-align:center;}
+
+
+
+
+
+
+
+
+body.aai-match #aai-today {margin:12px 0 13px;padding:8px 1px;}
+body.aai-match #aai-today:empty {display:none;}
+
+
+body.aai-match .aai-focus-list {padding-left:24px;margin:8px 0;}
+body.aai-match .aai-focus-list li {margin:7px 0;}
+
+body.aai-match .aai-goal {padding:11px 0 5px;}
+
+
+body.aai-match .aai-subdetails {padding:8px 0;}
+
+body.aai-match .aai-form {display:grid;gap:8px;margin:10px 0;}
+body.aai-match .aai-form label {display:grid;gap:5px;}
+body.aai-match .aai-form label[hidden] {display:none;}
+body.aai-match .aai-form input,body.aai-match .aai-form select {width:100%;min-height:40px;padding:8px;}
+body.aai-match .aai-form button {justify-self:start;}
+body.aai-match .aai-proposal {padding:8px 0;}
+body.aai-match .aai-buttons {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+body.aai-match .aai-timeform {display:flex;gap:12px;align-items:end;flex-wrap:wrap;}
+body.aai-match .aai-timeform label {flex:1;}
+body.aai-match .aai-timeform input {width:100%;max-width:180px;display:block;min-height:40px;}
+body.aai-match #aai-message {margin:8px 0;}
 @media(max-width:400px) {
- body.aai-match #aai-content {font-size:13px}
- body.aai-match .aai-timeform button {padding:8px}
- body.aai-match .aai-focus-list li {font-size:13px}
+
+ body.aai-match .aai-timeform button {padding:8px;}
+
 }
 
 /* Exact owner-approved Routines artwork is served unaltered from ANEIRA's
    original aneira_routines_design_assets archive. This skin applies ONLY
    to the Goals view; Daily Routines and Check-In remain pixel-unchanged. */
-body.aai-match {
-  margin:0;
-  min-height:100dvh;
-  padding:0;
-  overflow-x:hidden;
-}
-body.aai-match .aai-approved-banner {
-  position:relative;
-  width:100%;
-  height:clamp(79px,14.5vw,118px);
-  background:url('/goals/approved-art/banner') center/100% 100% no-repeat,
-    linear-gradient(115deg,#7c1241,#5d0a35 50%,#7c1241);
-}
-body.aai-match .aai-home-button {
-  position:absolute;z-index:2;top:50%;left:clamp(10px,2.8vw,20px);
-  transform:translateY(-50%);
-  display:grid;place-items:center;
-  min-height:46px;min-width:74px;
-  padding:8px 13px;
-  border:2px solid #e2b76f;border-radius:999px;
-  background:linear-gradient(145deg,#64113b,#410a2e);
-  color:#fff5e5;text-decoration:none;
-  box-shadow:0 2px 7px #40051d88;
-  font:600 clamp(15px,3.4vw,23px)/1.2 Georgia,serif;
-}
-body.aai-match main {
-  width:min(100%,760px);padding:9px 11px 15px;
-}
-body.aai-match main>header {display:none}
-body.aai-match h1 {
-  font:italic 600 clamp(23px,5.4vw,38px)/1.08 Georgia,serif;
-  letter-spacing:-.02em;
-  margin:8px auto 12px;
-}
-body.aai-match .aai-progress-hero {
-  min-height:124px;
-  display:grid;grid-template-columns:minmax(102px,.29fr) minmax(0,1fr);
-  align-items:center;gap:11px;
-  border:2px solid #d5a158;border-radius:25px;
-  background:linear-gradient(145deg,#fffdf8,#fff0e5 60%,#fbe5d9);
-  box-shadow:inset 0 0 0 2px #ffe6bf,inset 0 0 0 5px #c38e5033,
-             0 3px 8px #a54b6570,0 0 7px #fff5ce;
-  padding:8px 14px 8px 9px;
-}
-body.aai-match .aai-original-lotus {
-  width:100%;height:106px;object-fit:contain;
-  border-right:1px solid #c49561;
-  padding-right:8px;
-}
-body.aai-match .aai-progress-copy {text-align:center;min-width:0}
-body.aai-match .aai-progress-copy h2 {
-  color:#64163e;font:italic 600 clamp(20px,4.6vw,33px)/1.05 Georgia,serif;
-  margin:0 0 6px;
-}
-body.aai-match .aai-progress-copy p {
-  font:600 clamp(13px,3.1vw,18px)/1.2 Georgia,serif;
-  color:#64163e;white-space:normal;
-}
-body.aai-match .aai-progress-track {
-  margin-top:8px;height:12px;overflow:hidden;border:1px solid #bc7e35;
-  border-radius:999px;
-  background:linear-gradient(#fff8ed,#f7e0ce);
-  box-shadow:inset 0 1px 5px #b5805540;
-}
-body.aai-match .aai-progress-track>div {
-  height:100%;width:0%;background:linear-gradient(#ffe8b8,#eeb858 34%,#d89937 68%,#b47422);
-  box-shadow:inset 0 1px #fff4da,0 0 6px #f8c772;
-  border-radius:inherit;
-  transition:width .2s ease;
-}
-body.aai-match .aai-integrated-navigation {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
-  margin:12px 0;
-}
-body.aai-match .aai-integrated-navigation>a {
-  display:grid;place-items:center;
-  min-height:70px;padding:10px 6px;
-  border:2px solid #d99d49;border-radius:20px;
-  background:linear-gradient(170deg,#b14c6b,#80163f 44%,#4f0a30);
-  box-shadow:inset 0 1px #ffdfc8,0 2px 5px #80305266,0 0 0 2px #ffdfaa88;
-  color:#fff5e9;text-decoration:none;text-align:center;
-  font:500 clamp(14px,3.5vw,21px)/1.12 Georgia,serif;
-}
+body.aai-match {margin:0;min-height:100dvh;padding:0;overflow-x:hidden;}
+body.aai-match .aai-approved-banner {position:relative;width:100%;height:clamp(79px,14.5vw,118px);}
+body.aai-match .aai-home-button {position:absolute;z-index:2;top:50%;left:clamp(10px,2.8vw,20px);transform:translateY(-50%);display:grid;place-items:center;min-height:46px;min-width:74px;padding:8px 13px;}
+body.aai-match main {width:min(100%,760px);padding:9px 11px 15px;}
+body.aai-match main>header {display:none;}
+body.aai-match h1 {margin:8px auto 12px;}
+body.aai-match .aai-progress-hero {min-height:124px;display:grid;grid-template-columns:minmax(102px,.29fr) minmax(0,1fr);align-items:center;gap:11px;padding:8px 14px 8px 9px;}
+body.aai-match .aai-original-lotus {width:100%;height:106px;object-fit:contain;padding-right:8px;}
+body.aai-match .aai-progress-copy {text-align:center;min-width:0;}
+body.aai-match .aai-progress-copy h2 {margin:0 0 6px;}
+body.aai-match .aai-progress-copy p {white-space:normal;}
+body.aai-match .aai-progress-track {margin-top:8px;height:12px;overflow:hidden;}
+body.aai-match .aai-progress-track>div {height:100%;width:0%;transition:width .2s ease;}
+body.aai-match .aai-integrated-navigation {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;}
+body.aai-match .aai-integrated-navigation>a {display:grid;place-items:center;min-height:70px;padding:10px 6px;text-align:center;}
 body.aai-match .aai-integrated-navigation>a:focus-visible,
-body.aai-match .aai-home-button:focus-visible{outline:3px solid #522047;outline-offset:3px}
-body.aai-match .aai-approved-footer {
-  width:100%;height:clamp(55px,14vw,106px);
-  background:url('/goals/approved-art/footer') center/100% 100% no-repeat;
-}
-body.aai-match nav:not(.aai-integrated-navigation) {justify-content:center}
-body.aai-match nav:not(.aai-integrated-navigation) button {
-  padding:8px clamp(7px,2.5vw,15px);
-  border-radius:999px;background:linear-gradient(#fffaf1,#ffe7d8);
-  border:1px solid #d29a4d;box-shadow:0 2px 4px #99565244;
-}
-body.aai-match nav:not(.aai-integrated-navigation) button[aria-pressed=true] {
-  background:linear-gradient(170deg,#b14c6b,#80163f 44%,#4f0a30);
-  border-color:#d99d49;color:#fff4e8;
-}
-body.aai-match #goals .panel {border-radius:19px}
-body.aai-match #goals .panel h2 {color:#64163e}
-body.aai-match #goals .eyebrow {color:#884e6b}
-body.aai-match #aai-today {
-  border:1px solid #d5a158;
-  border-radius:20px;padding:12px;
-  background:linear-gradient(155deg,#fffaf3,#fbe5da);
-  box-shadow:0 2px 5px #ab54634b;
-}
-body.aai-match #patterns {margin-top:12px}
-body.aai-match .top {margin:11px 0 12px}
+body.aai-match .aai-home-button:focus-visible{outline:3px solid #522047;outline-offset:3px;}
+body.aai-match .aai-approved-footer {width:100%;height:clamp(55px,14vw,106px);}
+body.aai-match nav:not(.aai-integrated-navigation) {justify-content:center;}
+body.aai-match nav:not(.aai-integrated-navigation) button {padding:8px clamp(7px,2.5vw,15px);}
+
+
+
+
+body.aai-match #aai-today {padding:12px;}
+body.aai-match #patterns {margin-top:12px;}
+body.aai-match .top {margin:11px 0 12px;}
 @media (max-width:390px) {
-  body.aai-match .aai-progress-hero {gap:7px;padding:6px 9px;min-height:104px}
-  body.aai-match .aai-original-lotus {height:88px}
-  body.aai-match main {padding:7px 8px 10px}
-  body.aai-match .aai-approved-banner {height:78px}
-  body.aai-match .aai-integrated-navigation>a {min-height:59px}
+  body.aai-match .aai-progress-hero {gap:7px;padding:6px 9px;min-height:104px;}
+  body.aai-match .aai-original-lotus {height:88px;}
+  body.aai-match main {padding:7px 8px 10px;}
+  body.aai-match .aai-approved-banner {height:78px;}
+  body.aai-match .aai-integrated-navigation>a {min-height:59px;}
 }

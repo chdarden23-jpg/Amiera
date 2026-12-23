@@ -38,19 +38,6 @@ def install_routines_luxe(root: Path) -> None:
 
     css = (HERE / "aneira_routines_luxe.css").read_text(encoding="utf-8")
     js = (HERE / "aneira_routines_luxe.js").read_text(encoding="utf-8")
-    encoded_zip = (HERE / "aneira_routines_design_assets.base64.txt").read_text(encoding="ascii").strip()
-    with zipfile.ZipFile(io.BytesIO(base64.b64decode(encoded_zip, validate=True))) as archive:
-        for name in DESIGN_IMAGES:
-            filename = f"aneira_routine_{name}.webp"
-            if filename not in archive.namelist():
-                raise RuntimeError(f"Approved Daily Routines artwork missing: {name}")
-            data = archive.read(filename)
-            if not (data[:4] == b"RIFF" and data[8:12] == b"WEBP"):
-                raise RuntimeError(f"Approved Daily Routines artwork invalid: {name}")
-            url = "/dashboard/" + filename
-            if url not in css:
-                raise RuntimeError(f"Daily Routines design missing image reference: {name}")
-            css = css.replace(url, "data:image/webp;base64," + base64.b64encode(data).decode("ascii"))
     if '<script' in js.lower() or '</script' in js.lower():
         raise RuntimeError("Daily Routines design aborted: unexpected inline script sequence")
     title_old = "<title>Daily Routines | ANEIRA</title>"

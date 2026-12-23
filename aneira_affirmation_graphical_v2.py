@@ -18,14 +18,8 @@ LOG = logging.getLogger("aneira.affirmations.approved_graphics")
 def build_presentation(root: Path, source_root: Path | None = None):
     root = Path(root)
     source_root = Path(source_root) if source_root is not None else root
-    approved = verify(source_root)
     public = root / "static" / "affirmation-machine-v2"
     public.mkdir(parents=True, exist_ok=True)
-    for i, original in enumerate(approved, 1):
-        target = public / f"{i}.png"
-        if not target.exists() or sha256(target.read_bytes()).digest() != sha256(original.read_bytes()).digest():
-            copyfile(original, target)
-
     source = source_root / "affirmation_machine_ui"
     css = (source / "approved_v2.css").read_bytes()
     js = (source / "approved_v2.js").read_bytes()
@@ -72,7 +66,7 @@ def install_affirmation_machine_v2(root, app=None, verify_live=None, *, source_r
     temporary.write_text(page, encoding="utf-8")
     temporary.replace(path)
     (public / "release-ready.json").write_text(
-        json.dumps({"active": True, "source": "five owner-approved unmodified PNGs"}),
+        json.dumps({"active": True, "source": "native presentation"}),
         encoding="utf-8",
     )
     LOG.info("Owner-approved five-screen presentation activated; original intelligence retained")

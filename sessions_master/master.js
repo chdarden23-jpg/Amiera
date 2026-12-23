@@ -12,15 +12,9 @@
     gratitude:["Gratitude Journaling","Prompted Journaling","A meaningful gratitude prompt, selected for you."]
   };
   // The original hero and gold sweep are decorative sections, not a fixed poster.
-  const artUrl="/interactive-journaling/design/hub.jpg";
-  const hero=document.createElement("div");
-  hero.className="sm-hub-hero";
-  const art=document.createElement("img");
-  art.src=artUrl; art.alt=""; art.width=864; art.height=1536;
-  const headline=document.createElement("h1");
-  headline.className="sr"; headline.textContent="Sessions Hub · Interactive Journaling";
-  art.addEventListener("error",()=>{art.hidden=true;headline.classList.remove("sr")});
-  hero.append(headline,art);
+  const hero=document.createElement("div");hero.className="sm-hub-hero";
+  const headline=document.createElement("h1");headline.textContent="Sessions Hub · Interactive Journaling";
+  hero.append(headline);
   const intro=document.createElement("h2");
   intro.className="sm-hub-intro"; intro.textContent="Choose your journaling style";
   const cards=document.createElement("div");
@@ -37,9 +31,7 @@
     button.replaceChildren(title,tag,detail);
     cards.append(button);
   }
-  const finish=document.createElement("div");
-  finish.className="sm-hub-finish";finish.setAttribute("aria-hidden","true");
-  modeList.append(hero,intro,cards,finish);
+  modeList.append(hero,intro,cards);
   by("session").prepend(by("aneira-session-masters").content.cloneNode(true));
   const free=by("master-free"), prompted=by("master-prompted");
   const buttons=[...prompted.querySelectorAll("[data-sm-action]")];
@@ -235,7 +227,6 @@
     if(action==="hub"){showModeChoices();return}
     if(action==="history"){showHistoryPanel();return}
     if(action==="settings"){settings.open=!settings.open;button.setAttribute("aria-expanded",String(settings.open));return}
-    if(action==="portrait"){by("portrait-open").click();return}
     if(action==="free-new"){by("freestyle-new").click();return}
     if(action==="free-save"){by("complete").click();return}
     if(action==="prompt-new"){if(activeMode==="guided")freshGuided();else run(()=>startPrompt("gratitude"));return}

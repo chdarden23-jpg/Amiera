@@ -449,5 +449,5 @@ def install_luxury_presentation(app, storage, root):
     for part in ("header", "footer"):
         burgundy_derivative(frame / f"{part}-amethyst.webp", frame / f"{part}-burgundy.webp")
     from aneira_luxury_art import build_art
-    build_art(root, target)
+    build_art(root, target, public_only=True)
     app.add_middleware(LuxuryHTMLMiddleware, storage=storage)

@@ -35,7 +35,7 @@ def member_visual_document(path, body, page_mode, frame_family):
         return False
     # Existing route classifier and frame inventory define the known member
     # surface. Unknown legacy/admin documents are intentionally not guessed.
-    return page_mode(path, body) != "legacy" or frame_family(path, body) is not None or p == "/dashboard/all-tools"
+    return True
 
 
 # Source-level retirement transport for legacy member presentation only.
@@ -112,7 +112,7 @@ def _layer_internal_member_head(head):
         if not url.startswith(b"/") or url.startswith(b"//"):
             return tag
         if b"/static/owner-checkin/owner.css" in url or b"/static/checkin-master/" in url or b"/static/checkin-themes/" in url:
-            return tag  # Functional artwork and controls retain original cascade.
+            return b""  # Retire artwork-only transports; native controller supplies interaction.
         if b"/static/luxury/fonts.css" in url or b"/static/luxury/owner-visual-standard.css" in url:
             return tag
         if b'"' in url or b"<" in url or b">" in url:
@@ -183,7 +183,7 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
     head += b'<link rel="stylesheet" href="/static/luxury/fonts.css">'
     head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-owner-contract">'
     if family:
-        head += b'<script defer src="/static/luxury/universal.js?v=20261223-owner-contract"></script>'
+        head += b'<script defer src="/static/luxury/universal.js?v=20261223-native-navigation"></script>'
     head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-owner-contract"></script>'
     # Owner-specific decorative dashboard CSS is appended below the head
     # by its older renderer. Retire that unlayered competing presentation.
@@ -199,7 +199,8 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
         return framed.replace(
             b'<style data-an-css-order>@layer aneira-reset, aneira-legacy, aneira-tokens, aneira-owner-native, aneira-utilities;</style>', b"")
     remainder = _MEMBER_LINK.sub(layer_dashboard_decorative_link, remainder)
-    return _layer_internal_member_head(head) + remainder
+    head = _RETIRED_LINK.sub(b"",head)
+    return head + remainder
 
 def install_owner_visual(target):
     target = Path(target)
@@ -231,3 +232,93 @@ def install_owner_visual(target):
         elif new_body not in exercise_source:
             raise RuntimeError("Unexpected Rumination CSS; refusing unsafe replacement")
 
+
+# The embedded ANEIRA distribution is unpacked at startup. Retire presentation
+# declarations in those source documents before their routes serve them. This
+# is not an additional response middleware and never rewrites API or engine files.
+import tinycss2
+
+_VISUAL_PROPERTIES = re.compile(r'^(?:background(?:-.+)?|color|font(?:-.+)?|text-shadow|box-shadow|border(?:-.+)?|outline(?:-.+)?|text-decoration(?:-.+)?|filter|backdrop-filter|mask(?:-.+)?|-webkit-mask(?:-.+)?|-webkit-text-fill-color|-webkit-text-stroke(?:-.+)?|fill|stroke(?:-.+)?|letter-spacing)$',re.I)
+_GRAPHIC_SELECTOR = re.compile(r'(?:\bcanvas\b|\bsvg\b|chart|sparkline|histogram|meter-ring|progress-fill|progress-bar|ar-track|ar-fill|lg-live-track|lg-live-fill|visualizer|waveform|playhead|scrubber|seekbar|blackout|range|checkbox|radio|focus-visible|sr-only|visually-hidden)',re.I)
+_IMMERSIVE_SELECTOR = re.compile(r'(?:bubble|orb|lotus|breathe|breath-ring|scene|parallax|starfield|visual|shuffle-stage|hypnosis|acoustic|pulse|wave|ambient|progress|timer)',re.I)
+_RETIRED_LINK = re.compile(rb'<link\b[^>]*(?:/static/aneira_(?:desktop|responsive|theme_tokens)\.css|/static/theme\.css|/static/luxury/(?:master|art|integration|universal|royal_luxury_finish|plain)\.css)[^>]*>',re.I)
+
+
+def retire_css(css, *, immersive=False):
+    """Strip nonfunctional skin declarations; retain state, layout and media controls."""
+    def rules(items):
+        out=[]
+        for rule in items:
+            if rule.type in ('comment','whitespace'):
+                out.append(rule);continue
+            if rule.type=='at-rule':
+                if rule.lower_at_keyword=='layer' and rule.content is not None:
+                    out.extend(rules(tinycss2.parse_rule_list(rule.content,skip_comments=False,skip_whitespace=False)));continue
+                if rule.lower_at_keyword in ('font-face','keyframes','-webkit-keyframes'):
+                    if rule.lower_at_keyword!='font-face':out.append(rule)
+                    continue
+                if rule.lower_at_keyword=='import':continue
+                if rule.content is not None and rule.lower_at_keyword in ('media','supports','container'):
+                    if rule.lower_at_keyword=='media' and 'print' in tinycss2.serialize(rule.prelude).lower():out.append(rule);continue
+                    rule.content=tinycss2.parse_component_value_list(tinycss2.serialize(rules(tinycss2.parse_rule_list(rule.content))))
+                out.append(rule);continue
+            if rule.type!='qualified-rule':continue
+            selector=tinycss2.serialize(rule.prelude)
+            graphic=bool(_GRAPHIC_SELECTOR.search(selector) or (immersive and _IMMERSIVE_SELECTOR.search(selector)))
+            pseudo=bool(re.search(r'::?(?:before|after)\b',selector))
+            decl=[]
+            for d in tinycss2.parse_declaration_list(rule.content,skip_comments=True,skip_whitespace=True):
+                if d.type!='declaration':continue
+                prop=d.lower_name;value=tinycss2.serialize(d.value).strip()
+                if prop.startswith('--') and not prop.startswith('--an-'):
+                    # Retire decorative source tokens but preserve geometry and dependent functional state.
+                    if not graphic and re.search(r'#(?:[0-9a-f]{3,8})\b|(?:rgba?|hsla?|(?:linear|radial|conic)-gradient|url)\(',value,re.I):continue
+                if not graphic and (_VISUAL_PROPERTIES.match(prop) or (pseudo and prop=='content')):
+                    # Existing canonical contract tokens are not a legacy skin.
+                    if 'var(--an-' not in value:continue
+                    if 'url(' in value:continue
+                decl.append(d)
+            if decl:
+                rule.content=tinycss2.parse_component_value_list(tinycss2.serialize(decl));out.append(rule)
+        return out
+    return tinycss2.serialize(rules(tinycss2.parse_stylesheet(css)))
+
+
+def retire_internal_sources(root, vault_stage):
+    root=Path(root)
+    external=('static/public','static/org','static/owner-public','static/contact','static/privacy','static/terms','static/membership','static/admin','organization/','membership/','static/aneira_responsive','static/aneira_desktop','static/aneira_theme_tokens','static/theme.css','static/luxury/')
+    native=('dashboard/daily_checkin.css','static/owner-checkin/owner.css','sessions_master_visual/master.css','static/affirmation-machine-v2/approved_v2.css')
+    for path in root.rglob('*.css'):
+        rel=path.relative_to(root).as_posix()
+        if rel.startswith(external) or rel in native:continue
+        immersive=any(k in rel for k in ('sleep','breathing','acoustic','rumination','disengagement'))
+        path.write_text(retire_css(path.read_text(encoding='utf-8'),immersive=immersive),encoding='utf-8')
+    for path in Path(vault_stage).rglob('*.css'):
+        path.write_text(retire_css(path.read_text(encoding='utf-8'),immersive=True),encoding='utf-8')
+    for path in root.rglob('*.html'):
+        rel=path.relative_to(root).as_posix()
+        if rel.startswith(external):continue
+        src=path.read_bytes();src=_RETIRED_LINK.sub(b'',src)
+        src=re.sub(rb'<style\b([^>]*)>(.*?)</style\s*>',lambda m:b'<style'+m.group(1)+b'>'+retire_css(m.group(2).decode('utf-8'),immersive=any(k in rel for k in ('sleep','breathing','rumination','disengagement'))).encode('utf-8')+b'</style>',src,flags=re.S|re.I)
+        # Decorative illustrations have no therapeutic, chart or playback function.
+        # Existing diary color choices remain as labeled native radio controls.
+        src=re.sub(rb'<img\b[^>]*(?:/static/member-home/lower-master/|/static/emotion-logic/approved-portrait\.webp|/interactive-journaling/brand\.png|/dashboard/aneira-diary-paper/)[^>]*>',b'',src,flags=re.I)
+        if rel=='interactive_journal.html':
+            src=re.sub(rb'<button id="portrait-open"[^>]*>.*?</button>',b'',src,flags=re.S)
+            src=re.sub(rb'<dialog id="freestyle-portrait-dialog"[^>]*>.*?</dialog>',b'',src,flags=re.S)
+        path.write_bytes(src)
+    journal=root/'interactive_journal.js'
+    if journal.is_file():
+        source=journal.read_text()
+        source=re.sub(r"const avatar=document.createElement\('img'\);avatar.className='freestyle-avatar';avatar.src='/interactive-journaling/avatar.webp';avatar.alt='[^']*';",'',source)
+        source=source.replace('wrapper.append(avatar);','').replace('thinking.append(avatar,text);','thinking.append(text);')
+        source=re.sub(r"^\s*\$\('portrait-(?:open|close)'\)\.onclick=.*?$",'',source,flags=re.M)
+        journal.write_text(source)
+    # These asset directories are exclusively retired internal skins.
+    # Never touch the sleep environments, acoustic media, external artwork,
+    # audio-control assets, public brand, data or any user storage.
+    asset_dirs=('static/checkin-themes','static/checkin-master','static/member-home/garamond-master','static/member-home/lower-master','static/patterns-checkin','dashboard/aneira_luxe_assets','sessions_master_visual')
+    for name in asset_dirs:
+        for path in (root/name).rglob('*'):
+            if path.is_file() and path.suffix.lower() in ('.jpg','.jpeg','.png','.webp','.svg','.gif'):
+                path.unlink()

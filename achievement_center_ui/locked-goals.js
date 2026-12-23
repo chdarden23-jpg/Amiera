@@ -4,10 +4,7 @@ window.AneiraLockedGoals=async function(ctx){
  const {base,root,status,read,today,esc,run,deleteGoal}=ctx;
  const A=base+'/assets/';document.documentElement.classList.add('ac-locked-goals-page');document.body.classList.add('ac-locked-goals');document.body.dataset.goalsRenderer='approved-source-v4';
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=String(txt);return e;};
- const rect=(e,x,y,w,h,sw=1024,sh=1536)=>{Object.assign(e.style,{left:100*x/sw+'%',top:100*y/sh+'%',width:100*w/sw+'%',height:100*h/sh+'%'});return e;};
- const image=(file,cls='lg-overlay')=>{const el=make('img',cls);el.src=A+file;el.alt='';el.draggable=false;el.setAttribute('aria-hidden','true');return el;};
- const field=(p,cls,txt,x,y,w,h,sw,sh)=>{const e=rect(make('div','lg-field '+cls,txt),x,y,w,h,sw,sh);p.append(e);return e;};
- const hit=(p,label,fn,x,y,w,h,sw,sh)=>{const e=rect(make(typeof fn==='string'?'a':'button','lg-hit'),x,y,w,h,sw,sh);e.setAttribute('aria-label',label);if(typeof fn==='string')e.href=fn;else{e.type='button';e.addEventListener('click',()=>run(e,fn));}p.append(e);return e;};
+ const hit=(p,label,fn)=>{const e=make(typeof fn==='string'?'a':'button','lg-hit',label);e.setAttribute('aria-label',label);if(typeof fn==='string')e.href=fn;else{e.type='button';e.addEventListener('click',()=>run(e,fn));}p.append(e);return e;};
  const stat=r=>String(r.status||'active').replace(/^./,v=>v.toUpperCase());
  const date=raw=>{if(!raw)return '';const d=new Date(raw+'T12:00:00');return Number.isNaN(+d)?raw:d.toLocaleDateString(undefined,{month:'long',year:'numeric'});};
  const meta=r=>stat(r)+(r.goal?.target_date?' · Target: '+date(r.goal.target_date):'');
@@ -23,7 +20,6 @@ window.AneiraLockedGoals=async function(ctx){
   // The supplied source artwork supplies the complete branded top, title,
   // ornamental flourish and create button. No distortion or mock goal data.
   const header=make('div','lg-source-header');stage.append(header);
-  header.append(image('my-current-goals-master.webp','lg-art'));
   hit(header,'ANEIRA Achievement Center',base,0,0,518,132,1024,490);
   hit(header,'Achievement Center',base,520,0,333,132,1024,490);
   hit(header,'Home','/dashboard/',854,0,170,132,1024,490);

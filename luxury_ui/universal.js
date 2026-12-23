@@ -276,13 +276,15 @@
     const changed=key!==geometryKey;geometryKey=key;
     if(changed&&html.dataset.anReady==="1")window.dispatchEvent(new Event("aneira:workspace-changed"));
   }
-  geometry();buildNav();
+  if(!html.hasAttribute("data-owner-four-originals"))geometry();
+  buildNav();
   document.body.prepend(header);document.body.append(footer);
   html.dataset.anReady="1";
   window.dispatchEvent(new Event("aneira:workspace-changed"));
   let queued=false;
   new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(()=>{queued=false;retireLegacy();stripRedundantChrome();buildNav();});}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","data-sessions-master"]});
   window.addEventListener("resize",geometry,{passive:true});
+  if(html.hasAttribute("data-owner-four-originals"))return;
   window.visualViewport?.addEventListener("resize",geometry,{passive:true});
   window.visualViewport?.addEventListener("scroll",geometry,{passive:true});
   window.addEventListener("popstate",buildNav);

@@ -113,23 +113,6 @@ html[data-owner-four-originals="20261223"][data-an-family="rumination"] body:has
 html[data-owner-four-originals="20261223"][data-an-family="rumination"] body:has(#panel-shuffle[hidden]) .rumination-tool-nav :is(a,button){position:static;inset:auto;min-width:0;min-height:44px;max-height:none;margin:0;padding:8px 6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:600 var(--an-body-size)/1.2 var(--an-display);text-shadow:none;background:var(--an-cta) padding-box,var(--an-metal) border-box;border:var(--an-rim) solid transparent;border-radius:var(--an-radius);color:var(--an-highlight);box-shadow:none}
 html[data-owner-four-originals="20261223"][data-an-family="rumination"] body:has(#panel-shuffle[hidden]) .rumination-tool-nav :is(a,button)[aria-current="page"]{outline:2px solid var(--an-gold)}
 
-/* Reuse the owner-selected, existing four-colorway art only for the
-   footer's ornaments. Native controls remain real and responsive. */
-html[data-owner-four-originals="20261223"]:has(.mh-owner-home):not([data-aneira-account-view]) .mh-owner-home .oh-native-footer{
-  flex:0 0 auto;min-height:clamp(48px,8cqw,108px);border:0;box-shadow:none;
-  border-radius:0;background-image:var(--an-owner-foot);
-  background-size:100% auto;background-position:center bottom;background-repeat:no-repeat;
-}
-@media(max-width:420px){html[data-owner-four-originals="20261223"] .mh-owner-home .oh-native-main{justify-content:space-evenly}}
-
-/* ANEIRA original footer art: semantic native homepage selector. */
-html[data-owner-four-originals="20261223"] .mh-owner-home footer.oh-native-footer[data-an-role="footer"]{
-  min-height:clamp(48px,8cqw,108px);height:auto;margin-top:auto;
-  padding:0;border:0;border-radius:0;box-shadow:none;
-  background-image:var(--an-owner-foot);
-  background-size:100% auto;background-position:center bottom;background-repeat:no-repeat;
-}
-
 /* Approved native-home graphical hierarchy: one themed component cascade,
    existing metallic numerical tokens, and original owner artwork. */
 html[data-owner-four-originals="20261223"] .oh-native-header[data-an-role="header"]{
@@ -148,11 +131,6 @@ html[data-owner-four-originals="20261223"] .oh-welcome-caption{
   margin:calc(-1*var(--an-gap)) 0 0;text-align:center;
   font:italic 600 clamp(13px,2.15cqw,27px)/1.2 var(--an-display);
   color:var(--an-ink)
-}
-html[data-owner-four-originals="20261223"] .oh-native-main>[data-an-role="divider"]{
-  min-height:clamp(30px,4.2cqw,60px);height:auto;flex:0 0 auto;
-  background:url("/static/luxury/lotus-gilt.svg") center / auto 100% no-repeat,
-     linear-gradient(90deg,transparent 0%,var(--an-gold) 12%,transparent 44%,transparent 56%,var(--an-gold) 88%,transparent 100%) center / 100% 2px no-repeat
 }
 html[data-owner-four-originals="20261223"] .oh-checkin .oh-hit{
   min-height:clamp(44px,5.5cqw,76px);font:italic 700 clamp(14px,2.5cqw,32px)/1.1 var(--an-display);
@@ -187,11 +165,6 @@ html[data-owner-four-originals="20261223"] .oh-daily .oh-hit::after{
   color:var(--an-ink);font:700 clamp(19px,2.6cqw,34px)/1 var(--an-display);
   border:2px solid var(--an-gold);border-radius:50%;background:var(--an-gold-action)
 }
-html[data-owner-four-originals="20261223"] .oh-slot::after{
-  content:"";position:absolute;inset:auto 0 0;z-index:0;
-  height:37%;background:var(--an-owner-foot) center bottom / 100% auto no-repeat;
-  opacity:.42;pointer-events:none
-}
 html[data-owner-four-originals="20261223"] .oh-all::after{
   content:"›";margin-left:.4em
 }
@@ -201,4 +174,26 @@ html[data-owner-four-originals="20261223"] .oh-all::after{
   html[data-owner-four-originals="20261223"] .oh-native-main>h2[data-an-role="cartouche"]{width:62%}
   html[data-owner-four-originals="20261223"] .oh-daily .oh-hit{align-items:flex-start}
 }
+
+html[data-owner-four-originals] :is(.skip,.skip-link):not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-owner-four-originals] [data-an-role="cartouche"] :is(h1,h2,h3,p,span){color:var(--an-highlight);font-family:var(--an-display)}
+html[data-owner-four-originals] :is(.chip,.am-v2-question-options button)[aria-pressed=true]{background:var(--an-cta);color:var(--an-highlight)}
+html[data-owner-four-originals] #dc-locked .panel{background:var(--an-paper) padding-box,var(--an-metal) border-box;color:var(--an-ink)}
+html[data-owner-four-originals] #dc-locked .panel-heading{background:var(--an-cta) padding-box,var(--an-metal) border-box;color:var(--an-highlight);border:2px solid transparent;border-radius:var(--an-radius);padding:6px;display:block;text-align:center;min-height:0}
+html[data-owner-four-originals] #dc-locked .panel-heading h2{font:600 var(--an-component-size)/1.1 var(--an-display);color:var(--an-highlight)}
+html[data-owner-four-originals] #dc-locked .panel-heading .hint{color:var(--an-highlight)}
+html[data-owner-four-originals] #dc-locked .chip{font-size:12px;overflow-wrap:normal;min-height:34px}
+html[data-owner-four-originals] .mh-owner-home .oh-native-main{gap:8px;justify-content:space-evenly}
+html[data-owner-four-originals] body{background:var(--an-canvas);color:var(--an-ink)}
+
+html[data-owner-four-originals] .achievement-shell{background:var(--an-canvas);width:100%;max-width:900px;margin:0 auto;padding:0;overflow:visible}
+html[data-owner-four-originals] .achievement-shell .ac-card-grid{display:grid;grid-template-columns:1fr;overflow:visible;width:100%}
+html[data-owner-four-originals] .achievement-shell .ac-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;min-width:0}
+html[data-owner-four-originals] #home.ac-v2 .ac-submit{color:var(--an-highlight);background:var(--an-cta) padding-box,var(--an-metal) border-box;border:2px solid transparent}
+html[data-owner-four-originals] #am-v2 .am-v2-question-options button{min-width:0;padding:6px 3px;font-size:12px;overflow-wrap:normal;word-break:normal}
+html[data-owner-four-originals] #am-v2 .am-v2-next{background:var(--an-cta) padding-box,var(--an-metal) border-box;color:var(--an-highlight)}
+html[data-owner-four-originals] :is(.ar-page-title,.ac-intro h1,.ac-workspace-copy h2){font-family:var(--an-display)}
+html[data-owner-four-originals] .oh-native-main .oh-all{width:min(80%,610px);align-self:center}
+html[data-owner-four-originals] a{color:var(--an-ink)}
+html[data-owner-four-originals] [data-an-role="header"] a{color:var(--an-highlight)}
 }

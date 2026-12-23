@@ -21,18 +21,6 @@ def install_grief_luxe(root: Path):
         return
     if markup.count("</head>") != 1 or markup.count('id="wave-quick"') != 1 or markup.count('id="sheet-body"') != 1:
         raise RuntimeError("Grief Hub markup changed; refusing to alter its existing controls")
-    assets = {"MASTHEAD": base64.b64decode((HERE / "aneira_grief_masthead.webp.b64").read_text().strip(), validate=True)}
-    source = base64.b64decode((HERE / "aneira_routines_design_assets.base64.txt").read_text().strip(), validate=True)
-    with zipfile.ZipFile(io.BytesIO(source)) as archive:
-        for label in ("footer", "lotus"):
-            assets[label.upper()] = archive.read(f"aneira_routine_{label}.webp")
-    style = (HERE / "aneira_grief_luxe.css").read_text(encoding="utf-8")
-    for label, blob in assets.items():
-        key = f"__GRIEF_{label}__"
-        if key not in style:
-            raise RuntimeError("Grief Hub artwork anchor missing")
-        style = style.replace(key, _image(blob))
-    css.write_text(css.read_text(encoding="utf-8") + "\n" + style, encoding="utf-8")
     # Existing CSS endpoint remains the source; load it last, after global layout
     # sheets, so the mobile and desktop scope wins without changing those sheets.
     link = '<link rel="stylesheet" href="/grief-hub/assets/grief_hub.css" defer>'
@@ -53,7 +41,7 @@ def _art_button(label, action, bounds):
     assert 0 <= x0 < x1 <= 709 and 214 <= y0 < y1 <= 1245
     rect = x0 / 709, (y0 - 214) / 1031, (x1 - x0) / 709, (y1 - y0) / 1031
     style = ";".join(f"{name}:{value:.8%}" for name,value in zip(("left","top","width","height"),rect))
-    return f'<button type="button" class="gh-hotspot" aria-label="{label}" data-gh-open="{action}" style="{style}"></button>'
+    return f'<button type="button" class="gh-hotspot" aria-label="{label}" data-gh-open="{action}" data-an-role="card">{label}</button>'
 
 
 def _install_approved_mobile_home(page, css, markup):
@@ -62,13 +50,9 @@ def _install_approved_mobile_home(page, css, markup):
     import re
     import struct
 
-    image = (GRIEF_HOME_UI / "approved.png").read_bytes()
-    if (sha256(image).hexdigest() != GRIEF_HOME_SHA256 or image[:8] != b"\x89PNG\r\n\x1a\n"
-            or struct.unpack(">II", image[16:24]) != (709,1536)):
-        raise RuntimeError("Owner-approved Grief Hub artwork did not match its source")
     ui_css = (GRIEF_HOME_UI / "mobile.css").read_text(encoding="utf-8")
     ui_js = (GRIEF_HOME_UI / "mobile.js").read_text(encoding="utf-8")
-    token = sha256(image + ui_css.encode() + ui_js.encode()).hexdigest()[:12]
+    token = sha256(ui_css.encode() + ui_js.encode()).hexdigest()[:12]
     buttons = "".join(_art_button(*spec) for spec in (
         ("Enter Track A: Bereavement and Death Loss", "A", (122, 463, 352, 740)),
         ("Enter Track B: Major Life Loss", "B", (358, 463, 588, 740)),
@@ -78,8 +62,8 @@ def _install_approved_mobile_home(page, css, markup):
         '<section id="gh-approved-home" aria-label="Grief Hub home">'
         '<nav class="gh-home-nav" aria-label="Grief Hub navigation"><a href="/dashboard/">Home</a></nav>'
         '<div class="gh-workspace"><div class="gh-art">'
-        f'<img src="/grief-hub/assets/approved-home.png?v={token}" width="709" height="1536" alt="" decoding="sync" fetchpriority="high">'
-        '<p class="gh-sr">Understanding loss. Navigating grief. Rebuilding life. '
+        '<h1>Grief Hub</h1>'
+        '<p class="gh-intro">Understanding loss. Navigating grief. Rebuilding life. '
         '24 educational chapters, 7 interactive workspaces, 4 structured assessments, and personalized practical tools. '
         'Self-directed support for your individual loss. Assessments are not diagnostic.</p>'
         + buttons + '</div></div>'
@@ -110,7 +94,6 @@ def _install_approved_mobile_home(page, css, markup):
     # Authentication in the existing route runs before the asset whitelist.
     python = python.replace(guard, " if name=='approved-home.png':return FileResponse(HERE/name,media_type='image/png')\n"+guard, 1)
 
-    (page.parent / "approved-home.png").write_bytes(image)
     route.write_text(python, encoding="utf-8")
     controller.write_text(js+"\n"+ui_js, encoding="utf-8")
     with css.open("a", encoding="utf-8") as file:

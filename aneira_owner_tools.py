@@ -22,19 +22,9 @@ COLS=((29,328),(336,630),(637,935))
 
 def install_owner_tools(runtime,root):
     target=Path(root)/'static'/'owner-tools'
-    copytree(HERE/'static'/'owner-tools',target,dirs_exist_ok=True)
-    manifest=json.loads((HERE/'aneira_owner_tools_assets.json').read_text())
-    if set(manifest)!={f'{theme}-all-tools.jpg' for theme in ('amethyst','botanical','charcoal')}:
-        raise RuntimeError('Incomplete All Tools artwork')
-    for name,asset in manifest.items():
-        raw=base64.b64decode(asset['base64'],validate=True)
-        if sha256(raw).hexdigest()!=asset['sha256'] or (name=='amethyst-all-tools.jpg' and asset['sha256']!='8683084da4b3be0d077965921f2a37b9e0b65b72f11d77aa3081f721c4488f5a'):
-            raise RuntimeError('All Tools asset digest mismatch')
-        (target/name).write_bytes(raw)
-    from aneira_authorized_palette import burgundy_derivative
-    for source in target.glob('amethyst-all-tools.jpg'):
-        if source.suffix.lower() in ('.jpg', '.png', '.webp'):
-            burgundy_derivative(source, source.with_name(source.name.replace('amethyst','burgundy',1)))
+    target.mkdir(parents=True,exist_ok=True)
+    from shutil import copy2
+    copy2(HERE/'static'/'owner-tools'/'tools.js',target/'tools.js')
     @runtime.app.get('/dashboard/all-tools',include_in_schema=False)
     def tools_page(req:Request):
         runtime.uid(req)
@@ -42,11 +32,9 @@ def install_owner_tools(runtime,root):
         for row,(y,b) in zip(TILES,ROWS):
             for key,(x,r) in zip(row,COLS):
                 title,url=TOOLS[key]
-                pos=f'left:{x/961*100:.8f}%;top:{y/1536*100:.8f}%;width:{(r-x)/961*100:.8f}%;height:{(b-y)/1536*100:.8f}%'
-                cards.append(f'<a data-tool="{key}" class="ot-hit" href="{escape(url,quote=True)}" aria-label="{escape(title)}" style="{pos}">{escape(title)}</a>')
+                cards.append(f'<a data-tool="{key}" class="ot-hit" href="{escape(url,quote=True)}" aria-label="{escape(title)}" data-an-role="card">{escape(title)}</a>')
         return HTMLResponse('''<!doctype html><html lang="en" data-owner-tools="20261223"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>All Tools | ANEIRA</title>
-<link rel="stylesheet" href="/static/owner-tools/tools.css?v=20261223-authorized-palettes">
 <script defer src="/static/owner-tools/tools.js?v=20261223-authorized-palettes"></script></head>
 <body><section id="ot-instructions" hidden aria-label="Favorite tool selection"><span id="ot-message" role="status">Choose a tool to add to My Tools.</span><button type="button" id="ot-remove" hidden>Remove</button><a href="/dashboard/">Cancel</a></section>
-<main id="ot-area"><div id="ot-stage">'''+''.join(cards)+'''</div></main></body></html>''',headers={'Cache-Control':'no-store'})
+<main id="ot-area" data-an-role="main"><h1 data-an-role="page-title">All Tools</h1><div id="ot-stage" data-an-role="grid">'''+''.join(cards)+'''</div></main></body></html>''',headers={'Cache-Control':'no-store'})

@@ -11,16 +11,16 @@
   if(!toolbar||!chooser)return;
   const page=document.createElement('div');page.className='aneira-routine-dashboard';
   page.innerHTML=`
-    <header class="ar-top" aria-label="ANEIRA Daily Tools"><a class="ar-home" href="/dashboard/" aria-label="Return to Member Home">Home</a><div class="ar-header-art" role="img" aria-label="ANEIRA Daily Tools"></div></header>
+    <header class="ar-top" aria-label="ANEIRA Daily Tools"><a class="ar-home" href="/dashboard/" aria-label="Return to Member Home">Home</a></header>
     <h1 class="ar-page-title">Daily Routines / Daily Check-Off</h1>
-    <section class="ar-progress ar-ornate" aria-labelledby="ar-progress-title"><div class="ar-lotus" aria-hidden="true"></div><div class="ar-progress-copy"><h2 id="ar-progress-title">Today's Progress</h2><div class="ar-progress-caption"><strong id="ar-completed">0 of 0</strong><span>steps complete</span></div><div class="ar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Today's routine steps completed"><div class="ar-fill"></div></div></div></section>
+    <section class="ar-progress ar-ornate" aria-labelledby="ar-progress-title"><div class="ar-progress-copy"><h2 id="ar-progress-title">Today's Progress</h2><div class="ar-progress-caption"><strong id="ar-completed">0 of 0</strong><span>steps complete</span></div><div class="ar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Today's routine steps completed"><div class="ar-fill"></div></div></div></section>
     <div class="ar-options" aria-label="Routine options">
-      <button class="ar-option ar-my-routines" type="button" id="ar-manage-open"><span class="ar-option-art ar-manage-icon" aria-hidden="true"></span><span><strong>My Routines</strong><small>Create · Curate · Edit</small></span></button>
-      <button class="ar-option ar-templates" type="button" id="ar-templates-open"><span class="ar-option-art ar-template-icon" aria-hidden="true"></span><span><strong>Routine Templates</strong><small>20 optional presets</small></span></button>
+      <button class="ar-option ar-my-routines" type="button" id="ar-manage-open"><span><strong>My Routines</strong><small>Create · Curate · Edit</small></span></button>
+      <button class="ar-option ar-templates" type="button" id="ar-templates-open"><span><strong>Routine Templates</strong><small>20 optional presets</small></span></button>
     </div>
     <section class="ar-today ar-ornate" aria-labelledby="ar-today-title"><h2 id="ar-today-title">Today's Routine Steps</h2><div class="ar-list" id="ar-list-slot"></div></section>
-    <details class="ar-history ar-ornate" id="ar-history-details"><summary><span class="ar-history-icon" aria-hidden="true"></span><span><strong>Completion History</strong><small>Review previously completed routines</small></span><span class="ar-chevron" aria-hidden="true">›</span></summary><div class="ar-history-content" id="ar-history-slot"></div></details>
-    <footer class="ar-footer-art" aria-hidden="true"></footer>
+    <details class="ar-history ar-ornate" id="ar-history-details"><summary><span><strong>Completion History</strong><small>Review previously completed routines</small></span><span class="ar-chevron" aria-hidden="true">›</span></summary><div class="ar-history-content" id="ar-history-slot"></div></details>
+
     <dialog id="ar-manager-dialog" class="ar-manager-dialog" aria-labelledby="ar-manager-title"><div class="ar-dialog-heading"><h2 id="ar-manager-title">My Routines</h2><button class="ar-close" type="button" aria-label="Close routine management">×</button></div><p>Create new routines or select a saved routine to edit or delete.</p><div id="ar-manage-slot"></div></dialog>
     <dialog id="ar-template-dialog" class="ar-template-dialog" aria-labelledby="ar-templates-title"><div class="ar-dialog-heading"><h2 id="ar-templates-title">Routine Templates</h2><button class="ar-close" type="button" aria-label="Close templates">×</button></div><p>Choose from 20 optional presets and customize before saving.</p><div id="ar-preset-slot"></div></dialog>
     <div id="ar-message-slot"></div>

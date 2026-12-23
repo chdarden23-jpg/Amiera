@@ -5,11 +5,6 @@
   if(!root.hasAttribute("data-owner-four-originals"))return;
   const set=(node,role)=>{
     if(!node||node.hasAttribute("data-an-role"))return;
-    const family=root.getAttribute("data-an-family");
-    if(family==="checkin"&&node.closest("#dc-locked"))return; // Approved functional check-in artwork.
-    if((family==="achievement-home"&&node.closest("#home.ac-v2"))||
-       (family==="dv-home"&&node.closest("#dv-approved-mobile .dv-x-art"))||
-       (family==="grief"&&node.closest("#gh-approved-home .gh-art")))return;
     node.setAttribute("data-an-role",role);
   };
   const rules=[
@@ -26,11 +21,11 @@
     ["#dc-locked .meter,#dc-locked .field","nested"],["#dc-locked .panel-heading","cartouche"],
     ["#dc-locked .app-title","page-title"],
     [".ac-card,.ac-panel,.ac-hero,.ac-workspace-copy,main.shell>.grid>.card,main.shell>section[aria-label='Immediate emotional support']","card"],
-    ["main .card,main .panel,.site .card,.site .panel,main .tile,dialog[open],[role=dialog]:not([hidden])","card"],
+    ["main .card,main .panel,.site .card,.site .panel,main .tile,main .tool-card,main .ar-ornate,main .ac-row a,dialog[open],[role=dialog]:not([hidden])","card"],
     ["main h1,.site h1","page-title"],["main h2,main h3,.site h2,.site h3","component-title"],
     ["input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not([type=button]):not([type=submit]),textarea,select","input"],
     ["button[type=submit],input[type=submit],button.primary,a.primary,.btn-primary,#dc-locked #submit","primary"],
-    ["main button,main a[role=button],.site button,dialog button,body>button","secondary"]
+    ["main button,#am-v2 button,.choice-dialog button,main a[role=button],.site button,dialog button,body>button","secondary"]
   ];
   function bind(){
     set(document.body,"shell");
