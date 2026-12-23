@@ -6,6 +6,7 @@
   const set=(node,role)=>{
     if(!node||node.hasAttribute("data-an-role"))return;
     const family=root.getAttribute("data-an-family");
+    if(family==="checkin"&&node.closest("#dc-locked"))return; // Approved functional check-in artwork.
     if((family==="achievement-home"&&node.closest("#home.ac-v2"))||
        (family==="dv-home"&&node.closest("#dv-approved-mobile .dv-x-art"))||
        (family==="grief"&&node.closest("#gh-approved-home .gh-art")))return;

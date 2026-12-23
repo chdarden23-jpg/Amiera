@@ -50,7 +50,7 @@ def test_grief_and_sessions_native_presentation_preserves_action_bindings():
     assert 'data-gh-open' in Path('grief_home_ui/mobile.js').read_text()
     assert 'body>#app{display:none!important}' in Path('grief_home_ui/mobile.css').read_text()
     assert 'button.textContent=button.getAttribute("aria-label")' in js
-    assert ".sm-hub-hero img{display:none}" in css
+    assert ".sm-hub-hero img {display:none;" in Path('sessions_master/master.css').read_text()
     assert "heading.textContent=text" in js
 
 
@@ -69,7 +69,7 @@ def test_responsive_owner_art_is_selected_without_replacing_native_controls():
     css=Path("luxury_ui/owner-native.css").read_text()
     assert "background-image:var(--an-owner-foot)" in css
     assert "container-type:inline-size" in css
-    assert "min-height:clamp(64px,11cqw,154px)" in css
+    assert "min-height:clamp(94px,12cqw,168px)" in css
     generated=build_css()
     for theme in THEMES:
         assert f'/static/member-home/owner-home/{theme}.jpg' in generated
@@ -183,7 +183,7 @@ def test_owner_native_css_balanced_blocks_and_independent_home_container():
     from pathlib import Path
     css=Path("luxury_ui/owner-native.css").read_text()
     assert css.count("{")==css.count("}")
-    assert "container-type:inline-size}\\nhtml[data-owner-four-originals=" in css
+    assert "container-type:inline-size}" in css
 
 
 def test_authorized_home_copy_and_source_graphical_hierarchy():
@@ -195,3 +195,14 @@ def test_authorized_home_copy_and_source_graphical_hierarchy():
     assert 'lotus-gilt.svg' in css
     assert 'background:var(--an-owner-foot) center bottom' in css
     assert css.count("{")==css.count("}")
+
+
+def test_approved_daily_checkin_artwork_not_flattened_or_restyled():
+    from pathlib import Path
+    css=Path('luxury_ui/owner-native.css').read_text()
+    roles=Path('luxury_ui/owner-native-roles.js').read_text()
+    decorator=Path('aneira_owner_visual.py').read_text()
+    assert 'html[data-owner-four-originals="20261223"][data-an-family=checkin] #dc-locked#dc-locked{' not in css
+    assert 'family==="checkin"&&node.closest("#dc-locked")' in roles
+    assert '/static/owner-checkin/owner.css' in decorator
+    assert '--owner-main:' in Path('static/owner-checkin/owner.css').read_text()

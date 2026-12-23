@@ -70,3 +70,8 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 - Added the exact approved welcome subtitle, Daily Check-Off and Achievement Center supporting descriptions. No sample affirmation or streak inserted; both remain dynamic.
 - Replaced flat/competing single-line home styles at their original selectors with gilded capsule navigation, prominent welcome proportions, ornamented gradient divider, conjoined Daily Check-In and medallion streak, luminous gold affirmation, metallic cartouches, description-bearing daily cards, responsive four My Tools slots with full-length Change controls, and existing theme-specific footer artwork.
 - Source-retired redundant later native-home overrides. No standalone CSS overlay file, new artwork, backend logic, API action, or functional JS event handler introduced.
+
+## Critical pre-deployment correction: Daily Check-In render preserved
+- Retired 7 flattening declarations for the approved `#dc-locked` Check-In. Removed `.dc-master`, `.dc-pad-top`, and `.dc-pad-bottom` from the generic image-hiding rule.
+- Original owner Check-In graphics and functional position selectors retain their unlayered cascade; live modal, streak, result and save hooks are unchanged.
+- Native-role binding does not repaint functional graphic controls. Fixed stale Sessions/home geometry/newline tests and original homepage-specific header dimension verification.

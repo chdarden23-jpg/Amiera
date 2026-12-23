@@ -111,6 +111,8 @@ def _layer_internal_member_head(head):
         url = href.group(2)
         if not url.startswith(b"/") or url.startswith(b"//"):
             return tag
+        if b"/static/owner-checkin/owner.css" in url or b"/static/checkin-master/" in url or b"/static/checkin-themes/" in url:
+            return tag  # Functional artwork and controls retain original cascade.
         if b"/static/luxury/fonts.css" in url or b"/static/luxury/owner-visual-standard.css" in url:
             return tag
         if b'"' in url or b"<" in url or b">" in url:
