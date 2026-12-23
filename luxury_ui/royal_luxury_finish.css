@@ -545,3 +545,34 @@
    opacity:1!important;
  }
 }
+
+
+/* Specificity repair: legacy master.css has
+   html[data-aneira-theme] body:has(#panel-shuffle) main ...
+   Its ID specificity beat every earlier sculpted-wave paint rule.
+   This exact route/context selector outranks the original WITHOUT
+   changing the panel's live button or audio behavior. */
+@media screen{
+ html[data-an-ready="1"][data-an-family="rumination"][data-aneira-theme] body:has(#panel-shuffle) main .rumination-tool-nav :is(a,button){
+   background:url("/static/luxury/satin-gilt-wave.svg") center/100% 100% no-repeat,var(--an-feature)!important;
+   background-color:transparent!important;
+   color:var(--an-highlight)!important;
+   border:2px solid #eec27f!important;
+   box-shadow:
+      inset 0 2px 1px #fff8d9bd,
+      inset 0 0 0 2px #a16a32a8,
+      inset 0 -3px 2px #33102c9c,
+      0 0 0 1px #744522,
+      0 0 0 3px #d5a85e,
+      0 5px 9px #1a0d225a,
+      0 12px 23px #1f0d2c4e!important;
+   border-radius:16px!important;
+   font:600 clamp(18px,5vw,23px)/1.15 var(--an-display)!important;
+   white-space:normal!important;
+   overflow-wrap:break-word!important;
+ }
+ html[data-an-ready="1"][data-an-family="rumination"][data-aneira-theme] body:has(#panel-shuffle) main .rumination-tool-nav :is(a,button):focus-visible{
+   outline:2px solid #fff0c4!important;
+   outline-offset:3px!important;
+ }
+}
