@@ -645,3 +645,52 @@
    font-size:16px!important;
  }
 }
+
+
+/* Reclaim a complete 44px row without concealing any input: More Feelings
+   and In Your Own Words occupy one shared row beneath the existing
+   three-column mood choices. Their live event handlers and DOM nodes remain. */
+@media screen and (min-width:360px) and (max-width:600px){
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .feelings-panel{
+   display:grid!important;
+   grid-template-columns:minmax(0,36fr) minmax(0,64fr)!important;
+   grid-template-areas:"heading heading" "choices choices" "more words"!important;
+   gap:2px 4px!important;
+   align-content:start!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .feelings-panel>.panel-heading{
+   grid-area:heading!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .feelings-panel>#feelings{
+   display:contents!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .feelings-panel #feelings>.chips{
+   grid-area:choices!important;
+   margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .feelings-panel #feelings>.feelings-open{
+   grid-area:more!important;
+   min-width:0!important;
+   min-height:44px!important;
+   width:100%!important;
+   font-size:12px!important;
+   white-space:normal!important;
+   overflow-wrap:break-word!important;
+   align-self:start!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .feelings-panel>.words-field{
+   grid-area:words!important;
+   display:block!important;
+   min-width:0!important;
+   margin:0!important;
+   font-size:12px!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .feelings-panel>.words-field textarea{
+   width:100%!important;
+   min-width:0!important;
+   height:50px!important;
+   min-height:50px!important;
+   overflow-y:auto!important;
+   margin:2px 0 0!important;
+ }
+}
