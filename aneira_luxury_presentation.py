@@ -149,7 +149,9 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
         return body
     mode = page_mode(path, body)
     theme = theme if theme in THEMES else "botanical"
-    # Owner-authorized universal colorway: specialized remains a layout family, not a palette exception.
+    # Every internal destination, including Grief and Domestic Violence,
+    # inherits the selected palette. "specialized" identifies functional
+    # structure only; it is never an appearance override.
     chosen = theme
     tag = re.sub(rb'\sdata-an-(?:family|member)="[^"]*"', b"", THEME_ATTR.sub(b"", match.group()), flags=re.I)
     if b"data-aneira-luxury=" not in tag.lower():
