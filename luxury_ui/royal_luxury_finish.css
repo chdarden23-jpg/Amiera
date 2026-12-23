@@ -598,3 +598,50 @@
    grid-column:span 2!important;
  }
 }
+
+
+/* Right-hand wellness controls previously collided at 59/41 distribution.
+   Recompose each actual energy/stress/clarity/physical slider into one
+   44px horizontal row with independent label, live range, and numeric output.
+   Four live controls remain unchanged; only CSS grid areas relocate them. */
+@media screen and (min-width:360px) and (max-width:600px){
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .wellbeing-panel .meters{
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   gap:1px!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .wellbeing-panel .meter{
+   display:grid!important;
+   grid-template-columns:minmax(0,42fr) minmax(44px,1fr) auto!important;
+   grid-template-areas:"label range value"!important;
+   align-items:center!important;
+   min-width:0!important;
+   min-height:44px!important;
+   gap:1px!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .wellbeing-panel .meter-name{
+   grid-area:label!important;
+   font-size:12px!important;
+   font-weight:600!important;
+   line-height:1.07!important;
+   overflow-wrap:normal!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .wellbeing-panel .meter input[type="range"]{
+   grid-area:range!important;
+   width:100%!important;
+   min-width:0!important;
+   min-height:44px!important;
+   padding:0!important;
+   margin:0!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .wellbeing-panel .meter output{
+   grid-area:value!important;
+   font-size:12px!important;
+   padding:0!important;
+   min-width:0!important;
+   text-align:right!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .wellbeing-panel .panel-heading h2{
+   font-size:16px!important;
+ }
+}
