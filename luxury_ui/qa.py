@@ -94,7 +94,7 @@ def browser_metrics(page):
           const x=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left)),y=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
           if(x>2&&y>2&&x*y>25)collisions.push([nodes[i].id||nodes[i].dataset.feeling||nodes[i].dataset.focus||'',nodes[j].id||nodes[j].dataset.feeling||nodes[j].dataset.focus||'',+x.toFixed(1),+y.toFixed(1)]);
         }
-        return {family:member,workspaceTop:document.querySelector('#an-universal-header')?.getBoundingClientRect().bottom??0,workspaceBottom:footTop,rootTop:bb.top,rootBottom:bb.bottom,contentBottom:out.length?Math.max(...out.map(z=>z.bottom)):bb.bottom,offscreen:out.filter(z=>z.bottom>footTop+1||z.top<0),shortTargets:out.filter(z=>z.height<43.5),clippedControls:clips,collidingControls:collisions,controls:out};
+        return {family:member,firstControlPaint:nodes[0]?getComputedStyle(nodes[0]).backgroundImage:null,workspaceTop:document.querySelector('#an-universal-header')?.getBoundingClientRect().bottom??0,workspaceBottom:footTop,rootTop:bb.top,rootBottom:bb.bottom,contentBottom:out.length?Math.max(...out.map(z=>z.bottom)):bb.bottom,offscreen:out.filter(z=>z.bottom>footTop+1||z.top<0),shortTargets:out.filter(z=>z.height<43.5),clippedControls:clips,collidingControls:collisions,controls:out};
       })(),
       bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
     }""")
@@ -132,6 +132,9 @@ def main():
             client=httpx.Client(base_url=base,cookies={"aneira_session":users[0][1]},headers={"Origin":base},timeout=20,follow_redirects=True)
             other=httpx.Client(base_url=base,cookies={"aneira_session":users[1][1]},headers={"Origin":base},timeout=20,follow_redirects=True)
             report["checks"]["membership"]=bool(mod.membership.access(users[0][0])["active"])
+            ornament=client.get("/static/luxury/satin-gilt-wave.svg")
+            report["checks"]["gold_ornament_status"]=ornament.status_code
+            report["checks"]["gold_ornament_present"]=ornament.status_code==200 and b"<svg" in ornament.content
             original=client.get("/api/member-account/preferences")
             report["checks"]["preferences_api"]=original.status_code
             if args.candidate:
