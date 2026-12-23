@@ -115,7 +115,8 @@ def main():
                     for path in pages:
                         row={"path":path};errors.clear()
                         try:
-                            response=page.goto(base+path,wait_until="domcontentloaded",timeout=20000)
+                            response=page.goto(base+path.split("#",1)[0],wait_until="domcontentloaded",timeout=20000)
+                            if "#" in path:page.goto(base+path,wait_until="domcontentloaded",timeout=20000)
                             page.evaluate("document.fonts.ready");page.wait_for_timeout(250)
                             row["http"]=response.status if response else 0
                             metrics=page.evaluate("""async ()=>{
@@ -124,7 +125,7 @@ def main():
                               const home=document.querySelector('.mh-owner-home[data-approved-native-home]');
                               const urls=[...document.styleSheets].map(x=>x.href||'');
                               const fonts={};for(const n of ['Playfair Display','Inter']){const loaded=await document.fonts.load('400 18px "'+n+'"');fonts[n]=loaded.some(f=>f.status==='loaded');}
-                              const controls=[...b.querySelectorAll('button,a[href],input,select,textarea')].filter(vis).map(e=>{const x=e.getBoundingClientRect();return {label:(e.textContent||e.getAttribute('aria-label')||e.id||'').trim().slice(0,80),left:x.left,right:x.right}});
+                              const controls=[...b.querySelectorAll('button,a[href],input,select,textarea')].filter(vis).filter(e=>!(e.getAttribute('href')?.startsWith('#')&&e.textContent.trim().toLowerCase().startsWith('skip to ')&&document.activeElement!==e)).map(e=>{const x=e.getBoundingClientRect();return {label:(e.textContent||e.getAttribute('aria-label')||e.id||'').trim().slice(0,80),left:x.left,right:x.right}});
                               const box=e=>{const x=e.getBoundingClientRect();return {top:x.top,bottom:x.bottom,left:x.left,right:x.right,width:x.width,height:x.height}};
                               const headings=[...b.querySelectorAll('h1,h2,h3')].filter(vis).slice(0,12).map(e=>({text:e.textContent.trim().slice(0,100),font:getComputedStyle(e).fontFamily}));
                               const art={};for(const part of ['left','right','divider','landscape','cartouche','footer','satin','frame','action'])art[part]=s.getPropertyValue('--an-art-'+part).trim();

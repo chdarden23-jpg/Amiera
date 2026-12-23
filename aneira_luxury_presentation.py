@@ -202,9 +202,7 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
         family = "native"
     if owner_home:
         presentation_link += b'<script defer src="/static/member-home/owner-home/home.js?v=20261223-global"></script>'
-    if family=="checkin" and b'data-owner-checkin="20261223"' in body:
-        presentation_link = presentation_link.replace(b"universal.js?v=20261223-native-player-controls",b"universal.js?v=20261223-owner-checkin")
-        presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-authorized-palettes">'
+    # Native internal Check-In uses the shared component architecture, not a baked image overlay.
     owner_frame = ((family=="all-tools" and b'data-owner-tools="20261223"' in body) or
                    (family=="checkin" and b'data-owner-checkin="20261223"' in body))
     if owner_home or owner_frame:
@@ -305,7 +303,7 @@ def plain_presentation(body: bytes, path: str = "") -> bytes:
     if b'data-aneira-theme=' not in tag:
         tag = tag[:-1] + b' data-aneira-theme="botanical">'
     body = body[:root.start()] + tag + body[root.end():]
-    links = b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223-reference-art3"><script defer src="/static/luxury/internal-labels.js?v=20261223-reference-art3"></script>'
+    links = b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223-reference-art4"><script defer src="/static/luxury/internal-labels.js?v=20261223-reference-art4"></script>'
     end = HEAD.search(body)
     if end:
         return body[:end.start()] + links + body[end.start():]
