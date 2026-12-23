@@ -137,4 +137,12 @@ html[data-owner-four-originals="20261223"] .mh-owner-home .oh-affirmation #am-af
 html[data-owner-four-originals="20261223"] .mh-owner-home .oh-daily .oh-hit{font-size:clamp(16px,2.7cqw,34px)}
 html[data-owner-four-originals="20261223"] .mh-owner-home .oh-slot-main{font-size:clamp(13px,2.1cqw,28px)}
 @media(max-width:420px){html[data-owner-four-originals="20261223"] .mh-owner-home .oh-native-main{justify-content:space-evenly}}
+
+/* ANEIRA original footer art: semantic native homepage selector. */
+html[data-owner-four-originals="20261223"] .mh-owner-home footer.oh-native-footer[data-an-role="footer"]{
+  min-height:clamp(48px,8cqw,108px);height:auto;margin-top:auto;
+  padding:0;border:0;border-radius:0;box-shadow:none;
+  background-image:var(--an-owner-foot);
+  background-size:100% auto;background-position:center bottom;background-repeat:no-repeat;
+}
 }

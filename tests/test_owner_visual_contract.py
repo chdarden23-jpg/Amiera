@@ -126,3 +126,11 @@ def test_approved_graphic_components_not_flattened_or_duplicated():
     assert '[data-an-family="dv-home"] #dv-approved-mobile .dv-x-art' not in css
     assert '[data-an-family="grief"] #gh-approved-home .gh-art' not in css
     assert 'main.achievement-shell>header.approved-art' in roles
+
+
+def test_native_home_footer_art_uses_original_theme_asset_and_responsive_height():
+    from pathlib import Path
+    css=Path("luxury_ui/owner-native.css").read_text()
+    assert 'footer.oh-native-footer[data-an-role="footer"]' in css
+    assert "background-image:var(--an-owner-foot)" in css
+    assert "min-height:clamp(48px,8cqw,108px)" in css
