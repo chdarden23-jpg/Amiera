@@ -250,7 +250,7 @@ def main():
                                     if args.candidate:
                                         row["visual_contract"]=check_visual_contract(page, theme)
                                     row["overflow"]=row["scrollWidth"]>row["width"]+1
-                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"] in (theme,"protected")))
+                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"]==theme and (row.get("visual_contract",{}).get("status")!="checked" or row.get("visual_contract",{}).get("pass",False))))
                                     name=re.sub(r"[^a-zA-Z0-9]+","-",path).strip("-")[:80] or "landing"
                                     key=hashlib.sha256(path.encode()).hexdigest()[:7]
                                     if w<=600 and "home_single_screen" in row:row["pass"]=row["pass"] and row["home_single_screen"]
