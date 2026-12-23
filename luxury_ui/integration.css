@@ -297,31 +297,39 @@ html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(.
 html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(.primary,.button,.btn,button[type=submit]){
  background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;border:1px solid transparent!important;font-family:var(--an-ui)!important;
 }
-/* Shared specialist chrome: preserve designated hues and safety controls.
-   Never reuse the global Botanical or Amethyst paint in protected hubs. */
-html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub]{
+/* Shared Grief / Domestic Violence layout receives selected global appearance.
+   Existing markup and functional artifacts are preserved, with no distinct
+   protected brand chroma. */
+html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] {
  --grief-serif:var(--an-display);
- --grief-cream:radial-gradient(ellipse at 10% 0%,#fffdf8,transparent 76%),linear-gradient(146deg,#fff8ef,#fcece0 55%,#f5d9cf);
- --grief-action:linear-gradient(165deg,#fff0c426,transparent 42%),radial-gradient(ellipse at 24% 0%,#bd59766b,transparent 65%),linear-gradient(148deg,#9d2956,#76123e 52%,#4d092c);
- --grief-depth:inset 0 1px #fffdf7,inset 0 -1px #8a29431c,0 5px 14px #96523735;
+ --grief-cream:var(--an-paper);
+ --grief-action:var(--an-feature);
+ --grief-depth:var(--an-paper-shadow);
+ --grief-berry:var(--an-forest);
+ --grief-edge:var(--an-gold);
 }
-html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub] :is(p,li,button,input,textarea,select,label,summary,.eyebrow){
- font-family:var(--an-ui)!important;
+html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] :is(.brandrow,.masthead,.sheet-header) {
+ background:var(--an-native-header)!important;
+ border-color:var(--an-gold)!important;
+ box-shadow:var(--an-dark-shadow)!important;
 }
-html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub] .brandrow{
- background:radial-gradient(ellipse at 18% -30%,#d878a170,transparent 64%),linear-gradient(130deg,#4d092c,#8e1b49 42%,#5a1039 75%,#8e1b49)!important;
- border-bottom:2px solid var(--grief-edge);box-shadow:inset 0 1px #fff0c455,0 4px 10px #2d0c2633;
+html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] :is(.card,.panel,.tile,.tool-card,.hub-card),
+html[data-aneira-layout^=dv-hub][data-aneira-theme] :is(.card,.panel,.tile,.tool-card,.hub-card) {
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+ border-color:transparent!important;
+ box-shadow:var(--an-paper-shadow)!important;
+ color:var(--an-ink)!important;
 }
-html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub] .brandrow .brand::after{
- content:"ANEIRA";position:absolute;inset:0;display:grid;place-items:center;
- color:#fff0c4;font:600 clamp(18px,5cqw,34px)/1 var(--an-display);letter-spacing:.1em;
+html[data-aneira-layout^=dv-hub][data-aneira-theme] :is(h1,h2,h3,h4),
+html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] :is(h1,h2,h3,h4) {
+ font-family:var(--an-display)!important;
+ color:var(--an-forest)!important;
 }
-html[data-aneira-theme=protected][data-aneira-layout^=dv-hub] :is(.card,.panel,.tile,.tool-card,.hub-card){
- background:radial-gradient(ellipse at 8% 0%,#fffdf8,transparent 74%),linear-gradient(145deg,#fffdfb,#f7f3ef) padding-box,var(--an-metal) border-box;
- box-shadow:inset 0 1px #fff,0 4px 12px #382c2d15;border-color:transparent;
+html[data-aneira-layout^=dv-hub][data-aneira-theme] :is(.masthead,.sheet-header,.brandrow) {
+ background:var(--an-native-header)!important;
+ border-color:var(--an-gold)!important;
+ box-shadow:var(--an-dark-shadow)!important;
 }
-html[data-aneira-theme=protected][data-aneira-layout^=dv-hub] :is(h1,h2,h3,h4){font-family:var(--an-display)!important}
-html[data-aneira-theme=protected][data-aneira-layout^=dv-hub] :is(p,li,label,button,input,select,textarea){font-family:var(--an-ui)!important}
 /* Do not style the protected interactive player internals. Only the known
    outer Sleep Suite drawer controls and Breathing Bubble navigation. */
 html[data-aneira-theme] .ss-chrome :is(header,.topbar){background:var(--an-native-header)!important}
