@@ -36,6 +36,8 @@ def run():
                     storage.save(uid,'member_account_profile','global_theme',{'theme':theme})
                     context=browser.new_context(viewport={'width':w,'height':h},screen={'width':w,'height':h},device_scale_factor=1,is_mobile=True,has_touch=True)
                     context.add_cookies([{'name':'aneira_session','value':token,'url':url}])
+                    # Explicitly reproduce a tap before the favorite GET completes.
+                    context.add_init_script('''(()=>{const nativeFetch=window.fetch;window.fetch=(input,opts)=>{if(location.pathname==='/dashboard/all-tools'&&String(input).includes('/api/private-dashboard/home-shortcuts')&&(!opts?.method||opts.method==='GET'))return new Promise(resolve=>setTimeout(resolve,900)).then(()=>nativeFetch(input,opts));return nativeFetch(input,opts)}})()''')
                     page=context.new_page()
                     def fit(selector):
                         page.wait_for_function(f"document.documentElement.dataset.anReady==='1' && !!document.querySelector('{selector}')")
