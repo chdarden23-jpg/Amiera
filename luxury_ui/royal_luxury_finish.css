@@ -795,3 +795,30 @@ html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme]
 html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading) {background:var(--art-home-reference-banner) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;}
 html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>h2.am-master-sr {color:#30102e!important;text-shadow:none!important;}
 }
+
+
+/* Use the reference's champagne face and dimensional gold on existing native
+   catalogue cards only. Excludes artwork hit targets, live audio and imagery. */
+@media screen {
+html[data-aneira-luxury][data-an-ready="1"]:is([data-aneira-mode="native"],[data-aneira-mode="legacy"]) :is(.ar-option,.ar-home,.lg-goal-card,.ar-routine-details,.ar-ornate,.pattern-luxe .card,.account .card,.ac-engine .destination .line,.ac-engine .destination .panel):not(:has(img,canvas,video)){
+ background:var(--an-reference-champagne) padding-box,var(--an-reference-gold) border-box!important;
+ border-color:transparent!important;box-shadow:var(--an-reference-bevel)!important;color:var(--an-reference-ink)!important;
+}
+html[data-aneira-luxury][data-an-ready="1"]:is([data-aneira-mode="native"],[data-aneira-mode="legacy"]) :is(.ar-option,.ar-home,.lg-goal-card,.ar-routine-details,.ar-ornate,.pattern-luxe .card,.account .card,.ac-engine .destination .line,.ac-engine .destination .panel):not(:has(img,canvas,video)) :is(h2,h3,h4,p,small,strong,label){
+ color:var(--an-reference-ink)!important;text-shadow:none!important;
+}
+html[data-aneira-luxury][data-an-ready="1"][data-an-family="rumination"] .rumination-tool-nav{
+ background:var(--an-reference-jewel)!important;
+}
+html[data-aneira-luxury][data-an-ready="1"][data-an-family="rumination"] .rumination-tool-nav :is(a,button){
+ background:var(--an-reference-champagne) padding-box,var(--an-reference-gold) border-box!important;
+ border-color:transparent!important;box-shadow:var(--an-reference-bevel)!important;color:var(--an-reference-ink)!important;text-shadow:none!important;
+}
+html[data-aneira-luxury][data-an-ready="1"][data-an-family="sessions"] :is(.sm-hub-card,.sm-hub-option):not(:has(img,canvas,video)){
+ background:var(--an-reference-champagne) padding-box,var(--an-reference-gold) border-box!important;
+ border-color:transparent!important;box-shadow:var(--an-reference-bevel)!important;color:var(--an-reference-ink)!important;
+}
+html[data-aneira-luxury][data-an-ready="1"][data-an-family="sessions"] :is(.sm-hub-card,.sm-hub-option):not(:has(img,canvas,video)) :is(h2,h3,h4,p,strong,small){
+ color:var(--an-reference-ink)!important;text-shadow:none!important;
+}
+}
