@@ -73,7 +73,7 @@ body:not(.ac-home-v2):not(.ac-locked-goals) .bottom-navigation a{text-align:cent
  /* Source-derived home bands: fit live controls to the actual available
     viewport, without scaling the complete image or changing its artwork. */
  body.ac-home-v2 .achievement-shell{min-height:0;padding-top:env(safe-area-inset-top,0px);}
- body.ac-home-v2 #home.ac-v2{min-height:0;height:auto;padding-bottom:var(--an-gap);}
+ body.ac-home-v2 #home.ac-v2{min-height:0;height:auto;padding-bottom:0;}
 
  body.ac-home-v2 #home.ac-v2 .ac-intro{padding:0;}
  body.ac-home-v2 #home.ac-v2 .ac-intro h1{margin-bottom:3px;}

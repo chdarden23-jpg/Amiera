@@ -326,6 +326,25 @@ def retire_internal_sources(root, vault_stage):
         if rel.startswith(external):continue
         src=path.read_bytes();src=_RETIRED_LINK.sub(b'',src)
         src=re.sub(rb'<style\b([^>]*)>(.*?)</style\s*>',lambda m:b'<style'+m.group(1)+b'>'+retire_css(m.group(2).decode('utf-8'),immersive=any(k in rel for k in ('sleep','breathing','rumination','disengagement'))).encode('utf-8')+b'</style>',src,flags=re.S|re.I)
+        # Existing internal HTML occasionally carried unlayered hardcoded
+        # paint in style attributes. Retire only literal nonfunctional visual
+        # declarations; retain positioning, display state, progress geometry,
+        # therapeutic media, SVG/canvas/functional graphics and canonical tokens.
+        def retire_inline(match):
+            tag=match.group(0)
+            attr=re.search(rb'\bstyle\s*=\s*(["\'])(.*?)\1',tag,flags=re.S|re.I)
+            if not attr:return tag
+            prefix=tag[:attr.start()].decode('utf-8','replace')
+            if re.search(r'\b(?:canvas|svg|img|video|audio)\b',prefix,re.I) or _GRAPHIC_SELECTOR.search(prefix) or _IMMERSIVE_SELECTOR.search(prefix) or any(k in rel for k in ('sleep','breathing','rumination','disengagement')):return tag
+            kept=[]
+            for d in tinycss2.parse_declaration_list(attr.group(2).decode('utf-8','replace'),skip_comments=True,skip_whitespace=True):
+                if d.type!='declaration':continue
+                value=tinycss2.serialize(d.value)
+                if _VISUAL_PROPERTIES.match(d.lower_name) and 'var(--an-' not in value:continue
+                kept.append(d)
+            value=tinycss2.serialize(kept).encode('utf-8')
+            return tag[:attr.start()]+(b'style='+attr.group(1)+value+attr.group(1) if value else b'')+tag[attr.end():]
+        src=re.sub(rb'<[A-Za-z][^<>]*\bstyle\s*=[^<>]*>',retire_inline,src,flags=re.I|re.S)
         # Decorative illustrations have no therapeutic, chart or playback function.
         # Existing diary color choices remain as labeled native radio controls.
         src=re.sub(rb'<img\b[^>]*(?:/static/member-home/lower-master/|/static/emotion-logic/approved-portrait\.webp|/interactive-journaling/brand\.png|/dashboard/aneira-diary-paper/)[^>]*>',b'',src,flags=re.I)

@@ -110,6 +110,14 @@ html[data-owner-four-originals="20261223"][data-an-family="dv-home"] .tools>.too
 html[data-owner-four-originals="20261223"][data-an-family="dv-home"] .tools>.hero-card{grid-column:1/-1}
 html[data-owner-four-originals="20261223"][data-an-family="dv-home"] .tool-card .card-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--an-gutter);min-width:0}
 html[data-owner-four-originals="20261223"][data-an-family="dv-home"] .tool-card .micro-tag{min-width:0;flex:1 1 80px;overflow-wrap:anywhere}
+/* Do not let retained flex children collapse onto live safety navigation. */
+html[data-owner-four-originals="20261223"] body[data-an-role="shell"]>:is(header,main,section,nav,footer,div):not([hidden]){flex-shrink:0}
+html[data-owner-four-originals="20261223"][data-an-family="dv-home"] .site-header{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;flex:none;gap:var(--an-gutter);padding:var(--an-gap) 0;margin:0;min-height:var(--an-action-h)}
+html[data-owner-four-originals="20261223"][data-an-family="dv-home"] .site-header :is(.header-main,.hub-nav){display:flex;flex:none;flex-wrap:wrap;align-items:center;justify-content:center;min-width:0;min-height:var(--an-action-h);height:auto;margin:0;padding:0;gap:var(--an-gutter)}
+html[data-owner-four-originals="20261223"][data-an-family="dv-home"] .site-header :is(.quick-exit,.hub-nav>a):not([data-an-retired]){width:100%;min-width:0;min-height:var(--an-action-h);text-align:center;white-space:normal}
+html[data-owner-four-originals="20261223"][data-an-family="future"] main{display:grid;gap:var(--an-gap);width:100%;max-width:960px;padding:var(--an-gap) 0;margin:0 auto}
+html[data-owner-four-originals="20261223"][data-an-family="future"] main>.stage{background:var(--an-paper) padding-box,var(--an-metal) border-box;border:var(--an-rim) solid transparent;border-radius:var(--an-radius);box-shadow:var(--an-frame-shadow);padding:var(--an-pad);margin:0;min-height:0;display:flex;flex-direction:column;gap:var(--an-gutter)}
+html[data-owner-four-originals="20261223"][data-an-family="future"] main>.stage p{margin:0;font:400 var(--an-body-size)/1.35 var(--an-ui)}
 /* The owner's reserved top and bottom spaces are always equal. The middle
    region has intrinsic native content height, never a fixed example ratio.
    A smaller viewport retains equal safe bands and allows vertical scrolling. */
