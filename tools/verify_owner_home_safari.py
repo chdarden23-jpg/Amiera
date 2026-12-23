@@ -56,7 +56,8 @@ def run():
                     assert facts['y']>=-1 and facts['y']+facts['height']<=h+1,facts
                     assert abs(facts['width']/facts['height']-864/1536)<.002,facts
                     assert "viewport-fit=auto" in page.locator("meta[name=viewport]").get_attribute("content")
-                    assert page.locator("html").evaluate("(el)=>getComputedStyle(el).backgroundColor") == {'amethyst':'rgb(33, 11, 53)','botanical':'rgb(16, 45, 39)','charcoal':'rgb(38, 38, 42)'}[theme]
+                    root_color=page.locator("html").evaluate("(el)=>getComputedStyle(el).backgroundColor")
+                    assert root_color == {'amethyst':'rgb(33, 11, 53)','botanical':'rgb(16, 45, 39)','charcoal':'rgb(38, 38, 42)'}[theme],root_color
                     assert facts['background']=='rgba(0, 0, 0, 0)' and facts['border']=='0px' and facts['shadow']=='none',facts
                     assert float(facts['font'][:-2])>float(facts['labelFont'][:-2]),facts
                     assert facts['textHeight']<=facts['boxHeight']+1 and facts['glyphTop']>=facts['boxTop']-1 and facts['glyphBottom']<=facts['boxBottom']+1,facts

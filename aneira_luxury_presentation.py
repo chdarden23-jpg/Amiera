@@ -172,17 +172,29 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     # Public landing, authentication, enrollment and legal pages retain the pre-rollout presentation.
     family = None if mode == "public" else frame_family(path, body)
     presentation_link = PUBLIC_LINK if mode == "public" else LINK
-    if clean in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body:
-        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-responsive-viewport"><script defer src="/static/member-home/owner-home/home.js?v=20261223-responsive-viewport"></script>'
+    owner_home = clean in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body
+    if owner_home:
+        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-responsive-viewport2"><script defer src="/static/member-home/owner-home/home.js?v=20261223-responsive-viewport2"></script>'
     if family=="checkin" and b'data-owner-checkin="20261223"' in body:
         presentation_link = presentation_link.replace(b"universal.js?v=20261222-viewport-geometry",b"universal.js?v=20261223-owner-checkin")
         presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-responsive-viewport">'
     owner_frame = ((family=="all-tools" and b'data-owner-tools="20261223"' in body) or
                    (family=="checkin" and b'data-owner-checkin="20261223"' in body))
+    if owner_home or owner_frame:
+        # Paint the actual root canvas before external sheets execute;
+        # Safari uses this canvas and theme-color for its surrounding chrome.
+        # Preserve any pre-existing inline style and scope to owner art only.
+        edge = THEME_EDGE_COLORS[chosen]
+        style = b'--owner-viewport-edge:' + edge + b';background-color:' + edge + b'!important;background-image:none!important;color-scheme:dark!important;'
+        existing_style = re.search(rb"\sstyle\s*=\s*(['\"])(.*?)\1", tag, re.I|re.S)
+        if existing_style:
+            tag = tag[:existing_style.end(2)] + b';' + style + tag[existing_style.end(2):]
+        else:
+            tag = tag[:-1] + b' style="' + style + b'">'
+        tag = tag[:-1] + b' data-owner-viewport="1">'
+        presentation_link += b'<link rel="stylesheet" href="/static/owner-tools/frame-mobile.css?v=20261223-responsive-viewport2">'
     if owner_frame:
         presentation_link = presentation_link.replace(b"universal.js?v=20261222-viewport-geometry",b"universal.js?v=20261223-owner-viewport").replace(b"universal.js?v=20261223-owner-checkin",b"universal.js?v=20261223-owner-viewport")
-        presentation_link += b'<link rel="stylesheet" href="/static/owner-tools/frame-mobile.css?v=20261223-responsive-viewport">'
-        presentation_link += b'<style>html[data-aneira-theme]:is([data-owner-tools],[data-owner-checkin]){background-color:' + THEME_EDGE_COLORS[chosen] + b'!important;color-scheme:dark!important}</style>'
     if family:
         tag = tag[:-1] + f' data-an-family="{family}" data-an-member="{int(authenticated)}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
