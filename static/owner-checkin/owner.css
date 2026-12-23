@@ -3,8 +3,8 @@ html[data-owner-checkin="20261223"] {
  --owner-main:url("/static/owner-checkin/amethyst-checkin.jpg");
  --owner-feelings:url("/static/owner-checkin/amethyst-feelings.jpg");
  --owner-ink:#390d42;--owner-dark:#300d3b;--owner-light:#942798;--owner-track:#cb8bd0;
- --owner-dc-w:min(var(--an-frame-width,100vw),709px,calc(var(--an-work-height,100dvh)*709/899));
- --owner-dc-h:calc(var(--owner-dc-w)*899/709);
+ --owner-dc-w:min(var(--an-frame-width,100vw),709px,calc(var(--an-work-height,100dvh)*709/1132));
+ --owner-dc-h:calc(var(--owner-dc-w)*1132/709);
 }
 html[data-owner-checkin="20261223"][data-aneira-theme=botanical]{
  --owner-main:url("/static/owner-checkin/botanical-checkin.jpg");
@@ -23,7 +23,7 @@ html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked
  width:var(--owner-dc-w)!important;height:var(--owner-dc-h)!important;
  max-width:none!important;min-width:0!important;min-height:0!important;max-height:none!important;
  margin:0!important;padding:0!important;overflow:hidden!important;isolation:isolate;
- aspect-ratio:709/899!important;container-type:inline-size;
+ aspect-ratio:709/1132!important;container-type:inline-size;
  background:transparent!important;border:none!important;box-shadow:none!important;
 }
 html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked>.dc-master{
@@ -122,64 +122,85 @@ html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#fee
  box-shadow:inset 0 0 0 2px var(--owner-dark),inset 0 0 0 4px #ffeb9c!important;color:transparent!important;
 }
 html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog button:focus-visible{outline:2px solid #f7c65e!important;outline-offset:-1px!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #streak{left:31.8671454%!important;top:22.0254958%!important;width:11.3105925%!important;height:3.1869688%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #patterns{left:54.7576302%!important;top:21.4589235%!important;width:41.0233393%!important;height:4.1784703%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked .feelings-open{left:11.1310592%!important;top:50.2124646%!important;width:31.2387792%!important;height:3.5410765%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #other-feeling{left:6.9120287%!important;top:55.7365439%!important;width:40.0359066%!important;height:2.6912181%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #sleep-hours{left:54.8473968%!important;top:53.4702550%!important;width:13.9138241%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #sleep-quality{left:75.5834829%!important;top:53.4702550%!important;width:14.9012567%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked .focus-open{left:72.2621185%!important;top:69.4050992%!important;width:20.6463196%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #custom-focus{left:6.9120287%!important;top:74.8583569%!important;width:86.1759425%!important;height:2.9036827%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #reflection{left:6.9120287%!important;top:80.4532578%!important;width:86.1759425%!important;height:2.9036827%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #submit{left:15.1705566%!important;top:86.4730878%!important;width:69.7486535%!important;height:7.7195467%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #status{left:8.0789946%!important;top:84.8441926%!important;width:83.9317774%!important;height:1.6288952%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Happy"]{left:5.0269300%!important;top:33.7818697%!important;width:21.1849192%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Calm"]{left:27.1095153%!important;top:33.7818697%!important;width:20.8258528%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Peaceful"]{left:5.0269300%!important;top:37.1104816%!important;width:21.1849192%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Hopeful"]{left:27.1095153%!important;top:37.1104816%!important;width:20.8258528%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Motivated"]{left:5.0269300%!important;top:40.3682720%!important;width:21.1849192%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Grateful"]{left:27.1095153%!important;top:40.3682720%!important;width:20.8258528%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Confident"]{left:5.0269300%!important;top:43.6260623%!important;width:21.1849192%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Focused"]{left:27.1095153%!important;top:43.6260623%!important;width:20.8258528%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Excited"]{left:5.0269300%!important;top:46.8130312%!important;width:21.1849192%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Content"]{left:27.1095153%!important;top:46.8130312%!important;width:20.8258528%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #energy{left:59.6050269%!important;top:32.7195467%!important;width:26.7504488%!important;height:2.4787535%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #energy-out{left:88.1508079%!important;top:32.9320113%!important;width:6.4631957%!important;height:2.0538244%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #stress{left:59.6050269%!important;top:36.6855524%!important;width:26.7504488%!important;height:2.4787535%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #stress-out{left:88.1508079%!important;top:36.8980170%!important;width:6.4631957%!important;height:2.0538244%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #clarity{left:59.6050269%!important;top:40.6515581%!important;width:26.7504488%!important;height:2.4787535%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #clarity-out{left:88.1508079%!important;top:40.8640227%!important;width:6.4631957%!important;height:2.0538244%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #physical{left:59.6050269%!important;top:44.7592068%!important;width:26.7504488%!important;height:2.4787535%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #physical-out{left:88.1508079%!important;top:44.9716714%!important;width:6.4631957%!important;height:2.0538244%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Work"]{left:7.0017953%!important;top:66.0764873%!important;width:19.9281867%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Relationships"]{left:28.5457810%!important;top:66.0764873%!important;width:20.8258528%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Health"]{left:51.3464991%!important;top:66.0764873%!important;width:19.1202873%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Finances"]{left:72.2621185%!important;top:66.0764873%!important;width:21.0951526%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Rest"]{left:7.0017953%!important;top:69.4759207%!important;width:19.9281867%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Self-Care"]{left:28.5457810%!important;top:69.4759207%!important;width:20.8258528%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Family"]{left:51.3464991%!important;top:69.4759207%!important;width:19.1202873%!important;height:2.8328612%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Proud"]{left:8.0789946%!important;top:24.3626062%!important;width:26.8402154%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Inspired"]{left:36.5350090%!important;top:24.3626062%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Curious"]{left:65.1705566%!important;top:24.3626062%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Relaxed"]{left:8.0789946%!important;top:30.9490085%!important;width:26.8402154%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Loved"]{left:36.5350090%!important;top:30.9490085%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Optimistic"]{left:65.1705566%!important;top:30.9490085%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Anxious"]{left:8.0789946%!important;top:37.6062323%!important;width:26.8402154%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Overwhelmed"]{left:36.5350090%!important;top:37.6062323%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Sad"]{left:65.1705566%!important;top:37.6062323%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Irritable"]{left:8.0789946%!important;top:44.2634561%!important;width:26.8402154%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Tired"]{left:36.5350090%!important;top:44.2634561%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Stressed"]{left:65.1705566%!important;top:44.2634561%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Frustrated"]{left:8.0789946%!important;top:50.7790368%!important;width:26.8402154%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Lonely"]{left:36.5350090%!important;top:50.7790368%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Uncertain"]{left:65.1705566%!important;top:50.7790368%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Restless"]{left:8.0789946%!important;top:57.0821530%!important;width:26.8402154%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Disconnected"]{left:36.5350090%!important;top:57.0821530%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Disappointed"]{left:65.1705566%!important;top:57.0821530%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Nervous"]{left:8.0789946%!important;top:63.3852691%!important;width:26.8402154%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Exhausted"]{left:36.5350090%!important;top:63.3852691%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Conflicted"]{left:65.1705566%!important;top:63.3852691%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Angry"]{left:8.0789946%!important;top:69.8300283%!important;width:26.8402154%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Numb"]{left:36.5350090%!important;top:69.8300283%!important;width:27.0197487%!important;height:5.5240793%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog .close-feelings{left:83.0341113%!important;top:11.5439093%!important;width:7.0017953%!important;height:5.3116147%!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog .choice-done{left:56.6427289%!important;top:80.7365439%!important;width:35.4578097%!important;height:8.7110482%!important}
+/* Numeric output must mask the baked sample in the reference image.
+   Explicit IDs outrank the existing native-control transparent reset. */
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(#energy-out,#stress-out,#clarity-out,#physical-out){
+ background:linear-gradient(180deg,#fff2db 0%,#f7e3c7 100%)!important;
+ background-image:linear-gradient(180deg,#fff2db 0%,#f7e3c7 100%)!important;
+ color:var(--owner-ink)!important;-webkit-text-fill-color:var(--owner-ink)!important;
+ font:700 max(9px,2.35cqw)/1 Georgia,serif!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;border-radius:999px!important;
+ margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;
+ z-index:3!important;position:absolute!important;white-space:nowrap;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #streak{left:35.4838710%!important;top:15.1041667%!important;width:13.2154006%!important;height:2.9296875%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #patterns{left:53.4859521%!important;top:14.3880208%!important;width:43.3922997%!important;height:4.0364583%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked .feelings-open{left:6.8678460%!important;top:47.5260417%!important;width:39.8543184%!important;height:3.9062500%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #other-feeling{left:5.6191467%!important;top:54.6223958%!important;width:41.9354839%!important;height:3.3203125%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #sleep-hours{left:55.8792924%!important;top:54.6223958%!important;width:12.1748179%!important;height:2.7343750%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #sleep-quality{left:78.1477627%!important;top:54.6223958%!important;width:13.1113424%!important;height:2.7343750%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked .focus-open{left:73.3610822%!important;top:70.8984375%!important;width:22.9968783%!important;height:3.4505208%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #custom-focus{left:5.0988554%!important;top:76.9531250%!important;width:89.9063476%!important;height:2.7343750%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #reflection{left:5.2029136%!important;top:83.2682292%!important;width:89.6982310%!important;height:2.8645833%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #submit{left:4.1623309%!important;top:89.3229167%!important;width:91.0509886%!important;height:8.2682292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #status{left:5.5150884%!important;top:87.5000000%!important;width:89.1779396%!important;height:1.3671875%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Happy"]{left:3.5379813%!important;top:29.1015625%!important;width:22.6847034%!important;height:3.1901042%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Calm"]{left:27.5754422%!important;top:29.1015625%!important;width:21.9562955%!important;height:3.1901042%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Peaceful"]{left:3.5379813%!important;top:32.8125000%!important;width:22.6847034%!important;height:3.1901042%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Hopeful"]{left:27.5754422%!important;top:32.8125000%!important;width:21.9562955%!important;height:3.1901042%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Motivated"]{left:3.5379813%!important;top:36.4583333%!important;width:22.6847034%!important;height:3.1901042%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Grateful"]{left:27.5754422%!important;top:36.4583333%!important;width:21.9562955%!important;height:3.1901042%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Confident"]{left:3.5379813%!important;top:40.0390625%!important;width:22.6847034%!important;height:3.1901042%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Focused"]{left:27.5754422%!important;top:40.0390625%!important;width:21.9562955%!important;height:3.1901042%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Excited"]{left:3.5379813%!important;top:43.6848958%!important;width:22.6847034%!important;height:3.1901042%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Content"]{left:27.5754422%!important;top:43.6848958%!important;width:21.9562955%!important;height:3.1901042%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #energy{left:59.5213319%!important;top:28.3854167%!important;width:27.2632674%!important;height:2.5390625%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #energy-out{left:87.9292404%!important;top:28.3854167%!important;width:8.3246618%!important;height:2.2786458%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #stress{left:59.5213319%!important;top:33.2682292%!important;width:27.2632674%!important;height:2.5390625%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #stress-out{left:87.9292404%!important;top:33.2682292%!important;width:8.3246618%!important;height:2.2786458%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #clarity{left:59.5213319%!important;top:38.1510417%!important;width:27.2632674%!important;height:2.5390625%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #clarity-out{left:87.9292404%!important;top:38.1510417%!important;width:8.3246618%!important;height:2.2786458%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #physical{left:59.5213319%!important;top:43.2291667%!important;width:27.2632674%!important;height:2.5390625%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #physical-out{left:87.9292404%!important;top:43.2291667%!important;width:8.3246618%!important;height:2.2786458%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Work"]{left:3.4339230%!important;top:67.3828125%!important;width:21.0197711%!important;height:3.0598958%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Relationships"]{left:25.5983351%!important;top:67.3828125%!important;width:23.6212279%!important;height:3.0598958%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Health"]{left:50.3642040%!important;top:67.3828125%!important;width:21.6441207%!important;height:3.0598958%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Finances"]{left:73.1529657%!important;top:67.3828125%!important;width:23.1009365%!important;height:3.0598958%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Rest"]{left:3.4339230%!important;top:70.9635417%!important;width:21.0197711%!important;height:3.0598958%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Self-Care"]{left:25.5983351%!important;top:70.9635417%!important;width:23.6212279%!important;height:3.0598958%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Family"]{left:50.3642040%!important;top:70.9635417%!important;width:21.6441207%!important;height:3.0598958%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Proud"]{left:7.5804777%!important;top:27.6692708%!important;width:27.5181724%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Inspired"]{left:36.6562825%!important;top:27.6692708%!important;width:27.2066459%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Curious"]{left:65.3167186%!important;top:27.6692708%!important;width:27.1028037%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Relaxed"]{left:7.5804777%!important;top:33.7890625%!important;width:27.5181724%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Loved"]{left:36.6562825%!important;top:33.7890625%!important;width:27.2066459%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Optimistic"]{left:65.3167186%!important;top:33.7890625%!important;width:27.1028037%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Anxious"]{left:7.5804777%!important;top:39.7786458%!important;width:27.5181724%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Overwhelmed"]{left:36.6562825%!important;top:39.7786458%!important;width:27.2066459%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Sad"]{left:65.3167186%!important;top:39.7786458%!important;width:27.1028037%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Irritable"]{left:7.5804777%!important;top:45.8984375%!important;width:27.5181724%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Tired"]{left:36.6562825%!important;top:45.8984375%!important;width:27.2066459%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Stressed"]{left:65.3167186%!important;top:45.8984375%!important;width:27.1028037%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Frustrated"]{left:7.5804777%!important;top:51.7578125%!important;width:27.5181724%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Lonely"]{left:36.6562825%!important;top:51.7578125%!important;width:27.2066459%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Uncertain"]{left:65.3167186%!important;top:51.7578125%!important;width:27.1028037%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Restless"]{left:7.5804777%!important;top:57.6171875%!important;width:27.5181724%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Disconnected"]{left:36.6562825%!important;top:57.6171875%!important;width:27.2066459%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Disappointed"]{left:65.3167186%!important;top:57.6171875%!important;width:27.1028037%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Nervous"]{left:7.5804777%!important;top:63.4114583%!important;width:27.5181724%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Exhausted"]{left:36.6562825%!important;top:63.4114583%!important;width:27.2066459%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Conflicted"]{left:65.3167186%!important;top:63.4114583%!important;width:27.1028037%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Angry"]{left:7.5804777%!important;top:69.2057292%!important;width:27.5181724%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Numb"]{left:36.6562825%!important;top:69.2057292%!important;width:27.2066459%!important;height:5.1432292%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog .close-feelings{left:83.5929387%!important;top:16.5364583%!important;width:7.3727934%!important;height:4.4270833%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog .choice-done{left:57.3208723%!important;top:78.9713542%!important;width:35.0986501%!important;height:6.5755208%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(#sleep-hours,#sleep-quality){
+  -webkit-text-fill-color:var(--owner-ink)!important; z-index:3!important;
+  font-size:max(10px,3.12cqw)!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #streak{
+  font-size:max(9px,3.3cqw)!important; background:linear-gradient(180deg,var(--owner-dark),#200a27)!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(#energy-out,#stress-out,#clarity-out,#physical-out){font-size:max(9px,2.9cqw)!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked input[type=range]{background:linear-gradient(#f9e5c7,#f7deb9)!important}

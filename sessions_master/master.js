@@ -242,6 +242,13 @@
     if(action==="different"||action==="choose"){run(()=>refreshPrompt());return}
     if(action==="prompt-save"){run(savePrompt)}
   });
+  // Direct All Tools link uses the identical native mode entry.
+  const requestedMode=new URLSearchParams(location.search).get("mode");
+  if(["freestyle","guided","gratitude"].includes(requestedMode)){
+    const u=new URL(location.href);u.searchParams.delete("mode");
+    history.replaceState(history.state,"",u.pathname+u.search+u.hash);
+    window.addEventListener("load",()=>styleButtons.find(b=>b.dataset.mode===requestedMode)?.click(),{once:true});
+  }
   // Native composer, settings, and saved history remain mounted for Freestyle.
   // Prompted sessions must never send their writing through the chat composer.
   replyForm.addEventListener("submit",e=>{if(activeMode!=="freestyle"){e.preventDefault();e.stopImmediatePropagation()}},true);

@@ -14,7 +14,7 @@ def test_exact_taken_assets_and_theme_dimensions():
         raw=base64.b64decode(asset['base64'],validate=True)
         assert sha256(raw).hexdigest()==asset['sha256']
         if name in ORIGINALS:assert sha256(raw).hexdigest()==ORIGINALS[name]
-        with Image.open(BytesIO(raw)) as source:assert source.size==(1114,1412)
+        with Image.open(BytesIO(raw)) as source:assert source.size==((963,1536) if "feelings" in name else (961,1536))
 
 def test_install_preserves_all_native_controls_and_engine(tmp_path):
     (tmp_path/'dashboard').mkdir()

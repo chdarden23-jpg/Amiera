@@ -8,8 +8,8 @@ from shutil import copy2
 HERE=Path(__file__).parent
 MARKER='data-owner-checkin="20261223"'
 ORIGINALS={
-    'amethyst-checkin.jpg':'406767bf3fde54927e3a0de9ad1261ae08912c0fa6580a4541756d1597a44977',
-    'amethyst-feelings.jpg':'eb552ddcf0680adfc13bdc8b38a3dd4a89c71c92a4709ef4347fb07452e5c297',
+    'amethyst-checkin.jpg':'d9989275723b3d7aa7ab4cf374392a169acd109cbf8d099b52af6efa0cd87b34',
+    'amethyst-feelings.jpg':'9cb0728b6a94377d70c0ac2e6a1a14b5e551e355ec4d6a53ce18f5ef79fd53f7',
 }
 def install_owner_checkin(root:Path):
     target=Path(root)/'static'/'owner-checkin'

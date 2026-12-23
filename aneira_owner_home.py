@@ -17,14 +17,25 @@ SLOTS = [(51,1096,225,1255),(248,1096,420,1255),(445,1096,617,1255),(638,1096,81
 # All URLs are existing published destinations. Admin previews are not listed.
 TOOLS = {
  'breathing': ('Breathing Bubble','/breathing'),
- 'sleep': ('Sleep Suite / Soundscapes','/sleep-suite'),
- 'affirmations': ('Intelligent Affirmations','/affirmations'),
+ 'sleep': ('Sleep & Soundscapes','/sleep-suite'),
+ 'affirmations': ('Affirmation Machine','/affirmations'),
  'sessions': ('Sessions Hub','/interactive-journaling'),
  'rumination': ('Rumination Hub','/rumination-hub'),
  'logic': ('Emotion vs. Logic','/rumination-hub/emotion-vs-logic'),
  'grief': ('Grief Hub','/grief-hub/'),
  'dv': ('Domestic Violence Hub','/dv-hub/'),
- 'patterns': ('Patterns & Tracking','/dashboard/check-in-patterns'),
+ 'patterns': ('View Patterns & Tracking','/dashboard/check-in-patterns'),
+ 'shuffle': ('Cognitive Shuffle','/rumination-hub#cognitive-shuffle'),
+ 'hypnosis': ('Hypnosis Reset','/rumination-hub/acoustic/'),
+ 'freestyle': ('Freestyle Journal','/interactive-journaling?mode=freestyle'),
+ 'guided': ('Guided Journal','/interactive-journaling?mode=guided'),
+ 'gratitude': ('Gratitude Journal','/interactive-journaling?mode=gratitude'),
+ 'create-goal': ('Create Goal','/achievement-center/create-goal'),
+ 'build-strategy': ('Build Strategy','/achievement-center/strategy'),
+ 'progress': ('Progress Tracker','/achievement-center/progress'),
+ 'review': ('Review & Adjust','/achievement-center/reviews'),
+ 'routines': ('Daily Routines','/achievement-center/routines'),
+ 'follow-up': ('Goal Follow-Up','/achievement-center/goals?status=active&tab=follow_up'),
 }
 KIND = 'member_home_shortcuts'
 KEY = 'slots'

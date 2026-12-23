@@ -98,6 +98,8 @@ def frame_family(path, body):
     p = path.rstrip("/") or "/"
     if p in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body:
         return None
+    if p == "/dashboard/all-tools" and b'data-owner-tools="20261223"' in body:
+        return "all-tools"
     if p == "/my-account" or b'data-aneira-account-view=' in body:
         return "account"
     if p == "/achievement-center":
@@ -171,10 +173,10 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     family = None if mode == "public" else frame_family(path, body)
     presentation_link = PUBLIC_LINK if mode == "public" else LINK
     if clean in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body:
-        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-physical-center"><script defer src="/static/member-home/owner-home/home.js?v=20261223-physical-center"></script>'
+        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-owner-tools"><script defer src="/static/member-home/owner-home/home.js?v=20261223-owner-tools"></script>'
     if family=="checkin" and b'data-owner-checkin="20261223"' in body:
         presentation_link = presentation_link.replace(b"universal.js?v=20261222-viewport-geometry",b"universal.js?v=20261223-owner-checkin")
-        presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223">'
+        presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-1132">'
     if family:
         tag = tag[:-1] + f' data-an-family="{family}" data-an-member="{int(authenticated)}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]

@@ -52,15 +52,7 @@
  visualViewport?.addEventListener('resize',size,{passive:true});
  visualViewport?.addEventListener('scroll',size,{passive:true});
  const endpoint='/api/private-dashboard/home-shortcuts';
- const dialog=document.createElement('dialog');dialog.id='oh-picker';dialog.setAttribute('aria-label','Choose a tool');
- dialog.innerHTML='<h2></h2><div class="oh-status" role="status"></div><div class="oh-options"></div><button class="oh-close" type="button">Close</button>';
- document.body.append(dialog);
- dialog.querySelector('.oh-close').addEventListener('click',()=>dialog.close());
- let slots=[null,null,null,null],tools=[],ready=false,active=null,saving=false;
- const options=dialog.querySelector('.oh-options'),status=dialog.querySelector('.oh-status');
- const defaults=[
- ['Daily Check-In','/dashboard/daily-check-in'],['Daily Check-Off','/daily-routines'],['Achievement Center','/achievement-center']
- ];
+ let slots=[null,null,null,null],tools=[],ready=false;
  const tool=id=>tools.find(t=>t.id===id);
  function render(){
    home.querySelectorAll('[data-slot]').forEach((box,i)=>{
@@ -78,40 +70,10 @@
      const data=await r.json();
      if(data.slots.length!==4 || !Array.isArray(data.tools))throw Error('Invalid response');
      slots=data.slots;tools=data.tools;ready=true;render();
-   }catch{status.textContent='Your tools could not load. Try again.';}
+   }catch{console.warn('Your tools could not load. Try again.');}
  }
  function open(i){
-   active=i;status.textContent='';options.replaceChildren();
-   dialog.querySelector('h2').textContent=i===null?'All Tools':'Choose your favorite tool';
-   if(!dialog.open)dialog.showModal();
-   load().then(()=>{
-     if(active!==i || !dialog.open)return;
-     options.replaceChildren();
-     if(i===null){
-       for(const [title,url] of [...defaults,...tools.map(t=>[t.title,t.url])]){
-         const a=document.createElement('a');a.textContent=title;a.href=url;options.append(a);
-       }
-     } else {
-       for(const t of tools){
-         if(slots.includes(t.id)&&slots[i]!==t.id)continue;
-         const b=document.createElement('button');b.type='button';b.textContent=t.title;b.addEventListener('click',()=>save(i,t.id));options.append(b);
-       }
-       if(slots[i]){
-         const b=document.createElement('button');b.type='button';b.textContent='Remove shortcut';b.addEventListener('click',()=>save(i,null));options.append(b);
-       }
-     }
-   });
- }
- async function save(i,id){
-   if(saving||!ready)return;
-   saving=true;
-   const next=[...slots];next[i]=id;
-   try{
-     const r=await fetch(endpoint,{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({slots:next})});
-     if(!r.ok)throw Error();
-     slots=(await r.json()).slots;render();dialog.close();
-   }catch{status.textContent='Could not save this shortcut. Please try again.';}
-   finally{saving=false;}
+   location.assign('/dashboard/all-tools'+(i===null?'':'?slot='+i));
  }
  home.querySelectorAll('[data-slot]').forEach((box,i)=>{
    box.querySelector('.oh-slot-main').addEventListener('click',()=>{const t=tool(slots[i]);if(t)location.assign(t.url);else open(i);});

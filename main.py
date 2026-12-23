@@ -228,6 +228,8 @@ def _start_aneira():
     install_owner_home(mod, root)
     from aneira_owner_checkin import install_owner_checkin
     install_owner_checkin(root)
+    from aneira_owner_tools import install_owner_tools
+    install_owner_tools(mod, root)
     return mod.app
 app=_start_aneira()
 
