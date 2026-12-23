@@ -20,7 +20,7 @@ THEMES = frozenset(THEME_EDGE_COLORS)
 _INTERNAL_SPEC = json.loads((UI / "owner-four-originals.json").read_text(encoding="utf-8"))
 _INTERNAL_EDGE = {key: item["dark"].encode("ascii") for key, item in _INTERNAL_SPEC["themes"].items()}
 PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/public-brand-master.css?v=20261223-restored"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/public-brand-integration.css?v=20261223-restored">'
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/internal-layout.css?v=20261223-global"><script defer src="/static/luxury/universal.js?v=20261223-global"></script>'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/internal-layout.css?v=20261223-reference-art2"><script defer src="/static/luxury/universal.js?v=20261223-reference-art2"></script>'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -198,6 +198,8 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     if mode != "public" and b'data-owner-four-originals=' not in tag:
         tag = tag[:-1] + b' data-owner-four-originals="20261223">'
     owner_home = clean in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body
+    if authenticated and mode != "public" and not owner_home and not family:
+        family = "native"
     if owner_home:
         presentation_link += b'<script defer src="/static/member-home/owner-home/home.js?v=20261223-global"></script>'
     if family=="checkin" and b'data-owner-checkin="20261223"' in body:
@@ -303,7 +305,7 @@ def plain_presentation(body: bytes, path: str = "") -> bytes:
     if b'data-aneira-theme=' not in tag:
         tag = tag[:-1] + b' data-aneira-theme="botanical">'
     body = body[:root.start()] + tag + body[root.end():]
-    links = b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223-reference-art"><script defer src="/static/luxury/internal-labels.js?v=20261223-global"></script>'
+    links = b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223-reference-art2"><script defer src="/static/luxury/internal-labels.js?v=20261223-global"></script>'
     end = HEAD.search(body)
     if end:
         return body[:end.start()] + links + body[end.start():]
@@ -431,8 +433,8 @@ def install_owner_reference_art(target):
     destination = target / "reference-art"
     manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
     expected = {f"{theme}-{part}.webp" for theme in THEMES
-                for part in ("left", "right", "divider", "landscape", "cartouche", "footer")}
-    expected.add("universal-frame.webp")
+                for part in ("left", "right", "divider", "landscape", "cartouche", "footer", "satin")}
+    expected.update(("universal-frame.webp", "universal-action.webp"))
     if set(manifest["assets"]) != expected:
         raise RuntimeError("ANEIRA owner reference component set is incomplete")
     # Validate all assets before publishing any of them.

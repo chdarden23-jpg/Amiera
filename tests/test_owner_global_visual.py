@@ -45,12 +45,12 @@ def test_universal_metal_and_actual_reference_assets(tmp_path):
     assert css.count('--an-metal:') == 1
     assert css.count('--an-gold-action:') == 1
     assert spec['universal_metal']['shared'] is True
-    assert len(art['assets']) == 25
+    assert len(art['assets']) == 30
     assert len({x['sha256'] for x in art['sources'].values()}) == 4
     for theme,item in spec['themes'].items():
         block=css.split('[data-aneira-theme="'+theme+'"]{',1)[1].split('}',1)[0]
         assert '--an-metal:' not in block
-        for part in ('left','right','divider','landscape','cartouche','footer'):
+        for part in ('left','right','divider','landscape','cartouche','footer','satin'):
             name=f'{theme}-{part}.webp'
             assert name in block
             assert art['assets'][name]['source']==theme
@@ -58,3 +58,10 @@ def test_universal_metal_and_actual_reference_assets(tmp_path):
     for name,asset in art['assets'].items():
         data=(tmp_path/'reference-art'/name).read_bytes()
         assert sha256(data).hexdigest()==asset['sha256']
+
+
+def test_unknown_authenticated_destination_has_standard_header_family():
+    page=decorate_html(PAGE,"/synthetic-member-route","charcoal",True)
+    assert b'data-an-family="native"' in page
+    assert b'data-an-member="1"' in page
+    assert b'data-owner-four-originals="20261223"' in page

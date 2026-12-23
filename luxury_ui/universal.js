@@ -13,7 +13,7 @@
   // This occurs before any retirement, DOM relocation, or frame insertion.
   const shortNative = new Set(["/dashboard", "/app", "/assessments", "/rcdi", "/ipsd", "/rumination-hub/acoustic", "/breathing-bubble", "/breathing", "/interactive-journaling", "/journal-studio", "/recovery-studio", "/recovery-studio/index.html", "/recovery-studio/triggered", "/rumination-hub/emotion-vs-logic", "/emotion-vs-logic", "/emotion-versus-logic", "/disengagement-chamber", "/emotions"]);
   const shortViewport = matchMedia("(max-width:359px) and (max-height:620px) and (orientation:portrait)");
-  if (shortNative.has(path) && shortViewport.matches) {
+  if (!html.hasAttribute("data-owner-four-originals") && shortNative.has(path) && shortViewport.matches) {
     html.dataset.anNativeShort="1";
     // Natural orientation/viewport changes re-evaluate the choice on a new
     // document; avoid reloading active tools or discarding entered content.
@@ -98,6 +98,15 @@
   }
   function retireLegacy() {
     const selectors=[...(navOnly[family]||[])];
+    // Fallback destinations retain all tool/safety controls. Retire only duplicate
+    // Home/Account links in their old header, never arbitrary buttons or containers.
+    if(family==="native") for(const el of document.querySelectorAll("header a[href]")){
+      if(el.closest("#an-universal-header"))continue;
+      const label=el.textContent.trim().toLowerCase(),href=el.getAttribute("href").replace(/\/$/,"");
+      if((label==="home"&&href==="/dashboard")||(label==="my account"&&href==="/my-account")){
+        el.setAttribute("data-an-retired","");el.setAttribute("aria-hidden","true");el.inert=true;removeFromLayout(el);
+      }
+    }
     if(family==="dv-affirmations" && new URLSearchParams(location.search).get("via")!=="dv-hub") selectors.push(".sitehead nav a[href='/recovery-studio/']");
     for (const sel of selectors) {
       for (const el of document.querySelectorAll(sel)) {
@@ -243,8 +252,8 @@
     // The owner-selected artwork pages opt into the browser-managed safe
     // viewport. It already accounts for browser chrome and device cutouts.
     // The legacy reference-canvas reserves remain isolated to other families.
-    const topReserve=fullCanvas&&!ownerViewport?h*214/1536:0;
-    const bottomReserve=fullCanvas&&!ownerViewport?h*291/1536:0;
+    const topReserve=fullCanvas&&!ownerViewport&&!html.hasAttribute("data-owner-four-originals")?h*214/1536:0;
+    const bottomReserve=fullCanvas&&!ownerViewport&&!html.hasAttribute("data-owner-four-originals")?h*291/1536:0;
     const total=topReserve+bottomReserve;
     const head=Math.max(44,Math.min(56,w*88/709)),foot=Math.max(22,Math.min(32,w*44/709));
     const workspace=Math.max(0,h-total-head-foot);

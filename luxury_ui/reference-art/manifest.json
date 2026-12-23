@@ -430,6 +430,86 @@
       ],
       "bytes": 95288,
       "git_blob_sha1": "7ca64be3fc8912fd039b4c058bb5e847c62bea7f"
+    },
+    "amethyst-satin.webp": {
+      "sha256": "030e68ffff812fa88b64db8890903ebb322b67c356d0bda3b48552598bda6b97",
+      "source": "amethyst",
+      "crop": [
+        365,
+        13,
+        474,
+        76
+      ],
+      "size": [
+        109,
+        63
+      ],
+      "bytes": 3284,
+      "git_blob_sha1": "eaeec80f9e1803e8c5bd82c6a21e25bd9c30fb2c"
+    },
+    "botanical-satin.webp": {
+      "sha256": "eecaed161d5ddfd904227fe76d67a261a2b42c6a21560abbb16383c8fd8833e2",
+      "source": "botanical",
+      "crop": [
+        355,
+        13,
+        405,
+        74
+      ],
+      "size": [
+        50,
+        61
+      ],
+      "bytes": 1100,
+      "git_blob_sha1": "1665491ab967b030bd34c00ab129cfaf1e4529f1"
+    },
+    "burgundy-satin.webp": {
+      "sha256": "8fedd3f333c45ef206f2778cd8954d08ee8a045a24e35e1ac9185eb003b481da",
+      "source": "burgundy",
+      "crop": [
+        342,
+        13,
+        402,
+        66
+      ],
+      "size": [
+        60,
+        53
+      ],
+      "bytes": 934,
+      "git_blob_sha1": "0bb0ce03698824ff5ea47d769b226ea2352f5da7"
+    },
+    "charcoal-satin.webp": {
+      "sha256": "8c85dabdb05d11571d211f08cf86d52d56f8dd2076c72508eeb000dc8e16fa46",
+      "source": "charcoal",
+      "crop": [
+        345,
+        13,
+        431,
+        66
+      ],
+      "size": [
+        86,
+        53
+      ],
+      "bytes": 1128,
+      "git_blob_sha1": "dd8f59ae6c83c5fee76d50c830a166b76ede62ac"
+    },
+    "universal-action.webp": {
+      "sha256": "61eecd137d1026a1203cc549d6809608b9ed2fb15658a813e8eb75a973013e89",
+      "source": "botanical",
+      "crop": [
+        578,
+        380,
+        820,
+        450
+      ],
+      "size": [
+        242,
+        70
+      ],
+      "bytes": 5554,
+      "git_blob_sha1": "dd010d4cdc9488c5e20a18c59f882d4424c4f3dd"
     }
   }
 }

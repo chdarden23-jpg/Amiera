@@ -1,5 +1,5 @@
 {
-  "status": "reference-derived graphical components integrated; runtime visual acceptance pending",
+  "status": "reference-derived graphical components integrated; authenticated runtime acceptance pending",
   "reference_size": {
     "width": 1037,
     "height": 1516
@@ -147,7 +147,8 @@
       "#C2A462"
     ],
     "asset": "universal-frame.webp",
-    "shared": true
+    "shared": true,
+    "action_asset": "universal-action.webp"
   },
   "reference_art_manifest": "reference-art/manifest.json"
 }
