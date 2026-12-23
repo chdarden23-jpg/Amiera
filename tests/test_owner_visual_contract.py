@@ -37,6 +37,6 @@ def test_native_dv_hotspots_are_legible_and_emergency_exit_preserved():
     css=Path("luxury_ui/owner-native.css").read_text()
     roles=Path("luxury_ui/owner-native-roles.js").read_text()
     assert "#dv-approved-mobile .dv-x-hotspot" in css
-    assert "#dv-approved-mobile .dv-x-exit" in css
+    assert "#dv-approved-mobile .dv-x-nav a.dv-x-exit" in css
     assert 'link.textContent=link.getAttribute("aria-label")' in roles
     assert "#dv-approved-mobile .dv-x-art>img" in css
