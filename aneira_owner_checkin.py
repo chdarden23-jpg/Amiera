@@ -23,6 +23,10 @@ def install_owner_checkin(root:Path):
         if digest!=asset['sha256'] or (name in ORIGINALS and digest!=ORIGINALS[name]):
             raise RuntimeError('Owner Check-In artwork byte verification failed: '+name)
         (target/name).write_bytes(raw)
+    from aneira_authorized_palette import burgundy_derivative
+    for source in target.glob('amethyst-*.jpg'):
+        if source.suffix.lower() in ('.jpg', '.png', '.webp'):
+            burgundy_derivative(source, source.with_name(source.name.replace('amethyst','burgundy',1)))
     copy2(HERE/'static'/'owner-checkin'/'owner.css',target/'owner.css')
     page=Path(root)/'dashboard'/'daily_checkin.html'
     html=page.read_text()

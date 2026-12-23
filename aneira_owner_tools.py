@@ -31,6 +31,10 @@ def install_owner_tools(runtime,root):
         if sha256(raw).hexdigest()!=asset['sha256'] or (name=='amethyst-all-tools.jpg' and asset['sha256']!='8683084da4b3be0d077965921f2a37b9e0b65b72f11d77aa3081f721c4488f5a'):
             raise RuntimeError('All Tools asset digest mismatch')
         (target/name).write_bytes(raw)
+    from aneira_authorized_palette import burgundy_derivative
+    for source in target.glob('amethyst-all-tools.jpg'):
+        if source.suffix.lower() in ('.jpg', '.png', '.webp'):
+            burgundy_derivative(source, source.with_name(source.name.replace('amethyst','burgundy',1)))
     @runtime.app.get('/dashboard/all-tools',include_in_schema=False)
     def tools_page(req:Request):
         runtime.uid(req)

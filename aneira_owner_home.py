@@ -105,6 +105,10 @@ def install_owner_home(runtime, root):
         if hashlib.sha256(data).hexdigest()!=asset['sha256'] or (name=='amethyst.jpg' and hashlib.sha256(data).hexdigest()!=MASTER_HASH):
             raise RuntimeError('Homepage theme asset digest mismatch')
         (target/name).write_bytes(data)
+    from aneira_authorized_palette import burgundy_derivative
+    for source in target.glob('amethyst*'):
+        if source.suffix.lower() in ('.jpg', '.png', '.webp'):
+            burgundy_derivative(source, source.with_name(source.name.replace('amethyst','burgundy',1)))
     page = Path(root)/'dashboard'/'index.html'
     html = page.read_text(encoding='utf8')
     if MARKER not in html:

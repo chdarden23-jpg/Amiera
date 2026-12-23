@@ -15,7 +15,7 @@ from PIL import Image
 
 LOG=logging.getLogger(__name__)
 HERE=Path(__file__).resolve().parent
-THEMES={"botanical":(151/360,.68),"amethyst":(278/360,.72),"charcoal":(0,0.0)}
+THEMES={"botanical":(151/360,.68),"amethyst":(278/360,.72),"charcoal":(0,0.0),"burgundy":(344/360,.88)}
 EXTS={".webp",".jpg",".jpeg",".png"}
 # Measured form boundaries excluding the separate baked navigation/footer.
 CHECKIN_FRAME_FORM_BOUNDS={"rose":(394,1228),"sapphire":(369,1209)}
@@ -152,14 +152,17 @@ def build_art(root,target):
             if key=="home-reference-banner" or (key=="home-reference-card" and theme=="amethyst"):
                 dest.parent.mkdir(parents=True,exist_ok=True)
                 dest.write_bytes(src.read_bytes())
+            elif theme=="burgundy" and key not in ("dv-home-approved","grief-home-approved") and keep is None:
+                from aneira_authorized_palette import burgundy_derivative
+                burgundy_derivative(src,dest)
             else:
-                transform(src,dest,theme,keep)
+                transform(src,dest,"amethyst" if theme=="burgundy" and key in ("dv-home-approved","grief-home-approved") else theme,keep)
             lines.append(f"--art-{key}:url('/static/luxury/art/{theme}/{key}.webp');")
         rules.append(f'html[data-aneira-theme="{theme}"]{{'+''.join(lines)+'}')
     def selector(sel,props):
         rules.append(sel+"{"+props+"}")
     def var(key):return f"var(--art-{key})"
-    scope='html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"],[data-aneira-theme="charcoal"]) '
+    scope='html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"],[data-aneira-theme="charcoal"],[data-aneira-theme="burgundy"]) '
     for name,sel in (("manage",".ar-manage-icon"),("template",".ar-template-icon"),("history",".ar-history-icon")):
         if "routine-"+name in assets:
             selector(scope+"body.aneira-routines-luxe "+sel,f'background-image:{var("routine-"+name)}!important')

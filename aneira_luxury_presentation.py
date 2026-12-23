@@ -15,10 +15,10 @@ from starlette.concurrency import run_in_threadpool
 
 LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
-THEME_EDGE_COLORS = {"botanical": b"#102D27", "amethyst": b"#210B35", "charcoal": b"#26262A"}
+from aneira_authorized_palette import EDGE_COLORS as THEME_EDGE_COLORS
 THEMES = frozenset(THEME_EDGE_COLORS)
-PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-mobile-compact">'
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-mobile-compact"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261223-account-viewport"><link rel="stylesheet" href="/static/luxury/royal_luxury_finish.css?v=20261223-reference-home"><script defer src="/static/luxury/universal.js?v=20261222-viewport-geometry"></script>'
+PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-authorized-palettes">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/royal_luxury_finish.css?v=20261223-authorized-palettes"><script defer src="/static/luxury/universal.js?v=20261222-viewport-geometry"></script>'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -187,10 +187,10 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     presentation_link = PUBLIC_LINK if mode == "public" else LINK
     owner_home = clean in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body
     if owner_home:
-        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-responsive-viewport2"><script defer src="/static/member-home/owner-home/home.js?v=20261223-responsive-viewport2"></script>'
+        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-authorized-palettes"><script defer src="/static/member-home/owner-home/home.js?v=20261223-authorized-palettes"></script>'
     if family=="checkin" and b'data-owner-checkin="20261223"' in body:
         presentation_link = presentation_link.replace(b"universal.js?v=20261222-viewport-geometry",b"universal.js?v=20261223-owner-checkin")
-        presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-button-state">'
+        presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-authorized-palettes">'
     owner_frame = ((family=="all-tools" and b'data-owner-tools="20261223"' in body) or
                    (family=="checkin" and b'data-owner-checkin="20261223"' in body))
     if owner_home or owner_frame:
@@ -404,7 +404,7 @@ def install_luxury_presentation(app, storage, root):
     frame = target / "frame"
     frame.mkdir(exist_ok=True)
     assets = json.loads((UI / "frame-assets.json").read_text(encoding="utf-8"))
-    expected = {"brand.png", "lotus.png"} | {f"{part}-{theme}.webp" for part in ("header", "footer") for theme in THEMES}
+    expected = {"brand.png", "lotus.png"} | {f"{part}-{theme}.webp" for part in ("header", "footer") for theme in THEMES if theme != "burgundy"}
     if set(assets) != expected:
         raise RuntimeError("ANEIRA approved graphical frame manifest is incomplete")
     for name, asset in assets.items():
@@ -414,6 +414,9 @@ def install_luxury_presentation(app, storage, root):
         (frame / name).write_bytes(data)
     for part in ("header", "footer"):
         _correct_amethyst_frame(frame / f"{part}-amethyst.webp", frame / f"{part}-amethyst-purple.webp")
+    from aneira_authorized_palette import burgundy_derivative
+    for part in ("header", "footer"):
+        burgundy_derivative(frame / f"{part}-amethyst.webp", frame / f"{part}-burgundy.webp")
     from aneira_luxury_art import build_art
     build_art(root, target)
     app.add_middleware(LuxuryHTMLMiddleware, storage=storage)
