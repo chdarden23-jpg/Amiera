@@ -48,7 +48,7 @@ def run():
                     expect(page.locator('#am-affirmation')).to_have_text(expected,timeout=10000)
                     expect(page.locator('#am-checkin-streak-count')).to_have_text('1',timeout=10000)
                     page.wait_for_function("document.querySelector('.oh-art').complete && document.querySelector('.oh-art').naturalWidth===864")
-                    facts=page.evaluate("""()=>{const b=document.querySelector('.mh-owner-home').getBoundingClientRect(),a=document.querySelector('#am-affirmation'),s=getComputedStyle(a),p=a.parentElement.getBoundingClientRect(),t=a.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(a);const glyph=range.getBoundingClientRect();return {width:b.width,height:b.height,x:b.x,y:b.y,vw:visualViewport.width,vh:visualViewport.height,color:s.color,background:s.backgroundColor,border:s.borderTopWidth,shadow:s.boxShadow,font:s.fontSize,textHeight:t.height,boxHeight:p.height,scrollHeight:a.scrollHeight,clientHeight:a.clientHeight,glyphTop:glyph.top,glyphBottom:glyph.bottom,boxTop:p.top,boxBottom:p.bottom,src:document.querySelector('.oh-art').src,header:!!document.querySelector('#an-universal-header'),footer:!!document.querySelector('#an-universal-footer')};}""")
+                    facts=page.evaluate("""()=>{const b=document.querySelector('.mh-owner-home').getBoundingClientRect(),a=document.querySelector('#am-affirmation'),s=getComputedStyle(a),p=a.parentElement.getBoundingClientRect(),t=a.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(a);const glyph=range.getBoundingClientRect();return {width:b.width,height:b.height,x:b.x,y:b.y,vw:visualViewport.width,vh:visualViewport.height,color:s.color,background:s.backgroundColor,border:s.borderTopWidth,shadow:s.boxShadow,font:s.fontSize,labelFont:getComputedStyle(document.querySelector(".oh-affirmation-label")).fontSize,textHeight:t.height,boxHeight:p.height,scrollHeight:a.scrollHeight,clientHeight:a.clientHeight,glyphTop:glyph.top,glyphBottom:glyph.bottom,boxTop:p.top,boxBottom:p.bottom,src:document.querySelector('.oh-art').src,header:!!document.querySelector('#an-universal-header'),footer:!!document.querySelector('#an-universal-footer')};}""")
                     page.screenshot(path=str(args.out/f'{args.engine}-{theme}-{w}x{h}-screen{screen_h}.png'))
                     if screen_h==h:
                         assert abs(facts['vw']-facts['width'])<=2 and abs(facts['vh']-facts['height'])<=2,facts
@@ -58,6 +58,7 @@ def run():
                         assert facts['y']>=0 and facts['y']+facts['height']<=h+1,facts
                         assert abs(facts['width']/facts['height']-709/1265)<.002,facts
                     assert facts['background']=='rgba(0, 0, 0, 0)' and facts['border']=='0px' and facts['shadow']=='none',facts
+                    assert float(facts['font'][:-2])>float(facts['labelFont'][:-2]),facts
                     assert facts['textHeight']<=facts['boxHeight']+1 and facts['glyphTop']>=facts['boxTop']-1 and facts['glyphBottom']<=facts['boxBottom']+1,facts
                     assert not facts['header'] and not facts['footer'] and facts['src'].endswith(theme+'.jpg'),facts
                     assert not errors,errors

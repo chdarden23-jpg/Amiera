@@ -12,9 +12,9 @@
    const box=affirmation.parentElement;
    affirmation.style.removeProperty('font-size');
    const maxSize=parseFloat(getComputedStyle(affirmation).fontSize)||12;
-   for(let size=maxSize;size>=8;size-=.5){
+   for(let size=maxSize;size>=11;size-=.5){
      affirmation.style.setProperty('font-size',size+'px','important');
-     if(affirmation.getBoundingClientRect().height+4<=box.clientHeight)break;
+     if(affirmation.getBoundingClientRect().height+2<=box.clientHeight)break;
    }
  }
  if(affirmation){

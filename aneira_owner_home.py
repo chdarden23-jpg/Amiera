@@ -65,8 +65,10 @@ def _markup(affirmation,streak):
       + _link('Daily Check-In','/dashboard/daily-check-in',(29,365,840,527))
       + _patch('streak',(668,382,722,438))
       + f'<div class="oh-streak" style="{_rect((641,380,748,438))}">{streak}</div>'
-      + _patch('affirmation',(74,644,807,694))
-      + f'<div class="oh-affirmation" style="{_rect((62,639,812,704))}">{affirmation}</div>'
+      + _patch('affirmation',(74,644,807,700))
+      + f'<div class="oh-affirmation-heading-surface" aria-hidden="true" style="{_rect((118,562,749,654))}"></div>'
+      + f'<div class="oh-affirmation-label" style="{_rect((178,567,686,598))}">Your Daily Affirmation</div>'
+      + f'<div class="oh-affirmation" style="{_rect((63,599,810,708))}">{affirmation}</div>'
       + _link('Daily Check-Off','/daily-routines',(35,849,421,984))
       + _link('Achievement Center','/achievement-center',(443,850,831,984))
       + ''.join(slots)
