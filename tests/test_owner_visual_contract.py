@@ -30,3 +30,13 @@ def test_exact_contract():
     assert len(THEMES)==4 and all(t["edge"] in css for t in THEMES.values())
     assert '--an-affirm-paper:' in css
     assert 'min-height:100dvh' in css
+
+
+def test_native_dv_hotspots_are_legible_and_emergency_exit_preserved():
+    from pathlib import Path
+    css=Path("luxury_ui/owner-native.css").read_text()
+    roles=Path("luxury_ui/owner-native-roles.js").read_text()
+    assert "#dv-approved-mobile .dv-x-hotspot" in css
+    assert "#dv-approved-mobile .dv-x-exit" in css
+    assert 'link.textContent=link.getAttribute("aria-label")' in roles
+    assert "#dv-approved-mobile .dv-x-art>img" in css

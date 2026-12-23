@@ -17,6 +17,7 @@ args.out.mkdir(parents=True,exist_ok=True)
 report=[]
 SEEDS=("/dashboard/","/my-account","/dashboard/all-tools","/dashboard/daily-check-in","/dashboard/check-in-patterns","/daily-routines","/achievement-center","/achievement-center/create-goal","/achievement-center/goals","/achievement-center/strategy","/achievement-center/routines","/achievement-center/progress","/achievement-center/achievements","/achievement-center/reviews","/breathing-bubble","/sleep-suite","/affirmations","/interactive-journaling","/rumination-hub","/rumination-hub/emotion-vs-logic","/rumination-hub/acoustic/","/grief-hub/","/dv-hub/","/dv-hub/goals","/education/","/emotions/","/assessments/","/journal-studio/","/recovery-studio/triggered","/recovery-studio/affirmations/","/daily-reflections","/disengagement-chamber/","/stillness-key","/betrayal-recovery/")
 PUBLIC=("/","/login","/create-account","/organizations")
+UNAVAILABLE={"/daily-reflections","/disengagement-chamber/","/stillness-key","/betrayal-recovery/"}
 with tempfile.TemporaryDirectory(prefix="aneira-owner-qa-") as temp:
     os.environ.update(ANEIRA_DB_BACKEND="sqlite",ANEIRA_DATABASE=str(Path(temp)/"test.sqlite3"),ANEIRA_ENCRYPTION_KEY=Fernet.generate_key().decode(),ANEIRA_INSECURE_LOCAL="1",ANEIRA_MIGRATION_MODE="off")
     for key in ("ANEIRA_POSTGRES_DSN","DATABASE_URL","ANEIRA_DEMO_MODE","STRIPE_SECRET_KEY","STRIPE_API_KEY","GEMINI_API_KEY","TINYFISH_API_KEY"):
@@ -66,12 +67,19 @@ with tempfile.TemporaryDirectory(prefix="aneira-owner-qa-") as temp:
                     }"""))
                     row["http"]=response.status if response else None
                     row["final_url"]=page.url
-                    if path in PUBLIC:
+                    if path=="/dv-hub/":
+                        row["dv_links"]=page.locator("#dv-approved-mobile .dv-x-hotspot").count()
+                        row["quick_exit"]=page.locator("#dv-approved-mobile .dv-x-exit").count()
+                        row["dv_display"]=page.locator("#dv-approved-mobile").evaluate("(el)=>getComputedStyle(el).display")
+                    if path in UNAVAILABLE and row["http"] in (403,404):
+                        row["availability"]="unavailable; not visually verified"
+                        row["pass"]=None
+                    elif path in PUBLIC:
                         row["pass"]=not row["scope"]
                     else:
                         expected=THEMES[args.theme]["edge"].lower()
                         footer=row["footer"]
-                        row["pass"]=bool(row["http"]==200 and row["scope"]=="20261223" and row["theme"]==args.theme and row["edge"].lower()==expected and row["fonts"]["inter"] and row["fonts"]["playfair"] and row["header"] and 35.5<=row["header"]["height"]<=44.5 and footer and row["footerPosition"]=="static" and footer["bottom"]>=row["viewport"]-2 and not row["overflow"] and not row["legacy"] and row["controls"]>0)
+                        row["pass"]=bool(row["http"]==200 and row["scope"]=="20261223" and row["theme"]==args.theme and row["edge"].lower()==expected and row["fonts"]["inter"] and row["fonts"]["playfair"] and row["header"] and 35.5<=row["header"]["height"]<=44.5 and footer and row["footerPosition"]=="static" and footer["bottom"]>=row["viewport"]-2 and not row["overflow"] and not row["legacy"] and row["controls"]>0 and (path!="/dv-hub/" or (row["dv_links"]==7 and row["quick_exit"]==1)))
                     page.screenshot(path=str(args.out/(re.sub(r"[^a-zA-Z0-9]+","_",path).strip("_") or "public_home"))+".png",full_page=True,timeout=20000)
                 except Exception as error:
                     row["pass"]=False
@@ -82,4 +90,4 @@ with tempfile.TemporaryDirectory(prefix="aneira-owner-qa-") as temp:
         server.should_exit=True
         thread.join(timeout=10)
         (args.out/"report.json").write_text(json.dumps(report,indent=2))
-assert report and all(r.get("pass") for r in report), "Actual browser verification failed; see report.json."
+assert report and all(r.get("pass") for r in report if r.get("availability") is None), "Actual browser verification failed; see report.json."

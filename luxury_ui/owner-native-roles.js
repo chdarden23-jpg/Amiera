@@ -10,7 +10,8 @@
     [".account h1","page-title"],[".account .directory,.account .sections>details","card"],
     [".account .panel,.account .reminder","nested"],[".account summary strong,.account h2","component-title"],
     [".account .directory label","component-title"],[".account .an-banner-choice,.account summary,.account .action,.account .signout","secondary"],
-    ["#ot-stage","grid"],["#ot-stage a[data-tool],#oph-stage .oph-hit","card"],
+    ["#ot-stage","grid"],["#dv-approved-mobile .dv-x-art","grid"],
+    ["#dv-approved-mobile .dv-x-hotspot","card"],["#dv-approved-mobile .dv-x-exit","primary"],["#ot-stage a[data-tool],#oph-stage .oph-hit","card"],
     ["#dc-locked .panel,#dc-locked .summary,#dc-locked .streak","card"],
     ["#dc-locked .meter,#dc-locked .field","nested"],["#dc-locked .panel-heading","cartouche"],
     ["#dc-locked .app-title","page-title"],
@@ -29,6 +30,10 @@
       set(document.querySelector("body>header"),"header");
       set(document.querySelector("body>footer"),"footer");
     }
+    // Existing DV hotspots held aria-labels only because text was baked into an image.
+    document.querySelectorAll("#dv-approved-mobile .dv-x-hotspot").forEach(link=>{
+      if(!link.textContent.trim())link.textContent=link.getAttribute("aria-label")||"";
+    });
     // Tool image masks and functional canvases are not classified as cards.
     // Existing hidden state, selected state and aria attributes are untouched.
   }
