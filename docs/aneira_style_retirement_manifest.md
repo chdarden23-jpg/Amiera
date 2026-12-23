@@ -39,3 +39,6 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 ## Retired legacy global root painting while preserving locked-goals artwork
 - `achievement_center_ui/viewport-fit.css`: replaced exact `html:has(body:is(.ac-engine...))` obsolete fixed Burgundy `background:#3D071B!important` with approved active-theme `background:var(--an-edge)`. Geometry and approved interactive goals styling unchanged.
 - `achievement_center_ui/locked-goals.css`: replaced root `html.ac-locked-goals-page` and `body.ac-locked-goals` hardcoded `background:#3D071B!important` with `background:var(--an-edge)`; retained approved image geometry, all goal data / controls / state and art surfaces.
+
+## Rumination menu cosmetic conflict retired at generated presentation source
+- `aneira_owner_visual.install_owner_visual`: restricts only two hardcoded plum full-page background selectors in generated `aneira_golden_vault/static/vault.css` to `#panel-shuffle:not([hidden])`, plus its associated mobile `<html>` paint. This retains the active cognitive exercise's original presentation, event handlers, controls, and computational processing but prevents inactive hub menu palette bleed. Generated CSS preconditions are checked; the intelligence module is unchanged.

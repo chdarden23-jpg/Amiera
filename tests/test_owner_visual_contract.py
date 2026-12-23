@@ -90,3 +90,11 @@ def test_achievement_global_canvas_uses_active_theme_not_obsolete_burgundy():
     assert "html.ac-locked-goals-page{background:var(--an-edge);" in goals
     assert "body.ac-locked-goals{background:var(--an-edge);" in goals
     assert "my-current-goals-edge.png" in goals
+
+
+def test_rumination_menu_retirement_keeps_active_exercise_scope():
+    from pathlib import Path
+    source=Path("aneira_owner_visual.py").read_text()
+    assert 'body:has(#panel-shuffle:not([hidden])) {' in source
+    assert 'html:has(body #panel-shuffle:not([hidden]))' in source
+    assert 'exercise_source.count(old_body) == 2' in source

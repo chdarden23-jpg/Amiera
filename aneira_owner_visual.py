@@ -200,3 +200,24 @@ def install_owner_visual(target):
     with css.open("a", encoding="utf-8") as output:
         output.write("\n" + (UI / "owner-native.css").read_text(encoding="utf-8"))
     copy2(UI / "owner-native-roles.js", target / "owner-native-roles.js")
+    # The legacy cognitive exercise renderer builds its CSS into the runtime
+    # bundle before presentation installation. Its two old page-wide plum
+    # backgrounds must not paint the inactive Rumination Hub menu in other
+    # selected themes. Restrict only these decorative backgrounds to the
+    # ACTIVE exercise; leave all exercise controls and functional positioning
+    # selectors unchanged. No cognitive engine source is modified.
+    exercise_css = target.parents[1] / "aneira_golden_vault" / "static" / "vault.css"
+    if exercise_css.is_file():
+        exercise_source = exercise_css.read_text(encoding="utf-8")
+        old_body = "body:has(#panel-shuffle) {"
+        new_body = "body:has(#panel-shuffle:not([hidden])) {"
+        old_canvas = "html:has(body #panel-shuffle) {background:#210326!important;}"
+        new_canvas = ("html:has(body #panel-shuffle:not([hidden])) "
+                      "{background:#210326!important;}")
+        if exercise_source.count(old_body) == 2 and old_canvas in exercise_source:
+            exercise_retired = exercise_source.replace(old_body, new_body)
+            exercise_retired = exercise_retired.replace(old_canvas, new_canvas)
+            exercise_css.write_text(exercise_retired, encoding="utf-8")
+        elif new_body not in exercise_source:
+            raise RuntimeError("Unexpected Rumination CSS; refusing unsafe replacement")
+
