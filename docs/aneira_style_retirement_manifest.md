@@ -58,3 +58,7 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 - `sessions_master/master.css`: the obsolete `.sm-hub-hero img` element has source `display:none` so existing native heading and three actionable journaling controls are not duplicated by the full-panel image; original `sessions_master/hub.jpg` is preserved byte-for-byte.
 
 - `sessions_master/master.css`: retired unauthorized lavender `#ecd6e7` gradient stop, replacing only that single stop with the numerical contract's authorized neutral `#F5E2CF`. Preserved original multistop gradient depth, live controls, and approved assets.
+
+## Retired obsolete member-home CSS transports at the source boundary
+- Owner native home alone no longer loads `/dashboard/member_home.css`, `/dashboard/dashboard.css`, or `/rumination-assets/dashboard-card.css`; these legacy sheets competed with the authorized component tokens, white affirmation surface and original footer art.
+- The live member-home controller scripts, affirmative content ID, Daily Check-In streak ID, functional API and profile persistence remain unchanged. All three stylesheets continue to exist for unrelated screens where applicable.

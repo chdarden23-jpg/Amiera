@@ -162,3 +162,18 @@ def test_sessions_decorative_gradient_contains_no_unapproved_lavender_stop():
     src=Path("sessions_master/master.css").read_text()
     assert "#ecd6e7" not in src.lower()
     assert "#F5E2CF" in src
+
+def test_owner_native_home_retired_dashboard_stylesheet_sources():
+    doc=(b'<html><head>'
+         b'<link rel="stylesheet" href="/dashboard/dashboard.css?v=old">'
+         b'<link rel="stylesheet" href="/dashboard/member_home.css?v=old">'
+         b'</head><body>'
+         + _markup('<div id="am-affirmation">Live</div>','<strong id="am-checkin-streak-count">3</strong>').encode()
+         + b'<link rel="stylesheet" href="/rumination-assets/dashboard-card.css">'
+         + b'</body></html>')
+    out=decorate_member_visual(doc,'/dashboard/','botanical',page_mode,frame_family)
+    assert b'/dashboard/dashboard.css' not in out
+    assert b'/dashboard/member_home.css' not in out
+    assert b'/rumination-assets/dashboard-card.css' not in out
+    assert b'id="am-affirmation"' in out
+    assert b'id="am-checkin-streak-count"' in out

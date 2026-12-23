@@ -166,8 +166,14 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
     head = re.sub(rb'<link\b[^>]*>|<script\b[^>]*\bsrc=[^>]*>\s*</script\s*>', old_transport, head, flags=re.I)
     # Existing owner-specific coordinate systems are retired from the native
     # homepage. Its shortcut controller is kept.
-    if b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in tag:
+    native_home = b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in tag
+    if native_home:
         head = re.sub(rb'<link\b[^>]*href=["\']/static/member-home/owner-home/home\.css[^"\']*["\'][^>]*>', b'', head, flags=re.I)
+        # Source-level retirement of the previous Dashboard presentation.
+        # Its functional JS, streak field and affirmation controller remain.
+        head = re.sub(
+            rb'<link\\b[^>]*\\bhref=["\\\']/dashboard/(?:dashboard|member_home)\\.css(?:\\?[^"\\\']*)?["\\\'][^>]*>',
+            b'', head, flags=re.I)
         if b'/static/member-home/owner-home/home.js' not in head:
             head += b'<script defer src="/static/member-home/owner-home/home.js?v=20261223-owner-contract"></script>'
     head = THEME_META.sub(b"", head)
@@ -184,6 +190,8 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
         tag = match.group()
         if b"/rumination-assets/dashboard-card.css" not in tag:
             return tag
+        if native_home:
+            return b""  # Retired decoration for hidden legacy My Recent panel.
         framed = _layer_internal_member_head(b"<head>" + tag + b"</head>")
         framed = framed.replace(b"<head>", b"").replace(b"</head>", b"")
         return framed.replace(
