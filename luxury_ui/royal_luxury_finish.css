@@ -423,3 +423,19 @@
 }
 /* On short phones preserve all real controls: do not falsify fit with
    overflow:hidden or global scale. Vertical fit is an explicit browser gate. */
+
+
+/* Previously undetected graphical contract failures: two selectors
+   had a computed background of none despite browser tests passing.
+   Fill the exact existing surfaces rather than changing page structure. */
+@media screen{
+ html[data-an-ready="1"][data-an-family="sessions"] body[data-sessions-master="hub"] > main > header {
+   background:radial-gradient(ellipse at 70% 0%,#ffe8ab20,transparent 74%),var(--an-brand)!important;
+   box-shadow:inset 0 1px 0 #fff5c45c,inset 0 -1px 0 #a97434,0 4px 12px #170c2e3c!important;
+ }
+ html[data-an-ready="1"][data-an-family="reality"] body:has(#emotionText):has(.rc-master) .rumination-tool-nav a:not([data-an-retired]){
+   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+   color:var(--an-highlight)!important;
+   box-shadow:inset 0 1px 0 #fff4bc78,0 2px 8px #190c2c36!important;
+ }
+}
