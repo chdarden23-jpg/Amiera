@@ -24,7 +24,9 @@
   }
   function activate(theme) {
     root.dataset.dcAppearance = theme;
-    if (meta) meta.content = theme === "sapphire" ? "#01143f" : "#49002b";
+    // Owner artwork pages inherit the selected application theme for browser
+    // chrome. Keep the saved appearance and every native control unchanged.
+    if (meta && !root.hasAttribute("data-owner-viewport")) meta.content = theme === "sapphire" ? "#01143f" : "#49002b";
     for (const button of options) button.setAttribute("aria-pressed",String(button.dataset.color === theme));
   }
   activate(persisted);

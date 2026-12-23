@@ -227,6 +227,8 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
             derivative=f'/static/luxury/art/{chosen}/diary-approved-{name}.webp'.encode()
             # Only replace SVG image href attributes, not controller scripts.
             body=body.replace(b'<image href="'+original+b'"',b'<image href="'+derivative+b'"')
+    if family=="checkin" and owner_frame:
+        body=body.replace(b'/static/checkin-themes/appearance.js?v=approved-1536',b'/static/checkin-themes/appearance.js?v=20261223-owner-viewport')
     if family=="checkin":
         # The original result image is preloaded before the form is used.
         # Keep that behavior for the actual account-colored derivative as
