@@ -2392,7 +2392,7 @@ html[data-an-ready="1"][data-an-family=triggered] #root .breath-dials input{acce
    height:auto!important;
  }
  html[data-an-ready="1"][data-an-family="account"] #account .an-banner-themes {
-   position:static!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+   position:static!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
    gap:4px!important;margin:0 0 5px!important;
  }
  html[data-an-ready="1"][data-an-family="account"] #account .an-banner-choice {
@@ -2508,7 +2508,7 @@ html[data-an-ready="1"][data-an-family="account"] #account>header>.an-banner-the
 }
 html[data-an-ready="1"][data-an-family="account"] #account>header .an-banner-themes {
  position:static!important;display:grid!important;
- grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
  width:100%!important;height:auto!important;gap:4px!important;margin:0!important;padding:0!important;
 }
 html[data-an-ready="1"][data-an-family="account"] #account .an-banner-choice {

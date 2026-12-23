@@ -347,16 +347,16 @@
   let preferenceData;
   function paintGlobalTheme(theme) {
     const root = document.documentElement;
-    root.dataset.aneiraTheme = ['botanical','amethyst','charcoal'].includes(theme) ? theme : 'botanical';
+    root.dataset.aneiraTheme = ['botanical','amethyst','charcoal','burgundy'].includes(theme) ? theme : 'botanical';
     const chrome = document.querySelector('meta[name="theme-color"]');
-    const edge = getComputedStyle(root).getPropertyValue('--an-depth-color').trim();
+    const edge = getComputedStyle(root).getPropertyValue('--an-outer-color').trim();
     if (chrome && /^#[0-9a-f]{6}$/i.test(edge)) chrome.content = edge;
   }
   function fillPreferences(value) {
     preferenceData = value;
     preferences.elements.theme.value = value.theme === 'contrast' ? 'contrast' : 'classic';
     $('account').dataset.theme = preferences.elements.theme.value;
-    const globalTheme = ['botanical','amethyst','charcoal'].includes(value.global_theme) ? value.global_theme : 'botanical';
+    const globalTheme = ['botanical','amethyst','charcoal','burgundy'].includes(value.global_theme) ? value.global_theme : 'botanical';
     preferences.elements.global_theme.value = globalTheme;
     paintGlobalTheme(globalTheme);
     $("appearance").disabled = false;

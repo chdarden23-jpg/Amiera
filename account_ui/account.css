@@ -1,4 +1,4 @@
-:root{color-scheme:light;--ink:#582938;--label:#542433;--muted:#765762;--rim:#d0ae78;--line:#e8d9bf;--surface:linear-gradient(156deg,#fffdfa,#fffaf1 62%,#fbf1e4);--canvas:radial-gradient(ellipse at 65% 2%,#fffdf8 0%,transparent 62%),linear-gradient(180deg,#fbf6ed,#faf2e7);--gold:linear-gradient(180deg,#fff2d4,#efdbac 52%,#e4c987);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root{color-scheme:light;--ink:#582938;--label:#542433;--muted:#765762;--rim:#d0ae78;--line:#e8d9bf;--surface:linear-gradient(156deg,#fffdfa,#fffaf1 62%,#fbf1e4);--canvas:radial-gradient(ellipse at 65% 2%,#fffdf8 0%,transparent 62%),linear-gradient(180deg,#fbf6ed,#faf2e7);--gold:linear-gradient(180deg,#FFF4D2,#efdbac 52%,#e4c987);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--canvas);color:var(--ink);min-block-size:100vh}
 .account{inline-size:min(100%,42rem);margin-inline:auto;padding:max(.65rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left))}
@@ -57,16 +57,18 @@ input[readonly]{background:#faf3e7}
 .account>header>.an-banner-theme-anchor{position:relative;height:0;margin:0;padding:0;border:0}
 .account>header>.an-banner-theme-anchor>.an-banner-themes{position:absolute;top:-8px;right:-6px;display:flex;gap:3px;align-items:center;margin:0;padding:0;border:0;min-width:0}
 .an-theme-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.an-banner-choice{position:relative;display:flex;justify-content:center;align-items:center;text-align:center;box-sizing:border-box;min-width:0;min-height:40px;width:clamp(48px,13vw,81px);padding:3px 2px;font:600 clamp(10px,2.5vw,12px)/1.12 var(--an-ui);color:#fff2d4;border:1px solid #d9c5a1;border-radius:7px;cursor:pointer;box-shadow:inset 0 1px #fff0c466,0 2px 3px #0004}
-.an-banner-choice[data-color=botanical]{background:radial-gradient(ellipse at 20% 0%,#5a9d8866,transparent 65%),linear-gradient(145deg,#34594a,#102d27)}
-.an-banner-choice[data-color=amethyst]{background:radial-gradient(ellipse at 20% 0%,#a26bcb66,transparent 65%),linear-gradient(145deg,#63278a,#210b35)}
-.an-banner-choice[data-color=charcoal]{background:radial-gradient(ellipse at 20% 0%,#9b9ba266,transparent 65%),linear-gradient(145deg,#55555c,#26262a)}
+.an-banner-choice{position:relative;display:flex;justify-content:center;align-items:center;text-align:center;box-sizing:border-box;min-width:0;min-height:40px;width:clamp(48px,13vw,81px);padding:3px 2px;font:600 clamp(10px,2.5vw,12px)/1.12 var(--an-ui);color:#FFF4D2;border:1px solid #D8B16A;border-radius:7px;cursor:pointer;box-shadow:inset 0 1px #FFF4D266,0 2px 3px #0004}
+.an-banner-choice[data-color=botanical]{background:linear-gradient(145deg,#081F18,#102D23,#1C503C,#153D2E,#081F18)}
+.an-banner-choice[data-color=amethyst]{background:linear-gradient(145deg,#200D21,#2D1133,#45174C,#36163D,#200D21)}
+.an-banner-choice[data-color=charcoal]{background:linear-gradient(145deg,#555459,#333337,#171719)}
 .an-banner-choice input{position:absolute!important;inset:0!important;opacity:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;cursor:pointer}
-.an-banner-choice:has(input:checked){outline:1px solid #fff0c4;outline-offset:-3px}
-.an-banner-choice:has(input:focus-visible){outline:2px solid #fff0c4;outline-offset:2px}
+.an-banner-choice:has(input:checked){outline:1px solid #FFF4D2;outline-offset:-3px}
+.an-banner-choice:has(input:focus-visible){outline:2px solid #FFF4D2;outline-offset:2px}
 .an-banner-themes[disabled]{opacity:.7}
 @media(max-width:350px){
  .account>header>.an-banner-theme-anchor>.an-banner-themes{width:99px;height:102px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:3px}
  .an-banner-choice{width:auto;min-height:40px}
  .an-banner-choice[data-color=charcoal]{position:absolute;right:0;bottom:0;width:63px;min-height:32px}
 }
+
+.an-banner-choice[data-color=burgundy]{background:linear-gradient(145deg,#8B1030,#67071E,#3B0312)}
