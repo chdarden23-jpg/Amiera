@@ -305,7 +305,7 @@ def plain_presentation(body: bytes, path: str = "") -> bytes:
     if b'data-aneira-theme=' not in tag:
         tag = tag[:-1] + b' data-aneira-theme="botanical">'
     body = body[:root.start()] + tag + body[root.end():]
-    links = b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223-reference-art2"><script defer src="/static/luxury/internal-labels.js?v=20261223-global"></script>'
+    links = b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223-reference-art3"><script defer src="/static/luxury/internal-labels.js?v=20261223-reference-art3"></script>'
     end = HEAD.search(body)
     if end:
         return body[:end.start()] + links + body[end.start():]

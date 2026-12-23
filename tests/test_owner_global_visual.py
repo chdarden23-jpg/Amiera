@@ -65,3 +65,12 @@ def test_unknown_authenticated_destination_has_standard_header_family():
     assert b'data-an-family="native"' in page
     assert b'data-an-member="1"' in page
     assert b'data-owner-four-originals="20261223"' in page
+
+
+def test_native_hub_artwork_replacement_uses_existing_labels_only():
+    css=(ROOT/'luxury_ui/owner-four-originals.css').read_text()
+    js=(ROOT/'luxury_ui/internal-labels.js').read_text()
+    assert ".gh-art img" in css and ".dv-x-art img" in css
+    assert "el.matches('.gh-hotspot,.dv-x-hotspot')" in js
+    assert "el.textContent=v" in js
+    assert ".dv-x-exit" in css and "data-gh-open=wave" in css

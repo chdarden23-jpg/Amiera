@@ -5,6 +5,7 @@ function label(el){
  const t=(el.textContent||'').trim();
  if(t)return;
  const v=el.getAttribute('aria-label')||el.getAttribute('title')||el.querySelector('img[alt]')?.alt;
+ if(v&&el.matches('.gh-hotspot,.dv-x-hotspot')){el.textContent=v;return;}
  if(v)el.setAttribute('data-an-plain-label',v);
 }
 function run(){
