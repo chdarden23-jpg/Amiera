@@ -53,3 +53,6 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 - Removed 22 flattened Achievement home overrides from `owner-native.css`; native goal form and six anchors remain unchanged. Duplicate original fallback hero is hidden while approved graphical home is active.
 - Removed 11 flattening DV intro styles and 8 Grief intro styles; both preserve original image geometry, ARIA hotspot names, and functional state handlers.
 - Functional source intro gates hide the underlying workspace ONLY while the existing graphic intro is active on mobile; no approved file was deleted.
+
+## Sessions Hub full-panel duplicate baked-text image retired at source
+- `sessions_master/master.css`: the obsolete `.sm-hub-hero img` element has source `display:none` so existing native heading and three actionable journaling controls are not duplicated by the full-panel image; original `sessions_master/hub.jpg` is preserved byte-for-byte.
