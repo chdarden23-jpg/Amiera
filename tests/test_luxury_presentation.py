@@ -20,7 +20,7 @@ def test_injection_is_idempotent_and_propagates_selected_palette():
     assert b'<script>const a=1;</script>' in a
     assert b'<a href="/original" id="original">Original</a>' in a
     for path in ("/grief-hub","/dv-hub/","/recovery-studio/triggered"):
-        for theme in ("botanical","amethyst","charcoal"):
+        for theme in ("botanical","amethyst","charcoal","burgundy"):
             rendered=decorate_html(PAGE,path,theme)
             assert b'data-aneira-theme="'+theme.encode()+b'"' in rendered
             assert b'data-aneira-theme="protected"' not in rendered
@@ -72,7 +72,7 @@ def test_organization_documents_with_omitted_optional_tags():
         assert b'/static/luxury/master.css' in result
         assert b'<form id="org"><input name="code"></form>' in result
         assert result.count(b'name="theme-color"') == 1
-        assert b'<meta name="theme-color" content="#210B35">' in result
+        assert b'<meta name="theme-color" content="#76368A">' in result
         assert b'<script src="/static/org.js"></script>' in result
         assert result==decorate_html(result,path,"amethyst")
 
@@ -90,7 +90,7 @@ def test_sitewide_browser_chrome_follows_member_theme_without_edits_to_hubs():
     for route in ("/my-account", "/achievement-center", "/breathing-bubble", "/sleep-suite",
                   "/daily-routines", "/dashboard/daily-check-in", "/interactive-journaling",
                   "/rumination-hub", "/", "/contact"):
-        for theme, color in (("botanical", b"#102D27"),("amethyst", b"#210B35"),("charcoal", b"#26262A")):
+        for theme, color in (("botanical", b"#328568"),("amethyst", b"#76368A"),("charcoal", b"#696970"),("burgundy", b"#B82548")):
             decorated = decorate_html(base, route, theme)
             assert decorated == decorate_html(decorated, route, theme)
             assert script in decorated and viewport in decorated
@@ -98,7 +98,7 @@ def test_sitewide_browser_chrome_follows_member_theme_without_edits_to_hubs():
             assert b'<meta name=theme-color ' not in decorated and b'NAME="theme-color"' not in decorated
             assert b'<main>Approved artwork and controls</main>' in decorated
     for route in ("/dv-hub/", "/grief-hub", "/education/module01", "/integrated-assessment/"):
-        for theme,color in (("botanical",b"#102D27"),("amethyst",b"#210B35"),("charcoal",b"#26262A")):
+        for theme,color in (("botanical",b"#328568"),("amethyst",b"#76368A"),("charcoal",b"#696970"),("burgundy",b"#B82548")):
             rendered=decorate_html(base,route,theme)
             assert b'data-aneira-theme="'+theme.encode()+b'"' in rendered
             assert b'<meta name="theme-color" content="'+color+b'">' in rendered
@@ -113,7 +113,7 @@ def test_checkin_result_preloads_exact_same_theme_asset_and_keeps_live_controls(
     page=(b'<html><head><link rel="preload" as="image" href="'+original+
           b'"></head><body><main id="dc-locked"><form id="daily-form"></form></main><section id="result" hidden><img src="'+original+
           b'"><button id="close-result">Close</button></section></body></html>')
-    for theme in ("botanical","amethyst","charcoal"):
+    for theme in ("botanical","amethyst","charcoal","burgundy"):
         r=decorate_html(page,"/dashboard/daily-check-in",theme)
         expected=f"/static/luxury/art/{theme}/checkin-mirror-complete.webp".encode()
         assert r.count(expected)==2 and original not in r
@@ -133,7 +133,7 @@ def test_reference_frame_art_installs_without_altering_theme_dimensions(tmp_path
     assets=json.loads((UI/"frame-assets.json").read_text())
     for name,asset in assets.items():
         assert hashlib.sha256((target/name).read_bytes()).hexdigest()==asset["sha256"]
-    for theme in ("botanical","amethyst","charcoal"):
+    for theme in ("botanical","amethyst","charcoal","burgundy"):
         for part,size in (("header",(494,88)),("footer",(490,65))):
             name=f"{part}-{theme}.webp"
             with Image.open(target/name) as image:

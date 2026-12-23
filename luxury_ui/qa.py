@@ -25,7 +25,7 @@ parser.add_argument("--repo",required=True)
 parser.add_argument("--out",required=True)
 parser.add_argument("--candidate",action="store_true")
 parser.add_argument("--priority",action="store_true")
-parser.add_argument("--theme",choices=("botanical","amethyst","charcoal"))
+parser.add_argument("--theme",choices=("botanical","amethyst","charcoal","burgundy"))
 parser.add_argument("--viewport",type=int,choices=(320,375,390,414,768,1024,1440))
 parser.add_argument("--nested",action="store_true")
 parser.add_argument("--home-only",action="store_true")
@@ -105,7 +105,7 @@ def browser_metrics(page):
         const themeChoices=[...a.querySelectorAll('.an-banner-choice')].filter(visible);
         const controls=[...themeChoices,...cards,...a.querySelectorAll('#directory-query,#directory-form button,#sign-out')].filter(visible);
         const outside=controls.map(e=>{const z=e.getBoundingClientRect();return {text:e.textContent.trim().slice(0,70),top:z.top,bottom:z.bottom,left:z.left,right:z.right,height:z.height}}).filter(z=>z.top<top-1||z.bottom>bottom+1||z.left< -1||z.right>innerWidth+1);
-        return {workspaceTop:top,workspaceBottom:bottom,bodyClientHeight:b.clientHeight,bodyScrollHeight:b.scrollHeight,themeChoices:themeChoices.length,sections:cards.length,expanded:a.querySelectorAll('.sections>details[open]').length,outside,pass:outside.length===0&&themeChoices.length===3&&cards.length>=10&&b.scrollHeight<=b.clientHeight+1};
+        return {workspaceTop:top,workspaceBottom:bottom,bodyClientHeight:b.clientHeight,bodyScrollHeight:b.scrollHeight,themeChoices:themeChoices.length,sections:cards.length,expanded:a.querySelectorAll('.sections>details[open]').length,outside,pass:outside.length===0&&themeChoices.length===4&&cards.length>=10&&b.scrollHeight<=b.clientHeight+1};
       })(),
       bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
     }""")
@@ -150,7 +150,7 @@ def main():
             report["checks"]["preferences_api"]=original.status_code
             if args.candidate:
                 old=original.json()
-                for theme in ("amethyst","botanical"):
+                for theme in ("amethyst","botanical","charcoal","burgundy"):
                     saved=client.patch("/api/member-account/preferences",json={"global_theme":theme})
                     assert saved.status_code==200,saved.text
                     assert saved.json()["global_theme"]==theme
@@ -236,7 +236,7 @@ def main():
                             report["checks"]["font_"+name]=info
                             if name=="Inter":fpage.screenshot(path=str(out/"typography-actual-fonts.png"),full_page=True)
                             fpage.close()
-                    themes=(args.theme,) if args.theme else (("botanical","amethyst") if args.candidate else ("checkpoint",))
+                    themes=(args.theme,) if args.theme else (("botanical","amethyst","charcoal","burgundy") if args.candidate else ("checkpoint",))
                     for theme in themes:
                         if args.candidate:assert client.patch("/api/member-account/preferences",json={"global_theme":theme}).status_code==200
                         for w,h in SIZES:

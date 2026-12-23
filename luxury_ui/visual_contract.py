@@ -12,14 +12,14 @@ def check_visual_contract(page, theme):
         const matches=[...document.querySelectorAll(sel)].filter(visible);
         for(const e of matches){
           const s=getComputedStyle(e,pseudo), value=kind==='font'?s.fontFamily:kind==='ui'?s.fontFamily:kind==='native-label'?s.content:s.backgroundImage;
-          const rgb=theme==='botanical'?['23, 61, 50','52, 89, 74','0, 102, 94','16, 45, 39','9, 37, 29','22, 83, 62','49, 128, 93','11, 43, 34','57, 131, 99','21, 87, 63','14, 49, 40']:theme==='charcoal'?['23, 25, 29','38, 38, 42','13, 14, 18','53, 57, 68','90, 96, 106','20, 21, 26','61, 66, 77','96, 96, 103','98, 103, 115','62, 66, 76','25, 27, 35']:['53, 19, 78','99, 39, 138','96, 35, 136','33, 11, 53','27, 9, 44','70, 21, 93','116, 49, 149','32, 9, 44','128, 65, 160','77, 27, 104','40, 14, 64'];
+          const rgb=({"botanical":["8, 31, 24","16, 45, 35","21, 61, 46","28, 80, 60","33, 103, 79","50, 133, 104","101, 183, 154","184, 215, 199"],"amethyst":["32, 13, 33","45, 17, 51","54, 22, 61","69, 23, 76","82, 21, 92","118, 54, 138","180, 99, 208","243, 180, 207"],"burgundy":["56, 4, 16","73, 6, 21","113, 11, 39","136, 14, 48","155, 21, 55","184, 37, 72","239, 184, 180","139, 16, 48","103, 7, 30","59, 3, 18","167, 27, 61","114, 9, 33","71, 4, 21","168, 27, 64","121, 9, 35","75, 4, 22"],"charcoal":["20, 20, 22","36, 36, 39","52, 52, 56","65, 65, 69","81, 81, 87","105, 105, 112","211, 206, 202","85, 84, 89","51, 51, 55","23, 23, 25","100, 99, 105","56, 56, 60","28, 28, 31","100, 100, 106","59, 59, 64","32, 32, 35"]})[theme]||[];
           const pass=kind==='font'?value.includes('Playfair Display'):kind==='ui'?value.includes('Inter'):kind==='native-label'?value!=='none'&&value!=='normal'&&value!=='""':kind==='paper'?value.includes('gradient')&&(!value.includes('url(')):value.includes('gradient')&&rgb.some(x=>value.includes(x))&&!value.includes('data:image');
           checks.push({selector:sel,kind,pseudo,value:value.slice(0,500),pass});
         }
       };
       if(mode==='specialized'){
         const tonal=getComputedStyle(root).getPropertyValue('--an-forest').trim().toLowerCase();
-        const expected={amethyst:'#35134e',botanical:'#17412e',charcoal:'#31303b'};
+        const expected={"botanical":"#153d2e","amethyst":"#36112f","burgundy":"#651024","charcoal":"#29282a"};
         checks.push({kind:'selected-specialized-theme',value:root.dataset.aneiraTheme,pass:root.dataset.aneiraTheme===theme});
         checks.push({kind:'specialized-theme-foreground',value:tonal,pass:tonal===expected[theme]});
         const artwork=document.querySelector('#gh-approved-home .gh-art img,#dv-approved-mobile .dv-x-art img');

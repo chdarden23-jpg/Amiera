@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         width: [390, 768, 1440]
-        theme: [botanical, amethyst, charcoal]
+        theme: [botanical, amethyst, charcoal, burgundy]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

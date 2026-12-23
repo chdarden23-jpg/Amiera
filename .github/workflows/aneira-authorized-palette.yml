@@ -1,0 +1,29 @@
+name: ANEIRA authorized palette source audit
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths:
+      - 'aneira_authorized_palette.py'
+      - 'luxury_ui/**'
+      - 'account_ui/**'
+      - 'tests/test_authorized_palette.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt pytest
+      - run: python -m compileall -q aneira_authorized_palette.py aneira_luxury_presentation.py aneira_luxury_art.py aneira_owner_home.py aneira_owner_tools.py aneira_owner_checkin.py
+      - run: python -m pytest -q tests/test_authorized_palette.py tests/test_luxury_presentation.py
+      - run: python aneira_authorized_palette.py --root . --out palette-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: palette-audit
+          path: palette-audit.json
