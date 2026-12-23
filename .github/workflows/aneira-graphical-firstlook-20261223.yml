@@ -1,7 +1,5 @@
 name: ANEIRA fast real-page graphical approval images
 on:
-  push:
-    branches: [design/aneira-luxury-reference-20261223]
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
