@@ -218,6 +218,10 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
         presentation_link = presentation_link.replace(b"universal.js?v=20261223-native-player-controls",b"universal.js?v=20261223-owner-viewport").replace(b"universal.js?v=20261223-owner-checkin",b"universal.js?v=20261223-owner-viewport")
     if family:
         tag = tag[:-1] + f' data-an-family="{family}" data-an-member="{int(authenticated)}">'.encode("ascii")
+    # Scope staged reference tokens to signed-in internal consumer pages only.
+    if authenticated and mode != "public":
+        tag = tag[:-1] + b' data-owner-four-originals="20261223">'
+        presentation_link += b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223">'
     body = body[:match.start()] + tag + body[match.end():]
     # Browser-managed safe areas for owner-selected artwork; no extra insets. Existing
     # viewport directives (including accessibility/zoom settings) are retained.
@@ -417,7 +421,7 @@ def _correct_amethyst_frame(source, destination):
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js","plain.css","plain.js"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js","plain.css","plain.js","owner-four-originals.css"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     # Lossless transport of owner-approved graphical assets. Their source
