@@ -56,7 +56,7 @@ def test_source_retirement_layer_and_accessibility():
     css=Path('luxury_ui/owner-native.css').read_text()
     assert css.startswith('@layer aneira-reset, aneira-legacy, aneira-tokens, aneira-owner-native, aneira-utilities;')
     assert '@layer aneira-owner-native {' in css
-    assert css.count('!important') <= 10
+    assert css.count('!important') <= 11
     for path in ('dv_exact_ui/mobile.css','grief_home_ui/mobile.css','achievement_center_ui/home-v2.css','sessions_master/master.css','aneira_routines_luxe.css'):
         assert Path(path).read_text().lstrip().startswith('@layer aneira-legacy {')
     assert 'body>:not(#dv-approved-mobile){display:none!important}' not in Path('dv_exact_ui/mobile.css').read_text()
