@@ -183,7 +183,7 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
     head += b'<link rel="stylesheet" href="/static/luxury/fonts.css">'
     head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-master-release">'
     if family:
-        head += b'<script defer src="/static/luxury/universal.js?v=20261223-native-navigation"></script>'
+        head += b'<script defer src="/static/luxury/universal.js?v=20261223-master-release"></script>'
     head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-owner-contract"></script>'
     # Owner-specific decorative dashboard CSS is appended below the head
     # by its older renderer. Retire that unlayered competing presentation.

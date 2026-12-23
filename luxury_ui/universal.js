@@ -154,12 +154,12 @@
   const header = document.createElement("div");
   header.id = "an-universal-header"; header.setAttribute("role","banner");
   const brand = document.createElement("span"); brand.className = "an-frame-brand";
-  const mark = document.createElement("img"); mark.src = "/static/luxury/frame/brand.png"; mark.alt = "ANEIRA";
-  if(html.hasAttribute("data-owner-four-originals")) brand.textContent="ANEIRA"; else brand.append(mark);
+  if(html.hasAttribute("data-owner-four-originals")) brand.textContent="ANEIRA";
+  else { const mark = document.createElement("img"); mark.src = "/static/luxury/frame/brand.png"; mark.alt = "ANEIRA"; brand.append(mark); }
   const nav = document.createElement("nav"); nav.className="an-frame-navigation"; nav.setAttribute("aria-label","ANEIRA navigation");
   header.append(brand,nav);
   const footer = document.createElement("div"); footer.id = "an-universal-footer"; footer.setAttribute("role","contentinfo"); footer.setAttribute("aria-label","ANEIRA");
-  const fLotus = document.createElement("img"); fLotus.src="/static/luxury/frame/lotus.png"; fLotus.alt=""; if(!html.hasAttribute("data-owner-four-originals"))footer.append(fLotus);
+  if(!html.hasAttribute("data-owner-four-originals")) { const fLotus = document.createElement("img"); fLotus.src="/static/luxury/frame/lotus.png"; fLotus.alt=""; footer.append(fLotus); }
   function parent() {
     const viaDV = new URLSearchParams(location.search).get("via")==="dv-hub";
     if (family === "achievement") return ["Achievement Center","/achievement-center"];
