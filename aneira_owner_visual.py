@@ -172,8 +172,8 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
         # Source-level retirement of the previous Dashboard presentation.
         # Its functional JS, streak field and affirmation controller remain.
         head = re.sub(
-            rb'<link\\b[^>]*\\bhref=["\\\']/dashboard/(?:dashboard|member_home)\\.css(?:\\?[^"\\\']*)?["\\\'][^>]*>',
-            b'', head, flags=re.I)
+            rb"""<link\b[^>]*\bhref=["']/dashboard/(?:dashboard|member_home)\.css(?:\?[^"']*)?["'][^>]*>""",
+            b"", head, flags=re.I)
         if b'/static/member-home/owner-home/home.js' not in head:
             head += b'<script defer src="/static/member-home/owner-home/home.js?v=20261223-owner-contract"></script>'
     head = THEME_META.sub(b"", head)
