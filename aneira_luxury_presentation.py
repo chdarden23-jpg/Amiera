@@ -171,7 +171,7 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     family = None if mode == "public" else frame_family(path, body)
     presentation_link = PUBLIC_LINK if mode == "public" else LINK
     if clean in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body:
-        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-safari-fit"><script defer src="/static/member-home/owner-home/home.js?v=20261223-safari-fit"></script>'
+        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-safari-fit2"><script defer src="/static/member-home/owner-home/home.js?v=20261223-safari-fit2"></script>'
     if family=="checkin" and b'data-owner-checkin="20261223"' in body:
         presentation_link = presentation_link.replace(b"universal.js?v=20261222-viewport-geometry",b"universal.js?v=20261223-owner-checkin")
         presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223">'

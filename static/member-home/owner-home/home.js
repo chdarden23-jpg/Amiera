@@ -6,6 +6,22 @@
  const theme=['amethyst','botanical','charcoal'].includes(html.dataset.aneiraTheme)?html.dataset.aneiraTheme:'botanical';
  home.querySelector('.oh-art').src=root+theme+'.jpg';
  for(const el of home.querySelectorAll('[data-patch]')) el.style.backgroundImage='url("'+root+theme+'-'+el.dataset.patch+'.png")';
+ const affirmation=home.querySelector('#am-affirmation');
+ function fitAffirmation(){
+   if(!affirmation)return;
+   const box=affirmation.parentElement;
+   affirmation.style.removeProperty('font-size');
+   const maxSize=parseFloat(getComputedStyle(affirmation).fontSize)||12;
+   for(let size=maxSize;size>=8;size-=.5){
+     affirmation.style.setProperty('font-size',size+'px','important');
+     if(affirmation.getBoundingClientRect().height+4<=box.clientHeight)break;
+   }
+ }
+ if(affirmation){
+   new MutationObserver(fitAffirmation).observe(affirmation,{childList:true,characterData:true,subtree:true});
+   if(window.ResizeObserver)new ResizeObserver(fitAffirmation).observe(affirmation.parentElement);
+   document.fonts?.ready.then(fitAffirmation);
+ }
  function size(){
    const v=window.visualViewport;
    if(v&&Math.abs(v.scale-1)>.02)return;
@@ -19,6 +35,7 @@
    const usable=Math.max(0,h-top-bottom);
    const width=Math.min(w,usable*709/1265),height=width*1265/709;
    for(const [k,n] of Object.entries({x:x+w/2,y:y+top+usable/2,w:width,h:height}))home.style.setProperty('--oh-'+k,n+'px');
+   requestAnimationFrame(fitAffirmation);
  }
  size();window.addEventListener('resize',size,{passive:true});
  visualViewport?.addEventListener('resize',size,{passive:true});

@@ -77,10 +77,10 @@ html:has(.mh-owner-home) .mh-owner-home .oh-affirmation #am-affirmation {
   background:transparent!important;background-color:transparent!important;background-image:none!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
   display:block!important;position:static!important;min-height:0!important;height:auto!important;
-  width:100%!important;max-width:100%!important;max-height:100%!important;
+  width:100%!important;max-width:100%!important;max-height:none!important;
   margin:0!important;padding:0!important;
   font-family:"Playfair Display",Georgia,serif!important;font-style:italic!important;font-weight:500!important;
-  font-size:clamp(10px,3.4cqw,24px)!important;line-height:1.12!important;
+  font-size:clamp(10px,3.4cqw,24px)!important;line-height:1.25!important;overflow:visible!important;
   text-align:center!important;color:#fff7e9!important;-webkit-text-fill-color:#fff7e9!important;
   text-shadow:0 1px 2px #280a28!important;overflow-wrap:anywhere;text-wrap:balance;
 }
