@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Generate ANEIRA's internal visual contract and scoped reference CSS.
+No network, repository edits, or deployments. Integrate using existing DOM roles.
+Usage: python aneira_visual_standard.py --out ./aneira-visual-contract
+"""
+import argparse
+import json
+from pathlib import Path
+
+THEMES = {
+    'amethyst': dict(core='#200D21 #2D1133 #36163D #45174C #52155C #76368A #B463D0 #F3B4CF'.split(), ink='#36112F', muted='#5A364D', edge='#76368A', accent='#45174C #36163D #2D1133 #36163D #45174C'.split(), action='#76368A #52155C #45174C #36163D #2D1133 #200D21'.split()),
+    'botanical': dict(core='#081F18 #102D23 #153D2E #1C503C #21674F #328568 #65B79A #B8D7C7'.split(), ink='#153D2E', muted='#405A4C', edge='#328568', accent='#1C503C #153D2E #102D23 #153D2E #1C503C'.split(), action='#328568 #21674F #1C503C #153D2E #102D23 #081F18'.split()),
+    'burgundy': dict(core='#380410 #490615 #710B27 #880E30 #9B1537 #780B27 #B82548 #EFB8B4'.split(), ink='#651024', muted='#793C45', edge='#B82548', accent='#A71B3D #720921 #470415'.split(), action='#A81B40 #790923 #4B0416'.split(), additional='#8B1030 #67071E #3B0312'.split()),
+    'charcoal': dict(core='#141416 #242427 #343438 #414145 #515157 #696970 #3D3D42 #D3CECA'.split(), ink='#29282A', muted='#565254', edge='#696970', accent='#646369 #38383C #1C1C1F'.split(), action='#64646A #3B3B40 #202023'.split(), additional='#555459 #333337 #171719'.split()),
+}
+METAL = '#68401D #B68A48 #FFF4D2 #D8B16A #91612E #FFE6B0 #B68A48 #FFF4D2 #91612E'.split()
+NEUTRAL = '#FCEBE4 #FAECDF #F5E2CF #F5F3EE'.split()
+GOLD = '#FFF4D2 #FFE6B0 #D8B16A #B68A48 #EEC5A0'.split()
+EXTRA_METAL = ['#B18A6F', '#EEC5A0']
+SCOPE = 'html[data-owner-four-originals="20261223"]'
+DIM = {'header':44,'margin':8,'gutter':6,'gap':8,'padding':10,'cartouche':24,'radius':10,'border':2,'action':44,'display':28,'page_title':20,'component_title':16,'body':14,'input':16}
+
+def gradient(colors, angle=145):
+    return f'linear-gradient({angle}deg,' + ','.join(f'{c} {100*i/(len(colors)-1):g}%' for i,c in enumerate(colors)) + ')'
+
+def build_css():
+    parts = [f'''{SCOPE} {{
+  --an-metal: {gradient(METAL, 135)};
+  --an-gold-action: {gradient(GOLD)};
+  --an-canvas: {gradient(NEUTRAL[:3])};
+  --an-paper: {gradient([NEUTRAL[3],NEUTRAL[1],NEUTRAL[2]])};
+  --an-affirm-paper: {gradient([GOLD[0],GOLD[1],GOLD[2],GOLD[0]])};
+  --an-highlight: {GOLD[0]};
+  --an-gold: #B68A48;
+  --an-display: "Playfair Display", serif;
+  --an-ui: "Inter", sans-serif;
+  --an-header-h: 44px; --an-margin: 8px; --an-gutter: 6px;
+  --an-gap: 8px; --an-pad: 10px; --an-cartouche-h: 24px;
+  --an-radius: 10px; --an-rim: 2px; --an-action-h: 44px;
+  --an-welcome-size: 28px; --an-page-size: 20px;
+  --an-component-size: 16px; --an-body-size: 14px;
+  background: var(--an-edge); color: var(--an-ink);
+  color-scheme: light;
+}}''']
+    for name, t in THEMES.items():
+        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'brand':gradient(t['accent']),'cta':gradient(t['action'])}
+        parts.append(f'{SCOPE}[data-aneira-theme="{name}"] {{\n' + '\n'.join(f'  --an-{k}: {v};' for k,v in props.items())+'\n}')
+    # Map these explicit presentation roles onto existing native elements. No global selectors.
+    rules = {
+      'body': 'margin:0; min-height:100vh; min-height:100dvh; background:var(--an-edge); color:var(--an-ink); font:400 var(--an-body-size)/1.4 var(--an-ui);',
+      '[data-an-role="shell"]': 'box-sizing:border-box; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; padding:env(safe-area-inset-top,0px) max(var(--an-margin),env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(var(--an-margin),env(safe-area-inset-left,0px)); background:var(--an-canvas);',
+      '[data-an-role="header"]': 'flex:0 0 auto; min-height:var(--an-header-h); display:flex; align-items:center; justify-content:space-between; gap:var(--an-gutter); padding-inline:var(--an-pad);',
+      '[data-an-role="main"]': 'flex:1 0 auto; min-width:0; display:flex; flex-direction:column; gap:var(--an-gap); padding-block:var(--an-gap);',
+      '[data-an-role="footer"]': 'flex:0 0 auto; margin-top:auto; position:static; padding:6px var(--an-pad);',
+      ':is([data-an-role="header"],[data-an-role="footer"],[data-an-role="primary"],[data-an-role="cartouche"])': 'border:var(--an-rim) solid transparent; background:var(--an-cta) padding-box,var(--an-metal) border-box; color:var(--an-highlight); border-radius:var(--an-radius);',
+      ':is([data-an-role="card"],[data-an-role="nested"],[data-an-role="secondary"],[data-an-role="affirmation"])': 'box-sizing:border-box; min-width:0; border:var(--an-rim) solid transparent; background:var(--an-paper) padding-box,var(--an-metal) border-box; color:var(--an-ink); border-radius:var(--an-radius); padding:var(--an-pad); box-shadow:0 2px 6px rgb(104 64 29 / 0.14);',
+      '[data-an-role="nested"]': 'border-width:1.5px; box-shadow:none;',
+      '[data-an-role="affirmation"]': 'background:var(--an-affirm-paper) padding-box,var(--an-metal) border-box; color:var(--an-ink); font-family:var(--an-display); font-style:italic;',
+      '[data-an-role="cartouche"]': 'min-height:var(--an-cartouche-h); box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0 12px; font:600 var(--an-body-size)/1.2 var(--an-display); border-radius:12px 4px;',
+      '[data-an-role="divider"]': 'height:2px; border:0; background:var(--an-metal); flex:none;',
+      '[data-an-role="grid"]': 'display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--an-gutter);',
+      '[data-an-role="favorites"]': 'display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--an-gutter);',
+      ':is([data-an-role="primary"],[data-an-role="secondary"])': 'min-height:var(--an-action-h); border-radius:999px; box-sizing:border-box; padding:6px 10px; font:600 var(--an-body-size)/1.2 var(--an-ui); overflow-wrap:anywhere;',
+      '[data-an-role="welcome"]': 'font:italic 600 var(--an-welcome-size)/1.15 var(--an-display); margin:0; color:var(--an-ink);',
+      '[data-an-role="page-title"]': 'font:600 var(--an-page-size)/1.2 var(--an-display); margin:0; color:var(--an-ink);',
+      '[data-an-role="component-title"]': 'font:600 var(--an-component-size)/1.25 var(--an-display); margin:0; color:var(--an-ink); overflow-wrap:anywhere;',
+      '[data-an-role="input"]': 'box-sizing:border-box; min-height:44px; min-width:0; max-width:100%; font:400 16px/1.4 var(--an-ui); background:var(--an-paper); color:var(--an-ink); border:1.5px solid var(--an-gold); border-radius:var(--an-radius); padding:8px 10px;',
+      ':is(button,a,input,textarea,select):focus-visible': 'outline:2px solid var(--an-ink); outline-offset:2px;',
+    }
+    parts += [f'{SCOPE} {selector} {{ {decl} }}' for selector,decl in rules.items()]
+    parts.append(f'@media (min-width:768px) {{ {SCOPE} {{ --an-margin:16px; --an-gutter:10px; --an-gap:12px; --an-pad:12px; }} }}')
+    parts.append(f'@media (max-width:359px) {{ {SCOPE} [data-an-role="favorites"] {{ grid-template-columns:repeat(2,minmax(0,1fr)); }} }}')
+    return '\n\n'.join(parts)+'\n'
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--out',type=Path,default=Path('aneira-visual-contract')); args=p.parse_args()
+    css=build_css()
+    assert len(THEMES)==4 and len(METAL)==9
+    assert '--an-affirm-paper: linear-gradient' in css
+    assert 'color:var(--an-ink); font-family:var(--an-display)' in css
+    assert 'min-height:100dvh' in css and 'margin-top:auto; position:static' in css
+    args.out.mkdir(parents=True,exist_ok=True)
+    (args.out/'owner-visual-standard.css').write_text(css,encoding='utf-8')
+    (args.out/'owner-visual-standard.json').write_text(json.dumps(dict(themes=THEMES,metal=METAL,extra_metal=EXTRA_METAL,neutral=NEUTRAL,gold_action=GOLD,mobile_px=DIM,scope=SCOPE,notes=['Map data-an-role to existing controls, never replace functionality.','The scope marker must be restricted to approved internal pages.','Preserve public pages; remove obsolete internal styling at source.','Reference CSS is not production verification.']),indent=2)+'\n',encoding='utf-8')
+    print('Generated scoped CSS and numerical contract. Integration and browser verification remain required.')
+if __name__=='__main__': main()

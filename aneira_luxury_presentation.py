@@ -357,7 +357,13 @@ class LuxuryHTMLMiddleware:
                         theme = await run_in_threadpool(load_global_theme, self.storage, user)
             except Exception:
                 LOG.warning("Global appearance could not be loaded; using default")
-            body = plain_presentation(decorate_html(original, path, theme, authenticated), path)
+            # New owner contract is restricted to authenticated member documents.
+            # The existing external path remains byte-for-byte unchanged.
+            from aneira_owner_visual import member_visual_document, decorate_member_visual
+            if authenticated and member_visual_document(path, original, page_mode, frame_family):
+                body = decorate_member_visual(original, path, theme, page_mode, frame_family)
+            else:
+                body = plain_presentation(decorate_html(original, path, theme, authenticated), path)
             if body != original:
                 headers = [(k,v) for k,v in pending["headers"] if k.lower() not in (b"content-length",b"etag",b"last-modified",b"cache-control")]
                 headers.extend([(b"content-length",str(len(body)).encode()),(b"cache-control",b"private, no-store")])
@@ -422,6 +428,8 @@ def install_luxury_presentation(app, storage, root):
     for name in ("master.css","fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js","plain.css","plain.js","public-brand-master.css","public-brand-integration.css"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
+    from aneira_owner_visual import install_owner_visual
+    install_owner_visual(target)
     # Lossless transport of owner-approved graphical assets. Their source
     # bytes and hashes are retained in the versioned manifest.
     frame = target / "frame"

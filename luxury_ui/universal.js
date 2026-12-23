@@ -13,7 +13,7 @@
   // This occurs before any retirement, DOM relocation, or frame insertion.
   const shortNative = new Set(["/dashboard", "/app", "/assessments", "/rcdi", "/ipsd", "/rumination-hub/acoustic", "/breathing-bubble", "/breathing", "/interactive-journaling", "/journal-studio", "/recovery-studio", "/recovery-studio/index.html", "/recovery-studio/triggered", "/rumination-hub/emotion-vs-logic", "/emotion-vs-logic", "/emotion-versus-logic", "/disengagement-chamber", "/emotions"]);
   const shortViewport = matchMedia("(max-width:359px) and (max-height:620px) and (orientation:portrait)");
-  if (shortNative.has(path) && shortViewport.matches) {
+  if (!html.hasAttribute("data-owner-four-originals") && shortNative.has(path) && shortViewport.matches) {
     html.dataset.anNativeShort="1";
     // Natural orientation/viewport changes re-evaluate the choice on a new
     // document; avoid reloading active tools or discarding entered content.
@@ -155,11 +155,11 @@
   header.id = "an-universal-header"; header.setAttribute("role","banner");
   const brand = document.createElement("span"); brand.className = "an-frame-brand";
   const mark = document.createElement("img"); mark.src = "/static/luxury/frame/brand.png"; mark.alt = "ANEIRA";
-  brand.append(mark);
+  if(html.hasAttribute("data-owner-four-originals")) brand.textContent="ANEIRA"; else brand.append(mark);
   const nav = document.createElement("nav"); nav.className="an-frame-navigation"; nav.setAttribute("aria-label","ANEIRA navigation");
   header.append(brand,nav);
   const footer = document.createElement("div"); footer.id = "an-universal-footer"; footer.setAttribute("role","contentinfo"); footer.setAttribute("aria-label","ANEIRA");
-  const fLotus = document.createElement("img"); fLotus.src="/static/luxury/frame/lotus.png"; fLotus.alt=""; footer.append(fLotus);
+  const fLotus = document.createElement("img"); fLotus.src="/static/luxury/frame/lotus.png"; fLotus.alt=""; if(!html.hasAttribute("data-owner-four-originals"))footer.append(fLotus);
   function parent() {
     const viaDV = new URLSearchParams(location.search).get("via")==="dv-hub";
     if (family === "achievement") return ["Achievement Center","/achievement-center"];

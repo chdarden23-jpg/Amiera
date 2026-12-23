@@ -1,0 +1,85 @@
+"""Real application browser verification using an isolated synthetic member."""
+import argparse, json, os, re, sys, tempfile, threading, time
+from pathlib import Path
+import httpx, uvicorn
+from cryptography.fernet import Fernet
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT))
+os.chdir(ROOT)
+from aneira_visual_standard import THEMES
+p=argparse.ArgumentParser()
+p.add_argument("--theme",choices=THEMES,required=True)
+p.add_argument("--width",type=int,required=True)
+p.add_argument("--out",type=Path,required=True)
+args=p.parse_args()
+args.out.mkdir(parents=True,exist_ok=True)
+report=[]
+SEEDS=("/dashboard/","/my-account","/dashboard/all-tools","/dashboard/daily-check-in","/dashboard/check-in-patterns","/daily-routines","/achievement-center","/achievement-center/create-goal","/achievement-center/goals","/achievement-center/strategy","/achievement-center/routines","/achievement-center/progress","/achievement-center/achievements","/achievement-center/reviews","/breathing-bubble","/sleep-suite","/affirmations","/interactive-journaling","/rumination-hub","/rumination-hub/emotion-vs-logic","/rumination-hub/acoustic/","/grief-hub/","/dv-hub/","/dv-hub/goals","/education/","/emotions/","/assessments/","/journal-studio/","/recovery-studio/triggered","/recovery-studio/affirmations/","/daily-reflections","/disengagement-chamber/","/stillness-key","/betrayal-recovery/")
+PUBLIC=("/","/login","/create-account","/organizations")
+with tempfile.TemporaryDirectory(prefix="aneira-owner-qa-") as temp:
+    os.environ.update(ANEIRA_DB_BACKEND="sqlite",ANEIRA_DATABASE=str(Path(temp)/"test.sqlite3"),ANEIRA_ENCRYPTION_KEY=Fernet.generate_key().decode(),ANEIRA_INSECURE_LOCAL="1",ANEIRA_MIGRATION_MODE="off")
+    for key in ("ANEIRA_POSTGRES_DSN","DATABASE_URL","ANEIRA_DEMO_MODE","STRIPE_SECRET_KEY","STRIPE_API_KEY","GEMINI_API_KEY","TINYFISH_API_KEY"):
+        os.environ.pop(key,None)
+    import main as application
+    mod=sys.modules["aneira_app_membership"]
+    server=uvicorn.Server(uvicorn.Config(application.app,host="127.0.0.1",port=8765,log_level="warning"))
+    thread=threading.Thread(target=server.run,daemon=True)
+    thread.start()
+    base="http://127.0.0.1:8765"
+    try:
+        for _ in range(160):
+            try:
+                if httpx.get(base+"/health",timeout=1).status_code==200:break
+            except httpx.HTTPError:pass
+            if not thread.is_alive():raise RuntimeError("Application boot failed")
+            time.sleep(.25)
+        else:raise RuntimeError("Application not ready")
+        email="owner-visual-qa@example.invalid"; password="Synthetic-only-Owner-Visual-4217"
+        mod.storage.register(email,password)
+        token=mod.storage.login(email,password)
+        uid=int(mod.storage.identify(token))
+        with mod.storage.connect() as db:
+            db.execute("INSERT OR IGNORE INTO aneira_complimentary_memberships(user_id,created_at,granted_by) VALUES(?,?,?)",(uid,time.time(),uid))
+        with httpx.Client(base_url=base,cookies={"aneira_session":token},headers={"Origin":base},timeout=30) as client:
+            response=client.patch("/api/member-account/preferences",json={"global_theme":args.theme})
+            assert response.status_code==200,response.text
+        with sync_playwright() as playwright:
+            browser=playwright.chromium.launch()
+            context=browser.new_context(viewport={"width":args.width,"height":844 if args.width==390 else 1024 if args.width==768 else 900})
+            context.add_cookies([{"name":"aneira_session","value":token,"url":base}])
+            page=context.new_page()
+            for path in (*SEEDS,*PUBLIC):
+                row={"route":path}
+                try:
+                    response=page.goto(base+path,wait_until="domcontentloaded",timeout=30000)
+                    page.evaluate("document.fonts.ready")
+                    page.wait_for_timeout(250)
+                    row.update(page.evaluate("""()=>{
+                      const h=document.documentElement,b=document.body;
+                      const c=e=>e?getComputedStyle(e):null;
+                      const rect=e=>e?Object.fromEntries(['top','bottom','height','width'].map(k=>[k,e.getBoundingClientRect()[k]])):null;
+                      const header=document.querySelector('[data-an-role=header]'),footer=document.querySelector('[data-an-role=footer]');
+                      const aff=document.querySelector('[data-an-role=affirmation]');
+                      const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&c(e).visibility!=='hidden'&&c(e).display!=='none'};
+                      return {scope:h.dataset.ownerFourOriginals||null,theme:h.dataset.aneiraTheme||null,edge:c(h).getPropertyValue('--an-edge').trim(),rootBackground:c(h).backgroundColor,bodyBackground:c(b).backgroundImage,fonts:{inter:[...document.fonts].some(f=>f.family.replaceAll('"','')==='Inter'&&f.status==='loaded'),playfair:[...document.fonts].some(f=>f.family.replaceAll('"','')==='Playfair Display'&&f.status==='loaded')},header:rect(header),footer:rect(footer),footerPosition:c(footer)?.position||null,viewport:innerHeight,documentHeight:Math.max(h.scrollHeight,b.scrollHeight),overflow:Math.max(h.scrollWidth,b.scrollWidth)>innerWidth+2,affirmation:aff?{background:c(aff).backgroundImage,color:c(aff).color}:null,controls:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,roles:[...new Set([...document.querySelectorAll('[data-an-role]')].map(e=>e.dataset.anRole))],legacy:[...document.styleSheets].map(s=>s.href||'').filter(x=>/\\/static\\/luxury\\/(plain|master|art|integration|universal|royal_luxury_finish)\\.css/.test(x))};
+                    }"""))
+                    row["http"]=response.status if response else None
+                    row["final_url"]=page.url
+                    if path in PUBLIC:
+                        row["pass"]=not row["scope"]
+                    else:
+                        expected=THEMES[args.theme]["edge"].lower()
+                        footer=row["footer"]
+                        row["pass"]=bool(row["http"]==200 and row["scope"]=="20261223" and row["theme"]==args.theme and row["edge"].lower()==expected and row["fonts"]["inter"] and row["fonts"]["playfair"] and row["header"] and 35.5<=row["header"]["height"]<=44.5 and footer and row["footerPosition"]=="static" and footer["bottom"]>=row["viewport"]-2 and not row["overflow"] and not row["legacy"] and row["controls"]>0)
+                    page.screenshot(path=str(args.out/(re.sub(r"[^a-zA-Z0-9]+","_",path).strip("_") or "public_home"))+".png",full_page=True,timeout=20000)
+                except Exception as error:
+                    row["pass"]=False
+                    row["error"]=str(error)
+                report.append(row)
+            browser.close()
+    finally:
+        server.should_exit=True
+        thread.join(timeout=10)
+        (args.out/"report.json").write_text(json.dumps(report,indent=2))
+assert report and all(r.get("pass") for r in report), "Actual browser verification failed; see report.json."

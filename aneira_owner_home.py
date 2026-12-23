@@ -51,30 +51,38 @@ def _patch(name,box):
     return f'<span class="oh-patch" data-patch="{name}" aria-hidden="true" style="{_rect(box)}"></span>'
 
 def _markup(affirmation,streak):
+    # Native presentation only: IDs, destinations and favorite-slot handlers
+    # are retained. No illustration or example streak is used as live data.
     slots = []
-    for n,box in enumerate(SLOTS,1):
-        slots.append(f'<div class="oh-slot" data-slot="{n-1}" style="{_rect(box)}">'
-                     f'<button type="button" class="oh-slot-main" aria-label="Choose favorite tool {n}"></button>'
-                     f'<button type="button" class="oh-slot-edit" aria-label="Change favorite tool {n}" hidden>Change</button></div>')
-    # The fallback directory is a dialog on this page, not another website
-    # page; the owner will supply the permanent All Tools screen separately.
+    for n in range(1,5):
+        slots.append(
+            f'<div class="oh-slot" data-slot="{n-1}" data-an-role="card">'
+            f'<button type="button" class="oh-slot-main" aria-label="Choose favorite tool {n}" data-an-role="secondary"></button>'
+            f'<button type="button" class="oh-slot-edit" aria-label="Change favorite tool {n}" data-an-role="secondary" hidden>Change</button></div>')
     return (
-      '<div class="mh-owner-home" data-member-home-champagne="20261217" '+MARKER+'>'
-      '<h1 style="grid-column:1/-1">ANEIRA</h1>'
-      + _link('My Account','/my-account',(641,39,852,113))
-      + _link('Daily Check-In','/dashboard/daily-check-in',(29,365,840,527))
-      + _patch('streak',(668,382,722,438))
-      + f'<div class="oh-streak" style="{_rect((641,380,748,438))}">{streak}</div>'
-      + _patch('affirmation',(74,644,807,700))
-      + f'<div class="oh-affirmation-heading-surface" aria-hidden="true" style="{_rect((118,562,749,654))}"></div>'
-      + f'<div class="oh-affirmation-label" style="{_rect((178,567,686,598))}">Your Daily Affirmation</div>'
-      + f'<div class="oh-affirmation" style="{_rect((63,599,810,708))}">{affirmation}</div>'
-      + _link('Daily Check-Off','/daily-routines',(35,849,421,984))
-      + _link('Achievement Center','/achievement-center',(443,850,831,984))
-      + ''.join(slots)
-      + ''.join(f'<span class="oh-favorite-mask" data-patch="slot-{n}" hidden style="{_rect((cx-25,1140,cx+26,1188))}"></span>' for n,cx in enumerate((138,334,531,727),1))
-      + f'<button class="oh-hit oh-all" aria-label="All Tools" style="{_rect((157,1280,703,1377))}" type="button">All Tools</button>'
-      + '</div>')
+        '<div class="mh-owner-home" data-member-home-champagne="20261217" '+MARKER+'>'
+        '<header class="oh-native-header" data-an-role="header">'
+        '<span class="oh-wordmark">ANEIRA</span><nav aria-label="ANEIRA navigation">'
+        '<a href="/dashboard/">Home</a><a href="/dashboard/all-tools">All Tools</a>'
+        '<a href="/my-account">My Account</a></nav></header>'
+        '<main class="oh-native-main" data-an-role="main">'
+        '<h1 data-an-role="welcome">Welcome Back</h1>'
+        '<div data-an-role="divider" aria-hidden="true"></div>'
+        '<section class="oh-checkin" data-an-role="card" aria-label="Daily Check-In">'
+        '<h2 data-an-role="cartouche">Daily Check-In</h2>'
+        '<a class="oh-hit" href="/dashboard/daily-check-in" data-an-role="primary">Check In Now</a>'
+        f'<div class="oh-streak" aria-label="Check-In Streak">{streak}<span>Day Streak</span></div></section>'
+        '<section class="oh-affirmation" data-an-role="affirmation">'
+        '<h2 class="oh-affirmation-label">Your Daily Affirmation</h2>'
+        f'{affirmation}</section>'
+        '<h2 data-an-role="cartouche">Daily Tools</h2>'
+        '<div class="oh-daily" data-an-role="grid">'
+        '<a class="oh-hit" data-an-role="card" href="/daily-routines">Daily Check-Off</a>'
+        '<a class="oh-hit" data-an-role="card" href="/achievement-center">Achievement Center</a></div>'
+        '<h2 data-an-role="cartouche">My Tools</h2>'
+        '<div class="oh-favorites" data-an-role="favorites">'+''.join(slots)+'</div>'
+        '<button class="oh-hit oh-all" type="button" data-an-role="primary" aria-label="All Tools">All Tools</button>'
+        '</main><footer class="oh-native-footer" data-an-role="footer" aria-label="ANEIRA"></footer></div>')
 
 class ShortcutInput(BaseModel):
     slots: list[str | None] = Field(min_length=4,max_length=4)

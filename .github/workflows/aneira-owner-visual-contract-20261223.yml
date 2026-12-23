@@ -1,0 +1,29 @@
+name: ANEIRA owner visual contract verification
+on:
+  push:
+    branches: [design/aneira-owner-visual-contract-20261223]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [amethyst, botanical, burgundy, charcoal]
+        viewport: [390, 768, 1440]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -r requirements.txt pytest playwright
+      - run: python -m playwright install chromium
+      - run: python -m pytest -q tests/test_owner_visual_contract.py
+      - run: python luxury_ui/owner_visual_qa.py --theme "${{ matrix.theme }}" --width "${{ matrix.viewport }}" --out rendered
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: owner-visual-${{ matrix.theme }}-${{ matrix.viewport }}
+          path: rendered/

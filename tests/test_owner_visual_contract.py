@@ -1,0 +1,32 @@
+"""Source integration checks; not a substitute for real browser results."""
+from aneira_owner_visual import member_visual_document, decorate_member_visual, OWNER
+from aneira_luxury_presentation import page_mode, frame_family
+from aneira_visual_standard import THEMES, build_css
+from aneira_owner_home import _markup
+
+DOC=b'<html><head><meta name="theme-color" content="#ffffff"></head><body><main><button id="save">Save</button><script src="/controller.js"></script></main></body></html>'
+def test_member_scope_and_preservation():
+    for theme,t in THEMES.items():
+        out=decorate_member_visual(DOC,"/my-account",theme,page_mode,frame_family)
+        assert OWNER in out
+        assert b'data-aneira-theme="'+theme.encode()+b'"' in out
+        assert b'content="'+t["edge"].encode()+b'"' in out
+        assert b'<button id="save">Save</button><script src="/controller.js"></script>' in out
+        assert b'plain.css' not in out and b'owner-visual-standard.css' in out
+        assert out == decorate_member_visual(out,"/my-account",theme,page_mode,frame_family)
+def test_protected_scope():
+    for path in ("/","/login","/create-account","/organizations","/organizations/admin","/eap","/employee-assistance-programs","/admin","/membership"):
+        assert not member_visual_document(path,DOC,page_mode,frame_family)
+def test_native_home_bindings():
+    markup=_markup('<div id="am-affirmation">Live affirmation</div>','<strong id="am-checkin-streak-count">1</strong>')
+    assert markup.count('class="oh-slot-main"')==4
+    assert markup.count('class="oh-slot-edit"')==4
+    assert 'id="am-affirmation"' in markup and 'id="am-checkin-streak-count"' in markup
+    assert markup.index('class="oh-checkin"') < markup.index('id="am-checkin-streak-count"') < markup.index('class="oh-affirmation"')
+    assert all(x in markup for x in ("Welcome Back","Daily Tools","My Tools","Daily Check-Off","Achievement Center","All Tools"))
+    assert 'data-an-role="affirmation"' in markup
+def test_exact_contract():
+    css=build_css()
+    assert len(THEMES)==4 and all(t["edge"] in css for t in THEMES.values())
+    assert '--an-affirm-paper:' in css
+    assert 'min-height:100dvh' in css
