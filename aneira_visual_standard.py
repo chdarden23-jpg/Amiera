@@ -8,16 +8,25 @@ import json
 from pathlib import Path
 
 THEMES = {
-    'amethyst': dict(core='#200D21 #2D1133 #36163D #45174C #52155C #76368A #B463D0 #F3B4CF'.split(), ink='#36112F', muted='#5A364D', edge='#F3B4CF', accent='#45174C #36163D #2D1133 #36163D #45174C'.split(), action='#76368A #52155C #45174C #36163D #2D1133 #200D21'.split()),
-    'botanical': dict(core='#081F18 #102D23 #153D2E #1C503C #21674F #328568 #65B79A #B8D7C7'.split(), ink='#153D2E', muted='#405A4C', edge='#B8D7C7', accent='#1C503C #153D2E #102D23 #153D2E #1C503C'.split(), action='#328568 #21674F #1C503C #153D2E #102D23 #081F18'.split()),
-    'burgundy': dict(core='#380410 #490615 #710B27 #880E30 #9B1537 #780B27 #B82548 #EFB8B4'.split(), ink='#651024', muted='#793C45', edge='#EFB8B4', accent='#A71B3D #720921 #470415'.split(), action='#A81B40 #790923 #4B0416'.split(), additional='#8B1030 #67071E #3B0312'.split()),
-    'charcoal': dict(core='#141416 #242427 #343438 #414145 #515157 #696970 #3D3D42 #D3CECA'.split(), ink='#29282A', muted='#565254', edge='#D3CECA', accent='#646369 #38383C #1C1C1F'.split(), action='#64646A #3B3B40 #202023'.split(), additional='#555459 #333337 #171719'.split()),
+    'amethyst': dict(core='#200D21 #2D1133 #36163D #45174C #52155C #76368A #B463D0 #F3B4CF'.split(), ink='#36112F', muted='#5A364D', edge='#76368A', accent='#45174C #36163D #2D1133 #36163D #45174C'.split(), action='#76368A #52155C #45174C #36163D #2D1133 #200D21'.split()),
+    'botanical': dict(core='#081F18 #102D23 #153D2E #1C503C #21674F #328568 #65B79A #B8D7C7'.split(), ink='#153D2E', muted='#405A4C', edge='#65B79A', accent='#1C503C #153D2E #102D23 #153D2E #1C503C'.split(), action='#328568 #21674F #1C503C #153D2E #102D23 #081F18'.split()),
+    'burgundy': dict(core='#380410 #490615 #710B27 #880E30 #9B1537 #780B27 #B82548 #EFB8B4'.split(), ink='#651024', muted='#793C45', edge='#9B1537', accent='#A71B3D #720921 #470415'.split(), action='#A81B40 #790923 #4B0416'.split(), additional='#8B1030 #67071E #3B0312'.split()),
+    'charcoal': dict(core='#141416 #242427 #343438 #414145 #515157 #696970 #3D3D42 #D3CECA'.split(), ink='#29282A', muted='#565254', edge='#696970', accent='#646369 #38383C #1C1C1F'.split(), action='#64646A #3B3B40 #202023'.split(), additional='#555459 #333337 #171719'.split()),
 }
 METAL = '#68401D #B68A48 #FFF4D2 #D8B16A #91612E #FFE6B0 #B68A48 #FFF4D2 #91612E'.split()
 NEUTRAL = '#FCEBE4 #FAECDF #F5E2CF #F5F3EE'.split()
 GOLD = '#FFF4D2 #FFE6B0 #D8B16A #B68A48 #EEC5A0'.split()
 EXTRA_METAL = ['#B18A6F', '#EEC5A0']
 SCOPE = 'html[data-owner-four-originals="20261223"]'
+# Just the approved homepage ornaments. These tokens are never painted on
+# another tool or hub. All four palettes share the exact native geometry.
+HOME_ORNAMENTS = (
+    'flower-left','flower-right','welcome-divider','footer-flower','footer-left','footer-right',
+    'streak-ornament','affirmation-left','affirmation-right','affirmation-landscape',
+    'daily-landscape','achievement-landscape','favorite-landscape','favorite-landscape-2',
+    'favorite-landscape-3','favorite-landscape-4',
+)
+HOME_ORNAMENT_ROOT = '/static/member-home/owner-home/ornaments'
 DIM = {'header':44,'margin':8,'gutter':6,'gap':8,'padding':10,'cartouche':24,'radius':10,'border':2,'action':44,'display':20,'page_title':20,'component_title':16,'body':14,'input':16}
 
 def gradient(colors, angle=145):
@@ -47,7 +56,10 @@ def build_css():
   color-scheme: light;
 }}''']
     for name, t in THEMES.items():
-        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['core'][-1],'soft':t['core'][-1],'brand':'var(--an-enamel)','cta':'var(--an-enamel)'}
+        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'soft':t['core'][-1],'brand':'var(--an-enamel)','cta':'var(--an-enamel)'}
+        for ornament in HOME_ORNAMENTS:
+            folder = 'burgundy' if ornament in ('affirmation-left','affirmation-right') else name
+            props[f'home-{ornament}'] = f'url("{HOME_ORNAMENT_ROOT}/{folder}/{ornament}.webp")'
         parts.append(f'{SCOPE}[data-aneira-theme="{name}"] {{\n' + '\n'.join(f'  --an-{k}: {v};' for k,v in props.items())+'\n}')
     # Map these explicit presentation roles onto existing native elements. No global selectors.
     rules = {
@@ -85,6 +97,6 @@ def main():
     assert 'min-height:100dvh' in css and 'margin-top:auto; position:static' in css
     args.out.mkdir(parents=True,exist_ok=True)
     (args.out/'owner-visual-standard.css').write_text(css,encoding='utf-8')
-    (args.out/'owner-visual-standard.json').write_text(json.dumps(dict(themes=THEMES,metal=METAL,extra_metal=EXTRA_METAL,neutral=NEUTRAL,gold_action=GOLD,mobile_px=DIM,scope=SCOPE,notes=['Map data-an-role to existing controls, never replace functionality.','The scope marker must be restricted to approved internal pages.','Preserve public pages; remove obsolete internal styling at source.','First preview: Burgundy. Geometry is common across all four palettes; final acceptance requires browser verification.']),indent=2)+'\n',encoding='utf-8')
+    (args.out/'owner-visual-standard.json').write_text(json.dumps(dict(themes=THEMES,metal=METAL,extra_metal=EXTRA_METAL,neutral=NEUTRAL,gold_action=GOLD,mobile_px=DIM,scope=SCOPE,notes=['Map data-an-role to existing controls, never replace functionality.','The scope marker must be restricted to approved internal pages.','Preserve public pages; remove obsolete internal styling at source.','Approved Burgundy geometry is common across all four palettes. Homepage ornaments are scoped separately from universal materials.']),indent=2)+'\n',encoding='utf-8')
     print('Generated scoped CSS and numerical contract. Integration and browser verification remain required.')
 if __name__=='__main__': main()

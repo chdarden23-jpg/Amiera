@@ -15,8 +15,6 @@
   const hero=document.createElement("div");hero.className="sm-hub-hero";
   const headline=document.createElement("h1");headline.textContent="Sessions Hub · Interactive Journaling";
   hero.append(headline);
-  const intro=document.createElement("h2");
-  intro.className="sm-hub-intro"; intro.textContent="Choose your journaling style";
   const cards=document.createElement("div");
   cards.className="sm-hub-cards";
   for (const mode of Object.keys(copy)) {
@@ -31,7 +29,7 @@
     button.replaceChildren(title,tag,detail);
     cards.append(button);
   }
-  modeList.append(hero,intro,cards);
+  modeList.append(hero,cards);
   by("session").prepend(by("aneira-session-masters").content.cloneNode(true));
   const free=by("master-free"), prompted=by("master-prompted");
   const buttons=[...prompted.querySelectorAll("[data-sm-action]")];

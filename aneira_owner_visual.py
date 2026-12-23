@@ -181,7 +181,7 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
     head = THEME_META.sub(b"", head)
     head += b'<meta name="theme-color" content="' + THEMES[chosen]["edge"].encode("ascii") + b'">'
     head += b'<link rel="stylesheet" href="/static/luxury/fonts.css">'
-    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-exact-390">'
+    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-approved-four">'
     if family:
         head += b'<script defer src="/static/luxury/universal.js?v=20261223-native-navigation"></script>'
     head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-owner-contract"></script>'

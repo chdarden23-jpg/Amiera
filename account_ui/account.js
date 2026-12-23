@@ -349,7 +349,7 @@
     const root = document.documentElement;
     root.dataset.aneiraTheme = ['botanical','amethyst','charcoal','burgundy'].includes(theme) ? theme : 'botanical';
     const chrome = document.querySelector('meta[name="theme-color"]');
-    const edge = getComputedStyle(root).getPropertyValue('--an-outer-color').trim();
+    const edge = getComputedStyle(root).getPropertyValue('--an-edge').trim();
     if (chrome && /^#[0-9a-f]{6}$/i.test(edge)) chrome.content = edge;
   }
   function fillPreferences(value) {
