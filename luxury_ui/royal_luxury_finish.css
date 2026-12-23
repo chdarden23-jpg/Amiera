@@ -755,3 +755,25 @@
    min-height:44px!important;
  }
 }
+
+
+/* Exact mobile checkpoint y=819.8: retained controls ended 834.2.
+   Widen More Feelings from 61 to >70 CSS px to remove intrinsic clipping.
+   Keep full Focus heading on one readable line instead of a two-line
+   heading whose unnecessary wrap consumed the remaining 15 CSS px. */
+@media screen and (min-width:360px) and (max-width:600px){
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .feelings-panel{
+   grid-template-columns:minmax(0,42fr) minmax(0,58fr)!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .focus-panel .panel-heading h2{
+   font-size:14px!important;
+   line-height:1.08!important;
+   letter-spacing:-.035em!important;
+   white-space:nowrap!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .focus-panel .panel-heading .hint{
+   margin:0!important;
+   font-size:12px!important;
+   line-height:1.1!important;
+ }
+}
