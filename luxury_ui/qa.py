@@ -270,6 +270,9 @@ def main():
                                         audit=row["singleScreenAudit"]
                                         row["single_screen_geometry_pass"]=not audit["offscreen"] and not audit["shortTargets"] and not audit["clippedControls"] and not audit["collidingControls"] and audit["rootTop"]>=audit["workspaceTop"]-1 and audit["contentBottom"]<=audit["workspaceBottom"]+1
                                         row["pass"]=row["pass"] and row["single_screen_geometry_pass"]
+                                        if audit["family"]=="rumination":
+                                            row["gold_art_pass"]=manifest_or_gold=bool(report["checks"].get("gold_ornament_present")) and "satin-gilt-wave.svg" in (audit.get("firstControlPaint") or "")
+                                            row["pass"]=row["pass"] and row["gold_art_pass"]
                                     page.screenshot(path=str(out/f"{theme}-{w}x{h}-{name}-{key}.png"),full_page=True,timeout=15000,animations="disabled")
                                 except Exception as e:row["error"]=str(e)[:700];row["pass"]=False
                                 report["browser"].append(row)
