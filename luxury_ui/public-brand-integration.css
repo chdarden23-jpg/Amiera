@@ -1,0 +1,852 @@
+/* Final cascade: mapped shared brand chrome and remaining legacy controls.
+   This complements the existing master native-layout integration. No layout,
+   route, animation, audio, or application handler changes. */
+:root{
+ --an-divider:linear-gradient(90deg,transparent,#a77d42 18%,#fff0c4 50%,#a77d42 82%,transparent);
+ --an-chrome-shadow:inset 0 1px 0 #fff0c455,0 3px 10px #10251f33;
+ --an-native-header:var(--an-gold-wave),var(--an-header-surface);
+ --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
+}
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,.ss-chrome>.topbar,.ss-chrome>header,body:has(#panel-shuffle)>.topbar){
+ background:var(--an-native-header)!important;border-color:var(--an-champagne)!important;
+ box-shadow:var(--an-chrome-shadow)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-footer-art{background:var(--an-native-footer)!important}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-footer-art::after{content:none!important}
+@media screen{
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header{background:var(--an-native-header)!important}
+ html[data-aneira-theme] .mh-exact-home .mh-extract-lotus{background:var(--an-native-footer)!important}
+ html[data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){
+  background:var(--an-canvas)!important;
+ }
+ /* The master shows the live affirmation title in its own pseudo element;
+    do not expose a duplicate hidden heading over the live affirmation. */
+ html[data-aneira-theme] .mh-exact-home .mh-extract-affirmation>h2.am-master-sr{
+  position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;
+  clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;overflow:hidden!important;
+ }
+ html[data-aneira-theme] .mh-exact-home [data-home-tool]:not([data-home-tool=grief]):not([data-home-tool=dv])::before{
+  border-image:none!important;border:1px solid transparent!important;border-radius:var(--an-card-radius);
+  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+  box-shadow:var(--an-dark-shadow);filter:none;
+ }
+ html[data-aneira-theme] .mh-exact-home [data-home-tool]:not([data-home-tool=grief]):not([data-home-tool=dv])::after{content:none!important}
+}
+html[data-aneira-theme] .mh-exact-home :is(.mh-mobile-copy>span,#am-checkin-streak-count){font-family:var(--an-ui)!important}
+/* Force native paints above generated art.css, including the wide viewport
+   header variant, without changing existing intrinsic layout dimensions. */
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-intro,.ac-workspace-copy,.ac-input-band,.ac-submit-band,.ac-row){
+ background:var(--an-canvas)!important;color:var(--an-forest)!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-divider,.ac-wave,.ac-foot){
+ background:var(--an-divider) center/100% 1px no-repeat,var(--an-canvas)!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-card{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-submit,
+html[data-aneira-theme] body.ac-home-v2 .ac-home-nav a{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
+ color:var(--an-ivory)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-header{
+ background:var(--an-native-header)!important;border-color:var(--an-champagne)!important;
+}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-brand img{visibility:hidden!important}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-brand::before{content:none!important}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-brand .ac-brand-hit{
+ display:flex!important;align-items:center;justify-content:center;
+}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-brand .ac-brand-hit::after{
+ content:"ANEIRA";font:600 clamp(19px,4.8vw,36px)/1 var(--an-display);letter-spacing:.12em;color:var(--an-highlight);
+}
+html[data-aneira-theme] :is(body.ac-engine,body.ac-home-v2,body.ac-locked-goals) .ac-engine-brand .ac-home-hit::after{
+ content:"Home";font:600 clamp(12px,2.6vw,21px)/1 var(--an-ui);color:var(--an-highlight);
+}
+@media(min-width:650px){
+ /* Wide native header already exists. Do not paint a second header over
+    the photograph or reposition the approved wide layout. */
+ html[data-aneira-theme] body.ac-home-v2 #home.ac-v2::before{content:none!important}
+}
+html[data-aneira-theme] body.ac-locked-goals .lg-fluid :is(.lg-workspace,.lg-live-tabs,.lg-source-header){
+ background:var(--an-canvas)!important;color:var(--an-ink)!important;
+}
+html[data-aneira-theme] body.ac-locked-goals .lg-fluid :is(.lg-live-card,.lg-percent,.lg-action,.lg-live-track){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;color:var(--an-ink)!important;
+}
+html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-live-tab.selected{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-empty-message{color:var(--an-ink)!important}
+@media(max-width:649px){
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-art{visibility:hidden!important}
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header::before{
+  content:"";position:absolute;inset:0 0 auto;height:27%;background:var(--an-native-header);pointer-events:none;
+ }
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header::after{
+  content:"My Current Goals";position:absolute;left:0;right:0;top:34%;text-align:center;
+  font:600 clamp(19px,6cqw,33px)/1.12 var(--an-display);color:var(--an-forest);pointer-events:none;
+ }
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit{display:grid!important;place-items:center}
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit::after{
+  content:attr(aria-label);font:600 clamp(10px,2.5cqw,16px)/1.1 var(--an-ui);color:var(--an-highlight);text-align:center;white-space:normal;
+ }
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit[aria-label="ANEIRA Achievement Center"]::after{
+  content:"ANEIRA";font:600 clamp(18px,5cqw,28px)/1 var(--an-display);letter-spacing:.12em;
+ }
+ html[data-aneira-theme] body.ac-locked-goals .lg-fluid .lg-source-header>.lg-hit[aria-label="Create New Goal"]{
+  border:1px solid transparent!important;border-radius:999px!important;background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
+ }
+}
+html[data-aneira-mode=public] body :is(h1,h2,h3),
+html[data-aneira-mode=specialized] body :is(h1,h2,h3,h4){
+ font-family:var(--an-display)!important;
+}
+html[data-aneira-theme] body[data-sessions-master=hub] .sm-hub-intro{font-family:var(--an-display)!important;font-style:normal!important;color:var(--an-forest)!important}
+html[data-aneira-mode=public] :is(a,button)[href*="/login"]{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ font-family:var(--an-ui)!important;border:1px solid transparent!important;
+}
+/* Keep the user's separate diary stationery, handwriting and protected
+   SleepScapes visual text unchanged. Only map known outer chrome. */
+html[data-aneira-theme] body.aneira-luxe-diary :is(.top,.diary-view-bar,.diary-bottom-controls){
+ background:var(--an-native-header)!important;color:var(--an-highlight)!important;border-color:var(--an-champagne)!important;
+}
+html[data-aneira-theme] body.aneira-luxe-diary :is(.diary-name-dialog h2,.diary-index-content h2,.diary-index-content h3){
+ font-family:var(--an-display)!important;
+}
+html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal) :is(h1,h2,h3){font-family:var(--an-display)!important}
+html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+}
+
+/* On the phone, the old brand hitbox occupied 83.3% of the bar while the
+   newly visible center link had no left/width assignment. Match the original
+   three regions, preserving all URLs and the original bar height. */
+@media(max-width:649px){
+ html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .ac-engine-brand .ac-brand-hit{
+  left:0;width:48%;top:0;height:97%;
+ }
+ html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .ac-engine-brand .ac-center-hit{
+  left:48%;width:35.3%;top:0;height:97%;display:flex!important;align-items:center;justify-content:center;
+  color:var(--an-highlight)!important;font:600 clamp(10px,2.6vw,16px)/1.12 var(--an-ui)!important;text-align:center;white-space:normal;
+ }
+ html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) .ac-engine-brand .ac-home-hit{
+  left:83.3%;width:16.7%;top:0;height:97%;
+ }
+}
+/* Final luxury finish — owner directive 2026-12-20.
+   One light geometry for both themes; intentional high-contrast shine rather
+   than a flat base color. No new layout dimensions or motion. */
+html[data-aneira-theme=botanical],.an-theme-preview[data-theme=botanical]{
+ --an-brand:radial-gradient(ellipse at 13% -8%,#6CBBA35C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#237F6259,transparent 65%),linear-gradient(145deg,#102D27 0%,#173D32 30%,#214F43 48%,#102D27 74%,#34594A 100%);
+ --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#78BCA952,transparent 58%),radial-gradient(ellipse at 92% 110%,#00665E94,transparent 59%),linear-gradient(156deg,#34594A 0%,#173D32 32%,#102D27 66%,#173D32 89%,#34594A 100%);
+ --an-cta:linear-gradient(172deg,#B8D7C720 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#4D968722,transparent 56%),linear-gradient(162deg,#116C63 0%,#00665E 35%,#004641 72%,#00665E 100%);
+ --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#B8D7C77A,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#E8F0EB 100%);
+ --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#E8F0EB 100%);
+ --an-depth-color:#102D27;
+}
+html[data-aneira-theme=amethyst],.an-theme-preview[data-theme=amethyst]{
+ --an-brand:radial-gradient(ellipse at 13% -8%,#B477DF5C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#7837A959,transparent 65%),linear-gradient(145deg,#210B35 0%,#35134E 30%,#512270 48%,#210B35 74%,#63278A 100%);
+ --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#B477DF52,transparent 58%),radial-gradient(ellipse at 92% 110%,#60238894,transparent 59%),linear-gradient(156deg,#63278A 0%,#35134E 32%,#210B35 66%,#35134E 89%,#63278A 100%);
+ --an-cta:linear-gradient(172deg,#DEC0F420 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#9851C622,transparent 56%),linear-gradient(162deg,#74309D 0%,#602388 35%,#40145D 72%,#602388 100%);
+ --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#DEC0F457,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#F0E8F2 100%);
+ --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#F0E8F2 100%);
+ --an-depth-color:#210B35;
+}
+html[data-aneira-theme=charcoal],.an-theme-preview[data-theme=charcoal]{
+ --an-brand:radial-gradient(ellipse at 13% -8%,#A3A3AA5C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#66666E59,transparent 65%),linear-gradient(145deg,#26262A 0%,#38383E 30%,#44444B 48%,#26262A 74%,#525258 100%);
+ --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#A3A3AA52,transparent 58%),radial-gradient(ellipse at 92% 110%,#41414894,transparent 59%),linear-gradient(156deg,#525258 0%,#38383E 32%,#26262A 66%,#38383E 89%,#525258 100%);
+ --an-cta:linear-gradient(172deg,#DDD7CE20 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#85858D22,transparent 56%),linear-gradient(162deg,#606067 0%,#414148 35%,#303036 72%,#414148 100%);
+ --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#DDD7CE57,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#ECEAE6 100%);
+ --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#ECEAE6 100%);
+ --an-depth-color:#26262A;
+}
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]),.an-theme-preview{
+ --an-metal:linear-gradient(128deg,#825723 0%,#C5A059 10%,#FFF0C4 20%,#F3D89F 25%,#A77D42 39%,#D9C5A1 51%,#FFF0C4 57%,#B78A47 73%,#E8CC92 86%,#8D612D 100%);
+ --an-dark-shadow:inset 0 1px 0 #FFF0C477,inset 0 -2px 2px #0004,inset 1px 0 #FFF0C41A,0 3px 5px #0003,0 9px 18px #0003;
+ --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C440,0 3px 6px #00000012,0 8px 16px #00000012;
+ --an-native-header:var(--an-gold-wave),linear-gradient(177deg,#FFF0C42B 0%,transparent 47%,#0002 100%),var(--an-header-surface);
+ --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
+}
+/* Public marketing page. Keep the original breathing artwork and its
+   animation, marketing copy, video, purchase links and audio controls. */
+html[data-aneira-surface=landing] body{
+ background:var(--an-brand)!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-surface=landing] :is(header,.top,.topbar,.masthead){
+ background:var(--an-native-header)!important;border-bottom:1px solid var(--an-champagne)!important;
+ box-shadow:var(--an-dark-shadow);
+}
+html[data-aneira-surface=landing] :is(.features,.pricing,.plans,.membership,.membership-section){
+ background:var(--an-brand)!important;
+}
+html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;color:var(--an-ivory)!important;box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"],
+html[data-aneira-surface=landing] :is(a,button)[href*="/organizations"]{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border:1px solid transparent!important;box-shadow:var(--an-dark-shadow)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-surface=landing] :is(h1,h2,h3,.brand){font-family:var(--an-display)!important}
+html[data-aneira-surface=landing] :is(footer,.site-footer){
+ background:var(--an-footer-surface)!important;border-top:1px solid var(--an-champagne)!important;
+ box-shadow:inset 0 1px #FFF0C44A;
+}
+/* Auth and contact panels: the actual screens showed plum forms under
+   Botanical. Map those form surfaces without touching any request handler. */
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) body{
+ background:var(--an-brand)!important;color:var(--an-ivory)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(.card,.panel,.auth-card,.login-card,.login-panel,.login-box,.auth-panel,.form-card,.contact-card,.contact-panel,main>section,main>article):has(form),
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) form{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ color:var(--an-ivory)!important;border-color:var(--an-champagne)!important;box-shadow:var(--an-dark-shadow)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(main,section,article,div):has(>form){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border-color:var(--an-champagne)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(input:not([type=checkbox]):not([type=radio]),textarea){
+ background:var(--an-paper)!important;border-color:var(--an-border)!important;
+ color:var(--an-ink)!important;font-family:var(--an-ui)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(input,textarea)::placeholder{color:var(--an-muted)!important;opacity:1}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(button[type=submit],form button:not([type=button]),#submit){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border:1px solid transparent!important;box-shadow:var(--an-dark-shadow)!important;font-family:var(--an-ui)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(.google-button,.google-signin,button[type=button],a.button):not([hidden]){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border-color:var(--an-champagne)!important;font-family:var(--an-ui)!important;
+}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(h1,h2,h3,.brand){color:var(--an-highlight)!important;font-family:var(--an-display)!important}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) :is(label,p,small,form a,form button){font-family:var(--an-ui)!important}
+html:is([data-aneira-surface=login],[data-aneira-surface=contact]) form :is(label,p,small){color:var(--an-ivory)!important}
+html[data-aneira-theme=botanical][data-aneira-surface=login] :is(img[src*=petal i],img[src*=login i],img[src*=orchid i],img[src*=flower i]):not([class*=logo i]){
+ filter:hue-rotate(-117deg) saturate(.82);
+}
+html[data-aneira-surface=organization] :is(header,.top,.topbar,footer){background:var(--an-native-header)!important;color:var(--an-highlight)!important}
+html[data-aneira-surface=organization] :is(.eyebrow,.brand,.tagline,.muted,header a,footer p){color:var(--an-ivory)!important}
+html[data-aneira-surface=organization] :is(button[type=submit],.primary){background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important}
+html[data-aneira-mode=public] form :is(input,textarea,select,button,label){font-family:var(--an-ui)!important}
+/* Native routine management and history: retain dimensions and the dialog
+   state machine, including selected presets, save/edit and delete actions. */
+html[data-aneira-theme] body.aneira-routines-luxe :is(dialog.ar-manager-dialog,dialog.ar-template-dialog){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;
+ color:var(--an-ink)!important;box-shadow:0 22px 70px #0006,var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(dialog.ar-manager-dialog,dialog.ar-template-dialog)::backdrop{
+ background:color-mix(in srgb,var(--an-depth-color) 68%,transparent)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-dialog-heading h2,.ar-manager-dialog h3,.ar-template-dialog h3,.ar-list h2,.ar-list h3){
+ font-family:var(--an-display)!important;font-style:normal!important;color:var(--an-forest)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(dialog p,dialog label,dialog select,dialog input,dialog textarea,dialog button,.ar-list,.ar-history-content){
+ font-family:var(--an-ui)!important;color:var(--an-ink)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.routine-toolbar button,.ar-close,dialog select,dialog input:not([type=checkbox]):not([type=radio]),dialog textarea){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(dialog button[type=submit],dialog .primary,.routine-toolbar button[aria-pressed=true]){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] body.aneira-routines-luxe :is(input[type=checkbox],input[type=radio]){accent-color:var(--an-teal)}
+html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-chevron,.ar-empty,.ar-progress-caption span){color:var(--an-muted)!important}
+html[data-aneira-theme] body.aneira-routines-luxe .ar-ornate::before,
+html[data-aneira-theme] body.aneira-routines-luxe .ar-ornate::after{filter:saturate(.45)}
+/* Check-In report: all data cards and chart fills now use the same palette
+   as the rest of the member app. No value, calculation, print or export change. */
+html[data-aneira-theme] .pattern-luxe{
+ --report-ink:var(--an-ink);--report-sub:var(--an-muted);
+ color:var(--an-ink)!important;background:var(--an-canvas)!important;
+}
+html[data-aneira-theme] .pattern-luxe :is(.report-section,.metric-box,.analysis-card,.finding-lines,.activity-row,.sleep-line,.activity-count){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ color:var(--an-ink)!important;box-shadow:var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] .pattern-luxe .section-ribbon{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-highlight)!important;border:1px solid transparent!important;
+}
+html[data-aneira-theme] .pattern-luxe .am-export-actions button{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border:1px solid transparent!important;font-family:var(--an-ui)!important;box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-theme] .pattern-luxe :is(h1,h2,h3,h4,.top .brand){font-family:var(--an-display)!important;font-style:normal!important;color:var(--an-forest)!important}
+html[data-aneira-theme] .pattern-luxe :is(p,span,strong,.metric,.row,.top a,.activity-count):not(.section-lotus):not(.section-ribbon){font-family:var(--an-ui)!important;color:var(--an-ink)!important}
+html[data-aneira-theme] .pattern-luxe :is(.section-lotus,.activity-mark,.report-page-break span){color:var(--an-gold)!important;text-shadow:none!important}
+html[data-aneira-theme] .pattern-luxe :is(.bar,.row::before){background:var(--an-cta)!important}
+html[data-aneira-theme] .pattern-luxe .report-page-break::before,html[data-aneira-theme] .pattern-luxe .report-page-break::after{background:var(--an-metal)!important;border-color:var(--an-antique)!important}
+html[data-aneira-theme] .pattern-luxe .section-ribbon :is(span,strong){color:var(--an-highlight)!important}
+html[data-aneira-theme] .pattern-luxe :is(.fact,.row,.finding-lines p){border-color:var(--an-champagne)!important}
+/* Legacy standalone non-immersive destinations. Recovery content retains
+   specialized palette when reached from a protected hub. */
+html[data-aneira-surface=future] body,html[data-aneira-surface=recovery-index] body{
+ background:var(--an-canvas)!important;color:var(--an-ink)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-surface=future] :is(header,footer,.topbar),html[data-aneira-surface=recovery-index] :is(header,footer,.topbar){
+ background:var(--an-native-header)!important;color:var(--an-highlight)!important;border-color:var(--an-champagne)!important;
+}
+html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(h1,h2,h3){font-family:var(--an-display)!important;color:var(--an-forest)!important}
+html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(.card,.panel,.tile,main>article,main>section){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;box-shadow:var(--an-paper-shadow)!important;color:var(--an-ink)!important;
+}
+html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(.primary,.button,.btn,button[type=submit]){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;border:1px solid transparent!important;font-family:var(--an-ui)!important;
+}
+/* Shared Grief / Domestic Violence layout receives selected global appearance.
+   Existing markup and functional artifacts are preserved, with no distinct
+   protected brand chroma. */
+html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] {
+ --grief-serif:var(--an-display);
+ --grief-cream:var(--an-paper);
+ --grief-action:var(--an-feature);
+ --grief-depth:var(--an-paper-shadow);
+ --grief-berry:var(--an-forest);
+ --grief-edge:var(--an-gold);
+}
+html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] :is(.brandrow,.masthead,.sheet-header) {
+ background:var(--an-native-header)!important;
+ border-color:var(--an-gold)!important;
+ box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] :is(.card,.panel,.tile,.tool-card,.hub-card),
+html[data-aneira-layout^=dv-hub][data-aneira-theme] :is(.card,.panel,.tile,.tool-card,.hub-card) {
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+ border-color:transparent!important;
+ box-shadow:var(--an-paper-shadow)!important;
+ color:var(--an-ink)!important;
+}
+html[data-aneira-layout^=dv-hub][data-aneira-theme] :is(h1,h2,h3,h4),
+html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] :is(h1,h2,h3,h4) {
+ font-family:var(--an-display)!important;
+ color:var(--an-forest)!important;
+}
+html[data-aneira-layout^=dv-hub][data-aneira-theme] :is(.masthead,.sheet-header,.brandrow) {
+ background:var(--an-native-header)!important;
+ border-color:var(--an-gold)!important;
+ box-shadow:var(--an-dark-shadow)!important;
+}
+/* Do not style the protected interactive player internals. Only the known
+   outer Sleep Suite drawer controls and Breathing Bubble navigation. */
+html[data-aneira-theme] .ss-chrome :is(header,.topbar){background:var(--an-native-header)!important}
+html[data-aneira-theme] body.breathing-hub .bb-topbar{background:var(--an-native-header)!important}
+html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal) :is(button,a):not([aria-pressed=true]){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border-color:var(--an-champagne)!important;font-family:var(--an-ui)!important;
+}
+/* Native footer and header for shared workspaces and account: existing
+   positions, links and target areas are unchanged. */
+html[data-aneira-theme] .account>header{
+ background:var(--an-native-header) padding-box,var(--an-metal) border-box!important;
+ box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-theme] .account :is(.directory,.sections>details){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+ box-shadow:var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] .account[data-theme=contrast] :is(.directory,.sections>details){
+ border-color:var(--an-border)!important;
+}
+html[data-aneira-theme] .account :is(h1,h2,summary strong,.directory label){font-family:var(--an-display)!important}
+html[data-aneira-theme] .account :is(p,small,button,input,textarea,select,label,summary){font-family:var(--an-ui)!important}
+html[data-aneira-theme] .lg-fluid :is(.lg-action,.lg-percent,.lg-live-card){
+ box-shadow:var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] .lg-fluid :is(.lg-live-tab.selected,.lg-wide-create,.lg-live-fill){box-shadow:var(--an-dark-shadow)!important}
+html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content :is(.line,form,details){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;box-shadow:var(--an-paper-shadow)!important;
+}
+html[data-aneira-theme] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) #page-content :is(.primary,button[type=submit]):not(.danger):not([id*=delete]){
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;box-shadow:var(--an-dark-shadow)!important;color:var(--an-ivory)!important;
+}
+html[data-aneira-theme] :is(body[data-sessions-master=hub] > main > header,body[data-sessions-master] .sm-hub-finish){
+ background:var(--an-native-header)!important;
+}
+html[data-aneira-theme] body[data-sessions-master] :is(#history-panel,#notice:not(:empty)){
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border-color:var(--an-champagne)!important;
+}
+@media print{
+ html[data-aneira-theme] .pattern-luxe :is(.report-section,.metric-box,.analysis-card,.finding-lines,.activity-row){box-shadow:none!important}
+}
+
+/* Browser-observed residuals, exact legacy selectors, no control rebuild. */
+@media screen {
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe{
+   --report-glass:var(--an-paper) padding-box;
+   --report-gilt:var(--an-metal);
+   --panel-face:var(--an-paper) padding-box;
+   --panel-bevel:var(--an-metal);
+   background:var(--an-brand)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main{
+   background:var(--an-canvas)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main::before{
+   background:var(--an-native-header)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main::after{
+   background:var(--an-native-footer)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(.report-section,.metric-box,.sleep-line,.analysis-card,.finding-lines,.activity-row,.activity-count){
+   background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+   box-shadow:var(--an-paper-shadow)!important;color:var(--an-ink)!important;
+   border-color:transparent!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section::before{
+   background:radial-gradient(ellipse at 4% 0%,#FFFDF4AA,transparent 64%)!important;
+   opacity:1;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section::after{
+   box-shadow:inset 0 1px #FFF0C455!important;border-color:#D9C5A144!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .section-ribbon{
+   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+   box-shadow:var(--an-dark-shadow)!important;color:var(--an-highlight)!important;text-shadow:none!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(h1,h2,h3,.top .brand){
+   color:var(--an-forest)!important;font-family:var(--an-display)!important;text-shadow:none!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(.row,.row strong,.finding-lines p,.insight-copy,.activity-row p,.fact span,.sleep-line span,.fact strong,.metric,.sleep-line strong,.activity-count){
+   color:var(--an-ink)!important;font-family:var(--an-ui)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .row::before,
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .bar{
+   background:var(--an-cta)!important;box-shadow:inset 0 1px #FFF0C433!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .am-export-actions button{
+   background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;text-shadow:none!important;box-shadow:var(--an-dark-shadow)!important;
+ }
+}
+html[data-aneira-surface=contact] body :is(main,.contact-wrap,.contact-shell,.contact-main){
+ background:var(--an-brand)!important;
+}
+html[data-aneira-surface=contact] :is(header,nav,.top,.topbar) a[href="/"],
+html[data-aneira-surface=login] a[href="/auth/google"],
+html[data-aneira-surface=login] a[href*="/auth/google?"]{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border:1px solid transparent!important;box-shadow:var(--an-dark-shadow)!important;
+ font-family:var(--an-ui)!important;
+}
+html[data-aneira-surface=login] :is(.google,.oauth,.google-link,.google-btn,.google-button,.google-signin){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
+ border-color:var(--an-champagne)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-intro h1,.ac-intro p,.ac-workspace-copy h2,.ac-workspace-copy p){
+ color:var(--an-forest)!important;text-shadow:none!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-intro h1,.ac-workspace-copy h2){
+ font-family:var(--an-display)!important;font-style:normal!important;
+}
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-intro p,.ac-workspace-copy p){
+ font-family:var(--an-ui)!important;font-style:normal!important;
+}
+/* Sleep library only. Original scene, mixer logic, audio timing, saved mixes,
+   and blackout controls remain unchanged. This legacy filter row is absent
+   from the independently optimized collection-grid implementation. */
+html[data-aneira-theme] #sleepSheet{
+ background:var(--an-brand)!important;border-color:var(--an-champagne)!important;
+ box-shadow:0 -12px 45px #0008,inset 0 1px #FFF0C455!important;
+}
+html[data-aneira-theme] #sleepSheet .ss-realm-tabs{
+ flex-wrap:wrap!important;overflow-x:visible!important;min-width:0;
+}
+html[data-aneira-theme] #sleepSheet .ss-realm-tabs .ss-tab{white-space:normal;max-inline-size:100%}
+html[data-aneira-theme] #sleepSheet :is(.ss-tab,.ss-chip,.ss-scene-item,.ss-library-action,.ss-sheet-head button,.ss-delete,.ss-browse-all){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ border:1px solid transparent!important;color:var(--an-ivory)!important;
+ box-shadow:var(--an-dark-shadow)!important;
+}
+html[data-aneira-theme] #sleepSheet :is(.ss-tab.is-active,.ss-chip.is-active,.ss-scene-item.selected,.ss-gold){
+ background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;color:var(--an-ink)!important;
+ border:1px solid transparent!important;
+}
+html[data-aneira-theme] #sleepSheet :is(h2,h3,.ss-scene-item strong,.ss-collection strong){font-family:var(--an-display)!important}
+html[data-aneira-theme] #sleepSheet :is(button,input,select,label,output,p,small){font-family:var(--an-ui)!important}
+html[data-aneira-theme] #sleepSheet :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),select){
+ background:var(--an-paper)!important;color:var(--an-ink)!important;border-color:var(--an-champagne)!important;
+}
+html[data-aneira-theme] #sleepSheet .ss-search::placeholder{color:var(--an-muted)!important;opacity:1}
+/* Emotion vs Logic: apply only outer brand and navigation. Protected
+   portrait, motion, writing panel artwork, analysis, and submit hot area
+   are deliberately excluded. */
+html[data-aneira-theme]:has(#emotionText):has(.rc-master),
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master){
+ background:var(--an-brand)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar{
+ background:var(--an-native-header)!important;border-bottom:1px solid var(--an-champagne)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar :is(.brand,.home-link){
+ display:flex!important;align-items:center;justify-content:center;color:var(--an-highlight)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar .brand{
+ font:600 clamp(15px,4vw,26px)/1 var(--an-display)!important;letter-spacing:.12em;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar .home-link{
+ font:600 clamp(10px,2.6vw,17px)/1 var(--an-ui)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reality-context{
+ background:var(--an-brand)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav{
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav :is(a,button){
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+ color:var(--an-ivory)!important;font-family:var(--an-ui)!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav [aria-current=page]{
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
+}
+html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reality-label{font-family:var(--an-ui)!important}
+html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionStatus){font-family:var(--an-ui)!important}
+
+
+/* Final screenshot review: the old report illustration reserved a shorter
+   header than its native replacement. Give actual navigation its own flow
+   instead of placing its text beneath a decorative absolute header. */
+@media screen {
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main{
+   padding-top:0!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main::before{
+   display:none!important;content:none!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .top{
+   position:relative!important;inset:auto!important;transform:none!important;
+   min-height:52px;box-sizing:border-box;display:flex;align-items:center;
+   justify-content:space-between;gap:5px;padding:8px 7px;
+   background:var(--an-native-header)!important;
+   border-bottom:1px solid var(--an-champagne);margin-bottom:8px;
+   box-shadow:var(--an-dark-shadow);z-index:5;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .top :is(a,.brand){
+   color:var(--an-highlight)!important;text-shadow:none!important;line-height:1.25;
+   white-space:normal;overflow-wrap:normal;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .top a{
+   font:600 clamp(10px,2.6vw,14px)/1.25 var(--an-ui)!important;
+ }
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .top .brand{
+   font-family:var(--an-display)!important;letter-spacing:.08em;
+   font-size:clamp(15px,4vw,26px)!important;
+ }
+ /* Keep the existing report decoration's footprint and replace only its
+    small legacy rose-painted lotus with the shared gilt lotus asset. */
+ html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main :is(img.section-lotus,.report-page-break img){
+   content:url("/static/luxury/lotus-gilt.svg");object-fit:contain;mix-blend-mode:normal!important;
+ }
+}
+/* The mobile AC photo band contains a few pixels of baked-in legacy title
+   below the existing native header. Paint only that seam, without changing
+   the photo dimensions, the responsive grid or the Home hit target. */
+@media(max-width:649px){
+ html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-photo{
+   position:relative;
+ }
+ html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-photo::after{
+   content:"";position:absolute;inset:0 0 auto;height:clamp(6px,2.5cqw,12px);
+   background:var(--an-native-header);pointer-events:none;
+ }
+}
+
+/* Owner-approved Botanical homepage correction: reuse the original plaque
+   artwork and the existing champagne support-card surface. Geometry untouched. */
+@media screen {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation {
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation>.mh-mobile-band {visibility:visible!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation::before,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation::after {content:none!important}
+ html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-daily [data-home-tool]::before {
+  --mh-surface:url("/static/member-home/garamond-master/pieces/grief.webp");
+  background:none!important;border:solid transparent!important;
+  border-image:var(--mh-surface) 52 fill stretch!important;
+  border-image-width:clamp(15px,4.7cqw,30px)!important;
+  box-shadow:none!important;filter:drop-shadow(0 .35cqw .45cqw #68362048)!important;
+ }
+ html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-daily [data-home-tool] .mh-mobile-copy,
+ html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-daily [data-home-tool] .mh-mobile-copy strong {
+  color:var(--an-forest)!important;
+ }
+}
+
+/* Explicit daily-card override: outrank the two :not() core-card selectors. */
+@media screen {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement])::before {
+  background:none!important;border:solid transparent!important;border-radius:0!important;
+  border-image:url("/static/member-home/garamond-master/pieces/grief.webp") 52 fill stretch!important;
+  border-image-width:clamp(15px,4.7cqw,30px)!important;
+  box-shadow:none!important;filter:drop-shadow(0 .35cqw .45cqw #68362048)!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy :is(strong,span) {color:var(--an-forest)!important}
+}
+html[data-aneira-surface=landing] {
+ --an-sales-glow:radial-gradient(ellipse at 15% 0%,#fff0c44d,transparent 48%),radial-gradient(ellipse at 90% 45%,#ffffff19,transparent 58%),var(--an-brand);
+ --an-sales-jewel:linear-gradient(125deg,#fff0c42b,transparent 36%,#fff0c414 62%,transparent 80%),var(--an-feature);
+}
+html[data-aneira-surface=landing] body,
+html[data-aneira-surface=landing] :is(.features,.pricing,.plans,.membership,.membership-section){background:var(--an-sales-glow)!important}
+html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){background:var(--an-sales-jewel) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;box-shadow:inset 0 1px 2px #fff0c480,0 5px 15px #10251f55!important}
+html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;color:var(--an-forest)!important;box-shadow:inset 0 1px 2px #fff9e9,0 4px 14px #10251f55!important}
+
+/* Restore the approved champagne/ivory artwork and native theme chrome.
+   Keep the following responsive geometry intact. Scope to the member home. */
+@media screen {
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]):has(.mh-exact-home),
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home:has(.mh-exact-home){
+  margin:0!important;background:var(--an-brand)!important;background-color:var(--an-depth-color)!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{
+  background:var(--an-canvas) content-box,var(--an-brand) border-box!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation>.mh-mobile-band{
+  visibility:visible!important;display:block!important;width:100%;height:auto;object-fit:contain;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation::before,
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation::after{content:none!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-exact-affirmation #am-affirmation{
+  color:var(--an-forest)!important;font-family:var(--an-display)!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support),
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading){
+  background:transparent!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading){
+  border:0!important;box-shadow:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>h2.am-master-sr{
+  font:600 clamp(13px,3.6cqw,24px)/1.1 var(--an-display)!important;color:var(--an-forest)!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool]::before{
+  border:1px solid transparent!important;border-radius:var(--an-card-radius)!important;
+  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+  box-shadow:var(--an-dark-shadow)!important;
+ }
+}
+@media screen and (max-width:600px) and (orientation:portrait){
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-exact-home){
+  padding:0!important;min-height:100dvh!important;max-width:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{
+  --mh-medal:clamp(43px,14cqw,58px);
+  --mh-row:clamp(46px,8.7dvh,73px);
+  display:grid!important;
+  grid-template-rows:clamp(39px,6dvh,53px) auto minmax(min-content,2fr) minmax(min-content,3fr) minmax(min-content,1fr) clamp(25px,4.2dvh,40px);
+  gap:3px;align-content:stretch;justify-content:stretch;
+  box-sizing:border-box;height:100dvh!important;min-height:100dvh!important;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav{
+  display:grid!important;min-height:0!important;gap:3px;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav[aria-label="Daily Tools"]{
+  grid-template-rows:clamp(24px,3.7dvh,32px) minmax(min-content,1fr);
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools{
+  grid-template-rows:clamp(24px,3.7dvh,32px) repeat(3,minmax(min-content,1fr));
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#hubs{
+  grid-template-rows:clamp(24px,3.7dvh,32px) minmax(min-content,1fr);
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-header,.mh-extract-lotus,.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading){
+  width:100%!important;height:100%!important;align-self:stretch;box-sizing:border-box;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-header,.mh-extract-lotus,.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>.mh-mobile-band{
+  display:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-header,.mh-extract-lotus)::before,
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-header,.mh-extract-lotus)::after{content:none!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
+  width:100%!important;box-sizing:border-box;align-self:center;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){
+  gap:3px!important;padding:0 4px!important;height:auto!important;min-height:0!important;align-self:stretch;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-daily{
+  grid-template-columns:minmax(0,1fr) var(--mh-medal) minmax(0,1fr);
+  grid-template-rows:repeat(2,minmax(min-content,1fr));
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool]{
+  min-height:var(--mh-row)!important;padding:3px 5px!important;align-self:stretch;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy strong{
+  font-size:clamp(12px,3.45cqw,15px)!important;line-height:1.05!important;margin:0 0 2px!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy>span{
+  font-size:clamp(10px,2.68cqw,12px)!important;line-height:1.1!important;text-wrap:wrap;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool=sessions] .mh-mobile-copy strong{white-space:normal!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(a[data-home-streak],.mh-exact-count){width:var(--mh-medal)!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-exact-count #am-checkin-streak-count{font-size:calc(var(--mh-medal)*.37)!important}
+}
+@media screen and (max-width:600px) and (max-height:700px) and (orientation:portrait){
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{--mh-row:44px;gap:2px}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav{gap:2px}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool]{padding:2px 4px!important}
+}
+/* Unfinished exterior canvas only. Preserve intentional reading/writing
+   surfaces, protected specialized palettes and immersive scene backgrounds. */
+@media screen{
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]):is([data-aneira-mode=native],[data-aneira-mode=legacy],[data-aneira-mode=public]){
+  min-height:100%;background:var(--an-brand)!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]):is([data-aneira-mode=native],[data-aneira-mode=legacy]) body:not(.am-body):not(:has(#dc-locked,.am-scene,.rc-master,.ss-chrome,.bb-stage,.sm-sheet)){
+  min-height:100dvh;background-color:var(--an-ivory)!important;
+ }
+}
+
+@media screen and (max-width:600px) and (max-height:700px) and (orientation:portrait){
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{
+  grid-template-rows:40px auto minmax(min-content,1fr) minmax(min-content,1.55fr) minmax(min-content,.65fr) 27px;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav[aria-label="Daily Tools"]{
+  grid-template-rows:24px minmax(min-content,1fr);
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools{
+  grid-template-rows:24px minmax(min-content,1fr) minmax(min-content,1fr) minmax(min-content,.78fr);
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#hubs{
+  grid-template-rows:24px minmax(min-content,1fr);
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-daily{
+  grid-template-rows:minmax(min-content,1fr) minmax(min-content,.8fr);
+ }
+}
+
+/* Global account-matched perimeter. Paint only the page background and
+   padding that these layouts already reserve; never cover live controls,
+   expand the viewport, or repaint a protected hub or a scene canvas. */
+@media screen and (forced-colors:none) {
+ html[data-aneira-mode]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]){
+  --an-safe-fill:linear-gradient(var(--an-depth-color),var(--an-depth-color));
+  --an-safe-top:env(safe-area-inset-top,0px);
+  --an-safe-bottom:env(safe-area-inset-bottom,0px);
+  --an-safe-left:env(safe-area-inset-left,0px);
+  --an-safe-right:env(safe-area-inset-right,0px);
+  /* Transparent document gutters and overscroll, underneath the existing images. */
+  background-color:var(--an-depth-color)!important;
+ }
+ html[data-aneira-luxury=account]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body{
+  /* My Account already reserves these insets on its centered content. */
+  background:
+   var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,
+   var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,
+   var(--an-safe-fill) left/var(--an-safe-left) 100% no-repeat,
+   var(--an-safe-fill) right/var(--an-safe-right) 100% no-repeat,
+   var(--an-canvas)!important;
+  background-color:var(--an-depth-color)!important;
+ }
+ @media (max-width:600px) and (orientation:portrait){
+  html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home{
+   /* The approved content plane is unchanged; only its outer inset fill changes. */
+   background:var(--an-canvas) content-box,var(--an-depth-color) border-box!important;
+   background-clip:content-box,content-box,content-box,border-box!important;
+  }
+ }
+ @media (max-width:649px) and (orientation:portrait){
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.ac-home-v2 .achievement-shell{
+   background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,var(--an-canvas)!important;
+  }
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.ac-home-v2 #home.ac-v2{
+   background:var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,var(--an-canvas)!important;
+  }
+ }
+ @media (max-width:600px){
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.aneira-routines-luxe .aneira-routine-dashboard{
+   background-image:var(--an-safe-fill)!important;
+   background-position:center bottom!important;
+   background-size:100% var(--an-safe-bottom)!important;
+   background-repeat:no-repeat!important;
+  }
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.breathing-hub{
+  /* Tall phones can leave the document padding below the breathing shell. */
+  background:
+   var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,
+   radial-gradient(ellipse 74% 66% at 49% 38%,#48194d 0%,#310f3d 52%,#1d092b 100%)!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.breathing-hub .bb-shell{
+  /* The bottom reserved padding is outside the artwork and sound controls. */
+  background-image:var(--an-safe-fill)!important;
+  background-position:center bottom!important;
+  background-size:100% var(--an-safe-bottom)!important;
+  background-repeat:no-repeat!important;
+ }
+}
+
+
+/* 2026-12-23: owner-supplied All Tools palette reference.
+   Paint only. No box dimensions, art scaling, markup, or behavior changes.
+   The original artwork-backed surfaces and invisible hit regions are untouched. */
+html[data-aneira-luxury][data-aneira-theme] {
+ --an-reference-champagne:radial-gradient(ellipse at 50% 36%,#fff9df 0%,#f9e7bd 45%,#eace91 100%);
+ --an-reference-gold:linear-gradient(140deg,#89500a 0%,#e9ad35 12%,#fff8d5 23%,#b87517 38%,#ffdf87 53%,#fff6c0 67%,#a85a06 82%,#f1c461 94%,#7b4609 100%);
+ --an-reference-bevel:inset 0 0 0 1px #fff4c7,inset 0 0 0 3px #d4a24b,inset 0 3px 5px #fff5d6,inset 0 -3px 5px #b8792866,0 2px 3px #0009;
+ --an-reference-ink:#112e20;
+ --an-reference-depth:#06331e;
+ --an-reference-jewel:radial-gradient(ellipse at 74% 6%,#66d09b69,transparent 41%),radial-gradient(ellipse at 15% 95%,#20986168,transparent 49%),linear-gradient(155deg,#06291a,#075131 47%,#031e13 76%,#0b492d);
+}
+html[data-aneira-luxury][data-aneira-theme="charcoal"]{
+ --an-reference-ink:#1d1410;--an-reference-depth:#302a28;
+ --an-reference-jewel:radial-gradient(ellipse at 75% 9%,#b9a89a55,transparent 43%),radial-gradient(ellipse at 12% 94%,#75666155,transparent 52%),linear-gradient(155deg,#1b1716,#3a3432 45%,#100e0e 74%,#332e2d);
+}
+html[data-aneira-luxury][data-aneira-theme="amethyst"]{
+ --an-reference-ink:#2b0928;--an-reference-depth:#410d43;
+ --an-reference-jewel:radial-gradient(ellipse at 79% 5%,#f18ad76e,transparent 42%),radial-gradient(ellipse at 10% 95%,#be39ad67,transparent 47%),linear-gradient(155deg,#300a34,#68175f 43%,#250524 74%,#521049);
+ --an-reference-champagne:radial-gradient(ellipse at 50% 36%,#fff5e8 0%,#f9dfbf 48%,#f1c58f 100%);
+}
+
+/* Public presentation: preserve all copy, links, forms and card positions. */
+html[data-aneira-luxury][data-aneira-surface="landing"] body,
+html[data-aneira-luxury][data-aneira-surface="landing"] :is(.features,.pricing,.plans,.membership,.membership-section),
+html[data-aneira-luxury]:is([data-aneira-surface="login"],[data-aneira-surface="contact"]) body{
+ background:var(--an-reference-jewel)!important;
+}
+html[data-aneira-luxury][data-aneira-surface="landing"] :is(.plan,.plan-card,.pricing-card):not(:has(img,canvas,video)){
+ background:var(--an-reference-champagne) padding-box,var(--an-reference-gold) border-box!important;
+ border-color:transparent!important;box-shadow:var(--an-reference-bevel)!important;color:var(--an-reference-ink)!important;
+}
+html[data-aneira-luxury][data-aneira-surface="landing"] :is(.plan,.plan-card,.pricing-card):not(:has(img,canvas,video)) :is(h2,h3,h4,p,li,strong,small,.price,.interval){
+ color:var(--an-reference-ink)!important;text-shadow:none!important;
+}
+html[data-aneira-luxury][data-aneira-surface="landing"] :is(.plan,.plan-card,.pricing-card) a[href*="create-account"]{color:var(--an-reference-ink)!important}
+
+
+/* Public signup: compact only the existing plan and input form. Long
+   marketing, terms and privacy documents retain their natural reading flow. */
+@media screen and (max-width:709px) and (orientation:portrait){
+ html[data-aneira-luxury][data-aneira-mode="public"]:has(#join) main {
+   width:min(100%,490px)!important;padding:7px 8px 10px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"]:has(#join) main>h1 {
+   margin:0 0 8px!important;font-size:clamp(25px,7vw,35px)!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join fieldset {
+   margin:0 0 8px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join .plans {
+   gap:5px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join .choice {
+   min-height:56px!important;padding:5px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join .entry+.entry {
+   margin-top:6px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join .entry label {
+   margin:0 0 3px!important;
+ }
+ html[data-aneira-luxury][data-aneira-mode="public"] #join #submit {
+   margin-top:9px!important;
+ }
+}
