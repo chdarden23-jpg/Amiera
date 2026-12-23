@@ -1,0 +1,35 @@
+name: ANEIRA graphical candidate browser verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-application-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [amethyst, botanical, charcoal]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing application and Chromium
+        run: |
+          python -m pip install -r requirements.txt playwright pytest
+          python -m playwright install --with-deps chromium
+      - name: Validate existing theme transport, preservation and source syntax
+        run: |
+          python -m compileall -q aneira_luxury_presentation.py luxury_ui
+          python -m pytest -q tests/test_luxury_presentation.py
+      - name: Real ANEIRA runtime + authenticated browser render at mobile width
+        run: python luxury_ui/qa.py --repo . --out rendered-${{ matrix.theme }} --candidate --priority --nested --theme "${{ matrix.theme }}" --viewport 390
+      - name: Save actual application screenshots and measured geometry
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aneira-actual-render-${{ matrix.theme }}
+          path: rendered-${{ matrix.theme }}/
+          retention-days: 7

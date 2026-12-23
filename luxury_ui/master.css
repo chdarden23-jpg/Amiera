@@ -251,8 +251,8 @@ html[data-aneira-layout="dashboard-grief-hub"] :is(.masthead,.sheet-header) :is(
 html[data-aneira-layout^="dv-hub"] :is(header,.masthead,nav) :is(a,button){
   font-family:var(--an-ui)
 }
-/* No palette overrides on grief, domestic violence, user-selected Check-In
-   appearances, the protected Logic / Shuffle sessions, or the audio mixer. */
+/* The global theme also applies to grief and DV destinations. Preserve
+   active media internals, user-selected Check-In states, and audio controls. */
 @media(prefers-reduced-motion:reduce){
   html[data-aneira-luxury="affirmations"] .unified-app .unified-generate .ai-primary::after{animation:none!important}
 }
@@ -373,8 +373,8 @@ html[data-aneira-mode="public"] :is(.entry label,legend){font-family:var(--an-ui
 html[data-aneira-mode="artwork"]{background:var(--an-brand)}
 html[data-aneira-mode="artwork"] :is(.mh-exact-home,.lg-stage,.ac-source-plane,#dc-locked,.am-scene,.rc-master,.sm-sheet){isolation:isolate}
 
-/* Specialized palettes are protected; only heading and operational family
-   choices propagate on native elements, with no color or background changes. */
+/* Specialized denotes a functional page family, not a theme exception.
+   Page typography, layout, and live interaction remain source-controlled. */
 html[data-aneira-mode="specialized"] :is(.masthead,.sheet-header,.brandrow,#hub-main) :is(h1,h2,h3){
  font-family:var(--an-display)
 }

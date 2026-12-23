@@ -25,10 +25,12 @@ parser.add_argument("--repo",required=True)
 parser.add_argument("--out",required=True)
 parser.add_argument("--candidate",action="store_true")
 parser.add_argument("--priority",action="store_true")
-parser.add_argument("--theme",choices=("botanical","amethyst"))
+parser.add_argument("--theme",choices=("botanical","amethyst","charcoal"))
 parser.add_argument("--viewport",type=int,choices=(320,375,390,414,768,1024,1440))
 parser.add_argument("--nested",action="store_true")
 parser.add_argument("--home-only",action="store_true")
+parser.add_argument("--approval-only",action="store_true")
+parser.add_argument("--only-path",choices=("/dashboard/daily-check-in","/rumination-hub","/achievement-center","/grief-hub","/dv-hub/"))
 parser.add_argument("--engine",choices=("chromium","webkit"),default="chromium")
 args=parser.parse_args()
 repo=Path(args.repo).resolve()
@@ -78,7 +80,23 @@ def browser_metrics(page):
       const r=document.documentElement,b=document.body;
       const visible=e=>{const z=e.getBoundingClientRect(),s=getComputedStyle(e);return z.width>0&&z.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
       const off=[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).map(e=>{const z=e.getBoundingClientRect();return {id:e.id||'',text:(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,70),left:Math.round(z.left),right:Math.round(z.right)}}).filter(z=>(z.left<-2||z.right>innerWidth+2)&&z.left>-9000);
-      return {theme:r.dataset.aneiraTheme||null,mode:r.dataset.aneiraMode||null,master:[...document.styleSheets].some(s=>s.href?.includes('/static/luxury/master.css')),width:innerWidth,scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),height:innerHeight,scrollHeight:Math.max(r.scrollHeight,b?.scrollHeight||0),offscreenControls:off.slice(0,30),headings:[...document.querySelectorAll('h1,h2')].filter(visible).slice(0,5).map(e=>({text:e.textContent.trim().slice(0,70),family:getComputedStyle(e).fontFamily})),controlCount:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
+      return {theme:r.dataset.aneiraTheme||null,mode:r.dataset.aneiraMode||null,master:[...document.styleSheets].some(s=>s.href?.includes('/static/luxury/master.css')),width:innerWidth,scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),height:innerHeight,scrollHeight:Math.max(r.scrollHeight,b?.scrollHeight||0),offscreenControls:off.slice(0,30),headings:[...document.querySelectorAll('h1,h2')].filter(visible).slice(0,5).map(e=>({text:e.textContent.trim().slice(0,70),family:getComputedStyle(e).fontFamily})),controlCount:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,
+      singleScreenAudit:(()=>{
+        const member=r.dataset.anFamily, footer=document.querySelector('#an-universal-footer'), footTop=footer?.getBoundingClientRect().top??innerHeight;
+        const root=member==='checkin'?document.querySelector('#dc-locked'):member==='rumination'?document.querySelector('.rumination-tool-nav'):null;
+        if(!root)return null;
+        const bb=root.getBoundingClientRect(),nodes=[...root.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible);
+        const out=nodes.map(e=>{const z=e.getBoundingClientRect();return {id:e.id||e.dataset.feeling||e.dataset.focus||'',top:+z.top.toFixed(1),bottom:+z.bottom.toFixed(1),height:+z.height.toFixed(1)}}); 
+        const clips=nodes.filter(e=>!e.matches('textarea,input[type="text"],input[type="search"],input[type="email"]')&&(e.scrollWidth>e.clientWidth+1.5||e.scrollHeight>e.clientHeight+1.5)).map(e=>({id:e.id||e.dataset.feeling||e.dataset.focus||'',scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight}));
+        const collisions=[];
+        for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+          const a=nodes[i].getBoundingClientRect(),b=nodes[j].getBoundingClientRect();
+          const x=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left)),y=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+          if(x>2&&y>2&&x*y>25)collisions.push([nodes[i].id||nodes[i].dataset.feeling||nodes[i].dataset.focus||'',nodes[j].id||nodes[j].dataset.feeling||nodes[j].dataset.focus||'',+x.toFixed(1),+y.toFixed(1)]);
+        }
+        return {family:member,firstControlPaint:nodes[0]?getComputedStyle(nodes[0]).backgroundImage:null,workspaceTop:document.querySelector('#an-universal-header')?.getBoundingClientRect().bottom??0,workspaceBottom:footTop,rootTop:bb.top,rootBottom:bb.bottom,contentBottom:out.length?Math.max(...out.map(z=>z.bottom)):bb.bottom,offscreen:out.filter(z=>z.bottom>footTop+1||z.top<0),shortTargets:out.filter(z=>z.height<43.5),clippedControls:clips,collidingControls:collisions,controls:out};
+      })(),
+      bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
     }""")
 
 def main():
@@ -114,6 +132,9 @@ def main():
             client=httpx.Client(base_url=base,cookies={"aneira_session":users[0][1]},headers={"Origin":base},timeout=20,follow_redirects=True)
             other=httpx.Client(base_url=base,cookies={"aneira_session":users[1][1]},headers={"Origin":base},timeout=20,follow_redirects=True)
             report["checks"]["membership"]=bool(mod.membership.access(users[0][0])["active"])
+            ornament=client.get("/static/luxury/satin-gilt-wave.svg")
+            report["checks"]["gold_ornament_status"]=ornament.status_code
+            report["checks"]["gold_ornament_present"]=ornament.status_code==200 and b"<svg" in ornament.content
             original=client.get("/api/member-account/preferences")
             report["checks"]["preferences_api"]=original.status_code
             if args.candidate:
@@ -130,7 +151,7 @@ def main():
                     assert other.get("/api/member-account/preferences").json()["global_theme"]=="botanical"
                     for path in ("/grief-hub","/dv-hub/"):
                         html=client.get(path)
-                        assert html.status_code==200 and 'data-aneira-theme="protected"' in html.text,path
+                        assert html.status_code==200 and 'data-aneira-mode="specialized"' in html.text and f'data-aneira-theme="{theme}"' in html.text, path
                 report["checks"]["theme_roundtrip_cross_device_and_member_isolation"]=True
             # Exercise actual parameterized goal destinations with synthetic
             # approved records using the existing test plan. External provider
@@ -171,6 +192,7 @@ def main():
                     if not target.scheme and not target.netloc and target.path.startswith("/") and not re.search(r"\.(css|js|png|jpg|webp|svg|mp4|woff2?)$",target.path,re.I):
                         public_links.add(target.path+("?" + target.query if target.query else ""))
             paths=sorted(set(paths)|public_links)
+            if args.only_path: paths=[args.only_path]
             report["public_links"]=sorted(public_links)
             parameters=sorted(set(parameters+["/achievement-center/goals/{goal_id}","/achievement-center/goals/{goal_id}/milestones/{milestone_id}","/achievement-center/strategy/{goal_id}","/achievement-center/progress/{goal_id}"]))
             report["parameters"]=[{"route":p,"status":"synthetic destination included" if fixture_paths and p.startswith("/achievement-center/") else "fixture required; not exhaustively exercised"} for p in parameters]
@@ -186,9 +208,11 @@ def main():
                 except Exception as e:report["routes"].append({"path":path,"error":str(e)})
             pages=[r["path"] for r in report["routes"] if r.get("html") and r.get("status")==200]
             if args.home_only:pages=[p for p in pages if p in ("/","/dashboard/","/app/")]
+            if args.approval_only:pages=[p for p in pages if p in ("/","/dashboard/","/achievement-center","/dashboard/daily-check-in","/rumination-hub","/my-account")]
             if args.priority:
                 wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account", "/dashboard/toolbox-reflections", "/dashboard/toolbox-reflections.html", "/login", "/contact", "/dashboard/check-in-patterns", "/organization/index.html", "/organizations", "/organizations/admin", "/organizations/enroll", "/build-your-future/index.html", "/recovery-studio/index.html", "/rumination-hub/emotion-vs-logic", "/breathing-bubble")
                 pages=[p for p in pages if p in wanted or p in fixture_paths or p in public_links]
+            if args.only_path: pages=[p for p in pages if p==args.only_path]
             with sync_playwright() as p:
                 browser=getattr(p,args.engine).launch(headless=True)
                 try:
@@ -239,10 +263,17 @@ def main():
                                     if args.candidate:
                                         row["visual_contract"]=check_visual_contract(page, theme)
                                     row["overflow"]=row["scrollWidth"]>row["width"]+1
-                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"] in (theme,"protected")))
+                                    row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"]==theme and (row.get("visual_contract",{}).get("status")!="checked" or row.get("visual_contract",{}).get("pass",False))))
                                     name=re.sub(r"[^a-zA-Z0-9]+","-",path).strip("-")[:80] or "landing"
                                     key=hashlib.sha256(path.encode()).hexdigest()[:7]
                                     if w<=600 and "home_single_screen" in row:row["pass"]=row["pass"] and row["home_single_screen"]
+                                    if w<=600 and row.get("singleScreenAudit"):
+                                        audit=row["singleScreenAudit"]
+                                        row["single_screen_geometry_pass"]=not audit["offscreen"] and not audit["shortTargets"] and not audit["clippedControls"] and not audit["collidingControls"] and audit["rootTop"]>=audit["workspaceTop"]-1 and audit["contentBottom"]<=audit["workspaceBottom"]+1
+                                        row["pass"]=row["pass"] and row["single_screen_geometry_pass"]
+                                        if audit["family"]=="rumination":
+                                            row["gold_art_pass"]=manifest_or_gold=bool(report["checks"].get("gold_ornament_present")) and "satin-gilt-wave.svg" in (audit.get("firstControlPaint") or "")
+                                            row["pass"]=row["pass"] and row["gold_art_pass"]
                                     page.screenshot(path=str(out/f"{theme}-{w}x{h}-{name}-{key}.png"),full_page=True,timeout=15000,animations="disabled")
                                 except Exception as e:row["error"]=str(e)[:700];row["pass"]=False
                                 report["browser"].append(row)
@@ -267,9 +298,9 @@ def main():
                                   ("/sleep-suite","role:button:Mixer","sleep-mixer",None),
                                   ("/sleep-suite","role:button:Timer","sleep-timer",None),
                                   ("/sleep-suite","role:button:Display","sleep-display",None),
-                                  ("/grief-hub","role:button:Read","grief-reading",None),
-                                  ("/grief-hub","role:button:Exercises","grief-exercises",None),
-                                  ("/grief-hub","role:button:Assessments","grief-assessments",None),
+                                  ("/grief-hub",'#gh-approved-home .gh-hotspot[data-gh-open="A"]',"grief-track-a",None),
+                                  ("/grief-hub",'#gh-approved-home .gh-hotspot[data-gh-open="B"]',"grief-track-b",None),
+                                  ("/grief-hub",'#gh-approved-home .gh-hotspot[data-gh-open="wave"]',"grief-wave-reset",None),
                                 ]
                                 for path,selector,label,expected in actions:
                                     errors.clear()
@@ -370,4 +401,16 @@ def main():
             server.should_exit=True
             thread.join(timeout=15)
 
-if __name__=="__main__":main()
+if __name__=="__main__":
+    main()
+    manifest=json.loads((out/"register.json").read_text())
+    failures={k:[{"path":r.get("path"),"state":r.get("state"),"error":r.get("error"),"offscreen":r.get("singleScreenAudit",{}).get("offscreen",[])} for r in manifest.get(k,[]) if not r.get("pass",False)]
+              for k in ("browser","nested","public_anonymous","private_diary")}
+    bad={k:v for k,v in failures.items() if v}
+    bad_visual=manifest.get("checks",{}).get("visual_contract_failures",[])
+    if bad or bad_visual:
+        print(json.dumps({"ERROR":"Actual browser regression: not a passing graphical candidate",
+                          "failures":{k:v[:8] for k,v in bad.items()},
+                          "visual_failures":bad_visual[:8]},indent=2))
+        raise SystemExit(1)
+    print("Verified inspected cases passed. This is not certification of uninspected destinations.")

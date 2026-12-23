@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" preserveAspectRatio="none">
+<defs>
+<linearGradient id="top-sheen" x1="0" y1="0" x2="0.85" y2="1">
+  <stop offset="0" stop-color="#fff0d3" stop-opacity=".43"/>
+  <stop offset=".18" stop-color="#fffefa" stop-opacity=".07"/>
+  <stop offset=".41" stop-color="#cf78ff" stop-opacity=".08"/>
+  <stop offset=".76" stop-color="#f7a5ed" stop-opacity=".03"/>
+  <stop offset="1" stop-color="#140b24" stop-opacity=".32"/>
+</linearGradient>
+<linearGradient id="gold-flow" x1="0" y1=".15" x2="1" y2=".92">
+  <stop offset="0" stop-color="#9c5827" stop-opacity="0"/>
+  <stop offset=".12" stop-color="#d6a35d" stop-opacity=".28"/>
+  <stop offset=".3" stop-color="#fff2bd" stop-opacity=".86"/>
+  <stop offset=".49" stop-color="#8b4d2a" stop-opacity=".75"/>
+  <stop offset=".62" stop-color="#ffe7a1" stop-opacity="1"/>
+  <stop offset=".83" stop-color="#c47b37" stop-opacity=".67"/>
+  <stop offset="1" stop-color="#f7d78b" stop-opacity=".25"/>
+</linearGradient>
+<linearGradient id="pink-flow" x1=".05" y1=".2" x2=".94" y2=".9">
+  <stop offset="0" stop-color="#fffce5" stop-opacity=".03"/>
+  <stop offset=".25" stop-color="#d783db" stop-opacity=".12"/>
+  <stop offset=".57" stop-color="#f0b6ec" stop-opacity=".42"/>
+  <stop offset=".77" stop-color="#f2a5c8" stop-opacity=".17"/>
+  <stop offset="1" stop-color="#ffe9bb" stop-opacity=".04"/>
+</linearGradient>
+<radialGradient id="light"><stop offset="0" stop-color="#fff8d9" stop-opacity=".74"/><stop offset=".22" stop-color="#ffddab" stop-opacity=".31"/><stop offset="1" stop-color="#f5b8a4" stop-opacity="0"/></radialGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe9" stop-opacity=".70"/><stop offset=".14" stop-color="#ffeac0" stop-opacity=".12"/><stop offset=".90" stop-color="#32152b" stop-opacity=".03"/><stop offset="1" stop-color="#fbda96" stop-opacity=".42"/></linearGradient>
+</defs>
+<rect width="600" height="240" fill="url(#top-sheen)"/>
+<path d="M -20 190 C 78 148 146 226 248 166 S 435 139 620 178 L620 240 L-20 240Z" fill="url(#pink-flow)"/>
+<path d="M -20 198 C 83 162 139 230 251 175 S 440 148 620 188" fill="none" stroke="url(#gold-flow)" stroke-width="3.1"/>
+<path d="M -20 204 C 92 168 145 232 251 180 S 452 155 620 195" fill="none" stroke="#f4cbd8" stroke-opacity=".28" stroke-width="7"/>
+<path d="M -20 193 C 83 157 139 219 251 169 S 440 143 620 179" fill="none" stroke="#fff3be" stroke-opacity=".62" stroke-width="1.15"/>
+<ellipse cx="391" cy="169" rx="80" ry="38" fill="url(#light)"/>
+<ellipse cx="139" cy="219" rx="75" ry="38" fill="url(#light)"/>
+<rect width="600" height="240" fill="url(#edge)"/>
+</svg>
