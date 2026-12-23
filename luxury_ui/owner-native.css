@@ -32,13 +32,12 @@ html[data-owner-four-originals="20261223"] :is([hidden],[data-an-retired]){displ
 html[data-owner-four-originals="20261223"] :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--an-ink);outline-offset:2px}
 html[data-owner-four-originals="20261223"] :is([aria-pressed=true],[aria-selected=true],button.active){outline:2px solid var(--an-gold);outline-offset:-3px}
 html[data-owner-four-originals="20261223"] .mh-owner-home{position:static;inset:auto;transform:none;width:100%;height:auto;min-height:0;max-width:none;display:flex;flex:1 0 auto;flex-direction:column;overflow:visible;margin:0;padding:0;background:var(--an-canvas);border:0;box-shadow:none;container-type:inline-size}
-/* The owner's custom three-region viewport: 214 / 1031 / 291 out of
-   1536 units. Only the approved homepage has these reserved bands.
-   Content keeps real logical CSS sizes and scrolls if dynamic data grows.
-   No viewport centering, scaling, aspect-ratio art or global clipping. */
+/* The owner's reserved top and bottom spaces are always equal. The middle
+   region has intrinsic native content height, never a fixed example ratio.
+   A smaller viewport retains equal safe bands and allows vertical scrolling. */
 html[data-owner-four-originals="20261223"]:has(.mh-owner-home):not([data-aneira-account-view]){background:var(--an-reserved-color);--an-edge:var(--an-reserved-color)}
-html[data-owner-four-originals="20261223"]:has(.mh-owner-home):not([data-aneira-account-view]) body[data-an-role="shell"]{display:grid;grid-template-rows:var(--an-viewport-top) var(--an-viewport-functional) var(--an-viewport-bottom);height:100vh;height:100dvh;min-height:0;max-width:none;padding:0;margin:0;overflow:hidden;background:var(--an-reserved-color)}
-html[data-owner-four-originals="20261223"]:has(.mh-owner-home):not([data-aneira-account-view]) .am-shell{grid-row:2;position:static;inset:auto;min-height:0;height:auto;display:flex;flex-direction:column;justify-content:flex-start;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:var(--an-canvas);border:0;box-shadow:none;padding:0 max(var(--an-margin),env(safe-area-inset-right,0px)) 0 max(var(--an-margin),env(safe-area-inset-left,0px))}
+html[data-owner-four-originals="20261223"]:has(.mh-owner-home):not([data-aneira-account-view]) body[data-an-role="shell"]{display:grid;grid-template-rows:minmax(var(--an-reserve-min),1fr) minmax(0,auto) minmax(var(--an-reserve-min),1fr);height:100vh;height:100dvh;min-height:0;max-width:none;padding:0;margin:0;overflow:hidden;background:var(--an-reserved-color)}
+html[data-owner-four-originals="20261223"]:has(.mh-owner-home):not([data-aneira-account-view]) .am-shell{grid-row:2;position:static;inset:auto;min-height:0;height:auto;max-height:calc(100vh - 2 * var(--an-reserve-min));max-height:calc(100dvh - 2 * var(--an-reserve-min));display:flex;flex-direction:column;justify-content:flex-start;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:var(--an-canvas);border:0;box-shadow:none;padding:0 max(var(--an-margin),env(safe-area-inset-right,0px)) 0 max(var(--an-margin),env(safe-area-inset-left,0px))}
 html[data-owner-four-originals="20261223"]:has(.mh-owner-home):not([data-aneira-account-view]) :is(.am-topbar,.am-lower-master,.am-account-nav){display:none}
 /* Compact native component flow inside the exact functional region.
    Shared champagne materials and accessible controls remain unchanged. */

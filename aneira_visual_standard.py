@@ -27,8 +27,7 @@ HOME_ORNAMENTS = (
     'favorite-landscape-3','favorite-landscape-4',
 )
 HOME_ORNAMENT_ROOT = '/static/member-home/owner-home/ornaments'
-VIEWPORT_REGIONS = {'top':214, 'functional':1031, 'bottom':291}
-VIEWPORT_TOTAL = sum(VIEWPORT_REGIONS.values())
+VIEWPORT_REGION_POLICY = {'alignment':'equal-reserves','functional':'intrinsic-content','minimum':'maximum-device-safe-inset-or-outer-margin'}
 DIM = {'header':44,'margin':8,'gutter':6,'gap':8,'padding':10,'cartouche':24,'radius':10,'border':2,'action':44,'display':20,'page_title':20,'component_title':16,'body':14,'input':16}
 
 def gradient(colors, angle=145):
@@ -51,8 +50,8 @@ def build_css():
   --an-display: "Playfair Display", Georgia, serif;
   --an-ui: "Inter", sans-serif;
   --an-header-h: 44px; --an-margin: 8px; --an-gutter: 6px;
-  /* Owner's 1536-unit viewport specification, not native phone insets. */
-  --an-viewport-top: {100*VIEWPORT_REGIONS["top"]/VIEWPORT_TOTAL:.10f}%; --an-viewport-functional: {100*VIEWPORT_REGIONS["functional"]/VIEWPORT_TOTAL:.10f}%; --an-viewport-bottom: {100*VIEWPORT_REGIONS["bottom"]/VIEWPORT_TOTAL:.10f}%;
+  /* Equal top and bottom reserved bands; no fixed illustrative pixel counts. */
+  --an-reserve-min: max(var(--an-margin),env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px));
   --an-gap: 8px; --an-pad: 10px; --an-cartouche-h: 24px;
   --an-radius: 10px; --an-rim: 2px; --an-action-h: 44px;
   --an-welcome-size: 20px; --an-page-size: 20px;
@@ -102,6 +101,6 @@ def main():
     assert 'min-height:100dvh' in css and 'margin-top:var(--an-gap); position:static' in css
     args.out.mkdir(parents=True,exist_ok=True)
     (args.out/'owner-visual-standard.css').write_text(css,encoding='utf-8')
-    (args.out/'owner-visual-standard.json').write_text(json.dumps(dict(themes=THEMES,metal=METAL,extra_metal=EXTRA_METAL,neutral=NEUTRAL,gold_action=GOLD,mobile_px=DIM,viewport_regions=VIEWPORT_REGIONS,viewport_total=VIEWPORT_TOTAL,scope=SCOPE,notes=['Map data-an-role to existing controls, never replace functionality.','The scope marker must be restricted to approved internal pages.','Preserve public pages; remove obsolete internal styling at source.','Approved Burgundy geometry is common across all four palettes. Homepage ornaments are scoped separately from universal materials.']),indent=2)+'\n',encoding='utf-8')
+    (args.out/'owner-visual-standard.json').write_text(json.dumps(dict(themes=THEMES,metal=METAL,extra_metal=EXTRA_METAL,neutral=NEUTRAL,gold_action=GOLD,mobile_px=DIM,viewport_regions=VIEWPORT_REGION_POLICY,scope=SCOPE,notes=['Map data-an-role to existing controls, never replace functionality.','The scope marker must be restricted to approved internal pages.','Preserve public pages; remove obsolete internal styling at source.','Approved Burgundy geometry is common across all four palettes. Homepage ornaments are scoped separately from universal materials.']),indent=2)+'\n',encoding='utf-8')
     print('Generated scoped CSS and numerical contract. Integration and browser verification remain required.')
 if __name__=='__main__': main()
