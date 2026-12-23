@@ -285,6 +285,19 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
                     + body[implicit_head_end:])
     return body
 
+def plain_presentation(body: bytes) -> bytes:
+    """Apply owner-directed neutral presentation without changing API responses."""
+    root = HTML.search(body)
+    if not root or b'data-an-plain=' in root.group():
+        return body
+    tag = root.group()[:-1] + b' data-an-plain="1">'
+    body = body[:root.start()] + tag + body[root.end():]
+    links = b'<link rel="stylesheet" href="/static/luxury/plain.css?v=20261223-1"><script defer src="/static/luxury/plain.js?v=20261223-1"></script>'
+    end = HEAD.search(body)
+    if end:
+        return body[:end.start()] + links + body[end.start():]
+    return body + links
+
 class LuxuryHTMLMiddleware:
     """Only transform complete, uncompressed, successful HTML GET responses.
     Other messages, cookies, CSP and status are passed through. No body parser,
@@ -342,7 +355,7 @@ class LuxuryHTMLMiddleware:
                         theme = await run_in_threadpool(load_global_theme, self.storage, user)
             except Exception:
                 LOG.warning("Global appearance could not be loaded; using default")
-            body = decorate_html(original, path, theme, authenticated)
+            body = plain_presentation(decorate_html(original, path, theme, authenticated))
             if body != original:
                 headers = [(k,v) for k,v in pending["headers"] if k.lower() not in (b"content-length",b"etag",b"last-modified",b"cache-control")]
                 headers.extend([(b"content-length",str(len(body)).encode()),(b"cache-control",b"private, no-store")])
@@ -404,7 +417,7 @@ def _correct_amethyst_frame(source, destination):
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js","plain.css","plain.js"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     # Lossless transport of owner-approved graphical assets. Their source

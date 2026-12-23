@@ -45,7 +45,7 @@ def _rect(box):
     return f'left:{100*x/864:.9f}%;top:{100*y/1536:.9f}%;width:{100*(r-x)/864:.9f}%;height:{100*(b-y)/1536:.9f}%'
 
 def _link(label, href, box):
-    return f'<a class="oh-hit" href="{href}" aria-label="{escape(label)}" style="{_rect(box)}"></a>'
+    return f'<a class="oh-hit" href="{href}" aria-label="{escape(label)}" style="{_rect(box)}">{escape(label)}</a>'
 
 def _patch(name,box):
     return f'<span class="oh-patch" data-patch="{name}" aria-hidden="true" style="{_rect(box)}"></span>'
@@ -60,7 +60,7 @@ def _markup(affirmation,streak):
     # page; the owner will supply the permanent All Tools screen separately.
     return (
       '<div class="mh-owner-home" data-member-home-champagne="20261217" '+MARKER+'>'
-      '<img class="oh-art" src="'+ASSET+'amethyst.jpg" alt="" width="864" height="1536" draggable="false">'
+      '<h1 style="grid-column:1/-1">ANEIRA</h1>'
       + _link('My Account','/my-account',(641,39,852,113))
       + _link('Daily Check-In','/dashboard/daily-check-in',(29,365,840,527))
       + _patch('streak',(668,382,722,438))
@@ -73,7 +73,7 @@ def _markup(affirmation,streak):
       + _link('Achievement Center','/achievement-center',(443,850,831,984))
       + ''.join(slots)
       + ''.join(f'<span class="oh-favorite-mask" data-patch="slot-{n}" hidden style="{_rect((cx-25,1140,cx+26,1188))}"></span>' for n,cx in enumerate((138,334,531,727),1))
-      + f'<button class="oh-hit oh-all" aria-label="All Tools" style="{_rect((157,1280,703,1377))}" type="button"></button>'
+      + f'<button class="oh-hit oh-all" aria-label="All Tools" style="{_rect((157,1280,703,1377))}" type="button">All Tools</button>'
       + '</div>')
 
 class ShortcutInput(BaseModel):

@@ -43,10 +43,10 @@ def install_owner_tools(runtime,root):
             for key,(x,r) in zip(row,COLS):
                 title,url=TOOLS[key]
                 pos=f'left:{x/961*100:.8f}%;top:{y/1536*100:.8f}%;width:{(r-x)/961*100:.8f}%;height:{(b-y)/1536*100:.8f}%'
-                cards.append(f'<a data-tool="{key}" class="ot-hit" href="{escape(url,quote=True)}" aria-label="{escape(title)}" style="{pos}"></a>')
+                cards.append(f'<a data-tool="{key}" class="ot-hit" href="{escape(url,quote=True)}" aria-label="{escape(title)}" style="{pos}">{escape(title)}</a>')
         return HTMLResponse('''<!doctype html><html lang="en" data-owner-tools="20261223"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>All Tools | ANEIRA</title>
 <link rel="stylesheet" href="/static/owner-tools/tools.css?v=20261223-authorized-palettes">
 <script defer src="/static/owner-tools/tools.js?v=20261223-authorized-palettes"></script></head>
 <body><section id="ot-instructions" hidden aria-label="Favorite tool selection"><span id="ot-message" role="status">Choose a tool to add to My Tools.</span><button type="button" id="ot-remove" hidden>Remove</button><a href="/dashboard/">Cancel</a></section>
-<main id="ot-area"><div id="ot-stage"><img src="/static/owner-tools/amethyst-all-tools.jpg" alt="All Tools" width="961" height="1536">'''+''.join(cards)+'''</div></main></body></html>''',headers={'Cache-Control':'no-store'})
+<main id="ot-area"><div id="ot-stage">'''+''.join(cards)+'''</div></main></body></html>''',headers={'Cache-Control':'no-store'})

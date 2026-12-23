@@ -4,8 +4,6 @@
  if(!home || document.documentElement.hasAttribute('data-aneira-account-view'))return;
  const html=document.documentElement, root='/static/member-home/owner-home/';
  const theme=['amethyst','botanical','charcoal','burgundy'].includes(html.dataset.aneiraTheme)?html.dataset.aneiraTheme:'botanical';
- home.querySelector('.oh-art').src=root+theme+'.jpg';
- for(const el of home.querySelectorAll('[data-patch]')) el.style.backgroundImage='url("'+root+theme+'-'+el.dataset.patch+'.png")';
  const affirmation=home.querySelector('#am-affirmation');
  function fitAffirmation(){
    if(!affirmation)return;
@@ -23,6 +21,7 @@
    document.fonts?.ready.then(fitAffirmation);
  }
  function size(){
+   if(html.hasAttribute('data-an-plain'))return;
    const v=window.visualViewport;
    if(v&&Math.abs(v.scale-1)>.02)return;
    const w=v?.width||innerWidth,h=v?.height||innerHeight,x=v?.offsetLeft||0,y=v?.offsetTop||0;
@@ -34,7 +33,7 @@
    for(const [k,n] of Object.entries({x:x+w/2,y:y+center,w:width,h:height}))home.style.setProperty('--oh-'+k,n+'px');
    requestAnimationFrame(fitAffirmation);
  }
- size();window.addEventListener('resize',size,{passive:true});
+ if(!html.hasAttribute('data-an-plain'))size();window.addEventListener('resize',size,{passive:true});
  visualViewport?.addEventListener('resize',size,{passive:true});
  visualViewport?.addEventListener('scroll',size,{passive:true});
  const endpoint='/api/private-dashboard/home-shortcuts';
@@ -43,9 +42,9 @@
  function render(){
    home.querySelectorAll('[data-slot]').forEach((box,i)=>{
      const b=box.querySelector('.oh-slot-main'),edit=box.querySelector('.oh-slot-edit'),mask=home.querySelector('[data-patch="slot-'+(i+1)+'"]'),t=tool(slots[i]);
-     b.textContent=t?t.title:'';
+     b.textContent=t?t.title:'Choose favorite tool';
      b.setAttribute('aria-label',t?t.title:'Choose favorite tool '+(i+1));
-     b.toggleAttribute('data-filled',!!t);edit.hidden=!t;mask.hidden=!t;
+     b.toggleAttribute('data-filled',!!t);edit.hidden=!t;if(mask)mask.hidden=!t;
    });
  }
  async function load(){
