@@ -192,6 +192,7 @@ def main():
                     if not target.scheme and not target.netloc and target.path.startswith("/") and not re.search(r"\.(css|js|png|jpg|webp|svg|mp4|woff2?)$",target.path,re.I):
                         public_links.add(target.path+("?" + target.query if target.query else ""))
             paths=sorted(set(paths)|public_links)
+            if args.only_path: paths=[args.only_path]
             report["public_links"]=sorted(public_links)
             parameters=sorted(set(parameters+["/achievement-center/goals/{goal_id}","/achievement-center/goals/{goal_id}/milestones/{milestone_id}","/achievement-center/strategy/{goal_id}","/achievement-center/progress/{goal_id}"]))
             report["parameters"]=[{"route":p,"status":"synthetic destination included" if fixture_paths and p.startswith("/achievement-center/") else "fixture required; not exhaustively exercised"} for p in parameters]
