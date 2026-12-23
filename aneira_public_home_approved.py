@@ -127,8 +127,14 @@ def install_public_home(root):
     page.write_text(html,encoding='utf8')
     # Never replace the current landing page with missing or altered artwork.
     art=Path(__file__).with_name(IMAGE)
-    if not art.is_file() or sha256(art.read_bytes()).hexdigest()!=DIGEST:
-        logging.warning('ANEIRA public artwork not present with approved digest; existing page retained')
+    from base64 import b64decode
+    try:
+        raw=art.read_bytes() if art.is_file() else b64decode(Path(__file__).with_name('aneira_public_home_approved_asset.b64').read_text(encoding='ascii').strip(),validate=True)
+    except (OSError, ValueError):
+        logging.warning('ANEIRA public artwork transfer unavailable; existing page retained')
+        return False
+    if sha256(raw).hexdigest()!=DIGEST:
+        logging.warning('ANEIRA public artwork digest mismatch; existing page retained')
         return False
     if MARKER in html:
         return True
@@ -144,7 +150,7 @@ def install_public_home(root):
         logging.warning('ANEIRA public breathing controls incomplete; existing page retained')
         return False
     static=root/'static'
-    (static/'owner-public-home.png').write_bytes(art.read_bytes())
+    (static/'owner-public-home.png').write_bytes(raw)
     (static/'owner-public-home.css').write_text(CSS,encoding='utf8')
     (static/'owner-public-home.js').write_text(JS,encoding='utf8')
     links=[]
