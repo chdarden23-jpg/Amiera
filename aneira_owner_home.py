@@ -12,8 +12,8 @@ from pydantic import BaseModel, Field
 MARKER = 'data-owner-home="20261223"'
 ASSET = '/static/member-home/owner-home/'
 ROOT = Path(__file__).with_name('static') / 'member-home' / 'owner-home'
-MASTER_HASH = 'df9fe42f0e8eec29573d718fc0957a772050439dfe977b8074a3787add9ac6be'
-SLOTS = [(60,764,192,881),(212,764,345,881),(364,764,498,881),(516,764,649,881)]
+MASTER_HASH = 'ce81b1457c512644b0feb9c9f6586be4bb1a565ba8e52ad10c8e89e440cebda7'
+SLOTS = [(51,1096,225,1255),(248,1096,420,1255),(445,1096,617,1255),(638,1096,813,1255)]
 # All URLs are existing published destinations. Admin previews are not listed.
 TOOLS = {
  'breathing': ('Breathing Bubble','/breathing'),
@@ -31,7 +31,7 @@ KEY = 'slots'
 
 def _rect(box):
     x,y,r,b = box
-    return f'left:{100*x/709:.9f}%;top:{100*y/1031:.9f}%;width:{100*(r-x)/709:.9f}%;height:{100*(b-y)/1031:.9f}%'
+    return f'left:{100*x/864:.9f}%;top:{100*y/1536:.9f}%;width:{100*(r-x)/864:.9f}%;height:{100*(b-y)/1536:.9f}%'
 
 def _link(label, href, box):
     return f'<a class="oh-hit" href="{href}" aria-label="{escape(label)}" style="{_rect(box)}"></a>'
@@ -49,18 +49,18 @@ def _markup(affirmation,streak):
     # page; the owner will supply the permanent All Tools screen separately.
     return (
       '<div class="mh-owner-home" data-member-home-champagne="20261217" '+MARKER+'>'
-      '<img class="oh-art" src="'+ASSET+'amethyst.png" alt="" width="709" height="1031" draggable="false">'
-      + _link('My Account','/my-account',(532,28,698,91))
-      + _link('Daily Check-In','/dashboard/daily-check-in',(52,255,653,366))
-      + _patch('streak',(518,270,557,311))
-      + f'<div class="oh-streak" style="{_rect((499,270,579,311))}">{streak}</div>'
-      + _patch('affirmation',(92,443,622,485))
-      + f'<div class="oh-affirmation" style="{_rect((75,433,635,498))}">{affirmation}</div>'
-      + _link('Daily Check-Off','/daily-routines',(54,585,346,691))
-      + _link('Achievement Center','/achievement-center',(363,585,656,691))
+      '<img class="oh-art" src="'+ASSET+'amethyst.jpg" alt="" width="864" height="1536" draggable="false">'
+      + _link('My Account','/my-account',(641,39,852,113))
+      + _link('Daily Check-In','/dashboard/daily-check-in',(29,365,840,527))
+      + _patch('streak',(668,382,722,438))
+      + f'<div class="oh-streak" style="{_rect((641,380,748,438))}">{streak}</div>'
+      + _patch('affirmation',(74,644,807,694))
+      + f'<div class="oh-affirmation" style="{_rect((62,639,812,704))}">{affirmation}</div>'
+      + _link('Daily Check-Off','/daily-routines',(35,849,421,984))
+      + _link('Achievement Center','/achievement-center',(443,850,831,984))
       + ''.join(slots)
-      + ''.join(f'<span class="oh-favorite-mask" data-patch="slot-{n}" hidden style="{_rect((cx-20,792,cx+21,837))}"></span>' for n,cx in enumerate((126,279,431,583),1))
-      + f'<button class="oh-hit oh-all" aria-label="All Tools" style="{_rect((153,900,556,967))}" type="button"></button>'
+      + ''.join(f'<span class="oh-favorite-mask" data-patch="slot-{n}" hidden style="{_rect((cx-25,1140,cx+26,1188))}"></span>' for n,cx in enumerate((138,334,531,727),1))
+      + f'<button class="oh-hit oh-all" aria-label="All Tools" style="{_rect((157,1280,703,1377))}" type="button"></button>'
       + '</div>')
 
 class ShortcutInput(BaseModel):
@@ -78,18 +78,18 @@ def clean_slots(values):
     return result
 
 def install_owner_home(runtime, root):
-    if hashlib.sha256((ROOT/'amethyst.png').read_bytes()).hexdigest()!=MASTER_HASH:
-        raise RuntimeError('Selected homepage master bytes differ')
     target = Path(root)/'static'/'member-home'/'owner-home'
     copytree(ROOT,target,dirs_exist_ok=True)
     # Publish theme artwork and live-field overlays in one bulk repository tree.
-    # The selected original remains a direct PNG; all derivatives restore losslessly.
+    # The selected original JPEG and the derived live-field masks restore byte-for-byte.
     packed=json.loads(Path(__file__).with_name('aneira_owner_home_assets.json').read_text())
+    expected={f'{theme}.jpg' for theme in ('amethyst','botanical','charcoal')} | {f'{theme}-{part}.png' for theme in ('amethyst','botanical','charcoal') for part in ('affirmation','streak','slot-1','slot-2','slot-3','slot-4')}
+    if set(packed)!=expected:raise RuntimeError('Homepage artwork manifest incomplete')
     for name,asset in packed.items():
-        if Path(name).name!=name or not name.endswith('.png'):
+        if Path(name).name!=name or not name.endswith(('.png','.jpg')):
             raise RuntimeError('Invalid homepage asset name')
         data=base64.b64decode(asset['base64'],validate=True)
-        if hashlib.sha256(data).hexdigest()!=asset['sha256']:
+        if hashlib.sha256(data).hexdigest()!=asset['sha256'] or (name=='amethyst.jpg' and hashlib.sha256(data).hexdigest()!=MASTER_HASH):
             raise RuntimeError('Homepage theme asset digest mismatch')
         (target/name).write_bytes(data)
     page = Path(root)/'dashboard'/'index.html'

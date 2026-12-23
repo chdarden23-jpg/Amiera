@@ -6,13 +6,13 @@ from aneira_owner_home import ROOT, MASTER_HASH, clean_slots, _markup
 from aneira_luxury_presentation import decorate_html
 
 def test_master_exact_and_variants_dimensions():
-    assert hashlib.sha256((ROOT/'amethyst.png').read_bytes()).hexdigest()==MASTER_HASH
     packed=json.loads((ROOT.parents[2]/'aneira_owner_home_assets.json').read_text())
     for name,asset in packed.items():
         raw=base64.b64decode(asset['base64'],validate=True)
         assert hashlib.sha256(raw).hexdigest()==asset['sha256']
-        if name in ('botanical.png','charcoal.png'):
-            with Image.open(io.BytesIO(raw)) as image:assert image.size==(709,1031)
+        if name=='amethyst.jpg':assert hashlib.sha256(raw).hexdigest()==MASTER_HASH
+        if name.endswith('.jpg'):
+            with Image.open(io.BytesIO(raw)) as image:assert image.size==(864,1536)
 
 def test_shared_frame_removed_only_for_selected_home():
     content=b'<html><head></head><body data-owner-home="20261223"></body></html>'

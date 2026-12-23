@@ -1,3 +1,4 @@
+html:has(.mh-owner-home){--oh-system-top:env(safe-area-inset-top,0px);--oh-system-bottom:env(safe-area-inset-bottom,0px)}
 /* Strictly limited to the owner-selected internal-homepage document. */
 html:has(.mh-owner-home):not([data-aneira-account-view]),
 html:has(.mh-owner-home):not([data-aneira-account-view]) body.aneira-member-home {
@@ -18,8 +19,8 @@ html:has(.mh-owner-home):not([data-aneira-account-view]) :is(.am-topbar,.am-lowe
 html[data-aneira-account-view] .mh-owner-home{display:none!important}
 .mh-owner-home{
   position:fixed!important;left:var(--oh-x,50%)!important;top:var(--oh-y,50%)!important;
-  width:var(--oh-w,min(100vw,calc(100dvh * 709 / 1031)))!important;
-  height:var(--oh-h,min(100dvh,calc(100vw * 1031 / 709)))!important;
+  width:var(--oh-w,min(100vw,calc(100dvh * 709 / 1265)))!important;
+  height:var(--oh-h,min(100dvh,calc(100vw * 1265 / 709)))!important;
   transform:translate(-50%,-50%);max-width:none!important;min-height:0!important;
   padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;
   isolation:isolate;container-type:inline-size;
@@ -70,3 +71,16 @@ html[data-aneira-account-view] .mh-owner-home{display:none!important}
 #oh-picker :is(button,a){display:block;min-height:44px;padding:9px 12px;color:#fff3d5!important;background:#ffffff12!important;border:1px solid #d7b66d!important;border-radius:8px;font:500 15px Inter,sans-serif;text-align:center;text-decoration:none}
 #oh-picker .oh-close{margin-top:14px;width:100%}
 #oh-picker .oh-status{color:#ffe9b6;min-height:1em}
+/* The original live affirmation field carries legacy white panel styles.
+   The owner-approved artwork is the sole panel; render only the live words. */
+html:has(.mh-owner-home) .mh-owner-home .oh-affirmation #am-affirmation {
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  display:block!important;position:static!important;min-height:0!important;height:auto!important;
+  width:100%!important;max-width:100%!important;max-height:100%!important;
+  margin:0!important;padding:0!important;
+  font-family:"Playfair Display",Georgia,serif!important;font-style:italic!important;font-weight:500!important;
+  font-size:clamp(10px,3.4cqw,24px)!important;line-height:1.12!important;
+  text-align:center!important;color:#fff7e9!important;-webkit-text-fill-color:#fff7e9!important;
+  text-shadow:0 1px 2px #280a28!important;overflow-wrap:anywhere;text-wrap:balance;
+}

@@ -4,16 +4,20 @@
  if(!home || document.documentElement.hasAttribute('data-aneira-account-view'))return;
  const html=document.documentElement, root='/static/member-home/owner-home/';
  const theme=['amethyst','botanical','charcoal'].includes(html.dataset.aneiraTheme)?html.dataset.aneiraTheme:'botanical';
- home.querySelector('.oh-art').src=root+theme+'.png';
+ home.querySelector('.oh-art').src=root+theme+'.jpg';
  for(const el of home.querySelectorAll('[data-patch]')) el.style.backgroundImage='url("'+root+theme+'-'+el.dataset.patch+'.png")';
  function size(){
    const v=window.visualViewport;
    if(v&&Math.abs(v.scale-1)>.02)return;
    const w=v?.width||innerWidth,h=v?.height||innerHeight,x=v?.offsetLeft||0,y=v?.offsetTop||0;
-   const full=w<=709&&screen.height>=screen.width&&Math.abs(screen.width-w)<3&&Math.abs(screen.height-h)<3&&
-    (navigator.standalone===true||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches);
-   const top=full?h*214/1536:0, bottom=full?h*291/1536:0, usable=h-top-bottom;
-   const width=Math.min(w,usable*709/1031),height=width*1031/709;
+   // Safari supplies its actual content viewport; do not reserve fictional
+   // bands. Installed standalone uses the actual OS insets, not artwork ratios.
+   const standalone=(navigator.standalone===true||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches);
+   const cs=getComputedStyle(html);
+   const top=standalone?parseFloat(cs.getPropertyValue('--oh-system-top'))||0:0;
+   const bottom=standalone?parseFloat(cs.getPropertyValue('--oh-system-bottom'))||0:0;
+   const usable=Math.max(0,h-top-bottom);
+   const width=Math.min(w,usable*709/1265),height=width*1265/709;
    for(const [k,n] of Object.entries({x:x+w/2,y:y+top+usable/2,w:width,h:height}))home.style.setProperty('--oh-'+k,n+'px');
  }
  size();window.addEventListener('resize',size,{passive:true});
