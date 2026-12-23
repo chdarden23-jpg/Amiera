@@ -33,8 +33,19 @@
    const top=standalone?parseFloat(cs.getPropertyValue('--oh-system-top'))||0:0;
    const bottom=standalone?parseFloat(cs.getPropertyValue('--oh-system-bottom'))||0:0;
    const usable=Math.max(0,h-top-bottom);
-   const width=Math.min(w,usable*709/1265),height=width*1265/709;
-   for(const [k,n] of Object.entries({x:x+w/2,y:y+top+usable/2,w:width,h:height}))home.style.setProperty('--oh-'+k,n+'px');
+   // The owner approved a physical-screen center, not the center of Safari's
+   // shorter content viewport. Her measured portrait screenshot has a 97/709
+   // top-chrome to screen-width ratio. Use the measured gap only on iOS Safari
+   // and fit the exact artwork proportionally within the visible lower space.
+   const iosSafari=/iPhone|iPod/.test(navigator.userAgent)&&/Safari\//.test(navigator.userAgent)&&!/(CriOS|FxiOS|EdgiOS)/.test(navigator.userAgent);
+   const portrait=screen.height>screen.width;
+   const chrome=Math.max(0,screen.height-h);
+   const topChrome=Math.min(chrome,w*97/709);
+   const shift=!standalone&&iosSafari&&portrait?Math.max(0,chrome/2-topChrome):0;
+   const center=top+usable/2+Math.min(shift,usable*.15);
+   const available=2*Math.min(center-top,top+usable-center);
+   const width=Math.min(w,available*709/1265),height=width*1265/709;
+   for(const [k,n] of Object.entries({x:x+w/2,y:y+center,w:width,h:height}))home.style.setProperty('--oh-'+k,n+'px');
    requestAnimationFrame(fitAffirmation);
  }
  size();window.addEventListener('resize',size,{passive:true});

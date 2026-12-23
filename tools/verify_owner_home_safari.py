@@ -39,8 +39,8 @@ def run():
             evidence=[]
             for theme in ('amethyst','botanical','charcoal'):
                 storage.save(uid,'member_account_profile','global_theme',{'theme':theme})
-                for w,h in [(709,1265),(390,696),(375,669)]:
-                    context=browser.new_context(viewport={'width':w,'height':h},screen={'width':w,'height':h},device_scale_factor=1,is_mobile=True,has_touch=True)
+                for w,h,screen_h in [(709,1265,1265),(390,696,696),(375,669,669),(709,1265,1536),(390,696,845)]:
+                    context=browser.new_context(viewport={'width':w,'height':h},screen={'width':w,'height':screen_h},device_scale_factor=1,is_mobile=True,has_touch=True,user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1')
                     context.add_cookies([{'name':'aneira_session','value':token,'url':url}])
                     page=context.new_page();errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
                     page.goto(url+'/dashboard/',wait_until='networkidle')
@@ -49,8 +49,14 @@ def run():
                     expect(page.locator('#am-checkin-streak-count')).to_have_text('1',timeout=10000)
                     page.wait_for_function("document.querySelector('.oh-art').complete && document.querySelector('.oh-art').naturalWidth===864")
                     facts=page.evaluate("""()=>{const b=document.querySelector('.mh-owner-home').getBoundingClientRect(),a=document.querySelector('#am-affirmation'),s=getComputedStyle(a),p=a.parentElement.getBoundingClientRect(),t=a.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(a);const glyph=range.getBoundingClientRect();return {width:b.width,height:b.height,x:b.x,y:b.y,vw:visualViewport.width,vh:visualViewport.height,color:s.color,background:s.backgroundColor,border:s.borderTopWidth,shadow:s.boxShadow,font:s.fontSize,textHeight:t.height,boxHeight:p.height,scrollHeight:a.scrollHeight,clientHeight:a.clientHeight,glyphTop:glyph.top,glyphBottom:glyph.bottom,boxTop:p.top,boxBottom:p.bottom,src:document.querySelector('.oh-art').src,header:!!document.querySelector('#an-universal-header'),footer:!!document.querySelector('#an-universal-footer')};}""")
-                    page.screenshot(path=str(args.out/f'{args.engine}-{theme}-{w}x{h}.png'))
-                    assert abs(facts['vw']-facts['width'])<=2 and abs(facts['vh']-facts['height'])<=2,facts
+                    page.screenshot(path=str(args.out/f'{args.engine}-{theme}-{w}x{h}-screen{screen_h}.png'))
+                    if screen_h==h:
+                        assert abs(facts['vw']-facts['width'])<=2 and abs(facts['vh']-facts['height'])<=2,facts
+                    else:
+                        physical_top=w*97/709
+                        assert abs(facts['y']+facts['height']/2+physical_top-screen_h/2)<=2,facts
+                        assert facts['y']>=0 and facts['y']+facts['height']<=h+1,facts
+                        assert abs(facts['width']/facts['height']-709/1265)<.002,facts
                     assert facts['background']=='rgba(0, 0, 0, 0)' and facts['border']=='0px' and facts['shadow']=='none',facts
                     assert facts['textHeight']<=facts['boxHeight']+1 and facts['glyphTop']>=facts['boxTop']-1 and facts['glyphBottom']<=facts['boxBottom']+1,facts
                     assert not facts['header'] and not facts['footer'] and facts['src'].endswith(theme+'.jpg'),facts
