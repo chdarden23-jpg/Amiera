@@ -278,7 +278,7 @@
   }
   if(!html.hasAttribute("data-owner-four-originals"))geometry();
   buildNav();
-  document.body.prepend(header);document.body.append(footer);
+  document.body.prepend(header);if(!html.hasAttribute("data-owner-four-originals"))document.body.append(footer);
   html.dataset.anReady="1";
   window.dispatchEvent(new Event("aneira:workspace-changed"));
   let queued=false;

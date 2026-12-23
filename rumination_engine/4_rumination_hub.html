@@ -5,100 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ANEIRA — Acoustic Hypnosis</title>
 <style>
-html[data-acoustic-hypnosis]{background:var(--an-brand,linear-gradient(145deg,#102D27,#34594A))!important;min-height:100%;color-scheme:light}
-body.hypnosis-luxe,body.hypnosis-luxe *{box-sizing:border-box}
-body.hypnosis-luxe{margin:0;min-height:100vh;min-height:100dvh;background:var(--an-brand,linear-gradient(145deg,#102D27,#34594A))!important;color:var(--an-ivory,#F5F3EE);font:400 16px/1.4 var(--an-ui,Inter,system-ui,sans-serif);display:flex;flex-direction:column;padding:0;overflow-x:hidden}
-.hypnosis-luxe .hyp-chrome{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:60px;padding:max(8px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left));border-bottom:2px solid transparent;border-image:var(--an-metal) 1;background:var(--an-native-header,var(--an-brand));box-shadow:var(--an-dark-shadow);gap:8px}
-.hypnosis-luxe .hyp-brand{font:600 clamp(20px,3.4vw,32px)/1.15 var(--an-display,"Playfair Display",Georgia,serif);letter-spacing:.15em;color:var(--an-highlight,#FFF0C4);text-shadow:0 2px 3px #0005;text-decoration:none;grid-column:2}
-.hypnosis-luxe .hyp-home{grid-column:3;justify-self:end;text-decoration:none;color:var(--an-highlight,#FFF0C4);min-height:44px;display:flex;align-items:center;padding:0 8px;font-size:14px}
-.hypnosis-luxe .hyp-workspace{flex:1;min-height:0;width:100%;max-width:1100px;align-self:center;display:flex;flex-direction:column;justify-content:center;padding:clamp(14px,3vh,30px) clamp(15px,5vw,58px);gap:clamp(10px,1.8vh,18px)}
-.hypnosis-luxe .hyp-title{text-align:center;margin:0;position:relative;padding:2px 0 10px}
-.hypnosis-luxe .hyp-title:after{content:"";display:block;width:70%;max-width:420px;height:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,#C5A059,#FFF0C4,#C5A059,transparent)}
-.hypnosis-luxe .hyp-title h1{font:500 clamp(28px,4.8vw,46px)/1.12 var(--an-display,"Playfair Display",Georgia,serif);color:var(--an-highlight,#FFF0C4);margin:0;text-shadow:0 2px 6px #0006;letter-spacing:0}
-.hypnosis-luxe .hyp-title p{margin:8px 0 0;color:var(--an-ivory,#F5F3EE);font-size:clamp(12px,1.8vw,15px);letter-spacing:.035em}
-.hypnosis-luxe .hyp-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch;min-width:0}
-.hypnosis-luxe .hyp-stage{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:300px;padding:24px 18px;border:1.5px solid transparent;border-radius:28px;background:var(--an-feature) padding-box,var(--an-metal) border-box;box-shadow:var(--an-dark-shadow);gap:10px}
-.hypnosis-luxe .hyp-stage:before{content:"";position:absolute;inset:4px;z-index:-1;border:1px solid #E8CC9266;border-radius:23px;pointer-events:none;background:radial-gradient(ellipse at 50% 15%,#FFF0C41A,transparent 62%)}
+html[data-acoustic-hypnosis]{min-height:100%;color-scheme:light;background:var(--an-canvas)}
+body.hypnosis-luxe{margin:0;min-height:100dvh;background:var(--an-canvas);color:var(--an-ink);font:400 var(--an-body-size)/1.4 var(--an-ui);display:flex;flex-direction:column;padding:var(--an-margin);overflow-x:hidden;box-sizing:border-box}
+body.hypnosis-luxe *{box-sizing:border-box}.hypnosis-luxe .hyp-workspace{width:100%;max-width:900px;margin:0 auto;padding:var(--an-gap) 0;display:flex;flex-direction:column;gap:var(--an-gap);align-items:stretch}.hyp-title{text-align:center}.hyp-title h1{font:600 var(--an-page-size)/1.2 var(--an-display);margin:0;color:var(--an-ink)}.hyp-title p{font:400 var(--an-body-size)/1.4 var(--an-ui);color:var(--an-muted);margin:var(--an-gap) 0 0}
+.hyp-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--an-gap);align-items:stretch}.hyp-stage,.hyp-controls{min-width:0;padding:var(--an-pad);border:var(--an-rim) solid transparent;border-radius:var(--an-radius);background:var(--an-paper) padding-box,var(--an-metal) border-box;box-shadow:0 2px 6px rgb(104 64 29 / .14);color:var(--an-ink);display:flex;flex-direction:column;gap:var(--an-gap)}.hyp-stage{align-items:center;text-align:center}.hyp-stage #phaseLabel{font:600 var(--an-component-size)/1.2 var(--an-display);color:var(--an-ink)}#cueText{font:400 var(--an-body-size)/1.4 var(--an-ui);margin:0;max-width:42ch;color:var(--an-ink)}
+.hyp-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--an-gutter)}.hyp-controls h2,.hyp-volume,.hyp-timing,.hyp-actions{grid-column:1/-1}.hyp-controls h2{text-align:center;font:600 var(--an-component-size)/1.2 var(--an-display);margin:0;color:var(--an-ink)}.hyp-field label{display:block;font:400 var(--an-body-size)/1.3 var(--an-ui);margin:0 0 var(--an-gap);color:var(--an-ink)}
+.hypnosis-luxe select{width:100%;min-width:0;min-height:var(--an-action-h);font:400 var(--an-input-size)/1.2 var(--an-ui);padding:var(--an-pad);border:var(--an-rim) solid transparent;border-radius:var(--an-radius);background:var(--an-paper) padding-box,var(--an-metal) border-box;color:var(--an-ink)}.hypnosis-luxe input[type=range]{display:block;width:100%;min-height:var(--an-action-h);accent-color:var(--an-ink)}.hyp-telemetry{display:flex;align-items:center;justify-content:space-between;gap:var(--an-gutter);font:400 var(--an-body-size)/1.3 var(--an-ui);color:var(--an-muted)}.hyp-progress{height:6px;border-radius:var(--an-radius);overflow:hidden;background:var(--an-core-8);margin:var(--an-gap) 0}.hyp-progress #progressFill{height:100%;width:0%;background:var(--an-metal);transition:width .35s linear}.hyp-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--an-gutter);margin-top:var(--an-gap)}.hypnosis-luxe button{min-width:0;min-height:var(--an-action-h);font:600 var(--an-body-size)/1.2 var(--an-ui);padding:6px;border:var(--an-rim) solid transparent;border-radius:var(--an-radius);background:var(--an-cta) padding-box,var(--an-metal) border-box;color:var(--an-highlight);cursor:pointer}.hypnosis-luxe #startBtn{grid-column:1/-1}.hypnosis-luxe button:disabled{opacity:.55;cursor:default}.hyp-back{display:flex;align-items:center;justify-content:center;min-height:var(--an-action-h);font:400 var(--an-body-size)/1.3 var(--an-ui);color:var(--an-ink)}
 .hypnosis-luxe .hyp-aura{width:clamp(100px,19vh,178px);aspect-ratio:1;flex:none;position:relative;border-radius:50%;background:radial-gradient(circle at 35% 28%,#FFF8DB 0%,#F7DC99 9%,#D4A958 22%,#9B7038 38%,#FFF0C4 40%,#E6C67C 42%,#9F733F44 44%,transparent 62%),radial-gradient(circle,#FFF0C440 0%,transparent 72%);filter:drop-shadow(0 0 18px #F3D89F38)}
 .hypnosis-luxe .hyp-aura:before,.hypnosis-luxe .hyp-aura:after{content:"";position:absolute;border-radius:50%;inset:9%;border:1px solid #F3D89F88;box-shadow:0 0 9px #FFF0C422,inset 0 0 12px #FFF0C422}
 .hypnosis-luxe .hyp-aura:after{inset:1%;border-color:#E8CC9244}
-.hypnosis-luxe .hyp-stage #phaseLabel{color:var(--an-highlight,#FFF0C4);font:500 clamp(18px,2.5vw,26px)/1.2 var(--an-display,"Playfair Display",Georgia,serif);text-transform:none;letter-spacing:.015em}
-.hypnosis-luxe #cueText{color:var(--an-ivory,#F5F3EE);font-size:14px;line-height:1.45;max-width:36ch;margin:0;min-height:2.9em}
-.hypnosis-luxe .hyp-controls{display:flex;flex-direction:column;justify-content:center;gap:13px;min-width:0;padding:20px;border:1px solid transparent;border-radius:25px;background:radial-gradient(ellipse at 22% -5%,#FFFDF5 0%,transparent 65%),linear-gradient(150deg,#FFF9E9,#F3E5C9 65%,#DFC498) padding-box,var(--an-metal) border-box;box-shadow:var(--an-paper-shadow);color:var(--an-ink,#20342D)}
-.hypnosis-luxe .hyp-controls h2{font:500 clamp(19px,2.4vw,26px)/1.2 var(--an-display,"Playfair Display",Georgia,serif);text-align:center;color:var(--an-forest,#173D32);margin:0 0 2px}
-.hypnosis-luxe .hyp-field label{display:block;color:var(--an-forest,#173D32);font-weight:600;font-size:12px;margin:0 0 5px}
-.hypnosis-luxe select{display:block;width:100%;min-width:0;min-height:44px;appearance:auto;padding:8px 9px;border:1px solid #C6A466;border-radius:11px;background:linear-gradient(165deg,#FFFDF4,#F7EEDC);color:var(--an-forest,#173D32);font:500 16px/1.2 var(--an-ui,Inter,system-ui,sans-serif)}
-.hypnosis-luxe input[type=range]{display:block;width:100%;height:30px;margin:0;accent-color:var(--an-forest,#173D32);background:transparent}
-.hypnosis-luxe .hyp-telemetry{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--an-forest,#173D32);font-variant-numeric:tabular-nums}
-.hypnosis-luxe .hyp-progress{height:6px;border-radius:99px;overflow:hidden;background:#AD8A4F35;margin:5px 0 0}
-.hypnosis-luxe #progressFill{height:100%;width:0%;background:var(--an-metal,linear-gradient(90deg,#A77D42,#FFF0C4,#A77D42));transition:width .35s linear}
-.hypnosis-luxe .hyp-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.hypnosis-luxe button{min-width:0;min-height:44px;padding:8px 5px;border:1px solid transparent;border-radius:999px;background:var(--an-cta) padding-box,var(--an-metal) border-box;color:var(--an-ivory,#F5F3EE);font:600 13px/1.15 var(--an-ui,Inter,system-ui,sans-serif);box-shadow:var(--an-dark-shadow);cursor:pointer}
-.hypnosis-luxe #startBtn{grid-column:1/-1;font:600 17px/1.2 var(--an-display,"Playfair Display",Georgia,serif);min-height:49px;color:var(--an-forest,#173D32);background:linear-gradient(170deg,#FFF9DA 0%,#E8C980 42%,#C6A05B 58%,#F8E5B2 100%) padding-box,var(--an-metal) border-box}
-.hypnosis-luxe button:disabled{opacity:.55;cursor:default;box-shadow:none}
-.hypnosis-luxe :focus-visible{outline:2px solid var(--an-gold,#C5A059);outline-offset:3px}
-.hypnosis-luxe .hyp-back{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:13px;text-decoration:none;color:var(--an-highlight,#FFF0C4);text-align:center;align-self:center;padding:5px 20px}
-.hypnosis-luxe .hyp-footer{min-height:34px;display:grid;place-items:center;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--an-gold-wave),var(--an-footer-surface,var(--an-brand));border-top:1px solid transparent;border-image:var(--an-metal) 1;color:var(--an-highlight,#FFF0C4);font:500 11px/1.2 var(--an-display,"Playfair Display",Georgia,serif);letter-spacing:.17em}
-@media(max-width:700px){
- .hypnosis-luxe .hyp-chrome{min-height:50px;padding-top:max(2px,env(safe-area-inset-top));padding-bottom:2px}
- .hypnosis-luxe .hyp-workspace{padding:8px max(10px,env(safe-area-inset-right)) 3px max(10px,env(safe-area-inset-left));gap:7px}
- .hypnosis-luxe .hyp-title{padding:0}
- .hypnosis-luxe .hyp-title h1{font-size:clamp(25px,7.5vw,36px)}
- .hypnosis-luxe .hyp-title p{margin-top:4px;font-size:12px}
- .hypnosis-luxe .hyp-title:after{margin-top:6px}
- .hypnosis-luxe .hyp-layout{grid-template-columns:1fr;gap:8px}
- .hypnosis-luxe .hyp-stage{min-height:0;padding:12px 12px 9px;gap:4px;border-radius:21px}
- .hypnosis-luxe .hyp-stage:before{border-radius:17px}
- .hypnosis-luxe .hyp-aura{width:clamp(66px,13vh,125px)}
- .hypnosis-luxe .hyp-stage #phaseLabel{font-size:19px}
- .hypnosis-luxe #cueText{font-size:12px;min-height:2.5em;max-width:39ch;line-height:1.3}
- .hypnosis-luxe .hyp-controls{padding:10px 12px;gap:7px;border-radius:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- .hypnosis-luxe .hyp-controls h2,.hypnosis-luxe .hyp-volume,.hypnosis-luxe .hyp-timing,.hypnosis-luxe .hyp-actions{grid-column:1/-1}
- .hypnosis-luxe .hyp-controls h2{font-size:18px;margin:0}
- .hypnosis-luxe .hyp-field label{font-size:11px;margin-bottom:3px}
- .hypnosis-luxe select{font-size:16px;padding:5px 4px;min-height:44px}
- .hypnosis-luxe .hyp-actions{gap:5px}
- .hypnosis-luxe #startBtn{min-height:44px}
- .hypnosis-luxe .hyp-back{min-height:44px}
- .hypnosis-luxe .hyp-footer{min-height:27px}
-}
-@media(max-width:700px) and (max-height:750px){
- .hypnosis-luxe .hyp-workspace{gap:4px;padding-top:3px}
- .hypnosis-luxe .hyp-title p{font-size:11px}
- .hypnosis-luxe .hyp-stage{padding:5px 8px;gap:3px}
- .hypnosis-luxe .hyp-aura{width:40px}
- .hypnosis-luxe .hyp-stage #phaseLabel{font-size:17px}
- .hypnosis-luxe #cueText{min-height:0;font-size:11px}
- .hypnosis-luxe .hyp-controls{gap:4px;padding:7px 8px}
- .hypnosis-luxe .hyp-controls h2{display:none}
- .hypnosis-luxe .hyp-volume{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px}
- .hypnosis-luxe .hyp-volume label{margin:0}
- .hypnosis-luxe input[type=range]{height:24px}
- .hypnosis-luxe .hyp-footer{min-height:20px;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
-}
-@media(min-width:701px) and (max-height:500px){
- .hypnosis-luxe .hyp-chrome{min-height:44px;padding-top:0;padding-bottom:0}
- .hypnosis-luxe .hyp-workspace{padding:4px max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));gap:4px}
- .hypnosis-luxe .hyp-title{padding:0}
- .hypnosis-luxe .hyp-title h1{font-size:26px}
- .hypnosis-luxe .hyp-title p{font-size:11px;margin-top:3px}
- .hypnosis-luxe .hyp-title:after{margin-top:4px}
- .hypnosis-luxe .hyp-layout{gap:10px}
- .hypnosis-luxe .hyp-stage{min-height:0;padding:8px;gap:4px}
- .hypnosis-luxe .hyp-aura{width:85px}
- .hypnosis-luxe #cueText{font-size:12px;min-height:0}
- .hypnosis-luxe .hyp-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px}
- .hypnosis-luxe .hyp-controls h2,.hypnosis-luxe .hyp-volume,.hypnosis-luxe .hyp-timing,.hypnosis-luxe .hyp-actions{grid-column:1/-1}
- .hypnosis-luxe .hyp-controls h2{display:none}
- .hypnosis-luxe .hyp-field label{font-size:11px;margin-bottom:2px}
- .hypnosis-luxe .hyp-volume{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
- .hypnosis-luxe input[type=range]{height:24px}
- .hypnosis-luxe .hyp-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
- .hypnosis-luxe #startBtn{grid-column:auto;min-height:44px;font-size:15px}
- .hypnosis-luxe .hyp-back{min-height:44px}
- .hypnosis-luxe .hyp-footer{min-height:20px;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
-}
-@media(prefers-reduced-motion:reduce){.hypnosis-luxe #progressFill{transition:none}}
+@media(min-width:768px){.hyp-layout{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.hyp-progress #progressFill{transition:none}}
 </style>
 </head>
 <body class="hypnosis-luxe">

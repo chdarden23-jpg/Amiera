@@ -181,7 +181,7 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
     head = THEME_META.sub(b"", head)
     head += b'<meta name="theme-color" content="' + THEMES[chosen]["edge"].encode("ascii") + b'">'
     head += b'<link rel="stylesheet" href="/static/luxury/fonts.css">'
-    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-owner-contract">'
+    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-exact-390">'
     if family:
         head += b'<script defer src="/static/luxury/universal.js?v=20261223-native-navigation"></script>'
     head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-owner-contract"></script>'
@@ -265,11 +265,15 @@ def retire_css(css, *, immersive=False):
             if rule.type!='qualified-rule':continue
             selector=tinycss2.serialize(rule.prelude)
             graphic=bool(_GRAPHIC_SELECTOR.search(selector) or (immersive and _IMMERSIVE_SELECTOR.search(selector)))
+            if "bb-visual-pick" in selector:
+                graphic=False
             pseudo=bool(re.search(r'::?(?:before|after)\b',selector))
             decl=[]
             for d in tinycss2.parse_declaration_list(rule.content,skip_comments=True,skip_whitespace=True):
                 if d.type!='declaration':continue
                 prop=d.lower_name;value=tinycss2.serialize(d.value).strip()
+                if "bb-visual-pick" in selector and prop in ("height","min-height","padding","margin","margin-top"):
+                    continue
                 if prop.startswith('--') and not prop.startswith('--an-'):
                     # Retire decorative source tokens but preserve geometry and dependent functional state.
                     if not graphic and re.search(r'#(?:[0-9a-f]{3,8})\b|(?:rgba?|hsla?|(?:linear|radial|conic)-gradient|url)\(',value,re.I):continue
@@ -287,7 +291,7 @@ def retire_css(css, *, immersive=False):
 def retire_internal_sources(root, vault_stage):
     root=Path(root)
     external=('static/public','static/org','static/owner-public','static/contact','static/privacy','static/terms','static/membership','static/admin','organization/','membership/','static/aneira_responsive','static/aneira_desktop','static/aneira_theme_tokens','static/theme.css','static/luxury/')
-    native=('dashboard/daily_checkin.css','static/owner-checkin/owner.css','sessions_master_visual/master.css','static/affirmation-machine-v2/approved_v2.css')
+    native=('dashboard/daily_checkin.css','static/owner-checkin/owner.css','sessions_master_visual/master.css','static/affirmation-machine-v2/approved_v2.css','static/css/sleep_suite.css')
     for path in root.rglob('*.css'):
         rel=path.relative_to(root).as_posix()
         if rel.startswith(external) or rel in native:continue

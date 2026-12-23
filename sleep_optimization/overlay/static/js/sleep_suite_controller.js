@@ -130,6 +130,6 @@ visuals.setDisplayOptions({dimmerLevel:state.settings.dimmer_level,circadianAmbe
 visuals.setEnvironment(state.env);visuals.start();
 audio.setWarmthHz(state.settings.warmth_lpf_hz);
 if(state.lastMix&&byId[state.lastMix.base_environment_id]){state.env=byId[state.lastMix.base_environment_id];state.settings.last_environment_id=state.env.id;state.settings.warmth_lpf_hz=state.lastMix.warmth_lpf_hz;visuals.setEnvironment(state.env);audio.setWarmthHz(state.settings.warmth_lpf_hz);}audio.loadEnvironment(state.env,state.lastMix?.mix||null);updateHead();
-if(state.settings.dimmer_level<=.01){applyDimmer(0);}
+if(state.settings.dimmer_level<=.01){applyDimmer(0);}else{openSheet('library');}
 $('sleepTimerBadge').textContent=state.settings.timer_minutes?`${state.settings.timer_minutes}:00`:'All night';
 })();

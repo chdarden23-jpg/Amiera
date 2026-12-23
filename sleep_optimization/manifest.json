@@ -13,11 +13,11 @@
   },
   "static/css/sleep_suite.css": {
     "original_sha256": "695a7cebdfc601abd0cccf726f53d6d6cd1da36d0cfaa844eb0951f582806134",
-    "replacement_sha256": "9908d2f85d7b91536b8fc69de3d87d653d525f1fca8e66d0d9d719f944704b4b"
+    "replacement_sha256": "b2ee524215dbf04ca6e783757ec101d67fbc061cfdc81d2402b25831d6716cda"
   },
   "static/js/sleep_suite_controller.js": {
     "original_sha256": "a57a59d9fc9aefacaaf0102842727be405c64f5408f975e6c825df03a5242a1c",
-    "replacement_sha256": "492dbd996a4cae6ce0ab1a132e04c6db22eb798f010acbdeb0937e67b3ccb223"
+    "replacement_sha256": "1a9b72847e98cff1865c7915b7d0210d4b6599cbca83588f812589e0df8bf1ea"
   },
   "static/js/sleep_audio_engine.js": {
     "original_sha256": "bf33ca61e37fc823bff4b78f1447cd7c66c961cfddc5395c7fa809cd407d13d4",

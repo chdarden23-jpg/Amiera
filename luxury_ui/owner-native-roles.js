@@ -22,7 +22,7 @@
     ["#dc-locked .app-title","page-title"],
     [".ac-card,.ac-panel,.ac-hero,.ac-workspace-copy,main.shell>.grid>.card,main.shell>section[aria-label='Immediate emotional support']","card"],
     ["main .card,main .panel,.site .card,.site .panel,main .tile,main .tool-card,main .ar-ornate,main .ac-row a,dialog[open],[role=dialog]:not([hidden])","card"],
-    ["main h1,.site h1","page-title"],["main h2,main h3,.site h2,.site h3","component-title"],
+    ["body h1","page-title"],["body h2,body h3","component-title"],
     ["input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not([type=button]):not([type=submit]),textarea,select","input"],
     ["button[type=submit],input[type=submit],button.primary,a.primary,.btn-primary,#dc-locked #submit","primary"],
     ["main button,#am-v2 button,.choice-dialog button,main a[role=button],.site button,dialog button,body>button","secondary"]

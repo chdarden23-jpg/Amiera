@@ -69,7 +69,7 @@ def _markup(affirmation,streak):
         '<h1 data-an-role="welcome">Welcome Back</h1>'
         '<p class="oh-welcome-caption">Your Daily Toolkit for Clarity, Focus &amp; Progress</p>'
         '<section class="oh-checkin" data-an-role="card" aria-label="Daily Check-In">'
-        '<h2 data-an-role="cartouche">Daily Check-In</h2>'
+        '<h2 data-an-role="cartouche">Daily<br>Check-In</h2>'
         '<a class="oh-hit" href="/dashboard/daily-check-in" data-an-role="primary">Check In Now</a>'
         f'<div class="oh-streak" aria-label="Check-In Streak">{streak}<span>Day Streak</span></div></section>'
         '<section class="oh-affirmation" data-an-role="affirmation">'

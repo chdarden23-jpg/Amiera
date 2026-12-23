@@ -11,7 +11,7 @@ body:has(#panel-shuffle:not([hidden])) main>.hero,
 body:has(#panel-shuffle:not([hidden])) .rumination-tool-nav {display:none!important}
 
 .rumination-tool-nav {
-  box-sizing:border-box; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1fr);
   align-items:stretch; gap:6px; width:min(100%,570px); max-width:100%;
   margin:0 auto 12px; padding:4px; border:1px solid #b68d6a;
   border-radius:19px; background:linear-gradient(130deg,#301335,#241029);
@@ -191,7 +191,8 @@ MOBILE_FIT_CSS = r"""
     padding:4px 0 8px!important; margin:0 auto; min-height:0;
     display:flex;flex-direction:column;gap:4px;
   }
-  body:has(#panel-shuffle[hidden])>main {justify-content:center;}
+  body:has(#panel-shuffle[hidden]) {padding:var(--an-margin);box-sizing:border-box;}
+  body:has(#panel-shuffle[hidden])>main {justify-content:flex-start;min-height:0;width:100%;gap:var(--an-gap);padding:var(--an-gap) 0!important;}
   body:has(#panel-shuffle) main>.hero {
     padding:4px 0!important; margin:0!important; flex:none;
   }
@@ -201,17 +202,17 @@ MOBILE_FIT_CSS = r"""
   }
   body:has(#panel-shuffle) main>.hero p {font-size:13px;line-height:1.25;margin:3px 0;}
   body:has(#panel-shuffle) main>.hero .eyebrow {font-size:10px;line-height:1.2;}
-  body:has(#panel-shuffle[hidden]) main>.hero {margin-bottom:12px!important;}
-  body:has(#panel-shuffle[hidden]) main>.hero h1 {font-size:clamp(36px,10vw,48px);}
-  body:has(#panel-shuffle[hidden]) main>.hero p:not(.eyebrow) {font-size:15px;line-height:1.4;}
+  body:has(#panel-shuffle[hidden]) main>.hero {margin:0!important;padding:var(--an-pad)!important;}
+  body:has(#panel-shuffle[hidden]) main>.hero h1 {font:600 var(--an-page-size)/1.2 var(--an-display);color:var(--an-ink);margin:0;}
+  body:has(#panel-shuffle[hidden]) main>.hero p:not(.eyebrow) {font:400 var(--an-body-size)/1.4 var(--an-ui);color:var(--an-ink);}
   body:has(#panel-shuffle) main .rumination-tool-nav {
-    width:100%;margin:3px auto!important;gap:7px;flex:none;
+    width:100%;margin:0 auto!important;gap:var(--an-gap);flex:none;
   }
   body:has(#panel-shuffle) main .rumination-tool-nav :is(a,button) {
     font-size:clamp(17px,4.7vw,23px);line-height:1.05;
     min-height:44px;padding:5px 4px;border-radius:14px;
   }
-  body:has(#panel-shuffle[hidden]) main .rumination-tool-nav :is(a,button) {min-height:64px;}
+  body:has(#panel-shuffle[hidden]) main .rumination-tool-nav :is(a,button) {min-height:var(--an-action-h);padding:var(--an-pad);font:600 var(--an-body-size)/1.2 var(--an-ui);border:var(--an-rim) solid transparent;border-radius:var(--an-radius);background:var(--an-paper) padding-box,var(--an-metal) border-box;color:var(--an-ink);text-decoration:none;}
   body:has(#panel-shuffle) #panel-shuffle:not([hidden]) {
     display:flex;flex-direction:column;gap:4px;align-items:stretch;min-width:0;
   }

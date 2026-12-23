@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Emotion vs. Logic · ANEIRA{% endblock %}
-{% block head %}<link rel="stylesheet" href="/reality-check-assets/reality-check.css"><link rel="stylesheet" href="/reality-check-assets/reality-master.css?v=20261216-panel2"><link rel="stylesheet" href="/reality-check-assets/rumination-navigation.css">{% endblock %}
+{% block head %}{% endblock %}
 {% block body %}
 <div class="rumination-reality-context"><p class="rumination-reality-label">RUMINATION HUB</p><nav class="rumination-tool-nav" aria-label="Rumination Hub tools"><a href="{{ hub_path }}#cognitive-shuffle">Cognitive Shuffle</a><a href="{{ reality_path }}" aria-current="page">Emotion vs. Logic</a></nav></div>
-<div class="rc-master" data-approved-reality-master="20261216"><section class="hero"><div class="rc-portrait-window" role="img" aria-label="ANEIRA with black curls and a red pullover hoodie"><img class="rc-decoration rc-portrait-still" src="/reality-check-assets/reality-master-portrait.webp" alt="" width="1039" height="504" draggable="false" fetchpriority="high"><img class="rc-decoration rc-portrait-motion" src="/reality-check-assets/reality-master-portrait.webp" alt="" width="1039" height="504" draggable="false" aria-hidden="true"></div><img class="rc-decoration " src="/reality-check-assets/reality-master-title.webp" alt="" width="1039" height="169" draggable="false" ><h1 class="rc-title-sr">Emotion vs. Logic</h1></section>
+<div class="rc-master"><section class="hero"><h1 data-an-role="page-title">Emotion vs. Logic</h1></section>
 <section class="emotion-entry">
   <div class="rc-writing-panel">
     <label for="emotionText" class="sr-only rc-input-label">What thought do you need a reality check on right now? Give me the thought and any important background information.</label>
@@ -11,8 +11,7 @@
     <section id="analysis" hidden aria-label="Reality Check response" aria-live="polite" tabindex="0"><div id="realityResponse"></div></section>
   </div>
   <div class="rc-submit-strip">
-    <img class="rc-decoration" src="/reality-check-assets/reality-master-button.webp" alt="" width="1039" height="342" draggable="false">
-    <button id="analyzeEmotion" class="gold-button" type="button">REALITY CHECK</button>
+    <button id="analyzeEmotion" class="gold-button" data-an-role="primary" type="button">REALITY CHECK</button>
     <div id="emotionStatus" class="status" role="status" aria-live="polite"></div>
   </div>
 </section></div>
