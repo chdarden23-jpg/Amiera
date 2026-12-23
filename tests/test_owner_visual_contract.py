@@ -184,3 +184,14 @@ def test_owner_native_css_balanced_blocks_and_independent_home_container():
     css=Path("luxury_ui/owner-native.css").read_text()
     assert css.count("{")==css.count("}")
     assert "container-type:inline-size}\\nhtml[data-owner-four-originals=" in css
+
+
+def test_authorized_home_copy_and_source_graphical_hierarchy():
+    from pathlib import Path
+    markup=_markup('<div id="am-affirmation">Live</div>','<strong id="am-checkin-streak-count">0</strong>')
+    for expected in ("Your Daily Toolkit for Clarity, Focus &amp; Progress", "Stay on track and build momentum.", "Set goals, take action and measure progress."):
+        assert expected in markup
+    css=Path("luxury_ui/owner-native.css").read_text()
+    assert 'lotus-gilt.svg' in css
+    assert 'background:var(--an-owner-foot) center bottom' in css
+    assert css.count("{")==css.count("}")

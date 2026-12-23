@@ -65,3 +65,8 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 
 ## Fixed malformed owner-native stylesheet parser block
 - Closed the `.mh-owner-home` selector's previously missing `}` after `container-type:inline-size`; the malformed block was swallowing subsequent CSS rules, including important visual geometry. Preserved exact numerical tokens and native event handlers.
+
+## Correct owner-approved native home hierarchy using existing metallic and theme tokens
+- Added the exact approved welcome subtitle, Daily Check-Off and Achievement Center supporting descriptions. No sample affirmation or streak inserted; both remain dynamic.
+- Replaced flat/competing single-line home styles at their original selectors with gilded capsule navigation, prominent welcome proportions, ornamented gradient divider, conjoined Daily Check-In and medallion streak, luminous gold affirmation, metallic cartouches, description-bearing daily cards, responsive four My Tools slots with full-length Change controls, and existing theme-specific footer artwork.
+- Source-retired redundant later native-home overrides. No standalone CSS overlay file, new artwork, backend logic, API action, or functional JS event handler introduced.
