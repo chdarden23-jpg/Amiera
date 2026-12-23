@@ -51,30 +51,31 @@ def _patch(name,box):
     return f'<span class="oh-patch" data-patch="{name}" aria-hidden="true" style="{_rect(box)}"></span>'
 
 def _markup(affirmation,streak):
+    # Real anchors and current live fields, not flattened sample data.
+    # All visible copy is from the four owner-supplied reference images.
     slots = []
-    for n,box in enumerate(SLOTS,1):
-        slots.append(f'<div class="oh-slot" data-slot="{n-1}" style="{_rect(box)}">'
+    for n in range(1,5):
+        slots.append(f'<div class="oh-slot" data-slot="{n-1}">'
                      f'<button type="button" class="oh-slot-main" aria-label="Choose favorite tool {n}"></button>'
-                     f'<button type="button" class="oh-slot-edit" aria-label="Change favorite tool {n}" hidden>Change</button></div>')
-    # The fallback directory is a dialog on this page, not another website
-    # page; the owner will supply the permanent All Tools screen separately.
+                     f'<button type="button" class="oh-slot-edit" aria-label="Change favorite tool {n}" hidden>Change ›</button></div>')
     return (
-      '<div class="mh-owner-home" data-member-home-champagne="20261217" '+MARKER+'>'
-      '<h1 style="grid-column:1/-1">ANEIRA</h1>'
-      + _link('My Account','/my-account',(641,39,852,113))
-      + _link('Daily Check-In','/dashboard/daily-check-in',(29,365,840,527))
-      + _patch('streak',(668,382,722,438))
-      + f'<div class="oh-streak" style="{_rect((641,380,748,438))}">{streak}</div>'
-      + _patch('affirmation',(74,644,807,700))
-      + f'<div class="oh-affirmation-heading-surface" aria-hidden="true" style="{_rect((118,562,749,654))}"></div>'
-      + f'<div class="oh-affirmation-label" style="{_rect((178,567,686,598))}">Your Daily Affirmation</div>'
-      + f'<div class="oh-affirmation" style="{_rect((63,599,810,708))}">{affirmation}</div>'
-      + _link('Daily Check-Off','/daily-routines',(35,849,421,984))
-      + _link('Achievement Center','/achievement-center',(443,850,831,984))
-      + ''.join(slots)
-      + ''.join(f'<span class="oh-favorite-mask" data-patch="slot-{n}" hidden style="{_rect((cx-25,1140,cx+26,1188))}"></span>' for n,cx in enumerate((138,334,531,727),1))
-      + f'<button class="oh-hit oh-all" aria-label="All Tools" style="{_rect((157,1280,703,1377))}" type="button">All Tools</button>'
-      + '</div>')
+      '<div class="mh-owner-home" data-member-home-champagne="20261217" data-approved-native-home="1" '+MARKER+'>'
+      '<header class="oh-approved-nav"><a class="oh-brand" href="/dashboard/">ANEIRA™</a>'
+      '<a href="/dashboard/">Home</a><a href="/dashboard/all-tools">All Tools</a><a href="/my-account">My Account</a></header>'
+      '<section class="oh-approved-welcome"><h1>Welcome Back</h1><p>Your Daily Toolkit for Clarity, Focus &amp; Progress</p><div class="oh-gold-rule" aria-hidden="true"></div></section>'
+      '<section class="oh-approved-checkin"><a class="oh-checkin-title" href="/dashboard/daily-check-in">Daily<br>Check-In</a>'
+      '<a class="oh-checkin-action" href="/dashboard/daily-check-in">Check In Now ›</a>'
+      '<div class="oh-streak">'+streak+'<span>Day<br>Streak</span></div></section>'
+      '<section class="oh-approved-affirmation"><div class="oh-affirmation-label">Your Daily Affirmation</div>'
+      '<div class="oh-affirmation">'+affirmation+'</div></section>'
+      '<section class="oh-approved-daily"><h2 class="oh-section-label"><span>Daily Tools</span></h2><div class="oh-daily-grid">'
+      '<a href="/daily-routines"><strong>Daily Check-Off</strong><small>Stay on track and build momentum.</small></a>'
+      '<a href="/achievement-center"><strong>Achievement Center</strong><small>Set goals, take action and measure progress.</small></a></div></section>'
+      '<section class="oh-approved-my"><h2 class="oh-section-label"><span>My Tools</span></h2><div class="oh-my-grid">'
+      + ''.join(slots) + '</div></section>'
+      '<button class="oh-approved-all oh-all" aria-label="All Tools" type="button">All Tools ›</button>'
+      '<div class="oh-approved-footer" aria-hidden="true"></div></div>')
+
 
 class ShortcutInput(BaseModel):
     slots: list[str | None] = Field(min_length=4,max_length=4)
@@ -133,8 +134,9 @@ def install_owner_home(runtime, root):
     @app.get('/api/private-dashboard/home-shortcuts')
     def get_shortcuts(request:Request):
         uid=member(request)
-        saved=storage.load(uid,KIND,KEY) or {}
-        return {'slots':clean_slots(saved.get('slots')),'tools':[
+        saved=storage.load(uid,KIND,KEY)
+        defaults=['build-strategy','sleep','guided','hypnosis']
+        return {'slots':clean_slots(saved.get('slots') if saved is not None else defaults),'tools':[
             {'id':k,'title':v[0],'url':v[1]} for k,v in TOOLS.items()]}
     @app.put('/api/private-dashboard/home-shortcuts')
     def put_shortcuts(payload:ShortcutInput,request:Request):
