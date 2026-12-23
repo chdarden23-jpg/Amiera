@@ -9,7 +9,7 @@
  function render(){
    home.querySelectorAll('[data-slot]').forEach((box,i)=>{
      const b=box.querySelector('.oh-slot-main'),edit=box.querySelector('.oh-slot-edit'),mask=home.querySelector('[data-patch="slot-'+(i+1)+'"]'),t=tool(slots[i]);
-     b.textContent=t?t.title.replace('Soundscapes','Sound\u00adscapes').replace('Hypnosis','Hypno\u00adsis'):'Choose favorite tool';
+     b.textContent=t?t.title:'Choose favorite tool';
      b.setAttribute('aria-label',t?t.title:'Choose favorite tool '+(i+1));
      b.toggleAttribute('data-filled',!!t);edit.hidden=false;if(mask)mask.hidden=!t;
    });

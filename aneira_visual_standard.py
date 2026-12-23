@@ -8,10 +8,10 @@ import json
 from pathlib import Path
 
 THEMES = {
-    'amethyst': dict(reserved='#76368A', core='#200D21 #2D1133 #36163D #45174C #52155C #76368A #B463D0 #F3B4CF'.split(), ink='#36112F', muted='#5A364D', edge='#FAECDF', accent='#45174C #36163D #2D1133 #36163D #45174C'.split(), action='#76368A #52155C #45174C #36163D #2D1133 #200D21'.split()),
-    'botanical': dict(reserved='#65B79A', core='#081F18 #102D23 #153D2E #1C503C #21674F #328568 #65B79A #B8D7C7'.split(), ink='#153D2E', muted='#405A4C', edge='#FAECDF', accent='#1C503C #153D2E #102D23 #153D2E #1C503C'.split(), action='#328568 #21674F #1C503C #153D2E #102D23 #081F18'.split()),
-    'burgundy': dict(reserved='#9B1537', core='#380410 #490615 #710B27 #880E30 #9B1537 #780B27 #B82548 #EFB8B4'.split(), ink='#651024', muted='#793C45', edge='#FAECDF', accent='#A71B3D #720921 #470415'.split(), action='#A81B40 #790923 #4B0416'.split(), additional='#8B1030 #67071E #3B0312'.split()),
-    'charcoal': dict(reserved='#696970', core='#141416 #242427 #343438 #414145 #515157 #696970 #3D3D42 #D3CECA'.split(), ink='#29282A', muted='#565254', edge='#FAECDF', accent='#646369 #38383C #1C1C1F'.split(), action='#64646A #3B3B40 #202023'.split(), additional='#555459 #333337 #171719'.split()),
+    'amethyst': dict(reserved='#36163D', environment='#36163D #45174C #52155C #76368A'.split(), core='#200D21 #2D1133 #36163D #45174C #52155C #76368A #B463D0 #F3B4CF'.split(), ink='#36112F', muted='#5A364D', edge='#FAECDF', accent='#45174C #36163D #2D1133 #36163D #45174C'.split(), action='#76368A #52155C #45174C #36163D #2D1133 #200D21'.split()),
+    'botanical': dict(reserved='#153D2E', environment='#153D2E #1C503C #21674F #328568'.split(), core='#081F18 #102D23 #153D2E #1C503C #21674F #328568 #65B79A #B8D7C7'.split(), ink='#153D2E', muted='#405A4C', edge='#FAECDF', accent='#1C503C #153D2E #102D23 #153D2E #1C503C'.split(), action='#328568 #21674F #1C503C #153D2E #102D23 #081F18'.split()),
+    'burgundy': dict(reserved='#780B27', environment='#780B27 #880E30 #9B1537 #A71B3D'.split(), core='#380410 #490615 #710B27 #880E30 #9B1537 #780B27 #B82548 #EFB8B4'.split(), ink='#651024', muted='#793C45', edge='#FAECDF', accent='#A71B3D #720921 #470415'.split(), action='#A81B40 #790923 #4B0416'.split(), additional='#8B1030 #67071E #3B0312'.split()),
+    'charcoal': dict(reserved='#343438', environment='#343438 #414145 #515157 #646369'.split(), core='#141416 #242427 #343438 #414145 #515157 #696970 #3D3D42 #D3CECA'.split(), ink='#29282A', muted='#565254', edge='#FAECDF', accent='#646369 #38383C #1C1C1F'.split(), action='#64646A #3B3B40 #202023'.split(), additional='#555459 #333337 #171719'.split()),
 }
 METAL = '#68401D #B68A48 #FFF4D2 #D8B16A #91612E #FFE6B0 #B68A48 #FFF4D2 #91612E'.split()
 NEUTRAL = '#FCEBE4 #FAECDF #F5E2CF #F5F3EE'.split()
@@ -24,7 +24,7 @@ HOME_ORNAMENTS = (
     'flower-left','flower-right','welcome-divider','footer-flower','footer-left','footer-right',
     'streak-ornament','affirmation-left','affirmation-right','affirmation-landscape',
     'daily-landscape','achievement-landscape','favorite-landscape','favorite-landscape-2',
-    'favorite-landscape-3','favorite-landscape-4',
+    'favorite-landscape-3','favorite-landscape-4','footer-center','affirmation-gem','wordmark-flourish',
 )
 HOME_ORNAMENT_ROOT = '/static/member-home/owner-home/ornaments'
 VIEWPORT_REGION_POLICY = {'alignment':'equal-reserves','functional':'intrinsic-content','minimum':'maximum-device-safe-inset-or-outer-margin'}
@@ -45,6 +45,20 @@ def build_css():
   --an-canvas: radial-gradient(ellipse at 50% 28%,#F5F3EE 0%,#FAECDF 45%,#FCEBE4 72%,#F5E2CF 100%);
   --an-paper: var(--an-ivory);
   --an-affirm-paper: radial-gradient(ellipse at 50% 45%,#FFF4D2 0%,#FAECDF 39%,#FFE6B0 70%,#D8B16A 96%);
+  /* Master material recipes, shared by all four palettes. The homepage is
+     the only consumer of this approval candidate; other pages retain their
+     current visual contract until the owner approves the final material. */
+  --an-master-metal: radial-gradient(ellipse at 30% 0%,#FFF4D2 0%,transparent 28%) border-box,radial-gradient(ellipse at 72% 100%,#FFE6B0 0%,transparent 28%) border-box,linear-gradient(135deg,#68401D 0%,#B68A48 12.5%,#FFF4D2 25%,#D8B16A 37.5%,#91612E 50%,#FFE6B0 62.5%,#B68A48 75%,#FFF4D2 87.5%,#91612E 100%);
+  --an-master-rail: linear-gradient(180deg,#68401D 0%,#FFF4D2 24%,#B68A48 48%,#FFE6B0 68%,#91612E 100%);
+  --an-master-surface: radial-gradient(ellipse at 50% 41%,#F5F3EE 0%,#FAECDF 46%,#FCEBE4 71%,#F5E2CF 94%,#EEC5A0 111%);
+  --an-master-canvas: radial-gradient(ellipse at 50% 46%,#F5F3EE 3%,#FAECDF 46%,#FCEBE4 75%,#F5E2CF 100%);
+  --an-master-affirm: radial-gradient(ellipse at 50% 46%,#FFF4D2 0%,#F5F3EE 25%,#FAECDF 50%,#F5E2CF 76%,#EEC5A0 100%);
+  --an-master-gold-control: radial-gradient(ellipse at 46% 14%,#FFF4D2 0%,#FAECDF 24%,#FFE6B0 54%,#D8B16A 80%,#B68A48 100%);
+  --an-master-frame-shadow: inset 0 0 0 .65px #FFF4D2,inset 0 1.5px 2px #EEC5A0,inset 0 -1.5px 2.5px rgb(177 138 111 / .52),0 1px 1.5px rgb(104 64 29 / .40),0 3px 5px rgb(104 64 29 / .19);
+  --an-master-enamel-shadow: inset 0 0 0 .65px #FFF4D2,inset 0 1.5px 2px rgb(255 244 210 / .56),inset 0 -2px 3px rgb(104 64 29 / .30),0 1px 2px rgb(104 64 29 / .42),0 3px 5px rgb(104 64 29 / .18);
+  --an-master-enamel: radial-gradient(ellipse at 28% -35%,var(--an-env-highlight) 0%,transparent 64%) padding-box,radial-gradient(ellipse at 74% 122%,var(--an-env-primary) 0%,transparent 65%) padding-box,linear-gradient(180deg,var(--an-env-support) 0%,var(--an-core-3) 24%,var(--an-core-1) 54%,var(--an-core-2) 78%,var(--an-env-outer) 100%);
+  --an-master-environment: radial-gradient(ellipse at 50% 50%,var(--an-env-highlight) 0%,var(--an-env-primary) 38%,var(--an-env-support) 72%,var(--an-env-outer) 100%);
+  --an-master-contact: 0 -3px 12px rgb(104 64 29 / .22),0 4px 12px rgb(104 64 29 / .28);
   --an-highlight: {GOLD[0]};
   --an-gold: #B68A48;
   --an-display: "Playfair Display", Georgia, serif;
@@ -60,7 +74,7 @@ def build_css():
   color-scheme: light;
 }}''']
     for name, t in THEMES.items():
-        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'reserved-color':t['reserved'],'soft':t['core'][-1],'brand':'var(--an-enamel)','cta':'var(--an-enamel)'}
+        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, **{f'env-{k}': v for k,v in zip(('outer','support','primary','highlight'),t['environment'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'reserved-color':t['reserved'],'soft':t['core'][-1],'brand':'var(--an-enamel)','cta':'var(--an-enamel)'}
         for ornament in HOME_ORNAMENTS:
             folder = 'burgundy' if ornament in ('affirmation-left','affirmation-right') else name
             props[f'home-{ornament}'] = f'url("{HOME_ORNAMENT_ROOT}/{folder}/{ornament}.webp")'
