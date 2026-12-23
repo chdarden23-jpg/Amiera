@@ -17,7 +17,7 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 from aneira_authorized_palette import EDGE_COLORS as THEME_EDGE_COLORS
 THEMES = frozenset(THEME_EDGE_COLORS)
-PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-native-player-controls"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-native-player-controls">'
+PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/public-brand-master.css?v=20261223-restored"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/public-brand-integration.css?v=20261223-restored">'
 LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-native-player-controls"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-native-player-controls"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/royal_luxury_finish.css?v=20261223-authorized-palettes"><script defer src="/static/luxury/universal.js?v=20261223-native-player-controls"></script>'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
@@ -177,7 +177,7 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
         "/static/org_v2.html", "/static/org_enroll_v2.html", "/static/org_admin_v2.html")
     if fixed_login or fixed_org:
         mode = "public"
-    chosen = "amethyst" if fixed_login or fixed_org else theme
+    chosen = "amethyst" if mode == "public" else theme
     tag = re.sub(rb'\sdata-an-(?:family|member)="[^"]*"', b"", THEME_ATTR.sub(b"", match.group()), flags=re.I)
     if b"data-aneira-luxury=" not in tag.lower():
         tag = tag[:-1] + b' data-aneira-luxury="standard">'
@@ -218,10 +218,9 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
         presentation_link = presentation_link.replace(b"universal.js?v=20261223-native-player-controls",b"universal.js?v=20261223-owner-viewport").replace(b"universal.js?v=20261223-owner-checkin",b"universal.js?v=20261223-owner-viewport")
     if family:
         tag = tag[:-1] + f' data-an-family="{family}" data-an-member="{int(authenticated)}">'.encode("ascii")
-    # Scope staged reference tokens to signed-in internal consumer pages only.
+    # Owner references apply to authenticated consumer presentation only.
     if authenticated and mode != "public" and not prefix(clean, ("/eap", "/member-sign-in", "/member-signin", "/admin")) and clean not in ("/static/admin.html",):
         tag = tag[:-1] + b' data-owner-four-originals="20261223">'
-        # The owner stylesheet must follow the neutral structural adapter.
     body = body[:match.start()] + tag + body[match.end():]
     # Browser-managed safe areas for owner-selected artwork; no extra insets. Existing
     # viewport directives (including accessibility/zoom settings) are retained.
@@ -289,10 +288,12 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
                     + body[implicit_head_end:])
     return body
 
-def plain_presentation(body: bytes) -> bytes:
-    """Apply owner-directed neutral presentation without changing API responses."""
+def plain_presentation(body: bytes, path: str = "") -> bytes:
+    """Neutral member presentation only. Public brand surfaces are excluded."""
     root = HTML.search(body)
-    if not root or b'data-an-plain=' in root.group():
+    if path and (page_mode(path, body) == "public" or path.rstrip("/") in ("/static/org_v2.html", "/static/org_admin_v2.html", "/static/org_enroll_v2.html")):
+        return body
+    if not root or b'data-an-plain=' in root.group() or b'data-owner-public-home=' in root.group() or b'data-aneira-mode="public"' in root.group():
         return body
     tag = root.group()[:-1] + b' data-an-plain="1">'
     body = body[:root.start()] + tag + body[root.end():]
@@ -362,7 +363,7 @@ class LuxuryHTMLMiddleware:
                         theme = await run_in_threadpool(load_global_theme, self.storage, user)
             except Exception:
                 LOG.warning("Global appearance could not be loaded; using default")
-            body = plain_presentation(decorate_html(original, path, theme, authenticated))
+            body = plain_presentation(decorate_html(original, path, theme, authenticated), path)
             if body != original:
                 headers = [(k,v) for k,v in pending["headers"] if k.lower() not in (b"content-length",b"etag",b"last-modified",b"cache-control")]
                 headers.extend([(b"content-length",str(len(body)).encode()),(b"cache-control",b"private, no-store")])
@@ -424,7 +425,7 @@ def _correct_amethyst_frame(source, destination):
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js","plain.css","plain.js","owner-four-originals.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js","plain.css","plain.js","public-brand-master.css","public-brand-integration.css","owner-four-originals.css"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     # Lossless transport of owner-approved graphical assets. Their source
