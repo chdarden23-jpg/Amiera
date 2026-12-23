@@ -118,3 +118,42 @@
 /* No selectors address #an-universal-header, #an-universal-footer,
    protected hub family, public homepage, user-generated media stages,
    fullscreen breathing orb or audio controls. */
+
+/* Owner-reference finishing layer: source SVG contains only specular satin
+   wave and gold reflectance. All live textual labels and navigation remain
+   DOM-owned, accessible, and unchanged. Card dimensions are untouched. */
+@media screen {
+ html[data-an-ready="1"]:not([data-aneira-mode="public"]):not([data-aneira-mode="specialized"]):not([data-aneira-mode="immersive"]) :is(
+   #home.ac-v2 .ac-card,
+   .ar-option,.ar-home,
+   .sm-hub-card,.sm-hub-option,
+   .lg-goal-card
+ ) {
+   background-image:url("/static/luxury/satin-gilt-wave.svg"),var(--an-feature)!important;
+   background-position:center center!important;
+   background-size:100% 100%!important;
+   background-repeat:no-repeat!important;
+   box-shadow:
+     inset 0 1px 0 #fff7cfcc,
+     inset 0 0 0 1px #d79d54bb,
+     inset 0 -2px 0 #693e2bc7,
+     0 0 0 1px #86542d,
+     0 0 0 2px #f2c97f,
+     0 4px 8px #190e236e,
+     0 12px 22px #1c102340,
+     0 19px 26px #21122420!important;
+ }
+ html[data-an-ready="1"]:not([data-aneira-mode="public"]):not([data-aneira-mode="specialized"]):not([data-aneira-mode="immersive"]) .mh-exact-home nav#tools [data-home-tool]:not([data-home-tool="grief"]):not([data-home-tool="dv"])::before {
+   background-image:url("/static/luxury/satin-gilt-wave.svg"),var(--an-feature)!important;
+   background-position:center center!important;
+   background-size:100% 100%!important;
+   background-repeat:no-repeat!important;
+   box-shadow:
+     inset 0 1px 0 #fff5b0b0,
+     inset 0 -2px 0 #4e2c29b3,
+     0 0 0 1px #86542d,
+     0 0 0 2px #e8bd76,
+     0 4px 9px #1a101b56,
+     0 10px 19px #1b131b40!important;
+ }
+}
