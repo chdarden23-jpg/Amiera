@@ -235,7 +235,7 @@ html[data-an-ready="1"][data-an-family=sessions] body[data-sessions-master=grati
 html[data-an-ready="1"][data-an-family=sleep] #sleepSuiteRoot:not(.ss-fullscreen){
  height:var(--an-work-height)!important;min-height:0!important;max-height:var(--an-work-height)!important;
 }
-html[data-an-ready="1"][data-an-family=sleep] .ss-topbar{justify-content:flex-end!important;background:transparent!important;border:none!important;box-shadow:none!important}
+
 html[data-an-ready="1"][data-an-family=sleep] .ss-sheet{max-height:var(--an-work-height)!important}
 html[data-an-ready="1"][data-an-family=breathing] #bbShell{height:auto!important;min-height:0!important;max-height:var(--an-work-height)!important}
 html[data-an-ready="1"][data-an-family=breathing] .bb-topbar{min-height:0!important;padding:0 8px!important}

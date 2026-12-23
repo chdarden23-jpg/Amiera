@@ -129,10 +129,9 @@ body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage,.briefing-instru
 body:has(#panel-shuffle) #briefing .notice-row strong {font-size:clamp(19px,4.2vw,24px)}
 body:has(#panel-shuffle) #briefing .briefing-instruction {line-height:1.45}
 body:has(#panel-shuffle) #panel-shuffle .shuffle-command {
-  color:#ffe6b4; font-family:var(--rumination-serif); font-size:clamp(20px,4.7vw,26px);
-  line-height:1.22; padding:9px 13px; border-block:1px solid #c5a05955;
-  background:radial-gradient(ellipse at 50% 0,#c5a05916,transparent 80%);
-  text-shadow:none;
+  font:600 16px/1.3 system-ui,sans-serif;
+  padding:0;margin:4px 0;border:0;background:none;box-shadow:none;text-shadow:none;
+
 }
 body:has(#panel-shuffle) #panel-shuffle .vault-controls {
   padding:clamp(10px,2.7vw,19px); box-sizing:border-box; max-width:100%;
@@ -475,10 +474,15 @@ def install(extraction):
 const briefing=$('briefing'), shuffle=$('protocolOpen'), panel=$('panel-shuffle');
 const hubNav=shuffle.closest('.rumination-tool-nav');
 const hubHero=document.querySelector('main>.hero');
+const hubOnly=[hubHero,hubNav].filter(Boolean);
+const hubPositions=hubOnly.map(el=>({el,marker:document.createComment('rumination hub only')}));
+for(const {el,marker} of hubPositions)el.before(marker);
 function syncShuffleWorkspace(){
  const active=!panel.hidden;
- if(hubNav){if(hubNav.hidden!==active)hubNav.hidden=active;hubNav.inert=active;}
- if(hubHero){if(hubHero.hidden!==active)hubHero.hidden=active;hubHero.inert=active;}
+ for(const {el,marker} of hubPositions){
+   if(active){if(el.isConnected)el.remove();}
+   else if(!el.isConnected){el.hidden=false;el.inert=false;marker.after(el);}
+ }
 }
 syncShuffleWorkspace();
 new MutationObserver(syncShuffleWorkspace).observe(panel,{attributes:true,attributeFilter:['hidden']});

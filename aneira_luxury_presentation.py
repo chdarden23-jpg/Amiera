@@ -17,8 +17,8 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 from aneira_authorized_palette import EDGE_COLORS as THEME_EDGE_COLORS
 THEMES = frozenset(THEME_EDGE_COLORS)
-PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-chrome-clean"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-chrome-clean">'
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-chrome-clean"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-chrome-clean"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/royal_luxury_finish.css?v=20261223-authorized-palettes"><script defer src="/static/luxury/universal.js?v=20261223-chrome-clean"></script>'
+PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-native-player-controls"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-native-player-controls">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-native-player-controls"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-native-player-controls"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/royal_luxury_finish.css?v=20261223-authorized-palettes"><script defer src="/static/luxury/universal.js?v=20261223-native-player-controls"></script>'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -197,7 +197,7 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     if owner_home:
         presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-authorized-palettes"><script defer src="/static/member-home/owner-home/home.js?v=20261223-authorized-palettes"></script>'
     if family=="checkin" and b'data-owner-checkin="20261223"' in body:
-        presentation_link = presentation_link.replace(b"universal.js?v=20261223-chrome-clean",b"universal.js?v=20261223-owner-checkin")
+        presentation_link = presentation_link.replace(b"universal.js?v=20261223-native-player-controls",b"universal.js?v=20261223-owner-checkin")
         presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-authorized-palettes">'
     owner_frame = ((family=="all-tools" and b'data-owner-tools="20261223"' in body) or
                    (family=="checkin" and b'data-owner-checkin="20261223"' in body))
@@ -215,7 +215,7 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
         tag = tag[:-1] + b' data-owner-viewport="1">'
         presentation_link += b'<link rel="stylesheet" href="/static/owner-tools/frame-mobile.css?v=20261223-responsive-viewport2">'
     if owner_frame:
-        presentation_link = presentation_link.replace(b"universal.js?v=20261223-chrome-clean",b"universal.js?v=20261223-owner-viewport").replace(b"universal.js?v=20261223-owner-checkin",b"universal.js?v=20261223-owner-viewport")
+        presentation_link = presentation_link.replace(b"universal.js?v=20261223-native-player-controls",b"universal.js?v=20261223-owner-viewport").replace(b"universal.js?v=20261223-owner-checkin",b"universal.js?v=20261223-owner-viewport")
     if family:
         tag = tag[:-1] + f' data-an-family="{family}" data-an-member="{int(authenticated)}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
@@ -292,7 +292,7 @@ def plain_presentation(body: bytes) -> bytes:
         return body
     tag = root.group()[:-1] + b' data-an-plain="1">'
     body = body[:root.start()] + tag + body[root.end():]
-    links = b'<link rel="stylesheet" href="/static/luxury/plain.css?v=20261223-chrome-clean"><script defer src="/static/luxury/plain.js?v=20261223-1"></script>'
+    links = b'<link rel="stylesheet" href="/static/luxury/plain.css?v=20261223-native-player-controls"><script defer src="/static/luxury/plain.js?v=20261223-1"></script>'
     end = HEAD.search(body)
     if end:
         return body[:end.start()] + links + body[end.start():]

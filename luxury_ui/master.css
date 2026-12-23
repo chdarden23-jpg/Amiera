@@ -747,13 +747,8 @@ html[data-aneira-theme] body:has(#panel-shuffle) #briefing .gold-button{
  background:var(--an-metal)!important;color:var(--an-ink)!important;
 }
 
-html[data-aneira-theme] .ss-chrome :is(header,.topbar) :is(a,button){
- font-family:var(--an-ui)!important;background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
- border:1px solid transparent!important;color:var(--an-ivory)!important;
-}
-html[data-aneira-theme] .ss-chrome :is(header,.topbar) :is(.brand,.wordmark){
- font-family:var(--an-display)!important;color:var(--an-highlight)!important;
-}
+
+
 html[data-aneira-theme] body.breathing-hub .bb-topbar{
  background:var(--an-header-surface)!important;border-color:var(--an-champagne)!important;
 }

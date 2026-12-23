@@ -479,7 +479,7 @@
  html[data-an-ready="1"][data-an-family="rumination"] .rumination-tool-nav {
    display:grid!important;
    grid-template-columns:minmax(0,1fr)!important;
-   grid-auto-rows:minmax(112px,16vh)!important;
+   grid-auto-rows:auto!important;
    gap:12px!important;
    width:min(100%,360px)!important;
    padding:0!important;
@@ -490,7 +490,7 @@
  }
  html[data-an-ready="1"][data-an-family="rumination"] .rumination-tool-nav :is(a,button){
    grid-column:1/-1!important;
-   min-height:clamp(112px,16vh,148px)!important;
+   min-height:44px!important;
    border-radius:16px!important;
    border:2px solid #e7b969!important;
    font-size:clamp(18px,5vw,23px)!important;

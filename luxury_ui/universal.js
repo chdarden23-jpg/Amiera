@@ -42,7 +42,7 @@
     acoustic: [".hyp-chrome", ".hyp-back", ".hyp-footer"],
     reality: ["body > .topbar", ".rumination-reality-label", ".rumination-reality-context .rumination-tool-nav a[aria-current=page]"],
     breathing: [".bb-topbar .bb-nav-link--right"],
-    sleep: [".ss-topbar > a.ss-nav", ".ss-topbar .ss-wordmark"],
+    sleep: [".ss-player-actions > a.ss-nav"],
     emotions: [".site > .masthead .brand", ".site > .masthead nav a[href='/dashboard/']", ".site > .masthead nav a[href='/']", ".site > .masthead nav a[aria-current=page]", ".site>footer>strong", ".site>footer>a[href='../education/']"],
     assessment: [".layout > header .brand", ".layout > header nav a[href='/assessments/']", ".layout > header nav a[href='/dashboard/']", ".layout > header nav a[href='/education/']", ".layout > header nav a[href='/emotions/']"],
     atelier: [".masthead .brand", ".masthead nav a[href='/dashboard/']"],
@@ -72,7 +72,6 @@
   // These are the dedicated legacy navigation rows encountered in the
   // destination inventory, not arbitrary containers or tool controls.
   const navRows={
-    sleep:[".ss-topbar"],
     "dv-home":[".site-header .hub-nav"],
     reader:[".app-header .header-actions"],
     assessments:[".shell > header.bar nav"],
@@ -131,7 +130,7 @@
   // Only inventoried rows are eligible; functional controls are never retired.
   function stripRedundantChrome(){
     if(family==="sleep"){
-      const row=document.querySelector(".ss-topbar");
+      const row=document.querySelector(".ss-player-actions");
       const expand=document.getElementById("sleepFullscreenBtn");
       if(row&&expand&&row.contains(expand)){
         row.dataset.anControlOnly="1";
@@ -166,7 +165,7 @@
     if (family === "achievement") return ["Achievement Center","/achievement-center"];
     if (family === "patterns") return ["Daily Check-In","/dashboard/daily-check-in"];
     if (["reality","acoustic"].includes(family)) return ["Rumination Hub","/rumination-hub"];
-    if (family==="rumination" && (document.querySelector("#panel-shuffle:not([hidden])") || document.querySelector("#briefing:not([hidden])"))) return ["Rumination Hub","/rumination-hub"];
+    if (family==="rumination" && (document.querySelector("#panel-shuffle:not([hidden])") || document.querySelector("#briefing[open]"))) return ["Rumination Hub","/rumination-hub"];
     if (family==="grief" && (new URLSearchParams(location.search).has("tab") || document.getElementById("gh-approved-home")?.hidden)) return ["Grief Hub","/grief-hub/"];
     if (family==="sessions") {
       if (viaDV) return ["Domestic Violence Hub","/dv-hub/"];
