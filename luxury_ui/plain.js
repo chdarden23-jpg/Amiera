@@ -9,7 +9,7 @@ function label(el){
 }
 function run(){
  document.querySelectorAll('button,a[href],[role=button]').forEach(label);
- const chrome=document.querySelector('meta[name=theme-color]');if(chrome)chrome.content='#ffffff';
+ const chrome=document.querySelector('meta[name=theme-color]');if(chrome&&!root.hasAttribute('data-owner-four-originals'))chrome.content='#ffffff';
 }
 run();
 new MutationObserver(records=>{for(const r of records){if(r.type==='characterData'){const e=r.target.parentElement?.closest('button,a[href],[role=button]');if(e){if(e.textContent.trim())e.removeAttribute('data-an-plain-label');else label(e)}}else for(const n of r.addedNodes)if(n.nodeType===1){if(n.matches('button,a[href],[role=button]'))label(n);n.querySelectorAll('button,a[href],[role=button]').forEach(label)}}}).observe(document.body,{childList:true,subtree:true,characterData:true});
