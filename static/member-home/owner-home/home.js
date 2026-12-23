@@ -3,7 +3,7 @@
  const home=document.querySelector('.mh-owner-home');
  if(!home || document.documentElement.hasAttribute('data-aneira-account-view'))return;
  const html=document.documentElement, root='/static/member-home/owner-home/';
- const theme=['amethyst','botanical','charcoal'].includes(html.dataset.aneiraTheme)?html.dataset.aneiraTheme:'botanical';
+ const theme=['amethyst','botanical','charcoal','burgundy'].includes(html.dataset.aneiraTheme)?html.dataset.aneiraTheme:'botanical';
  home.querySelector('.oh-art').src=root+theme+'.jpg';
  for(const el of home.querySelectorAll('[data-patch]')) el.style.backgroundImage='url("'+root+theme+'-'+el.dataset.patch+'.png")';
  const affirmation=home.querySelector('#am-affirmation');

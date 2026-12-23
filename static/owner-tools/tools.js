@@ -1,7 +1,7 @@
 (()=>{
  const html=document.documentElement,stage=document.querySelector('#ot-stage');
  if(!stage)return;
- const theme=['amethyst','botanical','charcoal'].includes(html.dataset.aneiraTheme)?html.dataset.aneiraTheme:'botanical';
+ const theme=['amethyst','botanical','charcoal','burgundy'].includes(html.dataset.aneiraTheme)?html.dataset.aneiraTheme:'botanical';
  stage.querySelector('img').src='/static/owner-tools/'+theme+'-all-tools.jpg';
  const raw=new URLSearchParams(location.search).get('slot');
  if(!/^[0-3]$/.test(raw??''))return;

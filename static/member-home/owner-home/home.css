@@ -3,11 +3,11 @@ html:has(.mh-owner-home):not([data-aneira-account-view]),
 html:has(.mh-owner-home):not([data-aneira-account-view]) body.aneira-member-home {
   margin:0!important;padding:0!important;width:100%!important;height:100%!important;
   max-width:none!important;min-height:0!important;overflow:hidden!important;
-  background:var(--oh-edge,#210b35)!important;color-scheme:dark!important;position:relative!important;
+  background:var(--oh-edge,#2D1133)!important;color-scheme:dark!important;position:relative!important;
 }
-html[data-aneira-theme=botanical]:has(.mh-owner-home){--oh-edge:#102d27;--oh-ink:#103c28}
-html[data-aneira-theme=charcoal]:has(.mh-owner-home){--oh-edge:#26262a;--oh-ink:#303039}
-html[data-aneira-theme=amethyst]:has(.mh-owner-home){--oh-edge:#210b35;--oh-ink:#380b40}
+
+
+
 html:has(.mh-owner-home):not([data-aneira-account-view]) .am-shell{
   position:static!important;width:100%!important;height:100%!important;
   max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;
@@ -38,7 +38,7 @@ html[data-aneira-account-view] .mh-owner-home{display:none!important}
   cursor:pointer;outline-offset:-2px;touch-action:manipulation;
 }
 .mh-owner-home :is(.oh-hit,.oh-slot-main,.oh-slot-edit):focus-visible {
-  outline:2px solid #ffe1a3!important;
+  outline:2px solid #FFE6B0!important;
 }
 .mh-owner-home .oh-hit{z-index:5}
 .mh-owner-home :is(.oh-patch,.oh-favorite-mask){pointer-events:none!important;z-index:1;background-size:100% 100%;background-repeat:no-repeat}
@@ -47,34 +47,34 @@ html[data-aneira-account-view] .mh-owner-home{display:none!important}
   display:flex!important;align-items:center;justify-content:center;pointer-events:none;z-index:2;overflow:hidden;
 }
 .mh-owner-home #am-checkin-streak-count{
-  color:var(--oh-ink,#380b40)!important;
+  color:var(--oh-ink,#36112F)!important;
   font:700 clamp(16px,5.8cqw,42px)/1 "Playfair Display",Georgia,serif!important;
   margin:0!important;padding:0!important;text-align:center;white-space:nowrap;
 }
 .mh-owner-home #am-affirmation{
   font:italic 500 clamp(10px,3.55cqw,25px)/1.13 "Playfair Display",Georgia,serif!important;
-  color:#fff7e9!important;text-shadow:0 1px 1px #280a28!important;
+  color:#FAECDF!important;text-shadow:0 1px 1px #200D21!important;
   text-align:center!important;text-wrap:balance;overflow-wrap:anywhere;margin:0!important;padding:0!important;
 }
 .mh-owner-home .oh-slot{z-index:4;display:flex!important;flex-direction:column;align-items:center;justify-content:center;}
-.mh-owner-home .oh-slot-main{width:100%!important;height:100%!important;color:#fff1c9!important;font:600 clamp(10px,2.65cqw,19px)/1.1 "Playfair Display",Georgia,serif!important;text-wrap:balance;overflow-wrap:anywhere}
+.mh-owner-home .oh-slot-main{width:100%!important;height:100%!important;color:#FFF4D2!important;font:600 clamp(10px,2.65cqw,19px)/1.1 "Playfair Display",Georgia,serif!important;text-wrap:balance;overflow-wrap:anywhere}
 .mh-owner-home .oh-slot-main[data-filled]{height:75%!important;padding:0 4px!important}
-.mh-owner-home .oh-slot-edit{height:25%!important;color:#ffe6a5!important;font:500 clamp(9px,2.05cqw,14px)/1 Inter,sans-serif!important;text-decoration:underline}
+.mh-owner-home .oh-slot-edit{height:25%!important;color:#FFE6B0!important;font:500 clamp(9px,2.05cqw,14px)/1 Inter,sans-serif!important;text-decoration:underline}
 .mh-owner-home .oh-slot-edit[hidden]{display:none!important}
-#oh-picker{max-width:min(92vw,480px)!important;max-height:88dvh!important;color:#fff2d5!important;
-  border:2px solid #e9c77d!important;border-radius:16px!important;background:linear-gradient(145deg,var(--oh-edge,#210b35),#201323)!important;
+#oh-picker{max-width:min(92vw,480px)!important;max-height:88dvh!important;color:#FFF4D2!important;
+  border:2px solid #D8B16A!important;border-radius:16px!important;background:linear-gradient(145deg,var(--oh-edge,#2D1133),#200D21)!important;
   padding:18px!important;margin:auto!important;overflow:auto!important;box-shadow:0 18px 70px #0009!important}
 #oh-picker::backdrop{background:#0009}
-#oh-picker h2{font:600 24px "Playfair Display",Georgia,serif;color:#ffe3a3}
+#oh-picker h2{font:600 24px "Playfair Display",Georgia,serif;color:#FFE6B0}
 #oh-picker .oh-options{display:grid;gap:8px}
-#oh-picker :is(button,a){display:block;min-height:44px;padding:9px 12px;color:#fff3d5!important;background:#ffffff12!important;border:1px solid #d7b66d!important;border-radius:8px;font:500 15px Inter,sans-serif;text-align:center;text-decoration:none}
+#oh-picker :is(button,a){display:block;min-height:44px;padding:9px 12px;color:#FFF4D2!important;background:#ffffff12!important;border:1px solid #D8B16A!important;border-radius:8px;font:500 15px Inter,sans-serif;text-align:center;text-decoration:none}
 #oh-picker .oh-close{margin-top:14px;width:100%}
-#oh-picker .oh-status{color:#ffe9b6;min-height:1em}
+#oh-picker .oh-status{color:#FFE6B0;min-height:1em}
 /* Only the affirmation lettering hierarchy is changed; original panel,
    corner flourishes, bottom ribbons, and the entire master remain intact. */
-html:has(.mh-owner-home){--oh-affirm-top:#35032e;--oh-affirm-mid:#4b0646;--oh-affirm-bottom:#560951;--oh-affirm-glow:#630f4b}
-html[data-aneira-theme=botanical]:has(.mh-owner-home){--oh-affirm-top:#0c3525;--oh-affirm-mid:#134d34;--oh-affirm-bottom:#17563b;--oh-affirm-glow:#1e6347}
-html[data-aneira-theme=charcoal]:has(.mh-owner-home){--oh-affirm-top:#303135;--oh-affirm-mid:#47484d;--oh-affirm-bottom:#4f5055;--oh-affirm-glow:#5b5b63}
+
+
+
 .mh-owner-home .oh-affirmation-heading-surface{
   position:absolute!important;z-index:1;pointer-events:none;
   background:radial-gradient(ellipse at 50% 0%,var(--oh-affirm-glow),transparent 58%),linear-gradient(180deg,var(--oh-affirm-top),var(--oh-affirm-mid) 56%,var(--oh-affirm-bottom))!important;
@@ -83,7 +83,7 @@ html[data-aneira-theme=charcoal]:has(.mh-owner-home){--oh-affirm-top:#303135;--o
 }
 .mh-owner-home .oh-affirmation-label{
   position:absolute!important;z-index:2;pointer-events:none;display:flex!important;align-items:center;justify-content:center;
-  color:#ffe4a1!important;text-shadow:0 1px 1px #0009!important;
+  color:#FFE6B0!important;text-shadow:0 1px 1px #0009!important;
   font:600 clamp(12px,3.1cqw,25px)/1 "Playfair Display",Georgia,serif!important;
   text-align:center;white-space:nowrap;
 }
@@ -97,6 +97,8 @@ html:has(.mh-owner-home) .mh-owner-home .oh-affirmation #am-affirmation {
   margin:0!important;padding:0!important;
   font-family:"Playfair Display",Georgia,serif!important;font-style:italic!important;font-weight:600!important;
   font-size:clamp(14px,4.7cqw,38px)!important;line-height:1.13!important;overflow:visible!important;
-  text-align:center!important;color:#fff7e9!important;-webkit-text-fill-color:#fff7e9!important;
-  text-shadow:0 1px 2px #280a28!important;overflow-wrap:anywhere;text-wrap:balance;
+  text-align:center!important;color:#FAECDF!important;-webkit-text-fill-color:#FAECDF!important;
+  text-shadow:0 1px 2px #200D21!important;overflow-wrap:anywhere;text-wrap:balance;
 }
+
+html[data-aneira-theme]:has(.mh-owner-home){--oh-edge:var(--an-outer-color);--oh-ink:var(--an-ink);--oh-affirm-top:var(--an-midnight);--oh-affirm-mid:var(--an-jade);--oh-affirm-bottom:var(--an-botanical);--oh-affirm-glow:var(--an-luminous)}
