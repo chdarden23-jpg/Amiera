@@ -477,8 +477,8 @@ const hubNav=shuffle.closest('.rumination-tool-nav');
 const hubHero=document.querySelector('main>.hero');
 function syncShuffleWorkspace(){
  const active=!panel.hidden;
- if(hubNav){hubNav.hidden=active;hubNav.inert=active;}
- if(hubHero){hubHero.hidden=active;hubHero.inert=active;}
+ if(hubNav){if(hubNav.hidden!==active)hubNav.hidden=active;hubNav.inert=active;}
+ if(hubHero){if(hubHero.hidden!==active)hubHero.hidden=active;hubHero.inert=active;}
 }
 syncShuffleWorkspace();
 new MutationObserver(syncShuffleWorkspace).observe(panel,{attributes:true,attributeFilter:['hidden']});

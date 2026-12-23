@@ -142,7 +142,9 @@
       if(panel){
         const active=!panel.hidden;
         document.querySelectorAll("main>.hero,.rumination-tool-nav").forEach(el=>{
-          el.hidden=active;el.inert=active;
+          if(el.hidden!==active)el.hidden=active;
+          if(el.inert!==active)el.inert=active;
+          if(active)removeFromLayout(el);else if(retiredDisplay.has(el))restoreLayout(el);
         });
       }
     }

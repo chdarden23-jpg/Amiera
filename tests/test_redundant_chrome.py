@@ -10,7 +10,7 @@ def test_sleep_header_not_repainted():
     assert 'sleepFullscreenBtn' in source and 'anControlOnly' in source
 def test_shuffle_hub_controls_are_inactive_in_exercise():
     src=(ROOT/"aneira_rumination_reality.py").read_text()
-    assert 'hubNav.hidden=active;hubNav.inert=active' in src
-    assert 'hubHero.hidden=active;hubHero.inert=active' in src
+    assert 'if(hubNav.hidden!==active)hubNav.hidden=active;hubNav.inert=active' in src
+    assert 'if(hubHero.hidden!==active)hubHero.hidden=active;hubHero.inert=active' in src
     assert 'prefetchObjects();' in src
     assert 'shuffle.addEventListener' in src

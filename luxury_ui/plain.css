@@ -89,3 +89,6 @@ html[data-an-plain][data-an-family=sleep] .ss-topbar[data-an-control-only]::befo
 html[data-an-plain][data-an-family=sleep] .ss-topbar[data-an-control-only]::after{content:none!important;display:none!important}
 html[data-an-plain][data-an-family=rumination] body:has(#panel-shuffle:not([hidden])) main>.hero,
 html[data-an-plain][data-an-family=rumination] body:has(#panel-shuffle:not([hidden])) .rumination-tool-nav{display:none!important}
+
+/* Preserve the functional blackout even in neutral presentation. */
+html[data-an-plain][data-an-family=sleep]:is(#an-reset-a,[data-an-plain]):is(#an-reset-b,[data-an-plain]):is(#an-reset-c,[data-an-plain]):is(#an-reset-d,[data-an-plain]) #sleepBlackoutWake:not([hidden]){background:#000!important;color:#000!important;border:0!important}
