@@ -1,15 +1,136 @@
+/* ANEIRA authorized palette source, 2026-12-23. */
+:root{
+ --an-metal:linear-gradient(128deg,#68401D,#B68A48,#FFF4D2,#D8B16A,#91612E,#FFE6B0,#B68A48,#FFF4D2,#91612E);
+ --an-gold-action:linear-gradient(160deg,#FFF4D2,#FFE6B0,#D8B16A,#B68A48,#EEC5A0);
+ --an-champagne:#FFE6B0;
+ --an-highlight:#FFF4D2;
+ --an-antique:#B68A48;
+ --an-gold:#D8B16A;
+ --an-border:#B18A6F;
+ --an-danger:#9B1537;
+ --an-shimmer:linear-gradient(110deg,transparent 15%,#FFF4D22B 44%,transparent 65%);
+ --an-gold-wave:radial-gradient(ellipse 125% 120% at 28% 145%,transparent 48%,#91612E 49%,#FFF4D2 50%,#D8B16A 51%,transparent 53%);
+ --an-header-surface:radial-gradient(ellipse at 50% -35%,#FFF4D23B,transparent 69%),var(--an-brand);
+ --an-footer-surface:radial-gradient(ellipse at 50% 105%,#FFF4D24A,transparent 66%),var(--an-brand);
+ --an-native-header:var(--an-gold-wave),var(--an-header-surface);
+ --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
+ --an-reference-champagne:var(--an-paper);
+ --an-reference-gold:var(--an-metal);
+ --an-reference-ink:var(--an-ink);
+ --an-reference-depth:var(--an-depth-color);
+ --an-reference-jewel:var(--an-brand);
+ --an-reference-bevel:var(--an-paper-shadow);
+ --an-luxe-satin:var(--an-paper);
+}
+:root,html[data-aneira-theme="botanical"],.an-theme-preview[data-theme="botanical"]{
+ --an-night:#081F18;
+ --an-midnight:#102D23;
+ --an-depth-color:#102D23;
+ --an-outer-color:#328568;
+ --an-forest:#153D2E;
+ --an-botanical:#1C503C;
+ --an-teal:#21674F;
+ --an-jade:#153D2E;
+ --an-luminous:#328568;
+ --an-seaglass:#B8D7C7;
+ --an-ink:#153D2E;
+ --an-muted:#405A4C;
+ --an-ivory:#FCEBE4;
+ --an-white:#FAECDF;
+ --an-mineral:#F5E2CF;
+ --an-brand:radial-gradient(ellipse at 78% 0%,#65B79A44,transparent 70%),linear-gradient(145deg,#081F18,#102D23,#1C503C,#153D2E,#081F18);
+ --an-feature:radial-gradient(ellipse at 28% 0%,#FFF4D222,transparent 70%),linear-gradient(150deg,#1C503C,#153D2E,#102D23,#153D2E,#1C503C);
+ --an-cta:linear-gradient(160deg,#328568,#21674F,#1C503C,#153D2E,#102D23,#081F18);
+ --an-canvas:linear-gradient(155deg,#F5F3EE,#FCEBE4,#FAECDF);
+ --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF,transparent 70%),linear-gradient(145deg,#FCEBE4,#FAECDF,#F5E2CF);
+ --an-dark-shadow:inset 0 1px 0 #FFF4D255,inset 0 -2px 3px #081F1888,0 3px 8px #081F1855,0 9px 18px #081F1833;
+ --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 1px #FFE6B055,0 3px 8px #68401D22,0 8px 16px #68401D22;
+}
+html[data-aneira-theme="amethyst"],.an-theme-preview[data-theme="amethyst"]{
+ --an-night:#200D21;
+ --an-midnight:#2D1133;
+ --an-depth-color:#2D1133;
+ --an-outer-color:#76368A;
+ --an-forest:#36112F;
+ --an-botanical:#45174C;
+ --an-teal:#52155C;
+ --an-jade:#36163D;
+ --an-luminous:#76368A;
+ --an-seaglass:#F3B4CF;
+ --an-ink:#36112F;
+ --an-muted:#5A364D;
+ --an-ivory:#FCEBE4;
+ --an-white:#FAECDF;
+ --an-mineral:#F5E2CF;
+ --an-brand:radial-gradient(ellipse at 78% 0%,#B463D044,transparent 70%),linear-gradient(145deg,#200D21,#2D1133,#45174C,#36163D,#200D21);
+ --an-feature:radial-gradient(ellipse at 28% 0%,#FFF4D222,transparent 70%),linear-gradient(150deg,#45174C,#36163D,#2D1133,#36163D,#45174C);
+ --an-cta:linear-gradient(160deg,#76368A,#52155C,#45174C,#36163D,#2D1133,#200D21);
+ --an-canvas:linear-gradient(155deg,#F5F3EE,#FCEBE4,#FAECDF);
+ --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF,transparent 70%),linear-gradient(145deg,#FCEBE4,#FAECDF,#F5E2CF);
+ --an-dark-shadow:inset 0 1px 0 #FFF4D255,inset 0 -2px 3px #200D2188,0 3px 8px #200D2155,0 9px 18px #200D2133;
+ --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 1px #FFE6B055,0 3px 8px #68401D22,0 8px 16px #68401D22;
+}
+html[data-aneira-theme="burgundy"],.an-theme-preview[data-theme="burgundy"]{
+ --an-night:#380410;
+ --an-midnight:#490615;
+ --an-depth-color:#490615;
+ --an-outer-color:#B82548;
+ --an-forest:#651024;
+ --an-botanical:#880E30;
+ --an-teal:#9B1537;
+ --an-jade:#780B27;
+ --an-luminous:#B82548;
+ --an-seaglass:#EFB8B4;
+ --an-ink:#651024;
+ --an-muted:#793C45;
+ --an-ivory:#FFF2DE;
+ --an-white:#FFFAF0;
+ --an-mineral:#F9DDC8;
+ --an-brand:radial-gradient(ellipse at 78% 0%,#B8254844,transparent 70%),linear-gradient(145deg,#8B1030,#67071E,#3B0312);
+ --an-feature:radial-gradient(ellipse at 28% 0%,#FFF4D222,transparent 70%),linear-gradient(150deg,#A71B3D,#720921,#470415);
+ --an-cta:linear-gradient(160deg,#A81B40,#790923,#4B0416);
+ --an-canvas:linear-gradient(155deg,#F3BDBC,#FFEAD6,#EFB3B3);
+ --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF,transparent 70%),linear-gradient(145deg,#FFF0D9,#FFE9D3,#FBD9BB);
+ --an-dark-shadow:inset 0 1px 0 #FFF4D255,inset 0 -2px 3px #38041088,0 3px 8px #38041055,0 9px 18px #38041033;
+ --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 1px #FFE6B055,0 3px 8px #68401D22,0 8px 16px #68401D22;
+}
+html[data-aneira-theme="charcoal"],.an-theme-preview[data-theme="charcoal"]{
+ --an-night:#141416;
+ --an-midnight:#242427;
+ --an-depth-color:#242427;
+ --an-outer-color:#696970;
+ --an-forest:#29282A;
+ --an-botanical:#414145;
+ --an-teal:#515157;
+ --an-jade:#3D3D42;
+ --an-luminous:#696970;
+ --an-seaglass:#D3CECA;
+ --an-ink:#29282A;
+ --an-muted:#565254;
+ --an-ivory:#FCEBE4;
+ --an-white:#FAECDF;
+ --an-mineral:#F5E2CF;
+ --an-brand:radial-gradient(ellipse at 78% 0%,#69697044,transparent 70%),linear-gradient(145deg,#555459,#333337,#171719);
+ --an-feature:radial-gradient(ellipse at 28% 0%,#FFF4D222,transparent 70%),linear-gradient(150deg,#646369,#38383C,#1C1C1F);
+ --an-cta:linear-gradient(160deg,#64646A,#3B3B40,#202023);
+ --an-canvas:linear-gradient(155deg,#D3CECA,#FFEAD6,#C6C2BF);
+ --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF,transparent 70%),linear-gradient(145deg,#FCEBE4,#FAECDF,#F5E2CF);
+ --an-dark-shadow:inset 0 1px 0 #FFF4D255,inset 0 -2px 3px #14141688,0 3px 8px #14141655,0 9px 18px #14141633;
+ --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 1px #FFE6B055,0 3px 8px #68401D22,0 8px 16px #68401D22;
+}
+
 /* ANEIRA_BOTANICAL_RESERVE_20261220
    Central member presentation tokens and native-component adapters.
    No layout rules for artwork hit targets or protected active-session internals.
    Existing single-frame and accessibility contracts remain authoritative. */
 :root {
-  --an-forest:#173D32; --an-botanical:#34594A; --an-teal:#00665E;
-  --an-midnight:#102D27; --an-night:#10251F; --an-jade:#203B31;
-  --an-luminous:#4D9687; --an-seaglass:#B8D7C7;
-  --an-ivory:#F5F3EE; --an-white:#FFFFFF; --an-mineral:#E8F0EB;
-  --an-ink:#20342D; --an-muted:#52665C; --an-danger:#9E2F43;
-  --an-champagne:#D9C5A1; --an-highlight:#FFF0C4;
-  --an-antique:#A77D42; --an-gold:#C5A059; --an-border:#75877D;
+    
+    
+   
+    
+    
+   
+    
   --an-display:"Playfair Display",Georgia,"Times New Roman",serif; /* owner approved 2026-12-20 */
   --an-ui:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --an-h1:clamp(30px,4vw,40px); --an-h2:24px; --an-h3:20px;
@@ -21,26 +142,16 @@
   --an-control-radius:12px; --an-control-height:48px;
   --an-header-height:64px; --an-footer-height:56px;
   --an-content-width:1280px; --an-reading-width:68ch;
-  --an-metal:linear-gradient(128deg,#86602C 0%,#C5A059 14%,#FFF0C4 29%,#D9C5A1 43%,#9E7137 63%,#E5C98F 82%,#9A7038 100%);
-  --an-gold-action:linear-gradient(160deg,#FFF0C4 0%,#E5CA8E 25%,#B58B48 65%,#D9C5A1 100%);
-  --an-brand:radial-gradient(ellipse at 18% 0%,#D9C5A126 0%,transparent 58%),
-    radial-gradient(ellipse at 88% 35%,#4D968747 0%,transparent 68%),
-    linear-gradient(145deg,#102D27 0%,#173D32 49%,#34594A 100%);
-  --an-feature:radial-gradient(ellipse at 24% -10%,#FFF0C422 0%,transparent 59%),
-    radial-gradient(ellipse at 90% 80%,#4D96873D 0%,transparent 62%),
-    linear-gradient(150deg,#34594A 0%,#173D32 47%,#102D27 100%);
-  --an-cta:radial-gradient(ellipse at 24% 0%,#B8D7C719,transparent 64%),
-    linear-gradient(160deg,#17786E 0%,#00665E 46%,#004B45 100%);
-  --an-canvas:radial-gradient(ellipse at 14% 0%,#FFF9E9 0%,transparent 53%),
-    radial-gradient(ellipse at 95% 92%,#B8D7C747 0%,transparent 65%),
-    linear-gradient(155deg,#FFFFFF 0%,#F5F3EE 48%,#E8F0EB 100%);
-  --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF 0%,transparent 70%),
-    linear-gradient(145deg,#FFFFFF 0%,#F5F3EE 72%,#E8F0EB 100%);
-  --an-dark-shadow:inset 0 1px 0 #FFF0C44D,inset 0 -1px 0 #102D2773,
-    0 3px 10px #102D2738,0 12px 28px #102D2733;
-  --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C438,
-    0 3px 9px #173D3212,0 10px 26px #173D3212;
-  --an-shimmer:linear-gradient(110deg,transparent 15%,#FFF0C42B 44%,transparent 65%);
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 }
 @media(min-width:600px){:root{--an-gutter:24px}}
 @media(min-width:1024px){:root{--an-gutter:32px}}
@@ -264,42 +375,42 @@ html[data-aneira-layout^="dv-hub"] :is(header,.masthead,nav) :is(a,button){
 
 /* Theme variants: only color and illumination tokens differ. */
 html[data-aneira-theme="amethyst"],.an-theme-preview[data-theme="amethyst"]{
- --an-forest:#35134E;--an-botanical:#63278A;--an-teal:#602388;
- --an-midnight:#210B35;--an-night:#1C0B2B;--an-jade:#3B1B51;
- --an-luminous:#9851C6;--an-seaglass:#DEC0F4;
- --an-mineral:#F0E8F2;--an-ink:#321B42;--an-muted:#654D71;--an-border:#897692;
- --an-brand:radial-gradient(ellipse at 18% 0%,#D9C5A126 0%,transparent 58%),radial-gradient(ellipse at 88% 35%,#9851C64A 0%,transparent 68%),linear-gradient(145deg,#210B35 0%,#35134E 49%,#63278A 100%);
- --an-feature:radial-gradient(ellipse at 24% -10%,#FFF0C422 0%,transparent 59%),radial-gradient(ellipse at 90% 80%,#9851C63D 0%,transparent 62%),linear-gradient(150deg,#63278A 0%,#35134E 47%,#210B35 100%);
- --an-cta:radial-gradient(ellipse at 24% 0%,#DEC0F419,transparent 64%),linear-gradient(160deg,#74309D 0%,#602388 46%,#40145D 100%);
- --an-canvas:radial-gradient(ellipse at 14% 0%,#FFF9E9 0%,transparent 53%),radial-gradient(ellipse at 95% 92%,#DEC0F42B 0%,transparent 65%),linear-gradient(155deg,#FFFFFF 0%,#F5F3EE 48%,#F0E8F2 100%);
- --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF 0%,transparent 70%),linear-gradient(145deg,#FFFFFF 0%,#F5F3EE 72%,#F0E8F2 100%);
- --an-dark-shadow:inset 0 1px 0 #FFF0C44D,inset 0 -1px 0 #210B3573,0 3px 10px #210B3538,0 12px 28px #210B3533;
- --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C438,0 3px 9px #35134E12,0 10px 26px #35134E12;
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 }
 html[data-aneira-theme="charcoal"],.an-theme-preview[data-theme="charcoal"]{
- --an-forest:#38383E;--an-botanical:#525258;--an-teal:#414148;
- --an-midnight:#26262A;--an-night:#202024;--an-jade:#39393E;
- --an-luminous:#85858D;--an-seaglass:#DDD7CE;
- --an-mineral:#ECEAE6;--an-ink:#29292E;--an-muted:#56565D;--an-border:#85858B;
- --an-brand:radial-gradient(ellipse at 18% 0%,#D9C5A126 0%,transparent 58%),radial-gradient(ellipse at 88% 35%,#85858D4A 0%,transparent 68%),linear-gradient(145deg,#26262A 0%,#38383E 49%,#525258 100%);
- --an-feature:radial-gradient(ellipse at 24% -10%,#FFF0C422 0%,transparent 59%),radial-gradient(ellipse at 90% 80%,#85858D3D 0%,transparent 62%),linear-gradient(150deg,#525258 0%,#38383E 47%,#26262A 100%);
- --an-cta:radial-gradient(ellipse at 24% 0%,#DDD7CE19,transparent 64%),linear-gradient(160deg,#606067 0%,#414148 46%,#303036 100%);
- --an-canvas:radial-gradient(ellipse at 14% 0%,#FFF9E9 0%,transparent 53%),radial-gradient(ellipse at 95% 92%,#DDD7CE2B 0%,transparent 65%),linear-gradient(155deg,#FFFFFF 0%,#F5F3EE 48%,#ECEAE6 100%);
- --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF 0%,transparent 70%),linear-gradient(145deg,#FFFFFF 0%,#F5F3EE 72%,#ECEAE6 100%);
- --an-dark-shadow:inset 0 1px 0 #FFF0C44D,inset 0 -1px 0 #26262A73,0 3px 10px #26262A38,0 12px 28px #26262A33;
- --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C438,0 3px 9px #38383E12,0 10px 26px #38383E12;
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 }
 html[data-aneira-theme="botanical"],.an-theme-preview[data-theme="botanical"]{
- --an-forest:#173D32;--an-botanical:#34594A;--an-teal:#00665E;--an-midnight:#102D27;
- --an-night:#10251F;--an-jade:#203B31;--an-luminous:#4D9687;--an-seaglass:#B8D7C7;
- --an-mineral:#E8F0EB;--an-ink:#20342D;--an-muted:#52665C;--an-border:#75877D;
- --an-brand:radial-gradient(ellipse at 18% 0%,#D9C5A126 0%,transparent 58%),radial-gradient(ellipse at 88% 35%,#4D968747 0%,transparent 68%),linear-gradient(145deg,#102D27 0%,#173D32 49%,#34594A 100%);
- --an-feature:radial-gradient(ellipse at 24% -10%,#FFF0C422 0%,transparent 59%),radial-gradient(ellipse at 90% 80%,#4D96873D 0%,transparent 62%),linear-gradient(150deg,#34594A 0%,#173D32 47%,#102D27 100%);
- --an-cta:radial-gradient(ellipse at 24% 0%,#B8D7C719,transparent 64%),linear-gradient(160deg,#17786E 0%,#00665E 46%,#004B45 100%);
- --an-canvas:radial-gradient(ellipse at 14% 0%,#FFF9E9 0%,transparent 53%),radial-gradient(ellipse at 95% 92%,#B8D7C747 0%,transparent 65%),linear-gradient(155deg,#FFFFFF 0%,#F5F3EE 48%,#E8F0EB 100%);
- --an-paper:radial-gradient(ellipse at 4% 0%,#FFFFFF 0%,transparent 70%),linear-gradient(145deg,#FFFFFF 0%,#F5F3EE 72%,#E8F0EB 100%);
- --an-dark-shadow:inset 0 1px 0 #FFF0C44D,inset 0 -1px 0 #102D2773,0 3px 10px #102D2738,0 12px 28px #102D2733;
- --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C438,0 3px 9px #173D3212,0 10px 26px #173D3212;
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 }
 
 /* Shared component primitives. Applied only to audited native markup, not
@@ -451,7 +562,7 @@ html[data-aneira-luxury="achievement"] body:has(#page-content[data-machine="over
    content:"";position:absolute;inset:3px;pointer-events:none;z-index:-1;
    border-radius:clamp(10px,3cqw,18px);
    background:var(--an-feature) padding-box,var(--an-metal) border-box;
-   border:1px solid transparent;box-shadow:inset 0 1px 0 #FFF0C440,inset 0 -1px #102D2740;
+   border:1px solid transparent;box-shadow:inset 0 1px 0 #FFF4D240,inset 0 -1px #102D2340;
  }
  html[data-aneira-theme] .mh-exact-home [data-home-tool]:not([data-home-tool=grief]):not([data-home-tool=dv]) .mh-mobile-copy{
    color:var(--an-ivory)!important;
@@ -477,9 +588,9 @@ html[data-aneira-luxury="achievement"] body:has(#page-content[data-machine="over
 /* OWNER APPROVAL 20261220 — shared brand chrome. Existing dimensions and
    position rules remain in place; no new navigation or interaction handlers. */
 :root{
- --an-header-surface:radial-gradient(ellipse at 50% -35%,#FFF0C43B,transparent 69%),var(--an-brand);
- --an-footer-surface:radial-gradient(ellipse at 50% 105%,#FFF0C44A,transparent 66%),var(--an-brand);
- --an-gold-wave:radial-gradient(ellipse 125% 120% at 28% 145%,transparent 48%,#9A7038 49%,#FFF0C4 50%,#C5A059 51%,transparent 53%);
+ 
+ 
+ 
 }
 html[data-aneira-theme]:not([data-aneira-mode=immersive]):not([data-aneira-mode=specialized]) :is(.ar-header-art,.ar-footer-art,.ac-engine-brand,.studio-brand,.sm-hub-finish){
  --an-chrome-line:var(--an-metal);
@@ -488,7 +599,7 @@ html[data-aneira-theme] body.aneira-routines-luxe .ar-header-art{
  background:var(--an-gold-wave),var(--an-header-surface)!important;
  border-bottom:2px solid transparent;border-image:var(--an-metal) 1;
  display:grid;place-content:center;text-align:center;
- box-shadow:inset 0 1px #FFF0C459,0 3px 12px #10251F38;
+ box-shadow:inset 0 1px #FFF4D259,0 3px 12px #10251F38;
 }
 html[data-aneira-theme] body.aneira-routines-luxe .ar-header-art::before{
  content:"ANEIRA";font:600 clamp(20px,5.5vw,36px)/1.12 var(--an-display);letter-spacing:.16em;
@@ -693,7 +804,7 @@ html[data-aneira-layout=dashboard-index][data-aneira-theme] body.aneira-member-h
  html[data-aneira-theme] .mh-exact-home .mh-extract-header>a:not(:first-of-type) .am-master-sr{
   position:static!important;width:auto!important;height:auto!important;margin:0!important;clip:auto!important;clip-path:none!important;white-space:normal!important;
  }
- html[data-aneira-theme] .mh-exact-home .mh-extract-header>a:not(:first-of-type){border-left:1px solid #D9C5A155}
+ html[data-aneira-theme] .mh-exact-home .mh-extract-header>a:not(:first-of-type){border-left:1px solid #FFE6B055}
  html[data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
    background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
    border:2px solid transparent!important;border-radius:clamp(12px,4cqw,25px)!important;box-shadow:var(--an-paper-shadow)!important;

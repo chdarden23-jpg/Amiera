@@ -2,12 +2,12 @@
    This complements the existing master native-layout integration. No layout,
    route, animation, audio, or application handler changes. */
 :root{
- --an-divider:linear-gradient(90deg,transparent,#a77d42 18%,#fff0c4 50%,#a77d42 82%,transparent);
- --an-chrome-shadow:inset 0 1px 0 #fff0c455,0 3px 10px #10251f33;
- --an-native-header:var(--an-gold-wave),var(--an-header-surface);
- --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
+ --an-divider:linear-gradient(90deg,transparent,#B68A48 18%,#FFF4D2 50%,#B68A48 82%,transparent);
+ --an-chrome-shadow:inset 0 1px 0 #FFF4D255,0 3px 10px #10251f33;
+ 
+ 
 }
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,.ss-chrome>.topbar,.ss-chrome>header,body:has(#panel-shuffle)>.topbar){
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,.ss-chrome>.topbar,.ss-chrome>header,body:has(#panel-shuffle)>.topbar){
  background:var(--an-native-header)!important;border-color:var(--an-champagne)!important;
  box-shadow:var(--an-chrome-shadow)!important;
 }
@@ -140,35 +140,35 @@ html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal){
    One light geometry for both themes; intentional high-contrast shine rather
    than a flat base color. No new layout dimensions or motion. */
 html[data-aneira-theme=botanical],.an-theme-preview[data-theme=botanical]{
- --an-brand:radial-gradient(ellipse at 13% -8%,#6CBBA35C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#237F6259,transparent 65%),linear-gradient(145deg,#102D27 0%,#173D32 30%,#214F43 48%,#102D27 74%,#34594A 100%);
- --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#78BCA952,transparent 58%),radial-gradient(ellipse at 92% 110%,#00665E94,transparent 59%),linear-gradient(156deg,#34594A 0%,#173D32 32%,#102D27 66%,#173D32 89%,#34594A 100%);
- --an-cta:linear-gradient(172deg,#B8D7C720 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#4D968722,transparent 56%),linear-gradient(162deg,#116C63 0%,#00665E 35%,#004641 72%,#00665E 100%);
- --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#B8D7C77A,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#E8F0EB 100%);
- --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#E8F0EB 100%);
- --an-depth-color:#102D27;
+ 
+ 
+ 
+ 
+ 
+ 
 }
 html[data-aneira-theme=amethyst],.an-theme-preview[data-theme=amethyst]{
- --an-brand:radial-gradient(ellipse at 13% -8%,#B477DF5C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#7837A959,transparent 65%),linear-gradient(145deg,#210B35 0%,#35134E 30%,#512270 48%,#210B35 74%,#63278A 100%);
- --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#B477DF52,transparent 58%),radial-gradient(ellipse at 92% 110%,#60238894,transparent 59%),linear-gradient(156deg,#63278A 0%,#35134E 32%,#210B35 66%,#35134E 89%,#63278A 100%);
- --an-cta:linear-gradient(172deg,#DEC0F420 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#9851C622,transparent 56%),linear-gradient(162deg,#74309D 0%,#602388 35%,#40145D 72%,#602388 100%);
- --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#DEC0F457,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#F0E8F2 100%);
- --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#F0E8F2 100%);
- --an-depth-color:#210B35;
+ 
+ 
+ 
+ 
+ 
+ 
 }
 html[data-aneira-theme=charcoal],.an-theme-preview[data-theme=charcoal]{
- --an-brand:radial-gradient(ellipse at 13% -8%,#A3A3AA5C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#66666E59,transparent 65%),linear-gradient(145deg,#26262A 0%,#38383E 30%,#44444B 48%,#26262A 74%,#525258 100%);
- --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#A3A3AA52,transparent 58%),radial-gradient(ellipse at 92% 110%,#41414894,transparent 59%),linear-gradient(156deg,#525258 0%,#38383E 32%,#26262A 66%,#38383E 89%,#525258 100%);
- --an-cta:linear-gradient(172deg,#DDD7CE20 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#85858D22,transparent 56%),linear-gradient(162deg,#606067 0%,#414148 35%,#303036 72%,#414148 100%);
- --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#DDD7CE57,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#ECEAE6 100%);
- --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#ECEAE6 100%);
- --an-depth-color:#26262A;
+ 
+ 
+ 
+ 
+ 
+ 
 }
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]),.an-theme-preview{
- --an-metal:linear-gradient(128deg,#825723 0%,#C5A059 10%,#FFF0C4 20%,#F3D89F 25%,#A77D42 39%,#D9C5A1 51%,#FFF0C4 57%,#B78A47 73%,#E8CC92 86%,#8D612D 100%);
- --an-dark-shadow:inset 0 1px 0 #FFF0C477,inset 0 -2px 2px #0004,inset 1px 0 #FFF0C41A,0 3px 5px #0003,0 9px 18px #0003;
- --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C440,0 3px 6px #00000012,0 8px 16px #00000012;
- --an-native-header:var(--an-gold-wave),linear-gradient(177deg,#FFF0C42B 0%,transparent 47%,#0002 100%),var(--an-header-surface);
- --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]),.an-theme-preview{
+ 
+ 
+ 
+ 
+ 
 }
 /* Public marketing page. Keep the original breathing artwork and its
    animation, marketing copy, video, purchase links and audio controls. */
@@ -194,7 +194,7 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/organizations"]{
 html[data-aneira-surface=landing] :is(h1,h2,h3,.brand){font-family:var(--an-display)!important}
 html[data-aneira-surface=landing] :is(footer,.site-footer){
  background:var(--an-footer-surface)!important;border-top:1px solid var(--an-champagne)!important;
- box-shadow:inset 0 1px #FFF0C44A;
+ box-shadow:inset 0 1px #FFF4D24A;
 }
 /* Auth and contact panels: the actual screens showed plum forms under
    Botanical. Map those form surfaces without touching any request handler. */
@@ -401,7 +401,7 @@ html[data-aneira-theme] body[data-sessions-master] :is(#history-panel,#notice:no
    opacity:1;
  }
  html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section::after{
-   box-shadow:inset 0 1px #FFF0C455!important;border-color:#D9C5A144!important;
+   box-shadow:inset 0 1px #FFF4D255!important;border-color:#FFE6B044!important;
  }
  html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .section-ribbon{
    background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
@@ -415,7 +415,7 @@ html[data-aneira-theme] body[data-sessions-master] :is(#history-panel,#notice:no
  }
  html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .row::before,
  html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .bar{
-   background:var(--an-cta)!important;box-shadow:inset 0 1px #FFF0C433!important;
+   background:var(--an-cta)!important;box-shadow:inset 0 1px #FFF4D233!important;
  }
  html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .am-export-actions button{
    background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;text-shadow:none!important;box-shadow:var(--an-dark-shadow)!important;
@@ -449,7 +449,7 @@ html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-intro p,.ac-workspac
    from the independently optimized collection-grid implementation. */
 html[data-aneira-theme] #sleepSheet{
  background:var(--an-brand)!important;border-color:var(--an-champagne)!important;
- box-shadow:0 -12px 45px #0008,inset 0 1px #FFF0C455!important;
+ box-shadow:0 -12px 45px #0008,inset 0 1px #FFF4D255!important;
 }
 html[data-aneira-theme] #sleepSheet .ss-realm-tabs{
  flex-wrap:wrap!important;overflow-x:visible!important;min-width:0;
@@ -557,12 +557,12 @@ html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionSta
 /* Owner-approved Botanical homepage correction: reuse the original plaque
    artwork and the existing champagne support-card surface. Geometry untouched. */
 @media screen {
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-affirmation {
   background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation>.mh-mobile-band {visibility:visible!important}
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation::before,
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-affirmation::after {content:none!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-affirmation>.mh-mobile-band {visibility:visible!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-affirmation::before,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-affirmation::after {content:none!important}
  html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-daily [data-home-tool]::before {
   --mh-surface:url("/static/member-home/garamond-master/pieces/grief.webp");
   background:none!important;border:solid transparent!important;
@@ -578,22 +578,22 @@ html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionSta
 
 /* Explicit daily-card override: outrank the two :not() core-card selectors. */
 @media screen {
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement])::before {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement])::before {
   background:none!important;border:solid transparent!important;border-radius:0!important;
   border-image:url("/static/member-home/garamond-master/pieces/grief.webp") 52 fill stretch!important;
   border-image-width:clamp(15px,4.7cqw,30px)!important;
   box-shadow:none!important;filter:drop-shadow(0 .35cqw .45cqw #68362048)!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy,
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy :is(strong,span) {color:var(--an-forest)!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy :is(strong,span) {color:var(--an-forest)!important}
 }
 html[data-aneira-surface=landing] {
- --an-sales-glow:radial-gradient(ellipse at 15% 0%,#fff0c44d,transparent 48%),radial-gradient(ellipse at 90% 45%,#ffffff19,transparent 58%),var(--an-brand);
- --an-sales-jewel:linear-gradient(125deg,#fff0c42b,transparent 36%,#fff0c414 62%,transparent 80%),var(--an-feature);
+ --an-sales-glow:radial-gradient(ellipse at 15% 0%,#FFF4D24d,transparent 48%),radial-gradient(ellipse at 90% 45%,#ffffff19,transparent 58%),var(--an-brand);
+ --an-sales-jewel:linear-gradient(125deg,#FFF4D22b,transparent 36%,#FFF4D214 62%,transparent 80%),var(--an-feature);
 }
 html[data-aneira-surface=landing] body,
 html[data-aneira-surface=landing] :is(.features,.pricing,.plans,.membership,.membership-section){background:var(--an-sales-glow)!important}
-html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){background:var(--an-sales-jewel) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;box-shadow:inset 0 1px 2px #fff0c480,0 5px 15px #10251f55!important}
+html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){background:var(--an-sales-jewel) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;box-shadow:inset 0 1px 2px #FFF4D280,0 5px 15px #10251f55!important}
 html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;color:var(--an-forest)!important;box-shadow:inset 0 1px 2px #fff9e9,0 4px 14px #10251f55!important}
 
 /* Restore the approved champagne/ivory artwork and native theme chrome.
@@ -697,10 +697,10 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
 /* Unfinished exterior canvas only. Preserve intentional reading/writing
    surfaces, protected specialized palettes and immersive scene backgrounds. */
 @media screen{
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]):is([data-aneira-mode=native],[data-aneira-mode=legacy],[data-aneira-mode=public]){
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]):is([data-aneira-mode=native],[data-aneira-mode=legacy],[data-aneira-mode=public]){
   min-height:100%;background:var(--an-brand)!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]):is([data-aneira-mode=native],[data-aneira-mode=legacy]) body:not(.am-body):not(:has(#dc-locked,.am-scene,.rc-master,.ss-chrome,.bb-stage,.sm-sheet)){
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]):is([data-aneira-mode=native],[data-aneira-mode=legacy]) body:not(.am-body):not(:has(#dc-locked,.am-scene,.rc-master,.ss-chrome,.bb-stage,.sm-sheet)){
   min-height:100dvh;background-color:var(--an-ivory)!important;
  }
 }
@@ -727,7 +727,7 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
    padding that these layouts already reserve; never cover live controls,
    expand the viewport, or repaint a protected hub or a scene canvas. */
 @media screen and (forced-colors:none) {
- html[data-aneira-mode]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]){
+ html[data-aneira-mode]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]){
   --an-safe-fill:linear-gradient(var(--an-depth-color),var(--an-depth-color));
   --an-safe-top:env(safe-area-inset-top,0px);
   --an-safe-bottom:env(safe-area-inset-bottom,0px);
@@ -736,7 +736,7 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
   /* Transparent document gutters and overscroll, underneath the existing images. */
   background-color:var(--an-depth-color)!important;
  }
- html[data-aneira-luxury=account]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body{
+ html[data-aneira-luxury=account]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body{
   /* My Account already reserves these insets on its centered content. */
   background:
    var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,
@@ -747,35 +747,35 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
   background-color:var(--an-depth-color)!important;
  }
  @media (max-width:600px) and (orientation:portrait){
-  html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) .mh-exact-home{
+  html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home{
    /* The approved content plane is unchanged; only its outer inset fill changes. */
    background:var(--an-canvas) content-box,var(--an-depth-color) border-box!important;
    background-clip:content-box,content-box,content-box,border-box!important;
   }
  }
  @media (max-width:649px) and (orientation:portrait){
-  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.ac-home-v2 .achievement-shell{
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-home-v2 .achievement-shell{
    background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,var(--an-canvas)!important;
   }
-  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.ac-home-v2 #home.ac-v2{
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-home-v2 #home.ac-v2{
    background:var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,var(--an-canvas)!important;
   }
  }
  @media (max-width:600px){
-  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.aneira-routines-luxe .aneira-routine-dashboard{
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.aneira-routines-luxe .aneira-routine-dashboard{
    background-image:var(--an-safe-fill)!important;
    background-position:center bottom!important;
    background-size:100% var(--an-safe-bottom)!important;
    background-repeat:no-repeat!important;
   }
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.breathing-hub{
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.breathing-hub{
   /* Tall phones can leave the document padding below the breathing shell. */
   background:
    var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,
    radial-gradient(ellipse 74% 66% at 49% 38%,#48194d 0%,#310f3d 52%,#1d092b 100%)!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal]) body.breathing-hub .bb-shell{
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.breathing-hub .bb-shell{
   /* The bottom reserved padding is outside the artwork and sound controls. */
   background-image:var(--an-safe-fill)!important;
   background-position:center bottom!important;
@@ -789,21 +789,21 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
    Paint only. No box dimensions, art scaling, markup, or behavior changes.
    The original artwork-backed surfaces and invisible hit regions are untouched. */
 html[data-aneira-luxury][data-aneira-theme] {
- --an-reference-champagne:radial-gradient(ellipse at 50% 36%,#fff9df 0%,#f9e7bd 45%,#eace91 100%);
- --an-reference-gold:linear-gradient(140deg,#89500a 0%,#e9ad35 12%,#fff8d5 23%,#b87517 38%,#ffdf87 53%,#fff6c0 67%,#a85a06 82%,#f1c461 94%,#7b4609 100%);
- --an-reference-bevel:inset 0 0 0 1px #fff4c7,inset 0 0 0 3px #d4a24b,inset 0 3px 5px #fff5d6,inset 0 -3px 5px #b8792866,0 2px 3px #0009;
- --an-reference-ink:#112e20;
- --an-reference-depth:#06331e;
- --an-reference-jewel:radial-gradient(ellipse at 74% 6%,#66d09b69,transparent 41%),radial-gradient(ellipse at 15% 95%,#20986168,transparent 49%),linear-gradient(155deg,#06291a,#075131 47%,#031e13 76%,#0b492d);
+ 
+ 
+ 
+ 
+ 
+ 
 }
 html[data-aneira-luxury][data-aneira-theme="charcoal"]{
- --an-reference-ink:#1d1410;--an-reference-depth:#302a28;
- --an-reference-jewel:radial-gradient(ellipse at 75% 9%,#b9a89a55,transparent 43%),radial-gradient(ellipse at 12% 94%,#75666155,transparent 52%),linear-gradient(155deg,#1b1716,#3a3432 45%,#100e0e 74%,#332e2d);
+ 
+ 
 }
 html[data-aneira-luxury][data-aneira-theme="amethyst"]{
- --an-reference-ink:#2b0928;--an-reference-depth:#410d43;
- --an-reference-jewel:radial-gradient(ellipse at 79% 5%,#f18ad76e,transparent 42%),radial-gradient(ellipse at 10% 95%,#be39ad67,transparent 47%),linear-gradient(155deg,#300a34,#68175f 43%,#250524 74%,#521049);
- --an-reference-champagne:radial-gradient(ellipse at 50% 36%,#fff5e8 0%,#f9dfbf 48%,#f1c58f 100%);
+ 
+ 
+ 
 }
 
 /* Public presentation: preserve all copy, links, forms and card positions. */
