@@ -470,3 +470,37 @@
    box-shadow:inset 0 1px 0 #fff9df,0 4px 9px #231b2b44!important;
  }
 }
+
+
+/* Three real Rumination destinations deserve the available functional
+   space. Their live links/buttons remain exactly the same; only card
+   dimensions and placement change, preserving cognitive-shuffle routing. */
+@media screen and (min-width:360px) and (min-height:640px){
+ html[data-an-ready="1"][data-an-family="rumination"] .rumination-tool-nav {
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   grid-auto-rows:minmax(112px,16vh)!important;
+   gap:12px!important;
+   width:min(100%,360px)!important;
+   padding:0!important;
+   border:none!important;
+   border-radius:0!important;
+   background:none!important;
+   box-shadow:none!important;
+ }
+ html[data-an-ready="1"][data-an-family="rumination"] .rumination-tool-nav :is(a,button){
+   grid-column:1/-1!important;
+   min-height:clamp(112px,16vh,148px)!important;
+   border-radius:16px!important;
+   border:2px solid #e7b969!important;
+   font-size:clamp(18px,5vw,23px)!important;
+   padding:14px!important;
+   box-shadow:
+      inset 0 2px 0 #fff7caa6,
+      inset 0 -3px 0 #6536209c,
+      0 0 0 1px #805229,
+      0 3px 0 #9b6529,
+      0 9px 18px #19092366,
+      0 15px 25px #120a1a33!important;
+ }
+}
