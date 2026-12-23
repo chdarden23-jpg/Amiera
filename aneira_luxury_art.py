@@ -71,6 +71,8 @@ def build_art(root,target):
                     src.parent.mkdir(parents=True,exist_ok=True)
                     src.write_bytes(archive.read(filename))
                     add("routine-"+name,src)
+    add("home-reference-card",HERE/"luxury_ui"/"reference-home-card.webp")
+    add("home-reference-banner",HERE/"luxury_ui"/"reference-home-banner.webp")
     home=HERE/"static/member-home/garamond-master"
     for sub in ("exact","pieces"):
         for f in (home/sub).iterdir():
@@ -147,7 +149,11 @@ def build_art(root,target):
         lines=[]
         for key,(src,keep) in assets.items():
             dest=target/"art"/theme/(key+".webp")
-            transform(src,dest,theme,keep)
+            if key=="home-reference-banner" or (key=="home-reference-card" and theme=="amethyst"):
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                dest.write_bytes(src.read_bytes())
+            else:
+                transform(src,dest,theme,keep)
             lines.append(f"--art-{key}:url('/static/luxury/art/{theme}/{key}.webp');")
         rules.append(f'html[data-aneira-theme="{theme}"]{{'+''.join(lines)+'}')
     def selector(sel,props):

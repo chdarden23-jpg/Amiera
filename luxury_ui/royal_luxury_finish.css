@@ -777,3 +777,21 @@
    line-height:1.1!important;
  }
 }
+
+/* Authenticated homepage ONLY: replace generic card paint with the actual owner-supplied artwork. Existing card DOM, hrefs and geometry remain unchanged. */
+@media screen {
+html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home {
+ background: radial-gradient(ellipse at 16% 12%,#fff9e9 0%,transparent 47%), radial-gradient(ellipse at 88% 54%,#fff7dd 0%,transparent 49%),linear-gradient(136deg,#e3b37c 0%,#fff6de 20%,#f0d4ad 38%,#fff8e9 59%,#d9ad7a 82%,#fff2d8 100%)!important;
+}
+html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(nav[aria-label="Daily Tools"],nav#tools,nav#hubs,.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support) {background:transparent!important;}
+html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav [data-home-tool][data-home-tool] {background:transparent!important;box-shadow:none!important;border-color:transparent!important;}
+html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav [data-home-tool][data-home-tool]::before {
+ content:""!important;position:absolute!important;inset:0!important;pointer-events:none!important;
+ background:none!important;border:solid transparent!important;border-image:var(--art-home-reference-card) 20 fill stretch!important;
+ border-image-width:clamp(9px,3cqw,18px)!important;border-radius:0!important;box-shadow:none!important;filter:none!important;
+}
+html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav [data-home-tool][data-home-tool]::after {content:none!important;}
+html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav [data-home-tool][data-home-tool] .mh-mobile-copy,html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav [data-home-tool][data-home-tool] .mh-mobile-copy :is(strong,span) {color:#fff5dc!important;text-shadow:0 1px 2px #170b1b!important;}
+html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading) {background:var(--art-home-reference-banner) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;}
+html[data-an-ready="1"][data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>h2.am-master-sr {color:#30102e!important;text-shadow:none!important;}
+}
