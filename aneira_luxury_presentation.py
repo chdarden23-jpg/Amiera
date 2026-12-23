@@ -352,7 +352,7 @@ def _correct_amethyst_frame(source, destination):
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     # Lossless transport of owner-approved graphical assets. Their source
