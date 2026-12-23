@@ -18,7 +18,7 @@ UI = Path(__file__).with_name("luxury_ui")
 THEME_EDGE_COLORS = {"botanical": b"#102D27", "amethyst": b"#210B35", "charcoal": b"#26262A"}
 THEMES = frozenset(THEME_EDGE_COLORS)
 PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261222-charcoal">'
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261222-amethyst-color"><script defer src="/static/luxury/universal.js?v=20261222-viewport-geometry"></script>'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/art.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261222-charcoal"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261222-amethyst-color"><link rel="stylesheet" href="/static/luxury/royal_luxury_finish.css?v=20261223-a"><script defer src="/static/luxury/universal.js?v=20261222-viewport-geometry"></script>'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -352,7 +352,7 @@ def _correct_amethyst_frame(source, destination):
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","universal.css","universal.js"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     # Lossless transport of owner-approved graphical assets. Their source
