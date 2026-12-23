@@ -3,8 +3,10 @@ html[data-owner-checkin="20261223"] {
  --owner-main:url("/static/owner-checkin/amethyst-checkin.jpg");
  --owner-feelings:url("/static/owner-checkin/amethyst-feelings.jpg");
  --owner-ink:#390d42;--owner-dark:#300d3b;--owner-light:#942798;--owner-track:#cb8bd0;
- --owner-dc-w:min(var(--an-frame-width,100vw),709px,calc(var(--an-work-height,100dvh)*709/1132));
- --owner-dc-h:calc(var(--owner-dc-w)*1132/709);
+ --owner-dc-w:min(var(--an-frame-width,100vw),709px,calc(var(--an-work-height,100dvh)*961/1536));
+ --owner-dc-h:calc(var(--owner-dc-w)*1536/961);
+ --owner-feelings-w:min(var(--an-frame-width,100vw),709px,calc(var(--an-work-height,100dvh)*963/1536));
+ --owner-feelings-h:calc(var(--owner-feelings-w)*1536/963);
 }
 html[data-owner-checkin="20261223"][data-aneira-theme=botanical]{
  --owner-main:url("/static/owner-checkin/botanical-checkin.jpg");
@@ -23,7 +25,7 @@ html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked
  width:var(--owner-dc-w)!important;height:var(--owner-dc-h)!important;
  max-width:none!important;min-width:0!important;min-height:0!important;max-height:none!important;
  margin:0!important;padding:0!important;overflow:hidden!important;isolation:isolate;
- aspect-ratio:709/1132!important;container-type:inline-size;
+ aspect-ratio:961/1536!important;container-type:inline-size;
  background:transparent!important;border:none!important;box-shadow:none!important;
 }
 html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked>.dc-master{
@@ -103,7 +105,7 @@ html[data-owner-checkin="20261223"][data-an-family=checkin] body:has(#result:not
 /* More Feelings takes the identical content-only space, never the shared chrome. */
 html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog[open]{
  position:fixed!important;inset:auto!important;left:50%!important;top:calc(var(--an-work-top,0px) + var(--an-work-height,100dvh)/2)!important;
- transform:translate(-50%,-50%)!important;width:var(--owner-dc-w)!important;height:var(--owner-dc-h)!important;
+ transform:translate(-50%,-50%)!important;width:var(--owner-feelings-w)!important;height:var(--owner-feelings-h)!important;
  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
  padding:0!important;margin:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
  display:block!important;background:var(--owner-feelings) center/100% 100% no-repeat!important;box-shadow:none!important;

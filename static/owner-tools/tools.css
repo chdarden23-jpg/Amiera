@@ -1,11 +1,11 @@
 html[data-owner-tools] #ot-area{position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;overflow:hidden!important;margin:0!important;padding:0!important;max-width:none!important}
-html[data-owner-tools] #ot-stage{position:relative!important;width:min(var(--an-frame-width,100vw),709px,calc(var(--an-work-height,100dvh)*709/1132))!important;aspect-ratio:709/1132!important;margin:0!important;padding:0!important;overflow:hidden!important}
-html[data-owner-tools] #ot-stage>img{width:100%!important;height:100%!important;object-fit:fill!important;display:block!important}
+html[data-owner-tools] #ot-stage{position:relative!important;width:min(var(--an-frame-width,100vw),709px,calc(var(--an-work-height,100dvh)*961/1536))!important;aspect-ratio:961/1536!important;margin:0!important;padding:0!important;overflow:hidden!important}
+html[data-owner-tools] #ot-stage>img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
 html[data-owner-tools] .ot-hit{position:absolute!important;background:transparent!important;border:0!important;box-shadow:none!important;display:block!important;outline-offset:-2px;color:transparent!important}
 html[data-owner-tools] .ot-hit:focus-visible{outline:2px solid #ffe5a7!important}
 html[data-owner-tools] [hidden]{display:none!important}
 html[data-owner-tools][data-ot-select] #ot-instructions{position:absolute;z-index:2;top:0;left:0;right:0;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:3px 6px;color:#fff1c7;background:var(--an-depth-color,#28102b);font:600 12px/1.2 Inter,sans-serif}
 html[data-owner-tools][data-ot-select] #ot-instructions :is(button,a){border:1px solid #e4c070;background:transparent;color:#fff1c7;border-radius:8px;padding:4px 7px;font:inherit}
 html[data-owner-tools][data-ot-select] #ot-area{top:36px!important}
-html[data-owner-tools][data-ot-select] #ot-stage{width:min(var(--an-frame-width,100vw),709px,calc((var(--an-work-height,100dvh) - 36px)*709/1132))!important}
+html[data-owner-tools][data-ot-select] #ot-stage{width:min(var(--an-frame-width,100vw),709px,calc((var(--an-work-height,100dvh) - 36px)*961/1536))!important}
 html[data-owner-tools] .ot-hit[aria-disabled=true]{cursor:not-allowed;box-shadow:inset 0 0 0 2px #886a38!important;background:#25121a22!important}

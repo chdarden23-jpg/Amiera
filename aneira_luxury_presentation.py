@@ -173,16 +173,22 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     family = None if mode == "public" else frame_family(path, body)
     presentation_link = PUBLIC_LINK if mode == "public" else LINK
     if clean in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body:
-        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-affirmation-priority"><script defer src="/static/member-home/owner-home/home.js?v=20261223-affirmation-priority"></script>'
+        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-responsive-viewport"><script defer src="/static/member-home/owner-home/home.js?v=20261223-responsive-viewport"></script>'
     if family=="checkin" and b'data-owner-checkin="20261223"' in body:
         presentation_link = presentation_link.replace(b"universal.js?v=20261222-viewport-geometry",b"universal.js?v=20261223-owner-checkin")
-        presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-1132">'
+        presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-responsive-viewport">'
+    owner_frame = ((family=="all-tools" and b'data-owner-tools="20261223"' in body) or
+                   (family=="checkin" and b'data-owner-checkin="20261223"' in body))
+    if owner_frame:
+        presentation_link = presentation_link.replace(b"universal.js?v=20261222-viewport-geometry",b"universal.js?v=20261223-owner-viewport").replace(b"universal.js?v=20261223-owner-checkin",b"universal.js?v=20261223-owner-viewport")
+        presentation_link += b'<link rel="stylesheet" href="/static/owner-tools/frame-mobile.css?v=20261223-responsive-viewport">'
+        presentation_link += b'<style>html[data-aneira-theme]:is([data-owner-tools],[data-owner-checkin]){background-color:' + THEME_EDGE_COLORS[chosen] + b'!important;color-scheme:dark!important}</style>'
     if family:
         tag = tag[:-1] + f' data-an-family="{family}" data-an-member="{int(authenticated)}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
-    # Only the actual member homepage opts into the iOS safe area. Existing
+    # Browser-managed safe areas for owner-selected artwork; no extra insets. Existing
     # viewport directives (including accessibility/zoom settings) are retained.
-    if chosen in THEMES and clean in ("/dashboard", "/app", "/dashboard/index.html") and (b"mh-exact-home" in body or b'data-owner-home="20261223"' in body) and b"data-aneira-account-view" not in tag:
+    if chosen in THEMES and (owner_frame or (clean in ("/dashboard", "/app", "/dashboard/index.html") and (b"mh-exact-home" in body or b'data-owner-home="20261223"' in body) and b"data-aneira-account-view" not in tag)):
         meta = re.compile(rb"<meta\b[^>]*>", re.I)
         viewport_name = re.compile(rb"\bname\s*=\s*(['\"])viewport\1", re.I)
         content_attr = re.compile(rb"(\bcontent\s*=\s*)(['\"])(.*?)\2", re.I)
@@ -196,12 +202,12 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
                     found_viewport = True
                     directives = [x.strip() for x in attr.group(3).split(b",") if x.strip()]
                     directives = [x for x in directives if not re.match(rb"viewport-fit\s*=", x, re.I)]
-                    new_content = b", ".join(directives + [b"viewport-fit=cover"])
+                    new_content = b", ".join(directives + [b"viewport-fit=auto"])
                     return value[:attr.start(3)] + new_content + value[attr.end(3):]
             return value
         body = meta.sub(home_meta, body)
         if not found_viewport:
-            additions = b'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+            additions = b'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto">'
             body = HEAD.sub(lambda m: additions + m.group(), body, count=1)
     if chosen in THEMES and b'aneira-luxe-diary' in body:
         for name in ("cover","open-book"):

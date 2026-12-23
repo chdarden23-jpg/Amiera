@@ -211,15 +211,19 @@
     if(!atNaturalScale && html.dataset.anReady==="1") return;
     const w=v?.width||innerWidth, h=v?.height||innerHeight;
     const top=v?.offsetTop||0;
+    const ownerViewport=html.hasAttribute("data-owner-tools")||html.hasAttribute("data-owner-checkin");
     const sw=screen.width||innerWidth, sh=screen.height||innerHeight;
     const screenMatches=Math.abs(sw-innerWidth)<3 && sh>=h-2;
-    const portrait=innerWidth<=709 && (screenMatches?sh>=sw:matchMedia("(orientation: portrait)").matches);
+    const portrait=ownerViewport?(w<=709&&h>w):innerWidth<=709 && (screenMatches?sh>=sw:matchMedia("(orientation: portrait)").matches);
     const fullCanvas=portrait && Math.abs(sw-w)<3 && Math.abs(sh-h)<3 &&
       (matchMedia("(display-mode: fullscreen)").matches ||
        matchMedia("(display-mode: standalone)").matches ||
        navigator.standalone===true);
-    const topReserve=fullCanvas?h*214/1536:0;
-    const bottomReserve=fullCanvas?h*291/1536:0;
+    // The owner-selected artwork pages opt into the browser-managed safe
+    // viewport. It already accounts for browser chrome and device cutouts.
+    // The legacy reference-canvas reserves remain isolated to other families.
+    const topReserve=fullCanvas&&!ownerViewport?h*214/1536:0;
+    const bottomReserve=fullCanvas&&!ownerViewport?h*291/1536:0;
     const total=topReserve+bottomReserve;
     const head=Math.max(44,Math.min(88,w*88/709)),foot=Math.max(22,Math.min(44,w*44/709));
     const workspace=Math.max(0,h-total-head-foot);

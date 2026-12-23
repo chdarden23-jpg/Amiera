@@ -26,25 +26,11 @@
    const v=window.visualViewport;
    if(v&&Math.abs(v.scale-1)>.02)return;
    const w=v?.width||innerWidth,h=v?.height||innerHeight,x=v?.offsetLeft||0,y=v?.offsetTop||0;
-   // Safari supplies its actual content viewport; do not reserve fictional
-   // bands. Installed standalone uses the actual OS insets, not artwork ratios.
-   const standalone=(navigator.standalone===true||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches);
-   const cs=getComputedStyle(html);
-   const top=standalone?parseFloat(cs.getPropertyValue('--oh-system-top'))||0:0;
-   const bottom=standalone?parseFloat(cs.getPropertyValue('--oh-system-bottom'))||0:0;
-   const usable=Math.max(0,h-top-bottom);
-   // The owner approved a physical-screen center, not the center of Safari's
-   // shorter content viewport. Her measured portrait screenshot has a 97/709
-   // top-chrome to screen-width ratio. Use the measured gap only on iOS Safari
-   // and fit the exact artwork proportionally within the visible lower space.
-   const iosSafari=/iPhone|iPod/.test(navigator.userAgent)&&/Safari\//.test(navigator.userAgent)&&!/(CriOS|FxiOS|EdgiOS)/.test(navigator.userAgent);
-   const portrait=screen.height>screen.width;
-   const chrome=Math.max(0,screen.height-h);
-   const topChrome=Math.min(chrome,w*97/709);
-   const shift=!standalone&&iosSafari&&portrait?Math.max(0,chrome/2-topChrome):0;
-   const center=top+usable/2+Math.min(shift,usable*.15);
-   const available=2*Math.min(center-top,top+usable-center);
-   const width=Math.min(w,available*709/1265),height=width*1265/709;
+   // viewport-fit=auto lets the browser exclude its own controls and
+   // device cutouts. The VisualViewport is the actual available rectangle;
+   // never infer, add, or subtract physical-screen chrome a second time.
+   const center=h/2;
+   const width=Math.min(w,h*864/1536),height=width*1536/864;
    for(const [k,n] of Object.entries({x:x+w/2,y:y+center,w:width,h:height}))home.style.setProperty('--oh-'+k,n+'px');
    requestAnimationFrame(fitAffirmation);
  }

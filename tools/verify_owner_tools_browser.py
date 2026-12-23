@@ -41,10 +41,16 @@ def run():
                     page=context.new_page()
                     def fit(selector):
                         page.wait_for_function(f"document.documentElement.dataset.anReady==='1' && !!document.querySelector('{selector}')")
-                        facts=page.evaluate("""selector=>{const e=document.querySelector(selector),b=e.getBoundingClientRect(),header=document.querySelector('#an-universal-header').getBoundingClientRect(),footer=document.querySelector('#an-universal-footer').getBoundingClientRect();return {y:b.y,end:b.bottom,x:b.x,width:b.width,height:b.height,top:header.bottom,bottom:footer.top,vw:visualViewport.width}}""",selector)
+                        facts=page.evaluate("""selector=>{const e=document.querySelector(selector),b=e.getBoundingClientRect(),header=document.querySelector('#an-universal-header').getBoundingClientRect(),footer=document.querySelector('#an-universal-footer').getBoundingClientRect();return {y:b.y,end:b.bottom,x:b.x,width:b.width,height:b.height,top:header.bottom,bottom:footer.top,vw:visualViewport.width,headerTop:header.top,footerBottom:footer.bottom,vh:visualViewport.height,rootColor:getComputedStyle(document.documentElement).backgroundColor,bodyColor:getComputedStyle(document.body).backgroundColor,themeMeta:document.querySelector('meta[name=theme-color]').content}}""",selector)
+                        assert abs(facts['headerTop'])<=2,facts
+                        assert 'viewport-fit=auto' in page.locator('meta[name=viewport]').get_attribute('content')
+                        assert abs(facts['footerBottom']-facts['vh'])<=2,facts
+                        expected={'amethyst':('rgb(33, 11, 53)','#210B35'),'botanical':('rgb(16, 45, 39)','#102D27'),'charcoal':('rgb(38, 38, 42)','#26262A')}[theme]
+                        assert facts['rootColor']==expected[0] and facts['bodyColor']==expected[0],facts
+                        assert facts['themeMeta'].upper()==('#210B35' if theme=='amethyst' else expected[1]),facts
                         assert facts['y']>=facts['top']-2 and facts['end']<=facts['bottom']+2,facts
                         assert abs((facts['y']+facts['end'])/2-(facts['bottom']+facts['top'])/2)<=2,facts
-                        assert abs(facts['width']/facts['height']-709/1132)<.003,facts
+                        assert abs(facts['width']/facts['height']-(963 if selector=='#feelings-dialog' else 961)/1536)<.003,facts
                         assert abs(facts['x']+facts['width']/2-facts['vw']/2)<2,facts
                     prefix=f'{a.engine}-{theme}-{w}'
                     page.goto(url+'/dashboard/daily-check-in',wait_until='networkidle');fit('#dc-locked')

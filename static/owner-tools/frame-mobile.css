@@ -1,0 +1,8 @@
+/* Theme-matched viewport and gutters, scoped only to the owner-selected framed artwork. */
+html:is([data-owner-tools],[data-owner-checkin]){--owner-frame-edge:#210b35}
+html[data-aneira-theme=botanical]:is([data-owner-tools],[data-owner-checkin]){--owner-frame-edge:#102d27}
+html[data-aneira-theme=charcoal]:is([data-owner-tools],[data-owner-checkin]){--owner-frame-edge:#26262a}
+html[data-aneira-theme]:is([data-owner-tools],[data-owner-checkin]),
+html[data-aneira-theme]:is([data-owner-tools],[data-owner-checkin]) body{
+ background:var(--owner-frame-edge)!important;background-color:var(--owner-frame-edge)!important;color-scheme:dark!important;
+}
