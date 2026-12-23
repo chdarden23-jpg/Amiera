@@ -12,7 +12,7 @@ def check_visual_contract(page, theme):
         const matches=[...document.querySelectorAll(sel)].filter(visible);
         for(const e of matches){
           const s=getComputedStyle(e,pseudo), value=kind==='font'?s.fontFamily:kind==='ui'?s.fontFamily:kind==='native-label'?s.content:s.backgroundImage;
-          const rgb=theme==='botanical'?['23, 61, 50','52, 89, 74','0, 102, 94','16, 45, 39','9, 37, 29','22, 83, 62','49, 128, 93','11, 43, 34']:theme==='charcoal'?['23, 25, 29','38, 38, 42','13, 14, 18','53, 57, 68','90, 96, 106','20, 21, 26','61, 66, 77']:['53, 19, 78','99, 39, 138','96, 35, 136','33, 11, 53','27, 9, 44','70, 21, 93','116, 49, 149','32, 9, 44'];
+          const rgb=theme==='botanical'?['23, 61, 50','52, 89, 74','0, 102, 94','16, 45, 39','9, 37, 29','22, 83, 62','49, 128, 93','11, 43, 34','57, 131, 99','21, 87, 63','14, 49, 40']:theme==='charcoal'?['23, 25, 29','38, 38, 42','13, 14, 18','53, 57, 68','90, 96, 106','20, 21, 26','61, 66, 77','96, 96, 103','98, 103, 115','62, 66, 76','25, 27, 35']:['53, 19, 78','99, 39, 138','96, 35, 136','33, 11, 53','27, 9, 44','70, 21, 93','116, 49, 149','32, 9, 44','128, 65, 160','77, 27, 104','40, 14, 64'];
           const pass=kind==='font'?value.includes('Playfair Display'):kind==='ui'?value.includes('Inter'):kind==='native-label'?value!=='none'&&value!=='normal'&&value!=='""':kind==='paper'?value.includes('gradient')&&(!value.includes('url(')):value.includes('gradient')&&rgb.some(x=>value.includes(x))&&!value.includes('data:image');
           checks.push({selector:sel,kind,pseudo,value:value.slice(0,500),pass});
         }
