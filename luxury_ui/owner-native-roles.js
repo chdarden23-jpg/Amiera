@@ -3,7 +3,14 @@
   "use strict";
   const root=document.documentElement;
   if(!root.hasAttribute("data-owner-four-originals"))return;
-  const set=(node,role)=>{if(node&&!node.hasAttribute("data-an-role"))node.setAttribute("data-an-role",role)};
+  const set=(node,role)=>{
+    if(!node||node.hasAttribute("data-an-role"))return;
+    const family=root.getAttribute("data-an-family");
+    if((family==="achievement-home"&&node.closest("#home.ac-v2"))||
+       (family==="dv-home"&&node.closest("#dv-approved-mobile .dv-x-art"))||
+       (family==="grief"&&node.closest("#gh-approved-home .gh-art")))return;
+    node.setAttribute("data-an-role",role);
+  };
   const rules=[
     ["#an-universal-header","header"],["#an-universal-footer","footer"],
     ["body>.account,body>main,body>.shell,body>.site,body>.layout,body>#ot-area,body>.am-shell","main"],
@@ -27,6 +34,12 @@
   function bind(){
     set(document.body,"shell");
     for(const [selector,role] of rules)document.querySelectorAll(selector).forEach(node=>set(node,role));
+    // Remove only the duplicate fallback header: the active approved
+    // Achievement Center art already has its canonical hero image.
+    if(root.getAttribute("data-an-family")==="achievement-home"){
+      const duplicate=document.querySelector("main.achievement-shell>header.approved-art");
+      if(duplicate)duplicate.hidden=true;
+    }
     // Native frame fallback only when no shared frame is mounted.
     if(!document.getElementById("an-universal-header")&&!document.querySelector(".mh-owner-home")){
       set(document.querySelector("body>header"),"header");
@@ -34,12 +47,12 @@
     }
     // Existing DV hotspots held aria-labels only because text was baked into an image.
     document.querySelectorAll("#dv-approved-mobile .dv-x-hotspot").forEach(link=>{
-      if(!link.textContent.trim())link.textContent=link.getAttribute("aria-label")||"";
+      if(root.getAttribute("data-an-family")!=="dv-home"&&!link.textContent.trim())link.textContent=link.getAttribute("aria-label")||"";
     });
     // Reuse the real action names; the original Grief buttons retain their
     // data-gh-open handlers and do not acquire new navigation.
     document.querySelectorAll("#gh-approved-home .gh-hotspot").forEach(button=>{
-      if(!button.textContent.trim())button.textContent=button.getAttribute("aria-label")||"";
+      if(root.getAttribute("data-an-family")!=="grief"&&!button.textContent.trim())button.textContent=button.getAttribute("aria-label")||"";
     });
     const hero=document.querySelector('body[data-sessions-master="hub"] .sm-hub-hero');
     if(hero&&!hero.querySelector("h1")){

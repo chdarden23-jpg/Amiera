@@ -7,7 +7,8 @@
     padding:0;margin:0;overflow:hidden;overscroll-behavior:none;
     background:#400119;
   }
-  /* Retired: legacy full-page image-canvas rule hiding the functional application. */
+  /* Functional track intro: the existing controller unhides #app after selection. */
+  html[data-owner-four-originals="20261223"]:has(#gh-approved-home:not([hidden])) body>#app{display:none!important}
   #gh-approved-home:not([hidden]){
     --gh-safe-top:env(safe-area-inset-top,0px);
     --gh-safe-bottom:env(safe-area-inset-bottom,0px);

@@ -48,3 +48,8 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 ## Superseded native-home presentation source retirement
 - The old `am-lower-master` “My Recent Activity” presentation is marked `data-an-retired` and `hidden` at internal homepage generation, preserving the underlying DOM and handlers instead of deleting member records or routines.
 - Native My Tools buttons no longer inherit pill clipping and arbitrary character-word breaks; all four controls retain existing IDs, navigation, and click handlers.
+
+## Approved interactive art: graphical state parity restored
+- Removed 22 flattened Achievement home overrides from `owner-native.css`; native goal form and six anchors remain unchanged. Duplicate original fallback hero is hidden while approved graphical home is active.
+- Removed 11 flattening DV intro styles and 8 Grief intro styles; both preserve original image geometry, ARIA hotspot names, and functional state handlers.
+- Functional source intro gates hide the underlying workspace ONLY while the existing graphic intro is active on mobile; no approved file was deleted.

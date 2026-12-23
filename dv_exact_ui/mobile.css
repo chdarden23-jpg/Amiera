@@ -5,7 +5,8 @@
     width:100%;max-width:none;height:100%;min-height:0;margin:0;
     overflow:hidden;overscroll-behavior:none;background:#190724;
   }
-  /* Retired: global sibling-hiding image-canvas override. Native member controls remain active. */
+  /* Functional intro state only: keep image hotspots, show #app on desktop. */
+  html[data-owner-four-originals="20261223"]:has(#dv-approved-mobile) body>#app{display:none!important}
   #dv-approved-mobile{
     --dv-nav:48px;
     --dv-top:env(safe-area-inset-top,0px);

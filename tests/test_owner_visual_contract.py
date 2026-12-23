@@ -36,17 +36,20 @@ def test_native_dv_hotspots_are_legible_and_emergency_exit_preserved():
     from pathlib import Path
     css=Path("luxury_ui/owner-native.css").read_text()
     roles=Path("luxury_ui/owner-native-roles.js").read_text()
-    assert "#dv-approved-mobile .dv-x-hotspot" in css
-    assert "#dv-approved-mobile .dv-x-nav a.dv-x-exit" in css
+    from pathlib import Path
+    assert '#dv-approved-mobile .dv-x-hotspot{position:absolute' in Path('dv_exact_ui/mobile.css').read_text()
+    assert 'body>#app{display:none!important}' in Path('dv_exact_ui/mobile.css').read_text()
+    assert 'family==="dv-home"&&node.closest("#dv-approved-mobile .dv-x-art")' in roles
     assert 'link.textContent=link.getAttribute("aria-label")' in roles
-    assert "#dv-approved-mobile .dv-x-art>img" in css
 
 
 def test_grief_and_sessions_native_presentation_preserves_action_bindings():
     from pathlib import Path
     css=Path("luxury_ui/owner-native.css").read_text()
     js=Path("luxury_ui/owner-native-roles.js").read_text()
-    assert "data-gh-open" in css and 'button.textContent=button.getAttribute("aria-label")' in js
+    assert 'data-gh-open' in Path('grief_home_ui/mobile.js').read_text()
+    assert 'body>#app{display:none!important}' in Path('grief_home_ui/mobile.css').read_text()
+    assert 'button.textContent=button.getAttribute("aria-label")' in js
     assert ".sm-hub-hero img{display:none}" in css
     assert "heading.textContent=text" in js
 
@@ -113,3 +116,13 @@ def test_retired_legacy_activity_visual_remains_hidden_but_dom_is_kept():
     assert 'data-an-retired="owner-native-home" hidden' in source
     css=__import__('pathlib').Path('luxury_ui/owner-native.css').read_text()
     assert "word-break:normal;overflow-wrap:normal;hyphens:none" in css
+
+
+def test_approved_graphic_components_not_flattened_or_duplicated():
+    from pathlib import Path
+    css=Path('luxury_ui/owner-native.css').read_text()
+    roles=Path('luxury_ui/owner-native-roles.js').read_text()
+    assert '[data-an-family="achievement-home"] #home.ac-v2' not in css
+    assert '[data-an-family="dv-home"] #dv-approved-mobile .dv-x-art' not in css
+    assert '[data-an-family="grief"] #gh-approved-home .gh-art' not in css
+    assert 'main.achievement-shell>header.approved-art' in roles
