@@ -169,7 +169,15 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     # Every internal destination, including Grief and Domestic Violence,
     # inherits the selected palette. "specialized" identifies functional
     # structure only; it is never an appearance override.
-    chosen = theme
+    # Public sign-in and organization/EAP surfaces use fixed ANEIRA branding.
+    # Account preferences apply only to member-facing presentation.
+    clean_path = path.rstrip("/") or "/"
+    fixed_login = clean_path in ("/login", "/static/public_login.html")
+    fixed_org = prefix(clean_path, ("/organizations", "/organization")) or clean_path in (
+        "/static/org_v2.html", "/static/org_enroll_v2.html", "/static/org_admin_v2.html")
+    if fixed_login or fixed_org:
+        mode = "public"
+    chosen = "amethyst" if fixed_login or fixed_org else theme
     tag = re.sub(rb'\sdata-an-(?:family|member)="[^"]*"', b"", THEME_ATTR.sub(b"", match.group()), flags=re.I)
     if b"data-aneira-luxury=" not in tag.lower():
         tag = tag[:-1] + b' data-aneira-luxury="standard">'
@@ -178,7 +186,7 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     if clean=="/" or clean=="/static/public_landing.html":surface="landing"
     elif clean in ("/login","/static/public_login.html"):surface="login"
     elif clean in ("/contact","/static/contact.html"):surface="contact"
-    elif prefix(clean,("/organizations","/organization")):surface="organization"
+    elif fixed_org:surface="organization"
     elif clean=="/build-your-future/index.html":surface="future"
     elif clean=="/recovery-studio/index.html":surface="recovery-index"
     tag = tag[:-1] + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}" data-aneira-surface="{surface}">'.encode("ascii")
