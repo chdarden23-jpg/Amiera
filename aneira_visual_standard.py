@@ -8,10 +8,10 @@ import json
 from pathlib import Path
 
 THEMES = {
-    'amethyst': dict(core='#200D21 #2D1133 #36163D #45174C #52155C #76368A #B463D0 #F3B4CF'.split(), ink='#36112F', muted='#5A364D', edge='#FAECDF', accent='#45174C #36163D #2D1133 #36163D #45174C'.split(), action='#76368A #52155C #45174C #36163D #2D1133 #200D21'.split()),
-    'botanical': dict(core='#081F18 #102D23 #153D2E #1C503C #21674F #328568 #65B79A #B8D7C7'.split(), ink='#153D2E', muted='#405A4C', edge='#FAECDF', accent='#1C503C #153D2E #102D23 #153D2E #1C503C'.split(), action='#328568 #21674F #1C503C #153D2E #102D23 #081F18'.split()),
-    'burgundy': dict(core='#380410 #490615 #710B27 #880E30 #9B1537 #780B27 #B82548 #EFB8B4'.split(), ink='#651024', muted='#793C45', edge='#FAECDF', accent='#A71B3D #720921 #470415'.split(), action='#A81B40 #790923 #4B0416'.split(), additional='#8B1030 #67071E #3B0312'.split()),
-    'charcoal': dict(core='#141416 #242427 #343438 #414145 #515157 #696970 #3D3D42 #D3CECA'.split(), ink='#29282A', muted='#565254', edge='#FAECDF', accent='#646369 #38383C #1C1C1F'.split(), action='#64646A #3B3B40 #202023'.split(), additional='#555459 #333337 #171719'.split()),
+    'amethyst': dict(reserved='#76368A', core='#200D21 #2D1133 #36163D #45174C #52155C #76368A #B463D0 #F3B4CF'.split(), ink='#36112F', muted='#5A364D', edge='#FAECDF', accent='#45174C #36163D #2D1133 #36163D #45174C'.split(), action='#76368A #52155C #45174C #36163D #2D1133 #200D21'.split()),
+    'botanical': dict(reserved='#65B79A', core='#081F18 #102D23 #153D2E #1C503C #21674F #328568 #65B79A #B8D7C7'.split(), ink='#153D2E', muted='#405A4C', edge='#FAECDF', accent='#1C503C #153D2E #102D23 #153D2E #1C503C'.split(), action='#328568 #21674F #1C503C #153D2E #102D23 #081F18'.split()),
+    'burgundy': dict(reserved='#9B1537', core='#380410 #490615 #710B27 #880E30 #9B1537 #780B27 #B82548 #EFB8B4'.split(), ink='#651024', muted='#793C45', edge='#FAECDF', accent='#A71B3D #720921 #470415'.split(), action='#A81B40 #790923 #4B0416'.split(), additional='#8B1030 #67071E #3B0312'.split()),
+    'charcoal': dict(reserved='#696970', core='#141416 #242427 #343438 #414145 #515157 #696970 #3D3D42 #D3CECA'.split(), ink='#29282A', muted='#565254', edge='#FAECDF', accent='#646369 #38383C #1C1C1F'.split(), action='#64646A #3B3B40 #202023'.split(), additional='#555459 #333337 #171719'.split()),
 }
 METAL = '#68401D #B68A48 #FFF4D2 #D8B16A #91612E #FFE6B0 #B68A48 #FFF4D2 #91612E'.split()
 NEUTRAL = '#FCEBE4 #FAECDF #F5E2CF #F5F3EE'.split()
@@ -27,6 +27,8 @@ HOME_ORNAMENTS = (
     'favorite-landscape-3','favorite-landscape-4',
 )
 HOME_ORNAMENT_ROOT = '/static/member-home/owner-home/ornaments'
+VIEWPORT_REGIONS = {'top':214, 'functional':1031, 'bottom':291}
+VIEWPORT_TOTAL = sum(VIEWPORT_REGIONS.values())
 DIM = {'header':44,'margin':8,'gutter':6,'gap':8,'padding':10,'cartouche':24,'radius':10,'border':2,'action':44,'display':20,'page_title':20,'component_title':16,'body':14,'input':16}
 
 def gradient(colors, angle=145):
@@ -49,6 +51,8 @@ def build_css():
   --an-display: "Playfair Display", Georgia, serif;
   --an-ui: "Inter", sans-serif;
   --an-header-h: 44px; --an-margin: 8px; --an-gutter: 6px;
+  /* Owner's 1536-unit viewport specification, not native phone insets. */
+  --an-viewport-top: {100*VIEWPORT_REGIONS["top"]/VIEWPORT_TOTAL:.10f}%; --an-viewport-functional: {100*VIEWPORT_REGIONS["functional"]/VIEWPORT_TOTAL:.10f}%; --an-viewport-bottom: {100*VIEWPORT_REGIONS["bottom"]/VIEWPORT_TOTAL:.10f}%;
   --an-gap: 8px; --an-pad: 10px; --an-cartouche-h: 24px;
   --an-radius: 10px; --an-rim: 2px; --an-action-h: 44px;
   --an-welcome-size: 20px; --an-page-size: 20px;
@@ -57,7 +61,7 @@ def build_css():
   color-scheme: light;
 }}''']
     for name, t in THEMES.items():
-        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'soft':t['core'][-1],'brand':'var(--an-enamel)','cta':'var(--an-enamel)'}
+        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'reserved-color':t['reserved'],'soft':t['core'][-1],'brand':'var(--an-enamel)','cta':'var(--an-enamel)'}
         for ornament in HOME_ORNAMENTS:
             folder = 'burgundy' if ornament in ('affirmation-left','affirmation-right') else name
             props[f'home-{ornament}'] = f'url("{HOME_ORNAMENT_ROOT}/{folder}/{ornament}.webp")'
@@ -98,6 +102,6 @@ def main():
     assert 'min-height:100dvh' in css and 'margin-top:var(--an-gap); position:static' in css
     args.out.mkdir(parents=True,exist_ok=True)
     (args.out/'owner-visual-standard.css').write_text(css,encoding='utf-8')
-    (args.out/'owner-visual-standard.json').write_text(json.dumps(dict(themes=THEMES,metal=METAL,extra_metal=EXTRA_METAL,neutral=NEUTRAL,gold_action=GOLD,mobile_px=DIM,scope=SCOPE,notes=['Map data-an-role to existing controls, never replace functionality.','The scope marker must be restricted to approved internal pages.','Preserve public pages; remove obsolete internal styling at source.','Approved Burgundy geometry is common across all four palettes. Homepage ornaments are scoped separately from universal materials.']),indent=2)+'\n',encoding='utf-8')
+    (args.out/'owner-visual-standard.json').write_text(json.dumps(dict(themes=THEMES,metal=METAL,extra_metal=EXTRA_METAL,neutral=NEUTRAL,gold_action=GOLD,mobile_px=DIM,viewport_regions=VIEWPORT_REGIONS,viewport_total=VIEWPORT_TOTAL,scope=SCOPE,notes=['Map data-an-role to existing controls, never replace functionality.','The scope marker must be restricted to approved internal pages.','Preserve public pages; remove obsolete internal styling at source.','Approved Burgundy geometry is common across all four palettes. Homepage ornaments are scoped separately from universal materials.']),indent=2)+'\n',encoding='utf-8')
     print('Generated scoped CSS and numerical contract. Integration and browser verification remain required.')
 if __name__=='__main__': main()

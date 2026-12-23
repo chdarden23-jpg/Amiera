@@ -179,9 +179,9 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
         if b'/static/member-home/owner-home/home.js' not in head:
             head += b'<script defer src="/static/member-home/owner-home/home.js?v=20261223-owner-contract"></script>'
     head = THEME_META.sub(b"", head)
-    head += b'<meta name="theme-color" content="' + THEMES[chosen]["edge"].encode("ascii") + b'">'
+    head += b'<meta name="theme-color" content="' + THEMES[chosen]["reserved" if native_home else "edge"].encode("ascii") + b'">'
     head += b'<link rel="stylesheet" href="/static/luxury/fonts.css">'
-    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-natural-material">'
+    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-owner-reserved-regions">'
     if family:
         head += b'<script defer src="/static/luxury/universal.js?v=20261223-native-navigation"></script>'
     head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-owner-contract"></script>'
