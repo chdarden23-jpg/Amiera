@@ -44,11 +44,16 @@ html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked
  background:transparent!important;color:transparent!important;text-shadow:none!important;
 }
 html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(#dc-change,.app-back,#dc-account){display:none!important}
-html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(.chip,.feelings-open,.focus-open,#patterns,#submit){
+/* Keep ID-specific action backgrounds separate: :is() takes the highest
+   specificity of every argument, so the prior #submit/#patterns group
+   incorrectly overrode the pressed appearance of every feeling/focus chip. */
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(.chip,.feelings-open,.focus-open),
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(#patterns,#submit){
  background:transparent!important;border:0!important;color:transparent!important;box-shadow:none!important;text-shadow:none!important;
  border-radius:999px!important;cursor:pointer;touch-action:manipulation;
 }
 html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked .chip[aria-pressed=true]{
+ background:rgba(170,125,30,.24)!important;
  background:color-mix(in srgb,var(--owner-light) 23%,transparent)!important;
  box-shadow:inset 0 0 0 2px var(--owner-dark),inset 0 0 0 4px #ffeb9c!important;
  color:transparent!important;

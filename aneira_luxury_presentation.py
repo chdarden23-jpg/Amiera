@@ -177,7 +177,7 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
         presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-responsive-viewport2"><script defer src="/static/member-home/owner-home/home.js?v=20261223-responsive-viewport2"></script>'
     if family=="checkin" and b'data-owner-checkin="20261223"' in body:
         presentation_link = presentation_link.replace(b"universal.js?v=20261222-viewport-geometry",b"universal.js?v=20261223-owner-checkin")
-        presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-responsive-viewport">'
+        presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-button-state">'
     owner_frame = ((family=="all-tools" and b'data-owner-tools="20261223"' in body) or
                    (family=="checkin" and b'data-owner-checkin="20261223"' in body))
     if owner_home or owner_frame:
