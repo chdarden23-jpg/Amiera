@@ -26,10 +26,14 @@ def gradient(colors, angle=145):
 def build_css():
     parts = [f'''{SCOPE} {{
   --an-metal: {gradient(METAL, 135)};
-  --an-gold-action: {gradient(GOLD)};
+  --an-gold-action: radial-gradient(ellipse at 50% 20%,#FFF4D2 0%,#FFE6B0 48%,#D8B16A 78%,#B68A48 100%);
+  --an-frame-shadow: inset 0 0 0 1px #FFF4D2,inset 0 0 0 2px #91612E,inset 0 3px 6px #FFE6B0,0 0 0 .7px #68401D,0 1px 2px #68401D,0 3px 5px rgb(104 64 29 / .22);
+  --an-enamel-shadow: inset 0 0 0 1px #FFF4D2,inset 0 0 0 2px #91612E,inset 0 3px 5px rgb(255 244 210 / .30),0 0 0 .7px #68401D,0 1px 2px #68401D,0 3px 5px rgb(104 64 29 / .22);
+  --an-enamel: radial-gradient(ellipse at 46% -20%,var(--an-core-5) 0%,transparent 54%),radial-gradient(ellipse at 54% 113%,var(--an-core-5) 0%,transparent 46%),linear-gradient(178deg,var(--an-core-4) 0%,var(--an-core-1) 32%,var(--an-core-2) 64%,var(--an-core-3) 90%,var(--an-core-5) 100%);
+  --an-ivory: radial-gradient(ellipse at 50% 42%,#F5F3EE 0%,#FCEBE4 38%,#FAECDF 67%,#F5E2CF 86%,#EEC5A0 100%);
   --an-canvas: linear-gradient(145deg,var(--an-soft) -32%,{NEUTRAL[0]} 20%,{NEUTRAL[1]} 65%,{NEUTRAL[2]} 100%);
-  --an-paper: {gradient([NEUTRAL[3],NEUTRAL[1],NEUTRAL[2]])};
-  --an-affirm-paper: {gradient([GOLD[0],NEUTRAL[1],GOLD[1],GOLD[0]])};
+  --an-paper: var(--an-ivory);
+  --an-affirm-paper: radial-gradient(ellipse at 50% 45%,#FFF4D2 0%,#FAECDF 39%,#FFE6B0 70%,#D8B16A 96%);
   --an-highlight: {GOLD[0]};
   --an-gold: #B68A48;
   --an-display: "Playfair Display", Georgia, serif;
@@ -43,7 +47,7 @@ def build_css():
   color-scheme: light;
 }}''']
     for name, t in THEMES.items():
-        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['core'][-1],'soft':t['core'][-1],'brand':gradient(t['accent']),'cta':gradient(t['action'])}
+        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['core'][-1],'soft':t['core'][-1],'brand':'var(--an-enamel)','cta':'var(--an-enamel)'}
         parts.append(f'{SCOPE}[data-aneira-theme="{name}"] {{\n' + '\n'.join(f'  --an-{k}: {v};' for k,v in props.items())+'\n}')
     # Map these explicit presentation roles onto existing native elements. No global selectors.
     rules = {
@@ -53,7 +57,7 @@ def build_css():
       '[data-an-role="main"]': 'flex:1 0 auto; min-width:0; display:flex; flex-direction:column; gap:var(--an-gap); padding-block:var(--an-gap);',
       '[data-an-role="footer"]': 'flex:0 0 auto; margin-top:auto; position:static; padding:6px var(--an-pad);',
       ':is([data-an-role="header"],[data-an-role="footer"],[data-an-role="primary"],[data-an-role="cartouche"])': 'border:var(--an-rim) solid transparent; background:var(--an-cta) padding-box,var(--an-metal) border-box; color:var(--an-highlight); border-radius:var(--an-radius);',
-      ':is([data-an-role="card"],[data-an-role="nested"],[data-an-role="secondary"],[data-an-role="affirmation"])': 'box-sizing:border-box; min-width:0; border:var(--an-rim) solid transparent; background:var(--an-paper) padding-box,var(--an-metal) border-box; color:var(--an-ink); border-radius:var(--an-radius); padding:var(--an-pad); box-shadow:0 2px 6px rgb(104 64 29 / 0.14);',
+      ':is([data-an-role="card"],[data-an-role="nested"],[data-an-role="secondary"],[data-an-role="affirmation"])': 'box-sizing:border-box; min-width:0; border:var(--an-rim) solid transparent; background:var(--an-paper) padding-box,var(--an-metal) border-box; color:var(--an-ink); border-radius:var(--an-radius); padding:var(--an-pad); box-shadow:var(--an-frame-shadow);',
       '[data-an-role="nested"]': 'border-width:var(--an-rim); box-shadow:none;',
       '[data-an-role="affirmation"]': 'background:var(--an-affirm-paper) padding-box,var(--an-metal) border-box; color:var(--an-ink); font-family:var(--an-display); font-style:italic;',
       '[data-an-role="cartouche"]': 'min-height:var(--an-cartouche-h); box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0 var(--an-pad); font:600 var(--an-body-size)/1.2 var(--an-display); border-radius:var(--an-radius);',
@@ -76,7 +80,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--out',type=Path,default=Path('aneira-visual-contract')); args=p.parse_args()
     css=build_css()
     assert len(THEMES)==4 and len(METAL)==9
-    assert '--an-affirm-paper: linear-gradient' in css
+    assert '--an-affirm-paper: radial-gradient' in css
     assert 'color:var(--an-ink); font-family:var(--an-display)' in css
     assert 'min-height:100dvh' in css and 'margin-top:auto; position:static' in css
     args.out.mkdir(parents=True,exist_ok=True)
