@@ -60,3 +60,13 @@ def test_source_retirement_layer_and_accessibility():
     for path in ('dv_exact_ui/mobile.css','grief_home_ui/mobile.css','achievement_center_ui/home-v2.css','sessions_master/master.css','aneira_routines_luxe.css'):
         assert Path(path).read_text().lstrip().startswith('@layer aneira-legacy {')
     assert 'body>:not(#dv-approved-mobile){display:none!important}' not in Path('dv_exact_ui/mobile.css').read_text()
+
+def test_responsive_owner_art_is_selected_without_replacing_native_controls():
+    from pathlib import Path
+    css=Path("luxury_ui/owner-native.css").read_text()
+    assert "background-image:var(--an-owner-foot)" in css
+    assert "container-type:inline-size" in css
+    assert "min-height:clamp(64px,11cqw,154px)" in css
+    generated=build_css()
+    for theme in THEMES:
+        assert f'/static/member-home/owner-home/{theme}.jpg' in generated

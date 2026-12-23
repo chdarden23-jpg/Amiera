@@ -177,7 +177,19 @@ def decorate_member_visual(body, path, theme, page_mode, frame_family):
     if family:
         head += b'<script defer src="/static/luxury/universal.js?v=20261223-owner-contract"></script>'
     head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-owner-contract"></script>'
-    return _layer_internal_member_head(head) + body[end.start():]
+    # Owner-specific decorative dashboard CSS is appended below the head
+    # by its older renderer. Retire that unlayered competing presentation.
+    remainder = body[end.start():]
+    def layer_dashboard_decorative_link(match):
+        tag = match.group()
+        if b"/rumination-assets/dashboard-card.css" not in tag:
+            return tag
+        framed = _layer_internal_member_head(b"<head>" + tag + b"</head>")
+        framed = framed.replace(b"<head>", b"").replace(b"</head>", b"")
+        return framed.replace(
+            b'<style data-an-css-order>@layer aneira-reset, aneira-legacy, aneira-tokens, aneira-owner-native, aneira-utilities;</style>', b"")
+    remainder = _MEMBER_LINK.sub(layer_dashboard_decorative_link, remainder)
+    return _layer_internal_member_head(head) + remainder
 
 def install_owner_visual(target):
     target = Path(target)

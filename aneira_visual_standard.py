@@ -43,7 +43,7 @@ def build_css():
   color-scheme: light;
 }}''']
     for name, t in THEMES.items():
-        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'brand':gradient(t['accent']),'cta':gradient(t['action'])}
+        props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'brand':gradient(t['accent']),'cta':gradient(t['action']), 'owner-foot':f'url("/static/member-home/owner-home/{name}.jpg")'}
         parts.append(f'{SCOPE}[data-aneira-theme="{name}"] {{\n' + '\n'.join(f'  --an-{k}: {v};' for k,v in props.items())+'\n}')
     # Map these explicit presentation roles onto existing native elements. No global selectors.
     rules = {
