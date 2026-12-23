@@ -277,3 +277,27 @@
    }
  }
 }
+
+
+/* Daily Check-In compact reflow: the existing first-stage live emotion
+   choices retain 44px targets. Rebalance columns rather than shrink the
+   whole application or touch the illustration, data model or controller. */
+@media screen and (min-width:360px) and (max-width:480px) {
+  html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .chips{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:4px!important;
+    margin-bottom:4px!important;
+  }
+  html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .chip{
+    min-height:44px!important;
+    font-size:clamp(13px,3.5vw,15px)!important;
+    padding:4px 2px!important;
+  }
+  html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .panel{
+    margin:3px 0!important;
+    padding:3px 4px 6px!important;
+  }
+  html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .panel-heading{
+    padding-bottom:4px!important;
+  }
+}
