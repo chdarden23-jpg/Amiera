@@ -13,6 +13,8 @@
     ["#ot-stage","grid"],["#dv-approved-mobile .dv-x-art","grid"],
     ["#dv-approved-mobile .dv-x-hotspot","card"],["#dv-approved-mobile .dv-x-exit","primary"],["#ot-stage a[data-tool],#oph-stage .oph-hit","card"],
     ["#dc-locked .panel,#dc-locked .summary,#dc-locked .streak","card"],
+    ["#gh-approved-home .gh-hotspot","card"],["#mode-list .mode-option","card"],
+    ["#mode-list .sm-hub-hero","cartouche"],
     ["#dc-locked .meter,#dc-locked .field","nested"],["#dc-locked .panel-heading","cartouche"],
     ["#dc-locked .app-title","page-title"],
     [".ac-card,.ac-panel,.ac-hero,.ac-workspace-copy,main.shell>.grid>.card,main.shell>section[aria-label='Immediate emotional support']","card"],
@@ -34,6 +36,16 @@
     document.querySelectorAll("#dv-approved-mobile .dv-x-hotspot").forEach(link=>{
       if(!link.textContent.trim())link.textContent=link.getAttribute("aria-label")||"";
     });
+    // Reuse the real action names; the original Grief buttons retain their
+    // data-gh-open handlers and do not acquire new navigation.
+    document.querySelectorAll("#gh-approved-home .gh-hotspot").forEach(button=>{
+      if(!button.textContent.trim())button.textContent=button.getAttribute("aria-label")||"";
+    });
+    const hero=document.querySelector('body[data-sessions-master="hub"] .sm-hub-hero');
+    if(hero&&!hero.querySelector("h1")){
+      const source=hero.querySelector("img[alt]");const text=source?.getAttribute("alt")?.trim()||"Sessions Hub";
+      const heading=document.createElement("h1");heading.textContent=text;hero.prepend(heading);
+    }
     // Tool image masks and functional canvases are not classified as cards.
     // Existing hidden state, selected state and aria attributes are untouched.
   }

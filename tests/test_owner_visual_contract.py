@@ -40,3 +40,12 @@ def test_native_dv_hotspots_are_legible_and_emergency_exit_preserved():
     assert "#dv-approved-mobile .dv-x-nav a.dv-x-exit" in css
     assert 'link.textContent=link.getAttribute("aria-label")' in roles
     assert "#dv-approved-mobile .dv-x-art>img" in css
+
+
+def test_grief_and_sessions_native_presentation_preserves_action_bindings():
+    from pathlib import Path
+    css=Path("luxury_ui/owner-native.css").read_text()
+    js=Path("luxury_ui/owner-native-roles.js").read_text()
+    assert "data-gh-open" in css and 'button.textContent=button.getAttribute("aria-label")' in js
+    assert ".sm-hub-hero img{display:none!important}" in css
+    assert "heading.textContent=text" in js
