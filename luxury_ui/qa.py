@@ -29,6 +29,7 @@ parser.add_argument("--theme",choices=("botanical","amethyst","charcoal"))
 parser.add_argument("--viewport",type=int,choices=(320,375,390,414,768,1024,1440))
 parser.add_argument("--nested",action="store_true")
 parser.add_argument("--home-only",action="store_true")
+parser.add_argument("--approval-only",action="store_true")
 parser.add_argument("--engine",choices=("chromium","webkit"),default="chromium")
 args=parser.parse_args()
 repo=Path(args.repo).resolve()
@@ -186,6 +187,7 @@ def main():
                 except Exception as e:report["routes"].append({"path":path,"error":str(e)})
             pages=[r["path"] for r in report["routes"] if r.get("html") and r.get("status")==200]
             if args.home_only:pages=[p for p in pages if p in ("/","/dashboard/","/app/")]
+            if args.approval_only:pages=[p for p in pages if p in ("/","/dashboard/","/achievement-center","/dashboard/daily-check-in","/rumination-hub","/my-account")]
             if args.priority:
                 wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account", "/dashboard/toolbox-reflections", "/dashboard/toolbox-reflections.html", "/login", "/contact", "/dashboard/check-in-patterns", "/organization/index.html", "/organizations", "/organizations/admin", "/organizations/enroll", "/build-your-future/index.html", "/recovery-studio/index.html", "/rumination-hub/emotion-vs-logic", "/breathing-bubble")
                 pages=[p for p in pages if p in wanted or p in fixture_paths or p in public_links]
