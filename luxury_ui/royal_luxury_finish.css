@@ -576,3 +576,25 @@
    outline-offset:3px!important;
  }
 }
+
+
+/* Typography-width repair measured against actual 13px Inter SemiBold:
+   Motivated=63.2px, Confident=62.3px, Self-Care=60.0px.
+   Widen the choices' first column and preserve whole-word labels. */
+@media screen and (min-width:360px) and (max-width:600px){
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked #daily-form{
+   grid-template-columns:minmax(0,59fr) minmax(0,41fr)!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked :is(.feelings-panel .chip,.focus-panel .chip){
+   font-size:13px!important;
+   letter-spacing:-.03em!important;
+   padding:2px 0!important;
+   border-width:2px!important;
+   overflow-wrap:normal!important;
+   word-break:normal!important;
+   hyphens:manual!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .focus-panel [data-focus="Relationships"]{
+   grid-column:span 2!important;
+ }
+}
