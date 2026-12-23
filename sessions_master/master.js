@@ -195,7 +195,7 @@
     if(!entry.value.trim()){entry.focus();return}
     const url="/api/interactive-journaling/sessions/"+encodeURIComponent(current.id)+"/complete";
     render(await api(url,{method:"POST",body:JSON.stringify({journal_text:entry.value,selected_prompt:shownPrompt})}));
-    await history();
+    await loadJournalHistory();
   }
   topic.addEventListener("change",()=>{
     if(busy)return;
@@ -235,7 +235,7 @@
   const requestedMode=new URLSearchParams(location.search).get("mode");
   if(["freestyle","guided","gratitude"].includes(requestedMode)){
     const u=new URL(location.href);u.searchParams.delete("mode");
-    history.replaceState(history.state,"",u.pathname+u.search+u.hash);
+    window.history.replaceState(window.history.state,"",u.pathname+u.search+u.hash);
     window.addEventListener("load",()=>styleButtons.find(b=>b.dataset.mode===requestedMode)?.click(),{once:true});
   }
   // Native composer, settings, and saved history remain mounted for Freestyle.

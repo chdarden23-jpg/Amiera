@@ -35,30 +35,19 @@ def gradient(colors, angle=145):
 
 def build_css():
     parts = [f'''{SCOPE} {{
-  --an-metal: linear-gradient(135deg,#68401D 0%,#B68A48 12%,#FFF4D2 25%,#D8B16A 38%,#91612E 51%,#FFE6B0 65%,#B68A48 77%,#FFF4D2 90%,#91612E 100%);
-  --an-rail: linear-gradient(90deg,transparent 0%,#B68A48 20%,#FFE6B0 50%,#D8B16A 75%,#91612E 100%);
-  --an-gold-action: radial-gradient(ellipse at 50% 20%,#FFF4D2 0%,#FFE6B0 48%,#D8B16A 78%,#B68A48 100%);
-  --an-frame-shadow: inset 0 0 0 .7px #FFF4D2,inset 0 2px 5px rgb(255 244 210 / .72),inset 0 -1px 2px rgb(145 97 46 / .24),0 1px 2px rgb(104 64 29 / .26),0 3px 5px rgb(104 64 29 / .12);
-  --an-enamel-shadow: inset 0 0 0 .7px #FFF4D2,inset 0 3px 5px rgb(255 244 210 / .30),0 1px 2px rgb(104 64 29 / .30),0 3px 5px rgb(104 64 29 / .14);
-  --an-enamel: radial-gradient(ellipse at 46% -20%,var(--an-core-5) 0%,transparent 54%),radial-gradient(ellipse at 54% 113%,var(--an-core-5) 0%,transparent 46%),linear-gradient(178deg,var(--an-core-4) 0%,var(--an-core-1) 32%,var(--an-core-2) 64%,var(--an-core-3) 90%,var(--an-core-5) 100%);
-  --an-ivory: radial-gradient(ellipse at 50% 42%,#F5F3EE 0%,#FAECDF 40%,#FCEBE4 65%,#F5E2CF 92%,#EEC5A0 110%);
-  --an-canvas: radial-gradient(ellipse at 50% 28%,#F5F3EE 0%,#FAECDF 45%,#FCEBE4 72%,#F5E2CF 100%);
+  /* Single sitewide master material system. Homepage ornaments stay separate. */
+  --an-metal: radial-gradient(ellipse at 30% 0%,#FFF4D2 0%,transparent 28%) border-box,radial-gradient(ellipse at 72% 100%,#FFE6B0 0%,transparent 28%) border-box,linear-gradient(135deg,#68401D 0%,#B68A48 12.5%,#FFF4D2 25%,#D8B16A 37.5%,#91612E 50%,#FFE6B0 62.5%,#B68A48 75%,#FFF4D2 87.5%,#91612E 100%);
+  --an-rail: linear-gradient(180deg,#68401D 0%,#FFF4D2 24%,#B68A48 48%,#FFE6B0 68%,#91612E 100%);
+  --an-ivory: radial-gradient(ellipse at 50% 41%,#F5F3EE 0%,#FAECDF 46%,#FCEBE4 71%,#F5E2CF 94%,#EEC5A0 111%);
+  --an-canvas: radial-gradient(ellipse at 50% 46%,#F5F3EE 3%,#FAECDF 46%,#FCEBE4 75%,#F5E2CF 100%);
+  --an-affirm-paper: radial-gradient(ellipse at 50% 46%,#FFF4D2 0%,#F5F3EE 25%,#FAECDF 50%,#F5E2CF 76%,#EEC5A0 100%);
+  --an-gold-action: radial-gradient(ellipse at 46% 14%,#FFF4D2 0%,#FAECDF 24%,#FFE6B0 54%,#D8B16A 80%,#B68A48 100%);
+  --an-frame-shadow: inset 0 0 0 .65px #FFF4D2,inset 0 1.5px 2px #EEC5A0,inset 0 -1.5px 2.5px rgb(177 138 111 / .52),0 1px 1.5px rgb(104 64 29 / .40),0 3px 5px rgb(104 64 29 / .19);
+  --an-enamel-shadow: inset 0 0 0 .65px #FFF4D2,inset 0 1.5px 2px rgb(255 244 210 / .56),inset 0 -2px 3px rgb(104 64 29 / .30),0 1px 2px rgb(104 64 29 / .42),0 3px 5px rgb(104 64 29 / .18);
+  --an-enamel: radial-gradient(ellipse at 28% -35%,var(--an-env-highlight) 0%,transparent 64%) padding-box,radial-gradient(ellipse at 74% 122%,var(--an-env-primary) 0%,transparent 65%) padding-box,linear-gradient(180deg,var(--an-env-support) 0%,var(--an-core-3) 24%,var(--an-core-1) 54%,var(--an-core-2) 78%,var(--an-env-outer) 100%);
+  --an-environment: radial-gradient(ellipse at 50% 50%,var(--an-env-highlight) 0%,var(--an-env-primary) 38%,var(--an-env-support) 72%,var(--an-env-outer) 100%);
+  --an-contact: 0 -3px 12px rgb(104 64 29 / .22),0 4px 12px rgb(104 64 29 / .28);
   --an-paper: var(--an-ivory);
-  --an-affirm-paper: radial-gradient(ellipse at 50% 45%,#FFF4D2 0%,#FAECDF 39%,#FFE6B0 70%,#D8B16A 96%);
-  /* Master material recipes, shared by all four palettes. The homepage is
-     the only consumer of this approval candidate; other pages retain their
-     current visual contract until the owner approves the final material. */
-  --an-master-metal: radial-gradient(ellipse at 30% 0%,#FFF4D2 0%,transparent 28%) border-box,radial-gradient(ellipse at 72% 100%,#FFE6B0 0%,transparent 28%) border-box,linear-gradient(135deg,#68401D 0%,#B68A48 12.5%,#FFF4D2 25%,#D8B16A 37.5%,#91612E 50%,#FFE6B0 62.5%,#B68A48 75%,#FFF4D2 87.5%,#91612E 100%);
-  --an-master-rail: linear-gradient(180deg,#68401D 0%,#FFF4D2 24%,#B68A48 48%,#FFE6B0 68%,#91612E 100%);
-  --an-master-surface: radial-gradient(ellipse at 50% 41%,#F5F3EE 0%,#FAECDF 46%,#FCEBE4 71%,#F5E2CF 94%,#EEC5A0 111%);
-  --an-master-canvas: radial-gradient(ellipse at 50% 46%,#F5F3EE 3%,#FAECDF 46%,#FCEBE4 75%,#F5E2CF 100%);
-  --an-master-affirm: radial-gradient(ellipse at 50% 46%,#FFF4D2 0%,#F5F3EE 25%,#FAECDF 50%,#F5E2CF 76%,#EEC5A0 100%);
-  --an-master-gold-control: radial-gradient(ellipse at 46% 14%,#FFF4D2 0%,#FAECDF 24%,#FFE6B0 54%,#D8B16A 80%,#B68A48 100%);
-  --an-master-frame-shadow: inset 0 0 0 .65px #FFF4D2,inset 0 1.5px 2px #EEC5A0,inset 0 -1.5px 2.5px rgb(177 138 111 / .52),0 1px 1.5px rgb(104 64 29 / .40),0 3px 5px rgb(104 64 29 / .19);
-  --an-master-enamel-shadow: inset 0 0 0 .65px #FFF4D2,inset 0 1.5px 2px rgb(255 244 210 / .56),inset 0 -2px 3px rgb(104 64 29 / .30),0 1px 2px rgb(104 64 29 / .42),0 3px 5px rgb(104 64 29 / .18);
-  --an-master-enamel: radial-gradient(ellipse at 28% -35%,var(--an-env-highlight) 0%,transparent 64%) padding-box,radial-gradient(ellipse at 74% 122%,var(--an-env-primary) 0%,transparent 65%) padding-box,linear-gradient(180deg,var(--an-env-support) 0%,var(--an-core-3) 24%,var(--an-core-1) 54%,var(--an-core-2) 78%,var(--an-env-outer) 100%);
-  --an-master-environment: radial-gradient(ellipse at 50% 50%,var(--an-env-highlight) 0%,var(--an-env-primary) 38%,var(--an-env-support) 72%,var(--an-env-outer) 100%);
-  --an-master-contact: 0 -3px 12px rgb(104 64 29 / .22),0 4px 12px rgb(104 64 29 / .28);
   --an-highlight: {GOLD[0]};
   --an-gold: #B68A48;
   --an-display: "Playfair Display", Georgia, serif;
