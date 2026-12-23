@@ -79,7 +79,16 @@ def browser_metrics(page):
       const r=document.documentElement,b=document.body;
       const visible=e=>{const z=e.getBoundingClientRect(),s=getComputedStyle(e);return z.width>0&&z.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
       const off=[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).map(e=>{const z=e.getBoundingClientRect();return {id:e.id||'',text:(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,70),left:Math.round(z.left),right:Math.round(z.right)}}).filter(z=>(z.left<-2||z.right>innerWidth+2)&&z.left>-9000);
-      return {theme:r.dataset.aneiraTheme||null,mode:r.dataset.aneiraMode||null,master:[...document.styleSheets].some(s=>s.href?.includes('/static/luxury/master.css')),width:innerWidth,scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),height:innerHeight,scrollHeight:Math.max(r.scrollHeight,b?.scrollHeight||0),offscreenControls:off.slice(0,30),headings:[...document.querySelectorAll('h1,h2')].filter(visible).slice(0,5).map(e=>({text:e.textContent.trim().slice(0,70),family:getComputedStyle(e).fontFamily})),controlCount:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
+      return {theme:r.dataset.aneiraTheme||null,mode:r.dataset.aneiraMode||null,master:[...document.styleSheets].some(s=>s.href?.includes('/static/luxury/master.css')),width:innerWidth,scrollWidth:Math.max(r.scrollWidth,b?.scrollWidth||0),height:innerHeight,scrollHeight:Math.max(r.scrollHeight,b?.scrollHeight||0),offscreenControls:off.slice(0,30),headings:[...document.querySelectorAll('h1,h2')].filter(visible).slice(0,5).map(e=>({text:e.textContent.trim().slice(0,70),family:getComputedStyle(e).fontFamily})),controlCount:[...document.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible).length,
+      singleScreenAudit:(()=>{
+        const member=r.dataset.anFamily, footer=document.querySelector('#an-universal-footer'), footTop=footer?.getBoundingClientRect().top??innerHeight;
+        const root=member==='checkin'?document.querySelector('#dc-locked'):member==='rumination'?document.querySelector('.rumination-tool-nav'):null;
+        if(!root)return null;
+        const bb=root.getBoundingClientRect(),nodes=[...root.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible);
+        const out=nodes.map(e=>{const z=e.getBoundingClientRect();return {id:e.id||e.dataset.feeling||e.dataset.focus||'',top:+z.top.toFixed(1),bottom:+z.bottom.toFixed(1),height:+z.height.toFixed(1)}}); 
+        return {family:member,workspaceTop:document.querySelector('#an-universal-header')?.getBoundingClientRect().bottom??0,workspaceBottom:footTop,rootTop:bb.top,rootBottom:bb.bottom,contentBottom:out.length?Math.max(...out.map(z=>z.bottom)):bb.bottom,offscreen:out.filter(z=>z.bottom>footTop+1||z.top<0),shortTargets:out.filter(z=>z.height<43.5),controls:out};
+      })(),
+      bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
     }""")
 
 def main():
@@ -245,6 +254,10 @@ def main():
                                     name=re.sub(r"[^a-zA-Z0-9]+","-",path).strip("-")[:80] or "landing"
                                     key=hashlib.sha256(path.encode()).hexdigest()[:7]
                                     if w<=600 and "home_single_screen" in row:row["pass"]=row["pass"] and row["home_single_screen"]
+                                    if w<=600 and row.get("singleScreenAudit"):
+                                        audit=row["singleScreenAudit"]
+                                        row["single_screen_geometry_pass"]=not audit["offscreen"] and not audit["shortTargets"] and audit["rootTop"]>=audit["workspaceTop"]-1 and audit["contentBottom"]<=audit["workspaceBottom"]+1
+                                        row["pass"]=row["pass"] and row["single_screen_geometry_pass"]
                                     page.screenshot(path=str(out/f"{theme}-{w}x{h}-{name}-{key}.png"),full_page=True,timeout=15000,animations="disabled")
                                 except Exception as e:row["error"]=str(e)[:700];row["pass"]=False
                                 report["browser"].append(row)
