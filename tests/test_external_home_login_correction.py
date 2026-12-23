@@ -22,3 +22,12 @@ def test_other_external_pages_not_switched_to_login_skin():
     raw=b'<html><head></head><body><form id="memberForm"></form></body></html>'
     for route in ("/create-account","/organizations","/organizations/admin","/organizations/enroll","/dashboard/"):
         assert b'data-owner-external-login' not in decorate_html(raw,route,"amethyst",False)
+
+def test_public_animation_and_viewport_rules():
+    from aneira_public_home_approved import CSS, JS
+    assert "translate(-50%,-50%) scale(" in CSS
+    assert "radial-gradient(circle at 38% 32%,#ffffff" in CSS
+    assert "var(--oph-visible-height,100dvh)" in CSS
+    assert "justify-content:flex-start!important" not in CSS
+    assert "visualViewport.addEventListener('resize'" in JS
+    assert "if(vv&&Math.abs(vv.scale-1)>.01)return" in JS

@@ -50,6 +50,14 @@ def external_viewport(body):
     head=body[:end.start()]
     head=re.sub(rb"<meta\b(?=[^>]*\bname\s*=\s*['\"](?:viewport|theme-color)['\"])[^>]*>",b"",head,flags=re.I)
     meta=(f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="{_EXTERNAL_EDGE}">').encode("ascii")
+    # Keep the initial canvas painted before CSS loads. Native Safari toolbar
+    # tinting remains under browser control.
+    if b'data-owner-public-home=' in head:
+        tag=re.search(rb'<html\b[^>]*>',head,re.I)
+        if tag and b' style=' not in tag.group():
+            painted=(f' style="background-color:{_EXTERNAL_EDGE};color-scheme:dark"').encode("ascii")
+            head=head[:tag.end()-1]+painted+head[tag.end()-1:]
+        meta+=b'<meta name="color-scheme" content="dark">'
     return head+meta+body[end.start():]
 
 LOGIN_CSS = r"""
@@ -111,7 +119,8 @@ def public_breathing_controller(source):
     # The original public Web Audio controller is cloned, never overwritten.
     # Keep its 60-second duration, 6-second phases, original tones and noise.
     replacements=(
-        ("muted=false,audio=null", "muted=false,audio=null"),
+        ("function setBreath(b){root.style.setProperty('--breath',b.toFixed(4));", "function setBreath(b){root.style.setProperty('--breath',b.toFixed(4));const sphere=root.querySelector('.lotus-breath-sphere');if(sphere){const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;sphere.style.transform='translate(-50%,-50%) scale('+(reduced?1:(.36+.64*b)).toFixed(4)+')';sphere.style.opacity=(reduced?.82:.72+.28*b).toFixed(4);sphere.dataset.breathScale=(.36+.64*b).toFixed(4);}"),
+
         ("function stopAudio(){if(!audio)return;", "function syncSound(){const on=state==='running' ? !!(audio&&audio.ctx.state==='running'&&!muted) : !muted;mute.textContent=on?'Sound On':'Sound Off';mute.setAttribute('aria-pressed',String(!on));}\nfunction stopAudio(){if(!audio){syncSound();return;}"),
         ("audio=null;setTimeout", "audio=null;syncSound();setTimeout"),
         ("if(!AC)return;try", "if(!AC){muted=true;syncSound();return;}try"),
@@ -132,18 +141,18 @@ def public_breathing_controller(source):
 
 CSS = r"""
 html[data-owner-public-home],html[data-owner-public-home] body {
-  margin:0!important;padding:0!important;min-height:100svh!important;
+  margin:0!important;padding:0!important;min-height:100vh!important;min-height:100dvh!important;
   background:__EDGE__!important;overscroll-behavior:none;color-scheme:dark;
   color:#fff0d7!important;display:block!important;overflow-x:hidden!important;
 }
 html[data-owner-public-home] body #oph-wrap {
   display:flex!important;flex-direction:column!important;align-items:center!important;
-  justify-content:center!important;min-height:100svh!important;min-height:100dvh!important;
+  justify-content:center!important;min-height:100vh!important;min-height:100dvh!important;min-height:var(--oph-visible-height,100dvh)!important;
   width:100%!important;max-width:none!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;margin:0!important;box-sizing:border-box!important;
 }
 html[data-owner-public-home] #oph-stage {
-  width:min(100%,calc((100svh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .560597))!important;
-  width:min(100%,calc((100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .560597))!important;
+  width:min(100%,calc((100vh - 26px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .560597))!important;
+  width:min(100%,calc((var(--oph-visible-height,100dvh) - 26px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .560597))!important;
   aspect-ratio:939/1675!important;position:relative!important;margin:0!important;
   padding:0!important;border:0!important;background:none!important;overflow:hidden!important;
   flex:none!important;isolation:isolate!important;
@@ -174,15 +183,17 @@ html[data-owner-public-home] #oph-stage #lotusStage {
   border-radius:50%!important;box-shadow:none!important;
 }
 html[data-owner-public-home] #oph-stage :is(.lotus-art,.lotus-halo,.lotus-cinematic,.lotus-progress) {display:none!important}
-html[data-owner-public-home] #oph-stage .lotus-breath-sphere{display:none;position:absolute;inset:4%;border-radius:50%;pointer-events:none;z-index:1;transform-origin:center;background:radial-gradient(circle,transparent 43%,#fff4d922 65%,#fff0d7b3 91%,transparent 100%);box-shadow:inset 0 0 12px #e6bd7288,0 0 12px #e6bd7288;transform:scale(calc(.65 + var(--breath,0)*.35));opacity:calc(.45 + var(--breath,0)*.5)}
+html[data-owner-public-home] #oph-stage .lotus-breath-sphere{
+ display:none;position:absolute;left:50%;top:50%;width:92%;height:auto;aspect-ratio:1;border-radius:50%;
+ pointer-events:none;z-index:3;transform-origin:center;transform:translate(-50%,-50%) scale(.36);opacity:.72;
+ background:radial-gradient(circle at 38% 32%,#ffffff 0%,#fffdf6 32%,#fff9eb 54%,#fff4d9d9 70%,#fff4d95c 88%,transparent 100%);
+ box-shadow:0 0 14px #fffdf6,0 0 28px #fff4d9b3;
+ will-change:transform,opacity;
+}
 html[data-owner-public-home] #oph-stage .aneira-breath-active .lotus-breath-sphere{display:block!important}
 html[data-owner-public-home] #oph-stage #lotusCue{z-index:4!important}
 html[data-owner-public-home] #oph-stage #lotusParticles{z-index:2}
-@media(max-width:600px) and (orientation:portrait){
- html[data-owner-public-home] #oph-stage{width:100%!important}
- html[data-owner-public-home] body #oph-wrap{justify-content:flex-start!important}
-}
-@media(prefers-reduced-motion:reduce){html[data-owner-public-home] #oph-stage .lotus-breath-sphere{transform:none;opacity:.6}}
+@media(prefers-reduced-motion:reduce){html[data-owner-public-home] #oph-stage .lotus-breath-sphere{transform:translate(-50%,-50%)!important;opacity:.82!important}}
 
 html[data-owner-public-home] #oph-stage #lotusParticles {
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;
@@ -194,7 +205,7 @@ html[data-owner-public-home] #oph-stage .aneira-breath-active #lotusStage {
 html[data-owner-public-home] #oph-stage #lotusCue {
   position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;
   transform:none!important;font:700 clamp(13px,3.9vw,30px)/1 Georgia,serif!important;
-  color:#fff9e8!important;text-shadow:0 1px 7px #19051b!important;
+  color:__EDGE__!important;text-shadow:0 0 5px #ffffff!important;pointer-events:none!important;
 }
 html[data-owner-public-home] #oph-stage .lotus-controls {
   position:absolute!important;inset:0!important;margin:0!important;padding:0!important;
@@ -223,6 +234,18 @@ html[data-owner-public-home] #oph-legal a {color:inherit!important;text-decorati
 """
 JS = r"""
 (()=>{const start=document.getElementById('lotusStart');if(!start)return;
+const doc=document.documentElement;
+function fitVisibleViewport(){
+ const vv=window.visualViewport;
+ // Do not resize the page while the user is pinch-zooming.
+ if(vv&&Math.abs(vv.scale-1)>.01)return;
+ const height=vv?vv.height:window.innerHeight;
+ if(height>0)doc.style.setProperty('--oph-visible-height',height+'px');
+}
+fitVisibleViewport();
+window.addEventListener('resize',fitVisibleViewport,{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',fitVisibleViewport,{passive:true});
+
 const mute=document.getElementById('lotusMute');
 const sync=()=>{start.dataset.ophChanged=start.textContent.trim()==='Breathe'?'0':'1';if(mute)mute.dataset.ophChanged=mute.textContent.trim()==='Sound On'?'0':'1'};
 const observer=new MutationObserver(sync);for(const button of [start,mute])if(button)observer.observe(button,{childList:true,subtree:true,characterData:true});sync();})();
@@ -284,7 +307,7 @@ def install_public_home(root):
     head_text=head.group(1)
     # The original metadata and analytics are retained; only the old public layout is replaced.
     head_text=re.sub(r'<link\b[^>]*href="/static/public\.css[^"]*"[^>]*>','',head_text,flags=re.I)
-    head_text+='<link rel="stylesheet" href="/static/owner-public-home.css?v=20261223-external">'
-    body='<div id="oph-wrap"><main id="oph-stage" aria-label="ANEIRA — Your Entire Toolkit. One App."><img id="oph-art" src="/static/owner-public-home.png" width="939" height="1675" alt="ANEIRA: Your Entire Toolkit. One App." draggable="false">'+''.join(links)+lotus+'</main><nav id="oph-legal" aria-label="Legal and contact"><a href="/static/privacy-policy.html">Privacy Policy</a><a href="/static/terms-of-service.html">Terms of Service</a><a href="/contact">Contact</a></nav></div>'+script.replace('/static/golden_lotus.js','/static/owner-public-breathing.js?v=20261223-external')+'<script src="/static/owner-public-home.js?v=20261223-external" defer></script>'
+    head_text+='<link rel="stylesheet" href="/static/owner-public-home.css?v=20261223-orb-viewport">'
+    body='<div id="oph-wrap"><main id="oph-stage" aria-label="ANEIRA — Your Entire Toolkit. One App."><img id="oph-art" src="/static/owner-public-home.png" width="939" height="1675" alt="ANEIRA: Your Entire Toolkit. One App." draggable="false">'+''.join(links)+lotus+'</main><nav id="oph-legal" aria-label="Legal and contact"><a href="/static/privacy-policy.html">Privacy Policy</a><a href="/static/terms-of-service.html">Terms of Service</a><a href="/contact">Contact</a></nav></div>'+script.replace('/static/golden_lotus.js','/static/owner-public-breathing.js?v=20261223-orb-viewport')+'<script src="/static/owner-public-home.js?v=20261223-orb-viewport" defer></script>'
     page.write_text('<!doctype html><html lang="en" '+MARKER+'><head>'+head_text+'</head><body>'+body+'</body></html>',encoding='utf8')
     return True
