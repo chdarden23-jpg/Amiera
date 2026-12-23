@@ -1,8 +1,6 @@
 """Authenticated-member visual contract integration; no application-engine edits."""
 from pathlib import Path
 import re
-import subprocess
-import sys
 from shutil import copy2
 from aneira_visual_standard import THEMES
 
@@ -39,211 +37,142 @@ def member_visual_document(path, body, page_mode, frame_family):
     return True
 
 
-# Source-level retirement transport for legacy member presentation only.
-# No public/admin route passes through decorate_member_visual. Local CSS is
-# retained as a lower-priority legacy layer; functional inline styles and
-# interactive script/event bindings are never touched.
-_MEMBER_LINK = re.compile(rb"<link\b[^>]*>", re.I)
-_MEMBER_STYLE = re.compile(rb"(<style\b[^>]*>)(.*?)(</style\s*>)", re.I | re.S)
-_MEMBER_HREF = re.compile(rb"""\bhref\s*=\s*(["'])(.*?)\1""", re.I | re.S)
-_MEMBER_MEDIA = re.compile(rb'\bmedia\s*=\s*(["\'])((?:[^"\'])*)\1', re.I)
-_MEMBER_REL = re.compile(rb"""\brel\s*=\s*(["'])[^"']*\bstylesheet\b[^"']*\1|\brel\s*=\s*stylesheet\b""", re.I)
-_MEMBER_CSS_PRIORITY = re.compile(r"!\s*important\b", re.I)
-_MEMBER_PROTECTED_CSS = re.compile(
-    r"\[hidden\]|aria-hidden|\.sr-only|\.visually-hidden|prefers-reduced-motion|"
-    r"#sleepBlackoutWake|@keyframes|@-webkit-keyframes", re.I
-)
+# Clean internal layout boundary. No legacy presentation stylesheet is loaded.
+# Preserve native HTML, controllers and inline hidden state; no replacement skin.
+from html.parser import HTMLParser
+import tinycss2
 
-def _strip_member_decorative_priority(css):
-    """Remove decorative legacy priorities, respecting comments and strings."""
-    out = []
-    i = 0
-    quote = ""
-    comment = False
-    while i < len(css):
-        c = css[i]
-        nxt = css[i+1:i+2]
-        if comment:
-            if c == "*" and nxt == "/":
-                out.append("*/")
-                i += 2
-                comment = False
+_DECORATIVE_ASSET = re.compile(
+    r"(?:/static/member-home/(?:owner-home/ornaments|lower-master|garamond-master)/"
+    r"|/static/luxury/frame/|/static/checkin-(?:master|themes)/"
+    r"|/static/owner-checkin/|/static/patterns-checkin/"
+    r"|/dashboard/aneira_luxe_assets/|/static/emotion-logic/approved-portrait\.webp"
+    r"|/interactive-journaling/(?:brand\.png|avatar\.webp)"
+    r"|/dashboard/aneira-diary-paper/)", re.I)
+_STYLE_ATTR = re.compile(r"""\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.I)
+_PRESENTATION_ATTR = re.compile(r"""\s(?:bgcolor|background|border|align|valign)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", re.I)
+
+def _inline_state_only(match):
+    source = next((x for x in match.groups() if x is not None), "")
+    declarations = tinycss2.parse_declaration_list(source, skip_comments=True, skip_whitespace=True)
+    kept = [d for d in declarations if d.type == "declaration" and
+            ((d.lower_name == "display" and tinycss2.serialize(d.value).strip().lower() == "none") or
+             (d.lower_name == "visibility" and tinycss2.serialize(d.value).strip().lower() in ("hidden", "collapse")))]
+    value = tinycss2.serialize(kept)
+    return ' style="' + value + '"' if value else ""
+
+class CleanMemberHTML(HTMLParser):
+    """Remove CSS transports and known decorative images, not functional nodes."""
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.output = []
+        self.in_style = False
+
+    def _start(self, tag, attrs):
+        raw = self.get_starttag_text()
+        data = dict(attrs)
+        rel = (data.get("rel") or "").lower().split()
+        if tag == "style":
+            self.in_style = True
+            return
+        if tag == "link" and ("stylesheet" in rel or
+            (data.get("as") or "").lower() == "style"):
+            return
+        if tag == "img" and _DECORATIVE_ASSET.search(
+            (data.get("src") or "") + " " + (data.get("srcset") or "")):
+            # Never remove a live ID or event-bound image. Drop only the paint.
+            if data.get("id") or any(k.startswith("on") for k in data):
+                raw = re.sub(r"""\s(?:src|srcset)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", "", raw, flags=re.I)
             else:
-                out.append(c)
-                i += 1
-            continue
-        if quote:
-            out.append(c)
-            if c == "\\":
-                out.append(nxt)
-                i += 2
-                continue
-            if c == quote:
-                quote = ""
-            i += 1
-            continue
-        if c == "/" and nxt == "*":
-            out.append("/*")
-            i += 2
-            comment = True
-            continue
-        if c in ("'", '"'):
-            quote = c
-            out.append(c)
-            i += 1
-            continue
-        match = _MEMBER_CSS_PRIORITY.match(css, i) if c == "!" else None
-        if match:
-            i = match.end()
-            continue
-        out.append(c)
-        i += 1
-    return "".join(out)
+                return
+        if tag != "script":
+            raw = _STYLE_ATTR.sub(_inline_state_only, raw)
+            raw = _PRESENTATION_ATTR.sub("", raw)
+        self.output.append(raw)
 
-def _layer_internal_member_head(head):
-    # Only authenticated member response heads are processed by this caller.
-    # Import preserves relative URLs within the original CSS source.
-    def link_to_legacy(match):
-        tag = match.group()
-        if not _MEMBER_REL.search(tag):
-            return tag
-        href = _MEMBER_HREF.search(tag)
-        if not href:
-            return tag
-        url = href.group(2)
-        if not url.startswith(b"/") or url.startswith(b"//"):
-            return tag
-        if b"/static/owner-checkin/owner.css" in url or b"/static/checkin-master/" in url or b"/static/checkin-themes/" in url:
-            return b""  # Retire artwork-only transports; native controller supplies interaction.
-        if b"/static/luxury/fonts.css" in url or b"/static/luxury/owner-visual-standard.css" in url:
-            return tag
-        if b'"' in url or b"<" in url or b">" in url:
-            return tag
-        media = _MEMBER_MEDIA.search(tag)
-        condition = b" " + media.group(2) if media and media.group(2) and not re.search(rb'[<>{};]', media.group(2)) else b""
-        return b'<style data-an-legacy-link>@import url("' + url + b'") layer(aneira-legacy)' + condition + b';</style>'
-    head = _MEMBER_LINK.sub(link_to_legacy, head)
-    def layer_embedded(match):
-        opener, css, closer = match.groups()
-        if b"data-an-legacy-link" in opener or b"data-an-css-order" in opener:
-            return match.group()
-        if b"@layer aneira-legacy" in css or b"@import" in css:
-            return match.group()
-        # Preserve functional visibility, motion and accessibility declarations.
-        lines = []
-        for line in css.decode("utf-8", "replace").splitlines(keepends=True):
-            lines.append(line if _MEMBER_PROTECTED_CSS.search(line)
-                         else _strip_member_decorative_priority(line))
-        return opener + b"@layer aneira-legacy {\n" + "".join(lines).encode("utf-8") + b"\n}" + closer
-    head = _MEMBER_STYLE.sub(layer_embedded, head)
-    head_tag = re.search(rb"<head\b[^>]*>", head, re.I)
-    if head_tag:
-        head = (head[:head_tag.end()] +
-                b'<style data-an-css-order>@layer aneira-reset, aneira-legacy, aneira-tokens, aneira-owner-native, aneira-utilities;</style>' +
-                head[head_tag.end():])
-    return head
+    def handle_starttag(self, tag, attrs):
+        self._start(tag, attrs)
+
+    def handle_startendtag(self, tag, attrs):
+        self._start(tag, attrs)
+        if tag == "style":
+            self.in_style = False
+
+    def handle_endtag(self, tag):
+        if tag == "style":
+            self.in_style = False
+        elif not self.in_style:
+            self.output.append("</" + tag + ">")
+
+    def handle_data(self, data):
+        if not self.in_style:
+            self.output.append(data)
+
+    def handle_entityref(self, name):
+        if not self.in_style:
+            self.output.append("&" + name + ";")
+
+    def handle_charref(self, name):
+        if not self.in_style:
+            self.output.append("&#" + name + ";")
+
+    def handle_comment(self, data):
+        if not self.in_style:
+            self.output.append("<!--" + data + "-->")
+
+    def handle_decl(self, decl):
+        self.output.append("<!" + decl + ">")
+
+    def handle_pi(self, data):
+        self.output.append("<?" + data + ">")
+
+    def unknown_decl(self, data):
+        self.output.append("<![" + data + "]>")
+
+def strip_member_presentation(body):
+    parser = CleanMemberHTML()
+    parser.feed(body.decode("utf-8"))
+    parser.close()
+    return "".join(parser.output).encode("utf-8")
 
 def decorate_member_visual(body, path, theme, page_mode, frame_family):
+    """Serve the clean, unstyled internal document; retain navigation and controllers."""
     match = HTML.search(body)
-    if not match or OWNER in match.group():
+    if not match:
         return body
     chosen = theme if theme in THEMES else "botanical"
-    mode = page_mode(path, body)
     family = frame_family(path, body)
-    tag = re.sub(rb'\sdata-aneira-(?:theme|mode|surface)="[^"]*"|\sdata-an-(?:family|member)="[^"]*"', b"", match.group(), flags=re.I)
-    if b'data-aneira-luxury=' not in tag:
-        tag = tag[:-1] + b' data-aneira-luxury="standard">'
-    tag = tag[:-1] + b' ' + OWNER + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}" data-aneira-surface="standard"'.encode("ascii")
+    mode = page_mode(path, body)
+    tag = re.sub(rb'\sdata-aneira-(?:theme|mode|surface)="[^"]*"|\sdata-an-(?:family|member)="[^"]*"|\sdata-owner-four-originals="[^"]*"', b"", match.group(), flags=re.I)
+    tag = tag[:-1] + b' ' + OWNER + f' data-aneira-theme="{chosen}" data-aneira-mode="{mode}" data-aneira-surface="clean"'.encode("ascii")
     if family:
         tag += f' data-an-family="{family}" data-an-member="1"'.encode("ascii")
     tag += b'>'
     body = body[:match.start()] + tag + body[match.end():]
-    end = HEAD.search(body)
-    if not end:
+    body = strip_member_presentation(body)
+    # Remove previous skin-specific script transports. Keep functional home,
+    # check-in, journal, player, assessment and API controllers.
+    body = re.sub(rb'<script\b[^>]*\bsrc=["\'][^"\']*/static/luxury/(?:plain|universal|owner-native-roles)\.js[^"\']*["\'][^>]*>\s*</script\s*>', b"", body, flags=re.I)
+    body = VIEWPORT_META.sub(b"", THEME_META.sub(b"", body))
+    head = HEAD.search(body)
+    if not head:
         return body
-    head = body[:end.start()]
-    # Remove only superseded global member-presentation transports, not local
-    # functional controller scripts, tool assets or the native document body.
-    old_names = (b"master.css", b"art.css", b"integration.css", b"universal.css",
-                 b"royal_luxury_finish.css", b"plain.css", b"plain.js", b"universal.js")
-    def old_transport(m):
-        value = m.group()
-        return b"" if any(b"/static/luxury/" + name in value for name in old_names) else value
-    head = re.sub(rb'<link\b[^>]*>|<script\b[^>]*\bsrc=[^>]*>\s*</script\s*>', old_transport, head, flags=re.I)
-    # Existing owner-specific coordinate systems are retired from the native
-    # homepage. Its shortcut controller is kept.
-    native_home = b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in tag
-    if native_home:
-        head = re.sub(rb'<link\b[^>]*href=["\']/static/member-home/owner-home/home\.css[^"\']*["\'][^>]*>', b'', head, flags=re.I)
-        # Source-level retirement of the previous Dashboard presentation.
-        # Its functional JS, streak field and affirmation controller remain.
-        head = re.sub(
-            rb"""<link\b[^>]*\bhref=["']/dashboard/(?:dashboard|member_home)\.css(?:\?[^"']*)?["'][^>]*>""",
-            b"", head, flags=re.I)
-        if b'/static/member-home/owner-home/home.js' not in head:
-            head += b'<script defer src="/static/member-home/owner-home/home.js?v=20261223-unified-layout"></script>'
-    # The same chosen palette is exposed to browser chrome before any script.
-    # viewport-fit=cover lets native safe-area insets use the colored root.
-    head = VIEWPORT_META.sub(b"", THEME_META.sub(b"", head))
-    meta = (b'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-            b'<meta name="theme-color" content="' + THEMES[chosen]["edge"].encode("ascii") + b'">')
-    head = re.sub(rb'(<head\b[^>]*>)', lambda m:m.group(1)+meta, head, count=1, flags=re.I)
-    head += b'<link rel="stylesheet" href="/static/luxury/fonts.css">'
-    head += b'<link rel="stylesheet" href="/static/luxury/owner-visual-standard.css?v=20261223-owner-390-reflow">'
+    inject = b'<meta name="viewport" content="width=device-width,initial-scale=1">'
+    # Retain navigation / accessible role binding; these scripts do not load the retired shared CSS.
     if family:
-        head += b'<script defer src="/static/luxury/universal.js?v=20261223-owner-390-reflow"></script>'
-    head += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-owner-390-reflow"></script>'
-    # Owner-specific decorative dashboard CSS is appended below the head
-    # by its older renderer. Retire that unlayered competing presentation.
-    remainder = body[end.start():]
-    def layer_dashboard_decorative_link(match):
-        tag = match.group()
-        if b"/rumination-assets/dashboard-card.css" not in tag:
-            return tag
-        if native_home:
-            return b""  # Retired decoration for hidden legacy My Recent panel.
-        framed = _layer_internal_member_head(b"<head>" + tag + b"</head>")
-        framed = framed.replace(b"<head>", b"").replace(b"</head>", b"")
-        return framed.replace(
-            b'<style data-an-css-order>@layer aneira-reset, aneira-legacy, aneira-tokens, aneira-owner-native, aneira-utilities;</style>', b"")
-    remainder = _MEMBER_LINK.sub(layer_dashboard_decorative_link, remainder)
-    head = _RETIRED_LINK.sub(b"",head)
-    # All remaining local CSS is structural after source retirement. Put it
-    # in the already-declared legacy layer so it cannot outrank the single
-    # master contract simply because it was loaded as an unlayered link.
-    head = _layer_internal_member_head(head)
-    return head + remainder
+        inject += b'<script defer src="/static/luxury/universal.js?v=20261223-clean-source"></script>'
+    inject += b'<script defer src="/static/luxury/owner-native-roles.js?v=20261223-clean-source"></script>'
+    if b'data-owner-home="20261223"' in body and b'/static/member-home/owner-home/home.js' not in body:
+        inject += b'<script defer src="/static/member-home/owner-home/home.js?v=20261223-clean-source"></script>'
+    return body[:head.start()] + inject + body[head.start():]
 
 def install_owner_visual(target):
+    """No generator, native stylesheet or decorative asset installation."""
     target = Path(target)
-    # Execute the supplied generator, then compile verified native role
-    # bindings into its one authoritative served presentation stylesheet.
-    subprocess.run([sys.executable, str(ROOT / "aneira_visual_standard.py"), "--out", str(target)], check=True)
-    css = target / "owner-visual-standard.css"
-    with css.open("a", encoding="utf-8") as output:
-        output.write("\n" + (UI / "owner-native.css").read_text(encoding="utf-8"))
+    target.mkdir(parents=True, exist_ok=True)
     copy2(UI / "owner-native-roles.js", target / "owner-native-roles.js")
-    # The legacy cognitive exercise renderer builds its CSS into the runtime
-    # bundle before presentation installation. Its two old page-wide plum
-    # backgrounds must not paint the inactive Rumination Hub menu in other
-    # selected themes. Restrict only these decorative backgrounds to the
-    # ACTIVE exercise; leave all exercise controls and functional positioning
-    # selectors unchanged. No cognitive engine source is modified.
-    exercise_css = target.parents[1] / "aneira_golden_vault" / "static" / "vault.css"
-    if exercise_css.is_file():
-        exercise_source = exercise_css.read_text(encoding="utf-8")
-        old_body = "body:has(#panel-shuffle) {"
-        new_body = "body:has(#panel-shuffle:not([hidden])) {"
-        old_canvas = "html:has(body #panel-shuffle) {background:#210326!important;}"
-        new_canvas = ("html:has(body #panel-shuffle:not([hidden])) "
-                      "{background:#210326!important;}")
-        if exercise_source.count(old_body) == 2 and old_canvas in exercise_source:
-            exercise_retired = exercise_source.replace(old_body, new_body)
-            exercise_retired = exercise_retired.replace(old_canvas, new_canvas)
-            exercise_css.write_text(exercise_retired, encoding="utf-8")
-        elif new_body not in exercise_source:
-            raise RuntimeError("Unexpected Rumination CSS; refusing unsafe replacement")
-
+    for name in ("owner-visual-standard.css", "owner-visual-standard.json"):
+        (target / name).unlink(missing_ok=True)
 
 # The embedded ANEIRA distribution is unpacked at startup. Retire presentation
 # declarations in those source documents before their routes serve them. This
