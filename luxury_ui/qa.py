@@ -269,9 +269,9 @@ def main():
                                   ("/sleep-suite","role:button:Mixer","sleep-mixer",None),
                                   ("/sleep-suite","role:button:Timer","sleep-timer",None),
                                   ("/sleep-suite","role:button:Display","sleep-display",None),
-                                  ("/grief-hub","role:button:Read","grief-reading",None),
-                                  ("/grief-hub","role:button:Exercises","grief-exercises",None),
-                                  ("/grief-hub","role:button:Assessments","grief-assessments",None),
+                                  ("/grief-hub",'#gh-approved-home .gh-hotspot[data-gh-open="A"]',"grief-track-a",None),
+                                  ("/grief-hub",'#gh-approved-home .gh-hotspot[data-gh-open="B"]',"grief-track-b",None),
+                                  ("/grief-hub",'#gh-approved-home .gh-hotspot[data-gh-open="wave"]',"grief-wave-reset",None),
                                 ]
                                 for path,selector,label,expected in actions:
                                     errors.clear()
