@@ -26,20 +26,123 @@ LINKS = (
     ('For Organizations & EAP', '/organizations', (3.5, 85.5, 96.9, 92.0)),
 )
 
+# External-only brand; sample the unchanged approved PNG, never member tokens.
+_EXTERNAL_EDGE = "#280120"  # exact pixel of owner's supplied reference at (0, 0)
+def approved_edge(raw):
+    from collections import Counter
+    from io import BytesIO
+    from PIL import Image
+    with Image.open(BytesIO(raw)) as opened:
+        image=opened.convert("RGB")
+        w,h=image.size
+        # Select the most frequent actual dark purple pixel on the image perimeter.
+        border=[image.getpixel((x,y)) for y in (0,h-1) for x in range(w)]
+        border += [image.getpixel((x,y)) for x in (0,w-1) for y in range(h)]
+        dark=[(r,g,b) for r,g,b in border if r>g and b>g and max(r,g,b)<100]
+        rgb=Counter(dark or border).most_common(1)[0][0]
+        return "#%02X%02X%02X" % rgb
+
+def external_viewport(body):
+    """Only the two approved external surfaces call this function."""
+    end=re.search(rb"</head\s*>",body,re.I)
+    if not end:
+        return body
+    head=body[:end.start()]
+    head=re.sub(rb"<meta\b(?=[^>]*\bname\s*=\s*['\"](?:viewport|theme-color)['\"])[^>]*>",b"",head,flags=re.I)
+    meta=(f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="{_EXTERNAL_EDGE}">').encode("ascii")
+    return head+meta+body[end.start():]
+
+LOGIN_CSS = r"""
+html[data-owner-external-login] {background:__EDGE__!important;color-scheme:dark;min-height:100%;overscroll-behavior:none}
+html[data-owner-external-login] *,html[data-owner-external-login] *::before,html[data-owner-external-login] *::after{box-sizing:border-box}
+html[data-owner-external-login] body.login-page{
+ margin:0!important;width:100%;min-height:100vh;min-height:100dvh;
+ background:__EDGE__!important;color:#fff0d7;font:16px/1.3 Inter,system-ui,sans-serif;
+ display:flex;flex-direction:column;align-items:center;justify-content:safe center;
+ padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));gap:9px;overflow-x:hidden;
+}
+html[data-owner-external-login] a{color:inherit}
+html[data-owner-external-login] .login-brand{display:flex;align-items:center;justify-content:center;gap:8px;font:600 clamp(27px,7vw,35px)/1 Georgia,serif;letter-spacing:1.5px;text-decoration:none;color:#fff0d7;margin:0;padding:2px 0}
+html[data-owner-external-login] .login-brand .lotus-mark{display:inline-flex;color:#e6bd72}
+html[data-owner-external-login] .login-brand svg{width:34px;height:29px}
+html[data-owner-external-login] .login-card{width:min(100%,440px);padding:14px 20px 11px;border:1px solid #e6bd72;border-radius:19px;background:#26051e;box-shadow:inset 0 1px 0 #e6bd7255,0 6px 18px #19051b80}
+html[data-owner-external-login] #formTitle{font:600 clamp(23px,5.9vw,29px)/1.13 Georgia,serif;color:#fff0d7;margin:0 0 12px;text-align:center}
+html[data-owner-external-login] #memberForm{margin:0}
+html[data-owner-external-login] .field{display:block;margin:0 0 8px}
+html[data-owner-external-login] .field span{display:block;font-size:14px;margin:0 0 4px;color:#fff0d7}
+html[data-owner-external-login] .field input{width:100%;min-height:44px;padding:8px 11px;border:1px solid #e6bd72;border-radius:10px;background:__EDGE__;color:#fff0d7;font:16px/1.2 Inter,system-ui,sans-serif}
+html[data-owner-external-login] .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:7px 10px;margin:3px 0;border-radius:999px;border:1px solid #e6bd72;text-decoration:none;text-align:center;font:600 15px/1.15 Inter,system-ui,sans-serif;cursor:pointer}
+html[data-owner-external-login] .btn.gold{background:linear-gradient(165deg,#fff0d7,#e6bd72);color:#26051e;box-shadow:inset 0 1px 0 #fff4d9}
+html[data-owner-external-login] .btn.outline{background:linear-gradient(#621d52,#26051e);color:#fff0d7;box-shadow:inset 0 1px 0 #e6bd7255}
+html[data-owner-external-login] .center{text-align:center}
+html[data-owner-external-login] .textlink{display:inline-flex;align-items:center;justify-content:center;min-height:34px;background:none!important;border:0!important;box-shadow:none!important;padding:3px 0;margin:0!important;color:#fff0d7!important;font:500 14px/1.2 Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+html[data-owner-external-login] .divider{display:flex;align-items:center;gap:10px;margin:3px 0;font-size:13px;color:#fff0d7}
+html[data-owner-external-login] .divider::before,html[data-owner-external-login] .divider::after{content:"";height:1px;flex:1;background:#e6bd72}
+html[data-owner-external-login] #switchText{margin:6px 0 0;font-size:14px}
+html[data-owner-external-login] #feedback{margin:5px 0 0;font-size:14px;overflow-wrap:anywhere;color:#fff0d7}
+html[data-owner-external-login] #feedback:empty{display:none}
+html[data-owner-external-login] .login-lotus{display:none!important}
+html[data-owner-external-login] body.login-page>p{margin:0;text-align:center}
+html[data-owner-external-login] [hidden],html[data-owner-external-login] .hidden{display:none!important}
+html[data-owner-external-login] :is(a,button,input):focus-visible{outline:2px solid #fff4d9;outline-offset:2px}
+@media(max-height:650px) and (max-width:600px){
+ html[data-owner-external-login] body.login-page{gap:5px;padding-top:calc(5px + env(safe-area-inset-top,0px));padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}
+ html[data-owner-external-login] .login-card{padding:10px 15px 7px}
+ html[data-owner-external-login] #formTitle{margin-bottom:8px}
+ html[data-owner-external-login] .field{margin-bottom:5px}
+}
+"""
+
+def decorate_external_login(body):
+    # Keep the original form, links and script intact; only replace styles.
+    root=re.search(rb"<html\b[^>]*>",body,re.I)
+    end=re.search(rb"</head\s*>",body,re.I)
+    if not root or not end or b'id="memberForm"' not in body:
+        return body
+    if b'data-owner-external-login=' in root.group():
+        return body
+    body=body[:root.end()-1]+b' data-owner-external-login="1"'+body[root.end()-1:]
+    end=re.search(rb"</head\s*>",body,re.I)
+    head=re.sub(rb"<link\b(?=[^>]*\brel\s*=\s*['\"]stylesheet['\"])[^>]*>",b"",body[:end.start()],flags=re.I)
+    css=LOGIN_CSS.replace("__EDGE__",_EXTERNAL_EDGE).encode("utf-8")
+    return external_viewport(head+b"<style>"+css+b"</style>"+body[end.start():])
+
+def public_breathing_controller(source):
+    # The original public Web Audio controller is cloned, never overwritten.
+    # Keep its 60-second duration, 6-second phases, original tones and noise.
+    replacements=(
+        ("muted=false,audio=null", "muted=false,audio=null"),
+        ("function stopAudio(){if(!audio)return;", "function syncSound(){const on=state==='running' ? !!(audio&&audio.ctx.state==='running'&&!muted) : !muted;mute.textContent=on?'Sound On':'Sound Off';mute.setAttribute('aria-pressed',String(!on));}\nfunction stopAudio(){if(!audio){syncSound();return;}"),
+        ("audio=null;setTimeout", "audio=null;syncSound();setTimeout"),
+        ("if(!AC)return;try", "if(!AC){muted=true;syncSound();return;}try"),
+        ("ac.resume().catch(()=>{});audio={ctx:ac,gain};", "audio={ctx:ac,gain};const current=audio;ac.onstatechange=()=>{if(audio===current)syncSound();};ac.resume().then(()=>{if(audio===current){syncSound();if(state==='running')phaseSound(elapsed%CYCLE<6000?0:1);}}).catch(()=>{if(audio===current){muted=true;stopAudio();syncSound();}});"),
+        ("voices.push(noise)}catch(e){audio=null}}", "voices.push(noise);syncSound()}catch(e){stopAudio();muted=true;syncSound()}}"),
+        ("function phaseSound(phase){if(!audio||muted)return;", "function phaseSound(phase){if(!audio||muted||audio.ctx.state!=='running')return;"),
+        ("start.textContent='Breathe';mute.hidden=false;mute.textContent=muted?'Sound Off':'Sound On';mute.setAttribute('aria-pressed',String(muted));initAudio();", "start.textContent='Stop';mute.hidden=false;initAudio();syncSound();"),
+        ("start.addEventListener('click',begin);", "start.addEventListener('click',()=>{if(state==='running'){finish();return;}begin();});"),
+        ("if(muted)stopAudio();else if(state==='running'){initAudio();phaseSound(elapsed%CYCLE<6000?0:1)}", "if(muted)stopAudio();else if(state==='running'){initAudio();}syncSound()"),
+        ("start.textContent='Resume';cue.textContent='';mute.hidden=false", "start.textContent='Resume';cue.textContent='';mute.hidden=false;syncSound()"),
+    )
+    for old,new in replacements:
+        if source.count(old)!=1:
+            raise ValueError("Public breathing controller anchor changed: "+old[:60])
+        source=source.replace(old,new,1)
+    return source
+
 CSS = r"""
 html[data-owner-public-home],html[data-owner-public-home] body {
   margin:0!important;padding:0!important;min-height:100svh!important;
-  background:radial-gradient(ellipse at 50% 25%,#4b1047,#19051b 76%)!important;
+  background:__EDGE__!important;overscroll-behavior:none;color-scheme:dark;
   color:#fff0d7!important;display:block!important;overflow-x:hidden!important;
 }
 html[data-owner-public-home] body #oph-wrap {
   display:flex!important;flex-direction:column!important;align-items:center!important;
   justify-content:center!important;min-height:100svh!important;min-height:100dvh!important;
-  width:100%!important;max-width:none!important;padding:0!important;margin:0!important;
+  width:100%!important;max-width:none!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;margin:0!important;box-sizing:border-box!important;
 }
 html[data-owner-public-home] #oph-stage {
-  width:min(100vw,calc((100svh - 28px) * .560597))!important;
-  width:min(100vw,calc((100dvh - 28px) * .560597))!important;
+  width:min(100%,calc((100svh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .560597))!important;
+  width:min(100%,calc((100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .560597))!important;
   aspect-ratio:939/1675!important;position:relative!important;margin:0!important;
   padding:0!important;border:0!important;background:none!important;overflow:hidden!important;
   flex:none!important;isolation:isolate!important;
@@ -69,7 +172,17 @@ html[data-owner-public-home] #oph-stage #lotusStage {
   margin:0!important;padding:0!important;border:0!important;background:none!important;overflow:hidden!important;
   border-radius:50%!important;box-shadow:none!important;
 }
-html[data-owner-public-home] #oph-stage :is(.lotus-art,.lotus-halo,.lotus-cinematic,.lotus-breath-sphere,.lotus-progress) {display:none!important}
+html[data-owner-public-home] #oph-stage :is(.lotus-art,.lotus-halo,.lotus-cinematic,.lotus-progress) {display:none!important}
+html[data-owner-public-home] #oph-stage .lotus-breath-sphere{display:none;position:absolute;inset:4%;border-radius:50%;pointer-events:none;z-index:1;transform-origin:center;background:radial-gradient(circle,transparent 43%,#fff4d922 65%,#fff0d7b3 91%,transparent 100%);box-shadow:inset 0 0 12px #e6bd7288,0 0 12px #e6bd7288;transform:scale(calc(.65 + var(--breath,0)*.35));opacity:calc(.45 + var(--breath,0)*.5)}
+html[data-owner-public-home] #oph-stage .aneira-breath-active .lotus-breath-sphere{display:block!important}
+html[data-owner-public-home] #oph-stage #lotusCue{z-index:4!important}
+html[data-owner-public-home] #oph-stage #lotusParticles{z-index:2}
+@media(max-width:600px) and (orientation:portrait){
+ html[data-owner-public-home] #oph-stage{width:100%!important}
+ html[data-owner-public-home] body #oph-wrap{justify-content:flex-start!important}
+}
+@media(prefers-reduced-motion:reduce){html[data-owner-public-home] #oph-stage .lotus-breath-sphere{transform:none;opacity:.6}}
+
 html[data-owner-public-home] #oph-stage #lotusParticles {
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;
 }
@@ -95,7 +208,7 @@ html[data-owner-public-home] #oph-stage :is(#lotusStart,#lotusMute) {
 }
 html[data-owner-public-home] #oph-stage #lotusStart {left:12.0%!important}
 html[data-owner-public-home] #oph-stage #lotusMute {left:52.0%!important}
-html[data-owner-public-home] #oph-stage #lotusMute[aria-pressed="true"],
+html[data-owner-public-home] #oph-stage #lotusMute[data-oph-changed="1"],
 html[data-owner-public-home] #oph-stage #lotusStart[data-oph-changed="1"] {
   color:#fff4d9!important;background:linear-gradient(#621d52,#26051e)!important;
   box-shadow:inset 0 0 0 1px #e6bd72!important;
@@ -109,11 +222,13 @@ html[data-owner-public-home] #oph-legal a {color:inherit!important;text-decorati
 """
 JS = r"""
 (()=>{const start=document.getElementById('lotusStart');if(!start)return;
-const sync=()=>{start.dataset.ophChanged=start.textContent.trim()==='Breathe'?'0':'1'};
-new MutationObserver(sync).observe(start,{childList:true,subtree:true,characterData:true});sync();})();
+const mute=document.getElementById('lotusMute');
+const sync=()=>{start.dataset.ophChanged=start.textContent.trim()==='Breathe'?'0':'1';if(mute)mute.dataset.ophChanged=mute.textContent.trim()==='Sound On'?'0':'1'};
+const observer=new MutationObserver(sync);for(const button of [start,mute])if(button)observer.observe(button,{childList:true,subtree:true,characterData:true});sync();})();
 """
 
 def install_public_home(root):
+    global _EXTERNAL_EDGE
     root=Path(root)
     page=root/'static/public_landing.html'
     html=page.read_text(encoding='utf8')
@@ -136,6 +251,7 @@ def install_public_home(root):
     if sha256(raw).hexdigest()!=DIGEST:
         logging.warning('ANEIRA public artwork digest mismatch; existing page retained')
         return False
+    _EXTERNAL_EDGE=approved_edge(raw)
     if MARKER in html:
         return True
     a=html.find('<div class="future-slot aneira-breathing" id="aneiraGoldenLotus"')
@@ -151,7 +267,14 @@ def install_public_home(root):
         return False
     static=root/'static'
     (static/'owner-public-home.png').write_bytes(raw)
-    (static/'owner-public-home.css').write_text(CSS,encoding='utf8')
+    (static/'owner-public-home.css').write_text(CSS.replace('__EDGE__',_EXTERNAL_EDGE),encoding='utf8')
+    controller=(static/'golden_lotus.js').read_text(encoding='utf8')
+    try:
+        repaired=public_breathing_controller(controller)
+    except ValueError as exc:
+        logging.warning('ANEIRA public breathing patch not applied: %s',exc)
+        repaired=controller
+    (static/'owner-public-breathing.js').write_text(repaired,encoding='utf8')
     (static/'owner-public-home.js').write_text(JS,encoding='utf8')
     links=[]
     for label,url,(x,y,r,bottom) in LINKS:
@@ -160,7 +283,7 @@ def install_public_home(root):
     head_text=head.group(1)
     # The original metadata and analytics are retained; only the old public layout is replaced.
     head_text=re.sub(r'<link\b[^>]*href="/static/public\.css[^"]*"[^>]*>','',head_text,flags=re.I)
-    head_text+='<link rel="stylesheet" href="/static/owner-public-home.css?v=20261223">'
-    body='<div id="oph-wrap"><main id="oph-stage" aria-label="ANEIRA — Your Entire Toolkit. One App."><img id="oph-art" src="/static/owner-public-home.png" width="939" height="1675" alt="ANEIRA: Your Entire Toolkit. One App." draggable="false">'+''.join(links)+lotus+'</main><nav id="oph-legal" aria-label="Legal and contact"><a href="/static/privacy-policy.html">Privacy Policy</a><a href="/static/terms-of-service.html">Terms of Service</a><a href="/contact">Contact</a></nav></div>'+script+'<script src="/static/owner-public-home.js?v=20261223" defer></script>'
+    head_text+='<link rel="stylesheet" href="/static/owner-public-home.css?v=20261223-external">'
+    body='<div id="oph-wrap"><main id="oph-stage" aria-label="ANEIRA — Your Entire Toolkit. One App."><img id="oph-art" src="/static/owner-public-home.png" width="939" height="1675" alt="ANEIRA: Your Entire Toolkit. One App." draggable="false">'+''.join(links)+lotus+'</main><nav id="oph-legal" aria-label="Legal and contact"><a href="/static/privacy-policy.html">Privacy Policy</a><a href="/static/terms-of-service.html">Terms of Service</a><a href="/contact">Contact</a></nav></div>'+script.replace('/static/golden_lotus.js','/static/owner-public-breathing.js?v=20261223-external')+'<script src="/static/owner-public-home.js?v=20261223-external" defer></script>'
     page.write_text('<!doctype html><html lang="en" '+MARKER+'><head>'+head_text+'</head><body>'+body+'</body></html>',encoding='utf8')
     return True

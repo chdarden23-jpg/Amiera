@@ -136,6 +136,10 @@ def frame_family(path, body):
     return None
 
 def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = False) -> bytes:
+    # Only the two owner-authorized external pages bypass shared member styling.
+    if (path.rstrip("/") or "/") in ("/login", "/static/public_login.html"):
+        from aneira_public_home_approved import decorate_external_login
+        return decorate_external_login(body)
     # The public owner-approved image is a fixed presentation, never a member theme.
     # Keep its controls and assets isolated from all member palette selection.
     if (path.rstrip("/") in ("", "/static/public_landing.html")
@@ -143,12 +147,8 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
         body = re.sub(
             rb'<link\b[^>]*\bhref=["\']/static/aneira_(?:responsive|desktop)\.css(?:\?[^"\']*)?["\'][^>]*>',
             b"", body, flags=re.I)
-        head_end = HEAD.search(body)
-        if head_end:
-            body = (_remove_chrome_meta(body[:head_end.start()])
-                    + b'<meta name="theme-color" content="#19051b">'
-                    + body[head_end.start():])
-        return body
+        from aneira_public_home_approved import external_viewport
+        return external_viewport(body)
     match = HTML.search(body)
     end = HEAD.search(body)
     # The two original organization forms are full documents that omit optional
