@@ -133,7 +133,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     @router.get("/achievement-center/assets/{asset}",include_in_schema=False)
     def assets(asset:str,req:Request):
         member(req)
-        if asset not in ("viewport-fit.css","center.css","center.js","approved-reference.webp","home-v2.css","achievement-home-approved.webp","achievement-home-intro.webp","achievement-home-input.webp","achievement-home-submit.webp","achievement-home-workspace.webp","achievement-home-row1.webp","achievement-home-row2.webp","achievement-home-row3.webp","locked-goals.css","locked-goals.js","my-current-goals-collapsed.png","my-current-goals-edge.png","my-current-goals-empty-surface.png","my-current-goals-fields.png","my-current-goals-fill.png","my-current-goals-master.webp","my-current-goals-no-link.png","my-current-goals-pill.png","my-current-goals-tabs.png","my-current-goals-track.png"):
+        if asset not in ("viewport-fit.css","center.css","center.js","home-v2.css","locked-goals.css","locked-goals.js","goals-override.js"):
             raise HTTPException(404)
         file=HERE/asset
         if not file.is_file():raise HTTPException(404)
