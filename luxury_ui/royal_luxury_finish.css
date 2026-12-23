@@ -439,3 +439,34 @@
    box-shadow:inset 0 1px 0 #fff4bc78,0 2px 8px #190c2c36!important;
  }
 }
+
+
+/* Exact measured fix: 390x844 had footer at y=819.8 and five controls
+   ending as far as y=942.1. Three-column chip distribution recovers
+   two 44px rows; the submit control occupies unused right side of
+   the focus panel instead of creating a new full-width row. */
+@media screen and (min-width:360px) and (max-width:600px) {
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .feelings-panel .chips,
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .focus-panel .chips{
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .submit-area{
+   grid-column:2!important;
+   grid-row:3!important;
+   z-index:2!important;
+   align-self:end!important;
+   justify-self:stretch!important;
+   padding:0 11px 6px 7px!important;
+   margin:0!important;
+   pointer-events:none;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .submit-area #submit{
+   pointer-events:auto;
+   min-height:44px!important;
+   background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;
+   border:1px solid transparent!important;
+   border-radius:10px!important;
+   color:var(--an-ink)!important;
+   box-shadow:inset 0 1px 0 #fff9df,0 4px 9px #231b2b44!important;
+ }
+}
