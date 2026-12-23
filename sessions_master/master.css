@@ -1,7 +1,8 @@
+@layer aneira-legacy {
 /* Applies only to the canonical interactive journal page. All sections reuse approved art. */
 body[data-sessions-master] { margin:0; background:#260920; color:#330d28; }
 body[data-sessions-master] > main {
-  width:min(100%,864px); max-width:none; min-width:0; padding:0 !important; margin:0 auto;
+  width:min(100%,864px); max-width:none; min-width:0; padding:0 ; margin:0 auto;
   background:none; border:0; box-shadow:none; container-type:inline-size;
 }
 body[data-sessions-master] > main > header,
@@ -11,10 +12,10 @@ body[data-sessions-master] .journal-session-heading,
 body[data-sessions-master] #freestyle-studio,
 body[data-sessions-master] .session-footer,
 body[data-sessions-master] #gratitude-controls,
-body[data-sessions-master] #freestyle-hint { display:none !important; }
+body[data-sessions-master] #freestyle-hint { display:none ; }
 body[data-sessions-master] #setup,
-body[data-sessions-master] #session { padding:0 !important; margin:0 !important; background:none !important; border:0 !important; box-shadow:none !important; }
-body[data-sessions-master] [hidden] { display:none !important; }
+body[data-sessions-master] #session { padding:0 ; margin:0 ; background:none ; border:0 ; box-shadow:none ; }
+body[data-sessions-master] [hidden] { display:none ; }
 body[data-sessions-master] .sm-hit {
   position:absolute; margin:0; padding:0; appearance:none; border:0; border-radius:5px;
   background:transparent; color:transparent; box-shadow:none; cursor:pointer; min-height:0; min-width:0; z-index:2;
@@ -31,7 +32,7 @@ body[data-sessions-master] .sm-hit:focus-visible { outline:2px solid #fff0af; ou
 .sm-guided-foot { aspect-ratio:1086/164; --asset:url('/interactive-journaling/design/guided-foot.webp'); }
 .sm-gratitude-foot { aspect-ratio:1086/123; --asset:url('/interactive-journaling/design/gratitude-foot.webp'); }
 body[data-sessions-master=guided] :is(.sm-gratitude-top,.sm-gratitude-foot,.sm-choose),
-body[data-sessions-master=gratitude] :is(.sm-guided-top,.sm-guided-foot) { display:none !important; }
+body[data-sessions-master=gratitude] :is(.sm-guided-top,.sm-guided-foot) { display:none ; }
 .sm-free-back,.sm-back { left:1.5%;top:0;width:26%;height:30%; }
 .sm-free-history { left:70.9%;top:0;width:16.9%;height:26%; }
 .sm-free-settings { left:90%;top:0;width:10%;height:26%; }
@@ -55,7 +56,7 @@ body[data-sessions-master] :is(.sm-topic select,.sm-prompt-select) option,
 body[data-sessions-master] .sm-topic optgroup { color:#42152d; background:#fff2e4; }
 .sm-checkin { position:absolute; left:6.05%; width:54%; top:77.9%; height:10.8%; margin:0; cursor:pointer; }
 body[data-sessions-master] .sm-checkin input {
-  appearance:none; display:block; margin:0 !important; width:8.65%; height:100%; border:1px solid #722453;
+  appearance:none; display:block; margin:0 ; width:8.65%; height:100%; border:1px solid #722453;
   border-radius:19%; background:linear-gradient(145deg,#fff9ee,#f5c4d7); position:relative;
 }
 body[data-sessions-master] .sm-checkin input:checked { background:linear-gradient(145deg,#8d174b,#4d102e); }
@@ -117,7 +118,7 @@ body[data-sessions-master=freestyle] #reply {
   background:transparent; border:0; padding:0; color:#421c33; box-shadow:none;
   font:400 clamp(16px,3.47cqw,34px)/1.35 Georgia,serif;
 }
-body[data-sessions-master=freestyle] .sm-sheet:not(.has-turns) #reply { height:100% !important; max-height:none; }
+body[data-sessions-master=freestyle] .sm-sheet:not(.has-turns) #reply { height:100% ; max-height:none; }
 body[data-sessions-master=freestyle] #reply::placeholder { font-style:italic; color:#8d5264; opacity:1; }
 body[data-sessions-master=freestyle] .composer:has(#reply:placeholder-shown) button { display:none; }
 body[data-sessions-master=freestyle] .composer button:focus-visible { opacity:1; }
@@ -133,8 +134,8 @@ body[data-sessions-master] #master-free-options .freestyle-tools-disclosure summ
 body[data-sessions-master] #master-free-options #freestyle-resume:not([hidden]) { display:block; width:100%; }
 body[data-sessions-master] #master-free-finish #takeaway-wrap:not([hidden]) { margin:0; }
 @media(max-width:440px) {
-  .sm-free-back,.sm-free-history,.sm-free-settings,.sm-back { min-height:36px !important; }
-  body[data-sessions-master] .sm-foot .sm-hit { min-height:31px !important; }
+  .sm-free-back,.sm-free-history,.sm-free-settings,.sm-back { min-height:36px ; }
+  body[data-sessions-master] .sm-foot .sm-hit { min-height:31px ; }
 }
 @media(min-width:800px) {
   .sm-free-paper { --paper-h:87.2cqw; }
@@ -142,7 +143,7 @@ body[data-sessions-master] #master-free-finish #takeaway-wrap:not([hidden]) { ma
   body[data-sessions-master=gratitude] .sm-prompt-paper { --paper-h:78.27cqw; }
 }
 
-body[data-sessions-master] textarea:focus { outline:none !important; }
+body[data-sessions-master] textarea:focus { outline:none ; }
 body[data-sessions-master] textarea:focus-visible { box-shadow:inset 0 0 0 1px #9f6482; border-radius:3px; }
 
 body[data-sessions-master] #master-prompt-select:disabled { opacity:.68; }
@@ -158,10 +159,10 @@ body[data-sessions-master=hub] > main {
   width:min(calc(100% - 24px),840px);
   max-width:none;
   margin-inline:auto;
-  padding:0 0 max(10px,env(safe-area-inset-bottom,0px)) !important;
+  padding:0 0 max(10px,env(safe-area-inset-bottom,0px)) ;
 }
 body[data-sessions-master=hub] > main > header {
-  display:flex !important;
+  display:flex ;
   align-items:center;
   justify-content:space-between;
   gap:12px;
@@ -229,7 +230,7 @@ body[data-sessions-master=hub] #mode-list .mode-option {
   cursor:pointer;transform:none;
 }
 body[data-sessions-master=hub] #mode-list .mode-option:hover {border-color:#8d5a34;box-shadow:0 4px 12px #7e354765;}
-body[data-sessions-master=hub] #mode-list .mode-option:focus-visible {outline:3px solid #703158 !important;outline-offset:-4px !important;}
+body[data-sessions-master=hub] #mode-list .mode-option:focus-visible {outline:3px solid #703158 ;outline-offset:-4px ;}
 .sm-hub-name {font:italic 700 clamp(19px,3.2vw,31px)/1.07 Georgia,serif;}
 .sm-hub-kind {
   display:inline-block; border-radius:999px;padding:3px 9px;margin-top:1px;
@@ -265,14 +266,14 @@ body[data-sessions-master=hub] #mode-list .mode-option:focus-visible {outline:3p
 .dv-journal-fields,.dv-journal-fields > div:not(#master-topic-slot) {display:contents}
 @media(max-width:600px) {
   body[data-dv-journal][data-sessions-master=guided] > main {
-    padding-block:max(0px,env(safe-area-inset-top,0px)) max(0px,env(safe-area-inset-bottom,0px)) !important;
+    padding-block:max(0px,env(safe-area-inset-top,0px)) max(0px,env(safe-area-inset-bottom,0px)) ;
   }
   body[data-dv-journal][data-sessions-master=guided] .sm-guided-top {
     display:flex;flex-direction:column;aspect-ratio:auto;min-height:18cqw;
     background-size:100% auto;background-position:top center;
   }
   body[data-dv-journal][data-sessions-master=guided] .sm-guided-top .sm-back {
-    top:0;left:1%;width:28%;height:44px;min-height:44px!important;z-index:3;
+    top:0;left:1%;width:28%;height:44px;min-height:44px;z-index:3;
   }
   body[data-dv-journal][data-sessions-master=guided] .dv-journal-fields {
     display:grid;grid-template-columns:minmax(0,1fr);gap:7px;
@@ -299,7 +300,7 @@ body[data-sessions-master=hub] #mode-list .mode-option:focus-visible {outline:3p
     width:28px;height:28px;min-height:28px;flex:none;
   }
   body[data-dv-journal][data-sessions-master=guided] .dv-journal-fields :is(.sm-checkin,.sm-different) .sr{
-    position:static!important;clip:auto!important;clip-path:none!important;width:auto;height:auto;
+    position:static;clip:auto;clip-path:none;width:auto;height:auto;
     padding:0;margin:0;white-space:normal;overflow:visible;
   }
   body[data-dv-journal][data-sessions-master=guided] .dv-journal-panes {
@@ -323,5 +324,6 @@ body[data-sessions-master=hub] #mode-list .mode-option:focus-visible {outline:3p
   }
   body[data-dv-journal][data-sessions-master=guided] #master-question{line-height:1.3;padding-block:4px}
   body[data-dv-journal][data-sessions-master=guided] .sm-guided-foot {min-height:49px}
-  body[data-dv-journal][data-sessions-master=guided] .sm-guided-foot .sm-hit{min-height:44px!important}
+  body[data-dv-journal][data-sessions-master=guided] .sm-guided-foot .sm-hit{min-height:44px}
+}
 }

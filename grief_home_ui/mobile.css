@@ -1,12 +1,13 @@
+@layer aneira-legacy {
 #gh-approved-home,.gh-return-home{display:none}
 @media screen and (max-width:650px) and (orientation:portrait){
   html:has(#gh-approved-home:not([hidden])),
   html:has(#gh-approved-home:not([hidden])) body{
     width:100%;max-width:none;height:100%;min-height:0;
-    padding:0;margin:0;overflow:hidden!important;overscroll-behavior:none;
-    background:#400119!important;
+    padding:0;margin:0;overflow:hidden;overscroll-behavior:none;
+    background:#400119;
   }
-  html:has(#gh-approved-home:not([hidden])) body>#app{display:none!important}
+  /* Retired: legacy full-page image-canvas rule hiding the functional application. */
   #gh-approved-home:not([hidden]){
     --gh-safe-top:env(safe-area-inset-top,0px);
     --gh-safe-bottom:env(safe-area-inset-bottom,0px);
@@ -54,4 +55,5 @@
     margin:0;padding:8px;background:#fff2db;color:#48051e;text-align:center;border-radius:7px;
   }
   .gh-return-home{display:inline}
+}
 }

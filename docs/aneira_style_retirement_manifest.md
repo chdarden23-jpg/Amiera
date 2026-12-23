@@ -1,0 +1,32 @@
+# ANEIRA internal source-style retirement manifest
+
+Development branch: `design/aneira-owner-visual-contract-20261223`
+Production baseline: `475b314817b0b4de559568e241ee639547cfc222`
+Status: source refactor committed for CI verification; visual equivalence NOT certified.
+
+## Bucket A: source-level changes
+- `luxury_ui/owner-native.css`: original 841 CSS priorities; removed 830; retained 11 for explicit functional/accessibility behavior; normal declarations moved into `aneira-owner-native` layer.
+- `aneira_visual_standard.py`: numerical design contract and all four original theme selector names retained; generated token/role CSS moved into `aneira-tokens` layer.
+- dv_exact_ui/mobile.css: retired global html:has(#dv-approved-mobile) body>:not(#dv-approved-mobile) display:none!important
+- dv_exact_ui/mobile.css: moved internal presentation rules into aneira-legacy cascade layer; removed 0 competing !important markers; image and functional selectors retained
+- grief_home_ui/mobile.css: retired html:has(#gh-approved-home:not([hidden])) body>#app display:none!important
+- grief_home_ui/mobile.css: moved internal presentation rules into aneira-legacy cascade layer; removed 2 competing !important markers; image and functional selectors retained
+- achievement_center_ui/home-v2.css: moved internal presentation rules into aneira-legacy cascade layer; removed 4 competing !important markers; image and functional selectors retained
+- sessions_master/master.css: moved internal presentation rules into aneira-legacy cascade layer; removed 24 competing !important markers; image and functional selectors retained
+- aneira_routines_luxe.css: moved internal presentation rules into aneira-legacy cascade layer; removed 3 competing !important markers; image and functional selectors retained
+
+## Surviving owner priorities (Bucket C)
+- `html[data-owner-four-originals="20261223"] :is([hidden],[data-an-retired])`: 1 marker(s); functional hidden state, blackout, or screen-reader accessibility.
+- `html[data-owner-four-originals="20261223"][data-an-family=checkin] body:has(#result:not([hidden])) #dc-locked#dc-locked`: 1 marker(s); functional hidden state, blackout, or screen-reader accessibility.
+- `html[data-owner-four-originals="20261223"][data-an-family=sleep] #sleepBlackoutWake:not([hidden])`: 3 marker(s); functional hidden state, blackout, or screen-reader accessibility.
+- `html[data-owner-four-originals="20261223"][data-an-family="grief"] body > #gh-approved-home[hidden]`: 1 marker(s); functional hidden state, blackout, or screen-reader accessibility.
+- `html[data-owner-four-originals="20261223"][data-an-family="grief"] #gh-approved-home .gh-sr`: 5 marker(s); functional hidden state, blackout, or screen-reader accessibility.
+
+## Bucket B: approved visuals and functional illustration preservation
+- No image, sound, font, or approved reference asset was deleted.
+- Achievement Center, goals, breathing and audio graphics are preserved unchanged; approved source CSS declarations retained behind legacy presentation layer.
+
+## Outstanding classification and runtime review
+- Unlayered rule, inline-style, and all internal `<style>` block inventory not certified complete.
+- Visual parity and previously unavailable internal routes must be verified in actual Chromium jobs.
+- No production deployment permitted.

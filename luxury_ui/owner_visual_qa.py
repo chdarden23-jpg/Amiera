@@ -80,8 +80,8 @@ with tempfile.TemporaryDirectory(prefix="aneira-owner-qa-") as temp:
                         row["quick_exit"]=page.locator("#dv-approved-mobile .dv-x-exit").count()
                         row["dv_display"]=page.locator("#dv-approved-mobile").evaluate("(el)=>getComputedStyle(el).display")
                     if path in UNAVAILABLE and row["http"] in (403,404):
-                        row["availability"]="unavailable; not visually verified"
-                        row["pass"]=None
+                        row["availability"]="unavailable; failed visual verification (no silent skip)"
+                        row["pass"]=False
                     elif path in PUBLIC:
                         row["pass"]=not row["scope"]
                     else:
@@ -98,4 +98,4 @@ with tempfile.TemporaryDirectory(prefix="aneira-owner-qa-") as temp:
         server.should_exit=True
         thread.join(timeout=10)
         (args.out/"report.json").write_text(json.dumps(report,indent=2))
-assert report and all(r.get("pass") for r in report if r.get("availability") is None), "Actual browser verification failed; see report.json."
+assert report and all(r.get("pass") is True for r in report), "Actual browser verification failed, including any unavailable routes; see report.json."

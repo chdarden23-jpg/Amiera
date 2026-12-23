@@ -70,7 +70,7 @@ def build_css():
     parts += [f'{SCOPE} {selector} {{ {decl} }}' for selector,decl in rules.items()]
     parts.append(f'@media (min-width:768px) {{ {SCOPE} {{ --an-margin:16px; --an-gutter:10px; --an-gap:12px; --an-pad:12px; }} }}')
     parts.append(f'@media (max-width:359px) {{ {SCOPE} [data-an-role="favorites"] {{ grid-template-columns:repeat(2,minmax(0,1fr)); }} }}')
-    return '\n\n'.join(parts)+'\n'
+    return ('@layer aneira-reset, aneira-legacy, aneira-tokens, aneira-owner-native, aneira-utilities;\n'\n            '@layer aneira-tokens {\n' + '\n\n'.join(parts) + '\n}\n')
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--out',type=Path,default=Path('aneira-visual-contract')); args=p.parse_args()

@@ -1,3 +1,4 @@
+@layer aneira-legacy {
 /* ANEIRA owner-approved Daily Routines / Daily Check-Off: scoped visual layer. */
 body[data-toolbox="routines"].aneira-routines-luxe{--arl-gold:#daa24b;--arl-plum:#5c1138;min-height:100dvh;margin:0;color:#58173b;font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse 90% 30% at 50% 46%,#fff7ed 0%,transparent 95%),linear-gradient(160deg,#f4c5c0,#ffebdd 31%,#fff2e6 70%,#ecb2bc)}
 body.aneira-routines-luxe *,body.aneira-routines-luxe *:before,body.aneira-routines-luxe *:after{box-sizing:border-box}
@@ -82,7 +83,7 @@ body.aneira-routines-luxe .ar-manager-dialog .routine-choose select{width:100%;m
 body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker{display:block;margin:0;font:600 13px Georgia,serif;color:#602148}
 body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{display:block;width:100%;max-width:none;margin-top:7px;border-radius:10px;background:#fff5e5}
 @media(min-width:601px){body.aneira-routines-luxe .aneira-routine-dashboard{gap:13px;padding:0 20px 8px}body.aneira-routines-luxe .ar-top{height:118px;margin:0 -20px -5px}body.aneira-routines-luxe .ar-footer-art{margin:0 -20px 0}body.aneira-routines-luxe .ar-list{max-height:330px}}
-@media(prefers-reduced-motion:reduce){body.aneira-routines-luxe *{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){body.aneira-routines-luxe *{animation:none;transition:none}}
 
 
 /* ANEIRA ROUTINES — COMPACT MOBILE JOURNAL-LIKE DASHBOARD.
@@ -278,4 +279,5 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
 
 
 /* Goal actions are canonical Achievement Center records, shown in the existing execution workspace. */
-.ar-goal-actions[hidden]{display:none!important}.ar-goal-actions{display:grid;gap:9px;margin:0 0 12px;min-width:0}.ar-goal-heading{font:600 19px Garamond,Georgia,serif;color:#71364f;margin:0 0 2px;text-align:center}.ar-goal-steps{padding:5px 12px 9px;display:grid;gap:7px}.ar-goal-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 7px;border-bottom:1px solid #c5a05944;padding:7px 0;align-items:center}.ar-goal-row:last-child{border:0}.ar-goal-check{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-height:44px;font-size:14px;color:#57364e;overflow-wrap:anywhere}.ar-goal-check input{accent-color:#8c2d38;width:20px;height:20px;flex:none}.ar-goal-meta{color:#795469;font-size:11px;overflow-wrap:anywhere}.ar-goal-row select{min-height:36px;border:1px solid #c5a059;border-radius:9px;color:#57364e;background:#fffaf3;padding:4px 8px}.ar-goal-row input:checked+span{text-decoration:line-through}
+.ar-goal-actions[hidden]{display:none}.ar-goal-actions{display:grid;gap:9px;margin:0 0 12px;min-width:0}.ar-goal-heading{font:600 19px Garamond,Georgia,serif;color:#71364f;margin:0 0 2px;text-align:center}.ar-goal-steps{padding:5px 12px 9px;display:grid;gap:7px}.ar-goal-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 7px;border-bottom:1px solid #c5a05944;padding:7px 0;align-items:center}.ar-goal-row:last-child{border:0}.ar-goal-check{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-height:44px;font-size:14px;color:#57364e;overflow-wrap:anywhere}.ar-goal-check input{accent-color:#8c2d38;width:20px;height:20px;flex:none}.ar-goal-meta{color:#795469;font-size:11px;overflow-wrap:anywhere}.ar-goal-row select{min-height:36px;border:1px solid #c5a059;border-radius:9px;color:#57364e;background:#fffaf3;padding:4px 8px}.ar-goal-row input:checked+span{text-decoration:line-through}
+}

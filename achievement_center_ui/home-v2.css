@@ -1,9 +1,10 @@
+@layer aneira-legacy {
 /* Scoped to the authenticated Achievement Center home. No unrelated page is restyled. */
 @font-face{font-family:ACGaramond;src:url('/static/member-home/garamond-master/eb-garamond-variable.woff2') format('woff2');font-style:normal;font-weight:400 800;font-display:swap}
 body.ac-home-v2 .achievement-shell{max-width:760px;position:relative;overflow:visible;background:#f7ddd1;min-height:0}
-body.ac-home-v2 .achievement-shell>.approved-art,body.ac-home-v2 .achievement-shell>.bottom-navigation{display:none!important}
-body.ac-home-v2 .achievement-shell>.ac-home-nav{position:absolute;z-index:5;right:3%;top:calc(env(safe-area-inset-top,0px) + 5px);padding:0!important}
-body.ac-home-v2 .ac-home-nav a{min-height:44px!important;padding:6px 15px!important;background:#650b29;color:#fff6e6;font:600 15px/1.1 ACGaramond,Georgia,serif;border:1px solid #e4b66e;box-shadow:none}
+body.ac-home-v2 .achievement-shell>.approved-art,body.ac-home-v2 .achievement-shell>.bottom-navigation{display:none}
+body.ac-home-v2 .achievement-shell>.ac-home-nav{position:absolute;z-index:5;right:3%;top:calc(env(safe-area-inset-top,0px) + 5px);padding:0}
+body.ac-home-v2 .ac-home-nav a{min-height:44px;padding:6px 15px;background:#650b29;color:#fff6e6;font:600 15px/1.1 ACGaramond,Georgia,serif;border:1px solid #e4b66e;box-shadow:none}
 #home.ac-v2{position:relative;container-type:inline-size;width:100%;font-family:ACGaramond,Georgia,serif;--ac-art:url('/achievement-center/assets/achievement-home-approved.webp');background:#f7ddd1}
 #home.ac-v2 .ac-source-plane{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
 #home.ac-v2 .ac-source-band{display:none}
@@ -68,4 +69,5 @@ body.ac-home-v2 .ac-home-nav a{min-height:44px!important;padding:6px 15px!import
  #home.ac-v2 .ac-card strong,#home.ac-v2 .ac-card span{opacity:1;line-height:1.06;text-wrap:balance}
  #home.ac-v2 .ac-card strong{font-size:clamp(17px,4.45cqw,23px);font-weight:700}
  #home.ac-v2 .ac-card span{font-size:clamp(13px,3.25cqw,17px);font-weight:450;line-height:1.12}
+}
 }
