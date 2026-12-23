@@ -156,11 +156,11 @@ def install_public_home(root):
     links=[]
     for label,url,(x,y,r,bottom) in LINKS:
         style=f'left:{x}%;top:{y}%;width:{r-x:.6f}%;height:{bottom-y:.6f}%'
-        links.append(f'<a class="oph-hit" href="{escape(url,quote=True)}" aria-label="{escape(label,quote=True)}" style="{style}"></a>')
+        links.append(f'<a class="oph-hit" href="{escape(url,quote=True)}" aria-label="{escape(label,quote=True)}" style="{style}">{escape(label)}</a>')
     head_text=head.group(1)
     # The original metadata and analytics are retained; only the old public layout is replaced.
     head_text=re.sub(r'<link\b[^>]*href="/static/public\.css[^"]*"[^>]*>','',head_text,flags=re.I)
     head_text+='<link rel="stylesheet" href="/static/owner-public-home.css?v=20261223">'
-    body='<div id="oph-wrap"><main id="oph-stage" aria-label="ANEIRA — Your Entire Toolkit. One App."><img id="oph-art" src="/static/owner-public-home.png" width="939" height="1675" alt="ANEIRA: Your Entire Toolkit. One App." draggable="false">'+''.join(links)+lotus+'</main><nav id="oph-legal" aria-label="Legal and contact"><a href="/static/privacy-policy.html">Privacy Policy</a><a href="/static/terms-of-service.html">Terms of Service</a><a href="/contact">Contact</a></nav></div>'+script+'<script src="/static/owner-public-home.js?v=20261223" defer></script>'
+    body='<div id="oph-wrap"><main id="oph-stage" aria-label="ANEIRA — Your Entire Toolkit. One App."><h1 style="grid-column:1/-1">ANEIRA — Your Entire Toolkit. One App.</h1>'+''.join(links)+lotus+'</main><nav id="oph-legal" aria-label="Legal and contact"><a href="/static/privacy-policy.html">Privacy Policy</a><a href="/static/terms-of-service.html">Terms of Service</a><a href="/contact">Contact</a></nav></div>'+script+'<script src="/static/owner-public-home.js?v=20261223" defer></script>'
     page.write_text('<!doctype html><html lang="en" '+MARKER+'><head>'+head_text+'</head><body>'+body+'</body></html>',encoding='utf8')
     return True
