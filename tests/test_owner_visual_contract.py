@@ -134,3 +134,31 @@ def test_native_home_footer_art_uses_original_theme_asset_and_responsive_height(
     assert 'footer.oh-native-footer[data-an-role="footer"]' in css
     assert "background-image:var(--an-owner-foot)" in css
     assert "min-height:clamp(48px,8cqw,108px)" in css
+
+
+def test_authenticated_global_theme_persistence_and_botanical_fallback():
+    from aneira_luxury_presentation import load_global_theme
+    class Store:
+        def __init__(self, value): self.value=value;self.calls=[]
+        def load(self, user, kind, key):
+            self.calls.append((user,kind,key))
+            return self.value
+    for profile, expected in (
+        ({"theme":"amethyst"},"amethyst"),
+        ({"theme":"botanical"},"botanical"),
+        ({"theme":"burgundy"},"burgundy"),
+        ({"theme":"charcoal"},"charcoal"),
+        ({"theme":"unknown"},"botanical"),
+        ({}, "botanical"),
+    ):
+        store=Store(profile)
+        assert load_global_theme(store,"member") == expected
+        assert store.calls == [("member","member_account_profile","global_theme")]
+    assert load_global_theme(Store(None),None) == "botanical"
+
+
+def test_sessions_decorative_gradient_contains_no_unapproved_lavender_stop():
+    from pathlib import Path
+    src=Path("sessions_master/master.css").read_text()
+    assert "#ecd6e7" not in src.lower()
+    assert "#F5E2CF" in src

@@ -56,3 +56,5 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 
 ## Sessions Hub full-panel duplicate baked-text image retired at source
 - `sessions_master/master.css`: the obsolete `.sm-hub-hero img` element has source `display:none` so existing native heading and three actionable journaling controls are not duplicated by the full-panel image; original `sessions_master/hub.jpg` is preserved byte-for-byte.
+
+- `sessions_master/master.css`: retired unauthorized lavender `#ecd6e7` gradient stop, replacing only that single stop with the numerical contract's authorized neutral `#F5E2CF`. Preserved original multistop gradient depth, live controls, and approved assets.

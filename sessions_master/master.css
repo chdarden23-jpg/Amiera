@@ -225,7 +225,7 @@ body[data-sessions-master=hub] #mode-list .mode-option {
   border-radius:clamp(14px,2.4vw,21px);
   background:radial-gradient(ellipse at 93% 2%,#fffcf2,transparent 58%),
     radial-gradient(ellipse at 8% 98%,#f4d2b5,transparent 55%),
-    linear-gradient(145deg,#fff9ed,#fdf0e5 57%,#ecd6e7);
+    linear-gradient(145deg,#fff9ed,#fdf0e5 57%,#F5E2CF);
   box-shadow:inset 0 1px 0 #fffdf5,0 3px 9px #8e3f4545;
   cursor:pointer;transform:none;
 }
