@@ -7,49 +7,61 @@ html[data-owner-four-originals="20261223"]{
  --an-display:"Playfair Display",serif;--an-ui:"Inter",sans-serif;
 }
 html[data-owner-four-originals="20261223"][data-aneira-theme="amethyst"]{
+ /* Measured gold bevel: median RGB by row, source x=180..849, y=0..9. */
+ --an-metal:linear-gradient(132deg,#FFF2B1 0.00%,#EBD49F 11.11%,#F4E4BE 22.22%,#FFFBDC 33.33%,#FFFADC 44.44%,#BFA06D 55.56%,#C6A241 66.67%,#FFE27A 77.78%,#F4CD7C 88.89%,#5D3806 100.00%);
+ --an-gold-action:linear-gradient(145deg,#FFFBDC,#BFA06D,#C6A241,#5D3806);
  --an-night:#2D0420;--an-midnight:#34062F;--an-depth-color:#34062F;--an-forest:#480147;
  --an-botanical:#3C0734;--an-teal:#4B0A3D;--an-jade:#3C0734;--an-luminous:#4B0A3D;--an-outer-color:#4B0A3D;
- --an-ink:#480147;--an-muted:#480147;--an-ivory:#FEEEDF;--an-white:#FEEEDF;--an-mineral:#FCEAD9;--an-seaglass:#FDEDDD;
- --an-brand:radial-gradient(ellipse at 60% -15%,#4B0A3D,transparent 80%),linear-gradient(145deg,#2D0420,#3C0734,#2D0420);
+ --an-ink:#480147;--an-muted:#480147;--an-ivory:#FEEEDF;--an-white:#FEEEDF;--an-mineral:#FCEAD9;--an-seaglass:#FDEDDE;
+ --an-brand:radial-gradient(ellipse at 60% -15%,#400638,transparent 80%),linear-gradient(145deg,#2D0420,#3C0734,#2D0420);
  --an-feature:radial-gradient(ellipse at 30% 0%,#4B0A3D,transparent 70%),linear-gradient(155deg,#34062F,#3C0734,#2D0420);
  --an-cta:linear-gradient(160deg,#4B0A3D,#3C0734,#2D0420);
- --an-canvas:linear-gradient(160deg,#FEEEDF,#FDEDDD,#FCEAD9);
- --an-paper:radial-gradient(ellipse at 40% 0%,#FEEEDF,transparent 80%),linear-gradient(155deg,#FDEDDD,#FCEAD9);
+ --an-canvas:linear-gradient(160deg,#FEEEDF,#FDEDDE,#FCEAD9);
+ --an-paper:radial-gradient(ellipse at 40% 0%,#FEEEDF,transparent 80%),linear-gradient(155deg,#FDEDDE,#FCEAD9);
  --an-dark-shadow:inset 0 1px 1px #FFF6C855,inset 0 -2px 3px #2D042088,0 4px 8px #2D042044;
  --an-paper-shadow:inset 0 1px 1px #FFF6C8,0 4px 9px #73400F33;
 }
 
 html[data-owner-four-originals="20261223"][data-aneira-theme="burgundy"]{
+ /* Measured gold bevel: median RGB by row, source x=180..849, y=0..9. */
+ --an-metal:linear-gradient(132deg,#FFEA9A 0.00%,#D1AD68 11.11%,#EED6A9 22.22%,#FFFBDB 33.33%,#FFFDDF 44.44%,#E9C99E 55.56%,#A6681D 66.67%,#C1751A 77.78%,#D08934 88.89%,#935210 100.00%);
+ --an-gold-action:linear-gradient(145deg,#FFFBDB,#E9C99E,#A6681D,#935210);
  --an-night:#300208;--an-midnight:#3E010D;--an-depth-color:#3E010D;--an-forest:#640616;
  --an-botanical:#46000C;--an-teal:#4B0210;--an-jade:#46000C;--an-luminous:#4B0210;--an-outer-color:#4B0210;
- --an-ink:#640616;--an-muted:#640616;--an-ivory:#FEEEDD;--an-white:#FEEEDD;--an-mineral:#FCEBD3;--an-seaglass:#FEEDDA;
- --an-brand:radial-gradient(ellipse at 60% -15%,#4B0210,transparent 80%),linear-gradient(145deg,#300208,#46000C,#300208);
+ --an-ink:#640616;--an-muted:#640616;--an-ivory:#FEEEDD;--an-white:#FEEEDD;--an-mineral:#FCEBD3;--an-seaglass:#FDEEDB;
+ --an-brand:radial-gradient(ellipse at 60% -15%,#49010F,transparent 80%),linear-gradient(145deg,#300208,#46000C,#300208);
  --an-feature:radial-gradient(ellipse at 30% 0%,#4B0210,transparent 70%),linear-gradient(155deg,#3E010D,#46000C,#300208);
  --an-cta:linear-gradient(160deg,#4B0210,#46000C,#300208);
- --an-canvas:linear-gradient(160deg,#FEEEDD,#FEEDDA,#FCEBD3);
- --an-paper:radial-gradient(ellipse at 40% 0%,#FEEEDD,transparent 80%),linear-gradient(155deg,#FEEDDA,#FCEBD3);
+ --an-canvas:linear-gradient(160deg,#FEEEDD,#FDEEDB,#FCEBD3);
+ --an-paper:radial-gradient(ellipse at 40% 0%,#FEEEDD,transparent 80%),linear-gradient(155deg,#FDEEDB,#FCEBD3);
  --an-dark-shadow:inset 0 1px 1px #FFF6C855,inset 0 -2px 3px #30020888,0 4px 8px #30020844;
  --an-paper-shadow:inset 0 1px 1px #FFF6C8,0 4px 9px #73400F33;
 }
 
 html[data-owner-four-originals="20261223"][data-aneira-theme="botanical"]{
+ /* Measured gold bevel: median RGB by row, source x=180..849, y=0..9. */
+ --an-metal:linear-gradient(132deg,#F8F5D1 0.00%,#FFFCCC 11.11%,#E1C377 22.22%,#D8B96E 33.33%,#FFFACE 44.44%,#FFFAD1 55.56%,#DBAD6A 66.67%,#8B5201 77.78%,#926111 88.89%,#C2A462 100.00%);
+ --an-gold-action:linear-gradient(145deg,#D8B96E,#FFFAD1,#DBAD6A,#C2A462);
  --an-night:#001C00;--an-midnight:#011D0B;--an-depth-color:#011D0B;--an-forest:#082008;
  --an-botanical:#01250B;--an-teal:#0E1E0D;--an-jade:#01250B;--an-luminous:#0E1E0D;--an-outer-color:#0E1E0D;
- --an-ink:#082008;--an-muted:#082008;--an-ivory:#FCEEE1;--an-white:#FCEEE1;--an-mineral:#F8EEDB;--an-seaglass:#FCEFDD;
- --an-brand:radial-gradient(ellipse at 60% -15%,#0E1E0D,transparent 80%),linear-gradient(145deg,#001C00,#01250B,#001C00);
+ --an-ink:#082008;--an-muted:#082008;--an-ivory:#FCEEE1;--an-white:#FCEEE1;--an-mineral:#F8EEDB;--an-seaglass:#FCEFDF;
+ --an-brand:radial-gradient(ellipse at 60% -15%,#02250D,transparent 80%),linear-gradient(145deg,#001C00,#01250B,#001C00);
  --an-feature:radial-gradient(ellipse at 30% 0%,#0E1E0D,transparent 70%),linear-gradient(155deg,#011D0B,#01250B,#001C00);
  --an-cta:linear-gradient(160deg,#0E1E0D,#01250B,#001C00);
- --an-canvas:linear-gradient(160deg,#FCEEE1,#FCEFDD,#F8EEDB);
- --an-paper:radial-gradient(ellipse at 40% 0%,#FCEEE1,transparent 80%),linear-gradient(155deg,#FCEFDD,#F8EEDB);
+ --an-canvas:linear-gradient(160deg,#FCEEE1,#FCEFDF,#F8EEDB);
+ --an-paper:radial-gradient(ellipse at 40% 0%,#FCEEE1,transparent 80%),linear-gradient(155deg,#FCEFDF,#F8EEDB);
  --an-dark-shadow:inset 0 1px 1px #FFF6C855,inset 0 -2px 3px #001C0088,0 4px 8px #001C0044;
  --an-paper-shadow:inset 0 1px 1px #FFF6C8,0 4px 9px #73400F33;
 }
 
 html[data-owner-four-originals="20261223"][data-aneira-theme="charcoal"]{
+ /* Measured gold bevel: median RGB by row, source x=180..849, y=0..9. */
+ --an-metal:linear-gradient(132deg,#FFFDE0 0.00%,#FFFAD0 11.11%,#D6BC7A 22.22%,#FFECAF 33.33%,#FFFDE4 44.44%,#FFFCE3 55.56%,#D19E61 66.67%,#995804 77.78%,#D69C40 88.89%,#D0A55B 100.00%);
+ --an-gold-action:linear-gradient(145deg,#FFECAF,#FFFCE3,#D19E61,#D0A55B);
  --an-night:#101213;--an-midnight:#161817;--an-depth-color:#161817;--an-forest:#11150D;
  --an-botanical:#1C1C1C;--an-teal:#282828;--an-jade:#1C1C1C;--an-luminous:#282828;--an-outer-color:#282828;
  --an-ink:#11150D;--an-muted:#11150D;--an-ivory:#FBEEDE;--an-white:#FBEEDE;--an-mineral:#F9EFDE;--an-seaglass:#FAEDDD;
- --an-brand:radial-gradient(ellipse at 60% -15%,#282828,transparent 80%),linear-gradient(145deg,#101213,#1C1C1C,#101213);
+ --an-brand:radial-gradient(ellipse at 60% -15%,#28282A,transparent 80%),linear-gradient(145deg,#101213,#1C1C1C,#101213);
  --an-feature:radial-gradient(ellipse at 30% 0%,#282828,transparent 70%),linear-gradient(155deg,#161817,#1C1C1C,#101213);
  --an-cta:linear-gradient(160deg,#282828,#1C1C1C,#101213);
  --an-canvas:linear-gradient(160deg,#FBEEDE,#FAEDDD,#F9EFDE);
@@ -63,7 +75,7 @@ html[data-owner-four-originals="20261223"][data-aneira-theme="charcoal"]{
    The neutral DOM adapter still exposes previously image-baked functional
    labels; only presentation is replaced. Public pages never receive this scope. */
 html[data-owner-four-originals="20261223"][data-an-plain]{
- --oh-gold-rim:linear-gradient(134deg,#75400F 0%,#FBE6B1 9%,#AC641D 18%,#FFF3D1 30%,#BB7D30 39%,#FFF0C3 50%,#8B4D12 64%,#F2D390 75%,#B67528 89%,#FFF1CB 100%);
+ --oh-gold-rim:var(--an-metal);
  --oh-card-shadow:inset 0 0 0 1px #FFF4DB,inset 0 0 0 3px #B47A34,0 2px 4px #6A3C1838;
  --oh-card-radius:clamp(8px,2.5vw,22px);
  --oh-action-radius:999px;

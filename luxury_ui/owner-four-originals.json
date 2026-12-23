@@ -20,11 +20,28 @@
       "deep": "#3C0734",
       "light": "#4B0A3D",
       "ink": "#480147",
-      "paper": "#FDEDDD",
+      "paper": "#FDEDDE",
       "paperDeep": "#FCEAD9",
       "paperLight": "#FEEEDF",
       "hash": "79108a49e75c94bbc37177a14c2e9db8437875fe4b4f60203dd4f62e3e95a577",
-      "file": "amethyst.webp"
+      "file": "amethyst.webp",
+      "measured_reference": {
+        "source_jpeg_sha256": "59c63c7a1f28d51c1b1fae254571c1df2618a6de10db48162227348ad81ef255",
+        "header_mode": "#400638",
+        "checkin_paper_mode": "#FDEDDE",
+        "metallic_rim_median_rows": [
+          "#FFF2B1",
+          "#EBD49F",
+          "#F4E4BE",
+          "#FFFBDC",
+          "#FFFADC",
+          "#BFA06D",
+          "#C6A241",
+          "#FFE27A",
+          "#F4CD7C",
+          "#5D3806"
+        ]
+      }
     },
     "burgundy": {
       "dark": "#300208",
@@ -32,11 +49,28 @@
       "deep": "#46000C",
       "light": "#4B0210",
       "ink": "#640616",
-      "paper": "#FEEDDA",
+      "paper": "#FDEEDB",
       "paperDeep": "#FCEBD3",
       "paperLight": "#FEEEDD",
       "hash": "7b48baf42963c72d2aab1de13c659f6865587ed238ef2af5d9c9ab723d06a554",
-      "file": "burgundy.webp"
+      "file": "burgundy.webp",
+      "measured_reference": {
+        "source_jpeg_sha256": "aae377f6ce679ff02c0e4fce6f5ad184eece27e71b8e2b42d79498541b18534a",
+        "header_mode": "#49010F",
+        "checkin_paper_mode": "#FDEEDB",
+        "metallic_rim_median_rows": [
+          "#FFEA9A",
+          "#D1AD68",
+          "#EED6A9",
+          "#FFFBDB",
+          "#FFFDDF",
+          "#E9C99E",
+          "#A6681D",
+          "#C1751A",
+          "#D08934",
+          "#935210"
+        ]
+      }
     },
     "botanical": {
       "dark": "#001C00",
@@ -44,11 +78,28 @@
       "deep": "#01250B",
       "light": "#0E1E0D",
       "ink": "#082008",
-      "paper": "#FCEFDD",
+      "paper": "#FCEFDF",
       "paperDeep": "#F8EEDB",
       "paperLight": "#FCEEE1",
       "hash": "f63d90635e6359f4c57a464dc768b8baff4370e8dd13a5cc4b720808491bd672",
-      "file": "botanical.webp"
+      "file": "botanical.webp",
+      "measured_reference": {
+        "source_jpeg_sha256": "9d575c9b3618c412e92ebd0ade2467fbe7e4c91e80ca49a59d9f3b2819716d50",
+        "header_mode": "#02250D",
+        "checkin_paper_mode": "#FCEFDF",
+        "metallic_rim_median_rows": [
+          "#F8F5D1",
+          "#FFFCCC",
+          "#E1C377",
+          "#D8B96E",
+          "#FFFACE",
+          "#FFFAD1",
+          "#DBAD6A",
+          "#8B5201",
+          "#926111",
+          "#C2A462"
+        ]
+      }
     },
     "charcoal": {
       "dark": "#101213",
@@ -60,7 +111,24 @@
       "paperDeep": "#F9EFDE",
       "paperLight": "#FBEEDE",
       "hash": "d22d1e0ad8147b9dc9153db7b1c4763585b01923b0475d115a5ac8a2deed90a4",
-      "file": "charcoal.webp"
+      "file": "charcoal.webp",
+      "measured_reference": {
+        "source_jpeg_sha256": "6853237bc74b5d839a2634f067820be95cba395b6f78f7933cd7fd7c194677a5",
+        "header_mode": "#28282A",
+        "checkin_paper_mode": "#FAEDDD",
+        "metallic_rim_median_rows": [
+          "#FFFDE0",
+          "#FFFAD0",
+          "#D6BC7A",
+          "#FFECAF",
+          "#FFFDE4",
+          "#FFFCE3",
+          "#D19E61",
+          "#995804",
+          "#D69C40",
+          "#D0A55B"
+        ]
+      }
     }
   },
   "geometry": {
@@ -96,5 +164,28 @@
     "surface": "champagne-gold",
     "ink": "active theme",
     "allThemes": true
+  },
+  "reference_sampling": {
+    "header_mode_box_xyxy": [
+      350,
+      20,
+      450,
+      40
+    ],
+    "checkin_paper_mode_box_xyxy": [
+      320,
+      365,
+      540,
+      430
+    ],
+    "metallic_rim_x_half_open": [
+      180,
+      850
+    ],
+    "metallic_rim_y_half_open": [
+      0,
+      10
+    ],
+    "color_space": "decoded JPEG RGB; modal exact RGB for boxes, per-channel median truncated to integer for rim rows"
   }
 }
