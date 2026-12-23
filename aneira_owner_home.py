@@ -58,7 +58,7 @@ def _markup(affirmation,streak):
         slots.append(
             f'<div class="oh-slot" data-slot="{n-1}" data-an-role="card">'
             f'<button type="button" class="oh-slot-main" aria-label="Choose favorite tool {n}" data-an-role="secondary"></button>'
-            f'<button type="button" class="oh-slot-edit" aria-label="Change favorite tool {n}" data-an-role="secondary" hidden>Change</button></div>')
+            f'<button type="button" class="oh-slot-edit" aria-label="Change favorite tool {n}" data-an-role="secondary">Change</button></div>')
     return (
         '<div class="mh-owner-home" data-member-home-champagne="20261217" '+MARKER+'>'
         '<header class="oh-native-header" data-an-role="header">'

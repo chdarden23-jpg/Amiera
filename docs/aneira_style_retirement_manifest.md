@@ -30,3 +30,8 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 - Unlayered rule, inline-style, and all internal `<style>` block inventory not certified complete.
 - Visual parity and previously unavailable internal routes must be verified in actual Chromium jobs.
 - No production deployment permitted.
+
+## Mobile homepage functional presentation correction
+- All four existing `Change` buttons are visible for empty and filled My Tools slots. Their existing click handlers and `/dashboard/all-tools?slot=N` navigation are unchanged.
+- Approved original theme footer artwork is reused as a responsive decorative image slice; no new image was generated.
+- The late unlayered decorative `/rumination-assets/dashboard-card.css` link is isolated into `aneira-legacy` on authenticated documents.

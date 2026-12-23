@@ -70,3 +70,12 @@ def test_responsive_owner_art_is_selected_without_replacing_native_controls():
     generated=build_css()
     for theme in THEMES:
         assert f'/static/member-home/owner-home/{theme}.jpg' in generated
+
+
+def test_four_change_controls_visible_before_and_after_shortcut_load():
+    markup=_markup('<div id="am-affirmation">Live</div>','<strong id="am-checkin-streak-count">0</strong>')
+    assert markup.count('class="oh-slot-edit"')==4
+    assert 'data-an-role="secondary" hidden>Change' not in markup
+    js=__import__('pathlib').Path('static/member-home/owner-home/home.js').read_text()
+    assert "edit.hidden=false" in js
+    assert ".addEventListener('click',()=>open(i))" in js

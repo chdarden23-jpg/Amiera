@@ -11,7 +11,7 @@
      const b=box.querySelector('.oh-slot-main'),edit=box.querySelector('.oh-slot-edit'),mask=home.querySelector('[data-patch="slot-'+(i+1)+'"]'),t=tool(slots[i]);
      b.textContent=t?t.title:'Choose favorite tool';
      b.setAttribute('aria-label',t?t.title:'Choose favorite tool '+(i+1));
-     b.toggleAttribute('data-filled',!!t);edit.hidden=!t;if(mask)mask.hidden=!t;
+     b.toggleAttribute('data-filled',!!t);edit.hidden=false;if(mask)mask.hidden=!t;
    });
  }
  async function load(){
