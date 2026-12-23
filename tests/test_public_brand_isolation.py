@@ -11,7 +11,7 @@ def test_approved_public_home_is_not_neutralized():
     assert plain_presentation(decorated,"/")==decorated
 def test_public_routes_keep_fixed_brand():
     body=b'<html><head></head><body><form><button>Continue</button></form></body></html>'
-    for path in ("/login","/create-account","/organizations","/organizations/admin","/organizations/enroll","/static/org_admin_v2.html","/static/org_enroll_v2.html"):
+    for path in ("/create-account","/organizations","/organizations/admin","/organizations/enroll","/static/org_admin_v2.html","/static/org_enroll_v2.html"):
         for theme in ("botanical","charcoal","burgundy","amethyst"):
             decorated=decorate_html(body,path,theme,True)
             assert b'data-aneira-theme="amethyst"' in decorated

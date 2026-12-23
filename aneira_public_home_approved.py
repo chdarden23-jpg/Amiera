@@ -117,10 +117,11 @@ def public_breathing_controller(source):
         ("if(!AC)return;try", "if(!AC){muted=true;syncSound();return;}try"),
         ("ac.resume().catch(()=>{});audio={ctx:ac,gain};", "audio={ctx:ac,gain};const current=audio;ac.onstatechange=()=>{if(audio===current)syncSound();};ac.resume().then(()=>{if(audio===current){syncSound();if(state==='running')phaseSound(elapsed%CYCLE<6000?0:1);}}).catch(()=>{if(audio===current){muted=true;stopAudio();syncSound();}});"),
         ("voices.push(noise)}catch(e){audio=null}}", "voices.push(noise);syncSound()}catch(e){stopAudio();muted=true;syncSound()}}"),
-        ("function phaseSound(phase){if(!audio||muted)return;", "function phaseSound(phase){if(!audio||muted||audio.ctx.state!=='running')return;"),
+        ("function phaseSound(phase){if(!audio||muted)return;", "function phaseSound(phase){if(!audio||muted||audio.ctx.state!=='running'||audio.phase===phase)return;audio.phase=phase;"),
         ("start.textContent='Breathe';mute.hidden=false;mute.textContent=muted?'Sound Off':'Sound On';mute.setAttribute('aria-pressed',String(muted));initAudio();", "start.textContent='Stop';mute.hidden=false;initAudio();syncSound();"),
         ("start.addEventListener('click',begin);", "start.addEventListener('click',()=>{if(state==='running'){finish();return;}begin();});"),
-        ("if(muted)stopAudio();else if(state==='running'){initAudio();phaseSound(elapsed%CYCLE<6000?0:1)}", "if(muted)stopAudio();else if(state==='running'){initAudio();}syncSound()"),
+        ("mute.addEventListener('click',()=>{muted=!muted;","mute.addEventListener('click',()=>{muted=state==='running' ? !!(audio&&audio.ctx.state==='running'&&!muted) : !muted;"),
+        ("if(muted)stopAudio();else if(state==='running'){initAudio();phaseSound(elapsed%CYCLE<6000?0:1)}", "if(muted)stopAudio();else if(state==='running'){stopAudio();initAudio();}syncSound()"),
         ("start.textContent='Resume';cue.textContent='';mute.hidden=false", "start.textContent='Resume';cue.textContent='';mute.hidden=false;syncSound()"),
     )
     for old,new in replacements:
