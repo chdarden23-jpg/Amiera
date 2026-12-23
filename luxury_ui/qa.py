@@ -385,4 +385,16 @@ def main():
             server.should_exit=True
             thread.join(timeout=15)
 
-if __name__=="__main__":main()
+if __name__=="__main__":
+    main()
+    manifest=json.loads((out/"register.json").read_text())
+    failures={k:[{"path":r.get("path"),"state":r.get("state"),"error":r.get("error"),"offscreen":r.get("singleScreenAudit",{}).get("offscreen",[])} for r in manifest.get(k,[]) if not r.get("pass",False)]
+              for k in ("browser","nested","public_anonymous","private_diary")}
+    bad={k:v for k,v in failures.items() if v}
+    bad_visual=manifest.get("checks",{}).get("visual_contract_failures",[])
+    if bad or bad_visual:
+        print(json.dumps({"ERROR":"Actual browser regression: not a passing graphical candidate",
+                          "failures":{k:v[:8] for k,v in bad.items()},
+                          "visual_failures":bad_visual[:8]},indent=2))
+        raise SystemExit(1)
+    print("Verified inspected cases passed. This is not certification of uninspected destinations.")
