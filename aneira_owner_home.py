@@ -1,6 +1,5 @@
 """Owner-selected native homepage layout and independent ornaments."""
 from pathlib import Path
-from shutil import copytree
 from html import escape
 import re
 import hashlib
@@ -12,8 +11,6 @@ from pydantic import BaseModel, Field
 MARKER = 'data-owner-home="20261223"'
 ASSET = '/static/member-home/owner-home/'
 ROOT = Path(__file__).with_name('static') / 'member-home' / 'owner-home'
-MASTER_HASH = 'ce81b1457c512644b0feb9c9f6586be4bb1a565ba8e52ad10c8e89e440cebda7'
-SLOTS = [(51,1096,225,1255),(248,1096,420,1255),(445,1096,617,1255),(638,1096,813,1255)]
 # All URLs are existing published destinations. Admin previews are not listed.
 TOOLS = {
  'breathing': ('Breathing Bubble','/breathing'),
@@ -40,16 +37,6 @@ TOOLS = {
 KIND = 'member_home_shortcuts'
 KEY = 'slots'
 
-def _rect(box):
-    x,y,r,b = box
-    return f'left:{100*x/864:.9f}%;top:{100*y/1536:.9f}%;width:{100*(r-x)/864:.9f}%;height:{100*(b-y)/1536:.9f}%'
-
-def _link(label, href, box):
-    return f'<a class="oh-hit" href="{href}" aria-label="{escape(label)}" style="{_rect(box)}">{escape(label)}</a>'
-
-def _patch(name,box):
-    return f'<span class="oh-patch" data-patch="{name}" aria-hidden="true" style="{_rect(box)}"></span>'
-
 def _markup(affirmation,streak):
     # Native presentation only: IDs, destinations and favorite-slot handlers
     # are retained. No illustration or example streak is used as live data.
@@ -67,7 +54,7 @@ def _markup(affirmation,streak):
         '<a href="/my-account">My Account</a></nav></header>'
         '<main class="oh-native-main" data-an-role="main">'
         '<div class="oh-welcome"><h1 data-an-role="welcome">Welcome Back</h1>'
-        '<p class="oh-welcome-caption">Your Daily Toolkit for Clarity, Focus &amp; Progress</p><span class="oh-welcome-divider" aria-hidden="true"></span></div>'
+        '<p class="oh-welcome-caption">Your Daily Toolkit for Clarity, Focus &amp; Progress</p></div>'
         '<section class="oh-checkin" data-an-role="card" aria-label="Daily Check-In">'
         '<h2 data-an-role="cartouche">Daily<br>Check-In</h2>'
         '<a class="oh-hit" href="/dashboard/daily-check-in" data-an-role="primary">Check In Now</a>'
@@ -82,7 +69,7 @@ def _markup(affirmation,streak):
         '<h2 data-an-role="cartouche">My Tools</h2>'
         '<div class="oh-favorites" data-an-role="favorites">'+''.join(slots)+'</div>'
         '<button class="oh-hit oh-all" type="button" data-an-role="primary" aria-label="All Tools">All Tools</button>'
-        '</main><div class="oh-ornamental-footer" aria-hidden="true"></div></div>')
+        '</main></div>')
 
 class ShortcutInput(BaseModel):
     slots: list[str | None] = Field(min_length=4,max_length=4)
@@ -103,7 +90,6 @@ def install_owner_home(runtime, root):
     target.mkdir(parents=True,exist_ok=True)
     from shutil import copy2
     copy2(ROOT / "home.js", target / "home.js")
-    copytree(ROOT / "ornaments", target / "ornaments", dirs_exist_ok=True)
     page = Path(root)/'dashboard'/'index.html'
     html = page.read_text(encoding='utf8')
     if MARKER not in html:
