@@ -1,0 +1,185 @@
+/* Owner-approved visual layer. All existing controls and engine bindings remain native. */
+html[data-owner-checkin="20261223"] {
+ --owner-main:url("/static/owner-checkin/amethyst-checkin.jpg");
+ --owner-feelings:url("/static/owner-checkin/amethyst-feelings.jpg");
+ --owner-ink:#390d42;--owner-dark:#300d3b;--owner-light:#942798;--owner-track:#cb8bd0;
+ --owner-dc-w:min(var(--an-frame-width,100vw),709px,calc(var(--an-work-height,100dvh)*709/899));
+ --owner-dc-h:calc(var(--owner-dc-w)*899/709);
+}
+html[data-owner-checkin="20261223"][data-aneira-theme=botanical]{
+ --owner-main:url("/static/owner-checkin/botanical-checkin.jpg");
+ --owner-feelings:url("/static/owner-checkin/botanical-feelings.jpg");
+ --owner-ink:#123c28;--owner-dark:#10382a;--owner-light:#237d55;--owner-track:#8ac6a6;
+}
+html[data-owner-checkin="20261223"][data-aneira-theme=charcoal]{
+ --owner-main:url("/static/owner-checkin/charcoal-checkin.jpg");
+ --owner-feelings:url("/static/owner-checkin/charcoal-feelings.jpg");
+ --owner-ink:#24252a;--owner-dark:#303138;--owner-light:#62666d;--owner-track:#afb3ba;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] body:not(:has(#result:not([hidden]))) {overflow:hidden!important;padding:0!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] :is(.dc-pad-top,.dc-pad-bottom){display:none!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked{
+ position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+ width:var(--owner-dc-w)!important;height:var(--owner-dc-h)!important;
+ max-width:none!important;min-width:0!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;isolation:isolate;
+ aspect-ratio:709/899!important;container-type:inline-size;
+ background:transparent!important;border:none!important;box-shadow:none!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked>.dc-master{
+ display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-height:0!important;max-width:none!important;max-height:none!important;transform:none!important;
+ background:var(--owner-main) center/100% 100% no-repeat!important;
+ border:0!important;box-shadow:none!important;filter:none!important;pointer-events:none!important;z-index:-1!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(.app-back,#dc-account,#dc-change){display:none!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(.app-head,.app-title,.summary-row,.summary,.streak,.streak>span:last-child,#daily-form,.checkin-fields,.primary-grid,.panel,.feelings-content,.chips,.meters,.meter,.meter-ring,.meter-ring-inner,.meter-ring strong,.sleep,.field,.submit-area){display:contents!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(.app-title>*,.date-line,.streak .micro,.panel-heading,.meter-name,.field .sr){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :where(button,a,textarea,select,input,output,#streak,#status):not([data-an-retired]){
+ position:absolute!important;display:block!important;box-sizing:border-box!important;margin:0!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ border:0!important;padding:0!important;box-shadow:none!important;transform:none!important;
+ background:transparent!important;color:transparent!important;text-shadow:none!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(#dc-change,.app-back,#dc-account){display:none!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(.chip,.feelings-open,.focus-open,#patterns,#submit){
+ background:transparent!important;border:0!important;color:transparent!important;box-shadow:none!important;text-shadow:none!important;
+ border-radius:999px!important;cursor:pointer;touch-action:manipulation;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked .chip[aria-pressed=true]{
+ background:color-mix(in srgb,var(--owner-light) 23%,transparent)!important;
+ box-shadow:inset 0 0 0 2px var(--owner-dark),inset 0 0 0 4px #ffeb9c!important;
+ color:transparent!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(button,a,textarea,select,input):focus-visible{outline:2px solid #f7c65e!important;outline-offset:-1px!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #streak{
+ color:#ffe9aa!important;background:linear-gradient(180deg,var(--owner-light),var(--owner-dark) 43%,#170b19)!important;
+ font:700 max(10px,2.8cqw)/1 Georgia,serif!important;text-transform:capitalize!important;text-align:center!important;
+ border-radius:.2em!important;align-content:center;white-space:nowrap;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #streak::before{content:none!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked output{
+ color:var(--owner-ink)!important;-webkit-text-fill-color:var(--owner-ink)!important;
+ background:linear-gradient(180deg,#fff3dc,#f8ddbb)!important;
+ font:700 max(9px,2.5cqw)/1 Georgia,serif!important;text-align:center!important;align-content:center;
+ border-radius:.3em!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked input[type=range]{
+ appearance:none!important;-webkit-appearance:none!important;touch-action:pan-y;
+ background:linear-gradient(#f4dbbc,#f8e5cc)!important;border-radius:0!important;outline-offset:-2px!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked input[type=range]::-webkit-slider-runnable-track{
+ height:1.35cqw!important;background:linear-gradient(180deg,var(--owner-light),var(--owner-dark)) 0 0/var(--pct,50%) 100% no-repeat,var(--owner-track)!important;
+ border:0!important;border-radius:999px!important;box-shadow:inset 0 1px 2px #3b163a70!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked input[type=range]::-webkit-slider-thumb{
+ appearance:none!important;-webkit-appearance:none!important;width:2.8cqw!important;height:2.8cqw!important;
+ margin-top:-.73cqw!important;border:1px solid #9a6320!important;border-radius:50%!important;
+ background:radial-gradient(circle at 35% 20%,#fff7bb,#efc55b 50%,#ba7927)!important;
+ box-shadow:0 1px 2px #6d3a26!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked input[type=range]::-moz-range-track{height:1.35cqw;background:var(--owner-track);border-radius:999px}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked input[type=range]::-moz-range-progress{height:1.35cqw;background:var(--owner-light);border-radius:999px}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked input[type=range]::-moz-range-thumb{width:2.8cqw;height:2.8cqw;border:1px solid #9a6320;border-radius:50%;background:radial-gradient(circle at 35% 20%,#fff7bb,#efc55b 50%,#ba7927)}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked :is(#sleep-hours,#sleep-quality){
+ color:var(--owner-ink)!important;background:linear-gradient(180deg,#fff1d8,#f1d9b8)!important;font:700 max(10px,2.5cqw)/1 Georgia,serif!important;text-align:center!important;appearance:none!important;
+ border-radius:.3em!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #sleep-quality{text-align-last:center}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked textarea{
+ resize:none!important;overflow:auto!important;color:var(--owner-ink)!important;caret-color:var(--owner-ink)!important;font:500 max(10px,2.35cqw)/1.12 Georgia,serif!important;
+ padding:.15em .3em!important;border-radius:.4em!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked textarea::placeholder{color:transparent!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked textarea:not(:placeholder-shown),html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked textarea:focus{background:linear-gradient(#fff1d8,#fbe7ca)!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked textarea:focus::placeholder{color:var(--owner-ink)!important;opacity:.65}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #status{
+ z-index:4!important;background:var(--owner-dark)!important;color:#fff6e7!important;font:600 max(10px,2.3cqw)/1.1 Georgia,serif!important;text-align:center!important;
+ border-radius:.4em!important;align-content:center!important;padding:1px 4px!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #status:empty{display:none!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #submit:disabled{opacity:.7!important;cursor:wait!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] body:has(#result:not([hidden])) #dc-locked#dc-locked{display:none!important}
+/* More Feelings takes the identical content-only space, never the shared chrome. */
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog[open]{
+ position:fixed!important;inset:auto!important;left:50%!important;top:calc(var(--an-work-top,0px) + var(--an-work-height,100dvh)/2)!important;
+ transform:translate(-50%,-50%)!important;width:var(--owner-dc-w)!important;height:var(--owner-dc-h)!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
+ display:block!important;background:var(--owner-feelings) center/100% 100% no-repeat!important;box-shadow:none!important;
+ container-type:inline-size;isolation:isolate;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog::backdrop{background:transparent!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog :is(.choice-dialog-header,.choice-dialog-options){display:contents!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog h2{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog button{
+ position:absolute!important;display:block!important;min-height:0!important;min-width:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;transform:none!important;box-shadow:none!important;border:0!important;border-radius:999px!important;
+ background:transparent!important;color:transparent!important;text-shadow:none!important;cursor:pointer;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog .chip[aria-pressed=true]{
+ background:color-mix(in srgb,var(--owner-light) 23%,transparent)!important;
+ box-shadow:inset 0 0 0 2px var(--owner-dark),inset 0 0 0 4px #ffeb9c!important;color:transparent!important;
+}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog button:focus-visible{outline:2px solid #f7c65e!important;outline-offset:-1px!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #streak{left:31.8671454%!important;top:22.0254958%!important;width:11.3105925%!important;height:3.1869688%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #patterns{left:54.7576302%!important;top:21.4589235%!important;width:41.0233393%!important;height:4.1784703%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked .feelings-open{left:11.1310592%!important;top:50.2124646%!important;width:31.2387792%!important;height:3.5410765%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #other-feeling{left:6.9120287%!important;top:55.7365439%!important;width:40.0359066%!important;height:2.6912181%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #sleep-hours{left:54.8473968%!important;top:53.4702550%!important;width:13.9138241%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #sleep-quality{left:75.5834829%!important;top:53.4702550%!important;width:14.9012567%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked .focus-open{left:72.2621185%!important;top:69.4050992%!important;width:20.6463196%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #custom-focus{left:6.9120287%!important;top:74.8583569%!important;width:86.1759425%!important;height:2.9036827%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #reflection{left:6.9120287%!important;top:80.4532578%!important;width:86.1759425%!important;height:2.9036827%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #submit{left:15.1705566%!important;top:86.4730878%!important;width:69.7486535%!important;height:7.7195467%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #status{left:8.0789946%!important;top:84.8441926%!important;width:83.9317774%!important;height:1.6288952%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Happy"]{left:5.0269300%!important;top:33.7818697%!important;width:21.1849192%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Calm"]{left:27.1095153%!important;top:33.7818697%!important;width:20.8258528%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Peaceful"]{left:5.0269300%!important;top:37.1104816%!important;width:21.1849192%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Hopeful"]{left:27.1095153%!important;top:37.1104816%!important;width:20.8258528%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Motivated"]{left:5.0269300%!important;top:40.3682720%!important;width:21.1849192%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Grateful"]{left:27.1095153%!important;top:40.3682720%!important;width:20.8258528%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Confident"]{left:5.0269300%!important;top:43.6260623%!important;width:21.1849192%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Focused"]{left:27.1095153%!important;top:43.6260623%!important;width:20.8258528%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Excited"]{left:5.0269300%!important;top:46.8130312%!important;width:21.1849192%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-feeling="Content"]{left:27.1095153%!important;top:46.8130312%!important;width:20.8258528%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #energy{left:59.6050269%!important;top:32.7195467%!important;width:26.7504488%!important;height:2.4787535%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #energy-out{left:88.1508079%!important;top:32.9320113%!important;width:6.4631957%!important;height:2.0538244%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #stress{left:59.6050269%!important;top:36.6855524%!important;width:26.7504488%!important;height:2.4787535%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #stress-out{left:88.1508079%!important;top:36.8980170%!important;width:6.4631957%!important;height:2.0538244%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #clarity{left:59.6050269%!important;top:40.6515581%!important;width:26.7504488%!important;height:2.4787535%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #clarity-out{left:88.1508079%!important;top:40.8640227%!important;width:6.4631957%!important;height:2.0538244%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #physical{left:59.6050269%!important;top:44.7592068%!important;width:26.7504488%!important;height:2.4787535%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked #physical-out{left:88.1508079%!important;top:44.9716714%!important;width:6.4631957%!important;height:2.0538244%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Work"]{left:7.0017953%!important;top:66.0764873%!important;width:19.9281867%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Relationships"]{left:28.5457810%!important;top:66.0764873%!important;width:20.8258528%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Health"]{left:51.3464991%!important;top:66.0764873%!important;width:19.1202873%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Finances"]{left:72.2621185%!important;top:66.0764873%!important;width:21.0951526%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Rest"]{left:7.0017953%!important;top:69.4759207%!important;width:19.9281867%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Self-Care"]{left:28.5457810%!important;top:69.4759207%!important;width:20.8258528%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked [data-focus="Family"]{left:51.3464991%!important;top:69.4759207%!important;width:19.1202873%!important;height:2.8328612%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Proud"]{left:8.0789946%!important;top:24.3626062%!important;width:26.8402154%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Inspired"]{left:36.5350090%!important;top:24.3626062%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Curious"]{left:65.1705566%!important;top:24.3626062%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Relaxed"]{left:8.0789946%!important;top:30.9490085%!important;width:26.8402154%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Loved"]{left:36.5350090%!important;top:30.9490085%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Optimistic"]{left:65.1705566%!important;top:30.9490085%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Anxious"]{left:8.0789946%!important;top:37.6062323%!important;width:26.8402154%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Overwhelmed"]{left:36.5350090%!important;top:37.6062323%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Sad"]{left:65.1705566%!important;top:37.6062323%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Irritable"]{left:8.0789946%!important;top:44.2634561%!important;width:26.8402154%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Tired"]{left:36.5350090%!important;top:44.2634561%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Stressed"]{left:65.1705566%!important;top:44.2634561%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Frustrated"]{left:8.0789946%!important;top:50.7790368%!important;width:26.8402154%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Lonely"]{left:36.5350090%!important;top:50.7790368%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Uncertain"]{left:65.1705566%!important;top:50.7790368%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Restless"]{left:8.0789946%!important;top:57.0821530%!important;width:26.8402154%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Disconnected"]{left:36.5350090%!important;top:57.0821530%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Disappointed"]{left:65.1705566%!important;top:57.0821530%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Nervous"]{left:8.0789946%!important;top:63.3852691%!important;width:26.8402154%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Exhausted"]{left:36.5350090%!important;top:63.3852691%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Conflicted"]{left:65.1705566%!important;top:63.3852691%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Angry"]{left:8.0789946%!important;top:69.8300283%!important;width:26.8402154%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog [data-feeling="Numb"]{left:36.5350090%!important;top:69.8300283%!important;width:27.0197487%!important;height:5.5240793%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog .close-feelings{left:83.0341113%!important;top:11.5439093%!important;width:7.0017953%!important;height:5.3116147%!important}
+html[data-owner-checkin="20261223"][data-an-family=checkin] #feelings-dialog#feelings-dialog .choice-done{left:56.6427289%!important;top:80.7365439%!important;width:35.4578097%!important;height:8.7110482%!important}

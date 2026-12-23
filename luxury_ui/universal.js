@@ -228,8 +228,9 @@
     // The original 27px Check-In chips need responsive reflow below 24 CSS px.
     if(family==="checkin"){
       const fullWidth=Math.min(w,709),reflow=27*fullWidth/709<24;
-      html.dataset.anCheckinReflow=reflow?"1":"0";
-      html.dataset.anCheckinScroll=reflow||840*fullWidth/709+44>workspace+1?"1":"0";
+      const ownerArt=html.dataset.ownerCheckin==="20261223";
+      html.dataset.anCheckinReflow=!ownerArt&&reflow?"1":"0";
+      html.dataset.anCheckinScroll=!ownerArt&&(reflow||840*fullWidth/709+44>workspace+1)?"1":"0";
       const mirrorFull=Math.min(w,820);
       html.dataset.anMirrorScroll=(portrait||workspace*1086/1448<300)&&mirrorFull*1448/1086>workspace+1?"1":"0";
     }

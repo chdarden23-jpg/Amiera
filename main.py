@@ -226,6 +226,8 @@ def _start_aneira():
     install_luxury_presentation(mod.app, mod.storage, root)
     from aneira_owner_home import install_owner_home
     install_owner_home(mod, root)
+    from aneira_owner_checkin import install_owner_checkin
+    install_owner_checkin(root)
     return mod.app
 app=_start_aneira()
 
