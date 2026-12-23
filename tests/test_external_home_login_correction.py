@@ -25,8 +25,10 @@ def test_other_external_pages_not_switched_to_login_skin():
 
 def test_public_animation_and_viewport_rules():
     from aneira_public_home_approved import CSS, JS
-    assert "translate(-50%,-50%) scale(" in CSS
-    assert "radial-gradient(circle at 38% 32%,#ffffff" in CSS
+    assert "translate(-50%,-50%) scale(calc(.76 + var(--breath,0)*.24))" in CSS
+    assert "lotus-breath-sphere::before" in CSS and "lotus-breath-sphere::after" in CSS
+    assert "rgba(255,255,255,calc(.45 + var(--breath,0)*.48))" in CSS
+    assert "availableHeight*939/1675" in JS
     assert "var(--oph-visible-height,100dvh)" in CSS
     assert "justify-content:flex-start!important" not in CSS
     assert "visualViewport.addEventListener('resize'" in JS
