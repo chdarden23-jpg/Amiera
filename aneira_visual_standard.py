@@ -40,13 +40,13 @@ def build_css():
   --an-rail: {gradient(METAL,180)};
   --an-ivory: radial-gradient(ellipse at 50% 41%,#F5F3EE 0%,#FAECDF 46%, #FCEBE4 71%,#F5E2CF 100%);
   --an-canvas: radial-gradient(ellipse at 50% 46%,#F5F3EE 3%,#FAECDF 46%,#FCEBE4 75%,#F5E2CF 100%);
-  --an-affirm-paper: radial-gradient(ellipse at 50% 46%,#FFF4D2 0%,#F5F3EE 25%,#FAECDF 50%,#F5E2CF 76%,#EEC5A0 100%);
+  --an-affirm-paper: radial-gradient(ellipse at 50% 32%,#FFF4D2 0%,#FFE6B0 32%,#FAECDF 58%,#F5E2CF 80%,#EEC5A0 100%);
   --an-gold-action: radial-gradient(ellipse at 46% 14%,#FFF4D2 0%,#FAECDF 24%,#FFE6B0 54%,#D8B16A 80%,#B68A48 100%);
-  --an-frame-shadow: inset 0 0 0 .7px #FFF4D2,inset 0 0 0 1.6px #D8B16A,inset 0 2px 3px #FFE6B0,inset 0 -2px 3px rgb(145 97 46 / .42),0 1px 1px rgb(104 64 29 / .42),0 3px 5px rgb(104 64 29 / .22);
+  --an-frame-shadow: inset 0 0 0 .7px #FFF4D2,inset 0 0 0 1.6px #D8B16A,inset 0 1px 2px #FFE6B0,inset 0 -1px 2px rgb(145 97 46 / .22),0 1px 1px rgb(104 64 29 / .22),0 2px 4px rgb(104 64 29 / .12);
   --an-enamel-shadow: inset 0 0 0 .7px #FFF4D2,inset 0 0 0 1.6px #B68A48,inset 0 2px 3px rgb(255 244 210 / .45),inset 0 -2px 3px rgb(104 64 29 / .36),0 1px 1px rgb(104 64 29 / .46),0 3px 5px rgb(104 64 29 / .22);
   --an-enamel: radial-gradient(ellipse at 28% -35%,var(--an-env-highlight) 0%,transparent 64%) padding-box,radial-gradient(ellipse at 74% 122%,var(--an-env-primary) 0%,transparent 65%) padding-box,linear-gradient(180deg,var(--an-env-support) 0%,var(--an-core-3) 24%,var(--an-core-1) 54%,var(--an-core-2) 78%,var(--an-env-outer) 100%);
-  --an-environment: radial-gradient(ellipse at 50% 50%,var(--an-env-highlight) 0%,var(--an-env-primary) 38%,var(--an-env-support) 72%,var(--an-env-outer) 100%);
-  --an-contact: 0 -3px 12px rgb(104 64 29 / .22),0 4px 12px rgb(104 64 29 / .28);
+  --an-environment: radial-gradient(ellipse at 50% 50%,#F5F3EE 0%,#FAECDF 45%,var(--an-soft) 80%,var(--an-env-highlight) 100%);
+  --an-contact: 0 1px 3px rgb(104 64 29 / .12),0 2px 5px rgb(104 64 29 / .10);
   --an-paper: var(--an-ivory);
   --an-highlight: {GOLD[0]};
   --an-gold: #B68A48;
@@ -69,7 +69,7 @@ def build_css():
     for name, t in THEMES.items():
         props = {**{f'core-{i+1}': c for i,c in enumerate(t['core'])}, **{f'env-{k}': v for k,v in zip(('outer','support','primary','highlight'),t['environment'])}, 'ink':t['ink'], 'muted':t['muted'],'edge':t['edge'],'reserved-color':t['reserved'],'soft':t['core'][-1],'brand':'var(--an-enamel)','cta':'var(--an-enamel)'}
         for ornament in HOME_ORNAMENTS:
-            folder = 'burgundy' if ornament in ('affirmation-left','affirmation-right') else name
+            folder = name
             props[f'home-{ornament}'] = f'url("{HOME_ORNAMENT_ROOT}/{folder}/{ornament}.webp")'
         parts.append(f'{SCOPE}[data-aneira-theme="{name}"] {{\n' + '\n'.join(f'  --an-{k}: {v};' for k,v in props.items())+'\n}')
     # Map these explicit presentation roles onto existing native elements. No global selectors.
@@ -103,6 +103,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--out',type=Path,default=Path('aneira-visual-contract')); args=p.parse_args()
     css=build_css()
     assert len(THEMES)==4 and len(METAL)==9
+    assert DIM == {'header':44,'margin':8,'gutter':6,'gap':8,'padding':10,'cartouche':24,'radius':10,'border':2,'action':44,'display':20,'page_title':20,'component_title':16,'body':14,'input':16}
+    assert NEUTRAL == '#FCEBE4 #FAECDF #F5E2CF #F5F3EE'.split()
+    for name in THEMES:
+        assert all(f'{HOME_ORNAMENT_ROOT}/{name}/{ornament}.webp' in css for ornament in HOME_ORNAMENTS)
     assert '--an-metal: ' + gradient(METAL,135) + ';' in css
     assert '--an-reference-region' not in css
     assert 'font:600 var(--an-body-size)/1.2 var(--an-ui)' in css
