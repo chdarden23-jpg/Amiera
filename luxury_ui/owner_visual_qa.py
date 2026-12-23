@@ -67,6 +67,8 @@ with tempfile.TemporaryDirectory(prefix="aneira-owner-qa-") as temp:
                     }"""))
                     row["http"]=response.status if response else None
                     row["final_url"]=page.url
+                    if path=="/achievement-center":
+                        row["achievement_native"]=page.evaluate("""()=>{const x=document.querySelector("#home.ac-v2"),plane=x?.querySelector(".ac-source-plane"),cards=[...document.querySelectorAll("#home.ac-v2 .ac-card")];return {photoHidden:!plane||getComputedStyle(plane).display==="none",cards:cards.length,nativeCards:cards.every(c=>getComputedStyle(c).position==="static"&&getComputedStyle(c).backgroundImage.includes("linear-gradient"))}}""")
                     if path=="/dv-hub/":
                         row["dv_links"]=page.locator("#dv-approved-mobile .dv-x-hotspot").count()
                         row["quick_exit"]=page.locator("#dv-approved-mobile .dv-x-exit").count()
@@ -79,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix="aneira-owner-qa-") as temp:
                     else:
                         expected=THEMES[args.theme]["edge"].lower()
                         footer=row["footer"]
-                        row["pass"]=bool(row["http"]==200 and row["scope"]=="20261223" and row["theme"]==args.theme and row["edge"].lower()==expected and row["fonts"]["inter"] and row["fonts"]["playfair"] and row["header"] and 35.5<=row["header"]["height"]<=44.5 and footer and row["footerPosition"]=="static" and footer["bottom"]>=row["viewport"]-2 and not row["overflow"] and not row["legacy"] and row["controls"]>0 and (path!="/dv-hub/" or (row["dv_links"]==7 and row["quick_exit"]==1)))
+                        row["pass"]=bool(row["http"]==200 and row["scope"]=="20261223" and row["theme"]==args.theme and row["edge"].lower()==expected and row["fonts"]["inter"] and row["fonts"]["playfair"] and row["header"] and 35.5<=row["header"]["height"]<=44.5 and footer and row["footerPosition"]=="static" and footer["bottom"]>=row["viewport"]-2 and not row["overflow"] and not row["legacy"] and row["controls"]>0 and (path!="/dv-hub/" or (row["dv_links"]==7 and row["quick_exit"]==1)) and (path!="/achievement-center" or (row["achievement_native"]["photoHidden"] and row["achievement_native"]["cards"]==6 and row["achievement_native"]["nativeCards"])))
                     page.screenshot(path=str(args.out/(re.sub(r"[^a-zA-Z0-9]+","_",path).strip("_") or "public_home"))+".png",full_page=True,timeout=20000)
                 except Exception as error:
                     row["pass"]=False
