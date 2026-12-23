@@ -1,15 +1,20 @@
 /* Internal four-reference design system; public branding is separate. */
 html[data-owner-four-originals="20261223"]{
- --an-metal:linear-gradient(132deg,#73400F 0%,#AE6414 14%,#FFE1B2 24%,#D69950 38%,#FFF6C8 47%,#A96A22 59%,#FFE1B2 75%,#AE6414 88%,#FFF6C8 100%);
- --an-gold-action:linear-gradient(145deg,#FFF6C8,#FFE1B2,#D69950,#AE6414);
+ --an-metal:linear-gradient(132deg,#F8F5D1 0.00%,#FFFCCC 11.11%,#E1C377 22.22%,#D8B96E 33.33%,#FFFACE 44.44%,#FFFAD1 55.56%,#DBAD6A 66.67%,#8B5201 77.78%,#926111 88.89%,#C2A462 100.00%);
+ --an-gold-action:linear-gradient(145deg,#D8B96E,#FFFAD1,#DBAD6A,#C2A462);
  --an-highlight:#FFF6C8;--an-champagne:#FFE1B2;--an-gold:#D69950;--an-antique:#AE6414;
  --an-reference-width:1037;--an-reference-height:1516;
+ --an-art-frame:url("/static/luxury/reference-art/universal-frame.webp");
  --an-display:"Playfair Display",serif;--an-ui:"Inter",sans-serif;
 }
 html[data-owner-four-originals="20261223"][data-aneira-theme="amethyst"]{
- /* Measured gold bevel: median RGB by row, source x=180..849, y=0..9. */
- --an-metal:linear-gradient(132deg,#FFF2B1 0.00%,#EBD49F 11.11%,#F4E4BE 22.22%,#FFFBDC 33.33%,#FFFADC 44.44%,#BFA06D 55.56%,#C6A241 66.67%,#FFE27A 77.78%,#F4CD7C 88.89%,#5D3806 100.00%);
- --an-gold-action:linear-gradient(145deg,#FFFBDC,#BFA06D,#C6A241,#5D3806);
+ --an-art-left:url("/static/luxury/reference-art/amethyst-left.webp");
+ --an-art-right:url("/static/luxury/reference-art/amethyst-right.webp");
+ --an-art-divider:url("/static/luxury/reference-art/amethyst-divider.webp");
+ --an-art-landscape:url("/static/luxury/reference-art/amethyst-landscape.webp");
+ --an-art-cartouche:url("/static/luxury/reference-art/amethyst-cartouche.webp");
+ --an-art-footer:url("/static/luxury/reference-art/amethyst-footer.webp");
+ 
  --an-night:#2D0420;--an-midnight:#34062F;--an-depth-color:#34062F;--an-forest:#480147;
  --an-botanical:#3C0734;--an-teal:#4B0A3D;--an-jade:#3C0734;--an-luminous:#4B0A3D;--an-outer-color:#4B0A3D;
  --an-ink:#480147;--an-muted:#480147;--an-ivory:#FEEEDF;--an-white:#FEEEDF;--an-mineral:#FCEAD9;--an-seaglass:#FDEDDE;
@@ -23,9 +28,13 @@ html[data-owner-four-originals="20261223"][data-aneira-theme="amethyst"]{
 }
 
 html[data-owner-four-originals="20261223"][data-aneira-theme="burgundy"]{
- /* Measured gold bevel: median RGB by row, source x=180..849, y=0..9. */
- --an-metal:linear-gradient(132deg,#FFEA9A 0.00%,#D1AD68 11.11%,#EED6A9 22.22%,#FFFBDB 33.33%,#FFFDDF 44.44%,#E9C99E 55.56%,#A6681D 66.67%,#C1751A 77.78%,#D08934 88.89%,#935210 100.00%);
- --an-gold-action:linear-gradient(145deg,#FFFBDB,#E9C99E,#A6681D,#935210);
+ --an-art-left:url("/static/luxury/reference-art/burgundy-left.webp");
+ --an-art-right:url("/static/luxury/reference-art/burgundy-right.webp");
+ --an-art-divider:url("/static/luxury/reference-art/burgundy-divider.webp");
+ --an-art-landscape:url("/static/luxury/reference-art/burgundy-landscape.webp");
+ --an-art-cartouche:url("/static/luxury/reference-art/burgundy-cartouche.webp");
+ --an-art-footer:url("/static/luxury/reference-art/burgundy-footer.webp");
+ 
  --an-night:#300208;--an-midnight:#3E010D;--an-depth-color:#3E010D;--an-forest:#640616;
  --an-botanical:#46000C;--an-teal:#4B0210;--an-jade:#46000C;--an-luminous:#4B0210;--an-outer-color:#4B0210;
  --an-ink:#640616;--an-muted:#640616;--an-ivory:#FEEEDD;--an-white:#FEEEDD;--an-mineral:#FCEBD3;--an-seaglass:#FDEEDB;
@@ -39,9 +48,13 @@ html[data-owner-four-originals="20261223"][data-aneira-theme="burgundy"]{
 }
 
 html[data-owner-four-originals="20261223"][data-aneira-theme="botanical"]{
- /* Measured gold bevel: median RGB by row, source x=180..849, y=0..9. */
- --an-metal:linear-gradient(132deg,#F8F5D1 0.00%,#FFFCCC 11.11%,#E1C377 22.22%,#D8B96E 33.33%,#FFFACE 44.44%,#FFFAD1 55.56%,#DBAD6A 66.67%,#8B5201 77.78%,#926111 88.89%,#C2A462 100.00%);
- --an-gold-action:linear-gradient(145deg,#D8B96E,#FFFAD1,#DBAD6A,#C2A462);
+ --an-art-left:url("/static/luxury/reference-art/botanical-left.webp");
+ --an-art-right:url("/static/luxury/reference-art/botanical-right.webp");
+ --an-art-divider:url("/static/luxury/reference-art/botanical-divider.webp");
+ --an-art-landscape:url("/static/luxury/reference-art/botanical-landscape.webp");
+ --an-art-cartouche:url("/static/luxury/reference-art/botanical-cartouche.webp");
+ --an-art-footer:url("/static/luxury/reference-art/botanical-footer.webp");
+ 
  --an-night:#001C00;--an-midnight:#011D0B;--an-depth-color:#011D0B;--an-forest:#082008;
  --an-botanical:#01250B;--an-teal:#0E1E0D;--an-jade:#01250B;--an-luminous:#0E1E0D;--an-outer-color:#0E1E0D;
  --an-ink:#082008;--an-muted:#082008;--an-ivory:#FCEEE1;--an-white:#FCEEE1;--an-mineral:#F8EEDB;--an-seaglass:#FCEFDF;
@@ -55,9 +68,13 @@ html[data-owner-four-originals="20261223"][data-aneira-theme="botanical"]{
 }
 
 html[data-owner-four-originals="20261223"][data-aneira-theme="charcoal"]{
- /* Measured gold bevel: median RGB by row, source x=180..849, y=0..9. */
- --an-metal:linear-gradient(132deg,#FFFDE0 0.00%,#FFFAD0 11.11%,#D6BC7A 22.22%,#FFECAF 33.33%,#FFFDE4 44.44%,#FFFCE3 55.56%,#D19E61 66.67%,#995804 77.78%,#D69C40 88.89%,#D0A55B 100.00%);
- --an-gold-action:linear-gradient(145deg,#FFECAF,#FFFCE3,#D19E61,#D0A55B);
+ --an-art-left:url("/static/luxury/reference-art/charcoal-left.webp");
+ --an-art-right:url("/static/luxury/reference-art/charcoal-right.webp");
+ --an-art-divider:url("/static/luxury/reference-art/charcoal-divider.webp");
+ --an-art-landscape:url("/static/luxury/reference-art/charcoal-landscape.webp");
+ --an-art-cartouche:url("/static/luxury/reference-art/charcoal-cartouche.webp");
+ --an-art-footer:url("/static/luxury/reference-art/charcoal-footer.webp");
+ 
  --an-night:#101213;--an-midnight:#161817;--an-depth-color:#161817;--an-forest:#11150D;
  --an-botanical:#1C1C1C;--an-teal:#282828;--an-jade:#1C1C1C;--an-luminous:#282828;--an-outer-color:#282828;
  --an-ink:#11150D;--an-muted:#11150D;--an-ivory:#FBEEDE;--an-white:#FBEEDE;--an-mineral:#F9EFDE;--an-seaglass:#FAEDDD;
@@ -131,11 +148,11 @@ html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home[data-ap
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-nav a{color:var(--oh-cream-text)!important;text-decoration:none!important;font:400 clamp(9px,3cqw,26px)/1 "Playfair Display",serif!important;white-space:nowrap}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-nav .oh-brand{font-size:5.8cqw!important;letter-spacing:.025em}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-nav a:not(.oh-brand){border-left:1px solid #D69950!important;padding-left:2.1cqw!important}
-html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-welcome{position:absolute!important;left:3%;right:3%;top:7.6%;height:12.5%;display:flex!important;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.8cqw}
+html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-welcome{position:absolute!important;left:3%;right:3%;top:7.6%;height:12.5%;display:flex!important;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.8cqw;background:var(--an-art-left) left center/22% 100% no-repeat,var(--an-art-right) right center/22% 100% no-repeat}
 html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-approved-welcome h1{font:italic 500 8.15cqw/.99 "Playfair Display",serif!important;margin:0!important;color:var(--an-ink)!important;white-space:nowrap}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-welcome p{font:italic 500 2.92cqw/1.1 "Inter",sans-serif!important;margin:0!important;text-align:center;white-space:nowrap;color:var(--an-ink)!important}
-html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-welcome .oh-gold-rule{width:61%;height:1.6cqw;background:linear-gradient(90deg,transparent,#B67528,#FFE7AF,#B67528,transparent)!important;position:relative;margin-top:1.8cqw}
-html[data-owner-four-originals="20261223"][data-an-plain] .oh-gold-rule::after{content:""!important;position:absolute;left:50%;top:50%;width:3cqw;height:3cqw;transform:translate(-50%,-50%) rotate(45deg);border:1.5px solid #D69950!important;background:var(--an-brand)!important;box-shadow:0 0 0 1px #FFF4D2!important}
+html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-welcome .oh-gold-rule{width:61%;height:5.1cqw;background:var(--an-art-divider) center/100% 100% no-repeat!important;position:relative;margin-top:.7cqw}
+html[data-owner-four-originals="20261223"][data-an-plain] .oh-gold-rule::after{content:none!important}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-checkin{position:absolute!important;left:1.4%;right:1.4%;top:var(--check-y);height:var(--check-h);display:grid!important;grid-template-columns:29% 1fr 18%;align-items:center;gap:1cqw;padding:0 1.5cqw 0 0!important;overflow:hidden;background:var(--an-paper) padding-box,var(--oh-gold-rim) border-box!important;border:2px solid transparent!important;border-radius:4cqw!important;box-shadow:var(--oh-card-shadow)!important}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-checkin .oh-checkin-title{align-self:stretch;display:grid!important;place-items:center;background:var(--an-feature)!important;color:var(--oh-cream-text)!important;text-decoration:none!important;text-align:center;font:italic 600 4.8cqw/1.04 "Playfair Display",serif!important;border-right:1px solid #B67528!important}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-checkin .oh-checkin-action{justify-self:end;display:grid!important;place-items:center;min-height:0!important;width:77%;padding:1.6cqw .5cqw!important;border:2px solid transparent!important;border-radius:999px!important;background:var(--an-cta) padding-box,var(--oh-gold-rim) border-box!important;color:var(--oh-cream-text)!important;font:italic 600 2.95cqw/1 "Playfair Display",serif!important;text-decoration:none;text-align:center;white-space:nowrap;box-shadow:var(--oh-card-shadow)!important}
@@ -150,8 +167,8 @@ html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-app
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-daily,html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-my{position:absolute!important;left:1.4%;right:1.4%;display:grid!important;grid-template-rows:28% 1fr;gap:1cqw;min-height:0!important}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-daily{top:var(--daily-y);height:var(--daily-h)}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-my{top:var(--my-y);height:var(--my-h)}
-html[data-owner-four-originals="20261223"][data-an-plain] .oh-section-label{display:flex!important;justify-content:center;align-items:center;position:relative!important;margin:0!important;padding:0!important;background:linear-gradient(90deg,transparent,#B67528,#FFE7AF,#B67528,transparent) center/100% 2px no-repeat!important}
-html[data-owner-four-originals="20261223"][data-an-plain] .oh-section-label span{padding:1.1cqw 7cqw!important;font:italic 500 4.45cqw/1 "Playfair Display",serif!important;color:var(--oh-cream-text)!important;background:var(--an-brand) padding-box,var(--oh-gold-rim) border-box!important;border:2px solid transparent!important;border-radius:999px!important;box-shadow:var(--oh-card-shadow)!important}
+html[data-owner-four-originals="20261223"][data-an-plain] .oh-section-label{display:flex!important;justify-content:center;align-items:center;position:relative!important;margin:0!important;padding:0!important;background:var(--an-art-cartouche) center/100% 100% no-repeat!important}
+html[data-owner-four-originals="20261223"][data-an-plain] .oh-section-label span{padding:0!important;font:italic 500 4.45cqw/1 "Playfair Display",serif!important;color:var(--oh-cream-text)!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-daily-grid,html[data-owner-four-originals="20261223"][data-an-plain] .oh-my-grid{display:grid!important;gap:1cqw;min-height:0!important}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 html[data-owner-four-originals="20261223"][data-an-plain] .oh-my-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -162,8 +179,8 @@ html[data-owner-four-originals="20261223"][data-an-plain] .oh-daily-grid small{f
 html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-my-grid .oh-slot{display:flex!important;flex-direction:column;justify-content:space-between;align-items:center;padding:.8cqw!important;gap:0!important}
 html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-my-grid .oh-slot-main{width:100%!important;height:76%!important;min-height:0!important;display:grid!important;place-items:center;padding:1cqw .15cqw!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--an-ink)!important;font:italic 600 3.45cqw/1.04 "Playfair Display",serif!important;text-wrap:balance;overflow-wrap:anywhere}
 html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-my-grid .oh-slot-edit:not([hidden]){display:block!important;width:84%!important;height:22%!important;min-height:0!important;padding:0!important;border:1px solid transparent!important;border-radius:999px!important;background:var(--oh-affirm-paper) padding-box,var(--oh-gold-rim) border-box!important;box-shadow:var(--oh-card-shadow)!important;color:var(--an-ink)!important;font:italic 600 2.25cqw/1 "Playfair Display",serif!important;text-decoration:none!important}
-html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-approved-all.oh-all{position:absolute!important;left:19%!important;right:19%!important;top:var(--all-y)!important;height:var(--all-h)!important;width:62%!important;min-height:0!important;display:grid!important;place-items:center;padding:0!important;background:var(--an-brand) padding-box,var(--oh-gold-rim) border-box!important;border:2px solid transparent!important;border-radius:999px!important;box-shadow:var(--oh-card-shadow)!important;color:var(--oh-cream-text)!important;font:italic 500 5.6cqw/1 "Playfair Display",serif!important}
-html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-footer{position:absolute!important;bottom:0;left:0;right:0;height:calc(100% - var(--all-y) - var(--all-h) - .6%);background:var(--an-brand) padding-box,var(--oh-gold-rim) border-box!important;border-top:3px solid transparent!important;border-radius:60% 60% 0 0 / 30% 30% 0 0!important;pointer-events:none}
+html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-approved-all.oh-all{position:absolute!important;left:19%!important;right:19%!important;top:var(--all-y)!important;height:var(--all-h)!important;width:62%!important;min-height:0!important;display:grid!important;place-items:center;padding:0!important;background:var(--an-brand) padding-box,var(--oh-gold-rim) border-box!important;border:2px solid transparent!important;border-radius:999px!important;box-shadow:var(--oh-card-shadow)!important;color:var(--oh-cream-text)!important;font:italic 500 5.6cqw/1 "Playfair Display",serif!important;z-index:2}
+html[data-owner-four-originals="20261223"][data-an-plain] .oh-approved-footer{position:absolute!important;bottom:0;left:0;right:0;height:9.6%;background:var(--an-art-footer) center bottom/100% 100% no-repeat!important;border:0!important;border-radius:0!important;pointer-events:none;z-index:0}
 
 /* Native shared component system; no external pages receive this root. */
 html[data-owner-four-originals="20261223"][data-an-plain]{--an-ui:"Inter",sans-serif;--an-display:"Playfair Display",serif;--an-card-radius:clamp(9px,2.3vw,20px);--an-control-radius:999px;--an-border:var(--an-antique);--an-reference-champagne:var(--an-paper);--an-reference-ink:var(--an-ink);--an-reference-gold:var(--an-metal);--an-reference-bevel:var(--oh-card-shadow);--an-reference-jewel:var(--an-brand);--an-reference-depth:var(--an-depth-color);--an-luxe-satin:var(--an-paper);--an-native-header:var(--an-brand);--an-native-footer:var(--an-brand);--an-header-surface:var(--an-brand);--an-footer-surface:var(--an-brand);--an-divider:linear-gradient(90deg,transparent,var(--an-antique),var(--an-highlight),var(--an-antique),transparent);--an-frame-head:clamp(44px,calc(var(--an-frame-width,100vw)*88/709),56px);--an-frame-foot:clamp(22px,calc(var(--an-frame-width,100vw)*44/709),32px)}
@@ -193,3 +210,22 @@ html[data-owner-four-originals="20261223"][data-an-plain][data-an-family=all-too
 html[data-owner-four-originals="20261223"][data-an-plain][data-an-family=sleep] .ss-player-actions[data-an-control-only]{background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0}
 html[data-owner-four-originals="20261223"][data-an-plain][data-an-family=rumination] body:has(#panel-shuffle:not([hidden])) :is(main>.hero,.rumination-tool-nav){display:none!important}
 html[data-owner-four-originals="20261223"][data-an-plain][data-an-family=sleep] #sleepBlackoutWake:not([hidden]){background:#000!important;color:#000!important;border:0!important;box-shadow:none!important}
+
+/* Actual owner-reference artwork, shared structural geometry. All assets are checked at install. */
+html[data-owner-four-originals="20261223"][data-an-plain] :is(.card,.tool-card,.tile,.panel,.goal-card,.routine-card,.lg-live-card,.ar-card,.meter,.choice-dialog-options,.ot-hit,.oh-approved-checkin,.oh-approved-affirmation,.oh-daily-grid>a,.oh-my-grid>.oh-slot):not([hidden]):not([data-an-control-only]){
+ border-image:var(--an-art-frame) 25 stretch!important;border-image-width:clamp(4px,.8vw,8px)!important;
+}
+html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home :is(.oh-daily-grid>a,.oh-my-grid>.oh-slot){background:var(--an-art-landscape) center bottom/100% 37% no-repeat,var(--an-paper) padding-box,var(--oh-gold-rim) border-box!important;}
+html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-daily-grid>a{justify-content:flex-start;padding:2.2cqw 1.3cqw 1.1cqw!important;}
+html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-my-grid .oh-slot-main{height:68%!important;align-content:start;padding-top:2.8cqw!important;}
+html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-my-grid .oh-slot-edit:not([hidden]){height:23%!important;z-index:1;}
+html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-approved-affirmation{background:var(--an-art-landscape) center bottom/100% 21% no-repeat,var(--oh-affirm-paper) padding-box,var(--oh-gold-rim) border-box!important;padding-bottom:5.6cqw!important;}
+html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-approved-welcome h1{font-size:7.7cqw!important;position:relative;z-index:1;}
+html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home .oh-approved-welcome p{font-size:2.8cqw!important;position:relative;z-index:1;}
+html[data-owner-four-originals="20261223"][data-an-plain] #an-universal-header{border-image:var(--an-art-frame) 25 stretch!important;border-image-width:clamp(4px,.65vw,7px)!important;}
+html[data-owner-four-originals="20261223"][data-an-plain] #an-universal-footer{background:var(--an-art-footer) center bottom/100% 100% no-repeat,var(--an-brand)!important;}
+html[data-owner-four-originals="20261223"][data-an-plain] :is(.section-title,.section-heading,.section-label):not(.oh-section-label):not([hidden]){font:600 clamp(13px,3vw,18px)/1.12 var(--an-display)!important;color:var(--oh-cream-text)!important;text-align:center;background:var(--an-brand) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;border-image:var(--an-art-frame) 25 stretch!important;border-image-width:5px!important;border-radius:999px!important;padding:.35em .9em!important;max-width:100%;width:fit-content;margin-inline:auto;}
+html[data-owner-four-originals="20261223"][data-an-plain] :is(hr,.section-divider):not([hidden]){border:0!important;height:clamp(8px,1.6vw,18px);background:var(--an-art-divider) center/contain no-repeat!important;}
+@media(max-width:600px) and (orientation:portrait){
+ html[data-owner-four-originals="20261223"][data-an-plain] .mh-owner-home[data-approved-native-home]{width:100vw!important;height:100dvh!important;aspect-ratio:auto!important;}
+}

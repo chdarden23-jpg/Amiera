@@ -36,18 +36,25 @@ def test_reference_geometry_and_live_markup():
     assert "quick reset" not in html.lower() and "<img" not in html
 
 
-def test_measured_reference_metallic_palettes():
+def test_universal_metal_and_actual_reference_assets(tmp_path):
+    from hashlib import sha256
+    from aneira_luxury_presentation import install_owner_reference_art
     css=(ROOT/'luxury_ui/owner-four-originals.css').read_text()
     spec=json.loads((ROOT/'luxury_ui/owner-four-originals.json').read_text())
-    assert '--oh-gold-rim:var(--an-metal);' in css
-    sources=set()
+    art=json.loads((ROOT/'luxury_ui/reference-art/manifest.json').read_text())
+    assert css.count('--an-metal:') == 1
+    assert css.count('--an-gold-action:') == 1
+    assert spec['universal_metal']['shared'] is True
+    assert len(art['assets']) == 25
+    assert len({x['sha256'] for x in art['sources'].values()}) == 4
     for theme,item in spec['themes'].items():
-        measured=item['measured_reference']
-        sources.add(measured['source_jpeg_sha256'])
         block=css.split('[data-aneira-theme="'+theme+'"]{',1)[1].split('}',1)[0]
-        assert item['paper']==measured['checkin_paper_mode']
-        assert measured['header_mode'] in block
-        assert item['paper'] in block
-        rim=block.split('--an-metal:',1)[1].split(';',1)[0]
-        assert all(color in rim for color in measured['metallic_rim_median_rows'])
-    assert len(sources)==4
+        assert '--an-metal:' not in block
+        for part in ('left','right','divider','landscape','cartouche','footer'):
+            name=f'{theme}-{part}.webp'
+            assert name in block
+            assert art['assets'][name]['source']==theme
+    install_owner_reference_art(tmp_path)
+    for name,asset in art['assets'].items():
+        data=(tmp_path/'reference-art'/name).read_bytes()
+        assert sha256(data).hexdigest()==asset['sha256']

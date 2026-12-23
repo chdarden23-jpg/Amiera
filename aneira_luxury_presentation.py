@@ -303,7 +303,7 @@ def plain_presentation(body: bytes, path: str = "") -> bytes:
     if b'data-aneira-theme=' not in tag:
         tag = tag[:-1] + b' data-aneira-theme="botanical">'
     body = body[:root.start()] + tag + body[root.end():]
-    links = b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223-global"><script defer src="/static/luxury/internal-labels.js?v=20261223-global"></script>'
+    links = b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223-reference-art"><script defer src="/static/luxury/internal-labels.js?v=20261223-global"></script>'
     end = HEAD.search(body)
     if end:
         return body[:end.start()] + links + body[end.start():]
@@ -425,12 +425,36 @@ def _correct_amethyst_frame(source, destination):
             assert verified.size == rgba.size
 
 
+def install_owner_reference_art(target):
+    """Copy original-reference component assets, with fail-closed integrity checks."""
+    source = UI / "reference-art"
+    destination = target / "reference-art"
+    manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
+    expected = {f"{theme}-{part}.webp" for theme in THEMES
+                for part in ("left", "right", "divider", "landscape", "cartouche", "footer")}
+    expected.add("universal-frame.webp")
+    if set(manifest["assets"]) != expected:
+        raise RuntimeError("ANEIRA owner reference component set is incomplete")
+    # Validate all assets before publishing any of them.
+    verified = {}
+    for name, spec in manifest["assets"].items():
+        data = (source / name).read_bytes()
+        if len(data) != spec["bytes"] or hashlib.sha256(data).hexdigest() != spec["sha256"]:
+            raise RuntimeError(f"ANEIRA owner reference asset checksum differs: {name}")
+        verified[name] = data
+    destination.mkdir(parents=True, exist_ok=True)
+    for name, data in verified.items():
+        (destination / name).write_bytes(data)
+    copy2(source / "manifest.json", destination / "manifest.json")
+
+
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
     for name in ("fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","universal.js","public-brand-master.css","public-brand-integration.css","internal-layout.css","internal-labels.js","owner-four-originals.css","owner-four-originals.json"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
+    install_owner_reference_art(target)
     # Lossless transport of owner-approved graphical assets. Their source
     # bytes and hashes are retained in the versioned manifest.
     frame = target / "frame"

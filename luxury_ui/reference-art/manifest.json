@@ -1,0 +1,435 @@
+{
+  "version": 1,
+  "sources": {
+    "amethyst": {
+      "sha256": "59c63c7a1f28d51c1b1fae254571c1df2618a6de10db48162227348ad81ef255",
+      "dimensions": [
+        1037,
+        1516
+      ]
+    },
+    "botanical": {
+      "sha256": "9d575c9b3618c412e92ebd0ade2467fbe7e4c91e80ca49a59d9f3b2819716d50",
+      "dimensions": [
+        1037,
+        1516
+      ]
+    },
+    "burgundy": {
+      "sha256": "aae377f6ce679ff02c0e4fce6f5ad184eece27e71b8e2b42d79498541b18534a",
+      "dimensions": [
+        1037,
+        1516
+      ]
+    },
+    "charcoal": {
+      "sha256": "6853237bc74b5d839a2634f067820be95cba395b6f78f7933cd7fd7c194677a5",
+      "dimensions": [
+        1037,
+        1516
+      ]
+    }
+  },
+  "assets": {
+    "amethyst-left.webp": {
+      "sha256": "2c452d4d47a43cb2c0e61dd66814f9f97b8b4fe8240aa8355661dbbd34efefa1",
+      "source": "amethyst",
+      "crop": [
+        0,
+        97,
+        220,
+        335
+      ],
+      "size": [
+        220,
+        238
+      ],
+      "bytes": 69736,
+      "git_blob_sha1": "2e8e16d995c8d8955ff91d35f3c048a6f1dfebeb"
+    },
+    "amethyst-right.webp": {
+      "sha256": "ef24e0fec1af4b4e05ab44e1665e0c28a367d63a55fdb0e793c24e71279485cb",
+      "source": "amethyst",
+      "crop": [
+        817,
+        97,
+        1037,
+        335
+      ],
+      "size": [
+        220,
+        238
+      ],
+      "bytes": 65752,
+      "git_blob_sha1": "f755e45bbb6a4c18043b114d7b7fdb657b20c9c4"
+    },
+    "amethyst-divider.webp": {
+      "sha256": "75b97d501d03a2b828f9c40ed009954ad521d534cf3df4d06972196479788d07",
+      "source": "amethyst",
+      "crop": [
+        233,
+        261,
+        806,
+        326
+      ],
+      "size": [
+        573,
+        65
+      ],
+      "bytes": 24800,
+      "git_blob_sha1": "ebffca5822d2d687188a92f2bc69c4e4c46dc0d7"
+    },
+    "amethyst-landscape.webp": {
+      "sha256": "7d60940553c87d82a26a35f0057f0215ac091623e679faeea413d55121a23b57",
+      "source": "amethyst",
+      "crop": [
+        30,
+        1135,
+        256,
+        1192
+      ],
+      "size": [
+        226,
+        57
+      ],
+      "bytes": 11100,
+      "git_blob_sha1": "baae21d3929b7d63f3a78d741890d7506d4adf20"
+    },
+    "amethyst-cartouche.webp": {
+      "sha256": "b0b15874f69295b8bd1d4989d75736deb9bd97893309009b70ac6a3ca6148a28",
+      "source": "amethyst",
+      "crop": [
+        30,
+        726,
+        1006,
+        797
+      ],
+      "size": [
+        976,
+        71
+      ],
+      "bytes": 29564,
+      "git_blob_sha1": "0a53ad0e54f62ecc7f69b67c2b7c76e9861cf450"
+    },
+    "amethyst-footer.webp": {
+      "sha256": "6ad89bcd0d22f1ae85bf0a19568fd2ea800d98b410fd3918b6bed8642b3fbfee",
+      "source": "amethyst",
+      "crop": [
+        0,
+        1377,
+        1037,
+        1516
+      ],
+      "size": [
+        1037,
+        139
+      ],
+      "bytes": 154108,
+      "git_blob_sha1": "b5cb5885ac87b47a85d5c808639f95bc3e677b7d"
+    },
+    "botanical-left.webp": {
+      "sha256": "7072a0202a8d2aa5a26f79c0b9e9f3465846c41dcd343851810de3eec671fde4",
+      "source": "botanical",
+      "crop": [
+        0,
+        97,
+        211,
+        319
+      ],
+      "size": [
+        211,
+        222
+      ],
+      "bytes": 60978,
+      "git_blob_sha1": "e088349eabe286a2866faf54562b7dfdb47f416d"
+    },
+    "botanical-right.webp": {
+      "sha256": "da5442ec307ff02ed5b97154537af0c03e25618aa25a180cbd74a31acc547b9a",
+      "source": "botanical",
+      "crop": [
+        842,
+        97,
+        1037,
+        319
+      ],
+      "size": [
+        195,
+        222
+      ],
+      "bytes": 56926,
+      "git_blob_sha1": "af71609cf55a0cc2673eca717fb497743078179d"
+    },
+    "botanical-divider.webp": {
+      "sha256": "edf5cda4ebb2cccc9808eed35786c56dc14447a5587bd0c1fcd91f4a2629c084",
+      "source": "botanical",
+      "crop": [
+        210,
+        246,
+        821,
+        313
+      ],
+      "size": [
+        611,
+        67
+      ],
+      "bytes": 28806,
+      "git_blob_sha1": "3fb737b4f34526a6beb8bac6c1a173a09d9248b2"
+    },
+    "botanical-landscape.webp": {
+      "sha256": "909f3f119bbab59377a3bccab437394697a7ff4bdf44c0a47ad028ef7694aa75",
+      "source": "botanical",
+      "crop": [
+        25,
+        987,
+        500,
+        1046
+      ],
+      "size": [
+        475,
+        59
+      ],
+      "bytes": 25350,
+      "git_blob_sha1": "2bbe5245c40da8fa0a26425f9683dacf7f751561"
+    },
+    "botanical-cartouche.webp": {
+      "sha256": "19ba2d13e9fb704f80d56ca758e88b0bbcf80e6d913389f09bf541ddfb71e8fa",
+      "source": "botanical",
+      "crop": [
+        24,
+        797,
+        1012,
+        866
+      ],
+      "size": [
+        988,
+        69
+      ],
+      "bytes": 33046,
+      "git_blob_sha1": "86820fbfeae9dfdf756ca3dfb6093eb2f3a5ac16"
+    },
+    "botanical-footer.webp": {
+      "sha256": "356f1601f6d549244c475b099973744387a0d95fe3907e988e5842865bd0b129",
+      "source": "botanical",
+      "crop": [
+        0,
+        1452,
+        1037,
+        1516
+      ],
+      "size": [
+        1037,
+        64
+      ],
+      "bytes": 81554,
+      "git_blob_sha1": "e4597c5d0cc32ce51cd3361d5c871321ad9f0690"
+    },
+    "universal-frame.webp": {
+      "sha256": "68b97cd75d1ef46af6f8fe421ccf98c7bfcd08ba1a01fe99835f2c46fde3fbf1",
+      "source": "botanical",
+      "crop": [
+        12,
+        873,
+        516,
+        1064
+      ],
+      "size": [
+        504,
+        191
+      ],
+      "bytes": 15956,
+      "git_blob_sha1": "44e2636f55602475eed8cea67ef60185c697f9a7"
+    },
+    "burgundy-left.webp": {
+      "sha256": "c7c3120e7c53879bedab75ab81a935fb33ca97a24361d07188128211b342dc4a",
+      "source": "burgundy",
+      "crop": [
+        0,
+        94,
+        221,
+        305
+      ],
+      "size": [
+        221,
+        211
+      ],
+      "bytes": 63398,
+      "git_blob_sha1": "7af230ee8f13f4a7e46a8f15fe3e0302e36cbedf"
+    },
+    "burgundy-right.webp": {
+      "sha256": "d6c7c8cd21155a475fccf862537edc059f491b702405d0357ee30ff472d77bf3",
+      "source": "burgundy",
+      "crop": [
+        818,
+        94,
+        1037,
+        305
+      ],
+      "size": [
+        219,
+        211
+      ],
+      "bytes": 61728,
+      "git_blob_sha1": "8db213fac914a07bd6ab3cbfa3429fa522eba93a"
+    },
+    "burgundy-divider.webp": {
+      "sha256": "85b043c9f23e9bf2c24e86481f080d30bae64582d1d313e10f11b004f72ff97a",
+      "source": "burgundy",
+      "crop": [
+        223,
+        240,
+        818,
+        302
+      ],
+      "size": [
+        595,
+        62
+      ],
+      "bytes": 24482,
+      "git_blob_sha1": "246c25962894de3b520db4da404b365b51743ec9"
+    },
+    "burgundy-landscape.webp": {
+      "sha256": "b831669c2df8cb3fc4bdfd31f1651e49255a5eaf3091721bf0c5e95cdffe905e",
+      "source": "burgundy",
+      "crop": [
+        25,
+        949,
+        498,
+        1003
+      ],
+      "size": [
+        473,
+        54
+      ],
+      "bytes": 22956,
+      "git_blob_sha1": "a4cdfb62d5421105b1df318bfc5400dfb262169f"
+    },
+    "burgundy-cartouche.webp": {
+      "sha256": "806aed538e3d27f5e630e3b32c10a45b5e491013382f09c86500fcad7b7a7bd7",
+      "source": "burgundy",
+      "crop": [
+        24,
+        765,
+        1012,
+        834
+      ],
+      "size": [
+        988,
+        69
+      ],
+      "bytes": 30968,
+      "git_blob_sha1": "320c608dffe0805f370bc7fd5cd3a3d661490326"
+    },
+    "burgundy-footer.webp": {
+      "sha256": "a56d106241f60bcf6d3f9494e6caa3bd1e4945513b6a25ae1cea1cfe6b0d0934",
+      "source": "burgundy",
+      "crop": [
+        0,
+        1421,
+        1037,
+        1516
+      ],
+      "size": [
+        1037,
+        95
+      ],
+      "bytes": 116612,
+      "git_blob_sha1": "75319adcf311a06a602299fde132893e5e1c5c08"
+    },
+    "charcoal-left.webp": {
+      "sha256": "d40536ed930f5066a4aa23c86fe0a61d8074a5e975ae6b34685840272ef50b5a",
+      "source": "charcoal",
+      "crop": [
+        0,
+        97,
+        228,
+        319
+      ],
+      "size": [
+        228,
+        222
+      ],
+      "bytes": 63610,
+      "git_blob_sha1": "5ad28f1efcb30e8cf71b1ef1dedbcd5b774d0797"
+    },
+    "charcoal-right.webp": {
+      "sha256": "5e98de52138d2475b986aba1d70e5c79e021eed14242ecf752c30b3d39411622",
+      "source": "charcoal",
+      "crop": [
+        811,
+        97,
+        1037,
+        319
+      ],
+      "size": [
+        226,
+        222
+      ],
+      "bytes": 61192,
+      "git_blob_sha1": "91a0442bd36161eed4f9ad775e7f9771c0eb8123"
+    },
+    "charcoal-divider.webp": {
+      "sha256": "3e834feecbf7955199d14ec0bcf00e01b9e19f7e480bf298f56c8fa2d274804d",
+      "source": "charcoal",
+      "crop": [
+        229,
+        244,
+        809,
+        310
+      ],
+      "size": [
+        580,
+        66
+      ],
+      "bytes": 25252,
+      "git_blob_sha1": "6d4a35d7981863ec825e8b6b1f0e69848811352e"
+    },
+    "charcoal-landscape.webp": {
+      "sha256": "39f9ffdb3cba97e26901c43de323def38845a7008e9026dc93af4385ea114469",
+      "source": "charcoal",
+      "crop": [
+        25,
+        986,
+        501,
+        1043
+      ],
+      "size": [
+        476,
+        57
+      ],
+      "bytes": 21686,
+      "git_blob_sha1": "7c1b52f2982fdb8b9c7360069cd05697ce63ce6f"
+    },
+    "charcoal-cartouche.webp": {
+      "sha256": "c7af3dd5fb89da093889fbed6d2fe56b5a9a928a9cfaec36bf967ca49cc3cd0d",
+      "source": "charcoal",
+      "crop": [
+        25,
+        797,
+        1011,
+        865
+      ],
+      "size": [
+        986,
+        68
+      ],
+      "bytes": 30222,
+      "git_blob_sha1": "3957e58907cb3161081b559f6e8cebcfc6b406e4"
+    },
+    "charcoal-footer.webp": {
+      "sha256": "b8f5c50dc83f4cedcbde20d63a4e716fc035f896b6a24307e1cb5fdebc74f214",
+      "source": "charcoal",
+      "crop": [
+        0,
+        1437,
+        1037,
+        1516
+      ],
+      "size": [
+        1037,
+        79
+      ],
+      "bytes": 95288,
+      "git_blob_sha1": "7ca64be3fc8912fd039b4c058bb5e847c62bea7f"
+    }
+  }
+}
