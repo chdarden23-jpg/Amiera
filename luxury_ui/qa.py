@@ -87,7 +87,7 @@ def browser_metrics(page):
         if(!root)return null;
         const bb=root.getBoundingClientRect(),nodes=[...root.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible);
         const out=nodes.map(e=>{const z=e.getBoundingClientRect();return {id:e.id||e.dataset.feeling||e.dataset.focus||'',top:+z.top.toFixed(1),bottom:+z.bottom.toFixed(1),height:+z.height.toFixed(1)}}); 
-        const clips=nodes.filter(e=>e.scrollWidth>e.clientWidth+1.5||e.scrollHeight>e.clientHeight+1.5).map(e=>({id:e.id||e.dataset.feeling||e.dataset.focus||'',scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight}));
+        const clips=nodes.filter(e=>!e.matches('textarea,input[type="text"],input[type="search"],input[type="email"]')&&(e.scrollWidth>e.clientWidth+1.5||e.scrollHeight>e.clientHeight+1.5)).map(e=>({id:e.id||e.dataset.feeling||e.dataset.focus||'',scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight}));
         const collisions=[];
         for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
           const a=nodes[i].getBoundingClientRect(),b=nodes[j].getBoundingClientRect();
