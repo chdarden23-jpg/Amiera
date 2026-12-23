@@ -1,0 +1,36 @@
+name: ANEIRA live-runtime responsive geometry
+on:
+  push:
+    branches: [aneira-postgres-migration]
+    paths:
+      - 'luxury_ui/universal.css'
+      - 'luxury_ui/qa.py'
+      - 'aneira_luxury_presentation.py'
+      - '.github/workflows/aneira-live-responsive-geometry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390, 768, 1440]
+        theme: [botanical, amethyst, charcoal]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Discover and measure current authenticated application routes
+        run: python luxury_ui/qa.py --repo . --out responsive-evidence --candidate --nested --theme "${{ matrix.theme }}" --viewport "${{ matrix.width }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-${{ matrix.theme }}-${{ matrix.width }}
+          path: responsive-evidence/
+          retention-days: 5

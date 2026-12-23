@@ -41,7 +41,7 @@ os.chdir(repo)
 
 SEEDS=(
 "/","/login","/create-account","/register","/membership","/contact","/terms-of-service","/privacy-policy","/static/terms_of_service.html","/static/privacy_policy.html","/breathing","/journal","/rumination",
-"/dashboard/","/my-account","/dashboard/daily-check-in","/dashboard/check-in-patterns","/daily-routines",
+"/dashboard/","/dashboard/all-tools","/my-account","/dashboard/daily-check-in","/dashboard/check-in-patterns","/daily-routines",
 "/achievement-center","/achievement-center/create-goal","/achievement-center/goals","/achievement-center/goals?status=active",
 "/achievement-center/strategy","/achievement-center/routines","/achievement-center/routines/create","/achievement-center/progress",
 "/achievement-center/achievements","/achievement-center/reviews","/breathing-bubble","/sleep-suite","/affirmations",
@@ -95,6 +95,17 @@ def browser_metrics(page):
           if(x>2&&y>2&&x*y>25)collisions.push([nodes[i].id||nodes[i].dataset.feeling||nodes[i].dataset.focus||'',nodes[j].id||nodes[j].dataset.feeling||nodes[j].dataset.focus||'',+x.toFixed(1),+y.toFixed(1)]);
         }
         return {family:member,firstControlPaint:nodes[0]?getComputedStyle(nodes[0]).backgroundImage:null,workspaceTop:document.querySelector('#an-universal-header')?.getBoundingClientRect().bottom??0,workspaceBottom:footTop,rootTop:bb.top,rootBottom:bb.bottom,contentBottom:out.length?Math.max(...out.map(z=>z.bottom)):bb.bottom,offscreen:out.filter(z=>z.bottom>footTop+1||z.top<0),shortTargets:out.filter(z=>z.height<43.5),clippedControls:clips,collidingControls:collisions,controls:out};
+      })(),
+      accountFit:(()=>{
+        const a=document.querySelector('#account.account');
+        if(!a || r.dataset.anFamily!=='account')return null;
+        const header=document.querySelector('#an-universal-header'),footer=document.querySelector('#an-universal-footer');
+        const top=header?.getBoundingClientRect().bottom??0, bottom=footer?.getBoundingClientRect().top??innerHeight;
+        const cards=[...a.querySelectorAll('.sections>details>summary')].filter(visible);
+        const themeChoices=[...a.querySelectorAll('.an-banner-choice')].filter(visible);
+        const controls=[...themeChoices,...cards,...a.querySelectorAll('#directory-query,#directory-form button,#sign-out')].filter(visible);
+        const outside=controls.map(e=>{const z=e.getBoundingClientRect();return {text:e.textContent.trim().slice(0,70),top:z.top,bottom:z.bottom,left:z.left,right:z.right,height:z.height}}).filter(z=>z.top<top-1||z.bottom>bottom+1||z.left< -1||z.right>innerWidth+1);
+        return {workspaceTop:top,workspaceBottom:bottom,bodyClientHeight:b.clientHeight,bodyScrollHeight:b.scrollHeight,themeChoices:themeChoices.length,sections:cards.length,expanded:a.querySelectorAll('.sections>details[open]').length,outside,pass:outside.length===0&&themeChoices.length===3&&cards.length>=10&&b.scrollHeight<=b.clientHeight+1};
       })(),
       bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
     }""")
@@ -266,6 +277,7 @@ def main():
                                     row["pass"]=not row["overflow"] and not row["offscreenControls"] and not row["errors"] and row["http"]==200 and (not args.candidate or (row["master"] and row["theme"]==theme and (row.get("visual_contract",{}).get("status")!="checked" or row.get("visual_contract",{}).get("pass",False))))
                                     name=re.sub(r"[^a-zA-Z0-9]+","-",path).strip("-")[:80] or "landing"
                                     key=hashlib.sha256(path.encode()).hexdigest()[:7]
+                                    if row.get("accountFit") and not row["accountFit"]["expanded"] and w>=375:row["pass"]=row["pass"] and row["accountFit"]["pass"]
                                     if w<=600 and "home_single_screen" in row:row["pass"]=row["pass"] and row["home_single_screen"]
                                     if w<=600 and row.get("singleScreenAudit"):
                                         audit=row["singleScreenAudit"]
