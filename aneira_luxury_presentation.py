@@ -136,6 +136,19 @@ def frame_family(path, body):
     return None
 
 def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = False) -> bytes:
+    # The public owner-approved image is a fixed presentation, never a member theme.
+    # Keep its controls and assets isolated from all member palette selection.
+    if (path.rstrip("/") in ("", "/static/public_landing.html")
+            and b'data-owner-public-home="20261223"' in body):
+        body = re.sub(
+            rb'<link\b[^>]*\bhref=["\']/static/aneira_(?:responsive|desktop)\.css(?:\?[^"\']*)?["\'][^>]*>',
+            b"", body, flags=re.I)
+        head_end = HEAD.search(body)
+        if head_end:
+            body = (_remove_chrome_meta(body[:head_end.start()])
+                    + b'<meta name="theme-color" content="#19051b">'
+                    + body[head_end.start():])
+        return body
     match = HTML.search(body)
     end = HEAD.search(body)
     # The two original organization forms are full documents that omit optional
