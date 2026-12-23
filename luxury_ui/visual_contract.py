@@ -18,7 +18,15 @@ def check_visual_contract(page, theme):
         }
       };
       if(mode==='specialized'){
-        checks.push({kind:'specialized-palette',value:root.dataset.aneiraTheme,pass:root.dataset.aneiraTheme==='protected'});
+        const tonal=getComputedStyle(root).getPropertyValue('--an-forest').trim().toLowerCase();
+        const expected={amethyst:'#35134e',botanical:'#173d32',charcoal:'#38383e'};
+        checks.push({kind:'selected-specialized-theme',value:root.dataset.aneiraTheme,pass:root.dataset.aneiraTheme===theme});
+        checks.push({kind:'specialized-theme-foreground',value:tonal,pass:tonal===expected[theme]});
+        const artwork=document.querySelector('#gh-approved-home .gh-art img,#dv-approved-mobile .dv-x-art img');
+        if(artwork&&visible(artwork)){
+          const styled=getComputedStyle(artwork);
+          checks.push({kind:'specialized-art-preserved',value:styled.content,pass:styled.content.includes('/static/luxury/art/'+theme+'/')});
+        }
         return {status:'checked',checks,pass:checks.every(x=>x.pass)};
       }
       check('.ar-header-art','theme');check('.ar-footer-art','theme');
