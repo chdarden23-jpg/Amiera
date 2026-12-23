@@ -87,7 +87,14 @@ def browser_metrics(page):
         if(!root)return null;
         const bb=root.getBoundingClientRect(),nodes=[...root.querySelectorAll('button,input,select,textarea,a[href]')].filter(visible);
         const out=nodes.map(e=>{const z=e.getBoundingClientRect();return {id:e.id||e.dataset.feeling||e.dataset.focus||'',top:+z.top.toFixed(1),bottom:+z.bottom.toFixed(1),height:+z.height.toFixed(1)}}); 
-        return {family:member,workspaceTop:document.querySelector('#an-universal-header')?.getBoundingClientRect().bottom??0,workspaceBottom:footTop,rootTop:bb.top,rootBottom:bb.bottom,contentBottom:out.length?Math.max(...out.map(z=>z.bottom)):bb.bottom,offscreen:out.filter(z=>z.bottom>footTop+1||z.top<0),shortTargets:out.filter(z=>z.height<43.5),controls:out};
+        const clips=nodes.filter(e=>e.scrollWidth>e.clientWidth+1.5||e.scrollHeight>e.clientHeight+1.5).map(e=>({id:e.id||e.dataset.feeling||e.dataset.focus||'',scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight}));
+        const collisions=[];
+        for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+          const a=nodes[i].getBoundingClientRect(),b=nodes[j].getBoundingClientRect();
+          const x=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left)),y=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+          if(x>2&&y>2&&x*y>25)collisions.push([nodes[i].id||nodes[i].dataset.feeling||nodes[i].dataset.focus||'',nodes[j].id||nodes[j].dataset.feeling||nodes[j].dataset.focus||'',+x.toFixed(1),+y.toFixed(1)]);
+        }
+        return {family:member,workspaceTop:document.querySelector('#an-universal-header')?.getBoundingClientRect().bottom??0,workspaceBottom:footTop,rootTop:bb.top,rootBottom:bb.bottom,contentBottom:out.length?Math.max(...out.map(z=>z.bottom)):bb.bottom,offscreen:out.filter(z=>z.bottom>footTop+1||z.top<0),shortTargets:out.filter(z=>z.height<43.5),clippedControls:clips,collidingControls:collisions,controls:out};
       })(),
       bodyBackground:getComputedStyle(b).backgroundImage,fonts:{inter:document.fonts.check('16px Inter'),display:document.fonts.check('30px "Playfair Display"')}}
     }""")
@@ -258,7 +265,7 @@ def main():
                                     if w<=600 and "home_single_screen" in row:row["pass"]=row["pass"] and row["home_single_screen"]
                                     if w<=600 and row.get("singleScreenAudit"):
                                         audit=row["singleScreenAudit"]
-                                        row["single_screen_geometry_pass"]=not audit["offscreen"] and not audit["shortTargets"] and audit["rootTop"]>=audit["workspaceTop"]-1 and audit["contentBottom"]<=audit["workspaceBottom"]+1
+                                        row["single_screen_geometry_pass"]=not audit["offscreen"] and not audit["shortTargets"] and not audit["clippedControls"] and not audit["collidingControls"] and audit["rootTop"]>=audit["workspaceTop"]-1 and audit["contentBottom"]<=audit["workspaceBottom"]+1
                                         row["pass"]=row["pass"] and row["single_screen_geometry_pass"]
                                     page.screenshot(path=str(out/f"{theme}-{w}x{h}-{name}-{key}.png"),full_page=True,timeout=15000,animations="disabled")
                                 except Exception as e:row["error"]=str(e)[:700];row["pass"]=False
