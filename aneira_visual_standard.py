@@ -36,9 +36,9 @@ def gradient(colors, angle=145):
 def build_css():
     parts = [f'''{SCOPE} {{
   /* Single sitewide master material system. Homepage ornaments stay separate. */
-  --an-metal: linear-gradient(162deg,#68401D 0%,#91612E 9%,#FFE6B0 14%,#FFF4D2 17%,#B68A48 24%,#91612E 37%,#D8B16A 48%,#FFF4D2 51%,#B68A48 57%,#68401D 70%,#D8B16A 79%,#FFE6B0 87%,#91612E 94%,#68401D 100%);
-  --an-rail: linear-gradient(180deg,#68401D 0%,#FFF4D2 24%,#B68A48 48%,#FFE6B0 68%,#91612E 100%);
-  --an-ivory: radial-gradient(ellipse at 50% 41%,#F5F3EE 0%,#FAECDF 46%,#FCEBE4 71%,#F5E2CF 94%,#EEC5A0 111%);
+  --an-metal: {gradient(METAL,135)};
+  --an-rail: {gradient(METAL,180)};
+  --an-ivory: radial-gradient(ellipse at 50% 41%,#F5F3EE 0%,#FAECDF 46%, #FCEBE4 71%,#F5E2CF 100%);
   --an-canvas: radial-gradient(ellipse at 50% 46%,#F5F3EE 3%,#FAECDF 46%,#FCEBE4 75%,#F5E2CF 100%);
   --an-affirm-paper: radial-gradient(ellipse at 50% 46%,#FFF4D2 0%,#F5F3EE 25%,#FAECDF 50%,#F5E2CF 76%,#EEC5A0 100%);
   --an-gold-action: radial-gradient(ellipse at 46% 14%,#FFF4D2 0%,#FAECDF 24%,#FFE6B0 54%,#D8B16A 80%,#B68A48 100%);
@@ -83,11 +83,11 @@ def build_css():
       ':is([data-an-role="card"],[data-an-role="nested"],[data-an-role="secondary"],[data-an-role="affirmation"])': 'box-sizing:border-box; min-width:0; border:var(--an-rim) solid transparent; background:var(--an-paper) padding-box,var(--an-metal) border-box; color:var(--an-ink); border-radius:var(--an-radius); padding:var(--an-pad); box-shadow:var(--an-frame-shadow);',
       '[data-an-role="nested"]': 'border-width:var(--an-rim); box-shadow:none;',
       '[data-an-role="affirmation"]': 'background:var(--an-affirm-paper) padding-box,var(--an-metal) border-box; color:var(--an-ink); font-family:var(--an-display); font-style:italic;',
-      '[data-an-role="cartouche"]': 'min-height:var(--an-cartouche-h); box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0 var(--an-pad); font:600 var(--an-body-size)/1.2 var(--an-display); border-radius:var(--an-radius);',
+      '[data-an-role="cartouche"]': 'min-height:var(--an-cartouche-h); box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0 var(--an-pad); font:600 var(--an-component-size)/1.2 var(--an-display); border-radius:var(--an-radius);',
       '[data-an-role="divider"]': 'height:2px; border:0; background:var(--an-metal); flex:none;',
       '[data-an-role="grid"]': 'display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--an-gutter);',
       '[data-an-role="favorites"]': 'display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--an-gutter);',
-      ':is([data-an-role="primary"],[data-an-role="secondary"])': 'min-height:var(--an-action-h); border-radius:var(--an-radius); box-sizing:border-box; padding:6px var(--an-pad); font:600 var(--an-body-size)/1.2 var(--an-display); overflow-wrap:anywhere;',
+      ':is([data-an-role="primary"],[data-an-role="secondary"])': 'min-height:var(--an-action-h); border-radius:var(--an-radius); box-sizing:border-box; padding:6px var(--an-pad); font:600 var(--an-body-size)/1.2 var(--an-ui); overflow-wrap:anywhere;',
       '[data-an-role="welcome"]': 'font:italic 600 var(--an-welcome-size)/1.15 var(--an-display); margin:0; color:var(--an-ink);',
       '[data-an-role="page-title"]': 'font:600 var(--an-page-size)/1.2 var(--an-display); margin:0; color:var(--an-ink);',
       '[data-an-role="component-title"]': 'font:600 var(--an-component-size)/1.25 var(--an-display); margin:0; color:var(--an-ink); overflow-wrap:anywhere;',
@@ -103,6 +103,9 @@ def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--out',type=Path,default=Path('aneira-visual-contract')); args=p.parse_args()
     css=build_css()
     assert len(THEMES)==4 and len(METAL)==9
+    assert '--an-metal: ' + gradient(METAL,135) + ';' in css
+    assert '--an-reference-region' not in css
+    assert 'font:600 var(--an-body-size)/1.2 var(--an-ui)' in css
     assert '--an-affirm-paper: radial-gradient' in css
     assert 'color:var(--an-ink); font-family:var(--an-display)' in css
     assert 'min-height:100dvh' in css and 'margin-top:var(--an-gap); position:static' in css
