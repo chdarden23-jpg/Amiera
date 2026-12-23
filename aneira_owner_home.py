@@ -1,4 +1,4 @@
-"""Owner-selected homepage artwork. Shared frame, data engines and other pages remain unchanged."""
+"""Owner-selected native homepage layout and independent ornaments."""
 from pathlib import Path
 from shutil import copytree
 from html import escape
@@ -66,8 +66,8 @@ def _markup(affirmation,streak):
         '<a href="/dashboard/">Home</a><a href="/dashboard/all-tools">All Tools</a>'
         '<a href="/my-account">My Account</a></nav></header>'
         '<main class="oh-native-main" data-an-role="main">'
-        '<h1 data-an-role="welcome">Welcome Back</h1>'
-        '<p class="oh-welcome-caption">Your Daily Toolkit for Clarity, Focus &amp; Progress</p>'
+        '<div class="oh-welcome"><h1 data-an-role="welcome">Welcome Back</h1>'
+        '<p class="oh-welcome-caption">Your Daily Toolkit for Clarity, Focus &amp; Progress</p><span class="oh-welcome-divider" aria-hidden="true"></span></div>'
         '<section class="oh-checkin" data-an-role="card" aria-label="Daily Check-In">'
         '<h2 data-an-role="cartouche">Daily<br>Check-In</h2>'
         '<a class="oh-hit" href="/dashboard/daily-check-in" data-an-role="primary">Check In Now</a>'
@@ -82,7 +82,7 @@ def _markup(affirmation,streak):
         '<h2 data-an-role="cartouche">My Tools</h2>'
         '<div class="oh-favorites" data-an-role="favorites">'+''.join(slots)+'</div>'
         '<button class="oh-hit oh-all" type="button" data-an-role="primary" aria-label="All Tools">All Tools</button>'
-        '</main></div>')
+        '</main><div class="oh-ornamental-footer" aria-hidden="true"></div></div>')
 
 class ShortcutInput(BaseModel):
     slots: list[str | None] = Field(min_length=4,max_length=4)
@@ -103,6 +103,7 @@ def install_owner_home(runtime, root):
     target.mkdir(parents=True,exist_ok=True)
     from shutil import copy2
     copy2(ROOT / "home.js", target / "home.js")
+    copytree(ROOT / "ornaments", target / "ornaments", dirs_exist_ok=True)
     page = Path(root)/'dashboard'/'index.html'
     html = page.read_text(encoding='utf8')
     if MARKER not in html:
