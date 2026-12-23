@@ -96,6 +96,8 @@ FRAME_LAYOUTS = {
 
 def frame_family(path, body):
     p = path.rstrip("/") or "/"
+    if p in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body:
+        return None
     if p == "/my-account" or b'data-aneira-account-view=' in body:
         return "account"
     if p == "/achievement-center":
@@ -168,12 +170,14 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     # Public landing, authentication, enrollment and legal pages retain the pre-rollout presentation.
     family = None if mode == "public" else frame_family(path, body)
     presentation_link = PUBLIC_LINK if mode == "public" else LINK
+    if clean in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body:
+        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223"><script defer src="/static/member-home/owner-home/home.js?v=20261223"></script>'
     if family:
         tag = tag[:-1] + f' data-an-family="{family}" data-an-member="{int(authenticated)}">'.encode("ascii")
     body = body[:match.start()] + tag + body[match.end():]
     # Only the actual member homepage opts into the iOS safe area. Existing
     # viewport directives (including accessibility/zoom settings) are retained.
-    if chosen in THEMES and clean in ("/dashboard", "/app") and b"mh-exact-home" in body and b"data-aneira-account-view" not in tag:
+    if chosen in THEMES and clean in ("/dashboard", "/app", "/dashboard/index.html") and (b"mh-exact-home" in body or b'data-owner-home="20261223"' in body) and b"data-aneira-account-view" not in tag:
         meta = re.compile(rb"<meta\b[^>]*>", re.I)
         viewport_name = re.compile(rb"\bname\s*=\s*(['\"])viewport\1", re.I)
         content_attr = re.compile(rb"(\bcontent\s*=\s*)(['\"])(.*?)\2", re.I)

@@ -1,0 +1,90 @@
+(() => {
+ "use strict";
+ const home=document.querySelector('.mh-owner-home');
+ if(!home || document.documentElement.hasAttribute('data-aneira-account-view'))return;
+ const html=document.documentElement, root='/static/member-home/owner-home/';
+ const theme=['amethyst','botanical','charcoal'].includes(html.dataset.aneiraTheme)?html.dataset.aneiraTheme:'botanical';
+ home.querySelector('.oh-art').src=root+theme+'.png';
+ for(const el of home.querySelectorAll('[data-patch]')) el.style.backgroundImage='url("'+root+theme+'-'+el.dataset.patch+'.png")';
+ function size(){
+   const v=window.visualViewport;
+   if(v&&Math.abs(v.scale-1)>.02)return;
+   const w=v?.width||innerWidth,h=v?.height||innerHeight,x=v?.offsetLeft||0,y=v?.offsetTop||0;
+   const full=w<=709&&screen.height>=screen.width&&Math.abs(screen.width-w)<3&&Math.abs(screen.height-h)<3&&
+    (navigator.standalone===true||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches);
+   const top=full?h*214/1536:0, bottom=full?h*291/1536:0, usable=h-top-bottom;
+   const width=Math.min(w,usable*709/1031),height=width*1031/709;
+   for(const [k,n] of Object.entries({x:x+w/2,y:y+top+usable/2,w:width,h:height}))home.style.setProperty('--oh-'+k,n+'px');
+ }
+ size();window.addEventListener('resize',size,{passive:true});
+ visualViewport?.addEventListener('resize',size,{passive:true});
+ visualViewport?.addEventListener('scroll',size,{passive:true});
+ const endpoint='/api/private-dashboard/home-shortcuts';
+ const dialog=document.createElement('dialog');dialog.id='oh-picker';dialog.setAttribute('aria-label','Choose a tool');
+ dialog.innerHTML='<h2></h2><div class="oh-status" role="status"></div><div class="oh-options"></div><button class="oh-close" type="button">Close</button>';
+ document.body.append(dialog);
+ dialog.querySelector('.oh-close').addEventListener('click',()=>dialog.close());
+ let slots=[null,null,null,null],tools=[],ready=false,active=null,saving=false;
+ const options=dialog.querySelector('.oh-options'),status=dialog.querySelector('.oh-status');
+ const defaults=[
+ ['Daily Check-In','/dashboard/daily-check-in'],['Daily Check-Off','/daily-routines'],['Achievement Center','/achievement-center']
+ ];
+ const tool=id=>tools.find(t=>t.id===id);
+ function render(){
+   home.querySelectorAll('[data-slot]').forEach((box,i)=>{
+     const b=box.querySelector('.oh-slot-main'),edit=box.querySelector('.oh-slot-edit'),mask=home.querySelector('[data-patch="slot-'+(i+1)+'"]'),t=tool(slots[i]);
+     b.textContent=t?t.title:'';
+     b.setAttribute('aria-label',t?t.title:'Choose favorite tool '+(i+1));
+     b.toggleAttribute('data-filled',!!t);edit.hidden=!t;mask.hidden=!t;
+   });
+ }
+ async function load(){
+   if(ready)return;
+   try{
+     const r=await fetch(endpoint,{credentials:'same-origin',cache:'no-store'});
+     if(!r.ok)throw Error('Could not load tools');
+     const data=await r.json();
+     if(data.slots.length!==4 || !Array.isArray(data.tools))throw Error('Invalid response');
+     slots=data.slots;tools=data.tools;ready=true;render();
+   }catch{status.textContent='Your tools could not load. Try again.';}
+ }
+ function open(i){
+   active=i;status.textContent='';options.replaceChildren();
+   dialog.querySelector('h2').textContent=i===null?'All Tools':'Choose your favorite tool';
+   if(!dialog.open)dialog.showModal();
+   load().then(()=>{
+     if(active!==i || !dialog.open)return;
+     options.replaceChildren();
+     if(i===null){
+       for(const [title,url] of [...defaults,...tools.map(t=>[t.title,t.url])]){
+         const a=document.createElement('a');a.textContent=title;a.href=url;options.append(a);
+       }
+     } else {
+       for(const t of tools){
+         if(slots.includes(t.id)&&slots[i]!==t.id)continue;
+         const b=document.createElement('button');b.type='button';b.textContent=t.title;b.addEventListener('click',()=>save(i,t.id));options.append(b);
+       }
+       if(slots[i]){
+         const b=document.createElement('button');b.type='button';b.textContent='Remove shortcut';b.addEventListener('click',()=>save(i,null));options.append(b);
+       }
+     }
+   });
+ }
+ async function save(i,id){
+   if(saving||!ready)return;
+   saving=true;
+   const next=[...slots];next[i]=id;
+   try{
+     const r=await fetch(endpoint,{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({slots:next})});
+     if(!r.ok)throw Error();
+     slots=(await r.json()).slots;render();dialog.close();
+   }catch{status.textContent='Could not save this shortcut. Please try again.';}
+   finally{saving=false;}
+ }
+ home.querySelectorAll('[data-slot]').forEach((box,i)=>{
+   box.querySelector('.oh-slot-main').addEventListener('click',()=>{const t=tool(slots[i]);if(t)location.assign(t.url);else open(i);});
+   box.querySelector('.oh-slot-edit').addEventListener('click',()=>open(i));
+ });
+ home.querySelector('.oh-all').addEventListener('click',()=>open(null));
+ load();
+})();
