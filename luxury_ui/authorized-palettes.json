@@ -79,7 +79,7 @@
         "710B27",
         "880E30",
         "9B1537",
-        "B82548",
+        "780B27",
         "B82548",
         "EFB8B4"
       ],
@@ -101,18 +101,18 @@
         "4B0416"
       ],
       "canvas": [
-        "F3BDBC",
-        "FFEAD6",
-        "EFB3B3"
+        "FCEBE4",
+        "FAECDF",
+        "F5E2CF"
       ],
       "paper": [
-        "FFF0D9",
-        "FFE9D3",
-        "FBD9BB"
+        "FCEBE4",
+        "FAECDF",
+        "F5E2CF"
       ],
-      "ivory": "FFF2DE",
-      "white": "FFFAF0",
-      "mineral": "F9DDC8",
+      "ivory": "F5F3EE",
+      "white": "F5F3EE",
+      "mineral": "F5F3EE",
       "jade": "780B27"
     },
     "charcoal": {
@@ -123,7 +123,7 @@
         "414145",
         "515157",
         "696970",
-        "696970",
+        "3D3D42",
         "D3CECA"
       ],
       "ink": "29282A",
@@ -144,9 +144,9 @@
         "202023"
       ],
       "canvas": [
-        "D3CECA",
-        "FFEAD6",
-        "C6C2BF"
+        "FCEBE4",
+        "FAECDF",
+        "F5E2CF"
       ],
       "jade": "3D3D42"
     }
@@ -173,8 +173,7 @@
     "FCEBE4",
     "FAECDF",
     "F5E2CF",
-    "F5F3EE",
-    "FFFFFF"
+    "F5F3EE"
   ],
   "metal_additional": [
     "B18A6F",
