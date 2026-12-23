@@ -76,7 +76,7 @@ html[data-owner-four-originals="20261223"][data-an-family=sleep] #sleepBlackoutW
 /* The existing image-based DV installer hides all body siblings using
    html:has(#dv-approved-mobile) body>:not(#dv-approved-mobile). Restore the
    native member frame and reflow the seven existing real links and Quick Exit. */
-html[data-owner-four-originals="20261223"][data-an-family="dv-home"] body > :is(#an-universal-header,#an-universal-footer){display:flex!important;visibility:visible!important;opacity:1!important}
+html[data-owner-four-originals="20261223"][data-an-family="dv-home"]:has(#dv-approved-mobile) body > :is(#an-universal-header,#an-universal-footer){display:flex!important;visibility:visible!important;opacity:1!important}
 html[data-owner-four-originals="20261223"][data-an-family="dv-home"] body > #dv-approved-mobile{position:static!important;inset:auto!important;isolation:auto!important;display:flex!important;flex-direction:column!important;gap:var(--an-gap)!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:var(--an-gap) 0!important;background:transparent!important;grid-template-rows:none!important}
 html[data-owner-four-originals="20261223"][data-an-family="dv-home"] #dv-approved-mobile .dv-x-nav{position:static!important;inset:auto!important;transform:none!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;padding:0!important;margin:0!important;gap:var(--an-gutter)!important;width:100%!important;background:transparent!important}
 html[data-owner-four-originals="20261223"][data-an-family="dv-home"] #dv-approved-mobile .dv-x-nav a:not(.dv-x-exit){display:none!important}
