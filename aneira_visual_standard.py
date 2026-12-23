@@ -27,7 +27,7 @@ HOME_ORNAMENTS = (
     'favorite-landscape-3','favorite-landscape-4','footer-center','affirmation-gem','wordmark-flourish',
 )
 HOME_ORNAMENT_ROOT = '/static/member-home/owner-home/ornaments'
-VIEWPORT_REGION_POLICY = {'alignment':'equal-reserves','functional':'intrinsic-content','minimum':'maximum-device-safe-inset-or-outer-margin'}
+VIEWPORT_REGION_POLICY = {'alignment':'native-device-safe-areas','functional':'full-browser-content-viewport','minimum':'actual-device-safe-inset-only'}
 DIM = {'header':44,'margin':8,'gutter':6,'gap':8,'padding':10,'cartouche':24,'radius':10,'border':2,'action':44,'display':20,'page_title':20,'component_title':16,'body':14,'input':16}
 
 def gradient(colors, angle=145):
@@ -36,14 +36,14 @@ def gradient(colors, angle=145):
 def build_css():
     parts = [f'''{SCOPE} {{
   /* Single sitewide master material system. Homepage ornaments stay separate. */
-  --an-metal: radial-gradient(ellipse at 30% 0%,#FFF4D2 0%,transparent 28%) border-box,radial-gradient(ellipse at 72% 100%,#FFE6B0 0%,transparent 28%) border-box,linear-gradient(135deg,#68401D 0%,#B68A48 12.5%,#FFF4D2 25%,#D8B16A 37.5%,#91612E 50%,#FFE6B0 62.5%,#B68A48 75%,#FFF4D2 87.5%,#91612E 100%);
+  --an-metal: linear-gradient(162deg,#68401D 0%,#91612E 9%,#FFE6B0 14%,#FFF4D2 17%,#B68A48 24%,#91612E 37%,#D8B16A 48%,#FFF4D2 51%,#B68A48 57%,#68401D 70%,#D8B16A 79%,#FFE6B0 87%,#91612E 94%,#68401D 100%);
   --an-rail: linear-gradient(180deg,#68401D 0%,#FFF4D2 24%,#B68A48 48%,#FFE6B0 68%,#91612E 100%);
   --an-ivory: radial-gradient(ellipse at 50% 41%,#F5F3EE 0%,#FAECDF 46%,#FCEBE4 71%,#F5E2CF 94%,#EEC5A0 111%);
   --an-canvas: radial-gradient(ellipse at 50% 46%,#F5F3EE 3%,#FAECDF 46%,#FCEBE4 75%,#F5E2CF 100%);
   --an-affirm-paper: radial-gradient(ellipse at 50% 46%,#FFF4D2 0%,#F5F3EE 25%,#FAECDF 50%,#F5E2CF 76%,#EEC5A0 100%);
   --an-gold-action: radial-gradient(ellipse at 46% 14%,#FFF4D2 0%,#FAECDF 24%,#FFE6B0 54%,#D8B16A 80%,#B68A48 100%);
-  --an-frame-shadow: inset 0 0 0 .65px #FFF4D2,inset 0 1.5px 2px #EEC5A0,inset 0 -1.5px 2.5px rgb(177 138 111 / .52),0 1px 1.5px rgb(104 64 29 / .40),0 3px 5px rgb(104 64 29 / .19);
-  --an-enamel-shadow: inset 0 0 0 .65px #FFF4D2,inset 0 1.5px 2px rgb(255 244 210 / .56),inset 0 -2px 3px rgb(104 64 29 / .30),0 1px 2px rgb(104 64 29 / .42),0 3px 5px rgb(104 64 29 / .18);
+  --an-frame-shadow: inset 0 0 0 .7px #FFF4D2,inset 0 0 0 1.6px #D8B16A,inset 0 2px 3px #FFE6B0,inset 0 -2px 3px rgb(145 97 46 / .42),0 1px 1px rgb(104 64 29 / .42),0 3px 5px rgb(104 64 29 / .22);
+  --an-enamel-shadow: inset 0 0 0 .7px #FFF4D2,inset 0 0 0 1.6px #B68A48,inset 0 2px 3px rgb(255 244 210 / .45),inset 0 -2px 3px rgb(104 64 29 / .36),0 1px 1px rgb(104 64 29 / .46),0 3px 5px rgb(104 64 29 / .22);
   --an-enamel: radial-gradient(ellipse at 28% -35%,var(--an-env-highlight) 0%,transparent 64%) padding-box,radial-gradient(ellipse at 74% 122%,var(--an-env-primary) 0%,transparent 65%) padding-box,linear-gradient(180deg,var(--an-env-support) 0%,var(--an-core-3) 24%,var(--an-core-1) 54%,var(--an-core-2) 78%,var(--an-env-outer) 100%);
   --an-environment: radial-gradient(ellipse at 50% 50%,var(--an-env-highlight) 0%,var(--an-env-primary) 38%,var(--an-env-support) 72%,var(--an-env-outer) 100%);
   --an-contact: 0 -3px 12px rgb(104 64 29 / .22),0 4px 12px rgb(104 64 29 / .28);
@@ -53,12 +53,12 @@ def build_css():
   --an-display: "Playfair Display", Georgia, serif;
   --an-ui: "Inter", sans-serif;
   --an-header-h: 44px; --an-margin: 8px; --an-gutter: 6px;
-  /* Equal top and bottom reserved bands; no fixed illustrative pixel counts. */
-  --an-reserve-min: max(var(--an-margin),env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px));
-  /* Master mobile region: corrected owner-marked composition, never scaled. */
-  --an-reference-region: 613.71875px;
-  --an-region-limit: min(var(--an-reference-region),calc(100vh - 2 * var(--an-reserve-min)));
-  --an-region-limit: min(var(--an-reference-region),calc(100dvh - 2 * var(--an-reserve-min)));
+  /* Native browser viewport: actual device safe areas only; no screenshot-derived bands. */
+  --an-safe-top: env(safe-area-inset-top,0px);
+  --an-safe-bottom: env(safe-area-inset-bottom,0px);
+  --an-reserve-min: 0px;
+  --an-region-limit: calc(100vh - var(--an-safe-top) - var(--an-safe-bottom));
+  --an-region-limit: calc(100dvh - var(--an-safe-top) - var(--an-safe-bottom));
   --an-gap: 8px; --an-pad: 10px; --an-cartouche-h: 24px;
   --an-radius: 10px; --an-rim: 2px; --an-action-h: 44px;
   --an-welcome-size: 20px; --an-page-size: 20px;
@@ -87,7 +87,7 @@ def build_css():
       '[data-an-role="divider"]': 'height:2px; border:0; background:var(--an-metal); flex:none;',
       '[data-an-role="grid"]': 'display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--an-gutter);',
       '[data-an-role="favorites"]': 'display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--an-gutter);',
-      ':is([data-an-role="primary"],[data-an-role="secondary"])': 'min-height:var(--an-action-h); border-radius:var(--an-radius); box-sizing:border-box; padding:6px var(--an-pad); font:600 var(--an-body-size)/1.2 var(--an-ui); overflow-wrap:anywhere;',
+      ':is([data-an-role="primary"],[data-an-role="secondary"])': 'min-height:var(--an-action-h); border-radius:var(--an-radius); box-sizing:border-box; padding:6px var(--an-pad); font:600 var(--an-body-size)/1.2 var(--an-display); overflow-wrap:anywhere;',
       '[data-an-role="welcome"]': 'font:italic 600 var(--an-welcome-size)/1.15 var(--an-display); margin:0; color:var(--an-ink);',
       '[data-an-role="page-title"]': 'font:600 var(--an-page-size)/1.2 var(--an-display); margin:0; color:var(--an-ink);',
       '[data-an-role="component-title"]': 'font:600 var(--an-component-size)/1.25 var(--an-display); margin:0; color:var(--an-ink); overflow-wrap:anywhere;',
