@@ -106,3 +106,10 @@ def test_my_current_goals_mobile_canvas_has_no_fixed_burgundy():
     assert "#3D071B" not in css
     assert "linear-gradient(var(--an-edge) 0%,var(--an-edge) 10%" in css
     assert "my-current-goals-edge.png" in css
+
+
+def test_retired_legacy_activity_visual_remains_hidden_but_dom_is_kept():
+    source=__import__('pathlib').Path('aneira_owner_home.py').read_text()
+    assert 'data-an-retired="owner-native-home" hidden' in source
+    css=__import__('pathlib').Path('luxury_ui/owner-native.css').read_text()
+    assert "word-break:normal;overflow-wrap:normal;hyphens:none" in css

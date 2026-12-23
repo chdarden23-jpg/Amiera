@@ -131,6 +131,10 @@ def install_owner_home(runtime, root):
         # display the example artwork affirmation or sample streak as data.
         aff_html=re.sub(r'>.*?</div>$','>Check in to see your affirmation.</div>',aff[0],count=1,flags=re.S)
         html=html[:start]+_markup(aff_html,streak[0])+html[end:]
+        # Retain original activity DOM and data handlers, but retire its
+        # superseded presentation from the approved native homepage.
+        html=html.replace('<div class="am-lower-master"',
+                          '<div class="am-lower-master" data-an-retired="owner-native-home" hidden',1)
         html=re.sub(r'(/dashboard/member_home\.js)(?:\?[^\"<>]*)?',r'\1?v=20261223-owner-home',html,count=1)
         page.write_text(html,encoding='utf8')
         script=Path(root)/'dashboard'/'member_home.js'

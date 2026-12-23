@@ -44,3 +44,7 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 - `aneira_owner_visual.install_owner_visual`: restricts only two hardcoded plum full-page background selectors in generated `aneira_golden_vault/static/vault.css` to `#panel-shuffle:not([hidden])`, plus its associated mobile `<html>` paint. This retains the active cognitive exercise's original presentation, event handlers, controls, and computational processing but prevents inactive hub menu palette bleed. Generated CSS preconditions are checked; the intelligence module is unchanged.
 
 - `achievement_center_ui/locked-goals.css`: tokenized two additional obsolete fixed burgundy viewport-wide mobile canvas declarations while preserving the intrinsic source-image center band and controls.
+
+## Superseded native-home presentation source retirement
+- The old `am-lower-master` “My Recent Activity” presentation is marked `data-an-retired` and `hidden` at internal homepage generation, preserving the underlying DOM and handlers instead of deleting member records or routines.
+- Native My Tools buttons no longer inherit pill clipping and arbitrary character-word breaks; all four controls retain existing IDs, navigation, and click handlers.
