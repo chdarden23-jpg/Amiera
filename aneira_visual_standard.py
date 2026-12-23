@@ -42,10 +42,10 @@ def build_css():
   --an-canvas: radial-gradient(ellipse at 50% 46%,#F5F3EE 3%,#FAECDF 46%,#FCEBE4 75%,#F5E2CF 100%);
   --an-affirm-paper: radial-gradient(ellipse at 50% 32%,#FFF4D2 0%,#FFE6B0 32%,#FAECDF 58%,#F5E2CF 80%,#EEC5A0 100%);
   --an-gold-action: radial-gradient(ellipse at 46% 14%,#FFF4D2 0%,#FAECDF 24%,#FFE6B0 54%,#D8B16A 80%,#B68A48 100%);
-  --an-frame-shadow: inset 0 0 0 .7px #FFF4D2,inset 0 0 0 1.6px #D8B16A,inset 0 1px 2px #FFE6B0,inset 0 -1px 2px rgb(145 97 46 / .22),0 1px 1px rgb(104 64 29 / .22),0 2px 4px rgb(104 64 29 / .12);
-  --an-enamel-shadow: inset 0 0 0 .7px #FFF4D2,inset 0 0 0 1.6px #B68A48,inset 0 2px 3px rgb(255 244 210 / .45),inset 0 -2px 3px rgb(104 64 29 / .36),0 1px 1px rgb(104 64 29 / .46),0 3px 5px rgb(104 64 29 / .22);
+  --an-frame-shadow: inset 0 1px 1px rgb(255 244 210 / .48),0 1px 2px rgb(104 64 29 / .14);
+  --an-enamel-shadow: inset 0 1px 2px rgb(255 244 210 / .32),inset 0 -1px 2px rgb(104 64 29 / .18),0 1px 2px rgb(104 64 29 / .16);
   --an-enamel: radial-gradient(ellipse at 28% -35%,var(--an-env-highlight) 0%,transparent 64%) padding-box,radial-gradient(ellipse at 74% 122%,var(--an-env-primary) 0%,transparent 65%) padding-box,linear-gradient(180deg,var(--an-env-support) 0%,var(--an-core-3) 24%,var(--an-core-1) 54%,var(--an-core-2) 78%,var(--an-env-outer) 100%);
-  --an-environment: radial-gradient(ellipse at 50% 50%,#F5F3EE 0%,#FAECDF 45%,var(--an-soft) 80%,var(--an-env-highlight) 100%);
+  --an-environment: radial-gradient(ellipse at 50% 50%,#F5F3EE 0%,#FAECDF 68%,var(--an-soft) 100%);
   --an-contact: 0 1px 3px rgb(104 64 29 / .12),0 2px 5px rgb(104 64 29 / .10);
   --an-paper: var(--an-ivory);
   --an-highlight: {GOLD[0]};
