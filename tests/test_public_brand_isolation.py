@@ -20,7 +20,9 @@ def test_public_routes_keep_fixed_brand():
             assert b'<button>Continue</button>' in decorated
 def test_member_reset_remains():
     body=b'<html><head></head><body><button>Continue</button></body></html>'
-    assert b'plain.css' in plain_presentation(body,"/dashboard/")
+    member=plain_presentation(body,"/dashboard/")
+    assert b'owner-four-originals.css' in member and b'/static/luxury/plain.css' not in member
+    assert b'<button>Continue</button>' in member
 def test_original_home_links_and_asset_guard():
     paths={url for _,url,_ in LINKS}
     assert {"/login","/create-account?plan=monthly","/create-account?plan=annual","/organizations"} <= paths

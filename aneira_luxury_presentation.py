@@ -17,8 +17,10 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 from aneira_authorized_palette import EDGE_COLORS as THEME_EDGE_COLORS
 THEMES = frozenset(THEME_EDGE_COLORS)
+_INTERNAL_SPEC = json.loads((UI / "owner-four-originals.json").read_text(encoding="utf-8"))
+_INTERNAL_EDGE = {key: item["dark"].encode("ascii") for key, item in _INTERNAL_SPEC["themes"].items()}
 PUBLIC_LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/public-brand-master.css?v=20261223-restored"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/public-brand-integration.css?v=20261223-restored">'
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-native-player-controls"><link rel="stylesheet" href="/static/luxury/art.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-native-player-controls"><link rel="stylesheet" href="/static/luxury/universal.css?v=20261223-authorized-palettes"><link rel="stylesheet" href="/static/luxury/royal_luxury_finish.css?v=20261223-authorized-palettes"><script defer src="/static/luxury/universal.js?v=20261223-native-player-controls"></script>'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/internal-layout.css?v=20261223-global"><script defer src="/static/luxury/universal.js?v=20261223-global"></script>'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -193,9 +195,11 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     # Public landing, authentication, enrollment and legal pages retain the pre-rollout presentation.
     family = None if mode == "public" else frame_family(path, body)
     presentation_link = PUBLIC_LINK if mode == "public" else LINK
+    if mode != "public" and b'data-owner-four-originals=' not in tag:
+        tag = tag[:-1] + b' data-owner-four-originals="20261223">'
     owner_home = clean in ("/dashboard", "/app", "/dashboard/index.html") and b'data-owner-home="20261223"' in body and b'data-aneira-account-view=' not in body
     if owner_home:
-        presentation_link += b'<link rel="stylesheet" href="/static/member-home/owner-home/home.css?v=20261223-authorized-palettes"><script defer src="/static/member-home/owner-home/home.js?v=20261223-authorized-palettes"></script>'
+        presentation_link += b'<script defer src="/static/member-home/owner-home/home.js?v=20261223-global"></script>'
     if family=="checkin" and b'data-owner-checkin="20261223"' in body:
         presentation_link = presentation_link.replace(b"universal.js?v=20261223-native-player-controls",b"universal.js?v=20261223-owner-checkin")
         presentation_link += b'<link rel="stylesheet" href="/static/owner-checkin/owner.css?v=20261223-authorized-palettes">'
@@ -205,7 +209,7 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
         # Paint the actual root canvas before external sheets execute;
         # Safari uses this canvas and theme-color for its surrounding chrome.
         # Preserve any pre-existing inline style and scope to owner art only.
-        edge = THEME_EDGE_COLORS[chosen]
+        edge = _INTERNAL_EDGE[chosen]
         style = b'--owner-viewport-edge:' + edge + b';background-color:' + edge + b'!important;background-image:none!important;color-scheme:dark!important;'
         existing_style = re.search(rb"\sstyle\s*=\s*(['\"])(.*?)\1", tag, re.I|re.S)
         if existing_style:
@@ -270,7 +274,8 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     # Keep browser/system chrome aligned on every themed document. Never
     # override a protected hub, change the viewport, or edit its body/content.
     if chosen in THEMES:
-        chrome = b'<meta name="theme-color" content="' + THEME_EDGE_COLORS[chosen] + b'">'
+        edge = THEME_EDGE_COLORS[chosen] if mode == "public" else _INTERNAL_EDGE[chosen]
+        chrome = b'<meta name="theme-color" content="' + edge + b'">'
         head_end = HEAD.search(body)
         if head_end:
             prefix_bytes = body[:head_end.start()]
@@ -286,15 +291,19 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     return body
 
 def plain_presentation(body: bytes, path: str = "") -> bytes:
-    """Neutral member presentation only. Public brand surfaces are excluded."""
+    """Attach the internal native layout marker and design system; public brand is excluded."""
     root = HTML.search(body)
     if path and (page_mode(path, body) == "public" or path.rstrip("/") in ("/static/org_v2.html", "/static/org_admin_v2.html", "/static/org_enroll_v2.html")):
         return body
     if not root or b'data-an-plain=' in root.group() or b'data-owner-public-home=' in root.group() or b'data-aneira-mode="public"' in root.group():
         return body
     tag = root.group()[:-1] + b' data-an-plain="1">'
+    if b'data-owner-four-originals=' not in tag:
+        tag = tag[:-1] + b' data-owner-four-originals="20261223">'
+    if b'data-aneira-theme=' not in tag:
+        tag = tag[:-1] + b' data-aneira-theme="botanical">'
     body = body[:root.start()] + tag + body[root.end():]
-    links = b'<link rel="stylesheet" href="/static/luxury/plain.css?v=20261223-native-player-controls"><script defer src="/static/luxury/plain.js?v=20261223-1"></script>'
+    links = b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223-global"><script defer src="/static/luxury/internal-labels.js?v=20261223-global"></script>'
     end = HEAD.search(body)
     if end:
         return body[:end.start()] + links + body[end.start():]
@@ -419,7 +428,7 @@ def _correct_amethyst_frame(source, destination):
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","integration.css","universal.css","royal_luxury_finish.css","universal.js","plain.css","plain.js","public-brand-master.css","public-brand-integration.css"):
+    for name in ("fonts.css","lotus-gilt.svg","satin-gilt-wave.svg","universal.js","public-brand-master.css","public-brand-integration.css","internal-layout.css","internal-labels.js","owner-four-originals.css","owner-four-originals.json"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     # Lossless transport of owner-approved graphical assets. Their source
