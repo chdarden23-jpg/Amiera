@@ -219,9 +219,9 @@ def decorate_html(body: bytes, path: str, theme: str, authenticated: bool = Fals
     if family:
         tag = tag[:-1] + f' data-an-family="{family}" data-an-member="{int(authenticated)}">'.encode("ascii")
     # Scope staged reference tokens to signed-in internal consumer pages only.
-    if authenticated and mode != "public":
+    if authenticated and mode != "public" and not prefix(clean, ("/eap", "/member-sign-in", "/member-signin", "/admin")) and clean not in ("/static/admin.html",):
         tag = tag[:-1] + b' data-owner-four-originals="20261223">'
-        presentation_link += b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223">'
+        # The owner stylesheet must follow the neutral structural adapter.
     body = body[:match.start()] + tag + body[match.end():]
     # Browser-managed safe areas for owner-selected artwork; no extra insets. Existing
     # viewport directives (including accessibility/zoom settings) are retained.
@@ -297,6 +297,9 @@ def plain_presentation(body: bytes) -> bytes:
     tag = root.group()[:-1] + b' data-an-plain="1">'
     body = body[:root.start()] + tag + body[root.end():]
     links = b'<link rel="stylesheet" href="/static/luxury/plain.css?v=20261223-native-player-controls"><script defer src="/static/luxury/plain.js?v=20261223-1"></script>'
+    if b'data-owner-four-originals="20261223"' in tag:
+        links = links.replace(b'plain.js?v=20261223-1', b'plain.js?v=20261223-owner-four')
+        links += b'<link rel="stylesheet" href="/static/luxury/owner-four-originals.css?v=20261223-native-final">'
     end = HEAD.search(body)
     if end:
         return body[:end.start()] + links + body[end.start():]
