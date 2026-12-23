@@ -7,7 +7,7 @@
  
  
 }
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,.ss-chrome>.topbar,.ss-chrome>header,body:has(#panel-shuffle)>.topbar){
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,body:has(#panel-shuffle)>.topbar){
  background:var(--an-native-header)!important;border-color:var(--an-champagne)!important;
  box-shadow:var(--an-chrome-shadow)!important;
 }
@@ -332,7 +332,7 @@ html[data-aneira-layout^=dv-hub][data-aneira-theme] :is(.masthead,.sheet-header,
 }
 /* Do not style the protected interactive player internals. Only the known
    outer Sleep Suite drawer controls and Breathing Bubble navigation. */
-html[data-aneira-theme] .ss-chrome :is(header,.topbar){background:var(--an-native-header)!important}
+
 html[data-aneira-theme] body.breathing-hub .bb-topbar{background:var(--an-native-header)!important}
 html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal) :is(button,a):not([aria-pressed=true]){
  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;

@@ -342,9 +342,7 @@ html[data-aneira-layout="breathing-hub-breathing-bubble"] .breathing-hub .bb-top
 }
 html[data-aneira-layout="breathing-hub-breathing-bubble"] .breathing-hub .bb-title{font-family:var(--an-display)!important}
 html[data-aneira-layout="breathing-hub-breathing-bubble"] .breathing-hub .bb-nav-link{font-family:var(--an-ui)}
-html[data-aneira-layout="sleep-suite-index"] .ss-chrome :is(header,.topbar) {
-  background:var(--an-brand);border-color:var(--an-champagne)
-}
+
 html[data-aneira-layout="dashboard-rumination-hub"] .rumination-hub .rb-card{
   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
   border:1px solid transparent!important;box-shadow:var(--an-dark-shadow)!important
@@ -748,9 +746,7 @@ html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(button,a){font-fa
 html[data-aneira-theme] body:has(#panel-shuffle) #briefing .gold-button{
  background:var(--an-metal)!important;color:var(--an-ink)!important;
 }
-html[data-aneira-theme] .ss-chrome :is(header,.topbar){
- background:var(--an-header-surface)!important;border-color:var(--an-champagne)!important;
-}
+
 html[data-aneira-theme] .ss-chrome :is(header,.topbar) :is(a,button){
  font-family:var(--an-ui)!important;background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
  border:1px solid transparent!important;color:var(--an-ivory)!important;

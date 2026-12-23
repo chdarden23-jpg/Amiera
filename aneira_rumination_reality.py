@@ -6,6 +6,10 @@ HUB = "/rumination-hub"
 REALITY = HUB + "/emotion-vs-logic"
 
 NAV_CSS = """
+/* The hub menu and overview belong to the hub, not the audiovisual exercise. */
+body:has(#panel-shuffle:not([hidden])) main>.hero,
+body:has(#panel-shuffle:not([hidden])) .rumination-tool-nav {display:none!important}
+
 .rumination-tool-nav {
   box-sizing:border-box; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
   align-items:stretch; gap:6px; width:min(100%,570px); max-width:100%;
@@ -469,6 +473,16 @@ def install(extraction):
     end = js.index("function displayTime",start)
     js = js[:start]+"""
 const briefing=$('briefing'), shuffle=$('protocolOpen'), panel=$('panel-shuffle');
+const hubNav=shuffle.closest('.rumination-tool-nav');
+const hubHero=document.querySelector('main>.hero');
+function syncShuffleWorkspace(){
+ const active=!panel.hidden;
+ if(hubNav){hubNav.hidden=active;hubNav.inert=active;}
+ if(hubHero){hubHero.hidden=active;hubHero.inert=active;}
+}
+syncShuffleWorkspace();
+new MutationObserver(syncShuffleWorkspace).observe(panel,{attributes:true,attributeFilter:['hidden']});
+
 function openShuffleBriefing(){
  if(briefing.open)return;
  briefing.showModal();
@@ -483,6 +497,7 @@ briefing.addEventListener('close',()=>{
 });
 $('briefingEnter').addEventListener('click',()=>{
  panel.hidden=false;
+ syncShuffleWorkspace();
  shuffle.setAttribute('aria-expanded','true');
  briefing.close();
  if(!$('vaultStart').disabled)$('vaultStart').focus();

@@ -78,3 +78,14 @@ html[data-an-plain]:is(#an-reset-a,[data-an-plain]):is(#an-reset-b,[data-an-plai
 html[data-an-plain]:is(#an-reset-a,[data-an-plain]):is(#an-reset-b,[data-an-plain]):is(#an-reset-c,[data-an-plain]):is(#an-reset-d,[data-an-plain]) .mh-owner-home h1,html[data-an-plain]:is(#an-reset-a,[data-an-plain]):is(#an-reset-b,[data-an-plain]):is(#an-reset-c,[data-an-plain]):is(#an-reset-d,[data-an-plain]) #oph-stage h1{font-size:24px!important;margin:4px 0!important;line-height:1.2!important}
 html[data-an-plain]:is(#an-reset-a,[data-an-plain]):is(#an-reset-b,[data-an-plain]):is(#an-reset-c,[data-an-plain]):is(#an-reset-d,[data-an-plain]) :is(#an-universal-header,#an-universal-footer) img{display:none!important}
 html[data-an-plain]:is(#an-reset-a,[data-an-plain]):is(#an-reset-b,[data-an-plain]):is(#an-reset-c,[data-an-plain]):is(#an-reset-d,[data-an-plain]) :is(#lotusStage,.breathing-orb,.breathing-bubble){border:1px solid #777!important;background-color:#eee!important}
+
+/* No redundant banners inside live player workspaces. */
+html[data-an-plain][data-an-family=sleep] .ss-topbar[data-an-control-only]{
+ background:none!important;border:0!important;box-shadow:none!important;
+ min-height:0!important;height:auto!important;padding:0!important;margin:0!important;
+ justify-content:flex-end!important;
+}
+html[data-an-plain][data-an-family=sleep] .ss-topbar[data-an-control-only]::before,
+html[data-an-plain][data-an-family=sleep] .ss-topbar[data-an-control-only]::after{content:none!important;display:none!important}
+html[data-an-plain][data-an-family=rumination] body:has(#panel-shuffle:not([hidden])) main>.hero,
+html[data-an-plain][data-an-family=rumination] body:has(#panel-shuffle:not([hidden])) .rumination-tool-nav{display:none!important}

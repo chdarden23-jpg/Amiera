@@ -72,6 +72,7 @@
   // These are the dedicated legacy navigation rows encountered in the
   // destination inventory, not arbitrary containers or tool controls.
   const navRows={
+    sleep:[".ss-topbar"],
     "dv-home":[".site-header .hub-nav"],
     reader:[".app-header .header-actions"],
     assessments:[".shell > header.bar nav"],
@@ -126,8 +127,28 @@
       }
     }
   }
+  // A retired navigation row must not leave behind a painted empty shell.
+  // Only inventoried rows are eligible; functional controls are never retired.
+  function stripRedundantChrome(){
+    if(family==="sleep"){
+      const row=document.querySelector(".ss-topbar");
+      const expand=document.getElementById("sleepFullscreenBtn");
+      if(row&&expand&&row.contains(expand)){
+        row.dataset.anControlOnly="1";
+      }
+    }
+    if(family==="rumination"){
+      const panel=document.getElementById("panel-shuffle");
+      if(panel){
+        const active=!panel.hidden;
+        document.querySelectorAll("main>.hero,.rumination-tool-nav").forEach(el=>{
+          el.hidden=active;el.inert=active;
+        });
+      }
+    }
+  }
   // This runs before either new presentation boundary is mounted.
-  retireLegacy();
+  retireLegacy();stripRedundantChrome();
 
   const header = document.createElement("div");
   header.id = "an-universal-header"; header.setAttribute("role","banner");
@@ -259,7 +280,7 @@
   html.dataset.anReady="1";
   window.dispatchEvent(new Event("aneira:workspace-changed"));
   let queued=false;
-  new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(()=>{queued=false;retireLegacy();buildNav();});}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","data-sessions-master"]});
+  new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(()=>{queued=false;retireLegacy();stripRedundantChrome();buildNav();});}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","data-sessions-master"]});
   window.addEventListener("resize",geometry,{passive:true});
   window.visualViewport?.addEventListener("resize",geometry,{passive:true});
   window.visualViewport?.addEventListener("scroll",geometry,{passive:true});
