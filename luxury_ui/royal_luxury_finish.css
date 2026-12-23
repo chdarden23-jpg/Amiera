@@ -694,3 +694,64 @@
    margin:2px 0 0!important;
  }
 }
+
+
+/* Actual grid-bin-packing correction. The former focus row sat below BOTH
+   the tall feeling group and the right-hand reflection, wasting the left
+   column's vertical space. Place Focus beneath Feelings while the Reflection
+   and existing Submit action share the right column below Wellbeing.
+   All original DOM nodes and event bindings remain in place. */
+@media screen and (min-width:360px) and (max-width:600px) {
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked #daily-form{
+   display:grid!important;
+   grid-template-columns:minmax(0,59fr) minmax(0,41fr)!important;
+   grid-template-rows:auto auto!important;
+   column-gap:6px!important;
+   row-gap:4px!important;
+   align-items:start!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .primary-grid{display:contents!important}
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .feelings-panel{
+   grid-column:1!important;grid-row:1!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .wellbeing-panel{
+   grid-column:2!important;grid-row:1!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .focus-panel{
+   grid-column:1!important;grid-row:2!important;
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   grid-template-areas:"heading" "chips" "notes"!important;
+   gap:3px!important;
+   align-content:start!important;
+   align-items:start!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .focus-panel>.panel-heading{grid-area:heading!important}
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .focus-panel>#focus{
+   grid-area:chips!important;
+   display:grid!important;
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .focus-panel>.field{
+   grid-area:notes!important;display:block!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .focus-panel>.field textarea{
+   min-height:46px!important;height:46px!important;max-height:46px!important;
+   overflow-y:auto!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .reflection-panel{
+   grid-column:2!important;grid-row:2!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .submit-area{
+   grid-column:2!important;grid-row:2!important;
+   align-self:end!important;
+   justify-self:stretch!important;
+   padding:0 2px 5px!important;
+   margin:0!important;
+   z-index:2!important;
+ }
+ html[data-an-ready="1"][data-an-family="checkin"][data-an-checkin-reflow="1"] #dc-locked#dc-locked .submit-area #submit{
+   width:100%!important;
+   min-height:44px!important;
+ }
+}
