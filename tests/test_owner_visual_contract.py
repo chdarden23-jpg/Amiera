@@ -206,3 +206,10 @@ def test_approved_daily_checkin_artwork_not_flattened_or_restyled():
     assert 'family==="checkin"&&node.closest("#dc-locked")' in roles
     assert '/static/owner-checkin/owner.css' in decorator
     assert '--owner-main:' in Path('static/owner-checkin/owner.css').read_text()
+
+
+def test_immersive_daily_checkin_footer_is_anchored_at_viewport_bottom():
+    from pathlib import Path
+    css=Path('static/owner-checkin/owner.css').read_text()
+    assert 'body>#an-universal-footer{' in css
+    assert 'position:fixed;bottom:0;left:0;right:0' in css

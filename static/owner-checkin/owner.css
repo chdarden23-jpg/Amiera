@@ -213,3 +213,11 @@ html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked
 html[data-owner-checkin="20261223"][data-an-family=checkin] #dc-locked#dc-locked input[type=range]{background:linear-gradient(#f9e5c7,#f7deb9)!important}
 
 html[data-owner-checkin="20261223"][data-aneira-theme=burgundy]{--owner-main:url('/static/owner-checkin/burgundy-checkin.jpg');--owner-feelings:url('/static/owner-checkin/burgundy-feelings.jpg');}
+
+/* Owner-art Check-In intentionally uses an immersive fixed canvas. Keep
+   the shared footer attached to the viewport rather than stranded midpage.
+   This does not alter Daily Check-In controls or the artwork's coordinates. */
+html[data-owner-checkin="20261223"][data-an-family=checkin] body>#an-universal-footer{
+  position:fixed;bottom:0;left:0;right:0;margin:0;z-index:8;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}

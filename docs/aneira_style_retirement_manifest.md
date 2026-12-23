@@ -75,3 +75,6 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 - Retired 7 flattening declarations for the approved `#dc-locked` Check-In. Removed `.dc-master`, `.dc-pad-top`, and `.dc-pad-bottom` from the generic image-hiding rule.
 - Original owner Check-In graphics and functional position selectors retain their unlayered cascade; live modal, streak, result and save hooks are unchanged.
 - Native-role binding does not repaint functional graphic controls. Fixed stale Sessions/home geometry/newline tests and original homepage-specific header dimension verification.
+
+## Owner-art Check-In footer placement correction
+- `static/owner-checkin/owner.css`: anchored only the existing shared Check-In footer to the bottom of the viewport. The approved art, coordinate-driven functional form, motion, saved streak, and API handlers remain unchanged.
