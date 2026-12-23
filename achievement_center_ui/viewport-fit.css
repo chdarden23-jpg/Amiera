@@ -2,7 +2,7 @@
    No footer reintroduced. Existing artwork, assets, palette and handlers retained. */
 .ac-center-hit,.lg-wide-title{display:none}
 @media(min-width:650px){
- html:has(body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals)){height:100%;width:100%;overflow:hidden;background:#3D071B!important}
+ html:has(body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals)){height:100%;width:100%;overflow:hidden;background:var(--an-edge)}
  body:is(.ac-engine:not(.ac-home-v2):not(.ac-locked-goals),.ac-home-v2,.ac-locked-goals){
    --ac-bar:clamp(54px,8dvh,88px);--ac-pad:clamp(14px,2.8vw,38px);
    --ac-small:clamp(16px,2.3dvh,23px);--ac-heading:clamp(27px,4.4dvh,44px);

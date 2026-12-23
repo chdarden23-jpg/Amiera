@@ -1,7 +1,7 @@
 /* The owner-supplied master is the graphical authority. All coordinates are source pixels.
    The image uses a single intrinsic aspect ratio; no CSS redraw or global scaling. */
-html.ac-locked-goals-page{background:#3D071B!important;min-height:100dvh;color-scheme:light}
-body.ac-locked-goals{background:#3D071B!important;margin:0!important;padding-top:var(--lg-safe-top,env(safe-area-inset-top,0px));min-height:100dvh;box-sizing:border-box}
+html.ac-locked-goals-page{background:var(--an-edge);min-height:100dvh;color-scheme:light}
+body.ac-locked-goals{background:var(--an-edge);margin:0!important;padding-top:var(--lg-safe-top,env(safe-area-inset-top,0px));min-height:100dvh;box-sizing:border-box}
 body.ac-locked-goals .achievement-shell{max-width:1024px!important;background:#efb8b4 url('/achievement-center/assets/my-current-goals-edge.png') center bottom/100% 1px repeat-y!important;box-shadow:none!important;min-height:calc(100dvh - var(--lg-safe-top,env(safe-area-inset-top,0px)));overflow:visible!important}
 body.ac-locked-goals #destination{padding:0!important;min-height:calc(100dvh - var(--lg-safe-top,env(safe-area-inset-top,0px)))!important;box-sizing:border-box}
 body.ac-locked-goals #destination>.back,body.ac-locked-goals #page-title,body.ac-locked-goals .cg-header,body.ac-locked-goals .achievement-shell>.approved-art,body.ac-locked-goals .achievement-shell>.ac-home-nav,body.ac-locked-goals .achievement-shell>.bottom-navigation{display:none!important}

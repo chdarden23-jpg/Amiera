@@ -35,3 +35,7 @@ Status: source refactor committed for CI verification; visual equivalence NOT ce
 - All four existing `Change` buttons are visible for empty and filled My Tools slots. Their existing click handlers and `/dashboard/all-tools?slot=N` navigation are unchanged.
 - Approved original theme footer artwork is reused as a responsive decorative image slice; no new image was generated.
 - The late unlayered decorative `/rumination-assets/dashboard-card.css` link is isolated into `aneira-legacy` on authenticated documents.
+
+## Retired legacy global root painting while preserving locked-goals artwork
+- `achievement_center_ui/viewport-fit.css`: replaced exact `html:has(body:is(.ac-engine...))` obsolete fixed Burgundy `background:#3D071B!important` with approved active-theme `background:var(--an-edge)`. Geometry and approved interactive goals styling unchanged.
+- `achievement_center_ui/locked-goals.css`: replaced root `html.ac-locked-goals-page` and `body.ac-locked-goals` hardcoded `background:#3D071B!important` with `background:var(--an-edge)`; retained approved image geometry, all goal data / controls / state and art surfaces.

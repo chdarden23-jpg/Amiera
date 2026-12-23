@@ -79,3 +79,14 @@ def test_four_change_controls_visible_before_and_after_shortcut_load():
     js=__import__('pathlib').Path('static/member-home/owner-home/home.js').read_text()
     assert "edit.hidden=false" in js
     assert ".addEventListener('click',()=>open(i))" in js
+
+
+def test_achievement_global_canvas_uses_active_theme_not_obsolete_burgundy():
+    from pathlib import Path
+    wide=Path("achievement_center_ui/viewport-fit.css").read_text()
+    goals=Path("achievement_center_ui/locked-goals.css").read_text()
+    assert "overflow:hidden;background:#3D071B!important" not in wide
+    assert "overflow:hidden;background:var(--an-edge)" in wide
+    assert "html.ac-locked-goals-page{background:var(--an-edge);" in goals
+    assert "body.ac-locked-goals{background:var(--an-edge);" in goals
+    assert "my-current-goals-edge.png" in goals
