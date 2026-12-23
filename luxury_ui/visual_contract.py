@@ -19,7 +19,7 @@ def check_visual_contract(page, theme):
       };
       if(mode==='specialized'){
         const tonal=getComputedStyle(root).getPropertyValue('--an-forest').trim().toLowerCase();
-        const expected={amethyst:'#35134e',botanical:'#173d32',charcoal:'#38383e'};
+        const expected={amethyst:'#35134e',botanical:'#17412e',charcoal:'#31303b'};
         checks.push({kind:'selected-specialized-theme',value:root.dataset.aneiraTheme,pass:root.dataset.aneiraTheme===theme});
         checks.push({kind:'specialized-theme-foreground',value:tonal,pass:tonal===expected[theme]});
         const artwork=document.querySelector('#gh-approved-home .gh-art img,#dv-approved-mobile .dv-x-art img');
