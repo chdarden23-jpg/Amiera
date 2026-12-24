@@ -824,36 +824,36 @@ def install_breathing_luxury(root: Path) -> None:
             "I am free to soften my shoulders and unclench my jaw.",
             "I am returning to myself with every comfortable breath.",
         ],
-        'tenderness': [
-            'Holding my heart',
-            'Present here',
-            'Softening the ache',
-            'I meet myself kindly',
-            'Room to feel',
-            'Wave after wave',
-            'Allowed to go slow',
-            'Warm and steady',
-            'I can take my time',
-            'Caring for myself',
-            'Quiet shelter',
-            'One soft exhale',
+        "tenderness": [
+            "I am holding my heart with care.",
+            "I am present here.",
+            "I am softening around the ache.",
+            "I am kind to myself.",
+            "I am making room to feel.",
+            "I am here, wave after wave.",
+            "I am allowed to go slowly.",
+            "I am warm and steady.",
+            "I am taking my time.",
+            "I am caring for myself.",
+            "I am creating quiet shelter.",
+            "I am here for one soft exhale.",
         ],
-        'clarity': [
-            'Clear and centered',
-            'Anchored here',
-            'Letting noise fade',
-            'Steady rhythm',
-            'Calm focus',
-            'Moving with grace',
-            'Gathering calm',
-            'Balanced and still',
-            'Releasing urgency',
-            'Present and whole',
-            'Grounded center',
-            'Ready when I am',
+        "clarity": [
+            "I am clear and centered.",
+            "I am anchored here.",
+            "I am letting the noise fade.",
+            "I am finding a steady rhythm.",
+            "I am focused and calm.",
+            "I am moving with grace.",
+            "I am gathering calm.",
+            "I am balanced and still.",
+            "I am releasing urgency.",
+            "I am present and whole.",
+            "I am grounded and centered.",
+            "I am ready in my own time.",
         ],
     }
-    # Tenderness and Quiet Clarity restore the existing deck phrases in order.
+    # Keep each deck’s original themes and order; every line is a complete I am statement.
     from hashlib import sha256
     from shutil import copyfile
     import json
@@ -872,6 +872,10 @@ def install_breathing_luxury(root: Path) -> None:
     narrator_js = (narration_dir / "player.js").read_text(encoding="utf-8")
     # The selector, session display, and narration share one ordered catalog.
     affirmation_js = "const ANEIRA_BREATH_AFFIRMATIONS=" + json.dumps(affirmation_lines,ensure_ascii=False) + ";"
+    # Version prerecorded audio separately so a cached old line cannot be
+    # played over the new wording. The timing clock and clip order are unchanged.
+    versions = {key: record["sha256"][:16] for key,record in manifest.items()}
+    affirmation_js += "const ANEIRA_BREATH_RECORDING_VERSIONS=" + json.dumps(versions) + ";"
     old_words = (
         "function words(key){const e=$('bbAffirmationLine');"
         "if(!s.prefs.affirmations_enabled){e.classList.add('is-hidden');return;}"
@@ -888,7 +892,7 @@ def install_breathing_luxury(root: Path) -> None:
  return {clip:deck+'-'+(i+1),text:lines[i]};
 }
 function affirmationClip(id,index){return affirmationLine(id,index).clip;}
-const bbNarrator=createAffirmationNarrator(audio,notice,()=>s.status==='running',affirmationClip);
+const bbNarrator=createAffirmationNarrator(audio,notice,()=>s.status==='running',affirmationClip,ANEIRA_BREATH_RECORDING_VERSIONS);
 const spokenControl=$('bbSpokenBtn');
 function warmAffirmation(deck,index){
  void bbNarrator.prepare(deck,index).catch(()=>{});
@@ -1258,6 +1262,48 @@ function words(key){
  }
  body.breathing-hub .bb-checkin-card{grid-area:checkin}
  body.breathing-hub .bb-notice{grid-area:notice}
+}
+"""
+    css += r"""
+/* Compact phone controls. Keep existing art and center-stage behavior. */
+body.breathing-hub .bb-topbar .bb-nav-link {
+  display:inline-flex!important;align-items:center;min-height:44px!important;
+  min-width:44px!important;width:max-content;max-width:100%;white-space:normal;
+}
+@media (max-width:699px) and (orientation:portrait) and (min-height:741px) {
+  body.breathing-hub .bb-topbar {padding-top:max(8px,env(safe-area-inset-top,0px))!important}
+  body.breathing-hub .bb-lotus-stage {
+    height:clamp(282px,calc(47svh - 15px - max(0px,env(safe-area-inset-top,0px) - 8px)),480px)!important;
+  }
+}
+@media (max-width:699px) and (orientation:portrait) and (max-height:740px) {
+  body.breathing-hub .bb-topbar {padding-block:max(2px,env(safe-area-inset-top,0px)) 2px!important}
+  body.breathing-hub .bb-shell {
+    --bb-compact-stage:clamp(128px,calc(100svh - 425px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),282px);
+    padding-bottom:max(4px,env(safe-area-inset-bottom,0px))!important;
+  }
+  body.breathing-hub .bb-lotus-stage {height:var(--bb-compact-stage)!important;margin-bottom:3px!important}
+  body.breathing-hub .bb-home-lotus .lotus-breath-sphere {width:min(72vw,calc(var(--bb-compact-stage)*.84),325px)!important}
+  body.breathing-hub .bb-home-lotus--moonlight .bb-moon-disc {width:min(64vw,calc(var(--bb-compact-stage)*.81),330px)!important}
+  body.breathing-hub .bb-cta-row {gap:4px!important;padding-inline:6px!important;margin-block:0 4px!important}
+  body.breathing-hub .bb-cta-row>button {
+    flex:1 1 0!important;min-width:0!important;min-height:44px!important;
+    white-space:normal!important;text-align:center;line-height:1.1!important;padding:4px!important;
+  }
+  body.breathing-hub .bb-dock {margin-top:2px!important;padding-top:4px!important}
+  body.breathing-hub .bb-progress-track {margin-bottom:3px!important}
+}
+"""
+    css += r"""
+@media(max-width:899px) and (max-height:500px) and (orientation:landscape) {
+ body.breathing-hub .bb-topbar {
+   padding:max(5px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px))
+      5px max(10px,env(safe-area-inset-left,0px))!important;
+ }
+ body.breathing-hub .bb-shell {
+   min-height:calc(100svh - 54px - max(0px,env(safe-area-inset-top,0px) - 5px))!important;
+   padding-inline:max(9px,env(safe-area-inset-left,0px)) max(9px,env(safe-area-inset-right,0px))!important;
+ }
 }
 """
     asset_token=sha256((js+css).encode("utf-8")).hexdigest()[:12]

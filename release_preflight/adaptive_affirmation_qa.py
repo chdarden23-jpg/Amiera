@@ -133,11 +133,20 @@ def run():
                             page=ctx.new_page();errors=[]
                             page.on("pageerror",lambda err:errors.append(str(err)))
                             page.goto(url+"/affirmations",wait_until="domcontentloaded")
-                            page.wait_for_selector("#am-machine")
-                            assert page.locator(".am-card").count()==3
-                            btn=page.locator(".am-tools-open")
-                            btn.click()
+                            page.wait_for_selector("#am-v2")
+                            assert page.locator("#am-machine").count()==0
+                            assert page.locator(".am-v2-tools-open,.am-v2-crest").count()==0
+                            assert not page.locator("#am-tools").evaluate("(e)=>e.open")
+                            # Use the already validated synthetic deck to exercise the actual five-stage UI.
+                            page.route("**/api/private-dashboard/affirmation-unified",lambda route:route.fulfill(json=made.json()) if route.request.method=="POST" else route.continue_())
+                            page.wait_for_function("window.AneiraAffirmationMachine?.catalog()")
+                            page.locator(".am-v2-next").click()
+                            page.locator(".am-v2-next").click()
+                            page.locator(".am-v2-next").click()
+                            page.wait_for_selector('#am-v2[data-state="5"]')
+                            page.locator(".am-v2-card").first.click()
                             page.locator("#am-tools[open]").wait_for()
+                            assert not page.locator("#affirmation-form").is_visible()
                             page.locator("#adaptive-workspace").wait_for(state="attached")
                             assert page.locator("#ap-tab-atelier").count()==1
                             for theme in ("botanical","royal-amethyst"):

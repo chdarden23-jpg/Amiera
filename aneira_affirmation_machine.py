@@ -136,88 +136,10 @@ def prepare_graphics(target):
         save(tile,f"card-{i}")
 
 def install_affirmation_machine(root, app=None, verify_live=None):
-    root=Path(root)
-    content=root/"static"/"affirmation-machine"
-    prepare_graphics(content)
-    css=(UI/"machine.css").read_text(encoding="utf-8")
-    positions={
-        ".am-question-art":QUESTION_WINDOW,".am-chamber":CHAMBER_WINDOW,".am-home":(76,341,238,386),
-        ".am-account":(470,341,638,386),".am-tools-open":(214,1179,505,1239),
-        ".am-input":(115,942,596,989),
-        ".am-next":(110,1007,600,1098),".am-first-dot":(241,528,283,570),".am-second-dot":(334,528,376,570),
-    }
-    for i,rect in enumerate(HITS,1):
-        positions[f'.am-choice:nth-child({i})']=rect
-    for i,(rect,_,_) in enumerate(CARD_LAYOUTS,1):
-        positions[f'.am-card[data-number="{i}"]']=rect
-    css+="\n"+"\n".join(f'{selector}{{{css_rect(rect)}}}' for selector,rect in positions.items())
-    for i,((x,y,r,b),_,(l,t,rr,bb)) in enumerate(CARD_LAYOUTS,1):
-        css+=f'\n.am-print-card[data-number="{i}"] p{{left:{(l-x)/(r-x)*100:.3f}%;right:{(r-rr)/(r-x)*100:.3f}%;top:{(t-y)/(b-y)*100:.3f}%;bottom:{(b-bb)/(b-y)*100:.3f}%}}'
-    (content/"machine.css").write_text(css,encoding="utf-8")
-    copyfile(UI/"machine.js",content/"machine.js")
-    html=root/"dashboard"/"affirmation_calibrator.html"
-    legacy=html.read_text(encoding="utf-8")
-    if legacy.count('<body class="unified-body">')!=1 or legacy.count("</body>")!=1:
-        raise RuntimeError("Affirmation tools layout contract changed")
-    version=sha256(css.encode("utf-8")+(UI/"machine.js").read_bytes()).hexdigest()[:12]
-    legacy=legacy.replace("</head>",f'<link rel="stylesheet" href="/static/affirmation-machine/machine.css?v={version}"><script defer src="/static/affirmation-machine/machine.js?v={version}"></script></head>',1)
-    legacy=legacy.replace('<body class="unified-body">','<body class="unified-body am-body">'+(UI/"machine.html").read_text(encoding="utf-8")+'<dialog id="am-tools" aria-label="Affirmations and Vault tools"><button class="am-close" id="am-tools-close" type="button">Close</button>',1)
-    print_root='<div id="print-root" aria-hidden="true"></div>'
-    if legacy.count(print_root)!=1:
-        raise RuntimeError("Affirmation artwork print contract changed")
-    legacy=legacy.replace(print_root,"",1).replace("</body>","</dialog>"+print_root+"</body>",1)
-    def activate():
-        pending=html.with_suffix(".new")
-        pending.write_text(legacy,encoding="utf-8")
-        pending.replace(html)
-        (content/"release-ready.json").write_text('{"active":true}', encoding="utf-8")
+    """Install only the current five approved PNGs from the repository.
 
-    if os.environ.get("RENDER_SERVICE_ID")!="srv-db5j8najnfac73amo9i0":
-        activate()
-        return
-    if app is None or verify_live is None:
-        raise RuntimeError("Affirmation Machine release is missing its provider gate")
-
-    # This existing service has a persistent disk. Leave its old interface
-    # active while verifying the actual configured provider; do not gate app
-    # startup or touch any member account or affirmation records.
-    fingerprint=sha256(
-        Path(__file__).read_bytes()+Path(__file__).with_name("aneira_unified_affirmations.py").read_bytes()+
-        b"".join((UI/name).read_bytes() for name in ("machine.html","machine.js","machine.css"))
-    ).hexdigest()
-    receipt=RECEIPT_DIR/(".aneira-affirmation-machine-"+fingerprint)
-    if receipt.is_file():
-        activate()
-        return
-
-    def preflight():
-        log=logging.getLogger("aneira.affirmation_machine")
-        for attempt in range(3):
-            try:
-                cards=verify_live({"feelings":["Anxious"],"needs":["Clarity"],"desired":["In Control"],
-                             "feeling_text":"Everything feels urgent.",
-                             "need_text":"I need a clear order of priorities.",
-                             "desired_text":"I want to feel steady and capable of choosing my next step."},[],None)
-                if [c.get("type") for c in cards] != ["reality","mantra","standard"] or any(not c.get("text") for c in cards):
-                    raise ValueError("The live provider did not produce three validated cards")
-            except Exception as exc:
-                status=getattr(exc,"status_code",None)
-                if attempt==2 or status not in (502,503):
-                    log.error("Affirmation Machine release gate failed, existing interface unchanged (%s, status %s)",type(exc).__name__,status)
-                    return
-                log.info("Affirmation Machine live check retry after status %s",status)
-                from time import sleep
-                sleep(4 if attempt==0 else 10)
-            else:
-                break
-        activate()
-        try:
-            receipt.write_text("Existing provider returned three validated cards. No member data.\n",encoding="utf-8")
-        except OSError:
-            log.warning("Affirmation Machine gate receipt could not persist; recheck on restart.")
-        log.info("Affirmation Machine release gate passed with the live provider.")
-
-    def launch_preflight():
-        Thread(target=preflight,name="affirmation-machine-release-gate",daemon=True).start()
-
-    app.router.add_event_handler("startup",launch_preflight)
+    The dashboard and static mount are in the separately extracted runtime.
+    Historical artwork helpers above are archival and never invoked here.
+    """
+    from aneira_affirmation_graphical_v2 import install_affirmation_machine_v2
+    return install_affirmation_machine_v2(root, app, verify_live, source_root=ROOT)

@@ -1,0 +1,63 @@
+@media screen and (max-width:650px) and (orientation:portrait){
+ html.dt-phone body{min-height:100dvh}
+ html.dt-phone .top{gap:5px;padding:calc(env(safe-area-inset-top,0px) + 2px) 10px 2px}
+ html.dt-phone .top a{min-height:44px;display:inline-flex;align-items:center;line-height:1.15}
+ html.dt-phone #root{padding:4px 9px}
+ html.dt-phone #root>.panel{padding:7px 9px;margin:0}
+ html.dt-phone #root .headline{font-size:clamp(1.35rem,5.7vw,1.85rem);line-height:1.07;margin:4px 0}
+ html.dt-phone #root :is(.lead,.sub){font-size:.8125rem;line-height:1.2;margin:3px 0}
+ html.dt-phone #root .kicker{font-size:.6875rem;line-height:1.12;letter-spacing:.06em}
+ html.dt-phone #root .entry-grid{display:grid;grid-template-columns:1fr;gap:4px;margin:0}
+ html.dt-phone #root .entry-grid h2{font-size:1.05rem;line-height:1.13;margin:4px 0}
+ html.dt-phone #root .entry-grid :is(.choose,.selectline){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:2px 0}
+ html.dt-phone #root .entry-grid :is(.tile,.pill){min-height:44px;padding:3px 5px;border-radius:8px;font-size:.8125rem;line-height:1.16}
+ html.dt-phone #root .entry-grid .tile strong{font-size:.8125rem;line-height:1.16}
+ html.dt-phone #root :is(.dt-pager,.dt-topics){display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:5px 0}
+ html.dt-phone #root :is(.dt-step-title,.dt-count){grid-column:1/-1;font-size:.75rem;line-height:1.15}
+ html.dt-phone #root :is(.dt-pager,.dt-topics,.controls) button{min-height:44px;padding:3px 6px;font-size:.8125rem;line-height:1.15}
+ html.dt-phone #root .entry-grid .controls{margin:4px 0;gap:4px}
+ html.dt-phone footer{padding:4px 0 calc(env(safe-area-inset-bottom,0px) + 4px);font-size:.75rem}
+ html.dt-phone #root .dt-hidden{display:none!important}
+}
+@media screen and (max-width:650px) and (orientation:portrait){
+ html.dt-phone body>main#root{width:100%;max-width:none;margin:0;padding:4px 8px}
+ html.dt-phone body>main#root>.panel{width:100%;margin:0}
+ html.dt-phone body>footer{margin:3px 0 0}
+}
+
+@media screen and (max-width:650px) and (orientation:portrait){
+ html.dt-phone #root .topic-expander{padding:5px;margin:4px 0;border-radius:12px}
+ html.dt-phone #root .topic-expander summary{padding:3px;min-height:44px;display:flex;align-items:center}
+ html.dt-phone #root .topic-expander p{margin:2px 0}
+ html.dt-phone #root .entry-grid>section{padding:0;margin:0}
+ html.dt-phone #root :is(.result,.reading,.experience-body,.intensity-card){padding:6px 8px;margin:5px 0}
+ html.dt-phone #root :is(h2,h3){font-size:1.05rem;line-height:1.15;margin:4px 0}
+ html.dt-phone #root :is(.result,.reading,.experience-body,.activity-gallery,.choose) :is(p,small,span){
+  font-size:.8125rem;line-height:1.2;
+ }
+ html.dt-phone #root :is(.result,.reading,.reflections) p{margin:4px 0}
+ html.dt-phone #root :is(.choose,.activity-gallery,.activity-choices){display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:5px 0}
+ html.dt-phone #root :is(.option,.experience-tile,.activity-choice){
+  min-height:44px;padding:5px 8px;line-height:1.2;border-radius:10px;
+ }
+ html.dt-phone #root :is(.option,.experience-tile) strong{font-size:.9375rem;line-height:1.15}
+ html.dt-phone #root .controls{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:4px;margin:4px 0;
+ }
+ html.dt-phone #root .controls button{min-height:44px}
+ html.dt-phone #root :is(.responsive-reflection,.quiet-space,.possibility-track,.dual-path,.thought-track,.ten-stage,.breath-stage){
+  min-height:0;padding:6px;margin:5px 0;
+ }
+ html.dt-phone #root .possibility-orbit{height:auto;min-height:70px}
+ html.dt-phone #root .breath-orb{width:72px;height:72px}
+ html.dt-phone #root :is(.breath-dials,.breath-controls){gap:4px;margin:4px 0}
+ html.dt-phone #root textarea{min-height:72px}
+ html.dt-phone #root .dt-stage-pager{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0}
+ html.dt-phone #root .dt-stage-pager button{min-height:44px;padding:3px 6px;font-size:.8125rem;line-height:1.15}
+}
+@media screen and (max-width:360px) and (max-height:630px) and (orientation:portrait){
+ html.dt-phone #root .panel:has(.topic-expander[open]:not([hidden]))>.lead{margin:2px 0;font-size:.75rem}
+ html.dt-phone #root .panel:has(.topic-expander[open]:not([hidden]))>.headline{font-size:1.2rem;line-height:1.05}
+ html.dt-phone #root .panel:has(.topic-expander[open]:not([hidden])) .topic-expander .sub{font-size:.75rem}
+ html.dt-phone #root .panel:has(.topic-expander[open]:not([hidden])) .topic-expander summary{font-size:.875rem}
+}

@@ -55,6 +55,50 @@
   by("master-match-slot").append(match);
   match.setAttribute("aria-label","Consider my latest Daily Check-In");
   topic.removeAttribute("aria-describedby");
+  let setDVJournalPane = () => {};
+  if (new URLSearchParams(location.search).get("via") === "dv-hub") {
+    body.dataset.dvJournal = "";
+    const bar = document.createElement("nav");
+    bar.className = "dv-journal-panes";
+    bar.setAttribute("aria-label","Guided Journaling sections");
+    const setup = document.createElement("button"), write = document.createElement("button");
+    const exit = document.createElement("a");
+    setup.type=write.type="button";
+    setup.textContent="Questions"; write.textContent="Write";
+    exit.textContent="Quick Exit"; exit.href="https://www.google.com/"; exit.rel="noreferrer";
+    exit.title="Leave this website. This does not clear browser history.";
+    bar.append(setup,write,exit);
+    prompted.querySelector(".sm-guided-top").after(bar);
+    setDVJournalPane=(pane)=>{
+      prompted.dataset.dvJournalPane=pane;
+      setup.setAttribute("aria-pressed",String(pane==="questions"));
+      write.setAttribute("aria-pressed",String(pane==="write"));
+    };
+    setup.addEventListener("click",()=>setDVJournalPane("questions"));
+    write.addEventListener("click",()=>setDVJournalPane("write"));
+    const top=prompted.querySelector(".sm-guided-top");
+    const fields=document.createElement("section");
+    fields.className="dv-journal-fields";
+    fields.setAttribute("aria-label","Choose a topic and prompt");
+    const label=(text,to)=>{
+      const node=document.createElement("label");node.textContent=text;node.htmlFor=to;return node;
+    };
+    by("master-topic-slot").prepend(label("Choose a Topic","topic"));
+    const promptWrap=document.createElement("div");
+    promptWrap.append(label("Choose a Prompt","master-prompt-select"),options);
+    fields.append(by("master-topic-slot"),promptWrap,by("master-match-slot"),top.querySelector(".sm-different"));
+    top.append(fields);
+    setDVJournalPane("questions");
+  }
+  const historyClose=by("sm-history-close");
+  historyClose?.addEventListener("click",()=>{
+    by("history-panel").hidden=true;
+    const nativeToggle=by("history-toggle");
+    nativeToggle.setAttribute("aria-expanded","false");
+    const back=body.dataset.sessionsMaster==="hub" ? nativeToggle :
+      document.querySelector("#master-free [data-sm-action='history']");
+    (back || document.querySelector("nav.aneira-return-nav a"))?.focus();
+  });
   const notice=by("notice");
   let activeMode = "hub", shownId=null, shownPrompt="";
   function syncPrompt(s, prefer="") {
@@ -112,6 +156,7 @@
     buttons.filter(b=>["different","choose","prompt-save"].includes(b.dataset.smAction)).forEach(b=>b.disabled=!!s.completed);
   }
   function freshGuided() {
+    setDVJournalPane("questions");
     current=null;
     activeMode="guided";body.dataset.sessionsMaster="guided";
     by("setup").hidden=true;by("session").hidden=false;
@@ -192,10 +237,22 @@
     if(control.dataset.mode==="guided")freshGuided();
     else run(()=>startPrompt("gratitude"));
   },true);
+  function canLeavePromptDraft() {
+    return activeMode==="hub" || activeMode==="freestyle" || !entry.value.trim() ||
+      entry.readOnly || confirm("Leave this unsaved draft?");
+  }
+  // The shared return links must keep the same draft protection as the
+  // original Sessions Hub button. Quick Exit is not part of this landmark.
+  document.querySelector("body > nav.aneira-return-nav")?.addEventListener("click",e=>{
+    const link=e.target.closest("a[href]");
+    if(!link || e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey ||
+      e.shiftKey || e.altKey || (link.target && link.target!=="_self"))return;
+    if(!canLeavePromptDraft())e.preventDefault();
+  });
   by("session").addEventListener("click",e=>{
     const button=e.target.closest("[data-sm-action]");if(!button||busy)return;
     const action=button.dataset.smAction;
-    if((action==="hub"||action==="prompt-new")&&activeMode!=="freestyle"&&entry.value.trim()&&!entry.readOnly&&!confirm("Leave this unsaved draft?"))return;
+    if((action==="hub"||action==="prompt-new")&&!canLeavePromptDraft())return;
     if(action==="hub"){showModeChoices();return}
     if(action==="history"){showHistoryPanel();return}
     if(action==="settings"){settings.open=!settings.open;button.setAttribute("aria-expanded",String(settings.open));return}

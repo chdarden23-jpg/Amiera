@@ -1,0 +1,31 @@
+name: ANEIRA Five Approved Screens — Actual Chromium
+on:
+  push:
+    branches: ["feature/aneira-approved-five-graphics-integration-20261220"]
+  pull_request:
+    paths:
+      - "aneira_affirmation_machine.py"
+      - "aneira_affirmation_graphical_v2.py"
+      - "affirmation_machine_ui/approved_v2.*"
+permissions: {contents: read}
+jobs:
+  six-viewports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install production and real-browser dependencies
+        run: python -m pip install -r requirements.txt playwright
+      - name: Install browser
+        run: python -m playwright install chromium
+      - name: Verify all five screens, controls, original engine bridge and scroll
+        run: python -m release_preflight.approved_five_graphics_browser_qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aneira-five-approved-screens-actual-browser
+          path: qa-artifacts/five-graphics/
+          retention-days: 21
+          if-no-files-found: warn

@@ -92,3 +92,26 @@ html.ss-no-scroll,html.ss-no-scroll body{overflow:hidden!important;overscroll-be
  .ss-sheet[data-panel=library] .ss-sheet-body:has(.ss-collections){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-areas:'kicker label' 'search collections' 'last collections' 'actions collections' 'browse collections';grid-template-rows:auto auto auto auto auto;align-content:start;column-gap:12px;row-gap:4px}
  .ss-library-kicker{grid-area:kicker;margin:0}.ss-sheet-body:has(.ss-collections)>.ss-search{grid-area:search;margin:0}.ss-last{grid-area:last;min-height:85px;grid-template-columns:minmax(0,27%) minmax(0,1fr);gap:7px}.ss-last>img{min-height:85px;max-height:94px}.ss-last>div{padding:5px 5px 5px 0}.ss-last strong{font-size:15px}.ss-last .ss-gold{font-size:11px;padding:5px 7px}.ss-library-actions{grid-area:actions;margin:0;gap:5px}.ss-library-action{padding:5px 8px;font-size:13px}.ss-library-action small{font-size:11px}.ss-library-label{grid-area:label;margin:0}.ss-collections{grid-area:collections;align-self:start;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.ss-collection{min-height:102px}.ss-collection span{padding:5px 7px}.ss-collection strong{font-size:13px}.ss-collection small{font-size:11px}.ss-browse-all{grid-area:browse;margin:0;font-size:12px;padding:4px}
 }
+
+/* Inset padding and direct return links; do not repaint any scene or OLED. */
+.ss-header-actions,.ss-sheet-returns {display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}
+.ss-header-actions {justify-content:flex-end}
+.ss-sheet-head {flex-wrap:wrap}
+.ss-return-link {
+ display:inline-flex;align-items:center;min-height:44px;min-width:44px;
+ color:var(--ss-ivory);font-size:.78rem;line-height:1.1;text-decoration:none;
+}
+.ss-return-link:focus-visible {outline:2px solid var(--ss-lightgold);outline-offset:1px}
+@media(max-width:699px) {
+ .ss-sheet[data-panel=library] {
+  padding-top:max(10px,env(safe-area-inset-top,0px));
+  background:
+   var(--an-safe-fill,linear-gradient(#120a20,#120a20)) top/100% env(safe-area-inset-top,0px) no-repeat,
+   var(--an-safe-fill,linear-gradient(#120a20,#120a20)) bottom/100% env(safe-area-inset-bottom,0px) no-repeat,
+   var(--an-brand,#120a20);
+ }
+}
+@media(max-height:500px) and (orientation:landscape) {
+ .ss-chrome {padding-top:max(5px,env(safe-area-inset-top,0px));}
+ .ss-sheet {padding-top:max(7px,env(safe-area-inset-top,0px));}
+}

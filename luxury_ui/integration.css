@@ -136,30 +136,11 @@ html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal){
   left:83.3%;width:16.7%;top:0;height:97%;
  }
 }
-/* Final luxury finish — owner directive 2026-12-20.
-   One light geometry for both themes; intentional high-contrast shine rather
-   than a flat base color. No new layout dimensions or motion. */
-html[data-aneira-theme=botanical],.an-theme-preview[data-theme=botanical]{
- --an-brand:radial-gradient(ellipse at 13% -8%,#6CBBA35C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#237F6259,transparent 65%),linear-gradient(145deg,#102D27 0%,#173D32 30%,#214F43 48%,#102D27 74%,#34594A 100%);
- --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#78BCA952,transparent 58%),radial-gradient(ellipse at 92% 110%,#00665E94,transparent 59%),linear-gradient(156deg,#34594A 0%,#173D32 32%,#102D27 66%,#173D32 89%,#34594A 100%);
- --an-cta:linear-gradient(172deg,#B8D7C720 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#4D968722,transparent 56%),linear-gradient(162deg,#116C63 0%,#00665E 35%,#004641 72%,#00665E 100%);
- --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#B8D7C77A,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#E8F0EB 100%);
- --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#E8F0EB 100%);
- --an-depth-color:#102D27;
-}
-html[data-aneira-theme=amethyst],.an-theme-preview[data-theme=amethyst]{
- --an-brand:radial-gradient(ellipse at 13% -8%,#B477DF5C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#7837A959,transparent 65%),linear-gradient(145deg,#210B35 0%,#35134E 30%,#512270 48%,#210B35 74%,#63278A 100%);
- --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#B477DF52,transparent 58%),radial-gradient(ellipse at 92% 110%,#60238894,transparent 59%),linear-gradient(156deg,#63278A 0%,#35134E 32%,#210B35 66%,#35134E 89%,#63278A 100%);
- --an-cta:linear-gradient(172deg,#DEC0F420 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#9851C622,transparent 56%),linear-gradient(162deg,#74309D 0%,#602388 35%,#40145D 72%,#602388 100%);
- --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#DEC0F457,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#F0E8F2 100%);
- --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#F0E8F2 100%);
- --an-depth-color:#210B35;
-}
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]),.an-theme-preview{
- --an-metal:linear-gradient(128deg,#825723 0%,#C5A059 10%,#FFF0C4 20%,#F3D89F 25%,#A77D42 39%,#D9C5A1 51%,#FFF0C4 57%,#B78A47 73%,#E8CC92 86%,#8D612D 100%);
- --an-dark-shadow:inset 0 1px 0 #FFF0C477,inset 0 -2px 2px #0004,inset 1px 0 #FFF0C41A,0 3px 5px #0003,0 9px 18px #0003;
- --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C440,0 3px 6px #00000012,0 8px 16px #00000012;
- --an-native-header:var(--an-gold-wave),linear-gradient(177deg,#FFF0C42B 0%,transparent 47%,#0002 100%),var(--an-header-surface);
+/* All palette, surface and shadow tokens are authoritative in master.css.
+   These are chrome composition aliases, not an independent theme. */
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]),
+.an-theme-preview:is([data-theme=botanical],[data-theme=amethyst]){
+ --an-native-header:var(--an-gold-wave),linear-gradient(177deg,#FFF4D22B 0%,transparent 47%,#0002 100%),var(--an-header-surface);
  --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
 }
 /* Public marketing page. Keep the original breathing artwork and its
@@ -580,73 +561,42 @@ html[data-aneira-surface=landing] :is(.features,.pricing,.plans,.membership,.mem
 html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){background:var(--an-sales-jewel) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;box-shadow:inset 0 1px 2px #fff0c480,0 5px 15px #10251f55!important}
 html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;color:var(--an-forest)!important;box-shadow:inset 0 1px 2px #fff9e9,0 4px 14px #10251f55!important}
 
-/* Owner's final homepage correction: one live layout; no replaced controls,
-   hidden descriptions, global zoom or overflow clipping. All visual roles
-   share the existing theme variables and the original plaque and medal. */
+/* Restore the approved champagne/ivory artwork and native theme chrome.
+   Keep the following responsive geometry intact. Scope to the member home. */
 @media screen {
  html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]):has(.mh-exact-home),
  html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home:has(.mh-exact-home){
-  background:var(--an-brand)!important;
+  margin:0!important;background:var(--an-brand)!important;background-color:var(--an-depth-color)!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{
-  background:var(--an-brand)!important;
+  background:var(--an-canvas) content-box,var(--an-brand) border-box!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
-  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
-  border:2px solid transparent!important;border-radius:clamp(8px,3cqw,18px)!important;
-  box-shadow:inset 0 1px 2px #fff0c4,inset 0 0 0 2px #ae854455,0 3px 10px #0005!important;
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation>.mh-mobile-band{
   visibility:visible!important;display:block!important;width:100%;height:auto;object-fit:contain;
-  border-radius:inherit;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation::before,
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation::after{content:none!important}
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-exact-affirmation #am-affirmation{
   color:var(--an-forest)!important;font-family:var(--an-display)!important;
  }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support),
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading){
-  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
-  border:2px solid transparent!important;border-radius:9px!important;
-  box-shadow:inset 0 1px 1px #fff0c477,0 2px 5px #0004!important;
- }
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)::before,
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)::after{
-  content:none!important;
- }
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>h2.am-master-sr{
-  position:absolute!important;inset:0!important;display:grid!important;place-items:center;
-  width:100%!important;height:100%!important;clip:auto!important;clip-path:none!important;
-  margin:0!important;color:var(--an-highlight)!important;text-shadow:0 1px 2px #0006;
-  font:600 clamp(13px,3.6cqw,24px)/1.1 var(--an-display)!important;
-  overflow:visible!important;white-space:normal!important;
- }
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>.mh-mobile-band{
-  visibility:hidden!important;
- }
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){
   background:transparent!important;
  }
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-support) [data-home-tool]::before{
-  background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;
-  border:2px solid transparent!important;border-image:none!important;border-radius:12px!important;
-  box-shadow:inset 0 1px 2px #fff8dc,inset 0 -2px 2px #94662e60,0 2px 5px #0005!important;filter:none!important;
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading){
+  border:0!important;box-shadow:none!important;
  }
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-support) [data-home-tool] .mh-mobile-copy :is(strong,span){
-  color:var(--an-forest)!important;text-shadow:none!important;
- }
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-support) [data-home-tool]::after{
-  content:none!important;
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>h2.am-master-sr{
+  font:600 clamp(13px,3.6cqw,24px)/1.1 var(--an-display)!important;color:var(--an-forest)!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool]::before{
+  border:1px solid transparent!important;border-radius:var(--an-card-radius)!important;
   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
-  border:2px solid transparent!important;border-image:none!important;border-radius:12px!important;
   box-shadow:var(--an-dark-shadow)!important;
  }
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool] .mh-mobile-copy strong{color:var(--an-highlight)!important}
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool] .mh-mobile-copy>span{color:var(--an-ivory)!important}
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy strong{font-family:var(--an-display)!important}
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy>span{font-family:var(--an-ui)!important}
 }
 @media screen and (max-width:600px) and (orientation:portrait){
  html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-exact-home){
@@ -735,5 +685,131 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-daily{
   grid-template-rows:minmax(min-content,1fr) minmax(min-content,.8fr);
+ }
+}
+
+/* Global account-matched perimeter. Paint only the page background and
+   padding that these layouts already reserve; never cover live controls,
+   expand the viewport, or repaint a protected hub or a scene canvas. */
+@media screen and (forced-colors:none) {
+ html[data-aneira-mode]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]){
+  --an-safe-fill:linear-gradient(var(--an-depth-color),var(--an-depth-color));
+  --an-safe-top:env(safe-area-inset-top,0px);
+  --an-safe-bottom:env(safe-area-inset-bottom,0px);
+  --an-safe-left:env(safe-area-inset-left,0px);
+  --an-safe-right:env(safe-area-inset-right,0px);
+  /* Transparent document gutters and overscroll, underneath the existing images. */
+  background-color:var(--an-depth-color)!important;
+ }
+ html[data-aneira-luxury=account]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body{
+  /* My Account already reserves these insets on its centered content. */
+  background:
+   var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,
+   var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,
+   var(--an-safe-fill) left/var(--an-safe-left) 100% no-repeat,
+   var(--an-safe-fill) right/var(--an-safe-right) 100% no-repeat,
+   var(--an-canvas)!important;
+  background-color:var(--an-depth-color)!important;
+ }
+ @media (max-width:600px) and (orientation:portrait){
+  html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home{
+   /* The approved content plane is unchanged; only its outer inset fill changes. */
+   background:var(--an-canvas) content-box,var(--an-depth-color) border-box!important;
+   background-clip:content-box,content-box,content-box,border-box!important;
+  }
+ }
+ @media (max-width:649px) and (orientation:portrait){
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.ac-home-v2 .achievement-shell{
+   background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,var(--an-canvas)!important;
+  }
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.ac-home-v2 #home.ac-v2{
+   background:var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,var(--an-canvas)!important;
+  }
+ }
+ @media (max-width:600px){
+  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.aneira-routines-luxe .aneira-routine-dashboard{
+   background-image:var(--an-safe-fill)!important;
+   background-position:center bottom!important;
+   background-size:100% var(--an-safe-bottom)!important;
+   background-repeat:no-repeat!important;
+  }
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.breathing-hub{
+  /* Tall phones can leave the document padding below the breathing shell. */
+  background:
+   var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,
+   radial-gradient(ellipse 74% 66% at 49% 38%,#48194d 0%,#310f3d 52%,#1d092b 100%)!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.breathing-hub .bb-shell{
+  /* The bottom reserved padding is outside the artwork and sound controls. */
+  background-image:var(--an-safe-fill)!important;
+  background-position:center bottom!important;
+  background-size:100% var(--an-safe-bottom)!important;
+  background-repeat:no-repeat!important;
+ }
+}
+
+/* Preserve the approved artwork and report flow; paint only the actual
+   physical safe areas on these member surfaces. */
+@media screen and (max-width:649px) and (orientation:portrait) and (forced-colors:none) {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-dc-appearance] body {
+  background:var(--an-safe-fill) top/100% var(--dc-safe-top) no-repeat,
+    var(--an-safe-fill) bottom/100% var(--dc-safe-bottom) no-repeat,
+    linear-gradient(var(--dc-bg-top),var(--dc-bg-bottom))!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-dc-appearance] :is(.dc-pad-top,.dc-pad-bottom){
+  position:relative;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-dc-appearance] :is(.dc-pad-top,.dc-pad-bottom)::after{
+  content:"";position:absolute;inset-inline:0;background:var(--an-depth-color);pointer-events:none;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-dc-appearance] .dc-pad-top::after{
+  top:0;height:var(--dc-safe-top);
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-dc-appearance] .dc-pad-bottom::after{
+  bottom:0;height:var(--dc-safe-bottom);
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe::before,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe::after {
+  content:"";display:block;background:var(--an-depth-color);pointer-events:none;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe::before{
+  height:var(--an-safe-top);
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe::after{
+  height:var(--an-safe-bottom);
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) body.aneira-routines-luxe .aneira-routine-dashboard {
+  background-image:var(--an-safe-fill),var(--an-safe-fill)!important;
+  background-position:center top,center bottom!important;
+  background-size:100% var(--an-safe-top),100% var(--an-safe-bottom)!important;
+  background-repeat:no-repeat!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-engine:not(.ac-home-v2):not(.ac-locked-goals) {
+  background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,
+    var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,var(--an-canvas)!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-locked-goals {
+  background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,var(--an-brand)!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-locked-goals #destination{
+  background:var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat!important;
+ }
+}
+
+/* Keep Goal Overview a single continuous report, but scroll its content
+   within the same safe-area shell as the rest of Achievement. */
+@media screen and (max-width:649px) and (orientation:portrait) {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-engine:has(#page-content[data-machine=overview]) {
+  height:100dvh!important;overflow:hidden!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-engine .achievement-shell:has(#page-content[data-machine=overview]) {
+  height:100%!important;min-height:0!important;overflow:hidden!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-engine #destination:has(#page-content[data-machine=overview]) {
+  flex:1 1 0!important;min-height:0!important;overflow:hidden!important;
+ }
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst])[data-aneira-luxury=achievement] body.ac-engine #page-content[data-machine=overview] {
+  flex:1 1 0!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain;
  }
 }

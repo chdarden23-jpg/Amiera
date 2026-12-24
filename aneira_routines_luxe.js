@@ -11,7 +11,7 @@
   if(!toolbar||!chooser)return;
   const page=document.createElement('div');page.className='aneira-routine-dashboard';
   page.innerHTML=`
-    <header class="ar-top" aria-label="ANEIRA Daily Tools"><a class="ar-home" href="/dashboard/" aria-label="Return to Member Home">Home</a><div class="ar-header-art" role="img" aria-label="ANEIRA Daily Tools"></div></header>
+    <header class="ar-top" aria-label="ANEIRA Daily Tools"><a class="ar-home" href="/dashboard/" aria-label="Return to Member Home">Home</a><a class="ar-account" href="/my-account">My Account</a><div class="ar-header-art" role="img" aria-label="ANEIRA Daily Tools"></div></header>
     <h1 class="ar-page-title">Daily Routines / Daily Check-Off</h1>
     <section class="ar-progress ar-ornate" aria-labelledby="ar-progress-title"><div class="ar-lotus" aria-hidden="true"></div><div class="ar-progress-copy"><h2 id="ar-progress-title">Today's Progress</h2><div class="ar-progress-caption"><strong id="ar-completed">0 of 0</strong><span>steps complete</span></div><div class="ar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Today's routine steps completed"><div class="ar-fill"></div></div></div></section>
     <div class="ar-options" aria-label="Routine options">
@@ -30,30 +30,42 @@
   $('ar-list-slot').append(goalPanel,list);
   const day=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
   const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
-  let goalRows=[],refreshing=false;
+  let goalRows=[],goalCapacity={},refreshing=false;
   async function goalRequest(path,method='GET',body){const r=await fetch('/api/achievement/daily-checkoff'+path,{method,credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const data=await r.json();if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Could not load goal actions.');return data;}
   function renderGoals(){
    const opened=new Set([...goalPanel.querySelectorAll('details[open]')].map(d=>d.dataset.goal));
    goalPanel.replaceChildren();goalPanel.hidden=!goalRows.length;
    if(!goalRows.length){updateProgress();return;}
    goalPanel.append(make('h3','Goal Actions','ar-goal-heading'));
+   const budget=make('form',undefined,'ar-goal-row');
+   const label=make('label','Minutes available for goals after routines');
+   const mins=make('input');mins.type='number';mins.min='0';mins.max='1440';mins.required=true;mins.value=goalCapacity.available_minutes??'';mins.setAttribute('aria-label','Available goal minutes');
+   const save=make('button','Allocate my time');save.type='submit';
+   label.append(mins);budget.append(label,save);goalPanel.append(budget);
+   budget.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{const x=await goalRequest('/capacity','PUT',{minutes:Number(mins.value),local_date:day()});goalRows=x.goals||[];goalCapacity=x.capacity||{};renderGoals();}catch(err){message.textContent=err.message;}finally{save.disabled=false;}};
+   const optional=make('details',undefined,'ar-routine-details');optional.append(make('summary','Additional eligible work'));
+   let optionalCount=0;
    for(const group of goalRows){
     const details=make('details',undefined,'ar-routine-details');details.dataset.goal=group.goal_id;details.open=opened.has(group.goal_id)||goalRows.length===1;
     const summary=make('summary');summary.append(make('strong',group.title,'ar-routine-name'),make('small',group.actions.filter(a=>a.completed).length+' / '+group.actions.length,'ar-routine-count'));details.append(summary);
-    const steps=make('div',undefined,'ar-goal-steps');
+    const steps=make('div',undefined,'ar-goal-steps'),extra=make('div',undefined,'ar-goal-steps');
     for(const action of group.actions){
      const row=make('div',undefined,'ar-goal-row'),label=make('label',undefined,'ar-goal-check'),input=make('input');input.type='checkbox';input.checked=action.completed;input.disabled=!action.eligible;input.setAttribute('aria-label','Complete '+action.title);label.append(input,make('span',action.title));row.append(label,make('small',action.milestone+(action.estimated_minutes?' · '+action.estimated_minutes+' min':''),'ar-goal-meta'));
      const send=async(progress)=>{input.disabled=true;try{await goalRequest('/'+encodeURIComponent(action.id),'POST',{progress,local_date:day(),request_id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()});await loadGoals();}catch(e){input.checked=action.completed;input.disabled=!action.eligible;message.textContent=e.message;}};
      input.onchange=()=>send(100);
      if(action.eligible){const partial=make('select');partial.setAttribute('aria-label','Progress for '+action.title);for(const p of [0,25,50,75,100].filter(p=>p>=action.progress)){const option=make('option',p+'%');option.value=String(p);partial.append(option);}if(![0,25,50,75,100].includes(action.progress)){const option=make('option',action.progress+'%');option.value=String(action.progress);partial.prepend(option);}partial.value=String(action.progress);partial.onchange=()=>send(Number(partial.value));row.append(partial);}
      else if(action.completed)row.append(make('small','Completed','ar-goal-meta'));
-     steps.append(row);
+     // Keep approved actions visible before a member chooses a daily time budget.
+     if(action.allocation_status==='optional'){extra.append(row);optionalCount++;}
+     else steps.append(row);
     }
-    details.append(steps);goalPanel.append(details);
+    if(steps.childElementCount){details.append(steps);goalPanel.append(details);}
+    if(extra.childElementCount){optional.append(make('h4',group.title),extra);}
    }
+   if(optionalCount)goalPanel.append(optional);
    updateProgress();
   }
-  async function loadGoals(){if(refreshing)return;refreshing=true;try{goalRows=(await goalRequest('?local_date='+day())).goals||[];renderGoals();}catch(e){goalPanel.hidden=false;goalPanel.replaceChildren(make('p',e.message));const retry=make('button','Retry goal actions');retry.type='button';retry.onclick=loadGoals;goalPanel.append(retry);}finally{refreshing=false;}}
+  async function loadGoals(){if(refreshing)return;refreshing=true;try{const x=await goalRequest('?local_date='+day());goalRows=x.goals||[];goalCapacity=x.capacity||{};renderGoals();}catch(e){goalPanel.hidden=false;goalPanel.replaceChildren(make('p',e.message));const retry=make('button','Retry goal actions');retry.type='button';retry.onclick=loadGoals;goalPanel.append(retry);}finally{refreshing=false;}}
 
   $('ar-history-slot').append(history);
   $('ar-manage-slot').append(toolbar,chooser);
@@ -70,7 +82,7 @@
   const presetSelect=$('aneira-preset-select');
   presetSelect?.addEventListener('change',()=>{if(presetSelect.value!=='')templates.close();},{capture:true});
   function updateProgress(){
-   const boxes=[...list.querySelectorAll('.routine-item .routine-step input[type=checkbox]')],goalBoxes=[...goalPanel.querySelectorAll('.ar-goal-check input[type=checkbox]')],allBoxes=[...boxes,...goalBoxes],done=allBoxes.filter(x=>x.checked).length;
+   const boxes=[...list.querySelectorAll('.routine-item .routine-step input[type=checkbox]')],goalBoxes=[...goalPanel.querySelectorAll('.ar-goal-check input[type=checkbox]')].filter(x=>!x.closest('details')||x.closest('details').dataset.goal),allBoxes=[...boxes,...goalBoxes],done=allBoxes.filter(x=>x.checked).length;
    $('ar-completed').textContent=done+' of '+allBoxes.length;
    const pct=allBoxes.length?Math.round(done/allBoxes.length*100):0;
    page.querySelector('.ar-track').setAttribute('aria-valuenow',String(pct));

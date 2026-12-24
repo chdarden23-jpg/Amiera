@@ -119,3 +119,87 @@ body:has(#emotionText):has(.rc-master) .rc-master #analyzeEmotion {
 }
 body:has(#emotionText):has(.rc-master) .rc-master #analyzeEmotion:focus-visible{outline:2px solid #fff3cb;outline-offset:0}
 body:has(#emotionText):has(.rc-master) .rc-master #analyzeEmotion:disabled{cursor:wait;opacity:1;background:rgba(75,32,51,.18)!important}
+
+/* Keep navigation reachable within this tool after opening any reply. */
+body:has(#emotionText):has(.rc-master) nav.rc-return {
+ position:sticky;top:env(safe-area-inset-top,0px);z-index:6;
+ display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
+ gap:0 clamp(5px,3vw,20px);margin:0;padding:0 5px;
+ border:0;border-bottom:1px solid #b98a5b;border-radius:0;
+ background:linear-gradient(160deg,#432746,#2a102e);text-align:center;
+}
+body:has(#emotionText):has(.rc-master) nav.rc-return a {
+ display:inline-flex;align-items:center;min-height:44px;padding-inline:4px;color:#fff1d3;
+ border:0;border-radius:0;box-shadow:none;background:none;text-decoration:none;
+ font:600 clamp(.75rem,3vw,.875rem)/1.2 Inter,system-ui,sans-serif;
+}
+body:has(#emotionText):has(.rc-master) nav.rc-return a:focus-visible {
+ outline:2px solid #ffeabb;outline-offset:-2px;
+}
+@media (max-width:375px) and (max-height:720px) and (orientation:portrait) {
+ body:has(#emotionText):has(.rc-master) .rc-master .hero {
+  width:min(100%,clamp(185px,37svh,250px));margin-inline:auto;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-master .rc-writing-panel {
+  min-height:0;padding-block:clamp(14px,5.1cqw,24px);
+ }
+ body:has(#emotionText):has(.rc-master) .rc-master #emotionText {
+  min-height:118px;height:118px;flex:0 0 auto;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-writing-panel:has(#analysis:not([hidden])) #emotionText {
+  height:68px;min-height:68px;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-writing-panel #analysis {
+  max-height:max(90px,calc(100svh - 420px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+  overflow-y:auto;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-master #analyzeEmotion {min-height:44px}
+}
+
+@media(max-width:699px) {
+ body:has(#emotionText):has(.rc-master) nav.rc-return {
+   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 3px;
+ }
+ body:has(#emotionText):has(.rc-master) nav.rc-return a {
+   justify-content:center;min-width:0;text-align:center;overflow-wrap:anywhere;
+ }
+}
+
+/* Give long replies an internal reading surface. Reserve the native
+   submit artwork and return row before sizing the flexible writing panel. */
+@media(max-width:699px) and (orientation:portrait) {
+ body:has(#emotionText):has(.rc-master) .rc-master:has(#analysis:not([hidden])) {
+   display:flex;flex-direction:column;
+   height:calc(100dvh - 100cqw * 108 / 1039 - 45px - env(safe-area-inset-bottom,0px));
+   min-height:360px;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-master:has(#analysis:not([hidden])) .hero {
+   flex:none;width:min(100%,clamp(145px,33svh,280px));margin-inline:auto;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-master:has(#analysis:not([hidden])) .emotion-entry {
+   flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-master .rc-writing-panel:has(#analysis:not([hidden])) {
+   flex:1 1 auto;min-height:0;padding-block:clamp(10px,4cqw,18px);
+ }
+ body:has(#emotionText):has(.rc-master) .rc-writing-panel:has(#analysis:not([hidden])) #emotionText {
+   height:60px;min-height:50px;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-writing-panel #analysis:not([hidden]) {
+   flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;margin-top:7px;padding-top:5px;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-master:has(#analysis:not([hidden])) .rc-submit-strip {flex:none}
+}
+
+@media (max-width:699px) and (orientation:portrait) {
+ body:has(#emotionText):has(.rc-master) {
+   padding-top:env(safe-area-inset-top,0px)!important;
+   background:
+    var(--an-safe-fill,linear-gradient(#210326,#210326)) top/100% env(safe-area-inset-top,0px) no-repeat,
+    var(--an-safe-fill,linear-gradient(#210326,#210326)) bottom/100% env(safe-area-inset-bottom,0px) no-repeat,
+    #210326!important;
+ }
+ body:has(#emotionText):has(.rc-master) .rc-master:has(#analysis:not([hidden])) {
+   height:calc(100dvh - 100cqw * 108 / 1039 - 45px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+ }
+}
