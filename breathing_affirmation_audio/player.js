@@ -4,7 +4,7 @@
 function createAffirmationNarrator(audio, report, hasSession, clipId, versions = {}) {
   const downloads = new Map(), decoded = new Map();
   let enabled = false, node = null, gainNode = null, generation = 0;
-  const MAX_BOUNDARY_LATENCY_MS = 500;
+  const MAX_BOUNDARY_LATENCY_MS = 10000;
 
   function stop() {
     generation++;
