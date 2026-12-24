@@ -19,6 +19,7 @@ ZONES = (
     ("I Feel Triggered", "/recovery-studio/triggered?via=dv-hub", (361, 1025, 677, 1152)),
 )
 EXIT = ('<a class="dv-x-exit" href="https://www.google.com/" rel="noreferrer" '
+        'onclick="try{event.preventDefault();window.location.replace(\'https://www.google.com\');return false;}catch(e){return true;}" '
         'title="Leave this website. This does not clear browser history.">Quick Exit</a>')
 
 

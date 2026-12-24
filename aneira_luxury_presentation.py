@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
-THEME_EDGE_COLORS = {"botanical": b"#102D23", "amethyst": b"#2D1133"}
+THEME_EDGE_COLORS = {"burgundy": b"#490615", "charcoal": b"#242427", "botanical": b"#102D23", "amethyst": b"#2D1133"}
 THEMES = frozenset(THEME_EDGE_COLORS)
 LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-compact-reference"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-compact-reference"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
@@ -45,10 +45,10 @@ def prefix(path, choices):
 
 def load_global_theme(storage, user):
     if user is None:
-        return "botanical"
+        return "burgundy"
     saved = storage.load(user, "member_account_profile", "global_theme") or {}
     theme = saved.get("theme")
-    return theme if theme in THEMES else "botanical"
+    return theme if theme in THEMES else "burgundy"
 
 def page_mode(path, body):
     path = path.rstrip("/") or "/"
@@ -86,7 +86,7 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     if not end and not org_form:
         return body
     mode = page_mode(path, body)
-    theme = theme if theme in THEMES else "botanical"
+    theme = theme if theme in THEMES else "burgundy"
     # Specialized tools retain their original colors irrespective of selection.
     chosen = "protected" if mode == "specialized" else theme
     tag = THEME_ATTR.sub(b"", match.group())
@@ -224,7 +224,7 @@ class LuxuryHTMLMiddleware:
             if message.get("more_body", False):
                 return
             original = b"".join(x.get("body", b"") for x in chunks)
-            theme = "botanical"
+            theme = "burgundy"
             user = None
             try:
                 token = Request(scope).cookies.get("aneira_session")

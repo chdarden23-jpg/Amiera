@@ -77,7 +77,7 @@ export class RuminationAudioEngine {
     this.nodes.safetyFilter = this.ctx.createBiquadFilter();
     this.nodes.safetyFilter.type = 'highpass';
     this.nodes.safetyFilter.Q.setValueAtTime(Math.SQRT1_2, now);
-    this.nodes.safetyFilter.frequency.setValueAtTime(this.options.profile === HARDWARE_PROFILES.HEADPHONES ? 340.0 : 300.0, now);
+    this.nodes.safetyFilter.frequency.setValueAtTime(this.options.profile === HARDWARE_PROFILES.HEADPHONES ? 40.0 : 80.0, now);
     this.nodes.airLPF = this.ctx.createBiquadFilter();
     this.nodes.airLPF.type = 'lowpass';
     this.nodes.airLPF.Q.setValueAtTime(Math.SQRT1_2, now);
@@ -96,10 +96,10 @@ export class RuminationAudioEngine {
     this.nodes.masterGain.gain.setValueAtTime(0.0001, now);
     this.nodes.bedInput.connect(this.nodes.vocalPocketEQ).connect(this.nodes.duckGain)
       .connect(this.nodes.interruptGate).connect(this.nodes.safetyFilter)
-      .connect(this.nodes.airLPF).connect(this.nodes.compressor);
-    this.nodes.voiceGain.connect(this.nodes.compressor);
-    this.nodes.fxGain.connect(this.nodes.compressor);
-    this.nodes.compressor.connect(this.nodes.masterGain).connect(this.ctx.destination);
+      .connect(this.nodes.airLPF).connect(this.nodes.masterGain);
+    this.nodes.voiceGain.connect(this.nodes.compressor).connect(this.nodes.masterGain);
+    this.nodes.fxGain.connect(this.nodes.masterGain);
+    this.nodes.masterGain.connect(this.ctx.destination);
   }
 
   _teardownOscillators() {
@@ -141,7 +141,7 @@ export class RuminationAudioEngine {
       Object.assign(this.nodes, {oscL, oscR, panL, panR});
       this.oscillators.push(oscL, oscR);
     } else {
-      const partials = [{ hz: 329.63, gain: 0.42 }, { hz: 494.43, gain: 0.28 }, { hz: 659.26, gain: 0.16 }];
+      const partials = [{ hz: 293.66, gain: 0.36 }, { hz: 369.99, gain: 0.24 }, { hz: 440.00, gain: 0.20 }, { hz: 587.33, gain: 0.12 }];
       const isoGain = this.ctx.createGain();
       const depth = this.options.isochronicDepth;
       const baseLevel = 1.0 - depth / 2.0;
@@ -167,7 +167,7 @@ export class RuminationAudioEngine {
       this.oscillators.push(isoLfo);
       Object.assign(this.nodes, {isoGain, isoLfo, lfoDepth});
     }
-    this.nodes.safetyFilter.frequency.setTargetAtTime(this.options.profile === HARDWARE_PROFILES.HEADPHONES ? 340.0 : 300.0, now, 0.03);
+    this.nodes.safetyFilter.frequency.setTargetAtTime(this.options.profile === HARDWARE_PROFILES.HEADPHONES ? 40.0 : 80.0, now, 0.03);
   }
 
   // Unlock the context directly from the Start gesture, before asynchronous API preparation.

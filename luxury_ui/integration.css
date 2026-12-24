@@ -589,7 +589,7 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
   border:0!important;box-shadow:none!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>h2.am-master-sr{
-  font:600 clamp(13px,3.6cqw,24px)/1.1 var(--an-display)!important;color:var(--an-forest)!important;
+  font:600 clamp(13px,3.6cqw,24px)/1.1 var(--an-display)!important;color:var(--an-highlight)!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool]::before{
   border:1px solid transparent!important;border-radius:var(--an-card-radius)!important;

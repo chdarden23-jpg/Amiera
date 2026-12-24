@@ -4,7 +4,7 @@
 function createAffirmationNarrator(audio, report, hasSession, clipId, versions = {}) {
   const downloads = new Map(), decoded = new Map();
   let enabled = false, node = null, gainNode = null, generation = 0;
-  const MAX_BOUNDARY_LATENCY_MS = 500;
+  const MAX_BOUNDARY_LATENCY_MS = 10000;
 
   function stop() {
     generation++;
@@ -70,7 +70,7 @@ function createAffirmationNarrator(audio, report, hasSession, clipId, versions =
       source.buffer = recording.buffer;
       const volume = audio.ctx.createGain();
       // The voice bus already uses 0.3 gain. Do not double-attenuate it.
-      volume.gain.value = 1;
+      const rawGain = typeof window.__ANEIRA_VOICE_GAIN === 'number' && Number.isFinite(window.__ANEIRA_VOICE_GAIN) ? window.__ANEIRA_VOICE_GAIN : 1; volume.gain.value = Math.max(0, Math.min(2, rawGain));
       source.connect(volume).connect(audio.voiceBus);
       node = source; gainNode = volume;
       source.onended = () => {
