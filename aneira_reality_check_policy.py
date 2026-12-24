@@ -1,4 +1,4 @@
-"""Owner-supplied v3 cognitive and research policy, separated from Golden Vault."""
+"""Owner-supplied v3 cognitive and research policy."""
 from __future__ import annotations
 import re
 from dataclasses import dataclass, field
