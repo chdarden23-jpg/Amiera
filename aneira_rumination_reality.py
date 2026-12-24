@@ -99,6 +99,7 @@ body:has(#panel-shuffle) .rumination-tool-nav :is(a,button) {
     linear-gradient(145deg,#4b214b,#2b1039 83%);
   box-shadow:inset 0 1px #ffe6a444,inset 0 0 0 3px #e5bf7510,0 7px 18px #12051d88;
 }
+body:has(#panel-shuffle:not([hidden])) .rumination-tool-nav {display:none!important}
 body:has(#panel-shuffle) .rumination-tool-nav button[aria-expanded=true] {
   border-color:#e5bf75; background:linear-gradient(145deg,#623651,#3c1947);
   box-shadow:inset 0 0 0 3px #e5bf751a,0 5px 18px #e5bf7526;
