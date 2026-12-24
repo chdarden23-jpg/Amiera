@@ -141,7 +141,7 @@ export class RuminationAudioEngine {
       Object.assign(this.nodes, {oscL, oscR, panL, panR});
       this.oscillators.push(oscL, oscR);
     } else {
-      const partials = [{ hz: 329.63, gain: 0.42 }, { hz: 494.43, gain: 0.28 }, { hz: 659.26, gain: 0.16 }];
+      const partials = [{ hz: 293.66, gain: 0.36 }, { hz: 369.99, gain: 0.24 }, { hz: 440.00, gain: 0.20 }, { hz: 587.33, gain: 0.12 }];
       const isoGain = this.ctx.createGain();
       const depth = this.options.isochronicDepth;
       const baseLevel = 1.0 - depth / 2.0;
