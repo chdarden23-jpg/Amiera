@@ -265,8 +265,8 @@ html[data-aneira-layout^="dv-hub"] :is(header,.masthead,nav) :is(a,button){
 /* Royal Amethyst / Botanical Reserve: approved 2026-12-21 reference palette.
    Only explicitly selected global themes inherit these tokens. Protected hubs
    retain their original root defaults and their original markup. */
-html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]),
-.an-theme-preview:is([data-theme="botanical"],[data-theme="amethyst"]) {
+html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"],[data-aneira-theme="burgundy"],[data-aneira-theme="charcoal"]),
+.an-theme-preview:is([data-theme="botanical"],[data-theme="amethyst"],[data-theme="burgundy"],[data-theme="charcoal"]) {
  --an-ivory:#FCEBE4;--an-white:#FAECDF;--an-mineral:#F5E2CF;
  --an-champagne:#FFE6B0;--an-highlight:#FFF4D2;
  --an-antique:#B68A48;--an-gold:#D8B16A;--an-border:#B18A6F;
@@ -292,6 +292,23 @@ html[data-aneira-theme="botanical"],.an-theme-preview[data-theme="botanical"] {
  --an-brand:radial-gradient(ellipse at 50% 25%,#65B79A47,transparent 42%),radial-gradient(ellipse at 50% 91%,#32856850,transparent 28%),linear-gradient(165deg,#081F18 0%,#102D23 20%,#1C503C 49%,#153D2E 76%,#081F18 100%);
  --an-feature:linear-gradient(117deg,transparent 11%,#FFF4D218 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#65B79A52,transparent 58%),linear-gradient(156deg,#1C503C 0%,#153D2E 32%,#102D23 66%,#153D2E 89%,#1C503C 100%);
  --an-cta:radial-gradient(ellipse at 50% 0%,#B8D7C735,transparent 65%),linear-gradient(180deg,#328568 0%,#21674F 25%,#1C503C 48%,#153D2E 72%,#102D23 92%,#081F18 100%);
+}
+
+html[data-aneira-theme="burgundy"],.an-theme-preview[data-theme="burgundy"] {
+ --an-night:#2A040D;--an-midnight:#490615;--an-forest:#620B20;--an-botanical:#620B20;
+ --an-teal:#9B1537;--an-jade:#780B27;--an-luminous:#B82548;--an-seaglass:#EFB8B4;
+ --an-ink:#620B20;--an-muted:#793C45;--an-depth-color:#490615;
+ --an-brand:radial-gradient(ellipse at 50% 25%,#B8254847,transparent 42%),radial-gradient(ellipse at 50% 91%,#B8254850,transparent 28%),linear-gradient(165deg,#2A040D 0%,#490615 20%,#620B20 49%,#620B20 76%,#2A040D 100%);
+ --an-feature:linear-gradient(117deg,transparent 11%,#FFF4D218 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#B8254852,transparent 58%),linear-gradient(156deg,#620B20 0%,#620B20 32%,#490615 66%,#620B20 89%,#620B20 100%);
+ --an-cta:radial-gradient(ellipse at 50% 0%,#EFB8B435,transparent 65%),linear-gradient(180deg,#B82548 0%,#9B1537 25%,#620B20 48%,#620B20 72%,#490615 92%,#2A040D 100%);
+}
+html[data-aneira-theme="charcoal"],.an-theme-preview[data-theme="charcoal"] {
+ --an-night:#141416;--an-midnight:#242427;--an-forest:#29282A;--an-botanical:#414145;
+ --an-teal:#515157;--an-jade:#3D3D42;--an-luminous:#696970;--an-seaglass:#D3CECA;
+ --an-ink:#29282A;--an-muted:#565254;--an-depth-color:#242427;
+ --an-brand:radial-gradient(ellipse at 50% 25%,#69697047,transparent 42%),radial-gradient(ellipse at 50% 91%,#69697050,transparent 28%),linear-gradient(165deg,#141416 0%,#242427 20%,#414145 49%,#29282A 76%,#141416 100%);
+ --an-feature:linear-gradient(117deg,transparent 11%,#FFF4D218 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#69697052,transparent 58%),linear-gradient(156deg,#414145 0%,#29282A 32%,#242427 66%,#29282A 89%,#414145 100%);
+ --an-cta:radial-gradient(ellipse at 50% 0%,#D3CECA35,transparent 65%),linear-gradient(180deg,#696970 0%,#515157 25%,#414145 48%,#29282A 72%,#242427 92%,#141416 100%);
 }
 
 /* Shared component primitives. Applied only to audited native markup, not

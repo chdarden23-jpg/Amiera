@@ -119,8 +119,7 @@ body.breathing-hub{
 .breathing-hub .bb-bubble-ring,.breathing-hub .bb-lotus-halo,
 .breathing-hub .bb-orb-core,.breathing-hub .bb-orb-ring,
 .breathing-hub .bb-halo-center,.breathing-hub .bb-halo-layer,
-.breathing-hub .bb-veil-core,.breathing-hub .bb-cinematic-moon,
-.breathing-hub .lotus-art,.breathing-hub .lotus-particles{display:none!important}
+.breathing-hub .bb-veil-core,.breathing-hub .bb-cinematic-moon{display:none!important}
 .breathing-hub .bb-phase-pill{
   align-self:center;width:min(calc(100% - 32px),420px);min-height:34px;
   margin:4px auto 8px!important;padding:5px 16px!important;border-radius:999px!important;
@@ -767,12 +766,6 @@ def install_breathing_luxury(root: Path) -> None:
         "option(grid,p.name,(ANEIRA_RHYTHM_DETAILS[p.id]?.subtitle||p.subtitle+' — '+p.description)"
         ",p.id===s.prefs.protocol_id,p.badge,",1)
     # The real Chimes Only ID is cues_only, not chimes_only.
-    js = js.replace("x.id!=='chimes_only'&&!/chimes?\\s*only/i.test(x.name)",
-                    "x.id!=='chimes_only'&&x.id!=='cues_only'&&!/chimes?\\s*only/i.test(x.name)")
-    js = js.replace("if(s.prefs.soundscape_id==='chimes_only')",
-                    "if(false)")
-    # assert "x.id!=='cues_only'" in js
-
     # Premium descriptions, sourced from the four real soundscape IDs.
     # These are display-only copy; audio source, mixing and selection remain native.
     soundcopy = {
@@ -937,8 +930,7 @@ function words(key){
  if(!ok)notice('Sound could not start. Your visual breathing session remains available.');
  if(ok&&bbNarrator.isEnabled()&&!audio.isMuted){
    const deck=s.prefs.affirmation_deck_id;
-   // Do not delay the session indefinitely on a slow phone connection.
-   await Promise.race([bbNarrator.prepare(deck,0).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,420))]);
+   await bbNarrator.prepare(deck,0).catch(()=>{});
  }""")
     narration_edit("s.prefs.affirmations_enabled?d.name:'Hidden'","bbNarrator.isEnabled()?d.name:'Not included'")
     narration_edit("s.sessionDeck=s.prefs.affirmation_deck_id;s.sessionDuration=","s.sessionDeck=null;s.sessionDuration=")

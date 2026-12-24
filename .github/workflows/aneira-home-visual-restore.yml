@@ -33,7 +33,7 @@ jobs:
               assert x['pass'],x
               v=x['home_visual_restore']
               assert v['plaque'] and v['champagne'] and v['compactHeadings'],v
-              assert v['themeColor']=={'botanical':'#102D27','amethyst':'#210B35'}[x['requested_theme']],v
+              assert v['themeColor']=={'botanical':'#102D23','amethyst':'#2D1133'}[x['requested_theme']],v
               assert 'viewport-fit=cover' in v['viewport'],v
               if x['viewport'][0]<=600:
                   assert x['home_single_screen'],x

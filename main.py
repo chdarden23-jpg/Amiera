@@ -92,10 +92,8 @@ def _start_aneira():
             raise RuntimeError('ANEIRA video fix anchor changed: ' + relative)
         target.write_text(original.replace(before, after, 1), encoding='utf-8')
 
-    _video_edit('breathing_hub/service.py', 'phase_cues_enabled=True', 'phase_cues_enabled=False')
-    _video_edit('static/golden_lotus.js',
-        "function phaseSound(phase){if(!audio||muted)return;const now=audio.ctx.currentTime+.02;if(phase===0){tone(261.63,now,4.8,.075);tone(392,now+.3,4.4,.035)}else{tone(392,now,4.8,.058);tone(293.66,now+.4,4.5,.04);tone(783.99,now,.95,.014)}}",
-        "function phaseSound(phase){}")
+    _video_edit('breathing_hub/service.py', 'phase_cues_enabled=True', 'phase_cues_enabled=True')
+    _video_edit('static/js/breathing_audio_engine.js', 'voiceBus.gain.value=.3', 'voiceBus.gain.value=1.0')
     _video_edit('static/public_landing.html',
         '<div class="lotus-cue" id="lotusCue" aria-live="off"></div>',
         '<div class="lotus-cue" id="lotusCue" aria-live="off">Ready to breathe</div>')
@@ -119,10 +117,6 @@ def _start_aneira():
     breathing_router.write_text(breathing_code,encoding='utf-8')
     from aneira_breathing_luxury import install_breathing_luxury
     install_breathing_luxury(root)
-    # Public-only active halo; do not change the member scene's copied CSS.
-    _video_edit('static/public.css',
-        ".features .aneira-breathing.aneira-breath-active .lotus-breath-sphere{background:radial-gradient(circle at 38% 29%,rgba(255,255,255,calc(.45 + var(--breath,0)*.48)),rgba(255,255,255,calc(.15 + var(--breath,0)*.53)) 54%,rgba(255,255,255,.2) 80%)!important;box-shadow:0 0 calc(22px + var(--breath,0)*64px) rgba(255,255,255,calc(.65 + var(--breath,0)*.35)),inset 0 0 calc(24px + var(--breath,0)*45px) rgba(255,255,255,.88)!important}",
-        ".features .aneira-breathing.aneira-breath-active .lotus-breath-sphere{background:radial-gradient(circle at 38% 29%,rgba(255,224,153,calc(.12 + var(--breath,0)*.12)),rgba(255,218,137,calc(.05 + var(--breath,0)*.08)) 54%,rgba(255,232,177,.04) 80%)!important;box-shadow:0 0 calc(12px + var(--breath,0)*12px) rgba(255,223,158,calc(.22 + var(--breath,0)*.12)),inset 0 0 calc(10px + var(--breath,0)*10px) rgba(255,232,179,.22)!important}")
     from aneira_emotion_logic_luxury import install_emotion_logic_luxury
     install_emotion_logic_luxury(root)
     login_script=root/'static/public_login.js'
@@ -250,6 +244,7 @@ def _start_aneira():
     _landing_updated = _aneira_launch_price_re.sub(
         r'\$7(?:\.00)?(?!\d|\.\d)', '$12.99', _landing_html
     )
+    _landing_updated = _landing_updated.replace('Save 24%', 'Save 59%', 1)
     if _landing_updated != _landing_html:
         _landing.write_text(_landing_updated, encoding='utf-8')
     return mod.app

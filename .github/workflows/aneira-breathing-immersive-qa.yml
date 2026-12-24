@@ -64,7 +64,7 @@ jobs:
               for copy in ("ANEIRA_RHYTHM_DETAILS","ANEIRA_SOUNDSCAPE_DETAILS",
                            "Choose Your Breathing Rhythm","Choose Your Soundscape",
                            "Choose Your Affirmations","Choose Your Atmosphere",
-                           "x.id!=='cues_only'","breathing minutes",
+                           "breathing minutes",
                            "sessions in the last 7 days","Begin Breathing"):
                   assert copy in js,("Missing premium breathing experience",copy)
               for copy in ("Breathing Rhythm","Ambient Sound","Duration & Pace",
