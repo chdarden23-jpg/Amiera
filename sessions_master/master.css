@@ -330,18 +330,10 @@ body[data-sessions-master=hub] #mode-list .mode-option:focus-visible {outline:3p
    row and handset insets here, not by cropping the header, footer or text.
    Keep the paper minimum for unusually short viewports and enlarged text. */
 @media (max-width:600px) and (orientation:portrait){
-  body:has(>nav[data-aneira-return-nav="active-sessions"]) {
-    --sm-active-height:calc(100dvh - 45px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
-  }
-  body[data-sessions-master="freestyle"]:has(>nav[data-aneira-return-nav="active-sessions"]) .sm-free-paper {
-    --paper-h:max(calc(var(--sm-active-height) - 46.14cqw),87.2cqw);
-  }
-  body[data-sessions-master="guided"]:has(>nav[data-aneira-return-nav="active-sessions"]) .sm-prompt-paper {
-    --paper-h:max(calc(var(--sm-active-height) - 69.25cqw),64.1cqw);
-  }
-  body[data-sessions-master="gratitude"]:has(>nav[data-aneira-return-nav="active-sessions"]) .sm-prompt-paper {
-    --paper-h:max(calc(var(--sm-active-height) - 55.96cqw),78.27cqw);
-  }
+  
+  
+  
+  
 }
 
 #history-panel .sm-history-heading {
@@ -362,7 +354,7 @@ body[data-sessions-master=hub]:not([data-dv-journal]) .sm-hub-account {
  min-height:44px;min-width:44px;padding-inline:3px;color:var(--an-ivory,#fff1d3);
  font:600 clamp(.75rem,3vw,.9rem)/1.1 Inter,system-ui,sans-serif;text-decoration:none;
 }
-body[data-dv-journal] .sm-hub-account {display:none!important}
+
 body[data-sessions-master=hub]:not([data-dv-journal]) .sm-hub-account:focus-visible {
  outline:2px solid #fff0bd;outline-offset:-2px;
 }
@@ -371,7 +363,5 @@ body[data-sessions-master=hub]:not([data-dv-journal]) .sm-hub-account:focus-visi
 }
 /* Keep even the 320px portrait layout usable; the paper stays scrollable. */
 @media (max-width:350px) and (max-height:620px) and (orientation:portrait) {
-  body[data-sessions-master="gratitude"]:has(>nav[data-aneira-return-nav="active-sessions"]) .sm-prompt-paper {
-    --paper-h:max(calc(var(--sm-active-height) - 55.96cqw),70cqw);
-  }
+  
 }

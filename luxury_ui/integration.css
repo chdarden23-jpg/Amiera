@@ -45,8 +45,7 @@ html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-card{
  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
  color:var(--an-ivory)!important;
 }
-html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-submit,
-html[data-aneira-theme] body.ac-home-v2 .ac-home-nav a{
+html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 .ac-submit{
  background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
  color:var(--an-ivory)!important;font-family:var(--an-ui)!important;
 }

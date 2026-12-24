@@ -720,13 +720,7 @@ html[data-aneira-layout=dashboard-index][data-aneira-theme] body.aneira-member-h
  html[data-aneira-theme] .mh-exact-home .mh-mobile-copy strong{font-family:var(--an-display)!important}
  html[data-aneira-theme] .mh-exact-home .mh-mobile-copy>span{font-family:var(--an-ui)!important}
 }
-/* Native Achievement Center title and action components. The original hero
-   photograph and exact responsive component positioning are retained. */
-html[data-aneira-theme] body.ac-home-v2 .ac-home-nav a{
- background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
- color:var(--an-white)!important;border:1px solid transparent!important;font-family:var(--an-ui)!important;
- box-shadow:var(--an-dark-shadow)!important;
-}
+
 html[data-aneira-theme] #home.ac-v2::before{
  content:"ANEIRA\A ACHIEVEMENT CENTER";white-space:pre;position:absolute;inset:0 0 auto;height:clamp(45px,13cqw,90px);
  display:grid;align-content:center;text-align:center;z-index:2;pointer-events:none;
