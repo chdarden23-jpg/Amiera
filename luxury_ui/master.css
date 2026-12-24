@@ -341,7 +341,7 @@ html[data-aneira-mode="native"] :is(.account,.destination,.studio-main,.unified-
  border-radius:var(--an-feature-radius);color:var(--an-ink);box-shadow:var(--an-paper-shadow);
  max-inline-size:calc(100vw - 2 * var(--an-gutter));
 }
-html[data-aneira-mode="native"] :is(.account,.destination,.studio-main,.unified-app) dialog::backdrop{background:#10251FCC}
+html[data-aneira-mode="native"] :is(.account,.destination,.studio-main,.unified-app) dialog::backdrop{background:color-mix(in srgb,var(--an-depth-color,var(--an-night)) 80%,transparent)}
 html[data-aneira-mode="native"] :is(.account,.destination,.studio-main,.unified-app) :is(.primary,.ai-primary,.studio-primary):not(.danger):not(.destructive):not([id*=delete]){
  background:var(--an-cta) padding-box,var(--an-metal) border-box;color:var(--an-white);
  border:1px solid transparent;border-radius:var(--an-control-radius);
@@ -406,7 +406,7 @@ html[data-aneira-mode="specialized"] :is(a,button,input,textarea,select,summary)
 .an-preview-rule{height:1px;width:48%;margin-inline:auto;background:var(--an-metal)}
 .an-preview-surface{background:var(--an-paper) padding-box,var(--an-metal) border-box;color:var(--an-ink);
  border-radius:var(--an-control-radius);border:1px solid transparent;padding:10px;font:600 14px/1.3 var(--an-display)}
-.an-preview-button{background:var(--an-cta) padding-box,var(--an-metal) border-box;color:#fff;border:1px solid transparent;
+.an-preview-button{background:var(--an-cta) padding-box,var(--an-metal) border-box;color:var(--an-white);border:1px solid transparent;
  border-radius:var(--an-control-radius);padding:8px 4px;font:600 12px/1.3 var(--an-ui);box-shadow:var(--an-dark-shadow)}
 .an-theme-choice:has(input:checked) .an-theme-preview{outline:3px solid var(--an-antique);outline-offset:2px}
 .an-theme-choice:has(input:focus-visible) .an-theme-preview{outline:3px solid var(--an-teal);outline-offset:3px}
@@ -493,7 +493,7 @@ html[data-aneira-theme] body.aneira-routines-luxe .ar-header-art{
  background:var(--an-gold-wave),var(--an-header-surface)!important;
  border-bottom:2px solid transparent;border-image:var(--an-metal) 1;
  display:grid;place-content:center;text-align:center;
- box-shadow:inset 0 1px #FFF0C459,0 3px 12px #10251F38;
+ box-shadow:inset 0 1px #FFF0C459,0 3px 12px color-mix(in srgb,var(--an-depth-color,var(--an-night)) 22%,transparent);
 }
 html[data-aneira-theme] body.aneira-routines-luxe .ar-header-art::before{
  content:"ANEIRA";font:600 clamp(20px,5.5vw,36px)/1.12 var(--an-display);letter-spacing:.16em;
@@ -665,7 +665,7 @@ html[data-aneira-mode="native"] :is(.account>footer,.studio-footer,.unified-foot
 
 /* 2026-12-20 owner-approved visual completion: native typography and theme
    surfaces replace baked branding while retaining the measured layout. */
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home{
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=burgundy],[data-aneira-theme=charcoal]) .mh-exact-home{
  background:var(--an-canvas)!important;
 }
 html[data-aneira-layout=dashboard-index][data-aneira-theme] body.aneira-member-home:has(.mh-exact-home){
