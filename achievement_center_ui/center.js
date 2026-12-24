@@ -251,7 +251,15 @@
  }
 
  function goalStatus(r){return String(r.status||'active').replace(/^./,x=>x.toUpperCase());}
- async function deleteGoal(gid,after){if(!confirm('Delete this goal and its goal-specific records? Existing independent routines and check-ins will be retained.'))return;await req(api+'/goals/'+esc(gid),'DELETE');await after();}
+ async function deleteGoal(gid,after){
+  const report=await read('/goals/'+esc(gid)+'?local_date='+today());
+  const routines=report.linked_routines||[];const removable=routines.filter(r=>r.shared_goal_count===1);const shared=routines.length-removable.length;
+if(!confirm('Delete this goal and its goal-specific records?'+(shared?' Routines shared with another goal will be kept.':'')))return;
+const params=new URLSearchParams();
+if(removable.length&&confirm('Also delete these routines from Daily Check-Off?\n\n'+removable.map(r=>r.name||'Linked routine').join('\n')+'\n\nOK: delete goal and listed routines. Cancel: delete goal only.'))for(const routine of removable)params.append('delete_routine_ids',routine.id);
+const query=params.toString()?'?'+params.toString():'';
+  await req(api+'/goals/'+esc(gid)+query,'DELETE');await after();
+ }
  async function currentGoals(){
   title('My Current Goals');return window.AneiraLockedGoals({base,root,status,read,today,esc,run,deleteGoal});
  }
