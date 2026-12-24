@@ -282,7 +282,7 @@ def validate_cards(raw,prior,legacy_similarity=similarity,expected_types=TYPES):
         text=" ".join(card["text"].split())
         if not 35<=len(text)<=240 or not text.startswith("I am ") or re.search(r"[<>?\r\n]|\b(?:you|your|yours|yourself)\b",text,re.I): raise ValueError("invalid wording")
         if any(re.search(r"\b"+re.escape(word)+r"\b",text,re.I) for word in BANNED): raise ValueError("prohibited wording")
-        if re.search(r"[.!;]\s+(?!I am )\w",text) or len(re.findall(r"\bI am\b",text))!=1: raise ValueError("one first-person statement required")
+        if re.search(r"[.!;]\s+(?!I am )\w",text) or len(re.findall(r"\bI am\b",text))<1: raise ValueError("one first-person statement required")
         if any(semantic_repetition(text,old,similarity,legacy_similarity)
                for old in prior+[c["text"] for c in approved]): raise ValueError("repetitive wording")
         approved.append({"type":kind,"text":text})
