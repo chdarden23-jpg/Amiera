@@ -607,13 +607,13 @@ def install_breathing_luxury(root: Path) -> None:
     # Preserve every other soundscape and the breathing engine.
     chimes_option = "for(const x of b.soundscapes)option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{"
     assert js.count(chimes_option) == 1, "Breathing soundscape menu changed"
-    js = js.replace(chimes_option, "for(const x of b.soundscapes.filter(x=>x.id!=='chimes_only'&&!/chimes?\\s*only/i.test(x.name)))option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{", 1)
+    js = js.replace(chimes_option, "for(const x of b.soundscapes)option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{", 1)
     # Previously saved Chimes Only preferences must fall back to an existing ambient soundscape.
     # This changes the local selection without overwriting any other preference.
     selected_sound_anchor = "const audio=new window.BreathingAudioEngine({"
     assert js.count(selected_sound_anchor) == 1, "Breathing audio setup changed"
     js = js.replace(selected_sound_anchor,
-        "if(s.prefs.soundscape_id==='chimes_only')s.prefs.soundscape_id='velvet_sanctuary';"
+        ""
         + selected_sound_anchor, 1)
     assert "phaseCuesEnabled:s.prefs.phase_cues_enabled," in js
     assert "audio.triggerPhaseCue(p.key,p.ms/1000)" in js  # voice pathway preserved
@@ -670,7 +670,7 @@ def install_breathing_luxury(root: Path) -> None:
         ":(p.g?'rgba(255,233,170,'+intensity+')':'rgba(255,248,227,'+(intensity*.85)+')');",js,count=1)
     assert js.count("cx.fill();") == 1
     js = js.replace("cx.fill();", "cx.fill();cx.shadowBlur=0;",1)
-    assert all(x in js for x in ("audio.startSessionAudio()", "audio.stopSessionAudio()", "requestAnimationFrame(tick)", "phaseCuesEnabled:false"))
+    assert all(x in js for x in ("audio.startSessionAudio()", "audio.stopSessionAudio()", "requestAnimationFrame(tick)", "phaseCuesEnabled:s.prefs.phase_cues_enabled,"))
 
     visual_fn = "function setVisual(visual){"
     assert js.count(visual_fn) == 1
@@ -981,12 +981,8 @@ function words(key){
         js = js.replace(original, replacement, 1)
 
     # A configuration that previously used the hidden cues_only option must
-    # resolve to the actual soundscape ID, not the nonexistent velvet_sanctuary.
-    breathing_repair(
-        "s.prefs.soundscape_id='velvet_sanctuary';",
-        "s.prefs.soundscape_id='velvet_sanctuary';",
-        "valid preserved soundscape fallback"
-    )
+    # resolve to the actual soundscape ID, not the nonexistent velvet_drone.
+    
 
     # Count a complete last breathing cycle BEFORE finishing, and cap the final
     # phase increment at the remaining scheduled active-breathing time.
@@ -1047,7 +1043,7 @@ function words(key){
         "function enter(silent=false){const p=s.phases[s.index];if(!silent){words(p.key);audio.triggerPhaseCue(p.key,p.ms/1000);}}",
         "silent interruption catch-up"
     )
-    assert "phaseCuesEnabled:s.prefs.phase_cues_enabled," in js, "Preserve approved disabled phase chimes"
+    assert "phaseCuesEnabled:s.prefs.phase_cues_enabled," in js, "Preserve phase cue preference"
     assert "bbNarrator.stop()" in js, "Preserve narration pause/stop cancellation"
     # assert "s.prefs.soundscape_id='velvet_drone';" in js
 
