@@ -156,7 +156,7 @@ html[data-aneira-surface=landing] :is(.features,.pricing,.plans,.membership,.mem
 }
 html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){
  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
- border:1px solid transparent!important;color:var(--an-ivory)!important;box-shadow:var(--an-dark-shadow)!important;
+ border:2px solid transparent!important;color:var(--an-ivory)!important;box-shadow:var(--an-dark-shadow)!important;
 }
 html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"],
 html[data-aneira-surface=landing] :is(a,button)[href*="/organizations"]{
@@ -221,7 +221,7 @@ html[data-aneira-theme] body.aneira-routines-luxe :is(dialog p,dialog label,dial
  font-family:var(--an-ui)!important;color:var(--an-ink)!important;
 }
 html[data-aneira-theme] body.aneira-routines-luxe :is(.routine-toolbar button,.ar-close,dialog select,dialog input:not([type=checkbox]):not([type=radio]),dialog textarea){
- background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;
 }
 html[data-aneira-theme] body.aneira-routines-luxe :is(dialog button[type=submit],dialog .primary,.routine-toolbar button[aria-pressed=true]){
  background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
@@ -237,7 +237,7 @@ html[data-aneira-theme] .pattern-luxe{
  color:var(--an-ink)!important;background:var(--an-canvas)!important;
 }
 html[data-aneira-theme] .pattern-luxe :is(.report-section,.metric-box,.analysis-card,.finding-lines,.activity-row,.sleep-line,.activity-count){
- background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;
  color:var(--an-ink)!important;box-shadow:var(--an-paper-shadow)!important;
 }
 html[data-aneira-theme] .pattern-luxe .section-ribbon{
@@ -264,7 +264,7 @@ html[data-aneira-surface=future] :is(header,footer,.topbar),html[data-aneira-sur
 }
 html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(h1,h2,h3){font-family:var(--an-display)!important;color:var(--an-forest)!important}
 html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(.card,.panel,.tile,main>article,main>section){
- background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;box-shadow:var(--an-paper-shadow)!important;color:var(--an-ink)!important;
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;box-shadow:var(--an-paper-shadow)!important;color:var(--an-ink)!important;
 }
 html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(.primary,.button,.btn,button[type=submit]){
  background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;border:1px solid transparent!important;font-family:var(--an-ui)!important;
@@ -421,7 +421,7 @@ html[data-aneira-theme] #sleepSheet .ss-realm-tabs{
 html[data-aneira-theme] #sleepSheet .ss-realm-tabs .ss-tab{white-space:normal;max-inline-size:100%}
 html[data-aneira-theme] #sleepSheet :is(.ss-tab,.ss-chip,.ss-scene-item,.ss-library-action,.ss-sheet-head button,.ss-delete,.ss-browse-all){
  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
- border:1px solid transparent!important;color:var(--an-ivory)!important;
+ border:2px solid transparent!important;color:var(--an-ivory)!important;
  box-shadow:var(--an-dark-shadow)!important;
 }
 html[data-aneira-theme] #sleepSheet :is(.ss-tab.is-active,.ss-chip.is-active,.ss-scene-item.selected,.ss-gold){
@@ -457,7 +457,7 @@ html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reali
  background:var(--an-brand)!important;
 }
 html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav{
- background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;
 }
 html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav :is(a,button){
  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;

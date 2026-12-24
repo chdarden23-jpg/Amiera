@@ -12,14 +12,14 @@
   --an-antique:#A77D42; --an-gold:#C5A059; --an-border:#75877D;
   --an-display:"Playfair Display",Georgia,"Times New Roman",serif; /* owner approved 2026-12-20 */
   --an-ui:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  --an-h1:clamp(30px,4vw,40px); --an-h2:24px; --an-h3:20px;
-  --an-body:16px; --an-small:14px; --an-leading:1.5; --an-display-leading:1.2;
+  --an-h1:20px; --an-h2:16px; --an-h3:16px;
+  --an-body:14px; --an-small:12px; --an-leading:1.4; --an-display-leading:1.15;
   --an-space-1:4px; --an-space-2:8px; --an-space-3:12px;
   --an-space-4:16px; --an-space-5:20px; --an-space-6:24px;
   --an-space-8:32px; --an-space-10:40px; --an-space-12:48px; --an-space-16:64px;
-  --an-gutter:16px; --an-card-radius:18px; --an-feature-radius:24px;
-  --an-control-radius:12px; --an-control-height:48px;
-  --an-header-height:64px; --an-footer-height:56px;
+  --an-gutter:8px; --an-card-radius:10px; --an-feature-radius:10px;
+  --an-control-radius:10px; --an-control-height:44px;
+  --an-header-height:44px; --an-footer-height:44px;
   --an-content-width:1280px; --an-reading-width:68ch;
   --an-metal:linear-gradient(128deg,#86602C 0%,#C5A059 14%,#FFF0C4 29%,#D9C5A1 43%,#9E7137 63%,#E5C98F 82%,#9A7038 100%);
   --an-gold-action:linear-gradient(160deg,#FFF0C4 0%,#E5CA8E 25%,#B58B48 65%,#D9C5A1 100%);
@@ -42,8 +42,8 @@
     0 3px 9px #173D3212,0 10px 26px #173D3212;
   --an-shimmer:linear-gradient(110deg,transparent 15%,#FFF0C42B 44%,transparent 65%);
 }
-@media(min-width:600px){:root{--an-gutter:24px}}
-@media(min-width:1024px){:root{--an-gutter:32px}}
+@media(min-width:600px){:root{--an-gutter:12px;--an-h1:26px;--an-h2:20px;--an-h3:18px}}
+@media(min-width:1024px){:root{--an-gutter:16px;--an-h1:32px;--an-h2:22px;--an-h3:20px}}
 
 /* Common accessible focus; no animation, sizing, or visibility changes. */
 html[data-aneira-luxury] :is(a,button,input,textarea,select,summary):focus-visible {
@@ -63,7 +63,7 @@ html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]) {
 html[data-aneira-layout="dashboard-index"] .aneira-member-home:not(:has(.mh-exact-home))
 :is(.am-small-tile,.am-toolbox-nav>a,.am-tile-grid>a,.am-explore-grid>a,.am-hub-grid>a) {
   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
-  border:1px solid transparent!important;border-radius:var(--an-card-radius);
+  border:2px solid transparent!important;border-radius:var(--an-card-radius);
   color:var(--an-ivory)!important;box-shadow:var(--an-dark-shadow)!important;
 }
 html[data-aneira-layout="dashboard-index"] .aneira-member-home:not(:has(.mh-exact-home))
@@ -83,11 +83,11 @@ html[data-aneira-layout="dashboard-toolbox-routines"] body.aneira-routines-luxe 
 }
 html[data-aneira-layout="dashboard-toolbox-routines"] body.aneira-routines-luxe :is(.ar-ornate,.ar-routine-details) {
   background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
-  border:1px solid transparent!important;box-shadow:var(--an-paper-shadow)!important;
+  border:2px solid transparent!important;box-shadow:var(--an-paper-shadow)!important;
 }
 html[data-aneira-layout="dashboard-toolbox-routines"] body.aneira-routines-luxe :is(.ar-option,.ar-home) {
   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
-  border:1px solid transparent!important;color:var(--an-ivory)!important;
+  border:2px solid transparent!important;color:var(--an-ivory)!important;
   box-shadow:var(--an-dark-shadow)!important;
 }
 html[data-aneira-layout="dashboard-toolbox-routines"] body.aneira-routines-luxe :is(.ar-page-title,.ar-progress h2,.ar-today>h2,.ar-routine-name,.ar-progress-caption strong){
@@ -108,11 +108,11 @@ html:is([data-aneira-layout="dashboard-checkin-patterns"],[data-aneira-layout="d
 }
 html[data-aneira-layout="dashboard-checkin-patterns"] :is(.report-section,.metric-box,.analysis-card) {
   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
-  border:1px solid transparent!important;box-shadow:var(--an-dark-shadow)!important;
+  border:2px solid transparent!important;box-shadow:var(--an-dark-shadow)!important;
 }
 html[data-aneira-layout="dashboard-checkin-patterns"] :is(button.primary,.report-export){
   background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
-  border:1px solid transparent!important;color:var(--an-white)!important;
+  border:2px solid transparent!important;color:var(--an-white)!important;
   border-radius:var(--an-control-radius)!important;box-shadow:var(--an-dark-shadow)!important;
 }
 
@@ -134,10 +134,10 @@ html[data-aneira-luxury="account"] .account :is(h1,h2,summary strong,.directory 
 html[data-aneira-luxury="account"] .account h1{font-size:var(--an-h1);line-height:var(--an-display-leading);letter-spacing:-.015em}
 html[data-aneira-luxury="account"] .account :is(.directory,details){
   background:var(--surface) padding-box,var(--an-metal) border-box;
-  border:1px solid transparent;border-radius:var(--an-card-radius);box-shadow:var(--an-paper-shadow)
+  border:2px solid transparent;border-radius:var(--an-card-radius);box-shadow:var(--an-paper-shadow)
 }
-html[data-aneira-luxury="account"] .account .sections{gap:var(--an-space-3)}
-html[data-aneira-luxury="account"] .account :is(.directory,.panel){padding:var(--an-space-4)}
+html[data-aneira-luxury="account"] .account .sections{gap:8px}
+html[data-aneira-luxury="account"] .account :is(.directory,.panel){padding:10px}
 html[data-aneira-luxury="account"] .account :is(input:not([type=checkbox]):not([type=radio]),textarea,select){
   border:1px solid var(--an-border);border-radius:var(--an-control-radius);
   font:400 16px/1.4 var(--an-ui);min-block-size:var(--an-control-height);
@@ -169,7 +169,7 @@ html[data-aneira-luxury="achievement"] body:not(.ac-home-v2):not(.ac-locked-goal
 }
 html[data-aneira-luxury="achievement"] body:not(.ac-home-v2):not(.ac-locked-goals) .destination .line{
   background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
-  border:1px solid transparent!important;border-radius:var(--an-card-radius)!important;
+  border:2px solid transparent!important;border-radius:var(--an-card-radius)!important;
   box-shadow:var(--an-paper-shadow)!important;color:var(--an-ink)
 }
 html[data-aneira-luxury="achievement"] body:not(.ac-home-v2):not(.ac-locked-goals) .destination :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
@@ -214,7 +214,7 @@ html[data-aneira-luxury="affirmations"] .unified-app :is(.unified-header h1,.pan
 }
 html[data-aneira-luxury="affirmations"] .unified-app :is(.lux-panel,.unified-question){
   background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
-  border:1px solid transparent!important;border-radius:var(--an-card-radius);box-shadow:var(--an-paper-shadow)
+  border:2px solid transparent!important;border-radius:var(--an-card-radius);box-shadow:var(--an-paper-shadow)
 }
 html[data-aneira-luxury="affirmations"] .unified-app .lux-panel[open] .lux-summary{background:var(--an-paper)}
 html[data-aneira-luxury="affirmations"] .unified-app :is(.unified-header p,.unified-question p,.panel-index,.selection-summary){color:var(--an-muted);font-family:var(--an-ui)}
@@ -236,7 +236,7 @@ html[data-aneira-layout="sleep-suite-index"] .ss-chrome :is(header,.topbar) {
 }
 html[data-aneira-layout="dashboard-rumination-hub"] .rumination-hub .rb-card{
   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
-  border:1px solid transparent!important;box-shadow:var(--an-dark-shadow)!important
+  border:2px solid transparent!important;box-shadow:var(--an-dark-shadow)!important
 }
 html[data-aneira-layout="dashboard-rumination-hub"] .rumination-hub .rb-card :is(h2,h3){font-family:var(--an-display)}
 html[data-aneira-layout="interactive-journal"] body[data-sessions-master] #master-entry,
@@ -272,10 +272,10 @@ html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]),
  --an-antique:#B68A48;--an-gold:#D8B16A;--an-border:#B18A6F;
  --an-metal:linear-gradient(155deg,#68401D 0%,#B68A48 9%,#FFF4D2 19%,#D8B16A 33%,#91612E 46%,#FFE6B0 58%,#B68A48 72%,#FFF4D2 87%,#91612E 100%);
  --an-gold-action:linear-gradient(160deg,#FFF4D2 0%,#FFE6B0 25%,#D8B16A 55%,#B68A48 76%,#EEC5A0 100%);
- --an-canvas:radial-gradient(ellipse at 8% 0%,#FFF4D2 0%,transparent 52%),linear-gradient(155deg,#FCEBE4 0%,#FAECDF 30%,#F7E7D8 58%,#F5E2CF 80%,#E9CCB9 100%);
- --an-paper:radial-gradient(ellipse at 3% -12%,#FFF4D2 0%,transparent 62%),linear-gradient(154deg,#FCEBE4 0%,#FAECDF 24%,#F7E7D8 52%,#F5E2CF 76%,#E9CCB9 100%);
- --an-dark-shadow:inset 0 1px 0 #FFF4D277,inset 0 -2px 3px #0005,inset 1px 0 #FFF4D21A,0 3px 5px #0003,0 9px 18px #0003;
- --an-paper-shadow:inset 0 1px 2px #FFF4D2,inset 0 -3px 8px #91612E1F,0 3px 6px #68401D28,0 8px 16px #200D211F;
+ --an-canvas:radial-gradient(ellipse at 8% 0%,#FFF4D2 0%,transparent 45%),linear-gradient(155deg,#FCEBE4 0%,#FAECDF 30%,#F5F3EE 58%,#FAECDF 80%,#F5E2CF 100%);
+ --an-paper:radial-gradient(ellipse at 3% -12%,#FFF4D2 0%,transparent 55%),linear-gradient(154deg,#FCEBE4 0%,#FAECDF 24%,#F5F3EE 52%,#FAECDF 76%,#F5E2CF 100%);
+ --an-dark-shadow:inset 0 1px 0 #FFF4D277,inset 0 0 0 1px #B68A4870,inset 0 -2px 3px #0005,0 2px 4px #0003;
+ --an-paper-shadow:inset 0 1px 2px #FFF4D2,inset 0 0 0 1px #B68A4860,inset 0 0 0 3px #FFF4D290,0 2px 4px #68401D28;
 }
 html[data-aneira-theme="amethyst"],.an-theme-preview[data-theme="amethyst"] {
  --an-night:#200D21;--an-midnight:#2D1133;--an-forest:#36163D;--an-botanical:#45174C;
@@ -300,11 +300,13 @@ html[data-aneira-mode="native"]{
   background:var(--an-canvas);color-scheme:light;
 }
 html[data-aneira-mode="native"] body:not(.ac-home-v2):not(.ac-locked-goals):not(.am-body){
-  font-family:var(--an-ui);background:var(--an-canvas);color:var(--an-ink);
+  font:var(--an-body)/var(--an-leading) var(--an-ui);background:var(--an-canvas);color:var(--an-ink);
 }
 html[data-aneira-mode="native"] body:not(.ac-home-v2):not(.ac-locked-goals):not(.am-body) :is(h1,h2,h3,h4){
-  font-family:var(--an-display);font-weight:600;letter-spacing:-.015em;
+  font-family:var(--an-display);font-weight:600;letter-spacing:-.015em;line-height:var(--an-display-leading);
 }
+html[data-aneira-mode="native"] body:not(.ac-home-v2):not(.ac-locked-goals):not(.am-body) h1{font-size:var(--an-h1)}
+html[data-aneira-mode="native"] body:not(.ac-home-v2):not(.ac-locked-goals):not(.am-body) :is(h2,h3,h4){font-size:var(--an-h2)}
 html[data-aneira-mode="native"] :is(.account,.destination,.unified-app,.studio-main) :is(p,li,label,legend,button,input,select,textarea){
   font-family:var(--an-ui);
 }
@@ -318,7 +320,7 @@ html[data-aneira-mode="native"] :is(.account,.destination,.studio-main,.unified-
 html[data-aneira-mode="native"] :is(.account,.destination,.studio-main,.unified-app) :is(input[type="checkbox"],input[type="radio"]){accent-color:var(--an-teal)}
 html[data-aneira-mode="native"] :is(.account,.destination,.studio-main,.unified-app) :is(.status[data-error="true"],.error,.error-message){color:var(--an-danger)}
 html[data-aneira-mode="native"] :is(.account,.destination,.studio-main,.unified-app) :is(dialog,.modal-content,.dialog-panel){
- background:var(--an-paper) padding-box,var(--an-metal) border-box;border:1px solid transparent;
+ background:var(--an-paper) padding-box,var(--an-metal) border-box;border:2px solid transparent;
  border-radius:var(--an-feature-radius);color:var(--an-ink);box-shadow:var(--an-paper-shadow);
  max-inline-size:calc(100vw - 2 * var(--an-gutter));
 }
@@ -348,7 +350,7 @@ html[data-aneira-mode="public"] :is(h1,h2,h3,.brand,.aneira-hero-heading,.aneira
 }
 html[data-aneira-mode="public"] :is(.choice,.plan,.plan-card,.pricing-card){
  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
- border:1px solid transparent!important;color:var(--an-ivory);box-shadow:var(--an-dark-shadow)
+ border:2px solid transparent!important;color:var(--an-ivory);box-shadow:var(--an-dark-shadow)
 }
 html[data-aneira-mode="public"] :is(#join,.login-form,.contact-form) :is(input:not([type=radio]):not([type=checkbox]),textarea,select){
  background:var(--an-paper);border:1px solid var(--an-border);border-radius:var(--an-control-radius);
@@ -380,7 +382,7 @@ html[data-aneira-mode="specialized"] :is(a,button,input,textarea,select,summary)
 .an-theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--an-space-3)}
 .an-theme-choice{position:relative;display:flex;flex-direction:column;gap:var(--an-space-2);cursor:pointer;min-width:0}
 .an-theme-choice input[type="radio"]{width:20px;height:20px;accent-color:var(--an-teal);margin:0;display:inline-block;min-height:20px}
-.an-theme-preview{background:var(--an-brand) padding-box,var(--an-metal) border-box;border:1px solid transparent;
+.an-theme-preview{background:var(--an-brand) padding-box,var(--an-metal) border-box;border:2px solid transparent;
  border-radius:var(--an-card-radius);color:var(--an-highlight);padding:clamp(10px,2vw,18px);
  min-height:156px;box-shadow:var(--an-dark-shadow);display:grid;align-content:space-between;text-align:center;gap:12px}
 .an-theme-preview strong{font:600 clamp(17px,3vw,23px)/1.15 var(--an-display);letter-spacing:.06em}
@@ -439,12 +441,6 @@ html[data-aneira-luxury="achievement"] body:has(#page-content[data-machine="over
    Native homepage cards share the same feature surface. The original artwork
    border, header, lotus, section bands and all hit targets remain present. */
 @media screen {
- html[data-aneira-theme] .mh-exact-home [data-home-tool]:not([data-home-tool=grief]):not([data-home-tool=dv])::after{
-   content:"";position:absolute;inset:3px;pointer-events:none;z-index:-1;
-   border-radius:clamp(10px,3cqw,18px);
-   background:var(--an-feature) padding-box,var(--an-metal) border-box;
-   border:1px solid transparent;box-shadow:inset 0 1px 0 #FFF0C440,inset 0 -1px #102D2740;
- }
  html[data-aneira-theme] .mh-exact-home [data-home-tool]:not([data-home-tool=grief]):not([data-home-tool=dv]) .mh-mobile-copy{
    color:var(--an-ivory)!important;
  }
@@ -471,7 +467,7 @@ html[data-aneira-luxury="achievement"] body:has(#page-content[data-machine="over
 :root{
  --an-header-surface:radial-gradient(ellipse at 50% -35%,#FFF0C43B,transparent 69%),var(--an-brand);
  --an-footer-surface:radial-gradient(ellipse at 50% 105%,#FFF0C44A,transparent 66%),var(--an-brand);
- --an-gold-wave:radial-gradient(ellipse 125% 120% at 28% 145%,transparent 48%,#9A7038 49%,#FFF0C4 50%,#C5A059 51%,transparent 53%);
+ --an-gold-wave:radial-gradient(ellipse 125% 120% at 28% 145%,transparent 48%,#91612E 49%,#FFF4D2 50%,#B68A48 51%,transparent 53%);
 }
 html[data-aneira-theme]:not([data-aneira-mode=immersive]):not([data-aneira-mode=specialized]) :is(.ar-header-art,.ar-footer-art,.ac-engine-brand,.studio-brand,.sm-hub-finish){
  --an-chrome-line:var(--an-metal);
@@ -560,7 +556,7 @@ html[data-aneira-theme] body[data-sessions-master=hub] #mode-list{background:var
 html[data-aneira-theme] body[data-sessions-master=hub] > main > header{background:var(--an-header-surface)!important}
 html[data-aneira-theme] body[data-sessions-master=hub] > main > header :is(.back,#history-toggle){background:var(--an-cta)!important;color:var(--an-ivory)!important;font-family:var(--an-ui)!important}
 html[data-aneira-theme] body[data-sessions-master=hub] #mode-list .mode-option{
- background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;color:var(--an-forest)!important;box-shadow:var(--an-paper-shadow)
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;color:var(--an-forest)!important;box-shadow:var(--an-paper-shadow)
 }
 html[data-aneira-theme] body[data-sessions-master=hub] :is(.sm-hub-intro,.sm-hub-description){color:var(--an-ink)!important}
 html[data-aneira-theme] body[data-sessions-master] :is(#master-entry,#reply,#master-old-entry,#master-question,.sm-topic select,.sm-prompt-select){color:var(--an-ink)!important}
@@ -612,14 +608,14 @@ html[data-aneira-theme] body:has(#panel-shuffle) #briefing[open]{
  background:var(--an-brand)!important;
 }
 html[data-aneira-theme] body:has(#panel-shuffle) #briefing .briefing{
- background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;
  box-shadow:var(--an-dark-shadow)!important;color:var(--an-ivory)!important;
 }
 html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(h2,h3){
  font-family:var(--an-display)!important;color:var(--an-highlight)!important;
 }
 html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage,.briefing-instruction){
- background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;color:var(--an-ink)!important;
+ background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;color:var(--an-ink)!important;
  box-shadow:var(--an-paper-shadow)!important;
 }
 html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage) :is(p,strong,span){
@@ -634,7 +630,7 @@ html[data-aneira-theme] .ss-chrome :is(header,.topbar){
 }
 html[data-aneira-theme] .ss-chrome :is(header,.topbar) :is(a,button){
  font-family:var(--an-ui)!important;background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
- border:1px solid transparent!important;color:var(--an-ivory)!important;
+ border:2px solid transparent!important;color:var(--an-ivory)!important;
 }
 html[data-aneira-theme] .ss-chrome :is(header,.topbar) :is(.brand,.wordmark){
  font-family:var(--an-display)!important;color:var(--an-highlight)!important;
@@ -709,7 +705,9 @@ html[data-aneira-layout=dashboard-index][data-aneira-theme] body.aneira-member-h
  html[data-aneira-theme] .mh-exact-home .mh-extract>h2.am-master-sr{
    position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:grid;place-items:center;
    padding:0!important;margin:0!important;clip:auto!important;clip-path:none!important;white-space:normal!important;overflow:visible!important;
-   font:600 clamp(12px,3.4cqw,21px)/1 var(--an-display);color:var(--an-forest);
+   font:600 clamp(12px,3.4cqw,21px)/1 var(--an-display);color:var(--an-highlight);
+   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+   border:2px solid transparent!important;border-radius:10px;box-shadow:var(--an-dark-shadow);
  }
  html[data-aneira-theme] .mh-exact-home .mh-extract-lotus{
    background:url("/static/luxury/lotus-gilt.svg") center/auto 90% no-repeat,var(--an-gold-wave),var(--an-footer-surface)!important;
@@ -738,7 +736,7 @@ html[data-aneira-theme] #home.ac-v2 :is(.ac-divider,.ac-wave,.ac-foot){
 html[data-aneira-theme] #home.ac-v2 .ac-input-band{background:var(--an-canvas)!important}
 html[data-aneira-theme] #home.ac-v2 #home-input{
  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
- border:1px solid transparent!important;border-radius:var(--an-control-radius)!important;
+ border:2px solid transparent!important;border-radius:var(--an-control-radius)!important;
  color:var(--an-ink)!important;font-style:normal!important;
 }
 html[data-aneira-theme] #home.ac-v2 .ac-submit-band,
@@ -748,12 +746,12 @@ html[data-aneira-theme] #home.ac-v2 :is(.ac-input-band,.ac-submit-band,.ac-row):
 }
 html[data-aneira-theme] #home.ac-v2 .ac-submit{
  background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
- border:1px solid transparent!important;border-radius:var(--an-control-radius)!important;
+ border:2px solid transparent!important;border-radius:var(--an-control-radius)!important;
  color:var(--an-white)!important;box-shadow:var(--an-dark-shadow)!important;
  font-family:var(--an-ui)!important;font-style:normal!important;font-size:clamp(15px,4cqw,26px);
 }
 html[data-aneira-theme] #home.ac-v2 .ac-card{
- background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;
+ background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;
  box-shadow:var(--an-dark-shadow)!important;color:var(--an-ivory)!important;font-style:normal!important;
 }
 html[data-aneira-theme] #home.ac-v2 .ac-card strong{color:var(--an-highlight);font-family:var(--an-display)!important}
@@ -795,7 +793,7 @@ html[data-aneira-theme] .lg-fluid :is(.lg-title,.lg-collapsed-title,.lg-wide-tit
 html[data-aneira-theme] .lg-fluid :is(.lg-meta,.lg-percent,.lg-stats,.lg-next,.lg-action,.lg-footer-link,.lg-live-tab,.lg-empty-message){font-family:var(--an-ui)!important;font-style:normal!important}
 html[data-aneira-theme] .lg-fluid .lg-live-tab:not(.selected){color:var(--an-ink)!important}
 html[data-aneira-theme] .lg-fluid .lg-source-header .lg-hit[aria-label="Create New Goal"]{
- background:var(--an-cta) padding-box,var(--an-metal) border-box!important;border:1px solid transparent!important;border-radius:999px!important;
+ background:var(--an-cta) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;border-radius:999px!important;
 }
 html[data-aneira-theme] .lg-fluid .lg-source-header .lg-hit[aria-label="Create New Goal"]::after{
  content:"Create New Goal";display:grid;place-items:center;height:100%;font:600 clamp(11px,3.3cqw,24px)/1 var(--an-ui);color:var(--an-ivory);
@@ -804,7 +802,7 @@ html[data-aneira-theme] .lg-fluid .lg-source-header .lg-hit[aria-label="Create N
    frame lettering remains embedded where there is no native overlay. */
 html[data-aneira-theme][data-dc-appearance] #dc-locked :is(.app-back,#dc-change,#dc-account,#patterns,#submit,.feelings-open,.focus-open,.chip){
  color:var(--an-ink)!important;background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
- border:1px solid transparent!important;border-radius:999px!important;
+ border:2px solid transparent!important;border-radius:999px!important;
  font:600 max(8px,2.35cqw)/1 var(--an-ui)!important;
  display:flex!important;align-items:center;justify-content:center;
  text-align:center;white-space:nowrap;
@@ -834,7 +832,7 @@ html[data-aneira-theme] body.aneira-luxe-diary .diary-choice-buttons button{
    hotspot buttons. The portrait hotspot remains completely untouched. */
 html[data-aneira-theme] body[data-sessions-master] .sm-hit:not(.sm-free-portrait){
  color:var(--an-highlight)!important;background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
- border:1px solid transparent!important;border-radius:var(--an-control-radius);
+ border:2px solid transparent!important;border-radius:var(--an-control-radius);
  font-family:var(--an-ui)!important;font-size:clamp(9px,2.45cqw,20px);font-weight:600;
  display:flex;align-items:center;justify-content:center;
 }
