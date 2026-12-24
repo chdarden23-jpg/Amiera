@@ -1,7 +1,7 @@
 // ANEIRA Breathing Bubble — prerecorded affirmation playback.
 // Download/decode are separate from the breathing clock. Late recordings are
 // skipped rather than spoken in the wrong breathing phase.
-function createAffirmationNarrator(audio, report, hasSession, clipId, versions = {}) {
+function createAffirmationNarrator(audio, report, hasSession, clipId) {
   const downloads = new Map(), decoded = new Map();
   let enabled = false, node = null, gainNode = null, generation = 0;
   const MAX_BOUNDARY_LATENCY_MS = 500;
@@ -20,8 +20,7 @@ function createAffirmationNarrator(audio, report, hasSession, clipId, versions =
 
   function download(id) {
     if (!downloads.has(id)) {
-      const version = versions[id] ? '?v=' + encodeURIComponent(versions[id]) : '';
-      const request = fetch('/static/audio/breathing-affirmations/' + id + '.mp3' + version, {
+      const request = fetch('/static/audio/breathing-affirmations/' + id + '.mp3', {
         credentials: 'same-origin'
       }).then(response => {
         if (!response.ok) throw Error('Narration clip unavailable');

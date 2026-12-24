@@ -13,14 +13,14 @@ def install_sessions_master(root: Path) -> None:
     dest=root/'sessions_master_visual'
     dest.mkdir(exist_ok=True)
     for f in assets.iterdir():
-        if f.suffix in ('.css','.js'):
+        if f.suffix in ('.webp','.jpg','.css','.js'):
             copyfile(f,dest/f.name)
     # Keep the native renderer, history controls, and voice implementation. Mount
     # the new visual controls alongside them, using the same existing IDs and handlers.
     html=root/'interactive_journal.html'
     page=html.read_text()
-    link='<link rel="stylesheet" href="/interactive-journaling/design/master.css?v=20261223-approved-four">'
-    page=_replace(page,'</head>',link+'<script defer src="/interactive-journaling/design/master.js?v=20261223-master-release"></script>\n</head>')
+    link='<link rel="stylesheet" href="/interactive-journaling/design/master.css?v=hub-responsive-1">'
+    page=_replace(page,'</head>',link+'<script defer src="/interactive-journaling/design/master.js?v=hub-responsive-1"></script>\n</head>')
     page=_replace(page,'>← Core Tools</a>','>Home</a>')
     page=_replace(page,'aria-controls="history-panel">Sessions</button>','aria-controls="history-panel">Journal History</button>')
     page=_replace(page,'</main>',(assets/'controls.html').read_text()+'\n</main>')
@@ -33,10 +33,6 @@ def install_sessions_master(root: Path) -> None:
     src=_replace(src,"    $('history-toggle').setAttribute('aria-expanded',String(show));",
                  "    $('history-toggle').setAttribute('aria-expanded',String(show));\n"
                  "    if(show&&document.body.dataset.sessionsMaster==='hub')showHistoryPanel();")
-    # The native loader named history() shadowed the browser History API,
-    # breaking direct links to journal modes from My Tools. Preserve its
-    # exact body and callers under an unambiguous name.
-    src=re.sub(r'\bhistory\(\)', 'loadJournalHistory()', src)
     js.write_text(src,encoding='utf-8')
     routes=root/'interactive_journal_routes.py'
     api=routes.read_text()

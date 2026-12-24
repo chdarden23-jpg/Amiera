@@ -11,7 +11,6 @@ from decimal import Decimal, ROUND_CEILING
 import math
 
 from .core import metric_progress, forecast_outcome, decimal, build_snapshot
-from .execution_optimizer import allocate, ordered
 
 GOAL="dashboard_goal"
 ROUTINE="dashboard_daily_routine"
@@ -88,7 +87,7 @@ def metric_state(goal, observations, today):
             result=metric_progress("increase",b,t,c) if b is not None and t>b else result
         remaining=None
         if not boundary and t is not None and c is not None:
-            remaining=(Decimal(0) if c==t else Decimal(1)) if kind=="binary" else max(Decimal(0),c-t if kind=="decrease" else t-c)
+            remaining=max(Decimal(0),c-t if kind=="decrease" else t-c)
         forecast=forecast_outcome(numeric_kind,t,[{"date":o["local_date"],"value":o["value"]} for o in obs],today) if numeric_kind else {"status":"not_numeric"}
         deadline=parse_day(goal.get("target_date"))
         weeks=Decimal((deadline-today).days)/Decimal(7) if deadline and deadline>today else None
@@ -112,19 +111,11 @@ def feasibility_scenario(metric, today, deadline, weekly_capacity):
         return {"status":"insufficient_observations"}
     weeks=Decimal((end-today).days)/Decimal(7)
     gap=max(Decimal(0),remaining-weeks*cap)
-    days = Decimal(0) if remaining <= 0 else (remaining * 7 / cap).to_integral_value(rounding=ROUND_CEILING) if cap else None
-    duration = (days / 7).to_integral_value(rounding=ROUND_CEILING) if days is not None else None
-    projected = None
-    if days is not None and days <= 36400:
-        try:
-            projected = (today + timedelta(days=int(days))).isoformat()
-        except OverflowError:
-            pass
+    duration=(remaining/cap).to_integral_value(rounding=ROUND_CEILING) if cap else None
     return {"status":"calculated","remaining":str(remaining),"weekly_capacity":str(cap),
             "required_weekly_rate":str(remaining/weeks),"feasibility_gap":str(gap),
             "weeks_needed":int(duration) if duration is not None and duration<=5200 else None,
-            "days_needed":int(days) if days is not None and days<=36400 else None,
-            "projected_completion":projected}
+            "projected_completion":(today+timedelta(weeks=int(duration))).isoformat() if duration is not None and duration<=5200 else None}
 
 
 def portfolio(storage, uid, today, available_minutes=None):
@@ -220,8 +211,19 @@ def portfolio(storage, uid, today, available_minutes=None):
                         "checkin_context_available":bool(current),"forecast":legacy_goal.get("forecast"),
                         "divergence":legacy_goal.get("divergence"),"weekly_review":legacy_goal.get("weekly_review")})
     # Priority uses actual member priority, due dates and downstream dependencies.
-    candidates=ordered(candidates,today)
-    selected,used=allocate(candidates,available_minutes,today) if available_minutes is not None else ([],0)
+    candidates.sort(key=lambda a:(-int(a["goal_priority"] or 3),a["due_date"] or "9999-12-31",-a["unlocks_actions"],a["action_id"]))
+    selected=[]; used=0
+    if available_minutes is not None:
+        for a in candidates:
+            mins=a["duration_minutes"]
+            remaining=available_minutes-used
+            if isinstance(mins,int) and 0<mins<=remaining:
+                selected.append(a);used+=mins
+            elif remaining>0:
+                variants=[v for v in a.get("variants",[]) if isinstance(v.get("estimated_minutes"),int) and 0<v["estimated_minutes"]<=remaining]
+                if variants:
+                    v=max(variants,key=lambda x:x["estimated_minutes"])
+                    selected.append({**a,"title":v["title"],"duration_minutes":v["estimated_minutes"],"variant":True,"reason":"Member-approved alternative fits available time; full action remains incomplete until verified."});used+=v["estimated_minutes"]
     current=next((r for r in sorted(reports,key=lambda r:(-int(r["goal"].get("priority") or 3),r["goal"].get("target_date") or "9999-12-31")) if r["status"]=="active"),None)
     return {"date":today.isoformat(),"goals":reports,"graph":graph,"prioritized_actions":candidates,
             "capacity_allocation":{"available_minutes":available_minutes,"allocated_minutes":used,"actions":selected},

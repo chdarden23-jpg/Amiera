@@ -198,13 +198,10 @@ def update_action(store,uid,aid,changes,delete=False,execution_day=None):
                 event_key=uuid.uuid5(uuid.NAMESPACE_URL,f"achievement:{uid}:{aid}:{request_id}").hex
                 event={"scope":"mainstream","goal_id":gid,"milestone_id":m["id"],"action_id":aid,
                        "progress":v,"note":str(changes.get("note") or "")[:3000],"request_id":request_id,
-                       "local_date":execution_day or date.today().isoformat(),
-                       "display_snapshot":{"goal_title":g.get("title"),"title":a.get("title"),
-                           "milestone":m.get("title"),"due_date":m.get("due_date") or g.get("target_date"),
-                           "estimated_minutes":a.get("estimated_minutes")}}
+                       "local_date":execution_day or date.today().isoformat()}
                 existing=tx.get("dashboard_goal_achievement_execution",event_key)
                 if existing:
-                    if any(existing.get(k)!=event[k] for k in ("action_id","progress","note","request_id","local_date")):raise HTTPException(409,"Execution request ID conflict.")
+                    if any(existing.get(k)!=event[k] for k in ("action_id","progress","note","request_id")):raise HTTPException(409,"Execution request ID conflict.")
                     return {"saved":True,"already_saved":True,"action":a}
                 a["progress"]=v;a["done"]=v==100
                 if v==100:a["completed_at"]=a.get("completed_at") or time.time()

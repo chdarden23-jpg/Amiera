@@ -38,17 +38,27 @@ def install_routines_luxe(root: Path) -> None:
 
     css = (HERE / "aneira_routines_luxe.css").read_text(encoding="utf-8")
     js = (HERE / "aneira_routines_luxe.js").read_text(encoding="utf-8")
+    encoded_zip = (HERE / "aneira_routines_design_assets.base64.txt").read_text(encoding="ascii").strip()
+    with zipfile.ZipFile(io.BytesIO(base64.b64decode(encoded_zip, validate=True))) as archive:
+        for name in DESIGN_IMAGES:
+            filename = f"aneira_routine_{name}.webp"
+            if filename not in archive.namelist():
+                raise RuntimeError(f"Approved Daily Routines artwork missing: {name}")
+            data = archive.read(filename)
+            if not (data[:4] == b"RIFF" and data[8:12] == b"WEBP"):
+                raise RuntimeError(f"Approved Daily Routines artwork invalid: {name}")
+            url = "/dashboard/" + filename
+            if url not in css:
+                raise RuntimeError(f"Daily Routines design missing image reference: {name}")
+            css = css.replace(url, "data:image/webp;base64," + base64.b64encode(data).decode("ascii"))
     if '<script' in js.lower() or '</script' in js.lower():
         raise RuntimeError("Daily Routines design aborted: unexpected inline script sequence")
     title_old = "<title>Daily Routines | ANEIRA</title>"
     if html.count(title_old) != 1:
         raise RuntimeError("Daily Routines design aborted: title changed")
     updated = html.replace(
-        title_old, "<title>Daily Check-Off | ANEIRA</title>", 1
+        title_old, "<title>Daily Routines / Daily Check-Off | ANEIRA</title>", 1
     )
-    # Keep the three real destinations, but replace obsolete toolbox labels.
-    updated = updated.replace('<a href="/daily-routines">Daily Routines</a>', '<a href="/daily-routines" aria-current="page">Daily Check-Off</a>', 1)
-    updated = updated.replace('<a href="/goals">My Goals &amp; Progress</a>', '<a href="/goals">Achievement Center</a>', 1)
     updated = updated.replace(
         "</head>",
         '<style id="aneira-routines-luxe-css">' + css + "</style></head>",
@@ -61,12 +71,12 @@ def install_routines_luxe(root: Path) -> None:
     script_path.write_text(js, encoding="utf-8")
     updated = updated.replace(
         "</body>",
-        '<script id="aneira-routines-luxe-js" src="/dashboard/aneira_routines_luxe_runtime.js?v=20261223-root-contract"></script></body>',
+        '<script id="aneira-routines-luxe-js" src="/dashboard/aneira_routines_luxe_runtime.js"></script></body>',
         1,
     )
     for name in EXPECTED_IDS:
         if updated.count(f'id="{name}"') != 1:
             raise RuntimeError(f"Daily Routines design aborted: hook was duplicated or removed: {name}")
-    if "Daily Check-Off" not in updated or "aneira-routines-luxe-js" not in updated:
+    if "Daily Routines / Daily Check-Off" not in updated or "aneira-routines-luxe-js" not in updated:
         raise RuntimeError("Daily Routines design aborted: required experience missing")
     path.write_text(updated, encoding="utf-8")

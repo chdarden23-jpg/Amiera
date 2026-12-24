@@ -1,1 +1,71 @@
-#home.ac-v2{display:flex;flex-direction:column;gap:var(--an-gap);width:100%;max-width:900px;margin:0 auto;padding:0;}#home[hidden]{display:none!important;}.ac-hero,.ac-workspace-copy{padding:var(--an-pad);text-align:center;}.ac-intro h1,.ac-workspace-copy h2{margin:0;font-family:var(--an-display);}.ac-intro p,.ac-workspace-copy p{margin:4px 0 0;font:400 var(--an-body-size)/1.25 var(--an-ui);}.ac-form{display:grid;gap:var(--an-gap);}.ac-input-band input{width:100%;min-height:44px;}.ac-submit-band button{width:100%;}.ac-workspace{display:grid;gap:var(--an-gap);}.ac-card-grid{display:grid;gap:var(--an-gap);}.ac-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--an-gap);}.ac-card-grid .ac-card{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:70px;padding:var(--an-pad);border-radius:var(--an-radius);background:var(--an-paper) padding-box,var(--an-metal) border-box;color:var(--an-ink);}.ac-card strong{font-family:var(--an-display);font-size:var(--an-component-size);}.ac-card span{font:400 var(--an-body-size)/1.22 var(--an-ui);}
+/* Scoped to the authenticated Achievement Center home. No unrelated page is restyled. */
+@font-face{font-family:ACGaramond;src:url('/static/member-home/garamond-master/eb-garamond-variable.woff2') format('woff2');font-style:normal;font-weight:400 800;font-display:swap}
+body.ac-home-v2 .achievement-shell{max-width:760px;position:relative;overflow:visible;background:#f7ddd1;min-height:0}
+body.ac-home-v2 .achievement-shell>.approved-art,body.ac-home-v2 .achievement-shell>.bottom-navigation{display:none!important}
+body.ac-home-v2 .achievement-shell>.ac-home-nav{position:absolute;z-index:5;right:3%;top:calc(env(safe-area-inset-top,0px) + 5px);padding:0!important}
+body.ac-home-v2 .ac-home-nav a{min-height:44px!important;padding:6px 15px!important;background:#650b29;color:#fff6e6;font:600 15px/1.1 ACGaramond,Georgia,serif;border:1px solid #e4b66e;box-shadow:none}
+#home.ac-v2{position:relative;container-type:inline-size;width:100%;font-family:ACGaramond,Georgia,serif;--ac-art:url('/achievement-center/assets/achievement-home-approved.webp');background:#f7ddd1}
+#home.ac-v2 .ac-source-plane{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+#home.ac-v2 .ac-source-band{display:none}
+#home.ac-v2 .ac-hero,#home.ac-v2 .ac-form,#home.ac-v2 .ac-workspace{position:absolute;width:100%;left:0;margin:0;padding:0}
+#home.ac-v2 .ac-hero{top:0;height:38.346354167%;pointer-events:none}
+#home.ac-v2 .ac-intro,#home.ac-v2 .ac-workspace-copy{position:absolute;width:100%;left:0;opacity:0;pointer-events:none}
+#home.ac-v2 .ac-form{top:38.346354167%;height:13.541666667%}
+#home.ac-v2 .ac-input-band,#home.ac-v2 .ac-submit-band{position:absolute;width:100%;left:0;margin:0}
+#home.ac-v2 .ac-input-band{top:0;height:52.884615385%;background:url('/achievement-center/assets/achievement-home-input.webp') center/100% 100% no-repeat}
+#home.ac-v2 .ac-submit-band{top:52.884615385%;height:47.115384615%}
+#home.ac-v2 #home-input,#home.ac-v2 .ac-submit{position:absolute;display:block;background:transparent;border:0;margin:0;box-shadow:none;border-radius:0;font-family:ACGaramond,Georgia,serif;font-style:italic;line-height:1.12;outline-offset:1px}
+#home.ac-v2 #home-input{left:8.4%;width:83.2%;top:14%;height:64%;padding:0 .8cqw;color:#6a1430;font-size:clamp(16px,3.4cqw,32px);min-width:0}
+#home.ac-v2 #home-input::placeholder{color:#885064;opacity:1}
+#home.ac-v2 .ac-submit{left:23.4%;width:53.3%;top:7%;height:85%;padding:0;font-size:clamp(19px,4.1cqw,39px);color:transparent;cursor:pointer;white-space:nowrap}
+#home.ac-v2 .ac-workspace{top:51.888020833%;height:44.7265625%}
+#home.ac-v2 .ac-workspace-head{position:absolute;top:0;width:100%;height:25.909752547%;margin:0;padding:0}
+#home.ac-v2 .ac-card-grid{position:absolute;top:25.909752547%;width:100%;height:74.090247453%;padding:0;margin:0;border:0;background:none;box-shadow:none;display:block}
+#home.ac-v2 .ac-row{position:absolute;width:100%;left:0;display:block;margin:0;padding:0}
+#home.ac-v2 .ac-row1{top:0;height:33.00589391%}
+#home.ac-v2 .ac-row2{top:33.00589391%;height:33.20235756%}
+#home.ac-v2 .ac-row3{top:66.20825147%;height:33.79174853%}
+#home.ac-v2 .ac-card{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.2em;text-align:center;left:4.1%;width:45.4%;top:4%;height:91%;padding:0;margin:0;border:0;box-shadow:none;border-radius:3cqw;background:transparent;color:#fff5e3;text-decoration:none;font-style:italic;line-height:1.1}
+#home.ac-v2 .ac-card:nth-child(2){left:50.7%;width:45.5%}
+#home.ac-v2 .ac-card strong,#home.ac-v2 .ac-card span{opacity:0;pointer-events:none}
+#home.ac-v2 .ac-card:focus-visible,#home.ac-v2 .ac-submit:focus-visible,#home.ac-v2 #home-input:focus-visible{outline:2px solid #efc56c;outline-offset:-2px}
+/* Mobile is a source-derived adaptation. Full-width image bands preserve the
+   original background, rims, gold decorations and shadows. Only the straight
+   central portion of a band may expand vertically for live, readable content. */
+@media(max-width:649px){
+ body.ac-home-v2 .achievement-shell{min-height:100svh}
+ #home.ac-v2{display:flex;flex-direction:column;min-height:100svh;padding-bottom:env(safe-area-inset-bottom,0px)}
+ #home.ac-v2 .ac-source-plane{display:none}
+ #home.ac-v2 .ac-hero,#home.ac-v2 .ac-form,#home.ac-v2 .ac-workspace,#home.ac-v2 .ac-input-band,#home.ac-v2 .ac-submit-band,#home.ac-v2 .ac-workspace-head,#home.ac-v2 .ac-card-grid,#home.ac-v2 .ac-row{position:relative;top:auto;left:auto;width:100%;height:auto}
+ #home.ac-v2 .ac-hero{flex:none;pointer-events:auto}
+ #home.ac-v2 .ac-source-band{display:block;flex:none;background-image:var(--ac-art);background-repeat:no-repeat;background-size:100% auto}
+ #home.ac-v2 .ac-photo{aspect-ratio:1024/385;background-position:center top}
+ #home.ac-v2 .ac-divider{aspect-ratio:1024/47;background-position:center 36.400268636668905%}
+ #home.ac-v2 .ac-wave{aspect-ratio:1024/54;background-position:center 53.77867746288799%}
+ #home.ac-v2 .ac-foot{aspect-ratio:1024/52;background-position:center bottom}
+ #home.ac-v2 .ac-intro,#home.ac-v2 .ac-workspace-copy{position:relative;opacity:1;pointer-events:auto;text-align:center;color:#680b28;font-style:italic;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+ #home.ac-v2 .ac-intro{padding:7px 4% 7px;background-image:url('/achievement-center/assets/achievement-home-intro.webp')}
+ #home.ac-v2 .ac-intro h1,#home.ac-v2 .ac-workspace-copy h2{font-size:clamp(26px,7cqw,36px);font-style:italic;line-height:1.02;font-weight:700;margin:0 0 5px;letter-spacing:-.025em;text-wrap:balance}
+ #home.ac-v2 .ac-intro p,#home.ac-v2 .ac-workspace-copy p{font-size:clamp(15.5px,4.1cqw,20px);line-height:1.14;margin:0;text-wrap:balance}
+ #home.ac-v2 .ac-form{flex:none;display:block}
+ #home.ac-v2 :is(.ac-input-band,.ac-submit-band,.ac-row){position:relative;isolation:isolate;background:none}
+ #home.ac-v2 :is(.ac-input-band,.ac-submit-band,.ac-row)::before{content:"";position:absolute;inset:0;z-index:-1;border:0 solid transparent;border-image-source:var(--ac-band);border-image-slice:var(--ac-top) 0 var(--ac-bottom) 0 fill;border-image-width:calc(100cqw * var(--ac-top) / 1024) 0 calc(100cqw * var(--ac-bottom) / 1024) 0;border-image-repeat:stretch;pointer-events:none}
+ #home.ac-v2 .ac-input-band{height:max(62px,10.7422cqw);--ac-band:url('/achievement-center/assets/achievement-home-input.webp');--ac-top:30;--ac-bottom:31}
+ #home.ac-v2 .ac-submit-band{height:max(51px,9.5703cqw);--ac-band:url('/achievement-center/assets/achievement-home-submit.webp');--ac-top:45;--ac-bottom:45}
+ #home.ac-v2 #home-input{top:9%;height:80%;font-size:16px;min-height:44px}
+ #home.ac-v2 .ac-submit{top:5%;height:88%;min-height:44px;color:#fff3df;font-size:clamp(21px,5.5cqw,27px);font-weight:700}
+ #home.ac-v2 .ac-workspace{flex:1;display:flex;flex-direction:column;min-height:0}
+ #home.ac-v2 .ac-workspace-head{flex:none}
+ #home.ac-v2 .ac-workspace-copy{padding:5px 3% 12px;background-image:url('/achievement-center/assets/achievement-home-workspace.webp')}
+ #home.ac-v2 .ac-workspace-copy h2{font-size:clamp(24px,6.5cqw,34px)}
+ #home.ac-v2 .ac-workspace-copy p{font-size:clamp(15px,3.9cqw,19px)}
+ #home.ac-v2 .ac-card-grid{display:flex;flex-direction:column;flex:1;min-height:0}
+ #home.ac-v2 .ac-row{display:block;flex:1 0 auto;min-height:max(88px,22.7cqw);max-height:28.5cqw;--ac-top:38;--ac-bottom:48}
+ #home.ac-v2 .ac-row1{--ac-band:url('/achievement-center/assets/achievement-home-row1.webp')}
+ #home.ac-v2 .ac-row2{--ac-band:url('/achievement-center/assets/achievement-home-row2.webp')}
+ #home.ac-v2 .ac-row3{--ac-band:url('/achievement-center/assets/achievement-home-row3.webp')}
+ #home.ac-v2 .ac-card{top:4%;height:91%;padding:5px 5px max(13px,4cqw);min-height:44px}
+ #home.ac-v2 .ac-card strong,#home.ac-v2 .ac-card span{opacity:1;line-height:1.06;text-wrap:balance}
+ #home.ac-v2 .ac-card strong{font-size:clamp(17px,4.45cqw,23px);font-weight:700}
+ #home.ac-v2 .ac-card span{font-size:clamp(13px,3.25cqw,17px);font-weight:450;line-height:1.12}
+}

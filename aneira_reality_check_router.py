@@ -13,7 +13,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from aneira_rumination_reality import HUB, REALITY
+from aneira_reality_check_live import CSS
+from aneira_rumination_reality import HUB, REALITY, NAV_CSS
 from aneira_reality_check_engine import analyze, RealityCheckUnavailable
 
 ROOT = Path(__file__).resolve().parent
@@ -34,6 +35,18 @@ def install(app, storage, membership):
     connect = storage.connect
     assets = Path(tempfile.mkdtemp(prefix="aneira_reality_check_assets_"))
     shutil.copytree(ROOT / "reality_check_ui/static", assets, dirs_exist_ok=True)
+    (assets / "reality-check.css").write_text(
+        CSS.replace("/rumination-assets/", "/reality-check-assets/"), encoding="utf-8")
+    (assets / "rumination-navigation.css").write_text(NAV_CSS, encoding="utf-8")
+    artwork = ROOT / "static/reality-master"
+    for name in ("header", "portrait", "title", "input", "button"):
+        shutil.copyfile(artwork / f"{name}.webp", assets / f"reality-master-{name}.webp")
+    (assets / "reality-master.css").write_text(
+        (artwork / "master.css").read_text(encoding="utf-8").replace("/rumination-assets/", "/reality-check-assets/"),
+        encoding="utf-8")
+    shutil.copyfile(ROOT / "static/fonts/checkin/cormorant-garamond-600.woff2", assets / "reality-check-cormorant.woff2")
+    shutil.copyfile(ROOT / "static/fonts/checkin/OFL.txt", assets / "reality-check-font-OFL.txt")
+
     def current_member(request: Request):
         profile = storage.identify_profile(request.cookies.get("aneira_session"))
         if not profile:

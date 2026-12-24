@@ -32,99 +32,99 @@
     "sha256": "df413c22ec54692be31de2b3d9e92489432454d23bc23f17383f58ea6578bbb1"
   },
   "tenderness-1": {
-    "text": "I am holding my heart with care.",
-    "sha256": "7537e9dcf7de4110dad2eaa519af6f6dd45181a7073cea2f5fc12f60a19dada2"
+    "text": "Holding my heart",
+    "sha256": "ae39b7a333dab17ea04c060458e23d5783b622e6407bf861946e39606d640ff0"
   },
   "tenderness-2": {
-    "text": "I am present here.",
-    "sha256": "f2ce392a470bd5ee41b6977292cd60caa552503e36d2e6d2088215e3fb2644c1"
+    "text": "Present here",
+    "sha256": "357fb6620131af146b1181e4eabf6636c33f986b721a9c0e29cd3cc0c0223f27"
   },
   "tenderness-3": {
-    "text": "I am softening around the ache.",
-    "sha256": "c28a291dcb4b6dc37565d8f70cb3425ed7fa34404f7bd64230009bb41e5ec560"
+    "text": "Softening the ache",
+    "sha256": "d8fd15e6941191f8b6fe3b7713a94e5c28fd17c898bb516d376073b83c6d9de3"
   },
   "tenderness-4": {
-    "text": "I am kind to myself.",
-    "sha256": "9d596d49bf7e1178d8ba568eeaf643a3685d0ac91202d1877e53c94b1de40872"
+    "text": "I meet myself kindly",
+    "sha256": "ac6a58a1684669dc9ddcc41b4ce027f975e7957c5213a3ba6a64da6b886fef7b"
   },
   "tenderness-5": {
-    "text": "I am making room to feel.",
-    "sha256": "bc11b245f8f4bfa590da5c7ef3191e9097dd29516da62d519456c699ce42159f"
+    "text": "Room to feel",
+    "sha256": "a243b0dac43e04b722fef44209a4f9c2d2926c7fc0379351c7699ab44aee7f71"
   },
   "tenderness-6": {
-    "text": "I am here, wave after wave.",
-    "sha256": "d39fda9eb9ec3b860f3902db68911c0470b9625b154d10232a608ac117285040"
+    "text": "Wave after wave",
+    "sha256": "0d96c12249fc22fc2c10ecfc6089c2267d2e6e22e0ca9ea2657229c7026dd4b1"
   },
   "tenderness-7": {
-    "text": "I am allowed to go slowly.",
-    "sha256": "d225c8a30ff832fe857f58ab9600d43847acfc8c91fd64a3461db1e8d6642243"
+    "text": "Allowed to go slow",
+    "sha256": "51c93e180b8afb597b29e7289c327b89a2ed7d33605ed50b3289c0caf1e9b5e3"
   },
   "tenderness-8": {
-    "text": "I am warm and steady.",
-    "sha256": "6a4f88501215f269c4dce4ccf688e76228beaeeb90c2198587719d61db388d0c"
+    "text": "Warm and steady",
+    "sha256": "e6567ef466a6bf5bfa4b3b4f58977d278eb737da08b5f22eaad5000a0a360294"
   },
   "tenderness-9": {
-    "text": "I am taking my time.",
-    "sha256": "8c3e076faeba7d4d69980b7b1c3cb565340233a2d32a73228415fe7988a50a56"
+    "text": "I can take my time",
+    "sha256": "89f2125d3895782563d575775f92c710d99de992cb0b42f38c0200863c1905f5"
   },
   "tenderness-10": {
-    "text": "I am caring for myself.",
-    "sha256": "23ed07e1b6d2fc04a451c753b18448ed5ab31a45fc70e466e6f55de048e84c77"
+    "text": "Caring for myself",
+    "sha256": "a09627fe99dc0573efb70f7f67c41ebb0ef8f123da63b8da30ee3a1502cad185"
   },
   "tenderness-11": {
-    "text": "I am creating quiet shelter.",
-    "sha256": "b736c94b12ff2aac4c0267e2971f1462cb5aa1e7cae4340657c976e899ee0c9e"
+    "text": "Quiet shelter",
+    "sha256": "0149dec4c7be9872a32e011030096808e43fbf08640554032c11a3c7d6711df3"
   },
   "tenderness-12": {
-    "text": "I am here for one soft exhale.",
-    "sha256": "9b6e533c9cec52effcb3ba7648d92f7edff7a747b44319b72a5ba98ece81a1ec"
+    "text": "One soft exhale",
+    "sha256": "f53893051c392976b35ba045b91aff2c8e68b6dbac646ece81071a022e45d282"
   },
   "clarity-1": {
-    "text": "I am clear and centered.",
-    "sha256": "56c0e724fdade8f1cad9b6d905fb87e65cb9976b080f2396b6734a249013db37"
+    "text": "Clear and centered",
+    "sha256": "658102b3aad5304fb7333d037c0bd34335849462d94b630cb8d9dfb7a362959c"
   },
   "clarity-2": {
-    "text": "I am anchored here.",
-    "sha256": "8934432a37f4fb66d1ac2adf12117eb6ec966e65d4559a998c5a45dc5176aee9"
+    "text": "Anchored here",
+    "sha256": "1833c5e1aa4107b851853d4d1f99843426e6f9d6b68b108b022218ffe6146cbc"
   },
   "clarity-3": {
-    "text": "I am letting the noise fade.",
-    "sha256": "e153b7a18f1be77f926116e1fa37e47eb2b4991fe398294388bedc7aff6f10ad"
+    "text": "Letting noise fade",
+    "sha256": "7deadf8789ce18f38b67c28ad11a1a548c3671e4e9b31ffe5fc5be79c669c7fb"
   },
   "clarity-4": {
-    "text": "I am finding a steady rhythm.",
-    "sha256": "9861a65736d0c1e354356ea94096302a496541dd729cae279917e76d121ce1d9"
+    "text": "Steady rhythm",
+    "sha256": "ffc4ab33b9ab95aaef67269373456fa8aa4399027fae5d99b0a5302ef0883ddb"
   },
   "clarity-5": {
-    "text": "I am focused and calm.",
-    "sha256": "70d76d790f51969df0c882aa01ed29c949e04f1f47ee84111dfc5d2c72c08555"
+    "text": "Calm focus",
+    "sha256": "0b9ee37705209dec44f43f1041c8dd3575f7f5e93ead072acd4914929042ed03"
   },
   "clarity-6": {
-    "text": "I am moving with grace.",
-    "sha256": "149252ebf23993a780a18b4fff51dfa752977d0169a329517490a4e108718df3"
+    "text": "Moving with grace",
+    "sha256": "28257bc4e70ad3863b8b706cd556d1cb54b03f3325053640adef7d98630e07ae"
   },
   "clarity-7": {
-    "text": "I am gathering calm.",
-    "sha256": "fa301c6a2d7f7a109969027d958f2ce7188e759d60e6cc7ceb209d5d2de0b91c"
+    "text": "Gathering calm",
+    "sha256": "824cdb0781b641ab4f4f6638c144dd2f077b1acd29a35421f4bb930627bf48de"
   },
   "clarity-8": {
-    "text": "I am balanced and still.",
-    "sha256": "5428095d90c8010ca1ef8344061c6655b8ed75c53a0b5f30296a1c39024eac3a"
+    "text": "Balanced and still",
+    "sha256": "81f0630ba8cd7800c3edfd84f11de3e23c1fd13a5371e8e9b7fa655603fce0f8"
   },
   "clarity-9": {
-    "text": "I am releasing urgency.",
-    "sha256": "d73a17d7c7ed0039500a9415b1d6d2c7645f3f2fe7bf983ebb6299c988f790c2"
+    "text": "Releasing urgency",
+    "sha256": "6332d48c84175f6a32731d29a9e65204428f155d72558075adc81a3a9437a520"
   },
   "clarity-10": {
-    "text": "I am present and whole.",
-    "sha256": "f743bf81201b5db9d3754f76fae5988b2880ab7687b718da3f58fda6cce68f3e"
+    "text": "Present and whole",
+    "sha256": "ee7eef00c5290489490b92eb18dba2ed0ee896c2030cbcf22702fa580bd2df27"
   },
   "clarity-11": {
-    "text": "I am grounded and centered.",
-    "sha256": "1f0d6a7247e658c7b249c8636fb810c8a36494da5de8b39f4c2938ddfe21c0e6"
+    "text": "Grounded center",
+    "sha256": "90cacf44381e7160ef50f04ae2c01496b108fbf68b0ae35342916b1b67b3da75"
   },
   "clarity-12": {
-    "text": "I am ready in my own time.",
-    "sha256": "e4998ef676072f14a5e08feb03b3140daa2fdd35038fa7fbd94f3a113dd0157d"
+    "text": "Ready when I am",
+    "sha256": "d6fc25b72186bf174aba3ea82558612302f84f1ff1ace1b543a07d9175647613"
   }
 }

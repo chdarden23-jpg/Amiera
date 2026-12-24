@@ -4,18 +4,16 @@ from __future__ import annotations
 import json
 import time
 import uuid
-from copy import deepcopy
 from datetime import date
 
 from fastapi import HTTPException
 
 from .approval import transaction, owned
-from .achievement_mutations import goal_in, save_goal, validate_text, valid_day, validate_goal_graph
+from .achievement_mutations import goal_in, save_goal, validate_text, valid_day
 from .structured_drafts import gemini_provider
 from .structured_planning import InvalidPlan, PlanningUnavailable
 from .achievement_progress import GOAL, REVIEW
 from .goal_research import observed_goal_forecasts
-from .ai_usage import record_success
 
 PROPOSAL="dashboard_goal_achievement_recommendation"
 
@@ -58,7 +56,7 @@ Do not claim to alter a plan; a separate explicit approval is required.""",
 
 
 def validate_changes(g,changes):
-    if not isinstance(changes,dict) or not set(changes)<={"strategy","target_date","priority","action_updates","add_actions","milestone_updates","resources","constraints","barriers","contingencies","tips"}:
+    if not isinstance(changes,dict) or not set(changes)<={"strategy","target_date","priority","action_updates","add_actions"}:
         raise HTTPException(502,"Invalid proposed changes.")
     result={}
     if "strategy" in changes:result["strategy"]=validate_text(changes["strategy"],"strategy",6000)
@@ -72,40 +70,6 @@ def validate_changes(g,changes):
         result["priority"]=v
     actions={a["id"]:a for m in g.get("steps",[]) for a in m.get("actions",[])}
     milestones={m["id"]:m for m in g.get("steps",[])}
-    for field in ("resources","constraints","barriers","contingencies","tips"):
-        if field in changes:
-            rows=changes[field]
-            if not isinstance(rows,list) or len(rows)>100:
-                raise HTTPException(422,"Invalid proposed guidance.")
-            result[field]=[validate_text(x,field,1200) for x in rows]
-    if "milestone_updates" in changes:
-        rows=changes["milestone_updates"]
-        if not isinstance(rows,list) or len(rows)>50:
-            raise HTTPException(422,"Invalid proposed milestones.")
-        cleaned=[]
-        seen=set()
-        for row in rows:
-            if not isinstance(row,dict) or not set(row)<={"id","title","due_date","depends_on","completion_criteria"}:
-                raise HTTPException(422,"Invalid milestone change.")
-            mid=row.get("id")
-            if mid not in milestones or milestones[mid].get("done") or mid in seen:
-                raise HTTPException(422,"Milestone must be unfinished and owned.")
-            seen.add(mid)
-            edit={"id":mid}
-            if "title" in row:edit["title"]=validate_text(row["title"],"milestone title",260)
-            if "completion_criteria" in row:edit["completion_criteria"]=validate_text(row["completion_criteria"],"completion criteria",1200)
-            if "due_date" in row:
-                edit["due_date"]=valid_day(row["due_date"])
-                if edit["due_date"] and edit["due_date"]<date.today().isoformat():
-                    raise HTTPException(422,"Milestone date cannot be in the past.")
-            if "depends_on" in row:
-                deps=row["depends_on"]
-                if not isinstance(deps,list) or any(not isinstance(x,str) or x not in milestones for x in deps):
-                    raise HTTPException(422,"Invalid milestone dependencies.")
-                edit["depends_on"]=deps
-            if len(edit)==1:raise HTTPException(422,"No milestone changes.")
-            cleaned.append(edit)
-        if cleaned:result["milestone_updates"]=cleaned
     for key in ("action_updates","add_actions"):
         rows=changes.get(key,[])
         if not isinstance(rows,list) or len(rows)>50:raise HTTPException(422,"Invalid proposed actions.")
@@ -125,39 +89,10 @@ def validate_changes(g,changes):
             if mins is not None and (type(mins) is not int or not 1<=mins<=1440):
                 raise HTTPException(422,"Invalid duration estimate.")
             clean["estimated_minutes"]=mins
-            if "depends_on" in r:
-                deps=r["depends_on"]
-                if not isinstance(deps,list) or any(not isinstance(x,str) or x not in actions for x in deps):
-                    raise HTTPException(422,"Invalid action dependencies.")
-                clean["depends_on"]=deps
             cleaned.append(clean)
         if cleaned:result[key]=cleaned
     if not result:raise HTTPException(422,"No concrete plan changes proposed.")
-    candidate=deepcopy(g)
-    apply_changes(candidate,result)
-    validate_goal_graph(candidate)
-    if candidate.get("target_date"):
-        for m in candidate.get("steps",[]):
-            if not m.get("done") and m.get("due_date") and m["due_date"]>candidate["target_date"]:
-                raise HTTPException(422,"Unfinished milestone exceeds the proposed target date.")
     return result
-
-def apply_changes(g,c):
-    plan=g.setdefault("achievement_plan",{})
-    for k in ("strategy","resources","constraints","barriers","contingencies","tips"):
-        if k in c:plan[k]=c[k]
-    for k in ("target_date","priority"):
-        if k in c:g[k]=c[k]
-    milestones={m["id"]:m for m in g.get("steps",[])}
-    actions={a["id"]:a for m in milestones.values() for a in m.get("actions",[])}
-    for m in c.get("milestone_updates",[]):
-        milestones[m["id"]].update({k:v for k,v in m.items() if k!="id"})
-    for a in c.get("action_updates",[]):
-        actions[a["id"]].update({k:v for k,v in a.items() if k!="id"})
-    for a in c.get("add_actions",[]):
-        milestones[a["milestone_id"]].setdefault("actions",[]).append({
-            "id":uuid.uuid4().hex,"title":a["title"],"estimated_minutes":a["estimated_minutes"],
-            "depends_on":a.get("depends_on",[]),"progress":0,"done":False,"completed_at":None})
 
 
 def reassess(store,uid,report,question):
@@ -165,7 +100,7 @@ def reassess(store,uid,report,question):
 Return JSON {"explanation":"...","changes":{"strategy":"...","target_date":null,"priority":3,
 "action_updates":[{"id":"existing action id","title":"...","estimated_minutes":null}],
 "add_actions":[{"milestone_id":"existing milestone id","title":"...","estimated_minutes":null}]}}.
-Optional change fields: milestone_updates [{id,title,due_date,depends_on,completion_criteria}], resources, constraints, barriers, contingencies, tips (arrays of strings). Action changes may include depends_on (existing action IDs). Include only changes that are necessary. Omit unneeded keys. Explain the tradeoffs, barriers,
+Include only changes that are necessary. Omit unneeded keys. Explain the tradeoffs, barriers,
 opportunities, feasible alternatives, and effects on measured outcomes. Do not change completed
 records or invent dates or observations. Never perform writes.
 Preserve the actual member objective. Use evidence_report and current measured results to test feasibility and compare alternatives; do not invent new market observations, redirect commercial goals toward emotional management, or treat a search snippet as verified fact.""",
@@ -180,7 +115,6 @@ Preserve the actual member objective. Use evidence_report and current measured r
         row={"scope":"mainstream","goal_id":report["goal_id"],"status":"proposed","explanation":explanation,
              "changes":changes,"expected_updated_at":expected,"created_at":time.time()}
         tx.put(PROPOSAL,pid,row)
-        record_success(tx,"strategic_revisions",pid)
     return {"id":pid,**row,"generation_source":"gemini"}
 
 
@@ -196,7 +130,17 @@ def decide(store,uid,pid,accept):
             if g.get("status")=="completed" or g.get("updated_at")!=r["expected_updated_at"]:
                 raise HTTPException(409,"Goal changed. Reassess before approval.")
             c=validate_changes(g,r["changes"])
-            apply_changes(g,c)
+            if "strategy" in c:g.setdefault("achievement_plan",{})["strategy"]=c["strategy"]
+            for k in ("target_date","priority"):
+                if k in c:g[k]=c[k]
+            actions={a["id"]:a for m in g.get("steps",[]) for a in m.get("actions",[])}
+            for a in c.get("action_updates",[]):
+                actions[a["id"]].update(title=a["title"],estimated_minutes=a["estimated_minutes"])
+            milestones={m["id"]:m for m in g.get("steps",[])}
+            for a in c.get("add_actions",[]):
+                milestones[a["milestone_id"]].setdefault("actions",[]).append({
+                    "id":uuid.uuid4().hex,"title":a["title"],"estimated_minutes":a["estimated_minutes"],
+                    "depends_on":[],"progress":0,"done":False,"completed_at":None})
             save_goal(tx,r["goal_id"],g,"strategic_reassessment")
         tx.put(PROPOSAL,pid,{**r,"status":desired,"decided_at":time.time()})
         return {"saved":True,"status":desired,"plan_altered":accept}

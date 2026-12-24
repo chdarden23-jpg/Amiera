@@ -61,21 +61,3 @@ def test_production_installer_preserves_one_form_and_all_live_hooks(tmp_path):
                 assert core.getpixel(((x+r)//2,(y+b)//2-top))[3] == 255
                 core.paste((0,0,0,0),(x,y-top,r,b-top))
             assert core.getbbox() is None
-
-
-def test_universal_form_crop_preserves_all_non_navigation_hotspot_rectangles():
-    from aneira_luxury_art import CHECKIN_FRAME_FORM_BOUNDS
-    from aneira_checkin_appearances import placement_rectangles, _rect_css
-    for appearance,(first,last) in CHECKIN_FRAME_FORM_BOUNDS.items():
-        _,_,source_first,source_last=ASSETS[appearance]
-        assert source_first < first < last < source_last
-        mapped=dict(placement_rectangles(appearance))
-        assert {".app-back","#dc-change","#dc-account"} <= mapped.keys()
-        assert mapped["#dc-change"][3] < first
-        for selector,rect in mapped.items():
-            if selector in (".app-back","#dc-change","#dc-account"):
-                continue
-            assert first <= rect[1] < rect[3] <= last
-            # The new map is derived from the same unmodified source pixels.
-            assert _rect_css(rect,first,last)
-        assert (last-first)+44 <= 899

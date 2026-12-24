@@ -11,7 +11,6 @@ import uuid
 from fastapi import HTTPException
 
 from .structured_planning import InvalidPlan, validate_response
-from .ai_usage import record_success
 
 GOAL = "dashboard_goal"
 ROUTINE = "dashboard_daily_routine"
@@ -66,7 +65,7 @@ def owned(row):
     return isinstance(row, dict) and row.get("scope", "mainstream") == "mainstream"
 
 
-def save_draft_revision(storage, uid, draft_id, expected, updated, *, usage_category=None):
+def save_draft_revision(storage, uid, draft_id, expected, updated):
     with transaction(storage, uid) as tx:
         current = tx.get(DRAFT, draft_id)
         if not owned(current):
@@ -74,11 +73,6 @@ def save_draft_revision(storage, uid, draft_id, expected, updated, *, usage_cate
         if current.get("approved_goal_id") or current.get("version") != expected:
             raise HTTPException(409, "Draft changed or was already approved.")
         tx.put(DRAFT, draft_id, updated)
-        if (updated.get("response") or {}).get("status")=="proposal":
-            if (current.get("response") or {}).get("status")=="questions":
-                record_success(tx,"new_goals",draft_id)
-            elif usage_category=="strategic_revisions":
-                record_success(tx,usage_category,f"{draft_id}:{expected}")
 
 
 def make_goal(uid, draft_id, plan, linked, now, checkin_authorized):
@@ -104,7 +98,7 @@ def make_goal(uid, draft_id, plan, linked, now, checkin_authorized):
                     and ((float(m["target"]) < float(m["baseline"])) if m["kind"] == "decrease"
                          else (float(m["target"]) > float(m["baseline"])))), None)
     if primary is None:
-        primary = next((m for m in metrics if m["kind"] == "binary" and m["target"] in (0, 1, "0", "1")), None)
+        primary = next((m for m in metrics if m["kind"] == "binary" and m["target"] in (1, "1")), None)
     aai = {"metric_type": primary["kind"] if primary else "exploratory",
            "baseline": primary["baseline"] if primary else None,
            "target": primary["target"] if primary else None,
@@ -175,9 +169,6 @@ def approve_draft(storage, uid, draft_id, version, existing_ids, new_indices, to
             if rid not in linked:
                 linked.append(rid)
         gid, goal = make_goal(uid, draft_id, plan, linked, now, draft.get("checkin_opt_in", False))
-        goal["achievement_plan"]["original_objective"]=draft.get("goal",plan["goal_title"])
-        if isinstance(draft["response"].get("workload_assessment"),dict):
-            goal["achievement_plan"]["workload_assessment"]=draft["response"]["workload_assessment"]
         if isinstance(draft["response"].get("evidence_report"),dict):
             goal["achievement_plan"]["evidence_report"]=draft["response"]["evidence_report"]
         if tx.get(GOAL, gid):

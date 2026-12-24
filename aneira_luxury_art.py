@@ -1,7 +1,6 @@
 """Generate theme-specific decorative artwork derivatives; originals remain
-byte-identical. The allowlist preserves the Breathing Bubble, Cognitive Shuffle,
-SleepScapes and the Reality Check portrait. Explicitly authorized Grief, DV and
-Affirmation Machine and separate Reality Check ornamental chromatic derivatives leave the source art immutable.
+byte-identical. The allowlist excludes the Breathing Bubble, Cognitive
+Shuffle, SleepScapes, Affirmation Machine, Reality Check, Grief and DV assets.
 No geometry or alpha changes. All generated assets are static and contain no
 member data. Color conversion preserves gold, neutral and photographic skin
 hues; it is not a universal filter on the application or on live controls."""
@@ -15,10 +14,8 @@ from PIL import Image
 
 LOG=logging.getLogger(__name__)
 HERE=Path(__file__).resolve().parent
-THEMES={"botanical":(151/360,.68),"amethyst":(278/360,.72),"charcoal":(0,0.0),"burgundy":(344/360,.88)}
+THEMES={"botanical":(151/360,.68),"amethyst":(278/360,.72)}
 EXTS={".webp",".jpg",".jpeg",".png"}
-# Measured form boundaries excluding the separate baked navigation/footer.
-CHECKIN_FRAME_FORM_BOUNDS={"rose":(394,1228),"sapphire":(369,1209)}
 def transform(src, dest, theme, keep_rect=None):
     with Image.open(src) as image:
         rgba=image.convert("RGBA")
@@ -51,7 +48,7 @@ def transform(src, dest, theme, keep_rect=None):
         dest.parent.mkdir(parents=True,exist_ok=True)
         rgb.save(dest,format="WEBP",lossless=True,method=2)
 
-def build_art(root,target, *, public_only=False):
+def build_art(root,target):
     root=Path(root);target=Path(target)
     assets={}
     def add(key,src,keep=None):
@@ -59,23 +56,127 @@ def build_art(root,target, *, public_only=False):
         if src.is_file() and src.suffix.lower() in EXTS:
             assets[key]=(src,keep)
         else:LOG.warning("Luxury decorative asset unavailable: %s",key)
-    # External organization artwork is exempt from internal retirement.
-    # No internal reference derivatives are produced by this path.
-    for f in (HERE / "org_access_ui").glob("*"):
-        if f.suffix.lower() in EXTS: add("org-" + f.stem, f)
+    # Only owner-authorized, non-immersive brand assets.
+    # Reuse the original routine icons at their intrinsic dimensions.
+    routine_source=HERE/"aneira_routines_design_assets.base64.txt"
+    if routine_source.is_file():
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(routine_source.read_text().strip(),validate=True))) as archive:
+            for name in ("manage","template","history"):
+                filename=f"aneira_routine_{name}.webp"
+                if filename in archive.namelist():
+                    src=target/"source-routine"/filename
+                    src.parent.mkdir(parents=True,exist_ok=True)
+                    src.write_bytes(archive.read(filename))
+                    add("routine-"+name,src)
+    home=HERE/"static/member-home/garamond-master"
+    for sub in ("exact","pieces"):
+        for f in (home/sub).iterdir():
+            if f.suffix.lower() in EXTS and f.stem not in ("grief","dv","reflection","chamber"):
+                add("home-"+sub+"-"+f.stem,f)
+    for f in (root/"static/member-home/garamond-master/exact").glob("*-edge-*.png"):
+        add("home-exact-"+f.stem,f)
+    for f in (HERE/"achievement_center_ui").iterdir():
+        if f.suffix.lower() in EXTS and f.name.startswith(("achievement-home-","my-current-goals-","approved-reference")):
+            add("ac-"+f.stem,f)
+    for f in (HERE/"sessions_master").iterdir():
+        if f.suffix.lower() in EXTS:
+            keep=(.05,.30,.28,.98) if f.name=="free-top.webp" else None
+            add("sessions-"+f.stem,f,keep)
+    for f in (HERE/"static/patterns-checkin").iterdir():
+        if f.suffix.lower() in EXTS:add("patterns-"+f.stem,f)
+    for f in (root/"static/checkin-themes").glob("*"):
+        if f.suffix.lower() in EXTS:add("checkin-"+f.stem,f)
+    # Older fallback check-in form, if installed, remains geometrically intact.
+    for f in (HERE/"static/checkin-master").glob("*"):
+        if f.suffix.lower() in EXTS:add("checkin-old-"+f.stem,f)
+    for f in (root/"dashboard/aneira_luxe_assets").glob("*"):
+        if f.name in ("approved-cover.jpg","approved-open-book.jpg","cover.webp","index.webp"):
+            add("diary-"+f.stem,f)
+    for f in (HERE/"org_access_ui").glob("*"):
+        if f.suffix.lower() in EXTS:add("org-"+f.stem,f)
     rules=[]
     for theme in THEMES:
         lines=[]
         for key,(src,keep) in assets.items():
             dest=target/"art"/theme/(key+".webp")
-            if theme=="burgundy":
-                from aneira_authorized_palette import burgundy_derivative
-                burgundy_derivative(src,dest)
-            else: transform(src,dest,theme,keep)
+            transform(src,dest,theme,keep)
             lines.append(f"--art-{key}:url('/static/luxury/art/{theme}/{key}.webp');")
         rules.append(f'html[data-aneira-theme="{theme}"]{{'+''.join(lines)+'}')
+    def selector(sel,props):
+        rules.append(sel+"{"+props+"}")
+    def var(key):return f"var(--art-{key})"
+    scope='html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]) '
+    for name,sel in (("manage",".ar-manage-icon"),("template",".ar-template-icon"),("history",".ar-history-icon")):
+        if "routine-"+name in assets:
+            selector(scope+"body.aneira-routines-luxe "+sel,f'background-image:{var("routine-"+name)}!important')
+    # Select only exact decorative elements, never parent filters that would
+    # change text, controls, animations or other interactive descendants.
+    for key in ("header","affirmation","daily-heading","core-heading","support-heading","lotus"):
+        if "home-exact-"+key in assets:
+            selector(scope+f'.mh-extract-{key} .mh-mobile-band',f'content:{var("home-exact-"+key)}!important')
+        for side in ("left","right"):
+            k="home-exact-"+key+"-edge-"+side
+            if k in assets:selector(scope+f'.mh-extract-{key}',f'--mh-{side}:{var(k)}')
+    for key in ("daily","core-first","core-second","core-third","support"):
+        k="home-exact-mobile-bg-"+key
+        if k in assets:selector(scope+f'.mh-extract-{key}',f'background-image:{var(k)}!important')
+    for key in ("checkin","checkoff","achievement","breathing","sleep","affirmations","sessions","rumination"):
+        k="home-pieces-"+key
+        if k in assets:selector(scope+f'.mh-exact-home [data-home-tool="{key}"]',f'--mh-surface:{var(k)}')
+    if "home-pieces-medallion" in assets:selector(scope+'.mh-mobile-medal',f'content:{var("home-pieces-medallion")}!important')
+    selector(scope+'.mh-exact-home', 'background:var(--an-canvas)!important')
+    selector(scope+'.mh-exact-home .mh-exact-artwork',f'content:{var("home-exact-composition")}!important')
+    for name in ("achievement-home-approved","approved-reference","my-current-goals-master"):
+        k="ac-"+name
+        if k in assets:selector(scope+f'img[src*="{name}.webp"]',f'content:{var(k)}!important')
+    if "ac-achievement-home-approved" in assets:
+        selector(scope+'#home.ac-v2',f'--ac-art:{var("ac-achievement-home-approved")}')
+    for name,sel in (("intro",".ac-intro"),("input",".ac-input-band"),("workspace",".ac-workspace-copy")):
+        k="ac-achievement-home-"+name
+        if k in assets:selector(scope+'#home.ac-v2 '+sel,f'background-image:{var(k)}!important')
+    for name,sel in (("input",".ac-input-band"),("submit",".ac-submit-band"),("row1",".ac-row1"),("row2",".ac-row2"),("row3",".ac-row3")):
+        k="ac-achievement-home-"+name
+        if k in assets:selector(scope+'#home.ac-v2 '+sel,f'--ac-band:{var(k)}')
+    for name,sel in (("edge",".achievement-shell"),("fill",".lg-fill"),("pill",".lg-tab-pill"),("collapsed",".lg-more-item"),("empty-surface",".lg-empty"),("track",".lg-track"),("fields",".lg-fields"),("no-link",".lg-no-link")):
+        k="ac-my-current-goals-"+name
+        if k in assets:selector(scope+'body.ac-locked-goals '+sel,f'background-image:{var(k)}!important')
+    if "ac-my-current-goals-master" in assets:selector(scope+'.ac-engine-flourish',f'background-image:{var("ac-my-current-goals-master")}!important')
+    for mode in ("free","guided","gratitude"):
+        for part in ("top","foot"):
+            k=f"sessions-{mode}-{part}"
+            if k in assets:selector(scope+f'.sm-{mode}-{part}',f'--asset:{var(k)};background-image:{var(k)}!important')
+        for part,sel in (("paper",".sm-free-paper" if mode=="free" else ".sm-prompt-paper"),("prompt",".sm-prompt-panel")):
+            k=f"sessions-{mode}-{part}"
+            state="freestyle" if mode=="free" else mode
+            if k in assets:selector(scope+f'body[data-sessions-master="{state}"] '+sel,f'--asset:{var(k)};background-image:{var(k)}!important')
+    if "sessions-hub" in assets:selector(scope+'.sm-hub-hero img',f'content:{var("sessions-hub")}!important')
+    for mode in ("rose","sapphire"):
+        base=scope.strip()+f'[data-dc-appearance="{mode}"]'
+        k=f"checkin-approved-{mode}-gold"
+        controls=f"checkin-{mode}-controls"
+        if k in assets and controls in assets:
+            selector(base+' :is(.dc-pad-top,.dc-pad-bottom)',f'background-image:{var(k)}!important')
+            selector(base+' #dc-locked .dc-master',f'background-image:{var(controls)},{var(k)}!important')
+        for part,token in (("track","track"),("fill","fill"),("thumb","thumb"),("selected","selected"),("unselected","inactive")):
+            k=f"checkin-{mode}-{part}"
+            if k in assets:selector(base+' #dc-locked',f'--dc-{token}:{var(k)}')
+        k=f"checkin-{mode}-selector"
+        if k in assets:selector(scope+f'.dc-option[data-color="{mode}"]',f'background-image:{var(k)}!important')
+    if "checkin-old-daily-check-in-original" in assets:
+        selector(scope+'img.dc-master',f'content:{var("checkin-old-daily-check-in-original")}!important')
+    for name,sel in (("cover","#diary-cover-stage"),("open-book","#diary-choice")):
+        k="diary-approved-"+name
+        if k in assets:
+            selector(scope+'body.aneira-luxe-diary '+sel,f'--art-image:{var(k)}')
+    if "diary-cover" in assets:
+        selector(scope+'body.aneira-luxe-diary .diary-cover',f'background-image:{var("diary-cover")}!important')
+    if "diary-index" in assets:
+        selector(scope+'body.aneira-luxe-diary .diary-index-leaf',f'background-image:{var("diary-index")}!important')
+    for name,pseudo in (("top","before"),("bottom","after")):
+        k="patterns-"+name
+        if k in assets:selector(scope+f'body.pattern-luxe main::{pseudo}',f'background-image:{var(k)}!important')
     for name in ("overview","tools","licensing"):
-        if "org-"+name in assets:
-            rules.append(f'html[data-aneira-theme] .org-master img[src*="/{name}."]{{content:var(--art-org-{name})!important}}')
+        k="org-"+name
+        if k in assets:selector(scope+f'.org-master img[src*="/{name}."]',f'content:{var(k)}!important')
     (target/"art.css").write_text("\n".join(rules),encoding="utf-8")
     return sorted(assets)

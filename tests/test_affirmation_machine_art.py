@@ -29,7 +29,8 @@ def test_all_approved_labels_keep_their_exact_wording_in_the_existing_engine():
     p=Selection(local_date=date.today(),**{k:list(v) for k,v in OPTIONS.items()})
     assert all(normalized_input(p)[key]==list(items) for key,items in OPTIONS.items())
 
-def test_active_machine_preserves_original_functions_without_legacy_art(tmp_path):
+def test_machine_markup_keeps_vault_controls_and_original_form(tmp_path, monkeypatch):
+    monkeypatch.delenv("RENDER_SERVICE_ID",raising=False)
     dashboard=tmp_path/"dashboard"
     dashboard.mkdir()
     template=dashboard/"affirmation_calibrator.html"
@@ -37,10 +38,44 @@ def test_active_machine_preserves_original_functions_without_legacy_art(tmp_path
     template.write_text(original)
     install_affirmation_machine(tmp_path)
     actual=template.read_text()
-    for marker in ('id="affirmation-form"','id="results"','id="vault"','id="record"','id="print-vault"','id="download-vault"','id="adaptive-workspace"'):
+    for marker in ('id="affirmation-form"','id="results"','id="vault"','id="record"','id="print-vault"','id="download-vault"'):
         assert actual.count(marker)==original.count(marker)==1
-    assert actual.count('id="am-v2"')==actual.count('id="am-tools"')==1
-    assert 'id="am-machine"' not in actual
-    assert '/static/affirmation-machine/' not in actual
+    assert actual.count('id="am-machine"')==actual.count('id="am-tools"')==1
+    assert actual.count('class="am-results-actions"')==actual.count('id="am-card-dialog"')==1
     assert '</dialog><div id="print-root" aria-hidden="true"></div></body>' in actual
-    assert (tmp_path/"static/affirmation-machine-v2/release-ready.json").is_file()
+    for label in ("Generate More", "Save to Vault", "Print"):
+        assert f">{label}</button>" in actual
+    assert (tmp_path/"static/affirmation-machine/release-ready.json").is_file()
+
+def test_production_keeps_existing_interface_until_live_provider_check_passes(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    import aneira_affirmation_machine as machine
+    monkeypatch.setenv("RENDER_SERVICE_ID","srv-db5j8najnfac73amo9i0")
+    monkeypatch.setattr(machine,"RECEIPT_DIR",tmp_path)
+    class Immediate:
+        def __init__(self, target, **unused):
+            self.target=target
+        def start(self):
+            self.target()
+    monkeypatch.setattr(machine,"Thread",Immediate)
+    monkeypatch.setattr(machine,"prepare_graphics",lambda p:p.mkdir(parents=True,exist_ok=True))
+    dash=tmp_path/"dashboard";dash.mkdir()
+    template=dash/"affirmation_calibrator.html"
+    legacy=(ROOT/"unified_affirmation_ui"/"index.html").read_text()
+    template.write_text(legacy)
+    events=[]
+    app=SimpleNamespace(router=SimpleNamespace(add_event_handler=lambda name,callback:events.append(callback)))
+    def fail(*args):
+        raise OSError("Provider unavailable")
+    machine.install_affirmation_machine(tmp_path,app,fail)
+    assert template.read_text()==legacy
+    events.pop()()
+    assert template.read_text()==legacy
+    def live(inputs,previous,checkin):
+        assert not previous and checkin is None
+        assert all(inputs[key] for key in ("feelings","needs","desired"))
+        return [{"type":t,"text":"Synthetic response used in this test only."} for t in ("reality","mantra","standard")]
+    machine.install_affirmation_machine(tmp_path,app,live)
+    events.pop()()
+    assert 'id="am-machine"' in template.read_text()
+    assert (tmp_path/"static/affirmation-machine/release-ready.json").is_file()

@@ -17,7 +17,6 @@ from .achievement_progress import portfolio, scoped, feasibility_scenario, GOAL,
 from .achievement_mutations import (patch_goal, add_milestone, update_milestone, add_action, update_action,
     link_routine, record_measurement, complete_goal, goal_in, validate_text, valid_day)
 from .achievement_strategy import consult, reassess, decide, make_review, ask_json, PROPOSAL
-from .ai_usage import usage_scope
 
 HERE=Path(__file__).resolve().parent.parent/"achievement_center_ui"
 ROUTINE_PROPOSAL="dashboard_goal_achievement_routine_proposal"
@@ -105,7 +104,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
         locked=req.url.path=="/achievement-center/goals" and req.query_params.get("status")=="active"
         home=req.url.path.rstrip("/") == "/achievement-center"
         html=(HERE/"index.html").read_text(encoding="utf-8")
-        version="achievement-layout-20261223-root-contract"
+        version="achievement-collaboration-20261218-v1"
         for asset in ("center.css","home-v2.css","locked-goals.css","viewport-fit.css","center.js","locked-goals.js"):
             html=html.replace("/achievement-center/assets/"+asset, "/achievement-center/assets/"+asset+"?v="+version,1)
         if locked:
@@ -133,7 +132,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     @router.get("/achievement-center/assets/{asset}",include_in_schema=False)
     def assets(asset:str,req:Request):
         member(req)
-        if asset not in ("viewport-fit.css","center.css","center.js","home-v2.css","locked-goals.css","locked-goals.js","goals-override.js"):
+        if asset not in ("viewport-fit.css","center.css","center.js","approved-reference.webp","home-v2.css","achievement-home-approved.webp","achievement-home-intro.webp","achievement-home-input.webp","achievement-home-submit.webp","achievement-home-workspace.webp","achievement-home-row1.webp","achievement-home-row2.webp","achievement-home-row3.webp","locked-goals.css","locked-goals.js","my-current-goals-collapsed.png","my-current-goals-edge.png","my-current-goals-empty-surface.png","my-current-goals-fields.png","my-current-goals-fill.png","my-current-goals-master.webp","my-current-goals-no-link.png","my-current-goals-pill.png","my-current-goals-tabs.png","my-current-goals-track.png"):
             raise HTTPException(404)
         file=HERE/asset
         if not file.is_file():raise HTTPException(404)
@@ -356,15 +355,13 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
     @router.post("/api/achievement/strategy/consult")
     def consultation(p:Question,req:Request):
         uid=uid_write(req)
-        with usage_scope(storage,uid,"consultation"):
-            return consult([{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)}] if p.goal_id else data(uid)["goals"],p.question)
+        return consult([{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)}] if p.goal_id else data(uid)["goals"],p.question)
 
     @router.post("/api/achievement/strategy/reassess")
     def reassessment(p:Question,req:Request):
         uid=uid_write(req)
         if not p.goal_id:raise HTTPException(422,"Select a goal for the proposed change.")
-        with usage_scope(storage,uid,"strategic_reassessment"):
-            return reassess(storage,uid,{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)},p.question)
+        return reassess(storage,uid,{**find(uid,p.goal_id),"saved_research":research_records(uid,p.goal_id)},p.question)
 
     @router.post("/api/achievement/recommendations/{pid}/approve")
     def accept(pid:str,req:Request):

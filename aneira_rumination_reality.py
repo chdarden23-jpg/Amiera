@@ -6,12 +6,8 @@ HUB = "/rumination-hub"
 REALITY = HUB + "/emotion-vs-logic"
 
 NAV_CSS = """
-/* The hub menu and overview belong to the hub, not the audiovisual exercise. */
-body:has(#panel-shuffle:not([hidden])) main>.hero,
-body:has(#panel-shuffle:not([hidden])) .rumination-tool-nav {display:none!important}
-
 .rumination-tool-nav {
-  box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1fr);
+  box-sizing:border-box; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
   align-items:stretch; gap:6px; width:min(100%,570px); max-width:100%;
   margin:0 auto 12px; padding:4px; border:1px solid #b68d6a;
   border-radius:19px; background:linear-gradient(130deg,#301335,#241029);
@@ -129,9 +125,10 @@ body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage,.briefing-instru
 body:has(#panel-shuffle) #briefing .notice-row strong {font-size:clamp(19px,4.2vw,24px)}
 body:has(#panel-shuffle) #briefing .briefing-instruction {line-height:1.45}
 body:has(#panel-shuffle) #panel-shuffle .shuffle-command {
-  font:600 16px/1.3 system-ui,sans-serif;
-  padding:0;margin:4px 0;border:0;background:none;box-shadow:none;text-shadow:none;
-
+  color:#ffe6b4; font-family:var(--rumination-serif); font-size:clamp(20px,4.7vw,26px);
+  line-height:1.22; padding:9px 13px; border-block:1px solid #c5a05955;
+  background:radial-gradient(ellipse at 50% 0,#c5a05916,transparent 80%);
+  text-shadow:none;
 }
 body:has(#panel-shuffle) #panel-shuffle .vault-controls {
   padding:clamp(10px,2.7vw,19px); box-sizing:border-box; max-width:100%;
@@ -191,8 +188,7 @@ MOBILE_FIT_CSS = r"""
     padding:4px 0 8px!important; margin:0 auto; min-height:0;
     display:flex;flex-direction:column;gap:4px;
   }
-  body:has(#panel-shuffle[hidden]) {padding:var(--an-margin);box-sizing:border-box;}
-  body:has(#panel-shuffle[hidden])>main {justify-content:flex-start;min-height:0;width:100%;gap:var(--an-gap);padding:var(--an-gap) 0!important;}
+  body:has(#panel-shuffle[hidden])>main {justify-content:center;}
   body:has(#panel-shuffle) main>.hero {
     padding:4px 0!important; margin:0!important; flex:none;
   }
@@ -202,17 +198,17 @@ MOBILE_FIT_CSS = r"""
   }
   body:has(#panel-shuffle) main>.hero p {font-size:13px;line-height:1.25;margin:3px 0;}
   body:has(#panel-shuffle) main>.hero .eyebrow {font-size:10px;line-height:1.2;}
-  body:has(#panel-shuffle[hidden]) main>.hero {margin:0!important;padding:var(--an-pad)!important;}
-  body:has(#panel-shuffle[hidden]) main>.hero h1 {font:600 var(--an-page-size)/1.2 var(--an-display);color:var(--an-ink);margin:0;}
-  body:has(#panel-shuffle[hidden]) main>.hero p:not(.eyebrow) {font:400 var(--an-body-size)/1.4 var(--an-ui);color:var(--an-ink);}
+  body:has(#panel-shuffle[hidden]) main>.hero {margin-bottom:12px!important;}
+  body:has(#panel-shuffle[hidden]) main>.hero h1 {font-size:clamp(36px,10vw,48px);}
+  body:has(#panel-shuffle[hidden]) main>.hero p:not(.eyebrow) {font-size:15px;line-height:1.4;}
   body:has(#panel-shuffle) main .rumination-tool-nav {
-    width:100%;margin:0 auto!important;gap:var(--an-gap);flex:none;
+    width:100%;margin:3px auto!important;gap:7px;flex:none;
   }
   body:has(#panel-shuffle) main .rumination-tool-nav :is(a,button) {
     font-size:clamp(17px,4.7vw,23px);line-height:1.05;
     min-height:44px;padding:5px 4px;border-radius:14px;
   }
-  body:has(#panel-shuffle[hidden]) main .rumination-tool-nav :is(a,button) {min-height:var(--an-action-h);padding:var(--an-pad);font:600 var(--an-body-size)/1.2 var(--an-ui);border:var(--an-rim) solid transparent;border-radius:var(--an-radius);background:var(--an-paper) padding-box,var(--an-metal) border-box;color:var(--an-ink);text-decoration:none;}
+  body:has(#panel-shuffle[hidden]) main .rumination-tool-nav :is(a,button) {min-height:64px;}
   body:has(#panel-shuffle) #panel-shuffle:not([hidden]) {
     display:flex;flex-direction:column;gap:4px;align-items:stretch;min-width:0;
   }
@@ -444,8 +440,7 @@ def install(extraction):
     html = template.read_text(encoding="utf-8")
     nav = ('<nav class="rumination-tool-nav" aria-label="Rumination Hub tools">'
            '<button type="button" id="protocolOpen" aria-haspopup="dialog" aria-controls="briefing" aria-expanded="false">Cognitive Shuffle</button>'
-           f'<a href="{REALITY}">Emotion vs. Logic</a>'
-           '<a href="/rumination-hub/acoustic/">Acoustic Hypnosis</a></nav>')
+           f'<a href="{REALITY}">Emotion vs. Logic</a></nav>')
     html = _pattern(html,r'<nav class="tabs" aria-label="Rumination tools">.*?</nav>',nav)
     html = _pattern(html,r'<section class="tool-panel reflection-panel" id="panel-reflection" hidden>.*?</section>\s*(?=<div class="status" id="status")',"")
     html = _pattern(html,r'<button id="unpack" class="outline-button">.*?</button>',
@@ -473,21 +468,6 @@ def install(extraction):
     end = js.index("function displayTime",start)
     js = js[:start]+"""
 const briefing=$('briefing'), shuffle=$('protocolOpen'), panel=$('panel-shuffle');
-const hubNav=shuffle.closest('.rumination-tool-nav');
-const hubHero=document.querySelector('main>.hero');
-const hubOnly=[hubHero,hubNav].filter(Boolean);
-const hubPositions=hubOnly.map(el=>({el,marker:document.createComment('rumination hub only')}));
-for(const {el,marker} of hubPositions)el.before(marker);
-function syncShuffleWorkspace(){
- const active=!panel.hidden;
- for(const {el,marker} of hubPositions){
-   if(active){if(el.isConnected)el.remove();}
-   else if(!el.isConnected){el.hidden=false;el.inert=false;marker.after(el);}
- }
-}
-syncShuffleWorkspace();
-new MutationObserver(syncShuffleWorkspace).observe(panel,{attributes:true,attributeFilter:['hidden']});
-
 function openShuffleBriefing(){
  if(briefing.open)return;
  briefing.showModal();
@@ -502,7 +482,6 @@ briefing.addEventListener('close',()=>{
 });
 $('briefingEnter').addEventListener('click',()=>{
  panel.hidden=false;
- syncShuffleWorkspace();
  shuffle.setAttribute('aria-expanded','true');
  briefing.close();
  if(!$('vaultStart').disabled)$('vaultStart').focus();
@@ -542,4 +521,4 @@ def update_home_description(runtime_root):
     markup = home.read_text(encoding="utf-8")
     old = "Cognitive Shuffle &amp; Guided Reflection to interrupt overthinking and gain perspective."
     if old in markup:
-        home.write_text(_once(markup,old,"Cognitive Shuffle, Emotion vs. Logic &amp; Acoustic Hypnosis."),encoding="utf-8")
+        home.write_text(_once(markup,old,"Cognitive Shuffle &amp; Emotion vs. Logic to interrupt overthinking and gain perspective."),encoding="utf-8")

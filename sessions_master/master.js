@@ -12,9 +12,17 @@
     gratitude:["Gratitude Journaling","Prompted Journaling","A meaningful gratitude prompt, selected for you."]
   };
   // The original hero and gold sweep are decorative sections, not a fixed poster.
-  const hero=document.createElement("div");hero.className="sm-hub-hero";
-  const headline=document.createElement("h1");headline.textContent="Sessions Hub · Interactive Journaling";
-  hero.append(headline);
+  const artUrl="/interactive-journaling/design/hub.jpg";
+  const hero=document.createElement("div");
+  hero.className="sm-hub-hero";
+  const art=document.createElement("img");
+  art.src=artUrl; art.alt=""; art.width=864; art.height=1536;
+  const headline=document.createElement("h1");
+  headline.className="sr"; headline.textContent="Sessions Hub · Interactive Journaling";
+  art.addEventListener("error",()=>{art.hidden=true;headline.classList.remove("sr")});
+  hero.append(headline,art);
+  const intro=document.createElement("h2");
+  intro.className="sm-hub-intro"; intro.textContent="Choose your journaling style";
   const cards=document.createElement("div");
   cards.className="sm-hub-cards";
   for (const mode of Object.keys(copy)) {
@@ -29,7 +37,9 @@
     button.replaceChildren(title,tag,detail);
     cards.append(button);
   }
-  modeList.append(hero,cards);
+  const finish=document.createElement("div");
+  finish.className="sm-hub-finish";finish.setAttribute("aria-hidden","true");
+  modeList.append(hero,intro,cards,finish);
   by("session").prepend(by("aneira-session-masters").content.cloneNode(true));
   const free=by("master-free"), prompted=by("master-prompted");
   const buttons=[...prompted.querySelectorAll("[data-sm-action]")];
@@ -45,41 +55,6 @@
   by("master-match-slot").append(match);
   match.setAttribute("aria-label","Consider my latest Daily Check-In");
   topic.removeAttribute("aria-describedby");
-  let setDVJournalPane = () => {};
-  if (new URLSearchParams(location.search).get("via") === "dv-hub") {
-    body.dataset.dvJournal = "";
-    const bar = document.createElement("nav");
-    bar.className = "dv-journal-panes";
-    bar.setAttribute("aria-label","Guided Journaling sections");
-    const setup = document.createElement("button"), write = document.createElement("button");
-    const exit = document.createElement("a");
-    setup.type=write.type="button";
-    setup.textContent="Questions"; write.textContent="Write";
-    exit.textContent="Quick Exit"; exit.href="https://www.google.com/"; exit.rel="noreferrer";
-    exit.title="Leave this website. This does not clear browser history.";
-    bar.append(setup,write,exit);
-    prompted.querySelector(".sm-guided-top").after(bar);
-    setDVJournalPane=(pane)=>{
-      prompted.dataset.dvJournalPane=pane;
-      setup.setAttribute("aria-pressed",String(pane==="questions"));
-      write.setAttribute("aria-pressed",String(pane==="write"));
-    };
-    setup.addEventListener("click",()=>setDVJournalPane("questions"));
-    write.addEventListener("click",()=>setDVJournalPane("write"));
-    const top=prompted.querySelector(".sm-guided-top");
-    const fields=document.createElement("section");
-    fields.className="dv-journal-fields";
-    fields.setAttribute("aria-label","Choose a topic and prompt");
-    const label=(text,to)=>{
-      const node=document.createElement("label");node.textContent=text;node.htmlFor=to;return node;
-    };
-    by("master-topic-slot").prepend(label("Choose a Topic","topic"));
-    const promptWrap=document.createElement("div");
-    promptWrap.append(label("Choose a Prompt","master-prompt-select"),options);
-    fields.append(by("master-topic-slot"),promptWrap,by("master-match-slot"),top.querySelector(".sm-different"));
-    top.append(fields);
-    setDVJournalPane("questions");
-  }
   const notice=by("notice");
   let activeMode = "hub", shownId=null, shownPrompt="";
   function syncPrompt(s, prefer="") {
@@ -137,7 +112,6 @@
     buttons.filter(b=>["different","choose","prompt-save"].includes(b.dataset.smAction)).forEach(b=>b.disabled=!!s.completed);
   }
   function freshGuided() {
-    setDVJournalPane("questions");
     current=null;
     activeMode="guided";body.dataset.sessionsMaster="guided";
     by("setup").hidden=true;by("session").hidden=false;
@@ -195,7 +169,7 @@
     if(!entry.value.trim()){entry.focus();return}
     const url="/api/interactive-journaling/sessions/"+encodeURIComponent(current.id)+"/complete";
     render(await api(url,{method:"POST",body:JSON.stringify({journal_text:entry.value,selected_prompt:shownPrompt})}));
-    await loadJournalHistory();
+    await history();
   }
   topic.addEventListener("change",()=>{
     if(busy)return;
@@ -225,19 +199,13 @@
     if(action==="hub"){showModeChoices();return}
     if(action==="history"){showHistoryPanel();return}
     if(action==="settings"){settings.open=!settings.open;button.setAttribute("aria-expanded",String(settings.open));return}
+    if(action==="portrait"){by("portrait-open").click();return}
     if(action==="free-new"){by("freestyle-new").click();return}
     if(action==="free-save"){by("complete").click();return}
     if(action==="prompt-new"){if(activeMode==="guided")freshGuided();else run(()=>startPrompt("gratitude"));return}
     if(action==="different"||action==="choose"){run(()=>refreshPrompt());return}
     if(action==="prompt-save"){run(savePrompt)}
   });
-  // Direct All Tools link uses the identical native mode entry.
-  const requestedMode=new URLSearchParams(location.search).get("mode");
-  if(["freestyle","guided","gratitude"].includes(requestedMode)){
-    const u=new URL(location.href);u.searchParams.delete("mode");
-    window.history.replaceState(window.history.state,"",u.pathname+u.search+u.hash);
-    window.addEventListener("load",()=>styleButtons.find(b=>b.dataset.mode===requestedMode)?.click(),{once:true});
-  }
   // Native composer, settings, and saved history remain mounted for Freestyle.
   // Prompted sessions must never send their writing through the chat composer.
   replyForm.addEventListener("submit",e=>{if(activeMode!=="freestyle"){e.preventDefault();e.stopImmediatePropagation()}},true);

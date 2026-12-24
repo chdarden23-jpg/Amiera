@@ -2,12 +2,12 @@
    This complements the existing master native-layout integration. No layout,
    route, animation, audio, or application handler changes. */
 :root{
- --an-divider:linear-gradient(90deg,transparent,#B68A48 18%,#FFF4D2 50%,#B68A48 82%,transparent);
- --an-chrome-shadow:inset 0 1px 0 #FFF4D255,0 3px 10px #10251f33;
- 
- 
+ --an-divider:linear-gradient(90deg,transparent,#a77d42 18%,#fff0c4 50%,#a77d42 82%,transparent);
+ --an-chrome-shadow:inset 0 1px 0 #fff0c455,0 3px 10px #10251f33;
+ --an-native-header:var(--an-gold-wave),var(--an-header-surface);
+ --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
 }
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,body:has(#panel-shuffle)>.topbar){
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,.ss-chrome>.topbar,.ss-chrome>header,body:has(#panel-shuffle)>.topbar){
  background:var(--an-native-header)!important;border-color:var(--an-champagne)!important;
  box-shadow:var(--an-chrome-shadow)!important;
 }
@@ -140,35 +140,27 @@ html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal){
    One light geometry for both themes; intentional high-contrast shine rather
    than a flat base color. No new layout dimensions or motion. */
 html[data-aneira-theme=botanical],.an-theme-preview[data-theme=botanical]{
- 
- 
- 
- 
- 
- 
+ --an-brand:radial-gradient(ellipse at 13% -8%,#6CBBA35C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#237F6259,transparent 65%),linear-gradient(145deg,#102D27 0%,#173D32 30%,#214F43 48%,#102D27 74%,#34594A 100%);
+ --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#78BCA952,transparent 58%),radial-gradient(ellipse at 92% 110%,#00665E94,transparent 59%),linear-gradient(156deg,#34594A 0%,#173D32 32%,#102D27 66%,#173D32 89%,#34594A 100%);
+ --an-cta:linear-gradient(172deg,#B8D7C720 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#4D968722,transparent 56%),linear-gradient(162deg,#116C63 0%,#00665E 35%,#004641 72%,#00665E 100%);
+ --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#B8D7C77A,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#E8F0EB 100%);
+ --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#E8F0EB 100%);
+ --an-depth-color:#102D27;
 }
 html[data-aneira-theme=amethyst],.an-theme-preview[data-theme=amethyst]{
- 
- 
- 
- 
- 
- 
+ --an-brand:radial-gradient(ellipse at 13% -8%,#B477DF5C,transparent 54%),radial-gradient(ellipse at 89% 27%,#D9C5A12E,transparent 37%),radial-gradient(ellipse at 78% 100%,#7837A959,transparent 65%),linear-gradient(145deg,#210B35 0%,#35134E 30%,#512270 48%,#210B35 74%,#63278A 100%);
+ --an-feature:linear-gradient(117deg,transparent 11%,#FFF0C418 25%,#FFFFFF10 29%,transparent 42%),radial-gradient(ellipse at 22% -18%,#B477DF52,transparent 58%),radial-gradient(ellipse at 92% 110%,#60238894,transparent 59%),linear-gradient(156deg,#63278A 0%,#35134E 32%,#210B35 66%,#35134E 89%,#63278A 100%);
+ --an-cta:linear-gradient(172deg,#DEC0F420 0%,#FFFFFF0A 28%,transparent 40%),radial-gradient(ellipse at 98% 110%,#9851C622,transparent 56%),linear-gradient(162deg,#74309D 0%,#602388 35%,#40145D 72%,#602388 100%);
+ --an-canvas:radial-gradient(ellipse at 8% 0%,#FFFDF4,transparent 52%),radial-gradient(ellipse at 100% 100%,#DEC0F457,transparent 64%),linear-gradient(140deg,#FFFFFF,#F5F3EE 43%,#F0E8F2 100%);
+ --an-paper:radial-gradient(ellipse at 3% -12%,#FFFFFF,transparent 70%),linear-gradient(154deg,#FFFFFF 0%,#F5F3EE 62%,#F0E8F2 100%);
+ --an-depth-color:#210B35;
 }
-html[data-aneira-theme=charcoal],.an-theme-preview[data-theme=charcoal]{
- 
- 
- 
- 
- 
- 
-}
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]),.an-theme-preview{
- 
- 
- 
- 
- 
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]),.an-theme-preview{
+ --an-metal:linear-gradient(128deg,#825723 0%,#C5A059 10%,#FFF0C4 20%,#F3D89F 25%,#A77D42 39%,#D9C5A1 51%,#FFF0C4 57%,#B78A47 73%,#E8CC92 86%,#8D612D 100%);
+ --an-dark-shadow:inset 0 1px 0 #FFF0C477,inset 0 -2px 2px #0004,inset 1px 0 #FFF0C41A,0 3px 5px #0003,0 9px 18px #0003;
+ --an-paper-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 2px #FFF0C440,0 3px 6px #00000012,0 8px 16px #00000012;
+ --an-native-header:var(--an-gold-wave),linear-gradient(177deg,#FFF0C42B 0%,transparent 47%,#0002 100%),var(--an-header-surface);
+ --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
 }
 /* Public marketing page. Keep the original breathing artwork and its
    animation, marketing copy, video, purchase links and audio controls. */
@@ -194,7 +186,7 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/organizations"]{
 html[data-aneira-surface=landing] :is(h1,h2,h3,.brand){font-family:var(--an-display)!important}
 html[data-aneira-surface=landing] :is(footer,.site-footer){
  background:var(--an-footer-surface)!important;border-top:1px solid var(--an-champagne)!important;
- box-shadow:inset 0 1px #FFF4D24A;
+ box-shadow:inset 0 1px #FFF0C44A;
 }
 /* Auth and contact panels: the actual screens showed plum forms under
    Botanical. Map those form surfaces without touching any request handler. */
@@ -297,42 +289,34 @@ html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(.
 html:is([data-aneira-surface=future],[data-aneira-surface=recovery-index]) :is(.primary,.button,.btn,button[type=submit]){
  background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;border:1px solid transparent!important;font-family:var(--an-ui)!important;
 }
-/* Shared Grief / Domestic Violence layout receives selected global appearance.
-   Existing markup and functional artifacts are preserved, with no distinct
-   protected brand chroma. */
-html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] {
+/* Shared specialist chrome: preserve designated hues and safety controls.
+   Never reuse the global Botanical or Amethyst paint in protected hubs. */
+html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub]{
  --grief-serif:var(--an-display);
- --grief-cream:var(--an-paper);
- --grief-action:var(--an-feature);
- --grief-depth:var(--an-paper-shadow);
- --grief-berry:var(--an-forest);
- --grief-edge:var(--an-gold);
+ --grief-cream:radial-gradient(ellipse at 10% 0%,#fffdf8,transparent 76%),linear-gradient(146deg,#fff8ef,#fcece0 55%,#f5d9cf);
+ --grief-action:linear-gradient(165deg,#fff0c426,transparent 42%),radial-gradient(ellipse at 24% 0%,#bd59766b,transparent 65%),linear-gradient(148deg,#9d2956,#76123e 52%,#4d092c);
+ --grief-depth:inset 0 1px #fffdf7,inset 0 -1px #8a29431c,0 5px 14px #96523735;
 }
-html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] :is(.brandrow,.masthead,.sheet-header) {
- background:var(--an-native-header)!important;
- border-color:var(--an-gold)!important;
- box-shadow:var(--an-dark-shadow)!important;
+html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub] :is(p,li,button,input,textarea,select,label,summary,.eyebrow){
+ font-family:var(--an-ui)!important;
 }
-html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] :is(.card,.panel,.tile,.tool-card,.hub-card),
-html[data-aneira-layout^=dv-hub][data-aneira-theme] :is(.card,.panel,.tile,.tool-card,.hub-card) {
- background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
- border-color:transparent!important;
- box-shadow:var(--an-paper-shadow)!important;
- color:var(--an-ink)!important;
+html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub] .brandrow{
+ background:radial-gradient(ellipse at 18% -30%,#d878a170,transparent 64%),linear-gradient(130deg,#4d092c,#8e1b49 42%,#5a1039 75%,#8e1b49)!important;
+ border-bottom:2px solid var(--grief-edge);box-shadow:inset 0 1px #fff0c455,0 4px 10px #2d0c2633;
 }
-html[data-aneira-layout^=dv-hub][data-aneira-theme] :is(h1,h2,h3,h4),
-html[data-aneira-layout=dashboard-grief-hub][data-aneira-theme] :is(h1,h2,h3,h4) {
- font-family:var(--an-display)!important;
- color:var(--an-forest)!important;
+html[data-aneira-theme=protected][data-aneira-layout=dashboard-grief-hub] .brandrow .brand::after{
+ content:"ANEIRA";position:absolute;inset:0;display:grid;place-items:center;
+ color:#fff0c4;font:600 clamp(18px,5cqw,34px)/1 var(--an-display);letter-spacing:.1em;
 }
-html[data-aneira-layout^=dv-hub][data-aneira-theme] :is(.masthead,.sheet-header,.brandrow) {
- background:var(--an-native-header)!important;
- border-color:var(--an-gold)!important;
- box-shadow:var(--an-dark-shadow)!important;
+html[data-aneira-theme=protected][data-aneira-layout^=dv-hub] :is(.card,.panel,.tile,.tool-card,.hub-card){
+ background:radial-gradient(ellipse at 8% 0%,#fffdf8,transparent 74%),linear-gradient(145deg,#fffdfb,#f7f3ef) padding-box,var(--an-metal) border-box;
+ box-shadow:inset 0 1px #fff,0 4px 12px #382c2d15;border-color:transparent;
 }
+html[data-aneira-theme=protected][data-aneira-layout^=dv-hub] :is(h1,h2,h3,h4){font-family:var(--an-display)!important}
+html[data-aneira-theme=protected][data-aneira-layout^=dv-hub] :is(p,li,label,button,input,select,textarea){font-family:var(--an-ui)!important}
 /* Do not style the protected interactive player internals. Only the known
    outer Sleep Suite drawer controls and Breathing Bubble navigation. */
-
+html[data-aneira-theme] .ss-chrome :is(header,.topbar){background:var(--an-native-header)!important}
 html[data-aneira-theme] body.breathing-hub .bb-topbar{background:var(--an-native-header)!important}
 html[data-aneira-theme] .ss-chrome :is(.ss-menu,.ss-drawer,.ss-panel,.ss-modal) :is(button,a):not([aria-pressed=true]){
  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;
@@ -401,7 +385,7 @@ html[data-aneira-theme] body[data-sessions-master] :is(#history-panel,#notice:no
    opacity:1;
  }
  html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .report-section::after{
-   box-shadow:inset 0 1px #FFF4D255!important;border-color:#FFE6B044!important;
+   box-shadow:inset 0 1px #FFF0C455!important;border-color:#D9C5A144!important;
  }
  html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .section-ribbon{
    background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
@@ -415,7 +399,7 @@ html[data-aneira-theme] body[data-sessions-master] :is(#history-panel,#notice:no
  }
  html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .row::before,
  html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .bar{
-   background:var(--an-cta)!important;box-shadow:inset 0 1px #FFF4D233!important;
+   background:var(--an-cta)!important;box-shadow:inset 0 1px #FFF0C433!important;
  }
  html[data-aneira-theme][data-aneira-layout="dashboard-checkin-patterns"] body.pattern-luxe main .am-export-actions button{
    background:var(--an-cta) padding-box,var(--an-metal) border-box!important;color:var(--an-ivory)!important;text-shadow:none!important;box-shadow:var(--an-dark-shadow)!important;
@@ -449,7 +433,7 @@ html[data-aneira-theme] body.ac-home-v2 #home.ac-v2 :is(.ac-intro p,.ac-workspac
    from the independently optimized collection-grid implementation. */
 html[data-aneira-theme] #sleepSheet{
  background:var(--an-brand)!important;border-color:var(--an-champagne)!important;
- box-shadow:0 -12px 45px #0008,inset 0 1px #FFF4D255!important;
+ box-shadow:0 -12px 45px #0008,inset 0 1px #FFF0C455!important;
 }
 html[data-aneira-theme] #sleepSheet .ss-realm-tabs{
  flex-wrap:wrap!important;overflow-x:visible!important;min-width:0;
@@ -557,12 +541,12 @@ html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionSta
 /* Owner-approved Botanical homepage correction: reuse the original plaque
    artwork and the existing champagne support-card surface. Geometry untouched. */
 @media screen {
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-affirmation {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation {
   background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-affirmation>.mh-mobile-band {visibility:visible!important}
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-affirmation::before,
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-affirmation::after {content:none!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation>.mh-mobile-band {visibility:visible!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation::before,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-affirmation::after {content:none!important}
  html[data-aneira-theme=botanical] .mh-exact-home .mh-extract-daily [data-home-tool]::before {
   --mh-surface:url("/static/member-home/garamond-master/pieces/grief.webp");
   background:none!important;border:solid transparent!important;
@@ -578,60 +562,91 @@ html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionSta
 
 /* Explicit daily-card override: outrank the two :not() core-card selectors. */
 @media screen {
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement])::before {
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement])::before {
   background:none!important;border:solid transparent!important;border-radius:0!important;
   border-image:url("/static/member-home/garamond-master/pieces/grief.webp") 52 fill stretch!important;
   border-image-width:clamp(15px,4.7cqw,30px)!important;
   box-shadow:none!important;filter:drop-shadow(0 .35cqw .45cqw #68362048)!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy,
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy :is(strong,span) {color:var(--an-forest)!important}
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy,
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]) .mh-exact-home .mh-extract-daily [data-home-tool]:is([data-home-tool=checkin],[data-home-tool=checkoff],[data-home-tool=achievement]) .mh-mobile-copy :is(strong,span) {color:var(--an-forest)!important}
 }
 html[data-aneira-surface=landing] {
- --an-sales-glow:radial-gradient(ellipse at 15% 0%,#FFF4D24d,transparent 48%),radial-gradient(ellipse at 90% 45%,#ffffff19,transparent 58%),var(--an-brand);
- --an-sales-jewel:linear-gradient(125deg,#FFF4D22b,transparent 36%,#FFF4D214 62%,transparent 80%),var(--an-feature);
+ --an-sales-glow:radial-gradient(ellipse at 15% 0%,#fff0c44d,transparent 48%),radial-gradient(ellipse at 90% 45%,#ffffff19,transparent 58%),var(--an-brand);
+ --an-sales-jewel:linear-gradient(125deg,#fff0c42b,transparent 36%,#fff0c414 62%,transparent 80%),var(--an-feature);
 }
 html[data-aneira-surface=landing] body,
 html[data-aneira-surface=landing] :is(.features,.pricing,.plans,.membership,.membership-section){background:var(--an-sales-glow)!important}
-html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){background:var(--an-sales-jewel) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;box-shadow:inset 0 1px 2px #FFF4D280,0 5px 15px #10251f55!important}
+html[data-aneira-surface=landing] :is(.choice,.plan,.plan-card,.pricing-card){background:var(--an-sales-jewel) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;box-shadow:inset 0 1px 2px #fff0c480,0 5px 15px #10251f55!important}
 html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;color:var(--an-forest)!important;box-shadow:inset 0 1px 2px #fff9e9,0 4px 14px #10251f55!important}
 
-/* Restore the approved champagne/ivory artwork and native theme chrome.
-   Keep the following responsive geometry intact. Scope to the member home. */
+/* Owner's final homepage correction: one live layout; no replaced controls,
+   hidden descriptions, global zoom or overflow clipping. All visual roles
+   share the existing theme variables and the original plaque and medal. */
 @media screen {
  html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]):has(.mh-exact-home),
  html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home:has(.mh-exact-home){
-  margin:0!important;background:var(--an-brand)!important;background-color:var(--an-depth-color)!important;
+  background:var(--an-brand)!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{
-  background:var(--an-canvas) content-box,var(--an-brand) border-box!important;
+  background:var(--an-brand)!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation{
-  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;
+  border:2px solid transparent!important;border-radius:clamp(8px,3cqw,18px)!important;
+  box-shadow:inset 0 1px 2px #fff0c4,inset 0 0 0 2px #ae854455,0 3px 10px #0005!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation>.mh-mobile-band{
   visibility:visible!important;display:block!important;width:100%;height:auto;object-fit:contain;
+  border-radius:inherit;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation::before,
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-affirmation::after{content:none!important}
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-exact-affirmation #am-affirmation{
   color:var(--an-forest)!important;font-family:var(--an-display)!important;
  }
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support),
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading){
-  background:transparent!important;
+  background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+  border:2px solid transparent!important;border-radius:9px!important;
+  box-shadow:inset 0 1px 1px #fff0c477,0 2px 5px #0004!important;
  }
- html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading){
-  border:0!important;box-shadow:none!important;
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)::before,
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)::after{
+  content:none!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>h2.am-master-sr{
-  font:600 clamp(13px,3.6cqw,24px)/1.1 var(--an-display)!important;color:var(--an-forest)!important;
+  position:absolute!important;inset:0!important;display:grid!important;place-items:center;
+  width:100%!important;height:100%!important;clip:auto!important;clip-path:none!important;
+  margin:0!important;color:var(--an-highlight)!important;text-shadow:0 1px 2px #0006;
+  font:600 clamp(13px,3.6cqw,24px)/1.1 var(--an-display)!important;
+  overflow:visible!important;white-space:normal!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily-heading,.mh-extract-core-heading,.mh-extract-support-heading)>.mh-mobile-band{
+  visibility:hidden!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-core-first,.mh-extract-core-second,.mh-extract-core-third,.mh-extract-support){
+  background:transparent!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-support) [data-home-tool]::before{
+  background:var(--an-gold-action) padding-box,var(--an-metal) border-box!important;
+  border:2px solid transparent!important;border-image:none!important;border-radius:12px!important;
+  box-shadow:inset 0 1px 2px #fff8dc,inset 0 -2px 2px #94662e60,0 2px 5px #0005!important;filter:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-support) [data-home-tool] .mh-mobile-copy :is(strong,span){
+  color:var(--an-forest)!important;text-shadow:none!important;
+ }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home :is(.mh-extract-daily,.mh-extract-support) [data-home-tool]::after{
+  content:none!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool]::before{
-  border:1px solid transparent!important;border-radius:var(--an-card-radius)!important;
   background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
+  border:2px solid transparent!important;border-image:none!important;border-radius:12px!important;
   box-shadow:var(--an-dark-shadow)!important;
  }
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool] .mh-mobile-copy strong{color:var(--an-highlight)!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home nav#tools [data-home-tool] .mh-mobile-copy>span{color:var(--an-ivory)!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy strong{font-family:var(--an-display)!important}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home [data-home-tool] .mh-mobile-copy>span{font-family:var(--an-ui)!important}
 }
 @media screen and (max-width:600px) and (orientation:portrait){
  html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-exact-home){
@@ -697,10 +712,10 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
 /* Unfinished exterior canvas only. Preserve intentional reading/writing
    surfaces, protected specialized palettes and immersive scene backgrounds. */
 @media screen{
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]):is([data-aneira-mode=native],[data-aneira-mode=legacy],[data-aneira-mode=public]){
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]):is([data-aneira-mode=native],[data-aneira-mode=legacy],[data-aneira-mode=public]){
   min-height:100%;background:var(--an-brand)!important;
  }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]):is([data-aneira-mode=native],[data-aneira-mode=legacy]) body:not(.am-body):not(:has(#dc-locked,.am-scene,.rc-master,.ss-chrome,.bb-stage,.sm-sheet)){
+ html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst]):is([data-aneira-mode=native],[data-aneira-mode=legacy]) body:not(.am-body):not(:has(#dc-locked,.am-scene,.rc-master,.ss-chrome,.bb-stage,.sm-sheet)){
   min-height:100dvh;background-color:var(--an-ivory)!important;
  }
 }
@@ -720,133 +735,5 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home .mh-extract-daily{
   grid-template-rows:minmax(min-content,1fr) minmax(min-content,.8fr);
- }
-}
-
-/* Global account-matched perimeter. Paint only the page background and
-   padding that these layouts already reserve; never cover live controls,
-   expand the viewport, or repaint a protected hub or a scene canvas. */
-@media screen and (forced-colors:none) {
- html[data-aneira-mode]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]){
-  --an-safe-fill:linear-gradient(var(--an-depth-color),var(--an-depth-color));
-  --an-safe-top:env(safe-area-inset-top,0px);
-  --an-safe-bottom:env(safe-area-inset-bottom,0px);
-  --an-safe-left:env(safe-area-inset-left,0px);
-  --an-safe-right:env(safe-area-inset-right,0px);
-  /* Transparent document gutters and overscroll, underneath the existing images. */
-  background-color:var(--an-depth-color)!important;
- }
- html[data-aneira-luxury=account]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body{
-  /* My Account already reserves these insets on its centered content. */
-  background:
-   var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,
-   var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,
-   var(--an-safe-fill) left/var(--an-safe-left) 100% no-repeat,
-   var(--an-safe-fill) right/var(--an-safe-right) 100% no-repeat,
-   var(--an-canvas)!important;
-  background-color:var(--an-depth-color)!important;
- }
- @media (max-width:600px) and (orientation:portrait){
-  html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) .mh-exact-home{
-   /* The approved content plane is unchanged; only its outer inset fill changes. */
-   background:var(--an-canvas) content-box,var(--an-depth-color) border-box!important;
-   background-clip:content-box,content-box,content-box,border-box!important;
-  }
- }
- @media (max-width:649px) and (orientation:portrait){
-  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-home-v2 .achievement-shell{
-   background:var(--an-safe-fill) top/100% var(--an-safe-top) no-repeat,var(--an-canvas)!important;
-  }
-  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.ac-home-v2 #home.ac-v2{
-   background:var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,var(--an-canvas)!important;
-  }
- }
- @media (max-width:600px){
-  html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.aneira-routines-luxe .aneira-routine-dashboard{
-   background-image:var(--an-safe-fill)!important;
-   background-position:center bottom!important;
-   background-size:100% var(--an-safe-bottom)!important;
-   background-repeat:no-repeat!important;
-  }
- }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.breathing-hub{
-  /* Tall phones can leave the document padding below the breathing shell. */
-  background:
-   var(--an-safe-fill) bottom/100% var(--an-safe-bottom) no-repeat,
-   radial-gradient(ellipse 74% 66% at 49% 38%,#48194d 0%,#310f3d 52%,#1d092b 100%)!important;
- }
- html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=charcoal],[data-aneira-theme=burgundy]) body.breathing-hub .bb-shell{
-  /* The bottom reserved padding is outside the artwork and sound controls. */
-  background-image:var(--an-safe-fill)!important;
-  background-position:center bottom!important;
-  background-size:100% var(--an-safe-bottom)!important;
-  background-repeat:no-repeat!important;
- }
-}
-
-
-/* 2026-12-23: owner-supplied All Tools palette reference.
-   Paint only. No box dimensions, art scaling, markup, or behavior changes.
-   The original artwork-backed surfaces and invisible hit regions are untouched. */
-html[data-aneira-luxury][data-aneira-theme] {
- 
- 
- 
- 
- 
- 
-}
-html[data-aneira-luxury][data-aneira-theme="charcoal"]{
- 
- 
-}
-html[data-aneira-luxury][data-aneira-theme="amethyst"]{
- 
- 
- 
-}
-
-/* Public presentation: preserve all copy, links, forms and card positions. */
-html[data-aneira-luxury][data-aneira-surface="landing"] body,
-html[data-aneira-luxury][data-aneira-surface="landing"] :is(.features,.pricing,.plans,.membership,.membership-section),
-html[data-aneira-luxury]:is([data-aneira-surface="login"],[data-aneira-surface="contact"]) body{
- background:var(--an-reference-jewel)!important;
-}
-html[data-aneira-luxury][data-aneira-surface="landing"] :is(.plan,.plan-card,.pricing-card):not(:has(img,canvas,video)){
- background:var(--an-reference-champagne) padding-box,var(--an-reference-gold) border-box!important;
- border-color:transparent!important;box-shadow:var(--an-reference-bevel)!important;color:var(--an-reference-ink)!important;
-}
-html[data-aneira-luxury][data-aneira-surface="landing"] :is(.plan,.plan-card,.pricing-card):not(:has(img,canvas,video)) :is(h2,h3,h4,p,li,strong,small,.price,.interval){
- color:var(--an-reference-ink)!important;text-shadow:none!important;
-}
-html[data-aneira-luxury][data-aneira-surface="landing"] :is(.plan,.plan-card,.pricing-card) a[href*="create-account"]{color:var(--an-reference-ink)!important}
-
-
-/* Public signup: compact only the existing plan and input form. Long
-   marketing, terms and privacy documents retain their natural reading flow. */
-@media screen and (max-width:709px) and (orientation:portrait){
- html[data-aneira-luxury][data-aneira-mode="public"]:has(#join) main {
-   width:min(100%,490px)!important;padding:7px 8px 10px!important;
- }
- html[data-aneira-luxury][data-aneira-mode="public"]:has(#join) main>h1 {
-   margin:0 0 8px!important;font-size:clamp(25px,7vw,35px)!important;
- }
- html[data-aneira-luxury][data-aneira-mode="public"] #join fieldset {
-   margin:0 0 8px!important;
- }
- html[data-aneira-luxury][data-aneira-mode="public"] #join .plans {
-   gap:5px!important;
- }
- html[data-aneira-luxury][data-aneira-mode="public"] #join .choice {
-   min-height:56px!important;padding:5px!important;
- }
- html[data-aneira-luxury][data-aneira-mode="public"] #join .entry+.entry {
-   margin-top:6px!important;
- }
- html[data-aneira-luxury][data-aneira-mode="public"] #join .entry label {
-   margin:0 0 3px!important;
- }
- html[data-aneira-luxury][data-aneira-mode="public"] #join #submit {
-   margin-top:9px!important;
  }
 }

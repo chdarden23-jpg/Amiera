@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from aneira_affirmation_machine import OPTIONS as MACHINE_OPTIONS, install_affirmation_machine
 from aneira_adaptive_semantics import (
     VERSION as ADAPTIVE_VERSION, classify as adaptive_classify,
-    affirmation_input_domains, concepts as adaptive_concepts,
+    domains as adaptive_domains, concepts as adaptive_concepts,
     semantic_repetition, validate_personal_declaration, relevant_domains,
 )
 
@@ -187,7 +187,7 @@ def build_card_plan(inputs, checkin=None):
     standard_focus = ("Make rest a protected standard, not a task to earn."
                       if "rest_without_earning" in directions else
                       "Name a self-owned boundary or value that protects the stated need; make it distinct from the capacity.")
-    current_domains=affirmation_input_domains(*(str(inputs.get(k,"")) for k in
+    current_domains=adaptive_domains(" ".join(str(inputs.get(k,"")) for k in
                               ("feeling_text","need_text","desired_text")))
     for domain in current_domains:
         if domain in ("entrepreneurship","finances","education","career","achievement"):

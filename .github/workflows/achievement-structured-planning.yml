@@ -4,7 +4,6 @@ on:
     branches:
       - feature/achievement-center-structured-planning-20261217
       - feature/achievement-daily-checkoff-bridge-20261217
-      - aneira-achievement-intelligence-20261220
 permissions:
   contents: read
 jobs:
@@ -29,10 +28,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install fastapi pydantic httpx pytest cryptography reportlab 'psycopg[binary,pool]'
+      - run: python -m pip install fastapi pydantic httpx pytest cryptography 'psycopg[binary,pool]'
       - run: node --check achievement_center_ui/center.js && node --check aneira_routines_luxe.js
       - run: python -m py_compile aneira_aai/structured_planning.py aneira_aai/structured_drafts.py aneira_aai/approval.py aneira_aai/achievement_center.py aneira_aai/achievement_mutations.py aneira_aai/achievement_progress.py aneira_aai/achievement_strategy.py aneira_aai/daily_execution.py aneira_goal_tracker_live.py
-      - run: python -m pytest -q tests/test_structured_planning.py tests/test_structured_drafts.py tests/test_aai_core.py tests/test_aai_bridge.py tests/test_achievement_approval_postgres.py tests/test_achievement_center_lifecycle.py tests/test_goal_deletion_contract.py tests/test_achievement_intelligence_repairs.py tests/test_automatic_goal_intelligence.py tests/test_achievement_collaboration.py
+      - run: python -m pytest -q tests/test_structured_planning.py tests/test_structured_drafts.py tests/test_aai_core.py tests/test_aai_bridge.py tests/test_achievement_approval_postgres.py tests/test_achievement_center_lifecycle.py tests/test_goal_deletion_contract.py
 
   browser-integration:
     runs-on: ubuntu-latest

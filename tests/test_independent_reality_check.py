@@ -16,17 +16,29 @@ from jinja2 import Environment, FileSystemLoader
 
 import aneira_reality_check_engine as engine
 import aneira_reality_check_router as router
-def test_native_reality_check_preserves_functional_bindings():
-    actual = Path("reality_check_ui/templates/emotion.html").read_text()
-    assert '<img' not in actual and 'reality-master' not in actual
-    assert actual.index('class="rc-writing-panel"') < actual.index('id="emotionText"') < actual.index('id="analysis"') < actual.index('class="rc-submit-strip"')
-    assert 'id="realityResponse"' in actual and 'id="analyzeEmotion"' in actual
-    assert "analysis-card" not in actual
-    assert "The Emotional &amp; Attachment Pull" not in actual
-    css = Path("reality_check_ui/static/vault.css").read_text()
-    assert 'var(--an-paper)' in css and 'var(--an-metal)' in css
-    assert 'url(' not in css
+from aneira_reality_check_live import install_live_reality_check, CSS
 
+def test_exact_approved_page_and_artwork():
+    with tempfile.TemporaryDirectory() as d:
+        stage = Path(d)
+        with tarfile.open(fileobj=io.BytesIO(base64.b64decode(Path("aneira_golden_vault_payload.txt").read_text().strip())), mode="r:xz") as t:
+            t.extractall(stage, filter="data")
+        install_live_reality_check(stage)
+        old = stage / "aneira_golden_vault"
+        for name in ["base.html", "emotion.html"]:
+            expected = (old/"templates"/name).read_text().replace("/rumination-assets/", "/reality-check-assets/")
+            actual = (Path("reality_check_ui/templates")/name).read_text()
+            if name == "emotion.html":
+                assert expected.split('<section class="emotion-entry"')[0].split('{% block body %}', 1)[1] == ("\n<div class=\"rc-master\"" + actual.split('<div class="rc-master"', 1)[1].split('<section class="emotion-entry"')[0])
+                assert actual.index('class="rc-writing-panel"') < actual.index('id="emotionText"') < actual.index('id="analysis"') < actual.index('class="rc-submit-strip"')
+                assert 'id="realityResponse"' in actual
+                assert "analysis-card" not in actual
+                assert "The Emotional &amp; Attachment Pull" not in actual
+            else:
+                assert actual == expected
+        assert (old/"static/vault.css").read_text().replace("/rumination-assets/", "/reality-check-assets/") == Path("reality_check_ui/static/vault.css").read_text()
+        assert "aneiraBreathe" in CSS
+        assert "rcPortraitBreathe" in (old/"static/reality-master.css").read_text()
 
 def _reply(text):
     return {"candidates":[{"content":{"parts":[{"text":text}]}}]}
@@ -113,13 +125,13 @@ def test_routes_render_persist_and_keep_other_tools(monkeypatch,tmp_path):
     assert old.status_code==307 and old.headers["location"]=="/rumination-hub/emotion-vs-logic"
     page=client.get(old.headers["location"])
     assert page.status_code==200 and 'aria-label="Rumination Hub tools"' in page.text
-    assert "rc-portrait-motion" not in page.text and "/reality-check-assets/" in page.text
+    assert "rc-portrait-motion" in page.text and "/reality-check-assets/" in page.text
     assert 'id="realityResponse"' in page.text and 'class="analysis-card"' not in page.text
     assert 'id="saveEmotion"' not in page.text
     script=client.get("/reality-check-assets/emotion.js").text
     assert "result.response" in script and "anchorBreathing" not in script
-    assert client.get("/reality-check-assets/reality-master-portrait.webp").status_code==404
-    assert client.get("/reality-check-assets/vault.css").status_code==200
+    assert client.get("/reality-check-assets/reality-master-portrait.webp").content==Path("static/reality-master/portrait.webp").read_bytes()
+    assert client.get("/reality-check-assets/reality-check.css").status_code==200
     response=client.post("/api/emotion-vs-logic",json=payload)
     assert response.status_code==200,response.text
     data=response.json()
