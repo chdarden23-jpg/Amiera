@@ -503,10 +503,6 @@ def install_patterns_luxe(root: Path) -> None:
     a = original_html.index(HTML_START)
     b = original_html.index(HTML_END, a) + len("</div>")
     updated = original_html[:a] + REPORT + original_html[b:]
-    home = '<a href="/dashboard/">Member Home</a></header>'
-    if updated.count(home) != 1:
-        raise RuntimeError("Patterns navigation: original Home anchor changed")
-    updated = updated.replace(home, home.replace('</header>', '<a href="/my-account">My Account</a></header>'), 1)
     updated = updated.replace("<body>", '<body class="pattern-luxe">', 1)
     updated = updated.replace("</style></head>", "</style><style>" + STYLE + ART_STYLE + DENSITY_STYLE + "</style></head>", 1)
     for item in STABLE_IDS:

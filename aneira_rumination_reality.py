@@ -469,7 +469,7 @@ def install(extraction):
     html = _pattern(html,r'<button id="unpack" class="outline-button">.*?</button>',
                     f'<a class="outline-button rumination-reality-next" href="{REALITY}">EMOTION VS. LOGIC</a>')
     html = _pattern(html,r'{% block topbar %}.*?{% endblock %}',
-                    '{% block topbar %}<a class="rv-account" href="/my-account">My Account</a>{% endblock %}')
+                    "")
     html = _once(html,'id="panel-shuffle">','id="panel-shuffle" hidden>')
     html = _pattern(html,r'<div class="brief-stage"><strong>02 · Guided Reflection</strong>.*?</div>',"")
     html = _pattern(html,r'<div class="briefing-backdrop" id="briefing">.*?</div>\s*{% endblock %}',

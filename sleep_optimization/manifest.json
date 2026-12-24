@@ -1,7 +1,7 @@
 {
   "sleep_suite/index.html": {
     "original_sha256": "cdc84f2f710aef0655e9e3464d51f152949513ba22f6cef107086f8eba46d459",
-    "replacement_sha256": "b02482acd2b503db1983f64511e4b306139a28cf9599c08e191ccfe25b550bbf"
+    "replacement_sha256": "98b860735a97c2647d59debd3e8ed851418f8e93d2b4ad1c1d4465f10c6671e9"
   },
   "sleep_suite/router.py": {
     "original_sha256": "0a97d2845136a1b8b54b2796c89fcf1095e3425f203c30f4971cc0be826f3f2f",

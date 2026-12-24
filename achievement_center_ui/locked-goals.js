@@ -27,7 +27,6 @@ window.AneiraLockedGoals=async function(ctx){
   hit(header,'ANEIRA Achievement Center',base,0,0,518,132,1024,490);
   hit(header,'Achievement Center',base,520,0,333,132,1024,490);
   hit(header,'Home','/dashboard/',854,0,170,132,1024,490);
-  hit(header,'My Account','/my-account',786,0,238,132,1024,490);
   hit(header,'Create New Goal',base+'/create-goal',270,284,486,92,1024,490);
   const wide=make('div','lg-wide-title');const wideTitle=make('h1','','My Current Goals');const wideCreate=make('a','lg-wide-create','Create New Goal');wideCreate.href=base+'/create-goal';wide.append(wideTitle,wideCreate);header.append(wide);
   const tabs=make('div','lg-live-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Goal status');header.append(tabs);
