@@ -94,6 +94,13 @@ def _start_aneira():
 
     _video_edit('breathing_hub/service.py', 'phase_cues_enabled=True', 'phase_cues_enabled=True')
     _video_edit('static/js/breathing_audio_engine.js', 'voiceBus.gain.value=.3', 'voiceBus.gain.value=1.0')
+    _video_edit('breathing_hub/service.py', "('cues_only','Chimes Only','Soft musical phase cues')]]",
+        "('cues_only','Chimes Only','Soft musical phase cues'),('chimes_only','Chimes Only (alternate ID)','Soft musical phase cues')]]")
+    _video_edit('static/js/breathing_audio_engine.js', "if(id==='cues_only')return;", "if(id==='cues_only'||id==='chimes_only')return;")
+    _video_edit('static/js/breathing_audio_engine.js', 'this.voiceBus.gain.value=1.0;',
+        'this.voiceBus.gain.value=1.0;if(this.voiceVolume!==undefined)this.voiceBus.gain.value=this.voiceVolume;')
+    _video_edit('static/js/breathing_audio_engine.js', 'setVolumes(ambient,cue){',
+        'setVoiceVolume(value){this.voiceVolume=Math.max(0,Math.min(1,Number(value)));if(this.ctx&&this.voiceBus)this.voiceBus.gain.setTargetAtTime(this.voiceVolume,this.ctx.currentTime,.05);}\nsetVolumes(ambient,cue){')
     _video_edit('static/public_landing.html',
         '<div class="lotus-cue" id="lotusCue" aria-live="off"></div>',
         '<div class="lotus-cue" id="lotusCue" aria-live="off">Ready to breathe</div>')

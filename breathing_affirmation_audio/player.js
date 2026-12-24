@@ -3,19 +3,18 @@
 // skipped rather than spoken in the wrong breathing phase.
 function createAffirmationNarrator(audio, report, hasSession, clipId, versions = {}) {
   const downloads = new Map(), decoded = new Map();
-  let enabled = false, node = null, gainNode = null, generation = 0;
+  let enabled = false, node = null, generation = 0;
   const MAX_BOUNDARY_LATENCY_MS = 10000;
 
   function stop() {
     generation++;
-    const source = node, gain = gainNode;
-    node = null; gainNode = null;
+    const source = node;
+    node = null;
     if (source) {
       source.onended = null;
       try { source.stop(); } catch (_) {}
       try { source.disconnect(); } catch (_) {}
     }
-    if (gain) { try { gain.disconnect(); } catch (_) {} }
   }
 
   function download(id) {
@@ -42,8 +41,12 @@ function createAffirmationNarrator(audio, report, hasSession, clipId, versions =
     let item = decoded.get(id);
     if (!item || item.ctx !== context) {
       item = { ctx: context, buffer: null, ready: null };
-      item.ready = raw.then(bytes => context.decodeAudioData(bytes.slice(0)))
-        .then(buffer => { item.buffer = buffer; return buffer; });
+      let timeout;
+      item.ready = Promise.race([
+        raw.then(bytes => context.decodeAudioData(bytes.slice(0))),
+        new Promise((_, reject) => { timeout = setTimeout(() => reject(Error('Narration decode timed out')), MAX_BOUNDARY_LATENCY_MS); })
+      ]).then(buffer => { item.buffer = buffer; return buffer; })
+        .finally(() => clearTimeout(timeout));
       decoded.set(id, item);
       void item.ready.catch(() => {
         if (decoded.get(id) === item) decoded.delete(id);
@@ -68,15 +71,12 @@ function createAffirmationNarrator(audio, report, hasSession, clipId, versions =
       if (!recording?.buffer || recording.ctx !== audio.ctx || !audio.voiceBus || !audio.master) return;
       const source = audio.ctx.createBufferSource();
       source.buffer = recording.buffer;
-      const volume = audio.ctx.createGain();
-      // The voice bus already uses 0.3 gain. Do not double-attenuate it.
-      const rawGain = typeof window.__ANEIRA_VOICE_GAIN === 'number' && Number.isFinite(window.__ANEIRA_VOICE_GAIN) ? window.__ANEIRA_VOICE_GAIN : 1; volume.gain.value = Math.max(0, Math.min(2, rawGain));
-      source.connect(volume).connect(audio.voiceBus);
-      node = source; gainNode = volume;
+      // The member's Narration Volume control balances this shared voice bus.
+      source.connect(audio.voiceBus);
+      node = source;
       source.onended = () => {
         try { source.disconnect(); } catch (_) {}
-        try { volume.disconnect(); } catch (_) {}
-        if (node === source) { node = null; gainNode = null; }
+        if (node === source) node = null;
       };
       try { source.start(); }
       catch (error) {

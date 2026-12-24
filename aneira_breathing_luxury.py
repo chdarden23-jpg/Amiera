@@ -598,6 +598,12 @@ def install_breathing_luxury(root: Path) -> None:
     chime_volume = "slider(root,'Phase Cue Volume','cue_volume',0,1,.05,()=>audio.setVolumes(s.prefs.ambient_volume,s.prefs.cue_volume));"
     assert js.count(chime_controls) == 1, "Breathing chime switch changed"
     assert js.count(chime_volume) == 1, "Breathing chime volume control changed"
+    js = js.replace(chime_volume, chime_volume +
+        "const voiceVolume=document.createElement('input');voiceVolume.type='range';"
+        "voiceVolume.min='0';voiceVolume.max='1';voiceVolume.step='.05';"
+        "voiceVolume.value=String(audio.voiceVolume??1);voiceVolume.setAttribute('aria-label','Narration Volume');"
+        "control(root,'Narration Volume',voiceVolume);"
+        "voiceVolume.addEventListener('input',()=>audio.setVoiceVolume(voiceVolume.value));", 1)
     # Remove the Chimes Only soundscape from the selectable list.
     # Preserve every other soundscape and the breathing engine.
     chimes_option = "for(const x of b.soundscapes)option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{"
@@ -765,8 +771,8 @@ def install_breathing_luxury(root: Path) -> None:
     js = js.replace(protocol_option,
         "option(grid,p.name,(ANEIRA_RHYTHM_DETAILS[p.id]?.subtitle||p.subtitle+' — '+p.description)"
         ",p.id===s.prefs.protocol_id,p.badge,",1)
-    # The real Chimes Only ID is cues_only, not chimes_only.
-    # Premium descriptions, sourced from the four real soundscape IDs.
+    # Both stored Chimes Only IDs remain selectable; neither is rewritten.
+    # Premium descriptions for the existing ambient soundscapes.
     # These are display-only copy; audio source, mixing and selection remain native.
     soundcopy = {
        "velvet_drone": "Warm, layered harmonics with a velvet-soft finish.",
@@ -942,8 +948,20 @@ function words(key){
     narration_edit("audio.setMuted(!audio.isMuted);", "audio.setMuted(!audio.isMuted);if(audio.isMuted)bbNarrator.stop();")
     narration_edit("audio.startSessionAudio();words(s.phases[s.index].key);lock();","audio.startSessionAudio();lock();")
     narration_edit("window.addEventListener('pagehide',()=>{audio.stopSessionAudio();",
-                   "window.addEventListener('pagehide',()=>{bbNarrator.stop();audio.stopSessionAudio();")
-    narration_edit("if(document.hidden){if(s.status==='running')pause();}", "if(document.hidden){}")
+                   "window.addEventListener('pagehide',()=>{clearInterval(s.backgroundClock);s.backgroundClock=null;bbNarrator.stop();audio.stopSessionAudio();")
+    narration_edit("document.addEventListener('visibilitychange',()=>{if(document.hidden){if(s.status==='running')pause();}else if(s.status==='running')lock();});",
+                   """document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  if(!s.backgroundClock)s.backgroundClock=setInterval(()=>{
+   if(!document.hidden||s.status!=='running')return;
+   const now=performance.now(),dt=s.last?Math.max(0,now-s.last):0;
+   s.last=now;advance(dt);
+  },100);
+ }else{
+  clearInterval(s.backgroundClock);s.backgroundClock=null;
+  if(s.status==='running')lock();
+ }
+});""")
     # Preview the category’s first line exactly as it will appear in the session.
     original_preview = "d.pairs[0].inhale+' → '+d.pairs[0].exhale"
     assert js.count(original_preview)==1
@@ -968,9 +986,7 @@ function words(key){
             raise RuntimeError("Breathing repair anchor mismatch: " + name)
         js = js.replace(original, replacement, 1)
 
-    # A configuration that previously used the hidden cues_only option must
-    # resolve to the actual soundscape ID, not the nonexistent velvet_drone.
-    
+    # Both chime IDs are valid catalog entries. Unknown IDs use velvet_drone.
 
     # Count a complete last breathing cycle BEFORE finishing, and cap the final
     # phase increment at the remaining scheduled active-breathing time.
@@ -1002,12 +1018,12 @@ function words(key){
         "accurate cycle count and session duration"
     )
 
-    # Treat real visible elapsed time as the session clock. Background tabs
-    # already pause on visibilitychange; never erase 1s from a 5s foreground
-    # callback gap. Only trigger one animation update after interruption.
+    # Share the monotonic session clock between visible frames and the hidden-tab timer.
+    # Do not pause or stop audio merely because document visibility changes.
     breathing_repair(
         "function tick(t){const dt=s.last?Math.max(0,Math.min(4000,t-s.last)):16;s.last=t;if(s.status==='running')advance(dt);glitter(dt/1000);s.loop=requestAnimationFrame(tick);}",
         """function tick(t){
+ if(document.hidden){s.loop=requestAnimationFrame(tick);return;}
  const dt=s.last?Math.max(0,t-s.last):16;
  s.last=t;
  if(s.status==='running')advance(dt);

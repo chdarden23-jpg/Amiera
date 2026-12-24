@@ -164,9 +164,13 @@ def validate_personal_declaration(text: str, kind: str, inputs: dict | None = No
              "standard":"I am committed to "}
     if not isinstance(text,str) or kind not in anchors or not text.startswith(anchors[kind]):
         raise ValueError("incorrect declaration role")
+    if not 35 <= len(text) <= 240:
+        raise ValueError("invalid wording")
     if PRIVATE_CONTACT.search(text):
         raise ValueError("exposed contact details")
-    if DISTRESS_AS_IDENTITY.search(text):
+    # Acknowledged feelings in a subordinate clause are not the declaration's identity.
+    independent = re.sub(r"\b(?:even\s+though|although|though|while)\s+I\s+am\b[^,;.!?]*", "", text, flags=re.I)
+    if DISTRESS_AS_IDENTITY.search(independent):
         raise ValueError("negative identity reinforcement")
     if UNSUPPORTED_FUTURE.search(text):
         raise ValueError("unsupported future guarantee")
@@ -179,10 +183,6 @@ def validate_personal_declaration(text: str, kind: str, inputs: dict | None = No
     for name in set(re.findall(r"\b[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}\b",private)):
         if name.casefold() in text.casefold():
             raise ValueError("exposed identifying name")
-    # A generated proper name that wasn't supplied is not personalization.
-    remainder=text[len(anchors[kind]):]
-    if re.search(r"\b[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}\b",remainder):
-        raise ValueError("unsupported identifying name")
     return text
 
 
