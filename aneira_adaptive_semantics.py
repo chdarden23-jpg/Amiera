@@ -71,7 +71,7 @@ UNSUPPORTED_FUTURE = re.compile(
     re.I)
 DISTRESS_AS_IDENTITY = re.compile(
     r"\b(?:i am|being|remaining|staying)\s+(?:still\s+)?(?:worthless|broken|"
-    r"unlovable|a failure|helpless|hopeless|powerless|pathetic|miserable|anxious)\b"
+    r"unlovable|a failure|helpless|hopeless|powerless|pathetic|miserable)\b"
     r"|\bbecause i (?:remain|stay|am)\s+(?:still\s+)?(?:miserable|worthless|broken|helpless)\b",
     re.I)
 PRIVATE_CONTACT = re.compile(
