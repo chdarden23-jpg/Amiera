@@ -52,15 +52,11 @@ input[readonly]{background:#faf3e7}
 .reminder{min-inline-size:0;margin:0;border:1px solid var(--line);border-radius:.48rem;padding:.5rem}.reminder legend{font-family:Georgia,"Times New Roman",serif;font-weight:700}.reminder label+label{margin-block-start:.4rem}
 @media(max-width:699px){header{margin-block:0 .75rem}.directory{padding:.62rem;margin-block-end:.5rem}.sections{gap:.3rem}summary{padding:.36rem .7rem;min-block-size:2.82rem}.signout{margin-block-start:.5rem}}
 
-/* Member account only: a short, pinned color chooser and a separate settings pane. */
-html[data-aneira-luxury="account"] #account > .account-hero{
- margin:0 0 .65rem;padding:.72rem .85rem;border:1px solid var(--an-champagne,#d0ae78);
- min-width:0
-}
-html[data-aneira-luxury="account"] #account .account-hero h1{font-size:clamp(1.55rem,5vw,2.2rem);line-height:1.1}
+/* Member account: plain heading and theme chooser inside preferences. */
+html[data-aneira-luxury="account"] #account .account-scroll>h1{font-size:clamp(1.55rem,5vw,2.2rem);line-height:1.1;margin:0 0 .65rem}
 #account .account-theme{border:0;margin:.42rem 0 0;padding:0;min-width:0}
 html[data-aneira-theme] #account .account-theme legend{
- color:var(--an-highlight,#fff1ce)!important;font-weight:650;font-size:.91rem;text-align:left;padding:0;margin:0 0 .32rem
+ color:var(--label)!important;font-weight:650;font-size:.91rem;text-align:left;padding:0;margin:0 0 .32rem
 }
 #account .account-theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
 html[data-aneira-theme] #account .account-theme .account-theme-option{
@@ -77,9 +73,9 @@ html[data-aneira-theme] #account .account-theme .account-theme-option[aria-press
 }
 html[data-aneira-theme] #account .account-theme-option:focus-visible{outline:2px solid #fff7df!important;outline-offset:2px}
 html[data-aneira-theme] #account .account-theme p.status{
- color:#fff0ca!important;font-size:.75rem;line-height:1.15;margin:.33rem 0 0!important
+ color:var(--ink)!important;font-size:.75rem;line-height:1.15;margin:.33rem 0 0!important
 }
-html[data-aneira-theme] #account .account-theme p.status[data-error=true]{color:#ffe2e7!important}
+html[data-aneira-theme] #account .account-theme p.status[data-error=true]{color:#9E2F43!important}
 #account .account-scroll{min-width:0}
 #account .account-scroll:focus-visible{outline-offset:-2px}
 #account summary > span{min-width:0}
@@ -101,7 +97,6 @@ html[data-aneira-theme] #account .account-theme p.status[data-error=true]{color:
  html[data-aneira-luxury="account"] #account > .home{
   align-self:flex-start;flex:none;min-height:44px;color:var(--an-depth-color,#102d27)!important;padding-inline:.45rem;font-size:.9rem
  }
- html[data-aneira-luxury="account"] #account > .account-hero{flex:none;padding:.56rem .66rem;margin:0 0 .42rem}
  html[data-aneira-luxury="account"] #account > .account-scroll{
   flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;border-radius:.7rem;

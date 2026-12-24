@@ -485,7 +485,7 @@ def install_breathing_luxury(root: Path) -> None:
     )
     html = image.sub(lambda _: canonical_art, html, count=1)
 
-    # Keep legacy artwork available internally without exposing it in the scene picker.
+    # Preserve all four existing visual scene elements.
     assert html.count('data-visual="celestial_orb"') == 1
     assert html.count('data-visual="aura_halo"') == 1
     old_moon = '<div class="bb-visual bb-visual-veil" data-visual="starlight_veil" hidden aria-hidden="true"><div class="bb-veil-core"></div></div>'
@@ -583,9 +583,7 @@ def install_breathing_luxury(root: Path) -> None:
         sync_anchor + "\n  stage.style.setProperty('--breath',s.expand.toFixed(4));" +
         "\n  stage.style.setProperty('--breath-light',(.72+s.expand*.28).toFixed(4));", 1)
 
-    # ANEIRA PHASE CHIME REMOVAL: retain ambient soundscapes and voice assets,
-    # but disable the musical inhale/exhale boundary chimes permanently.
-    # This exact-match patch refuses changes if the original controls move.
+    # Preserve the member-controlled phase cue switch and volume slider.
     chime_constructor = "phaseCuesEnabled:s.prefs.phase_cues_enabled,"
     assert js.count(chime_constructor) == 1, "Breathing phase-chime constructor changed"
     js = js.replace(chime_constructor, "phaseCuesEnabled:s.prefs.phase_cues_enabled,", 1)
@@ -601,8 +599,6 @@ def install_breathing_luxury(root: Path) -> None:
     chime_volume = "slider(root,'Phase Cue Volume','cue_volume',0,1,.05,()=>audio.setVolumes(s.prefs.ambient_volume,s.prefs.cue_volume));"
     assert js.count(chime_controls) == 1, "Breathing chime switch changed"
     assert js.count(chime_volume) == 1, "Breathing chime volume control changed"
-    js = js.replace(chime_controls, "", 1)
-    js = js.replace(chime_volume, "", 1)
     # Remove the Chimes Only soundscape from the selectable list.
     # Preserve every other soundscape and the breathing engine.
     chimes_option = "for(const x of b.soundscapes)option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{"
@@ -630,15 +626,13 @@ def install_breathing_luxury(root: Path) -> None:
         a = '<span class="bb-dock-pill__kicker">' + old + '</span>'
         assert html.count(a) == 1, "Original control label changed: " + old
         html = html.replace(a, '<span class="bb-dock-pill__kicker">' + new + '</span>', 1)
-    # Remove both discontinued visual options from the actual data-driven menu.
-    # A saved older preference falls back to Golden Lotus without changing
-    # member history or other preferences.
+    # Restore all four defined visual options to the actual data-driven menu.
     visual_labels = re.compile(
         r"const VISUAL_LABELS=Object\.fromEntries\(\(b\.visual_styles\|\|\["
         r"[\s\S]*?\]\)\.map\(v=>\[v\.id,v\.name\]\)\);"
     )
     js, count = visual_labels.subn(
-        "const VISUAL_LABELS={golden_lotus:'Golden Lotus',starlight_veil:'Moonlight'};",
+        "const VISUAL_LABELS={golden_lotus:'Golden Lotus',celestial_orb:'Radiant Celestial Orb',aura_halo:'Luminous Aura Halo',starlight_veil:'Moonlight'};",
         js, count=1
     )
     assert count == 1, "Original visual options anchor changed"
@@ -647,6 +641,8 @@ def install_breathing_luxury(root: Path) -> None:
     )
     js, count = description.subn(
         "const description={golden_lotus:'The original luminous ANEIRA homepage lotus.',"
+        "celestial_orb:'A radiant celestial orb with a luminous orbit.',"
+        "aura_halo:'Layered luminous halos surrounding a glowing center.',"
         "starlight_veil:'A luminous moon surrounded by rising silver-gold stardust.'}[id]||'';",
         js, count=1
     )
@@ -1062,7 +1058,7 @@ function words(key){
     assert "aneira_lotus_cinematic_blended.png" in css
     assert "ANEIRA_BREATHING_LUXURY_V1" in css
     assert "Object.entries(VISUAL_LABELS)" in js
-    assert "const VISUAL_LABELS={golden_lotus:'Golden Lotus',starlight_veil:'Moonlight'};" in js
+    assert "const VISUAL_LABELS={golden_lotus:'Golden Lotus',celestial_orb:'Radiant Celestial Orb',aura_halo:'Luminous Aura Halo',starlight_veil:'Moonlight'};" in js
     assert "audio.startSessionAudio()" in js and "audio.stopSessionAudio()" in js
     assert "requestAnimationFrame(tick)" in js
     assert "stage.style.setProperty('--breath',s.expand.toFixed(4))" in js

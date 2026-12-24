@@ -9,18 +9,8 @@
 <body>
 <main class="account" id="account">
 <a class="home" href="/dashboard/">Home</a>
-<header class="account-hero">
-<h1>My Account</h1>
-<fieldset id="appearance" class="account-theme">
-<legend>Pick your color scheme</legend>
-<div class="account-theme-options">
-<button class="account-theme-option" type="button" data-choice="botanical" aria-pressed="false" disabled>Botanical Reserve</button>
-<button class="account-theme-option" type="button" data-choice="amethyst" aria-pressed="false" disabled>Royal Amethyst</button>
-</div>
-<p class="status" role="status" aria-atomic="true"></p>
-</fieldset>
-</header>
 <div class="account-scroll" role="region" aria-label="Account settings" tabindex="0">
+<h1>My Account</h1>
 <section class="directory" aria-label="Intelligent tool directory">
 <form id="directory-form" action="" method="post">
 <label for="directory-query">What are you looking for right now?</label>
@@ -46,7 +36,16 @@
 <details id="my-progress"><summary><span><strong>My Progress &amp; Achievements</strong><small>Track your activity, streaks and milestones.</small></span></summary><div class="panel" id="progress-panel" aria-live="polite"></div></details>
 <details id="my-library"><summary><span><strong>My Library &amp; Favorites</strong><small>Access your saved journals, affirmations and more.</small></span></summary><div class="panel" id="library-panel" aria-live="polite"></div></details>
 <details id="personalization"><summary><span><strong>Personalization &amp; Preferences</strong><small>Customize your experience, voice and appearance.</small></span></summary>
-<div class="panel"><form id="preferences-form" action="" method="post">
+<div class="panel">
+<fieldset id="appearance" class="account-theme">
+<legend>Pick your color scheme</legend>
+<div class="account-theme-options">
+<button class="account-theme-option" type="button" data-choice="botanical" aria-pressed="false" disabled>Botanical Reserve</button>
+<button class="account-theme-option" type="button" data-choice="amethyst" aria-pressed="false" disabled>Royal Amethyst</button>
+</div>
+<p class="status" role="status" aria-atomic="true"></p>
+</fieldset>
+<form id="preferences-form" action="" method="post">
 <label>My Account readability<select name="theme"><option value="classic">Standard</option><option value="contrast">High Contrast</option></select></label>
 <div id="voice-preferences" hidden>
 <label class="check"><input name="voice_enabled" type="checkbox">Enable voice playback</label>
