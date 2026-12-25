@@ -1,0 +1,81 @@
+"""Install owner-approved public entry artwork and reconcile the authorized price.
+No changes to authentication, membership entitlement, Stripe architecture,
+existing breathing engine, global theme persistence, or unrelated pages.
+"""
+from hashlib import sha256
+from pathlib import Path
+from shutil import copyfile
+from fastapi.responses import HTMLResponse
+from aneira_luxury_presentation import load_global_theme
+
+SOURCE = Path(__file__).with_name("public_entry")
+ASSET_DIGESTS = {
+    "homepage-approved.jpg": "d1c27090bcd033bda724401aedf109c86bb833b09f37ca3f52763d63858830f5",
+    "member-signin-approved.jpg": "6708dd456512863dab9d17090273c434a3295b7921687ba0b3aba1d531122529",
+}
+# Only one login artwork has been provided by the owner. No other color
+# images are generated or filtered. The supplied image is the approved default.
+APPROVED_SIGNIN = {"burgundy": "member-signin-approved.jpg"}
+OLD_MONTHLY_PRICE = "price_1UcGYj2Ei05ZtJegkeN774bM"
+NEW_MONTHLY_PRICE = "price_1UpfF42Ei05ZtJegtBkYAkCw"
+
+
+def _once(text, before, after, label):
+    if text.count(before) != 1:
+        raise RuntimeError("Approved public entry anchor changed: " + label)
+    return text.replace(before, after, 1)
+
+
+def install_public_entry(root):
+    destination = Path(root) / "static" / "approved-public"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in (*ASSET_DIGESTS, "home.html", "signin.html", "signin.js", "entry.css"):
+        source = SOURCE / name
+        if name in ASSET_DIGESTS and sha256(source.read_bytes()).hexdigest() != ASSET_DIGESTS[name]:
+            raise RuntimeError("Approved artwork digest changed: " + name)
+        target = destination / name
+        copyfile(source, target)
+        if name in ASSET_DIGESTS and sha256(target.read_bytes()).hexdigest() != ASSET_DIGESTS[name]:
+            raise RuntimeError("Approved artwork transfer failed: " + name)
+    # Owner confirmed the pre-existing $12.99 Stripe price and authorized this
+    # exact catalog/reference correction. Existing subscription records,
+    # annual price, code redemption, checkout safeguards and algorithms remain intact.
+    membership_path = Path(root) / "membership.py"
+    text = membership_path.read_text(encoding="utf-8")
+    text = _once(text, "'individual_monthly': {'name':'Individual Monthly','cents':700",
+                 "'individual_monthly': {'name':'Individual Monthly','cents':1299", "monthly catalog")
+    text = _once(text, "os.environ.get('ANEIRA_STRIPE_MONTHLY_PRICE_ID','" + OLD_MONTHLY_PRICE + "')",
+                 "os.environ.get('ANEIRA_STRIPE_MONTHLY_PRICE_ID','" + NEW_MONTHLY_PRICE + "')",
+                 "legacy monthly checkout fallback")
+    membership_path.write_text(text, encoding="utf-8")
+
+
+def patch_public_core(core):
+    core = _once(core, "page=(ROOT/'static/public_landing.html').read_text(encoding='utf-8')",
+                 "page=(ROOT/'static/approved-public/home.html').read_text(encoding='utf-8')",
+                 "public homepage")
+    core = _once(core, " return FileResponse(ROOT/'static/public_login.html')",
+                 " if request.query_params.get('mode') in ('forgot','reset'):\n"
+                 "  return FileResponse(ROOT/'static/public_login.html')\n"
+                 " from aneira_public_entry import member_signin_response\n"
+                 " return member_signin_response(ROOT, storage, request)",
+                 "member sign-in presentation")
+    core = _once(core, "'individual_monthly': ('ANEIRA_STRIPE_MONTHLY_PRICE_ID', '" + OLD_MONTHLY_PRICE + "')",
+                 "'individual_monthly': ('ANEIRA_STRIPE_MONTHLY_PRICE_ID', '" + NEW_MONTHLY_PRICE + "')",
+                 "monthly registration checkout fallback")
+    return core
+
+
+def member_signin_response(root, storage, request):
+    # Reuse the existing session-backed global preference lookup. Anonymous
+    # requests have no member identity and retain the approved default.
+    try:
+        theme = load_global_theme(storage, storage.identify(request.cookies.get("aneira_session"))
+                                  if request.cookies.get("aneira_session") else None)
+    except Exception:
+        theme = "burgundy"  # Same presentation-only fallback as the existing theme middleware.
+    image = APPROVED_SIGNIN.get(theme, APPROVED_SIGNIN["burgundy"])
+    page = (Path(root) / "static" / "approved-public" / "signin.html").read_text(encoding="utf-8")
+    if image != APPROVED_SIGNIN["burgundy"]:
+        page = page.replace(APPROVED_SIGNIN["burgundy"], image, 1)
+    return HTMLResponse(page)

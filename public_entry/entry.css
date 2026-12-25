@@ -1,0 +1,38 @@
+/* Public entry only. The source JPEG is the complete visible composition. */
+html,body {margin:0;padding:0;min-height:100%;width:100%}
+body.entry-public {background:#210b26}
+body.entry-login {background:#3c112c}
+.entry-artwork {position:relative;width:100%;margin:0 auto;container-type:inline-size}
+.public-home {max-width:924px}
+.member-signin {max-width:925px}
+.entry-image {width:100%;height:auto;display:block}
+.entry-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.entry-hotspot {position:absolute;z-index:3;display:block;box-sizing:border-box;appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;background:transparent;color:transparent;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.entry-hotspot:focus-visible,.entry-field:focus-visible {outline:2px solid #fff2be;outline-offset:2px;border-radius:12px}
+.entry-hotspot:disabled {cursor:wait}
+.public-signin {left:62.5%;top:2%;width:32%;height:5.7%;border-radius:4cqw}
+.public-bubble {left:5.7%;top:47.8%;width:88.8%;height:22.8%;border-radius:4cqw}
+.public-monthly {left:5.8%;top:78.4%;width:41.4%;height:4.9%;border-radius:3cqw}
+.public-annual {left:52.7%;top:78.4%;width:41.4%;height:4.9%;border-radius:3cqw}
+.public-org {left:3.6%;top:83.7%;width:92.9%;height:5.7%;border-radius:4cqw}
+.public-privacy {left:15.8%;top:89.7%;width:23%;height:4%;border-radius:3cqw}
+.public-terms {left:42%;top:89.7%;width:25%;height:4%;border-radius:3cqw}
+.public-contact {left:69.4%;top:89.7%;width:16.7%;height:4%;border-radius:3cqw}
+.member-signin form {position:absolute;inset:0;pointer-events:none;margin:0}
+.member-signin form input,.member-signin form button {pointer-events:auto}
+/* Printed placeholders appear in the original until the editable field is in use.
+   Only the input's text region is covered during entry, using the same JPEG's
+   unlettered field surface. The entire original image remains intact underneath. */
+.entry-field {position:absolute;z-index:3;box-sizing:border-box;margin:0;border:0;padding:0;appearance:none;-webkit-appearance:none;background:transparent;color:#361027;font:400 max(16px,4.45cqw)/1.15 Georgia,"Times New Roman",serif;caret-color:#361027;border-radius:0;box-shadow:none}
+.member-email {left:14.9%;top:45.05%;width:72%;height:5.25%}
+.member-password {left:14.9%;top:54.85%;width:63.3%;height:5.25%}
+.entry-field::placeholder {color:transparent}
+.entry-field:-webkit-autofill {-webkit-text-fill-color:#361027}
+.entry-value-mask {position:absolute;z-index:2;display:none;pointer-events:none;background-image:url("/static/approved-public/member-signin-approved.jpg");background-size:100cqw auto;background-repeat:no-repeat;mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect;-webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in}
+.member-email-mask {left:13.5%;top:45.5%;width:34.8%;height:4.3%;background-position:-48.5cqw -75.55cqw}
+.member-password-mask {left:13.5%;top:55.2%;width:26%;height:4.4%;background-position:-48.5cqw -91.67cqw}
+.member-email:focus + .member-email-mask,.member-email:not(:placeholder-shown) + .member-email-mask,
+.member-password:focus + .member-password-mask,.member-password:not(:placeholder-shown) + .member-password-mask {display:block}
+.member-visibility {left:78.5%;top:54.25%;width:10.8%;height:6.4%;border-radius:4cqw}
+.member-submit {left:9.4%;top:64.6%;width:81.5%;height:8.7%;border-radius:6cqw}
+.member-back {left:32%;top:75.4%;width:36%;height:5.1%;border-radius:3cqw}

@@ -210,6 +210,9 @@ def _start_aneira():
     install_journal_transport(root)
     from aneira_sessions_master import install_sessions_master
     install_sessions_master(root)
+    from aneira_public_entry import install_public_entry, patch_public_core
+    install_public_entry(root)
+    core=patch_public_core(core)
     (root/'main.py').write_text(core,encoding='utf-8')
     sys.path.insert(0,str(root))
     spec=importlib.util.spec_from_file_location('aneira_app_membership',root/'main.py')

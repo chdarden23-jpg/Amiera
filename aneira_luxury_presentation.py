@@ -72,6 +72,10 @@ def page_mode(path, body):
 def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     match = HTML.search(body)
     end = HEAD.search(body)
+    # Owner-approved exact-image entry pages already contain their full UI.
+    entry_path = path.rstrip("/") or "/"
+    if match and b'data-aneira-approved-entry="true"' in match.group() and entry_path in ("/", "/login", "/static/approved-public/home.html", "/static/approved-public/signin.html"):
+        return body
     # The two original organization forms are full documents that omit optional
     # HTML/head tags. Preserve every original byte of content and script.
     # Add only an explicit document tag for these known routes.

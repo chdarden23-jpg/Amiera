@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-aneira-approved-entry="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3c112c">
+<title>ANEIRA | Member Sign In</title>
+<link rel="stylesheet" href="/static/approved-public/entry.css">
+<script src="/static/approved-public/signin.js" defer></script>
+</head>
+<body class="entry-login">
+<main class="entry-artwork member-signin">
+  <img class="entry-image" src="/static/approved-public/member-signin-approved.jpg" width="925" height="1536" alt="">
+  <h1 class="entry-sr">ANEIRA™ — Member Sign In</h1>
+  <form id="memberForm" aria-label="Member Sign In">
+    <label class="entry-sr" for="email">Email address</label>
+    <input class="entry-field member-email" type="email" name="email" id="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder=" " required>
+    <span class="entry-value-mask member-email-mask" aria-hidden="true"></span>
+    <label class="entry-sr" for="password">Password</label>
+    <input class="entry-field member-password" type="password" name="password" id="password" autocomplete="current-password" placeholder=" " required>
+    <span class="entry-value-mask member-password-mask" aria-hidden="true"></span>
+    <button class="entry-hotspot member-visibility" id="passwordVisibility" type="button" aria-label="Show password" aria-pressed="false"></button>
+    <button class="entry-hotspot member-submit" id="submitButton" type="submit"><span class="entry-sr">Sign In</span></button>
+    <p class="entry-sr" id="feedback" role="status" aria-live="polite"></p>
+  </form>
+  <a class="entry-hotspot member-back" href="/"><span class="entry-sr">Back to Home</span></a>
+</main>
+</body>
+</html>
