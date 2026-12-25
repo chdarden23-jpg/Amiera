@@ -2,29 +2,57 @@ import { AneiraCognitiveShuffleAudio } from "/static/js/aneira_cognitive_shuffle
 
 let audio = null;
 const $ = (id) => document.getElementById(id);
-const voicePlayer=$("shuf-narration");
+// Recorded voice playback is isolated from the unchanged acoustic engine.
+// Decode the approved recordings once into separate immutable word buffers,
+// rather than seeking a media element on every word (which races on mobile Safari).
 const recordedWords=["mailbox","kettle","lantern","chair","umbrella","bridge","anchor","violin","pebble","book","window","pillow","spoon","apple","clock","shoe","basket","candle","blanket","bottle","bicycle","door","cup","table"];
-const voiceSlotSeconds=5; // Voice-only recording layout, not session timing.
-let voiceEnd=0;
-let voiceStart=null;
+const voiceSlotSeconds=5;
+let voiceContext=null,voiceSource=null,voiceClips=null,voiceLoading=null;
+function prepareVoices() {
+  if (voiceClips) return Promise.resolve(voiceClips);
+  if (voiceLoading) return voiceLoading;
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if (!Context) return Promise.reject(Error("Recorded speech playback is unavailable"));
+  voiceContext ||= new Context();
+  voiceLoading=fetch("/rumination-hub/cognitive-shuffle/static/shuffle-voices.m4a")
+    .then(r=>{if(!r.ok)throw Error("Unable to load word recordings");return r.arrayBuffer();})
+    .then(data=>new Promise((resolve,reject)=>voiceContext.decodeAudioData(data,resolve,reject)))
+    .then(sprite=>{
+      const rate=sprite.sampleRate;
+      const clipLength=Math.round(rate*1.5);
+      const clips=new Map();
+      for (let index=0;index<recordedWords.length;index++) {
+        for(let parity=0;parity<2;parity++){
+          const offset=Math.round((2*index+parity)*voiceSlotSeconds*rate);
+          if(offset+clipLength>sprite.length)throw Error("Missing word recording");
+          const clip=voiceContext.createBuffer(sprite.numberOfChannels,clipLength,rate);
+          for(let c=0;c<sprite.numberOfChannels;c++){
+            clip.getChannelData(c).set(sprite.getChannelData(c).subarray(offset,offset+clipLength));
+          }
+          clips.set(recordedWords[index]+":"+parity,clip);
+        }
+      }
+      voiceClips=clips;return clips;
+    }).catch(error=>{voiceLoading=null;throw error;});
+  return voiceLoading;
+}
 function stopWordVoice() {
-  voiceStart=null;voiceEnd=0;
-  voicePlayer.pause();
+  if(!voiceSource)return;
+  try {voiceSource.stop();}catch(_){}
+  try {voiceSource.disconnect();}catch(_){}
+  voiceSource=null;
 }
 function playRecordedWord(word,sequenceIndex) {
-  const position=recordedWords.indexOf(word.toLowerCase());
-  if(position<0) return;
-  const start=(2*position+(sequenceIndex%2))*voiceSlotSeconds;
-  voiceStart=start;voiceEnd=start+voiceSlotSeconds-.15;
-  try { voicePlayer.currentTime=start; } catch (_) {}
-  void voicePlayer.play().catch(()=>{});
+  const clip=voiceClips?.get(word.toLowerCase()+":"+(sequenceIndex%2));
+  if(!clip||voiceContext?.state!=="running")throw Error("Word recording not ready");
+  stopWordVoice();
+  const source=voiceContext.createBufferSource();
+  source.buffer=clip;
+  source.connect(voiceContext.destination);
+  source.onended=()=>{if(voiceSource===source){source.disconnect();voiceSource=null;}};
+  voiceSource=source;
+  source.start();
 }
-voicePlayer.addEventListener("loadedmetadata",()=>{
-  if(voiceStart!==null) voicePlayer.currentTime=voiceStart;
-});
-voicePlayer.addEventListener("timeupdate",()=>{
-  if(voiceEnd && voicePlayer.currentTime>=voiceEnd) voicePlayer.pause();
-});
 let words = [], index = 0, remaining = 0, running = false, paused = false;
 const sessions = new Map();
 let stepTimer = null, clock = null, generation = 0, deadline = 0, stepMs = 0;
@@ -56,10 +84,10 @@ function stop(message) {
 function next() {
   if (!running || paused || index >= words.length) return;
   const entry = words[index++];
+  try { playRecordedWord(entry.word,index-1); } catch (_) { stop("Word voice unavailable. Please try again."); return; }
   $("shuf-word").textContent = entry.word;
   $("shuf-word").classList.add("live");
   $("shuf-meta").textContent = `Word ${index} of ${words.length} · ${entry.category}`;
-  playRecordedWord(entry.word,index-1);
   stepTimer = setTimeout(next, stepMs);
 }
 
@@ -84,21 +112,22 @@ async function start() {
   const request=generation;
   const duration=Number($("shuf-duration").value);
   const gap=Number($("shuf-gap").value);
-  if (!sessions.has(duration)) {
-    $("shuf-status").textContent="Loading sequence. Tap Play again when ready.";
-    void preloadSession(duration).catch(()=>{ $("shuf-status").textContent="Unable to load session. Please try again."; });
-    return;
-  }
   try {
-    // Start the same existing acoustic engine and first spoken word directly from
-    // the user's tap, before the asynchronous audio-context resume on iOS.
+    const loadingVoice=prepareVoices();
+    const startingVoice=voiceContext?.resume();
     const startingAudio=startAudio(request);
+    const loadingSession=sessions.has(duration)?Promise.resolve():preloadSession(duration);
+    if(!voiceClips||!sessions.has(duration)){
+      $("shuf-word").textContent="Loading…";
+      $("shuf-word").classList.add("live");
+    }
+    await Promise.all([loadingVoice,startingVoice,startingAudio,loadingSession]);
+    if(request!==generation)return;
     words=sessions.get(duration);
     index=0;remaining=duration*1000;stepMs=gap*1000;running=true;paused=false;
     $("shuf-stage").classList.remove("paused");
     $("shuf-status").textContent="Running.";
     renderTime();startClock();next();
-    await startingAudio;
   } catch (_) { if (request===generation) stop("Unable to start session. Please try again."); }
 }
 
@@ -135,13 +164,15 @@ $("shuf-play").addEventListener("click", async () => {
   if (!paused) return void start();
   const request = ++generation;
   try {
-    const startingAudio = startAudio(request);
+    const startingVoice=voiceContext.resume();
+    const startingAudio=startAudio(request);
+    await Promise.all([startingVoice,startingAudio]);
+    if(request!==generation)return;
     paused = false;
     $("shuf-stage").classList.remove("paused");
     $("shuf-status").textContent = "Running.";
     startClock();
     next();
-    await startingAudio;
   } catch (_) {
     if (request === generation) stop("Unable to start session. Please try again.");
   }
@@ -192,3 +223,5 @@ if ($("shuf-progress")) {
 }
 
 for (const duration of [90,120,180]) { void preloadSession(duration).catch(()=>{}); }
+
+void prepareVoices().catch(()=>{});

@@ -29,11 +29,11 @@
   position:absolute;border-radius:50%;box-sizing:border-box;
   background:
     conic-gradient(from 0deg,transparent 0deg 9deg,#a66a22 25deg,#f9c74d 45deg,#fff8ce 75deg,#ffda6c 94deg,transparent 125deg 184deg,#bd7c28 205deg,#fff1b1 250deg,#efad35 279deg,transparent 320deg);
-  mask: radial-gradient(closest-side,transparent 81%,black 84% 96%,transparent 100%);
-  filter:drop-shadow(0 0 1.5cqw #ffc55b);
+  mask: radial-gradient(closest-side,transparent 87%,black 90% 96%,transparent 100%);
+  filter:drop-shadow(0 0 .8cqw #ffc55b);
 }
-.onyx-shuffle .ring-outer {left:15.5%;top:23%;width:46%;height:28%;animation:shuffle-orbit 3.8s linear infinite;}
-.onyx-shuffle .ring-inner {left:39%;top:23%;width:45%;height:28%;animation:shuffle-orbit 5.2s linear infinite reverse;}
+.onyx-shuffle .ring-outer {left:15.5%;top:23%;width:46%;height:28%;animation:shuffle-orbit 8.5s linear infinite;}
+.onyx-shuffle .ring-inner {left:39%;top:23%;width:45%;height:28%;animation:shuffle-orbit 11s linear infinite reverse;}
 .onyx-shuffle .paused .ring { animation-play-state: paused; visibility: hidden; }
 .onyx-shuffle .word-display, .onyx-shuffle #shuf-timer {
   position: absolute; display: flex; align-items: center; justify-content: center;
@@ -66,7 +66,7 @@
   background-size:220% 100%;color:#fff2c9;text-shadow:0 1px 3px #1c1108;
   mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent),linear-gradient(to bottom,transparent,black 7%,black 93%,transparent);
   mask-composite:intersect;
-  animation:onyx-word-luminance 4.8s ease-in-out infinite alternate;
+  animation:onyx-word-luminance 10s ease-in-out infinite alternate;
 }
 .onyx-shuffle:has(.paused) .word-display.live {animation-play-state:paused;}
 @keyframes onyx-word-luminance {from {background-position:0% 50%;} to {background-position:100% 50%;}}
