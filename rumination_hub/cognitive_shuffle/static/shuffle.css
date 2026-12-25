@@ -1,0 +1,15 @@
+#rumination-hub #shuffle-tool { max-width: 760px; margin: 0 auto; padding: 20px 16px 36px; }
+#rumination-hub #shuffle-tool .panel { background: var(--aneira-surface); border: var(--aneira-border); border-radius: 20px; padding: 22px; color: var(--aneira-text); }
+#rumination-hub #shuffle-tool h1 { color: var(--aneira-heading-dark); }
+#rumination-hub #shuffle-tool .orbital-stage { position: relative; width: 240px; height: 240px; margin: 18px auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle, var(--aneira-primary), var(--aneira-deep)); }
+#rumination-hub #shuffle-tool .ring { position: absolute; border-radius: 50%; pointer-events: none; }
+#rumination-hub #shuffle-tool .ring-outer { width: 214px; height: 214px; border: 2px dashed var(--aneira-ring-a); animation: shuffle-orbit 18s linear infinite; }
+#rumination-hub #shuffle-tool .ring-inner { width: 162px; height: 162px; border: 2px solid var(--aneira-ring-b); border-top-color: var(--aneira-gold-soft); animation: shuffle-orbit 13s linear infinite reverse; }
+#rumination-hub #shuffle-tool .paused .ring { animation-play-state: paused; }
+#rumination-hub #shuffle-tool .word-display { position: relative; color: var(--aneira-heading); font-size: 2rem; text-align: center; }
+@keyframes shuffle-orbit { to { transform: rotate(360deg); } }
+#rumination-hub #shuffle-tool .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+#rumination-hub #shuffle-tool label { display: flex; flex-direction: column; gap: 5px; color: var(--aneira-text-muted); }
+#rumination-hub #shuffle-tool .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+#rumination-hub #shuffle-tool .action-btn { border: var(--aneira-border); border-radius: 999px; padding: 10px 18px; background: var(--aneira-primary); color: var(--aneira-pill-text); cursor: pointer; }
+#rumination-hub #shuffle-tool .action-btn.secondary { background: var(--aneira-surface-alt); color: var(--aneira-text); }

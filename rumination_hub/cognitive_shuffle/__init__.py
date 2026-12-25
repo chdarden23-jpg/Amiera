@@ -1,0 +1,1 @@
+"""Standalone Cognitive Shuffle impulse-breaker."""
