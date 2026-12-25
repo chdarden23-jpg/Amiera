@@ -10,7 +10,7 @@ from aneira_luxury_presentation import load_global_theme
 
 SOURCE = Path(__file__).with_name("public_entry")
 ASSET_DIGESTS = {
-    "homepage-approved.jpg": "d1c27090bcd033bda724401aedf109c86bb833b09f37ca3f52763d63858830f5",
+    "homepage-approved.jpg": "01a73165c838af2b1d6fea110f54322d0cda4bfa8a52f606bf2cf94245f15ced",
     "member-signin-approved.jpg": "6708dd456512863dab9d17090273c434a3295b7921687ba0b3aba1d531122529",
 }
 # Only one login artwork has been provided by the owner. No other color
