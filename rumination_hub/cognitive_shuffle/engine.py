@@ -8,13 +8,13 @@ from typing import Dict, List, Sequence
 
 WORD_POOLS: Dict[str, Sequence[str]] = {
     "everyday_objects": (
-        "mailbox", "kettle", "lantern", "thimble", "compass", "bridge", "anchor", "violin",
-        "pebble", "bellows", "hinge", "prism", "goblet", "anvil", "sundial", "spool",
-        "carafe", "louver", "pendulum", "trowel", "shuttle", "canteen", "caliper", "brazier",
+        "mailbox", "kettle", "lantern", "chair", "umbrella", "bridge", "anchor", "violin",
+        "pebble", "book", "window", "pillow", "spoon", "apple", "clock", "shoe",
+        "basket", "candle", "blanket", "bottle", "bicycle", "door", "cup", "table",
     ),
     "nature_anchors": (
-        "basalt", "lichen", "canyon", "delta", "fjord", "cedar", "tundra", "estuary",
-        "dune", "granite", "harbor", "meadow", "reef", "ridge", "silt", "thicket",
+        "rock", "leaf", "canyon", "river", "lake", "tree", "desert", "waterfall",
+        "sand", "mountain", "beach", "grass", "hill", "forest", "cloud", "flower",
     ),
 }
 

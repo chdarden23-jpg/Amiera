@@ -9,18 +9,19 @@ let start = 0;
 let elapsedMs = 0;
 let playing = false;
 let paused = false;
-const narrationIds={down_regulation:"track_1_nervous_system",trauma_bond_unwinding:"track_2_trauma_bond",deep_restorative_focus:"track_3_deep_rest"};
-const narration = new Map();
-let nextBeat=0;
-function readBeat(track, seconds) {
-  const beats=narration.get(track.track_id)||[];
-  while(nextBeat<beats.length && seconds>=beats[nextBeat].start_ratio*track.duration_sec) {
-    const beat=beats[nextBeat++];
-    if(beat.text && "speechSynthesis" in window) {
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(beat.text));
-    }
-  }
+const narrationFiles={
+  down_regulation:"hypnosis_t1_nervous_system.m4a",
+  trauma_bond_unwinding:"hypnosis_t2_trauma_bond.m4a",
+  deep_restorative_focus:"hypnosis_t3_deep_rest.m4a"
+};
+const narration=$("hyp-narration");
+function playNarration(position=0) {
+  if(!selected || !narration.src) return;
+  try { if(Math.abs(narration.currentTime-position)>.2) narration.currentTime=position; }
+  catch (_) {}
+  void narration.play().catch(()=>{ $("hyp-status").textContent="Playing acoustic session; narration unavailable."; });
 }
+
 
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -38,7 +39,8 @@ function renderProgress(seconds, duration) {
 
 function stopSession(message = "Stopped.") {
   request++;
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  narration.pause();
+  try { narration.currentTime=0; } catch (_) {}
   if (audio) {
     audio.stop();
     if (audio.ctx?.state === "suspended") void audio.ctx.resume().catch(() => {});
@@ -53,6 +55,8 @@ function stopSession(message = "Stopped.") {
 function selectTrack(track) {
   stopSession(`${track.title} ready. ${track.framing}`);
   selected = track;
+  narration.src="/rumination-hub/hypnosis/static/narration/"+narrationFiles[track.track_id];
+  narration.load();
   elapsedMs = 0;
   $("hyp-coming-status").hidden = true;
   renderProgress(0, track.duration_sec);
@@ -68,10 +72,6 @@ async function init() {
     const response = await fetch("/rumination-hub/hypnosis/api/tracks");
     if (!response.ok) throw new Error("Unable to load tracks");
     const { tracks } = await response.json();
-    await Promise.allSettled(Object.entries(narrationIds).map(async ([id,legacyId])=>{
-      const scriptResponse=await fetch("/rumination-hub/hypnosis/api/tracks/"+legacyId);
-      if(scriptResponse.ok) {const spec=await scriptResponse.json();narration.set(id,spec.script_beats||[]);}
-    }));
     audio = new AneiraHypnosisAudio(Object.fromEntries(tracks.map((track) => [track.track_id, track])));
     for (const button of document.querySelectorAll(".track-btn")) {
       const track = tracks.find((entry) => entry.track_id === button.dataset.trackId);
@@ -96,7 +96,6 @@ function startClock(track) {
     elapsedMs = Math.min(track.duration_sec * 1000, performance.now() - start);
     const elapsed = Math.floor(elapsedMs / 1000);
     renderProgress(elapsed, track.duration_sec);
-    readBeat(track,elapsed);
     if (elapsed >= track.duration_sec) stopSession("Session complete.");
   }, 250);
 }
@@ -107,10 +106,9 @@ async function startPlayback() {
   const currentRequest = request;
   const track = selected;
   elapsedMs = 0;
-  nextBeat=0;
   try {
     const starting=audio.startTrack(track.track_id);
-    readBeat(track,0);
+    playNarration(0);
     const started = await starting;
     if (!started || currentRequest !== request) return;
     $("hyp-status").textContent = `Playing: ${track.title}`;
@@ -129,7 +127,7 @@ $("hyp-play").addEventListener("click", async () => {
   if (!paused) return void startPlayback();
   const currentRequest = request;
   try {
-    if ("speechSynthesis" in window) window.speechSynthesis.resume();
+    playNarration(elapsedMs/1000);
     await audio.ctx.resume();
     if (currentRequest !== request) return;
     paused = false;
@@ -150,7 +148,7 @@ $("hyp-pause").addEventListener("click", async () => {
   playing = false;
   paused = true;
   try {
-    if ("speechSynthesis" in window) window.speechSynthesis.pause();
+    narration.pause();
     await audio.ctx.suspend();
     if (currentRequest !== request) return;
     $("hyp-pulse").classList.remove("playing");

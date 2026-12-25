@@ -47,12 +47,12 @@
   left:61.5%;top:1.7%;width:14.8%;height:4.7%;display:flex;flex-direction:column;justify-content:center;align-items:center;
   color:#f8e7bd;font:italic 2.6cqw Georgia,serif;text-align:center;line-height:1.05;white-space:nowrap;
 }
-.onyx-emotion .emotion-writing::before {
-  content:"";position:absolute;z-index:-1;inset:0;
+/* Permanent, non-scrolling cover over the original raster's printed question. */
+.onyx-emotion .emotion-prompt-cover {
+ position:absolute;left:12.2%;top:41.4%;width:82%;height:17%;
+ pointer-events:none;
+ background:linear-gradient(138deg,#17110e 0%,#151213 58%,#1a1411 100%);
+ mask-image:linear-gradient(to bottom,transparent,black 2%,black 83%,transparent 100%);
 }
-.onyx-emotion .emotion-writing { isolation:isolate; }
-.onyx-emotion .emotion-writing::before {
-  height: 53%; margin-left:-1%; margin-right:-1%; background:linear-gradient(140deg,#17110e,#141113 65%,#201612);
-  mask-image:linear-gradient(to bottom,transparent,black 3%,black 77%,transparent 100%);
-}
-.onyx-emotion #el-message::placeholder {color:#f6e7bf;opacity:1;font-style:italic;}
+.onyx-emotion .emotion-writing { z-index:1; }
+.onyx-emotion #el-submit {z-index:2;}

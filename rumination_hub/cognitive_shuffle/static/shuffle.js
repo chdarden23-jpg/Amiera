@@ -1,9 +1,30 @@
-import { CognitiveShuffleAudio } from "./audio_engine.js";
 import { AneiraCognitiveShuffleAudio } from "/static/js/aneira_cognitive_shuffle_audio.js";
 
-const speech = new CognitiveShuffleAudio();
 let audio = null;
 const $ = (id) => document.getElementById(id);
+const voicePlayer=$("shuf-narration");
+const recordedWords=["mailbox","kettle","lantern","chair","umbrella","bridge","anchor","violin","pebble","book","window","pillow","spoon","apple","clock","shoe","basket","candle","blanket","bottle","bicycle","door","cup","table"];
+const voiceSlotSeconds=5; // Voice-only recording layout, not session timing.
+let voiceEnd=0;
+let voiceStart=null;
+function stopWordVoice() {
+  voiceStart=null;voiceEnd=0;
+  voicePlayer.pause();
+}
+function playRecordedWord(word,sequenceIndex) {
+  const position=recordedWords.indexOf(word.toLowerCase());
+  if(position<0) return;
+  const start=(2*position+(sequenceIndex%2))*voiceSlotSeconds;
+  voiceStart=start;voiceEnd=start+voiceSlotSeconds-.15;
+  try { voicePlayer.currentTime=start; } catch (_) {}
+  void voicePlayer.play().catch(()=>{});
+}
+voicePlayer.addEventListener("loadedmetadata",()=>{
+  if(voiceStart!==null) voicePlayer.currentTime=voiceStart;
+});
+voicePlayer.addEventListener("timeupdate",()=>{
+  if(voiceEnd && voicePlayer.currentTime>=voiceEnd) voicePlayer.pause();
+});
 let words = [], index = 0, remaining = 0, running = false, paused = false;
 const sessions = new Map();
 let stepTimer = null, clock = null, generation = 0, deadline = 0, stepMs = 0;
@@ -26,7 +47,7 @@ function stop(message) {
   clearInterval(clock);
   if (audio) audio.stop();
   audio = null;
-  speech.stopAll();
+  stopWordVoice();
   running = paused = false;
   $("shuf-stage").classList.add("paused");
   $("shuf-status").textContent = message;
@@ -38,7 +59,7 @@ function next() {
   $("shuf-word").textContent = entry.word;
   $("shuf-word").classList.add("live");
   $("shuf-meta").textContent = `Word ${index} of ${words.length} · ${entry.category}`;
-  speech.speakWord(entry.word, { rate: Number($("shuf-rate").value), volume: Number($("shuf-voice-vol").value) });
+  playRecordedWord(entry.word,index-1);
   stepTimer = setTimeout(next, stepMs);
 }
 
@@ -134,7 +155,7 @@ $("shuf-pause").addEventListener("click", () => {
   generation++;
   if (audio) audio.stop();
   audio = null;
-  speech.stopAll();
+  stopWordVoice();
   $("shuf-stage").classList.add("paused");
   $("shuf-status").textContent = "Paused.";
   renderTime();

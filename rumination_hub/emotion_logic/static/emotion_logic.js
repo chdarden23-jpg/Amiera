@@ -65,7 +65,8 @@ $("el-form").addEventListener("submit", async (event) => {
     $("el-message").value = "";
     $("el-status").textContent = result.context_sufficient ? "Reflection ready." : "A little more context would help.";
     await loadHistory();
-    $("el-reply").scrollIntoView({ block: "nearest" });
+    const panel=$("el-reply").closest(".emotion-writing");
+    if(panel) panel.scrollTop += $("el-reply").getBoundingClientRect().top - panel.getBoundingClientRect().top;
   } catch (_) {
     $("el-status").textContent = "Unable to complete the request. Please try again.";
   } finally {
