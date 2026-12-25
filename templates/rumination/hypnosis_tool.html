@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>ANEIRA — Hypnosis</title>
+<link rel="stylesheet" href="/static/aneira_master_tokens.css" />
+<link rel="stylesheet" href="/rumination-hub/static/hub_themes.css" />
+<link rel="stylesheet" href="/rumination-hub/static/hub_layout.css" />
+<link rel="stylesheet" href="/rumination-hub/hypnosis/static/hypnosis.css" />
+</head>
+<body>
+<div id="rumination-hub" data-aneira-theme="burgundy">
+<main id="hypnosis-tool">
+<div class="panel">
+<nav class="hyp-navigation" aria-label="Navigation">
+<a class="hub-cta" href="/rumination-hub/">← Back to Hub</a>
+<a class="hub-cta" href="/">Home</a>
+</nav>
+<h1>Hypnosis</h1>
+<p>Choose a standalone session.</p>
+<div id="hyp-track-list" class="track-grid" aria-label="Hypnosis tracks"></div>
+<div class="pulse-ring" id="hyp-pulse" aria-hidden="true"></div>
+<p id="hyp-status" role="status">Loading tracks…</p>
+<p id="hyp-timer">00:00</p>
+<div class="btn-row">
+<button id="hyp-play" class="action-btn" type="button" disabled>Play</button>
+<button id="hyp-stop" class="action-btn secondary" type="button">Stop</button>
+</div>
+</div>
+</main>
+</div>
+<script src="/rumination-hub/static/hub_theme.js"></script>
+<script type="module" src="/rumination-hub/hypnosis/static/hypnosis.js"></script>
+</body>
+</html>

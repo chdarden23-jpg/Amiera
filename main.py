@@ -91,7 +91,11 @@ def _start_aneira():
                 }
             ))
     import shutil
-    for relative in ('static/aneira_master_tokens.css', 'static/js/aneira_cognitive_shuffle_audio.js'):
+    for relative in (
+        'static/aneira_master_tokens.css',
+        'static/js/aneira_hypnosis_audio.js',
+        'static/js/aneira_cognitive_shuffle_audio.js',
+    ):
         destination = root / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(pathlib.Path(__file__).resolve().parent / relative, destination)
