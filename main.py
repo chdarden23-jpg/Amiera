@@ -90,6 +90,13 @@ def _start_aneira():
                     'dashboard/rumination_hub.js', 'dashboard/rumination_hub.css',
                 }
             ))
+    import shutil
+    for relative in ('static/aneira_master_tokens.css', 'static/js/aneira_hypnosis_audio.js'):
+        source = pathlib.Path(__file__).resolve().parent / relative
+        target = root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if relative.endswith('aneira_hypnosis_audio.js') or not target.exists():
+            shutil.copyfile(source, target)
     # Apply only the owner-authorized fixes to embedded source files.
     def _video_edit(relative, before, after):
         target = root / relative
