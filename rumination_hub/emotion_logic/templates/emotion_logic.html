@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ANEIRA — Emotion vs. Logic</title>
+<link rel="stylesheet" href="/rumination-hub/static/hub_themes.css" />
+<link rel="stylesheet" href="/rumination-hub/static/hub_layout.css" />
+<link rel="stylesheet" href="/rumination-hub/emotion-logic/static/emotion_logic.css" />
+</head>
+<body>
+<div id="rumination-hub" data-aneira-theme="burgundy">
+<div id="emotion-logic-tool"><div class="panel">
+<a class="hub-cta" href="/rumination-hub/">← Back to Hub</a>
+<h1>Emotion vs. Logic</h1>
+<p>Reflect on your feelings, what you observed, and what remains uncertain.</p>
+<p>Entries are saved on the server for this browser. You can delete them below.</p>
+<form id="el-form">
+<label for="el-message">What is on your mind?</label>
+<textarea id="el-message" required></textarea>
+<button id="el-submit" type="submit">Reflect</button>
+</form>
+<p id="el-status" role="status"></p>
+<div class="result" aria-live="polite">
+<p id="el-reply"></p>
+<section hidden><h3>Attachment pull</h3><p id="attachment_pull"></p></section>
+<section hidden><h3>Cognitive trap</h3><p id="cognitive_trap"></p></section>
+<section hidden><h3>Objective reality</h3><p id="objective_reality"></p></section>
+<section hidden><h3>Logic anchor</h3><p id="logic_anchor"></p></section>
+</div>
+<h2>History</h2><ul id="el-history"></ul>
+</div></div></div>
+<script>
+const saved = localStorage.getItem("aneira_hub_theme");
+if (saved) document.getElementById("rumination-hub").setAttribute("data-aneira-theme", saved);
+</script>
+<script type="module" src="/rumination-hub/emotion-logic/static/emotion_logic.js"></script>
+</body>
+</html>

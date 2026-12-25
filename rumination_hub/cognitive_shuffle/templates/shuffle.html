@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ANEIRA — Cognitive Shuffle</title>
+<link rel="stylesheet" href="/rumination-hub/static/hub_themes.css" />
+<link rel="stylesheet" href="/rumination-hub/static/hub_layout.css" />
+<link rel="stylesheet" href="/rumination-hub/cognitive-shuffle/static/shuffle.css" />
+</head>
+<body>
+<div id="rumination-hub" data-aneira-theme="burgundy">
+<div id="shuffle-tool"><div class="panel">
+<a class="hub-cta" href="/rumination-hub/">← Back to Hub</a>
+<h1>Cognitive Shuffle</h1>
+<p id="shuf-status" role="status">Ready.</p>
+<div id="shuf-stage" class="orbital-stage paused">
+<div class="ring ring-outer"></div><div class="ring ring-inner"></div>
+<div id="shuf-word" class="word-display">Ready</div>
+</div>
+<p id="shuf-meta"></p><p id="shuf-timer">03:00</p>
+<div class="controls-grid">
+<label>Duration <select id="shuf-duration"><option value="90">90 seconds</option><option value="120">120 seconds</option><option value="180" selected>180 seconds</option></select></label>
+<label>Word gap <input id="shuf-gap" type="number" min="1" max="6" step="0.1" value="2.4" /></label>
+<label>Speech rate <input id="shuf-rate" type="range" min="0.65" max="1.25" step="0.01" value="0.88" /></label>
+<label>Voice volume <input id="shuf-voice-vol" type="range" min="0" max="1" step="0.05" value="0.85" /></label>
+<label>Background <select id="shuf-bed-mode"><option value="off">Off</option><option value="triangle_drone">Triangle drone</option><option value="soft_noise">Soft noise</option><option value="pulse_anchor">Pulse anchor</option></select></label>
+<label>Background volume <input id="shuf-bed-vol" type="range" min="0" max="1" step="0.05" value="0.25" /></label>
+</div>
+<div class="btn-row">
+<button id="shuf-play" class="action-btn">Play</button><button id="shuf-pause" class="action-btn secondary">Pause</button>
+<button id="shuf-skip" class="action-btn secondary">Skip</button><button id="shuf-restart" class="action-btn secondary">Restart</button><button id="shuf-stop" class="action-btn secondary">Stop</button>
+</div>
+</div></div></div>
+<script>
+const saved = localStorage.getItem("aneira_hub_theme");
+if (saved) document.getElementById("rumination-hub").setAttribute("data-aneira-theme", saved);
+</script>
+<script type="module" src="/rumination-hub/cognitive-shuffle/static/shuffle.js"></script>
+</body>
+</html>
