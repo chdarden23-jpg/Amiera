@@ -35,8 +35,9 @@ assert not routes.intersection({
 with TestClient(main.app) as client:
     assert client.get('/').status_code == 200
     assert client.get('/disengagement-chamber/', follow_redirects=False).status_code == 404
-    for path in ('/rumination-hub', '/cognitive-shuffle', '/emotion-vs-logic', '/reality-check'):
+    for path in ('/cognitive-shuffle', '/emotion-vs-logic', '/reality-check'):
         assert client.get(path, follow_redirects=False).status_code == 404
+    assert client.get('/rumination-hub/').status_code == 200
 """],
         cwd=ROOT, env=env, check=True, timeout=120,
     )

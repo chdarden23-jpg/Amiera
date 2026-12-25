@@ -16,7 +16,7 @@ CARDS = {
     "sleep": ("/sleep-suite", "Sleep Suite / Soundscapes", ('66 immersive soundscapes with a custom', 'mixer to create your ideal sleep,', 'rest or focus environment.')),
     "affirmations": ("/affirmations", "Intelligent Affirmations", ('AI-generated, personalized affirmations', 'designed for your current mood,', 'goals and life situation.')),
     "sessions": ("/interactive-journaling", "Sessions Hub", ('Interactive Journaling', 'Freestyle • Guided • Gratitude')),
-    "rumination": ("/rumination-hub", "Rumination Hub", ('Cognitive Shuffle & Emotion vs. Logic', 'Interrupt overthinking, separate emotion from fact,', 'gain perspective and make empowered decisions.')),
+    "rumination": ("/rumination-hub/", "Rumination Hub", ('Hypnosis, Cognitive Shuffle & Emotion vs. Logic', 'Interrupt overthinking, separate emotion from fact,', 'gain perspective and make empowered decisions.')),
     "grief": ("/grief-hub/", "Grief Hub", ('Compassionate, intelligent support', 'for processing loss, managing emotions', 'and navigating your healing journey.')),
     "dv": ("/dv-hub/", "Domestic Violence Hub", ('A safe, private space for education, validation,', 'safety planning and emotionally intelligent', 'support for those recovering from abuse.')),
 }
@@ -96,7 +96,7 @@ def _render(affirmation, streak):
     count=_overlay("daily",(462,509,563,605),streak,"mh-exact-count")
     breathing=_overlay("core-first",(55,779,496,812),"Interactive breathing with affirmations and",
                         "mh-exact-caption", 'aria-hidden="true"')
-    rumination=_overlay("core-third",(55,1031,493,1072),"Cognitive Shuffle &amp; Emotion vs. Logic",
+    rumination=_overlay("core-third",(55,1031,493,1072),"Hypnosis, Cognitive Shuffle &amp; Emotion vs. Logic",
                          "mh-exact-caption", 'aria-hidden="true"')
     return (
         '<div class="mh-champagne mh-exact-home" data-member-home-champagne="20261217" '
