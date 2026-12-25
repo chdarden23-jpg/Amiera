@@ -85,24 +85,10 @@ html[data-aneira-theme] body.aneira-luxe-diary:has(nav[data-aneira-return-nav="d
 /* Keep theme colors in actual reserved padding even when an older shared
    branded-header rule has higher specificity than the local stylesheet. */
 @media screen and (max-width:950px) and (forced-colors:none) {
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):has(body #bbVisualPick) body.breathing-hub .bb-topbar,
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):has(body #panel-shuffle) body:has(#panel-shuffle)>.topbar {
+ html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):has(body #bbVisualPick) body.breathing-hub .bb-topbar {
   background:
    var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,
    var(--an-native-header)!important;
- }
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"]):has(body #panel-shuffle) body:has(#panel-shuffle) {
-  padding-bottom:0;box-sizing:border-box;
-  border-bottom:env(safe-area-inset-bottom,0px) solid var(--an-depth-color);
- }
-}
-@media screen and (max-width:699px) and (orientation:portrait) and (forced-colors:none) {
- html:is([data-aneira-theme="botanical"],[data-aneira-theme="amethyst"])
- body:has(#emotionText):has(.rc-master) {
-  background:
-   var(--an-safe-fill) top/100% env(safe-area-inset-top,0px) no-repeat,
-   var(--an-safe-fill) bottom/100% env(safe-area-inset-bottom,0px) no-repeat,
-   var(--an-brand)!important;
  }
 }
 
@@ -110,22 +96,14 @@ html[data-aneira-theme] body.aneira-luxe-diary:has(nav[data-aneira-return-nav="d
 /* Shallow phones keep a real header and an internal tool viewport when the
    approved artwork and controls together are taller than landscape. */
 @media (max-width:950px) and (max-height:500px) and (orientation:landscape) {
- html:has(>body[data-sessions-master]:not([data-dv-journal])),
- html:has(>body #panel-shuffle),
- html:has(>body .rc-master) {height:100%;overflow:hidden}
- body[data-sessions-master]:not([data-dv-journal]),
- body:has(#panel-shuffle),
- body:has(.rc-master) {
+ html:has(>body[data-sessions-master]:not([data-dv-journal])) {height:100%;overflow:hidden}
+ body[data-sessions-master]:not([data-dv-journal]) {
   display:flex!important;flex-direction:column;height:100dvh!important;min-height:0!important;overflow:hidden!important;
  }
- :is(body[data-sessions-master]:not([data-dv-journal]),body:has(#panel-shuffle),body:has(.rc-master)) > main {
+ body[data-sessions-master]:not([data-dv-journal]) > main {
   flex:1 1 0!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain;
  }
  body[data-sessions-master=hub]:not([data-dv-journal]) > main > header {
   position:sticky;top:0;z-index:4;
- }
- 
- html[data-aneira-theme] body:has(#panel-shuffle)>.topbar {
-  padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))!important;
  }
 }

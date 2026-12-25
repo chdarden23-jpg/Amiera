@@ -30,7 +30,6 @@ LINKS = (
     ("affirmations", (542, 758, 788, 924), "/affirmations", "Intelligent Affirmations"),
     ("sessions", (789, 758, 1025, 924), "/interactive-journaling", "Sessions Hub"),
     ("rumination", (43, 930, 374, 1085), "/rumination", "Rumination Hub"),
-    ("emotion-logic", (377, 930, 689, 1085), "/emotion-vs-logic", "Emotion vs. Logic"),
     ("disengagement", (692, 930, 1024, 1085), "/disengagement-chamber", "Disengagement Chamber"),
     ("grief", (29, 1154, 524, 1291), "/grief-hub/", "Grief Hub"),
     ("dv", (529, 1154, 1037, 1291), "/dv-hub/", "Domestic Violence Hub"),
@@ -45,8 +44,7 @@ DESCRIPTIONS = {
     "sleep": ("66 immersive soundscapes with a custom mixer to create your ideal sleep, rest or focus environment.",),
     "affirmations": ("AI-generated, personalized affirmations designed for your current mood, goals and life situation.",),
     "sessions": ("Interactive Journaling: Freestyle • Guided • Gratitude",),
-    "rumination": ("Cognitive Shuffle & Emotion vs. Logic to interrupt overthinking and gain perspective.",),
-    "emotion-logic": ("A True Reality Check to separate emotion from fact, gain clarity and make empowered decisions.",),
+    "rumination": ("A space to interrupt overthinking and gain perspective.",),
     "disengagement": ("Release, redirect and detach from what no longer serves your peace, boundaries or growth.",),
     "grief": ("Compassionate, intelligent support for processing loss, managing emotions and navigating your healing journey.",),
     "dv": ("A safe, private space for education, validation, safety planning and emotionally intelligent support for those experiencing or recovering from abuse.",),
@@ -82,9 +80,7 @@ def _link(entry):
 
 
 def _core_second_row():
-    # This artwork band originally included a third, redundant Reality Check tile.
-    # Keep the original perimeter, but render the two remaining controls as live text.
-    rumination = "Cognitive Shuffle & Emotion vs. Logic to interrupt overthinking and gain perspective."
+    rumination = DESCRIPTIONS["rumination"][0]
     disengagement = DESCRIPTIONS["disengagement"][0]
     options = (
         ("rumination", "/rumination", "Rumination Hub", rumination),
@@ -140,7 +136,7 @@ def _replace_presentation(html):
         + 'href="/dashboard/daily-check-in" aria-label="Check-In Streak">' + streak.group() + "</a>"
         + "".join(map(_link, LINKS[4:7])) + "</nav>"
         + '<section id="tools" aria-label="Core Tools">' + "".join(map(_link, LINKS[7:11])) + _core_second_row() + "</section>"
-        + '<section id="hubs" aria-label="Specialized Support Hubs">' + "".join(map(_link, LINKS[14:])) + "</section>"
+        + '<section id="hubs" aria-label="Specialized Support Hubs">' + "".join(map(_link, LINKS[13:])) + "</section>"
         + "</div>"
     )
     result = html[:top.start()] + html[top.end():start] + stage + html[end:]
@@ -149,8 +145,8 @@ def _replace_presentation(html):
     return result
 
 
-def _match_reality_check_screen(html: str) -> str:
-    """Use the same edge-to-edge browser chrome as the Reality Check document."""
+def _match_member_home_screen(html: str) -> str:
+    """Use edge-to-edge browser chrome on the member homepage."""
     head = re.search(r"<head\b[^>]*>.*?</head\s*>", html, re.I | re.S)
     if head is None:
         raise RuntimeError("Member homepage head missing")
@@ -181,18 +177,7 @@ def install_home_master(root: Path):
     if 'data-member-home-champagne="20261217"' in html:
         return
     new = html if "am-horizontal-master" in html else _replace_presentation(html)
-    if 'data-master-link="emotion-logic"' in new:
-        old_links = r'<a\b(?=[^>]*\bdata-master-link="(?:rumination|emotion-logic|disengagement)")[^>]*>.*?</a>'
-        matches = list(re.finditer(old_links, new, re.S))
-        if len(matches) != 3:
-            raise RuntimeError("Expected the original three Core Tools shortcuts")
-        start, end = matches[0].start(), matches[-1].end()
-        if "".join(m.group() for m in matches) != new[start:end]:
-            raise RuntimeError("Core Tools shortcuts must be adjacent")
-        new = new[:start] + _core_second_row() + new[end:]
-    if 'data-master-link="emotion-logic"' in new:
-        raise RuntimeError("Reality Check must be reached through the home Rumination Hub")
-    new = _match_reality_check_screen(new)
+    new = _match_member_home_screen(new)
     if new != html:
         html_path.write_text(new, encoding="utf-8")
 

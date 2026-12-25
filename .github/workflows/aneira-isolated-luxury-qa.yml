@@ -34,7 +34,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p "$GITHUB_WORKSPACE/qa-results"
-          python -m pytest -q tests/test_admin_private_previews.py tests/test_achievement_center_lifecycle.py tests/test_daily_checkin_locked_frame.py tests/test_independent_reality_check.py tests/test_unified_affirmations.py tests/test_affirmation_machine_art.py tests/test_structured_drafts.py tests/test_goal_deletion_contract.py --junitxml="$GITHUB_WORKSPACE/qa-results/functional.xml"
+          python -m pytest -q tests/test_admin_private_previews.py tests/test_achievement_center_lifecycle.py tests/test_daily_checkin_locked_frame.py tests/test_unified_affirmations.py tests/test_affirmation_machine_art.py tests/test_structured_drafts.py tests/test_goal_deletion_contract.py --junitxml="$GITHUB_WORKSPACE/qa-results/functional.xml"
       - name: Theme-specific transport tests
         if: matrix.version == 'candidate'
         working-directory: candidate

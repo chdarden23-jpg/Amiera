@@ -7,7 +7,7 @@
  --an-native-header:var(--an-gold-wave),var(--an-header-surface);
  --an-native-footer:var(--an-gold-wave),url("/static/luxury/lotus-gilt.svg") center/auto 80% no-repeat,var(--an-footer-surface);
 }
-html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=burgundy],[data-aneira-theme=charcoal]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,.ss-chrome>.topbar,.ss-chrome>header,body:has(#panel-shuffle)>.topbar){
+html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=burgundy],[data-aneira-theme=charcoal]) :is(.ar-header-art,.ac-engine-header,.ac-engine-brand,.bb-topbar,.ss-chrome>.topbar,.ss-chrome>header){
  background:var(--an-native-header)!important;border-color:var(--an-champagne)!important;
  box-shadow:var(--an-chrome-shadow)!important;
 }
@@ -434,42 +434,6 @@ html[data-aneira-theme] #sleepSheet :is(input:not([type=range]):not([type=checkb
  background:var(--an-paper)!important;color:var(--an-ink)!important;border-color:var(--an-champagne)!important;
 }
 html[data-aneira-theme] #sleepSheet .ss-search::placeholder{color:var(--an-muted)!important;opacity:1}
-/* Emotion vs Logic: apply only outer brand and navigation. Protected
-   portrait, motion, writing panel artwork, analysis, and submit hot area
-   are deliberately excluded. */
-html[data-aneira-theme]:has(#emotionText):has(.rc-master),
-html[data-aneira-theme] body:has(#emotionText):has(.rc-master){
- background:var(--an-brand)!important;
-}
-html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar{
- background:var(--an-native-header)!important;border-bottom:1px solid var(--an-champagne)!important;
-}
-html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar :is(.brand,.home-link){
- display:flex!important;align-items:center;justify-content:center;color:var(--an-highlight)!important;
-}
-html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar .brand{
- font:600 clamp(15px,4vw,26px)/1 var(--an-display)!important;letter-spacing:.12em;
-}
-html[data-aneira-theme] body:has(#emotionText):has(.rc-master)>.topbar .home-link{
- font:600 clamp(10px,2.6vw,17px)/1 var(--an-ui)!important;
-}
-html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reality-context{
- background:var(--an-brand)!important;
-}
-html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav{
- background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;
-}
-html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav :is(a,button){
- background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
- color:var(--an-ivory)!important;font-family:var(--an-ui)!important;
-}
-html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-tool-nav [aria-current=page]{
- background:var(--an-cta) padding-box,var(--an-metal) border-box!important;
-}
-html[data-aneira-theme] body:has(#emotionText):has(.rc-master) .rumination-reality-label{font-family:var(--an-ui)!important}
-html[data-aneira-theme] .rc-master :is(#emotionText,#realityResponse,#emotionStatus){font-family:var(--an-ui)!important}
-
-
 /* Final screenshot review: the old report illustration reserved a shorter
    header than its native replacement. Give actual navigation its own flow
    instead of placing its text beneath a decorative absolute header. */

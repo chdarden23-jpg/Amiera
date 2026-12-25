@@ -33,10 +33,6 @@ def check_visual_contract(page, theme):
       check('.lg-wide-create','theme');check('.lg-empty-message','ui');
       check('body[data-sessions-master=hub] > main > header','theme');
       check('.sm-hub-name','font');check('.sm-hub-intro','font');
-      check('body:has(#panel-shuffle)>.topbar','theme');
-      check('body:has(#panel-shuffle) .rumination-tool-nav a,body:has(#panel-shuffle) .rumination-tool-nav button','theme');
-      check('body:has(#emotionText):has(.rc-master)>.topbar','theme');
-      check('body:has(#emotionText):has(.rc-master) .rumination-tool-nav a','theme');
       check('.bb-topbar','theme');check('.bb-title','font');
       check('.ss-chrome > header,.ss-chrome > .topbar','theme');
       check('.account>header','theme');check('.account h1','font');
