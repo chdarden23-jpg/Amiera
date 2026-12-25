@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>ANEIRA — Rumination Hub</title>
+<link rel="stylesheet" href="/rumination-hub/static/hub_themes.css" />
+<link rel="stylesheet" href="/rumination-hub/static/hub_layout.css" />
+</head>
+<body>
+<div id="rumination-hub" data-aneira-theme="burgundy">
+<header class="hub-header">
+<div>
+<h1 class="hub-title">Rumination Hub</h1>
+<p class="hub-subtitle">Three standalone tools. Dedicated engines, zero shared audio.</p>
+</div>
+<div class="theme-switcher" role="group" aria-label="Theme Palette">
+<button class="theme-pill" data-theme="burgundy" aria-pressed="true">Burgundy</button>
+<button class="theme-pill" data-theme="charcoal" aria-pressed="false">Charcoal</button>
+<button class="theme-pill" data-theme="botanical" aria-pressed="false">Botanical</button>
+<button class="theme-pill" data-theme="amethyst" aria-pressed="false">Royal Amethyst</button>
+</div>
+</header>
+
+<main class="hub-grid">
+<section class="hub-card">
+<div>
+<h2>Hypnosis</h2>
+<p>Three triangle-wave neuro-acoustic tracks engineered for down-regulation, trauma-bond unwinding, and deep mental rest.</p>
+</div>
+<a class="hub-cta" href="/rumination-hub/hypnosis/">Open Hypnosis</a>
+</section>
+
+<section class="hub-card">
+<div>
+<h2>Cognitive Shuffle</h2>
+<p>Impulse-breaker with anti-clustering concrete word sequencing, dual opposing orbital anchor, and standalone voice/bed audio.</p>
+</div>
+<a class="hub-cta" href="/rumination-hub/cognitive-shuffle/">Open Cognitive Shuffle</a>
+</section>
+
+<section class="hub-card">
+<div>
+<h2>Emotion vs. Logic</h2>
+<p>Anti-Delulu reasoning engine combining raw emotion intake, Bayesian probability updating, formal logic checks, and direct clarity.</p>
+</div>
+<a class="hub-cta" href="/rumination-hub/emotion-logic/">Open Emotion vs. Logic</a>
+</section>
+</main>
+</div>
+
+<script>
+(function () {
+const root = document.getElementById("rumination-hub");
+const saved = localStorage.getItem("aneira_hub_theme");
+if (saved) root.setAttribute("data-aneira-theme", saved);
+document.querySelectorAll("#rumination-hub .theme-pill").forEach((btn) => {
+btn.setAttribute("aria-pressed", String(btn.dataset.theme === root.getAttribute("data-aneira-theme")));
+btn.addEventListener("click", () => {
+const t = btn.dataset.theme;
+root.setAttribute("data-aneira-theme", t);
+localStorage.setItem("aneira_hub_theme", t);
+document.querySelectorAll("#rumination-hub .theme-pill").forEach((b) =>
+b.setAttribute("aria-pressed", String(b.dataset.theme === t))
+);
+});
+});
+})();
+</script>
+</body>
+</html>

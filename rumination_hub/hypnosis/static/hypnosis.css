@@ -1,0 +1,94 @@
+#hypnosis-tool {
+max-width: 780px;
+margin: 0 auto;
+padding: 20px 16px 36px;
+}
+
+#hypnosis-tool .panel {
+background: var(--aneira-surface);
+border: var(--aneira-border);
+border-radius: 20px;
+padding: 20px;
+box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+}
+
+#hypnosis-tool h1 {
+margin: 0 0 6px;
+font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+font-size: clamp(1.7rem, 4vw, 2.2rem);
+color: var(--aneira-heading-dark);
+}
+
+#hypnosis-tool .track-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+gap: 10px;
+margin: 14px 0 18px;
+}
+
+#hypnosis-tool .track-btn {
+text-align: left;
+border: var(--aneira-border);
+background: var(--aneira-surface-alt);
+color: var(--aneira-text);
+border-radius: 14px;
+padding: 12px 14px;
+cursor: pointer;
+}
+
+#hypnosis-tool .track-btn.active {
+background: var(--aneira-primary);
+color: var(--aneira-pill-text);
+}
+
+#hypnosis-tool .controls-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+gap: 12px;
+margin-bottom: 16px;
+}
+
+#hypnosis-tool label {
+display: flex;
+flex-direction: column;
+gap: 5px;
+font-size: 0.88rem;
+color: var(--aneira-text-muted);
+}
+
+#hypnosis-tool .btn-row {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+margin-top: 12px;
+}
+
+#hypnosis-tool .action-btn {
+border: var(--aneira-border);
+border-radius: 999px;
+padding: 10px 18px;
+background: var(--aneira-primary);
+color: var(--aneira-pill-text);
+font-weight: 600;
+cursor: pointer;
+}
+
+#hypnosis-tool .action-btn.secondary {
+background: var(--aneira-surface-alt);
+color: var(--aneira-text);
+}
+
+#hypnosis-tool .beat-box {
+margin-top: 16px;
+padding: 14px 16px;
+border-radius: 14px;
+background: var(--aneira-deep);
+color: var(--aneira-heading);
+min-height: 70px;
+display: flex;
+align-items: center;
+justify-content: center;
+text-align: center;
+font-family: "Cormorant Garamond", Georgia, serif;
+font-size: 1.25rem;
+}

@@ -1,0 +1,82 @@
+/* Pure CSS — 4 Standalone Theme Palettes, strictly scoped under #rumination-hub */
+
+#rumination-hub,
+#rumination-hub[data-aneira-theme="burgundy"] {
+--aneira-primary: #490615;
+--aneira-deep: #2a040d;
+--aneira-accent: #620b20;
+--aneira-surface: #fbf7f2;
+--aneira-surface-alt: #f3ece2;
+--aneira-text: #221417;
+--aneira-text-muted: #5d454a;
+--aneira-heading: #e8cfa0;
+--aneira-heading-dark: #490615;
+--aneira-gold: #c9a45c;
+--aneira-gold-soft: #e3cb94;
+--aneira-gold-shadow: rgba(201, 164, 92, 0.28);
+--aneira-pill-bg: #2a040d;
+--aneira-pill-text: #f7e6c4;
+--aneira-border: 1.5px solid #c9a45c;
+--aneira-ring-a: rgba(201, 164, 92, 0.72);
+--aneira-ring-b: rgba(98, 11, 32, 0.65);
+}
+
+#rumination-hub[data-aneira-theme="charcoal"] {
+--aneira-primary: #242427;
+--aneira-deep: #141416;
+--aneira-accent: #36363c;
+--aneira-surface: #f4f5f7;
+--aneira-surface-alt: #e8eaef;
+--aneira-text: #1b1b1e;
+--aneira-text-muted: #52535c;
+--aneira-heading: #e9d7ab;
+--aneira-heading-dark: #242427;
+--aneira-gold: #c8a662;
+--aneira-gold-soft: #e2cfa1;
+--aneira-gold-shadow: rgba(200, 166, 98, 0.25);
+--aneira-pill-bg: #141416;
+--aneira-pill-text: #f3e8ce;
+--aneira-border: 1.5px solid #c8a662;
+--aneira-ring-a: rgba(200, 166, 98, 0.75);
+--aneira-ring-b: rgba(54, 54, 60, 0.65);
+}
+
+#rumination-hub[data-aneira-theme="botanical"] {
+--aneira-primary: #102d23;
+--aneira-deep: #091b15;
+--aneira-accent: #1a4738;
+--aneira-surface: #faf7f0;
+--aneira-surface-alt: #eef2ec;
+--aneira-text: #13211c;
+--aneira-text-muted: #465d55;
+--aneira-heading: #ebd5a6;
+--aneira-heading-dark: #102d23;
+--aneira-gold: #c8a45c;
+--aneira-gold-soft: #e4cfa0;
+--aneira-gold-shadow: rgba(200, 164, 92, 0.28);
+--aneira-pill-bg: #091b15;
+--aneira-pill-text: #f6e7c6;
+--aneira-border: 1.5px solid #c8a45c;
+--aneira-ring-a: rgba(200, 164, 92, 0.72);
+--aneira-ring-b: rgba(26, 71, 56, 0.7);
+}
+
+#rumination-hub[data-aneira-theme="amethyst"] {
+--aneira-primary: #2d1133;
+--aneira-deep: #1b0a1f;
+--aneira-accent: #461c50;
+--aneira-surface: #f7f3fa;
+--aneira-surface-alt: #ede5f3;
+--aneira-text: #221327;
+--aneira-text-muted: #5e4866;
+--aneira-heading: #edd5a5;
+--aneira-heading-dark: #2d1133;
+--aneira-gold: #caa660;
+--aneira-gold-soft: #e6d1a4;
+--aneira-gold-shadow: rgba(202, 166, 96, 0.28);
+--aneira-pill-bg: #1b0a1f;
+--aneira-pill-text: #f6e7c8;
+--aneira-border: 1.5px solid #caa660;
+--aneira-ring-a: rgba(202, 166, 96, 0.72);
+--aneira-ring-b: rgba(70, 28, 80, 0.72);
+}
