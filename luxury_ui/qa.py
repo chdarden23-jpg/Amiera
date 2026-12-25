@@ -38,13 +38,13 @@ sys.path.insert(0,str(repo))
 os.chdir(repo)
 
 SEEDS=(
-"/","/login","/create-account","/register","/membership","/contact","/terms-of-service","/privacy-policy","/static/terms_of_service.html","/static/privacy_policy.html","/breathing","/journal","/rumination",
+"/","/login","/create-account","/register","/membership","/contact","/terms-of-service","/privacy-policy","/static/terms_of_service.html","/static/privacy_policy.html","/breathing","/journal",
 "/dashboard/","/my-account","/dashboard/daily-check-in","/dashboard/check-in-patterns","/daily-routines",
 "/achievement-center","/achievement-center/create-goal","/achievement-center/goals","/achievement-center/goals?status=active",
 "/achievement-center/strategy","/achievement-center/routines","/achievement-center/routines/create","/achievement-center/progress",
 "/achievement-center/achievements","/achievement-center/reviews","/breathing-bubble","/sleep-suite","/affirmations",
-"/interactive-journaling","/interactive-journaling#history-toggle","/rumination-hub","/rumination-hub#panel-shuffle",
-"/rumination-hub/emotion-vs-logic","/grief-hub","/dv-hub/","/dv-hub/goals","/education/","/emotions/","/assessments/",
+"/interactive-journaling","/interactive-journaling#history-toggle",
+"/grief-hub","/dv-hub/","/dv-hub/goals","/education/","/emotions/","/assessments/",
 "/journal-studio/","/recovery-studio/triggered","/recovery-studio/affirmations/","/daily-reflections","/dashboard/toolbox-reflections","/dashboard/toolbox-reflections.html","/disengagement-chamber/")
 SIZES=((320,568),(375,667),(390,844),(414,896),(768,1024),(1024,768),(1440,900))
 def excluded(path):
@@ -187,7 +187,7 @@ def main():
             pages=[r["path"] for r in report["routes"] if r.get("html") and r.get("status")==200]
             if args.home_only:pages=[p for p in pages if p in ("/","/dashboard/","/app/")]
             if args.priority:
-                wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/rumination-hub", "/my-account", "/grief-hub", "/dv-hub/", "/create-account", "/dashboard/toolbox-reflections", "/dashboard/toolbox-reflections.html", "/login", "/contact", "/dashboard/check-in-patterns", "/organization/index.html", "/organizations", "/organizations/admin", "/organizations/enroll", "/build-your-future/index.html", "/recovery-studio/index.html", "/rumination-hub/emotion-vs-logic", "/breathing-bubble")
+                wanted=("/", "/dashboard/", "/daily-routines", "/dashboard/daily-check-in", "/achievement-center", "/achievement-center/create-goal", "/achievement-center/goals?status=active", "/interactive-journaling", "/affirmations", "/sleep-suite", "/my-account", "/grief-hub", "/dv-hub/", "/create-account", "/dashboard/toolbox-reflections", "/dashboard/toolbox-reflections.html", "/login", "/contact", "/dashboard/check-in-patterns", "/organization/index.html", "/organizations", "/organizations/admin", "/organizations/enroll", "/build-your-future/index.html", "/recovery-studio/index.html", "/breathing-bubble")
                 pages=[p for p in pages if p in wanted or p in fixture_paths or p in public_links]
             with sync_playwright() as p:
                 browser=getattr(p,args.engine).launch(headless=True)
@@ -262,7 +262,6 @@ def main():
                                   ("/interactive-journaling","[data-mode=freestyle]","freestyle-setup",None),
                                   ("/interactive-journaling","[data-mode=guided]","guided-setup",None),
                                   ("/interactive-journaling","[data-mode=gratitude]","gratitude-setup",None),
-                                  ("/rumination-hub","role:button:Cognitive Shuffle","shuffle-briefing","dialog#briefing[open]"),
                                   ("/sleep-suite","button[data-sheet=library],button[data-sheet=scenes],button:has-text(\"66 Scenes\")","sleep-environments","#sleepSheet:not([hidden])"),
                                   ("/sleep-suite","role:button:Mixer","sleep-mixer",None),
                                   ("/sleep-suite","role:button:Timer","sleep-timer",None),
@@ -302,7 +301,7 @@ def main():
                                     public_ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1)
                                     public_ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
                                     pp=public_ctx.new_page()
-                                    for path in ("/","/login","/create-account?plan=annual","/contact","/static/privacy-policy.html","/static/terms-of-service.html","/breathing","/rumination"):
+                                    for path in ("/","/login","/create-account?plan=annual","/contact","/static/privacy-policy.html","/static/terms-of-service.html","/breathing"):
                                         row={"path":path,"viewport":[w,h]}
                                         try:
                                             resp=pp.goto(base+path,wait_until="domcontentloaded",timeout=18000)

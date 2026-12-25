@@ -597,51 +597,6 @@ html[data-aneira-theme] body.pattern-luxe main :is(.report-section,.analysis-car
 html[data-aneira-theme] body.pattern-luxe main .section-ribbon{background:var(--an-feature) padding-box,var(--an-metal) border-box!important;color:var(--an-highlight)!important}
 @media(prefers-reduced-motion:reduce){html[data-aneira-theme] :is(.ar-header-art,.ar-footer-art,.ac-engine-brand,.sm-hub-finish){animation:none!important}}
 
-/* The approved shared display and operational roles are applied to native
-   navigation, not the specialized visual text inside an immersive stage. */
-html[data-aneira-theme]:not([data-aneira-mode="specialized"]) body:has(#panel-shuffle[hidden]){
- background:var(--an-brand)!important;
-}
-html[data-aneira-theme]:not([data-aneira-mode="specialized"]):has(body #panel-shuffle[hidden]){
- background:var(--an-brand)!important;
-}
-html[data-aneira-theme] body:has(#panel-shuffle)>.topbar{
- background:var(--an-header-surface)!important;border-bottom-color:var(--an-champagne)!important;
-}
-html[data-aneira-theme] body:has(#panel-shuffle)>.topbar .brand,
-html[data-aneira-theme] body:has(#panel-shuffle[hidden]) main>.hero h1{
- font-family:var(--an-display)!important;color:var(--an-highlight)!important;
-}
-html[data-aneira-theme] body:has(#panel-shuffle)>.topbar .home-link,
-html[data-aneira-theme] body:has(#panel-shuffle[hidden]) main>.hero p{
- font-family:var(--an-ui)!important;
-}
-html[data-aneira-theme] body:has(#panel-shuffle) main .rumination-tool-nav :is(a,button){
- background:var(--an-feature) padding-box,var(--an-metal) border-box!important;
- color:var(--an-ivory)!important;border:1px solid transparent!important;
- font-family:var(--an-display)!important;box-shadow:var(--an-dark-shadow)!important;
-}
-html[data-aneira-theme] body:has(#panel-shuffle) #briefing[open]{
- background:var(--an-brand)!important;
-}
-html[data-aneira-theme] body:has(#panel-shuffle) #briefing .briefing{
- background:var(--an-feature) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;
- box-shadow:var(--an-dark-shadow)!important;color:var(--an-ivory)!important;
-}
-html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(h2,h3){
- font-family:var(--an-display)!important;color:var(--an-highlight)!important;
-}
-html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage,.briefing-instruction){
- background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;color:var(--an-ink)!important;
- box-shadow:var(--an-paper-shadow)!important;
-}
-html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(.notice-row,.brief-stage) :is(p,strong,span){
- color:var(--an-ink)!important;font-family:var(--an-ui)!important;
-}
-html[data-aneira-theme] body:has(#panel-shuffle) #briefing :is(button,a){font-family:var(--an-ui)!important}
-html[data-aneira-theme] body:has(#panel-shuffle) #briefing .gold-button{
- background:var(--an-metal)!important;color:var(--an-ink)!important;
-}
 html[data-aneira-theme] .ss-chrome :is(header,.topbar){
  background:var(--an-header-surface)!important;border-color:var(--an-champagne)!important;
 }

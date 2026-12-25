@@ -31,7 +31,7 @@ def run():
                 assert mod.membership.access(uid)["active"]
                 users.append((uid,token))
             c.cookies.set("aneira_session",users[0][1])
-            for path in ("/dashboard/","/my-account","/dashboard/daily-check-in","/daily-routines","/achievement-center","/affirmations","/sleep-suite","/breathing-bubble","/interactive-journaling","/rumination-hub","/grief-hub","/dv-hub/"):
+            for path in ("/dashboard/","/my-account","/dashboard/daily-check-in","/daily-routines","/achievement-center","/affirmations","/sleep-suite","/breathing-bubble","/interactive-journaling","/grief-hub","/dv-hub/"):
                 res=c.get(path);assert res.status_code==200,(path,res.status_code)
                 assert "/static/luxury/master.css" in res.text,path
             headers={"Origin":"http://testserver"}
