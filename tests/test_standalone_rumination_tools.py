@@ -48,7 +48,7 @@ def test_tool_routes_and_history_isolation(tmp_path, monkeypatch):
     for tool, asset in (("cognitive-shuffle", "shuffle.js"), ("emotion-logic", "emotion_logic.js")):
         page = client.get(f"{prefix}/{tool}/")
         assert page.status_code == 200
-        assert 'localStorage.getItem("aneira_hub_theme")' in page.text
+        assert '/rumination-hub/static/hub_theme.js' in page.text
         assert client.get(f"{prefix}/{tool}/static/{asset}").status_code == 200
     assert client.get(f"{prefix}/cognitive-shuffle/api/session?duration_sec=99").status_code == 400
     session = client.get(f"{prefix}/cognitive-shuffle/api/session?duration_sec=90&count=12").json()

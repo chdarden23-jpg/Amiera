@@ -223,6 +223,9 @@ def _start_aneira():
     install_access(mod.app, mod.storage)
     from aneira_luxury_presentation import install_luxury_presentation
     install_luxury_presentation(mod.app, mod.storage, root)
+    from rumination_hub import create_rumination_hub_router, mount_hub_static
+    mod.app.include_router(create_rumination_hub_router())
+    mount_hub_static(mod.app)
     # ANEIRA price-only launch display correction. No layout or billing changes.
     import re as _aneira_launch_price_re
     _landing = root / 'static/public_landing.html'
