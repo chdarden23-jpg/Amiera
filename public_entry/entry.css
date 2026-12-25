@@ -1,8 +1,9 @@
 /* Public entry only. The source JPEG is the complete visible composition. */
 html,body {margin:0;padding:0;min-height:100%;width:100%}
+body.entry-public,body.entry-login {min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body.entry-public {background:#210b26}
 body.entry-login {background:#3c112c}
-.entry-artwork {position:relative;width:100%;margin:0 auto;container-type:inline-size}
+.entry-artwork {position:relative;flex:0 0 auto;width:100%;margin:auto;container-type:inline-size}
 .public-home {max-width:924px}
 .member-signin {max-width:925px}
 .entry-image {width:100%;height:auto;display:block}
