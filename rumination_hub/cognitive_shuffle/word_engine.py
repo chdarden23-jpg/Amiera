@@ -38,6 +38,14 @@ def _rhyme_key(word: str) -> str:
     return word.lower().strip()[-2:]
 
 
+def _compatible(first: WordEntry, second: WordEntry) -> bool:
+    return (
+        first.category != second.category
+        and first.word[0].lower() != second.word[0].lower()
+        and _rhyme_key(first.word) != _rhyme_key(second.word)
+    )
+
+
 class AntiClusteringScheduler:
     def __init__(self, bank: list[WordEntry] | None = None, seed: int | None = None):
         self.bank = list(bank) if bank is not None else list(WORD_BANK)
@@ -49,19 +57,23 @@ class AntiClusteringScheduler:
         scheduled = []
         while remaining and len(scheduled) < count:
             previous = scheduled[-1] if scheduled else None
-            candidates = [
-                entry for entry in remaining
-                if previous is None or (
-                    entry.category != previous.category
-                    and entry.word[0].lower() != previous.word[0].lower()
-                    and _rhyme_key(entry.word) != _rhyme_key(previous.word)
+            placement = next(
+                ((entry, len(scheduled)) for entry in remaining
+                 if previous is None or _compatible(previous, entry)),
+                None,
+            )
+            if placement is None:
+                placement = next(
+                    ((entry, index) for entry in remaining for index in range(len(scheduled))
+                     if (index == 0 or _compatible(scheduled[index - 1], entry))
+                     and _compatible(entry, scheduled[index])),
+                    None,
                 )
-            ]
-            if not candidates:
+            if placement is None:
                 break
-            entry = candidates[0]
+            entry, index = placement
             remaining.remove(entry)
-            scheduled.append(entry)
+            scheduled.insert(index, entry)
         return [
             {"index": i, "word": entry.word, "category": entry.category, "syllables": entry.syllables}
             for i, entry in enumerate(scheduled)

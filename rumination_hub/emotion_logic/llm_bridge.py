@@ -30,7 +30,7 @@ def analyze(message: str, context: str = "") -> dict:
         "context_sufficient": True,
         "follow_up_question": "",
         **output,
-        "conversational_reply": " ".join(output.values()),
+        "conversational_reply": "Let's consider what you know and what you need.",
         "intake": packet.to_dict(),
         "bayesian": bayesian,
         "logic": logic,

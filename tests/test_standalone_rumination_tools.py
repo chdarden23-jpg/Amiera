@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from rumination_hub import create_rumination_hub_router, mount_hub_static
-from rumination_hub.cognitive_shuffle.word_engine import AntiClusteringScheduler, WordEntry
+from rumination_hub.cognitive_shuffle.word_engine import WORD_BANK, AntiClusteringScheduler, WordEntry
 from rumination_hub.emotion_logic.intake_engine import parse_intake
 from rumination_hub.emotion_logic.llm_bridge import analyze
 
@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_shuffle_constraints_and_impossible_bank():
     for seed in range(100):
-        words = AntiClusteringScheduler(seed=seed).generate_session(40)
-        assert len(words) == 40
-        assert len({word["word"] for word in words}) == 40
+        words = AntiClusteringScheduler(seed=seed).generate_session(len(WORD_BANK))
+        assert len(words) == len(WORD_BANK)
+        assert len({word["word"] for word in words}) == len(WORD_BANK)
         for first, second in zip(words, words[1:]):
             assert first["category"] != second["category"]
             assert first["word"][0] != second["word"][0]
