@@ -13,6 +13,7 @@
     <img class="onyx-image" src="/rumination-hub/static/artwork/hypnosis-chamber-artwork-corrected.jpg" width="709" height="1177" alt="ANEIRA Hypnosis Chamber, guided mental reset sessions and audiovisual portal." />
     <a class="onyx-hotspot hypnosis-hub" href="/rumination-hub/" aria-label="Rumination Hub"></a>
     <a class="onyx-hotspot hypnosis-home" href="/" aria-label="Home"></a>
+    <div id="hyp-portal-glow" aria-hidden="true"></div>
     <div id="hyp-pulse" aria-hidden="true"></div>
     <audio id="hyp-narration" preload="auto" hidden></audio>
     <div id="hyp-track-list" role="group" aria-label="Select a guided session">
@@ -20,8 +21,9 @@
       <button type="button" class="onyx-hotspot hyp-card-two hyp-coming" aria-label="Break the Thought Loop, coming soon"></button>
       <button type="button" class="onyx-hotspot track-btn hyp-card-three" data-track-id="trauma_bond_unwinding" aria-label="Release the Trauma Bond" aria-pressed="false" disabled></button>
       <button type="button" class="onyx-hotspot track-btn hyp-card-four" data-track-id="deep_restorative_focus" aria-label="Emotional Reset" aria-pressed="false" disabled></button>
-      <button type="button" class="onyx-hotspot hyp-card-five hyp-coming" aria-label="Reclaim Your Control, coming soon"></button>
+      <button type="button" class="onyx-hotspot track-btn hyp-card-five" data-track-id="reclaim_your_control" aria-label="Reclaim Your Control" aria-pressed="false" disabled></button>
     </div>
+    <button type="button" id="hyp-focus-banner" hidden aria-label="Return to guided session choices"><span></span></button>
     <p id="hyp-status" class="onyx-sr-only" role="status">Loading tracks…</p>
     <p id="hyp-coming-status" role="status" hidden>Coming Soon</p>
     <span id="hyp-timer" class="onyx-sr-only" role="timer">00:00</span>

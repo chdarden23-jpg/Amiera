@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 
 
@@ -34,6 +34,14 @@ HYPNOSIS_TRACKS = {
     ),
 }
 
+# Owner-authorized new session: exact duplication of the existing Emotional Reset
+# acoustic profile and duration. Only the new session identity is different.
+HYPNOSIS_TRACKS["reclaim_your_control"] = replace(
+    HYPNOSIS_TRACKS["deep_restorative_focus"],
+    track_id="reclaim_your_control",
+    title="Reclaim Your Control",
+    framing="Guided reflection on building a new life and restoring confidence after change.",
+)
 
 def triangle_sample(phase: float) -> float:
     return 4.0 * abs((phase % 1.0) - 0.5) - 1.0

@@ -12,7 +12,8 @@ let paused = false;
 const narrationFiles={
   down_regulation:"hypnosis_t1_nervous_system.m4a",
   trauma_bond_unwinding:"hypnosis_t2_trauma_bond.m4a",
-  deep_restorative_focus:"hypnosis_t3_deep_rest.m4a"
+  deep_restorative_focus:"hypnosis_t3_deep_rest.m4a",
+  reclaim_your_control:"hypnosis_t4_reclaim_your_control.m4a"
 };
 const narration=$("hyp-narration");
 function playNarration(position=0) {
@@ -22,6 +23,25 @@ function playNarration(position=0) {
   void narration.play().catch(()=>{ $("hyp-status").textContent="Playing acoustic session; narration unavailable."; });
 }
 
+
+function expandFocus() {
+  if(!selected) return;
+  const button=document.querySelector('.track-btn[data-track-id="'+selected.track_id+'"]');
+  if(!button) return;
+  const banner=$("hyp-focus-banner");
+  const side=["one","two","three","four","five"].find(name=>button.classList.contains("hyp-card-"+name))||"one";
+  banner.className="from-"+side;
+  banner.querySelector("span").textContent=button.getAttribute("aria-label")||selected.title;
+  banner.hidden=false;
+  $("hyp-track-list").inert=true;
+  $("hypnosis-tool").classList.add("hyp-focus-active");
+}
+function collapseFocus() {
+  $("hyp-focus-banner").hidden=true;
+  $("hyp-track-list").inert=false;
+  $("hypnosis-tool").classList.remove("hyp-focus-active");
+}
+$("hyp-focus-banner").addEventListener("click",collapseFocus);
 
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -49,6 +69,7 @@ function stopSession(message = "Stopped.") {
   timer = null;
   playing = paused = false;
   $("hyp-pulse").classList.remove("playing");
+  $("hyp-portal-glow").classList.remove("playing");
   $("hyp-status").textContent = message;
 }
 
@@ -77,7 +98,7 @@ async function init() {
       const track = tracks.find((entry) => entry.track_id === button.dataset.trackId);
       if (!track) continue;
       button.disabled = false;
-      button.addEventListener("click", () => selectTrack(track));
+      button.addEventListener("click", () => { selectTrack(track); expandFocus(); });
     }
     if (tracks.length) {
       selectTrack(tracks[0]);
@@ -96,7 +117,7 @@ function startClock(track) {
     elapsedMs = Math.min(track.duration_sec * 1000, performance.now() - start);
     const elapsed = Math.floor(elapsedMs / 1000);
     renderProgress(elapsed, track.duration_sec);
-    if (elapsed >= track.duration_sec) stopSession("Session complete.");
+    if (elapsed >= track.duration_sec) { stopSession("Session complete."); collapseFocus(); }
   }, 250);
 }
 
@@ -114,6 +135,8 @@ async function startPlayback() {
     $("hyp-status").textContent = `Playing: ${track.title}`;
     $("hyp-coming-status").hidden = true;
     $("hyp-pulse").classList.add("playing");
+    $("hyp-portal-glow").classList.add("playing");
+    expandFocus();
     playing = true;
     renderProgress(0, track.duration_sec);
     startClock(track);
@@ -133,6 +156,7 @@ $("hyp-play").addEventListener("click", async () => {
     paused = false;
     playing = true;
     $("hyp-pulse").classList.add("playing");
+    $("hyp-portal-glow").classList.add("playing");
     $("hyp-status").textContent = `Playing: ${selected.title}`;
     startClock(selected);
   } catch (_) {
@@ -152,6 +176,7 @@ $("hyp-pause").addEventListener("click", async () => {
     await audio.ctx.suspend();
     if (currentRequest !== request) return;
     $("hyp-pulse").classList.remove("playing");
+  $("hyp-portal-glow").classList.remove("playing");
     $("hyp-status").textContent = "Paused.";
     renderProgress(Math.floor(elapsedMs / 1000), selected.duration_sec);
   } catch (_) {
@@ -159,7 +184,7 @@ $("hyp-pause").addEventListener("click", async () => {
   }
 });
 $("hyp-restart").addEventListener("click", startPlayback);
-$("hyp-stop").addEventListener("click", () => stopSession());
+$("hyp-stop").addEventListener("click", () => {stopSession(); collapseFocus();});
 for (const button of document.querySelectorAll(".hyp-coming")) {
   button.addEventListener("click", () => {
     $("hyp-coming-status").hidden = false;

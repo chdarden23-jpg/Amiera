@@ -125,8 +125,40 @@ color: var(--aneira-text);
   background:conic-gradient(from 0deg, transparent 0deg 20deg,#ffe3a1 46deg,#fff7bc 62deg,#efb64c 92deg,transparent 127deg 200deg,#e8a636 229deg,#fff1b5 245deg,transparent 273deg 360deg);
   mask:radial-gradient(closest-side,transparent 91%,black 93% 97%,transparent 100%);
   filter:drop-shadow(0 0 1cqw #edb54b);
-  animation:onyx-portal-motion 5s linear infinite;
+  animation:onyx-portal-motion 12s linear infinite;
   animation-play-state:paused;
 }
 .onyx-hypnosis #hyp-pulse.playing {visibility:visible;animation-play-state:running;}
 @keyframes onyx-portal-motion {to {transform:rotate(360deg);}}
+
+/* The owner-approved focus state covers only the original five-card row. */
+.onyx-hypnosis #hyp-focus-banner {
+ position:absolute;z-index:3;top:65.8%;left:3.2%;width:94.2%;height:12.8%;
+ border:1.1cqw solid #e6b650;border-radius:4cqw;padding:0 4cqw;
+ box-sizing:border-box;color:#f9e8b7;font:italic 6.7cqw Georgia,serif;
+ background:#080808;
+ box-shadow:inset 0 0 1.4cqw #a26a23,0 0 1.4cqw #c18b3c;
+}
+.onyx-hypnosis #hyp-focus-banner:not([hidden]) {display:grid;place-items:center;animation:hyp-focus-expand .65s cubic-bezier(.2,.75,.25,1) both;}
+.onyx-hypnosis #hyp-focus-banner span {animation:hyp-focus-title .35s .28s ease-out both;text-align:center;}
+.onyx-hypnosis #hyp-focus-banner.from-one {transform-origin:10% center;}
+.onyx-hypnosis #hyp-focus-banner.from-two {transform-origin:30% center;}
+.onyx-hypnosis #hyp-focus-banner.from-three {transform-origin:50% center;}
+.onyx-hypnosis #hyp-focus-banner.from-four {transform-origin:70% center;}
+.onyx-hypnosis #hyp-focus-banner.from-five {transform-origin:90% center;}
+.onyx-hypnosis.hyp-focus-active #hyp-track-list {pointer-events:none;}
+@keyframes hyp-focus-expand {from {transform:scaleX(.2);}to {transform:scaleX(1);}}
+@keyframes hyp-focus-title {from {opacity:0;}to {opacity:1;}}
+@media(prefers-reduced-motion:reduce){.onyx-hypnosis #hyp-focus-banner:not([hidden]),.onyx-hypnosis #hyp-focus-banner span{animation:none;}}
+
+.onyx-hypnosis #hyp-portal-glow {
+ position:absolute;left:25%;top:26%;width:50%;height:31%;border-radius:50%;
+ pointer-events:none;visibility:hidden;
+ background:radial-gradient(ellipse at 50% 70%,rgba(255,206,111,.48),rgba(223,151,54,.16) 32%,transparent 66%);
+ mix-blend-mode:screen;
+ animation:onyx-portal-breathe 10s ease-in-out infinite alternate;
+ animation-play-state:paused;
+}
+.onyx-hypnosis #hyp-portal-glow.playing {visibility:visible;animation-play-state:running;}
+@keyframes onyx-portal-breathe {from {opacity:.28;transform:scale(.9);} to {opacity:.8;transform:scale(1.07);}}
+@media(prefers-reduced-motion:reduce){.onyx-hypnosis #hyp-pulse,.onyx-hypnosis #hyp-portal-glow{animation-duration:20s;}}
