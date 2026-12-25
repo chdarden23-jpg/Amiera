@@ -64,6 +64,8 @@ with TestClient(main.app) as client:
                  '/static/js/aneira_hypnosis_audio.js',
                  '/static/aneira_master_tokens.css',
                  '/rumination-hub/cognitive-shuffle/static/audio_engine.js',
+                 '/static/js/aneira_cognitive_shuffle_audio.js',
+                 '/static/aneira_master_tokens.css',
                  '/rumination-hub/hypnosis/api/tracks',
                  '/rumination-hub/cognitive-shuffle/api/session'):
         assert client.get(path).status_code == 200, path
