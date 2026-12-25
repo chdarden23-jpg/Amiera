@@ -118,3 +118,15 @@ color: var(--aneira-text);
 .onyx-hypnosis #hyp-progress::-moz-progress-bar { background: #f6d68c; border-radius: 100px; }
 .onyx-hypnosis .hyp-live-time.live, .onyx-hypnosis #hyp-progress.live { visibility: visible; }
 .onyx-hypnosis #hyp-coming-status { position: absolute; top: 61.5%; left: 22%; width: 56%; height: 2.7%; margin: 0; text-align: center; font: 3.3cqw Georgia, serif; background: #080808; color: #f6e7bf; }
+
+.onyx-hypnosis #hyp-pulse {
+  position:absolute;left:21%;top:24.6%;width:58%;height:34.3%;
+  border-radius:50%;pointer-events:none;visibility:hidden;
+  background:conic-gradient(from 0deg, transparent 0deg 20deg,#ffe3a1 46deg,#fff7bc 62deg,#efb64c 92deg,transparent 127deg 200deg,#e8a636 229deg,#fff1b5 245deg,transparent 273deg 360deg);
+  mask:radial-gradient(closest-side,transparent 91%,black 93% 97%,transparent 100%);
+  filter:drop-shadow(0 0 1cqw #edb54b);
+  animation:onyx-portal-motion 5s linear infinite;
+  animation-play-state:paused;
+}
+.onyx-hypnosis #hyp-pulse.playing {visibility:visible;animation-play-state:running;}
+@keyframes onyx-portal-motion {to {transform:rotate(360deg);}}

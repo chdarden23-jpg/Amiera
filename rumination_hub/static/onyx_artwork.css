@@ -1,8 +1,28 @@
 /* Only the four artwork pages link this stylesheet. */
-html { color-scheme: dark; background: #080808; }
+/* The production presentation middleware appends its shared theme after
+   this page-only stylesheet. Its edge-color tokens must resolve to Onyx here. */
+html {
+  color-scheme: dark;
+  background: #080808;
+  --an-brand: #080808 !important;
+  --an-ivory: #080808 !important;
+}
 body { margin: 0; background: #080808; }
 .onyx-viewport {
   box-sizing: border-box;
+  background-color: #080808;
+  /* Owner-selected dark bronze and scattered gold light from the shuffle artwork. */
+  background-image:
+    radial-gradient(ellipse at 87% 23%, rgba(109,76,48,.26), transparent 43%),
+    radial-gradient(ellipse at 13% 77%, rgba(85,56,29,.23), transparent 47%),
+    radial-gradient(circle at 17% 4.2%, #ae8546 0 .65px, transparent 1.3px),
+    radial-gradient(circle at 81% 6%, #d3a75c 0 .55px, transparent 1.2px),
+    radial-gradient(circle at 58% 2%, #84663e 0 .45px, transparent 1px),
+    radial-gradient(circle at 92% 9.4%, #bc965a 0 .7px,transparent 1.4px),
+    radial-gradient(circle at 61% 95%, #d8a75e 0 .65px,transparent 1.4px),
+    radial-gradient(circle at 15% 93%, #8d6c45 0 .5px,transparent 1.1px),
+    radial-gradient(circle at 79% 98%, #b18c57 0 .7px,transparent 1.5px);
+  background-repeat:no-repeat;
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;

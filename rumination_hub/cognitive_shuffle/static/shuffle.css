@@ -25,7 +25,12 @@
 .onyx-shuffle #shuf-restart { left: 16%; top: 77.6%; width: 33%; height: 5.6%; }
 .onyx-shuffle #shuf-stop { left: 51.2%; top: 77.6%; width: 33%; height: 5.6%; }
 .onyx-shuffle .orbital-stage { position: absolute; inset: 0; pointer-events: none; }
-.onyx-shuffle .ring { position: absolute; border-radius: 50%; border: 0.4cqw solid transparent; border-top-color: #f6d68c; box-sizing: border-box; }
+.onyx-shuffle .ring {
+  position:absolute; border-radius:50%; box-sizing:border-box;
+  background: conic-gradient(from 0deg, transparent 0deg 48deg,#f9df83 61deg,#fff5ce 70deg,#f9ba44 80deg,transparent 107deg 225deg,#a96e21 242deg,#ffe5a1 256deg,transparent 275deg 360deg);
+  mask: radial-gradient(closest-side, transparent 89%, black 92% 97%, transparent 100%);
+  filter: drop-shadow(0 0 1cqw #e5a537);
+}
 .onyx-shuffle .ring-outer { left: 15.5%; top: 23%; width: 46%; height: 28%; animation: shuffle-orbit 18s linear infinite; }
 .onyx-shuffle .ring-inner { left: 39%; top: 23%; width: 45%; height: 28%; animation: shuffle-orbit 13s linear infinite reverse; }
 .onyx-shuffle .paused .ring { animation-play-state: paused; visibility: hidden; }
@@ -45,3 +50,11 @@
 .onyx-shuffle .word-display.live, .onyx-shuffle #shuf-timer.live, .onyx-shuffle #shuf-progress.live { visibility: visible; }
 
 .onyx-shuffle.duration-changed [data-duration][aria-pressed="true"] { outline: 2px solid #f6d68c; outline-offset: -2px; border-radius: 4cqw; }
+
+.onyx-shuffle .shuffle-category-mask {
+  position:absolute; left:2.7%; top:51.2%; width:53.8%; height:6.6%;
+  background:linear-gradient(to right,rgba(49,40,34,.66),rgba(71,54,42,.22) 35%,transparent 70%,rgba(238,207,174,.22)),linear-gradient(180deg,#755a43 0%,#957659 24%,#ae9478 64%,#c8ad91 100%);
+  mask-image:linear-gradient(to right,transparent,black 3%,black 97%,transparent),linear-gradient(to bottom,transparent,black 8%,black 91%,transparent);
+  mask-composite:intersect;
+  pointer-events:none;
+}
