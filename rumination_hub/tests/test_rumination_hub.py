@@ -62,6 +62,8 @@ with TestClient(main.app) as client:
             assert 'javascript' in asset.headers['content-type'] if url.endswith('.js') else 'text/css' in asset.headers['content-type']
     for path in ('/rumination-hub/hypnosis/static/audio_engine.js',
                  '/rumination-hub/cognitive-shuffle/static/audio_engine.js',
+                 '/static/js/aneira_cognitive_shuffle_audio.js',
+                 '/static/aneira_master_tokens.css',
                  '/rumination-hub/hypnosis/api/tracks',
                  '/rumination-hub/cognitive-shuffle/api/session'):
         assert client.get(path).status_code == 200, path

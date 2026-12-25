@@ -90,6 +90,11 @@ def _start_aneira():
                     'dashboard/rumination_hub.js', 'dashboard/rumination_hub.css',
                 }
             ))
+    import shutil
+    for relative in ('static/aneira_master_tokens.css', 'static/js/aneira_cognitive_shuffle_audio.js'):
+        destination = root / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(pathlib.Path(__file__).resolve().parent / relative, destination)
     # Apply only the owner-authorized fixes to embedded source files.
     def _video_edit(relative, before, after):
         target = root / relative
