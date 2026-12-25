@@ -3,34 +3,36 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>ANEIRA — Hypnosis</title>
-<link rel="stylesheet" href="/static/aneira_master_tokens.css" />
-<link rel="stylesheet" href="/rumination-hub/static/hub_themes.css" />
-<link rel="stylesheet" href="/rumination-hub/static/hub_layout.css" />
+<title>ANEIRA — Hypnosis Chamber</title>
+<link rel="stylesheet" href="/rumination-hub/static/onyx_artwork.css" />
 <link rel="stylesheet" href="/rumination-hub/hypnosis/static/hypnosis.css" />
 </head>
 <body>
-<div id="rumination-hub" data-aneira-theme="burgundy">
-<main id="hypnosis-tool">
-<div class="panel">
-<nav class="hyp-navigation" aria-label="Navigation">
-<a class="hub-cta" href="/rumination-hub/">← Back to Hub</a>
-<a class="hub-cta" href="/">Home</a>
-</nav>
-<h1>Hypnosis</h1>
-<p>Choose a standalone session.</p>
-<div id="hyp-track-list" class="track-grid" aria-label="Hypnosis tracks"></div>
-<div class="pulse-ring" id="hyp-pulse" aria-hidden="true"></div>
-<p id="hyp-status" role="status">Loading tracks…</p>
-<p id="hyp-timer">00:00</p>
-<div class="btn-row">
-<button id="hyp-play" class="action-btn" type="button" disabled>Play</button>
-<button id="hyp-stop" class="action-btn secondary" type="button">Stop</button>
-</div>
-</div>
+<main class="onyx-viewport">
+  <div class="onyx-artwork onyx-hypnosis" id="hypnosis-tool">
+    <img class="onyx-image" src="/rumination-hub/static/artwork/hypnosis-chamber-artwork-corrected.jpg" width="709" height="1177" alt="ANEIRA Hypnosis Chamber, guided mental reset sessions and audiovisual portal." />
+    <a class="onyx-hotspot hypnosis-hub" href="/rumination-hub/" aria-label="Rumination Hub"></a>
+    <a class="onyx-hotspot hypnosis-home" href="/" aria-label="Home"></a>
+    <div id="hyp-pulse" aria-hidden="true"></div>
+    <div id="hyp-track-list" role="group" aria-label="Select a guided session">
+      <button type="button" class="onyx-hotspot track-btn hyp-card-one" data-track-id="down_regulation" aria-label="Quiet the Overthinking" aria-pressed="false" disabled></button>
+      <button type="button" class="onyx-hotspot hyp-card-two hyp-coming" aria-label="Break the Thought Loop, coming soon"></button>
+      <button type="button" class="onyx-hotspot track-btn hyp-card-three" data-track-id="trauma_bond_unwinding" aria-label="Release the Trauma Bond" aria-pressed="false" disabled></button>
+      <button type="button" class="onyx-hotspot track-btn hyp-card-four" data-track-id="deep_restorative_focus" aria-label="Emotional Reset" aria-pressed="false" disabled></button>
+      <button type="button" class="onyx-hotspot hyp-card-five hyp-coming" aria-label="Reclaim Your Control, coming soon"></button>
+    </div>
+    <p id="hyp-status" class="onyx-sr-only" role="status">Loading tracks…</p>
+    <p id="hyp-coming-status" role="status" hidden>Coming Soon</p>
+    <span id="hyp-timer" class="onyx-sr-only" role="timer">00:00</span>
+    <span id="hyp-elapsed" class="hyp-live-time"></span>
+    <progress id="hyp-progress" max="1" value="0" aria-label="Playback progress"></progress>
+    <span id="hyp-total" class="hyp-live-time"></span>
+    <button id="hyp-restart" class="onyx-hotspot" type="button" aria-label="Restart" disabled></button>
+    <button id="hyp-play" class="onyx-hotspot" type="button" aria-label="Play" disabled></button>
+    <button id="hyp-pause" class="onyx-hotspot" type="button" aria-label="Pause" disabled></button>
+    <button id="hyp-stop" class="onyx-hotspot" type="button" aria-label="Stop" disabled></button>
+  </div>
 </main>
-</div>
-<script src="/rumination-hub/static/hub_theme.js"></script>
 <script type="module" src="/rumination-hub/hypnosis/static/hypnosis.js"></script>
 </body>
 </html>

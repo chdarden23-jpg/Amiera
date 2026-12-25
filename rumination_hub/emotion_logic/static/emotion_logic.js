@@ -22,6 +22,8 @@ async function loadHistory() {
   const data = await response.json();
   const list = $("el-history");
   list.replaceChildren();
+  const historySection = $("el-history-section");
+  if (historySection) historySection.hidden = data.turns.length === 0;
   for (const turn of data.turns) {
     const item = document.createElement("li");
     const content = document.createElement("p");
@@ -63,6 +65,7 @@ $("el-form").addEventListener("submit", async (event) => {
     $("el-message").value = "";
     $("el-status").textContent = result.context_sufficient ? "Reflection ready." : "A little more context would help.";
     await loadHistory();
+    $("el-reply").scrollIntoView({ block: "nearest" });
   } catch (_) {
     $("el-status").textContent = "Unable to complete the request. Please try again.";
   } finally {

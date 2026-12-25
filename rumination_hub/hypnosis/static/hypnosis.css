@@ -1,10 +1,10 @@
-#hypnosis-tool {
+#rumination-hub #hypnosis-tool {
 max-width: 780px;
 margin: 0 auto;
 padding: 20px 16px 36px;
 }
 
-#hypnosis-tool .panel {
+#rumination-hub #hypnosis-tool .panel {
 background: var(--aneira-surface);
 border: var(--aneira-border);
 border-radius: 20px;
@@ -12,28 +12,28 @@ padding: 20px;
 box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
 }
 
-#hypnosis-tool .hyp-navigation {
+#rumination-hub #hypnosis-tool .hyp-navigation {
 display: flex;
 flex-wrap: wrap;
 gap: 10px;
 margin-bottom: 20px;
 }
 
-#hypnosis-tool h1 {
+#rumination-hub #hypnosis-tool h1 {
 margin: 0 0 6px;
 font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
 font-size: clamp(1.7rem, 4vw, 2.2rem);
 color: var(--aneira-heading-dark);
 }
 
-#hypnosis-tool .track-grid {
+#rumination-hub #hypnosis-tool .track-grid {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
 gap: 10px;
 margin: 14px 0 18px;
 }
 
-#hypnosis-tool .track-btn {
+#rumination-hub #hypnosis-tool .track-btn {
 text-align: left;
 border: var(--aneira-border);
 background: var(--aneira-surface-alt);
@@ -43,12 +43,12 @@ padding: 12px 14px;
 cursor: pointer;
 }
 
-#hypnosis-tool .track-btn.active {
+#rumination-hub #hypnosis-tool .track-btn.active {
 background: var(--aneira-primary);
 color: var(--aneira-pill-text);
 }
 
-#hypnosis-tool .pulse-ring {
+#rumination-hub #hypnosis-tool .pulse-ring {
 width: 120px;
 aspect-ratio: 1;
 margin: 24px auto;
@@ -57,7 +57,7 @@ border-top-color: var(--aneira-ring-b);
 border-radius: 50%;
 }
 
-#hypnosis-tool .pulse-ring.playing {
+#rumination-hub #hypnosis-tool .pulse-ring.playing {
 animation: hypnosis-pulse 3s ease-in-out infinite;
 }
 
@@ -66,15 +66,15 @@ animation: hypnosis-pulse 3s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-#hypnosis-tool .pulse-ring.playing { animation: none; }
+#rumination-hub #hypnosis-tool .pulse-ring.playing { animation: none; }
 }
 
-#hypnosis-tool #hyp-status,
-#hypnosis-tool #hyp-timer {
+#rumination-hub #hypnosis-tool #hyp-status,
+#rumination-hub #hypnosis-tool #hyp-timer {
 text-align: center;
 }
 
-#hypnosis-tool .btn-row {
+#rumination-hub #hypnosis-tool .btn-row {
 display: flex;
 justify-content: center;
 flex-wrap: wrap;
@@ -82,7 +82,7 @@ gap: 10px;
 margin-top: 12px;
 }
 
-#hypnosis-tool .action-btn {
+#rumination-hub #hypnosis-tool .action-btn {
 border: var(--aneira-border);
 border-radius: 999px;
 padding: 10px 18px;
@@ -92,7 +92,29 @@ font-weight: 600;
 cursor: pointer;
 }
 
-#hypnosis-tool .action-btn.secondary {
+#rumination-hub #hypnosis-tool .action-btn.secondary {
 background: var(--aneira-surface-alt);
 color: var(--aneira-text);
 }
+.onyx-hypnosis .hypnosis-hub { left: 32%; top: 0%; width: 46%; height: 7%; }
+.onyx-hypnosis .hypnosis-home { left: 78%; top: 0%; width: 21%; height: 7%; }
+.onyx-hypnosis .hyp-card-one, .onyx-hypnosis .hyp-card-two, .onyx-hypnosis .hyp-card-three, .onyx-hypnosis .hyp-card-four, .onyx-hypnosis .hyp-card-five { top: 65.8%; height: 12.8%; width: 18.4%; }
+.onyx-hypnosis .hyp-card-one { left: 3.2%; }
+.onyx-hypnosis .hyp-card-two { left: 22.2%; }
+.onyx-hypnosis .hyp-card-three { left: 41.3%; }
+.onyx-hypnosis .hyp-card-four { left: 60.2%; }
+.onyx-hypnosis .hyp-card-five { left: 79%; }
+.onyx-hypnosis .track-btn[aria-pressed="true"] { outline: 2px solid #f6d68c; outline-offset: -3px; border-radius: 4cqw; }
+.onyx-hypnosis #hyp-restart { left: 18.8%; top: 84.5%; width: 11.5%; height: 7.4%; }
+.onyx-hypnosis #hyp-play { left: 34.7%; top: 84.1%; width: 14.1%; height: 8%; }
+.onyx-hypnosis #hyp-pause { left: 53.4%; top: 84.5%; width: 11.7%; height: 7.4%; }
+.onyx-hypnosis #hyp-stop { left: 70.1%; top: 84.5%; width: 12.1%; height: 7.4%; }
+.onyx-hypnosis .hyp-live-time { position: absolute; top: 81.4%; height: 2.1%; background: #080808; color: #f6e7bf; text-align: center; font: 2.9cqw Georgia, serif; visibility: hidden; }
+.onyx-hypnosis #hyp-elapsed { left: 12.3%; width: 7.7%; }
+.onyx-hypnosis #hyp-total { left: 81%; width: 7.9%; }
+.onyx-hypnosis #hyp-progress { position: absolute; left: 21.4%; top: 81.1%; width: 57.3%; height: 2.5%; appearance: none; border: 0; border-radius: 100px; background: #080808; visibility: hidden; }
+.onyx-hypnosis #hyp-progress::-webkit-progress-bar { background: #21180e; border: 1px solid #f6d68c; border-radius: 100px; }
+.onyx-hypnosis #hyp-progress::-webkit-progress-value { background: #f6d68c; border-radius: 100px; }
+.onyx-hypnosis #hyp-progress::-moz-progress-bar { background: #f6d68c; border-radius: 100px; }
+.onyx-hypnosis .hyp-live-time.live, .onyx-hypnosis #hyp-progress.live { visibility: visible; }
+.onyx-hypnosis #hyp-coming-status { position: absolute; top: 61.5%; left: 22%; width: 56%; height: 2.7%; margin: 0; text-align: center; font: 3.3cqw Georgia, serif; background: #080808; color: #f6e7bf; }

@@ -9,3 +9,36 @@
 #rumination-hub #emotion-logic-tool .result p { margin-top: 4px; }
 #rumination-hub #emotion-logic-tool #el-history { padding-left: 20px; overflow-wrap: anywhere; }
 #rumination-hub #emotion-logic-tool #el-history li { margin-bottom: 18px; }
+/* Artwork-page only: existing text and history remain inside the writing area. */
+.onyx-emotion .emotion-home { left: 77%; top: 0%; width: 22%; height: 7.4%; }
+.onyx-emotion #el-submit { left: 13.5%; top: 82.1%; width: 73.3%; height: 9.6%; }
+.onyx-emotion .emotion-writing {
+  position: absolute;
+  top: 55.8%;
+  left: 11%;
+  width: 78%;
+  height: 22.3%;
+  overflow: auto;
+  color: #f6e7bf;
+  font: 3.5cqw Georgia, serif;
+  scrollbar-width: thin;
+  box-sizing: border-box;
+}
+.onyx-emotion #el-message {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 24cqw;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  resize: none;
+  font: inherit;
+  line-height: 1.4;
+}
+.onyx-emotion #el-message:focus-visible { outline: 1px solid #f6d68c; }
+.onyx-emotion .emotion-result p:empty, .onyx-emotion #el-status:empty { display: none; }
+.onyx-emotion .emotion-writing h2, .onyx-emotion .emotion-writing h3 { font-size: 1em; }
+.onyx-emotion .emotion-writing ul { padding-left: 1.1em; }
+.onyx-emotion .emotion-writing button { color: #f6e7bf; border: 1px solid #f6d68c; background: #080808; font: inherit; }

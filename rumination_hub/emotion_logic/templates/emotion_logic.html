@@ -2,35 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>ANEIRA — Emotion vs. Logic</title>
-<link rel="stylesheet" href="/rumination-hub/static/hub_themes.css" />
-<link rel="stylesheet" href="/rumination-hub/static/hub_layout.css" />
+<link rel="stylesheet" href="/rumination-hub/static/onyx_artwork.css" />
 <link rel="stylesheet" href="/rumination-hub/emotion-logic/static/emotion_logic.css" />
 </head>
 <body>
-<div id="rumination-hub" data-aneira-theme="burgundy">
-<div id="emotion-logic-tool"><div class="panel">
-<a class="hub-cta" href="/rumination-hub/">← Back to Hub</a>
-<h1>Emotion vs. Logic</h1>
-<p>Reflect on your feelings, what you observed, and what remains uncertain.</p>
-<p>Entries are saved on the server for this browser. You can delete them below.</p>
-<form id="el-form">
-<label for="el-message">What is on your mind?</label>
-<textarea id="el-message" required></textarea>
-<button id="el-submit" type="submit">Reflect</button>
-</form>
-<p id="el-status" role="status"></p>
-<div class="result" aria-live="polite">
-<p id="el-reply"></p>
-<section hidden><h3>Attachment pull</h3><p id="attachment_pull"></p></section>
-<section hidden><h3>Cognitive trap</h3><p id="cognitive_trap"></p></section>
-<section hidden><h3>Objective reality</h3><p id="objective_reality"></p></section>
-<section hidden><h3>Logic anchor</h3><p id="logic_anchor"></p></section>
-</div>
-<h2>History</h2><ul id="el-history"></ul>
-</div></div></div>
-<script src="/rumination-hub/static/hub_theme.js"></script>
+<main class="onyx-viewport">
+  <div class="onyx-artwork onyx-emotion" id="emotion-logic-tool">
+    <img class="onyx-image" src="/rumination-hub/static/artwork/emotion-vs-logic-artwork.jpg" width="709" height="1177" alt="ANEIRA Emotion vs. Logic. What thought do you need a reality check on right now? Give me the thought and any important background information." />
+    <a class="onyx-hotspot emotion-home" href="/" aria-label="Home"></a>
+    <form id="el-form">
+      <div class="emotion-writing">
+        <label class="onyx-sr-only" for="el-message">What thought do you need a reality check on right now? Give the thought and any important background information.</label>
+        <textarea id="el-message" required></textarea>
+        <p id="el-status" role="status"></p>
+        <div class="emotion-result" aria-live="polite">
+          <p id="el-reply"></p>
+          <section hidden><h3>Attachment pull</h3><p id="attachment_pull"></p></section>
+          <section hidden><h3>Cognitive trap</h3><p id="cognitive_trap"></p></section>
+          <section hidden><h3>Objective reality</h3><p id="objective_reality"></p></section>
+          <section hidden><h3>Logic anchor</h3><p id="logic_anchor"></p></section>
+        </div>
+        <section id="el-history-section" hidden>
+          <h2>History</h2>
+          <p>Entries are saved on the server for this browser. You can delete them below.</p>
+          <ul id="el-history"></ul>
+        </section>
+      </div>
+      <button id="el-submit" class="onyx-hotspot" type="submit" aria-label="Reality Check"></button>
+    </form>
+  </div>
+</main>
 <script type="module" src="/rumination-hub/emotion-logic/static/emotion_logic.js"></script>
 </body>
 </html>

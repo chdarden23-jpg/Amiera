@@ -9,6 +9,13 @@ let stepTimer = null, clock = null, generation = 0, deadline = 0, stepMs = 0;
 
 function renderTime() {
   const seconds = Math.max(0, Math.ceil(remaining / 1000));
+  $("shuf-timer").classList.add("live");
+  const progress = $("shuf-progress");
+  if (progress) {
+    progress.max = Number($("shuf-duration").value) * 1000;
+    progress.value = Math.max(0, progress.max - remaining);
+    progress.classList.add("live");
+  }
   $("shuf-timer").textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
@@ -28,6 +35,7 @@ function next() {
   if (!running || paused || index >= words.length) return;
   const entry = words[index++];
   $("shuf-word").textContent = entry.word;
+  $("shuf-word").classList.add("live");
   $("shuf-meta").textContent = `Word ${index} of ${words.length} · ${entry.category}`;
   speech.speakWord(entry.word, { rate: Number($("shuf-rate").value), volume: Number($("shuf-voice-vol").value) });
   stepTimer = setTimeout(next, stepMs);
@@ -95,6 +103,19 @@ async function startAudio(request) {
   if (request !== generation) current.stop();
 }
 
+for (const button of document.querySelectorAll("[data-duration]")) {
+  button.addEventListener("click", () => {
+    if (running) return;
+    $("shuf-duration").value = button.dataset.duration;
+    button.closest(".onyx-shuffle")?.classList.add("duration-changed");
+    for (const option of document.querySelectorAll("[data-duration]")) {
+      option.setAttribute("aria-pressed", String(option === button));
+    }
+    remaining = Number(button.dataset.duration) * 1000;
+    renderTime();
+  });
+}
+
 $("shuf-play").addEventListener("click", async () => {
   if (running && !paused) return;
   if (!paused) return void start();
@@ -149,4 +170,9 @@ for (const id of ["shuf-slope", "shuf-beat-enabled", "shuf-waveform", "shuf-carr
       if (request === generation) stop("Unable to start session. Please try again.");
     }
   });
+}
+
+if ($("shuf-progress")) {
+  remaining = Number($("shuf-duration").value) * 1000;
+  renderTime();
 }

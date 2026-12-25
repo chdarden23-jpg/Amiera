@@ -14,3 +14,34 @@
 #rumination-hub #shuffle-tool .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 #rumination-hub #shuffle-tool .action-btn { border: var(--aneira-border); border-radius: 999px; padding: 10px 18px; background: var(--aneira-primary); color: var(--aneira-pill-text); cursor: pointer; }
 #rumination-hub #shuffle-tool .action-btn.secondary { background: var(--aneira-surface-alt); color: var(--aneira-text); }
+.onyx-shuffle .shuffle-hub { left: 37.9%; top: 0%; width: 37.5%; height: 7.9%; }
+.onyx-shuffle .shuffle-home { left: 75.5%; top: 0%; width: 23.5%; height: 7.9%; }
+.onyx-shuffle .duration-90 { left: 56.5%; top: 52.2%; width: 12.4%; height: 4.8%; }
+.onyx-shuffle .duration-120 { left: 69.1%; top: 52.2%; width: 13.7%; height: 4.8%; }
+.onyx-shuffle .duration-180 { left: 83.6%; top: 52.2%; width: 12.7%; height: 4.8%; }
+.onyx-shuffle #shuf-play { left: 4.5%; top: 70.8%; width: 30%; height: 6.5%; }
+.onyx-shuffle #shuf-pause { left: 35.2%; top: 70.8%; width: 29.5%; height: 6.5%; }
+.onyx-shuffle #shuf-skip { left: 65.3%; top: 70.8%; width: 30%; height: 6.5%; }
+.onyx-shuffle #shuf-restart { left: 16%; top: 77.6%; width: 33%; height: 5.6%; }
+.onyx-shuffle #shuf-stop { left: 51.2%; top: 77.6%; width: 33%; height: 5.6%; }
+.onyx-shuffle .orbital-stage { position: absolute; inset: 0; pointer-events: none; }
+.onyx-shuffle .ring { position: absolute; border-radius: 50%; border: 0.4cqw solid transparent; border-top-color: #f6d68c; box-sizing: border-box; }
+.onyx-shuffle .ring-outer { left: 15.5%; top: 23%; width: 46%; height: 28%; animation: shuffle-orbit 18s linear infinite; }
+.onyx-shuffle .ring-inner { left: 39%; top: 23%; width: 45%; height: 28%; animation: shuffle-orbit 13s linear infinite reverse; }
+.onyx-shuffle .paused .ring { animation-play-state: paused; visibility: hidden; }
+.onyx-shuffle .word-display, .onyx-shuffle #shuf-timer {
+  position: absolute; display: flex; align-items: center; justify-content: center;
+  visibility: hidden; background: #100e0d; color: #fbebbc; font: italic 8cqw Georgia, serif;
+}
+.onyx-shuffle .word-display { left: 27%; top: 32.6%; width: 46%; height: 5.5%; text-transform: uppercase; }
+.onyx-shuffle #shuf-timer { left: 34%; top: 58.7%; width: 32%; height: 3.5%; border-radius: 35%; font-size: 6cqw; }
+.onyx-shuffle #shuf-progress {
+  position: absolute; left: 7.1%; top: 67.1%; width: 85.8%; height: 1.4%;
+  border: 0; border-radius: 100px; overflow: hidden; visibility: hidden; appearance: none;
+}
+.onyx-shuffle #shuf-progress::-webkit-progress-bar { background: #151210; }
+.onyx-shuffle #shuf-progress::-webkit-progress-value { background: #f4c664; border-radius: 100px; }
+.onyx-shuffle #shuf-progress::-moz-progress-bar { background: #f4c664; border-radius: 100px; }
+.onyx-shuffle .word-display.live, .onyx-shuffle #shuf-timer.live, .onyx-shuffle #shuf-progress.live { visibility: visible; }
+
+.onyx-shuffle.duration-changed [data-duration][aria-pressed="true"] { outline: 2px solid #f6d68c; outline-offset: -2px; border-radius: 4cqw; }

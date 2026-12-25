@@ -5,17 +5,34 @@ let audio;
 let selected;
 let timer;
 let request = 0;
+let start = 0;
+let elapsedMs = 0;
+let playing = false;
+let paused = false;
 
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
   return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+function renderProgress(seconds, duration) {
+  $("hyp-timer").textContent = `${formatTime(seconds)} / ${formatTime(duration)}`;
+  $("hyp-elapsed").textContent = formatTime(seconds);
+  $("hyp-total").textContent = formatTime(duration);
+  $("hyp-progress").max = duration;
+  $("hyp-progress").value = seconds;
+  for (const id of ["hyp-elapsed", "hyp-total", "hyp-progress"]) $(id).classList.add("live");
+}
+
 function stopSession(message = "Stopped.") {
   request++;
-  if (audio) audio.stop();
+  if (audio) {
+    audio.stop();
+    if (audio.ctx?.state === "suspended") void audio.ctx.resume().catch(() => {});
+  }
   clearInterval(timer);
   timer = null;
+  playing = paused = false;
   $("hyp-pulse").classList.remove("playing");
   $("hyp-status").textContent = message;
 }
@@ -23,7 +40,9 @@ function stopSession(message = "Stopped.") {
 function selectTrack(track) {
   stopSession(`${track.title} ready. ${track.framing}`);
   selected = track;
-  $("hyp-timer").textContent = `00:00 / ${formatTime(track.duration_sec)}`;
+  elapsedMs = 0;
+  $("hyp-coming-status").hidden = true;
+  renderProgress(0, track.duration_sec);
   document.querySelectorAll(".track-btn").forEach((button) => {
     const active = button.dataset.trackId === track.track_id;
     button.classList.toggle("active", active);
@@ -37,18 +56,15 @@ async function init() {
     if (!response.ok) throw new Error("Unable to load tracks");
     const { tracks } = await response.json();
     audio = new AneiraHypnosisAudio(Object.fromEntries(tracks.map((track) => [track.track_id, track])));
-    for (const track of tracks) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "track-btn";
-      button.dataset.trackId = track.track_id;
-      button.textContent = track.title;
+    for (const button of document.querySelectorAll(".track-btn")) {
+      const track = tracks.find((entry) => entry.track_id === button.dataset.trackId);
+      if (!track) continue;
+      button.disabled = false;
       button.addEventListener("click", () => selectTrack(track));
-      $("hyp-track-list").appendChild(button);
     }
     if (tracks.length) {
       selectTrack(tracks[0]);
-      $("hyp-play").disabled = false;
+      for (const id of ["hyp-play", "hyp-pause", "hyp-restart", "hyp-stop"]) $(id).disabled = false;
     } else {
       $("hyp-status").textContent = "No tracks available.";
     }
@@ -57,26 +73,75 @@ async function init() {
   }
 }
 
-$("hyp-play").addEventListener("click", async () => {
+function startClock(track) {
+  start = performance.now() - elapsedMs;
+  timer = setInterval(() => {
+    elapsedMs = Math.min(track.duration_sec * 1000, performance.now() - start);
+    const elapsed = Math.floor(elapsedMs / 1000);
+    renderProgress(elapsed, track.duration_sec);
+    if (elapsed >= track.duration_sec) stopSession("Session complete.");
+  }, 250);
+}
+
+async function startPlayback() {
   if (!selected || !audio) return;
   stopSession("Starting…");
   const currentRequest = request;
   const track = selected;
+  elapsedMs = 0;
   try {
     const started = await audio.startTrack(track.track_id);
     if (!started || currentRequest !== request) return;
-    const start = performance.now();
     $("hyp-status").textContent = `Playing: ${track.title}`;
+    $("hyp-coming-status").hidden = true;
     $("hyp-pulse").classList.add("playing");
-    $("hyp-timer").textContent = `00:00 / ${formatTime(track.duration_sec)}`;
-    timer = setInterval(() => {
-      const elapsed = Math.min(track.duration_sec, Math.floor((performance.now() - start) / 1000));
-      $("hyp-timer").textContent = `${formatTime(elapsed)} / ${formatTime(track.duration_sec)}`;
-      if (elapsed >= track.duration_sec) stopSession("Session complete.");
-    }, 250);
+    playing = true;
+    renderProgress(0, track.duration_sec);
+    startClock(track);
   } catch (_) {
     if (currentRequest === request) stopSession("Unable to start audio.");
   }
+}
+
+$("hyp-play").addEventListener("click", async () => {
+  if (!audio || playing) return;
+  if (!paused) return void startPlayback();
+  const currentRequest = request;
+  try {
+    await audio.ctx.resume();
+    if (currentRequest !== request) return;
+    paused = false;
+    playing = true;
+    $("hyp-pulse").classList.add("playing");
+    $("hyp-status").textContent = `Playing: ${selected.title}`;
+    startClock(selected);
+  } catch (_) {
+    if (currentRequest === request) stopSession("Unable to resume audio.");
+  }
 });
+$("hyp-pause").addEventListener("click", async () => {
+  if (!audio || !playing) return;
+  const currentRequest = request;
+  elapsedMs = Math.min(selected.duration_sec * 1000, performance.now() - start);
+  clearInterval(timer);
+  timer = null;
+  playing = false;
+  paused = true;
+  try {
+    await audio.ctx.suspend();
+    if (currentRequest !== request) return;
+    $("hyp-pulse").classList.remove("playing");
+    $("hyp-status").textContent = "Paused.";
+    renderProgress(Math.floor(elapsedMs / 1000), selected.duration_sec);
+  } catch (_) {
+    if (currentRequest === request) stopSession("Unable to pause audio.");
+  }
+});
+$("hyp-restart").addEventListener("click", startPlayback);
 $("hyp-stop").addEventListener("click", () => stopSession());
+for (const button of document.querySelectorAll(".hyp-coming")) {
+  button.addEventListener("click", () => {
+    $("hyp-coming-status").hidden = false;
+  });
+}
 init();
