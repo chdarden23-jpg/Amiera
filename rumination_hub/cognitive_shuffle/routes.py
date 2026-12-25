@@ -1,36 +1,48 @@
 from pathlib import Path
+import math
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Query
 from fastapi.responses import HTMLResponse, JSONResponse
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from .word_engine import ALLOWED_DURATIONS_SEC, WORD_BANK, AntiClusteringScheduler, estimate_word_count
+from .engine import CognitiveShuffleConfig, WORD_POOLS, build_anti_cluster_sequence
 
 router = APIRouter(tags=["Cognitive Shuffle"])
-BASE_DIR = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
+templates = Environment(
+    loader=FileSystemLoader(ROOT / "templates"),
+    autoescape=select_autoescape(["html"]),
+)
 
 
 @router.get("/", response_class=HTMLResponse)
 async def shuffle_page() -> HTMLResponse:
-    return HTMLResponse((BASE_DIR / "templates" / "shuffle.html").read_text(encoding="utf-8"))
+    return HTMLResponse(templates.get_template("rumination/cognitive_shuffle_widget.html").render(
+        config=CognitiveShuffleConfig()
+    ))
 
 
 @router.get("/api/session", response_class=JSONResponse)
 async def api_generate_session(
-    duration_sec: int = Query(180),
-    inter_word_gap_sec: float = Query(2.4, ge=1.0, le=6.0),
+    duration_sec: int = Query(CognitiveShuffleConfig.duration_sec, gt=0),
+    inter_word_gap_sec: float = Query(CognitiveShuffleConfig.word_gap_sec, gt=0, allow_inf_nan=False),
     speech_rate: float = Query(0.88, ge=0.65, le=1.25),
-    count: int | None = Query(None, ge=1, le=len(WORD_BANK)),
+    count: int | None = Query(None, ge=1),
+    pool_name: str = Query("everyday_objects"),
+    seed: int = Query(42),
 ) -> JSONResponse:
-    if duration_sec not in ALLOWED_DURATIONS_SEC:
-        raise HTTPException(400, detail=f"duration_sec must be one of {list(ALLOWED_DURATIONS_SEC)}")
-    target = count if count is not None else estimate_word_count(duration_sec, inter_word_gap_sec, speech_rate)
-    words = AntiClusteringScheduler().generate_session(target)
+    if pool_name not in WORD_POOLS:
+        return JSONResponse({"detail": "Unknown word pool"}, status_code=400)
+    if count is None and not math.isfinite(duration_sec / inter_word_gap_sec):
+        return JSONResponse({"detail": "Duration and gap produce an invalid word count"}, status_code=422)
+    target = count if count is not None else math.ceil(duration_sec / inter_word_gap_sec)
+    sequence = build_anti_cluster_sequence(pool_name, target, seed)
+    words = [{"index": i, "word": word, "category": pool_name} for i, word in enumerate(sequence)]
     return JSONResponse({
         "duration_sec": duration_sec,
-        "allowed_durations_sec": list(ALLOWED_DURATIONS_SEC),
         "inter_word_gap_sec": inter_word_gap_sec,
         "speech_rate": speech_rate,
         "word_count": len(words),
-        "bank_size": len(WORD_BANK),
+        "bank_size": len(WORD_POOLS[pool_name]),
         "words": words,
     })
