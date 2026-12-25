@@ -14,6 +14,38 @@
     <a class="onyx-hotspot hypnosis-hub" href="/rumination-hub/" aria-label="Rumination Hub"></a>
     <a class="onyx-hotspot hypnosis-home" href="/" aria-label="Home"></a>
     <div id="hyp-portal-glow" aria-hidden="true"></div>
+    <svg id="hyp-portal-motion" viewBox="0 0 709 1177" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="hyp-portal-interior"><ellipse cx="354" cy="485" rx="180" ry="176"/></clipPath>
+        <clipPath id="hyp-glitter-window"><path d="M 174 311 H 534 V 501 H 174 Z"/></clipPath>
+        <path id="hyp-upward-stream" d="M 356 508 C 369 495 399 487 400 474 C 404 453 365 440 330 435 C 296 426 302 409 328 393 C 351 379 380 371 379 357 C 379 345 358 335 340 337"/>
+        <g id="hyp-glitter-far-pattern">
+          <circle cx="197" cy="327" r="1.8"/><circle cx="233" cy="356" r="2.1"/><circle cx="262" cy="320" r="1.5"/>
+          <circle cx="289" cy="386" r="1.7"/><circle cx="318" cy="367" r="1.6"/><circle cx="340" cy="347" r="1.3"/>
+          <circle cx="383" cy="323" r="1.6"/><circle cx="413" cy="376" r="2.1"/><circle cx="445" cy="351" r="1.5"/>
+          <circle cx="470" cy="394" r="2"/><circle cx="500" cy="338" r="1.5"/><circle cx="518" cy="369" r="1.4"/>
+          <circle cx="211" cy="418" r="1.8"/><circle cx="246" cy="459" r="1.6"/><circle cx="271" cy="438" r="1.7"/>
+          <circle cx="305" cy="484" r="1.4"/><circle cx="338" cy="461" r="1.8"/><circle cx="361" cy="407" r="1.4"/>
+          <circle cx="391" cy="492" r="1.8"/><circle cx="429" cy="446" r="1.5"/><circle cx="456" cy="483" r="2"/>
+          <circle cx="483" cy="429" r="1.4"/><circle cx="510" cy="467" r="1.6"/>
+        </g>
+        <g id="hyp-glitter-near-pattern">
+          <circle cx="217" cy="344" r="2.6"/><circle cx="276" cy="363" r="2.7"/><circle cx="329" cy="323" r="2.5"/>
+          <circle cx="366" cy="381" r="2.5"/><circle cx="420" cy="331" r="2.9"/><circle cx="465" cy="359" r="2.5"/>
+          <circle cx="493" cy="405" r="2.6"/><circle cx="231" cy="459" r="2.5"/><circle cx="297" cy="424" r="2.8"/>
+          <circle cx="352" cy="472" r="2.8"/><circle cx="407" cy="434" r="2.5"/><circle cx="464" cy="489" r="2.5"/>
+        </g>
+      </defs>
+      <g clip-path="url(#hyp-portal-interior)">
+        <g clip-path="url(#hyp-glitter-window)">
+          <g class="hyp-glitter-far"><use href="#hyp-glitter-far-pattern"/><use href="#hyp-glitter-far-pattern" y="-190"/></g>
+          <g class="hyp-glitter-near"><use href="#hyp-glitter-near-pattern"/><use href="#hyp-glitter-near-pattern" y="-190"/></g>
+        </g>
+        <use class="hyp-stream-shade" href="#hyp-upward-stream"/>
+        <use class="hyp-stream-glow" href="#hyp-upward-stream"/>
+        <use class="hyp-stream-light" href="#hyp-upward-stream"/>
+      </g>
+    </svg>
     <div id="hyp-pulse" aria-hidden="true"></div>
     <audio id="hyp-narration" preload="auto" hidden></audio>
     <div id="hyp-track-list" role="group" aria-label="Select a guided session">

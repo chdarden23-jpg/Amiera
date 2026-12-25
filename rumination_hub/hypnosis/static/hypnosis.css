@@ -122,10 +122,11 @@ color: var(--aneira-text);
 .onyx-hypnosis #hyp-pulse {
   position:absolute;left:21%;top:24.6%;width:58%;height:34.3%;
   border-radius:50%;pointer-events:none;visibility:hidden;
-  background:conic-gradient(from 0deg, transparent 0deg 20deg,#ffe3a1 46deg,#fff7bc 62deg,#efb64c 92deg,transparent 127deg 200deg,#e8a636 229deg,#fff1b5 245deg,transparent 273deg 360deg);
+  background:conic-gradient(from 0deg,transparent 0deg 14deg,#bf731a 25deg,#fff0aa 48deg,#f9bf4f 58deg,transparent 78deg 178deg,#b96819 191deg,#fff2ac 214deg,#f9bf4f 225deg,transparent 246deg 360deg);
   mask:radial-gradient(closest-side,transparent 91%,black 93% 97%,transparent 100%);
+  -webkit-mask:radial-gradient(closest-side,transparent 91%,black 93% 97%,transparent 100%);
   filter:drop-shadow(0 0 1cqw #edb54b);
-  animation:onyx-portal-motion 12s linear infinite;
+  animation:onyx-portal-motion 8.5s linear infinite;
   animation-play-state:paused;
 }
 .onyx-hypnosis #hyp-pulse.playing {visibility:visible;animation-play-state:running;}
@@ -162,3 +163,53 @@ color: var(--aneira-text);
 .onyx-hypnosis #hyp-portal-glow.playing {visibility:visible;animation-play-state:running;}
 @keyframes onyx-portal-breathe {from {opacity:.28;transform:scale(.9);} to {opacity:.8;transform:scale(1.07);}}
 @media(prefers-reduced-motion:reduce){.onyx-hypnosis #hyp-pulse,.onyx-hypnosis #hyp-portal-glow{animation-duration:20s;}}
+
+/* Dynamic portal layers follow the existing artwork; the original raster is untouched. */
+.onyx-hypnosis #hyp-portal-motion {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;
+}
+.onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion {visibility:visible;}
+.onyx-hypnosis #hyp-portal-motion .hyp-glitter-far,
+.onyx-hypnosis #hyp-portal-motion .hyp-glitter-near {
+  animation:onyx-hyp-glitter-down 9s linear infinite;
+  animation-play-state:paused;fill:#fff6d1;
+}
+.onyx-hypnosis #hyp-portal-motion .hyp-glitter-far {
+  opacity:.86;filter:drop-shadow(0 0 2px #ffe6a5);
+}
+.onyx-hypnosis #hyp-portal-motion .hyp-glitter-near {
+  opacity:.98;filter:drop-shadow(0 0 4px #ffe5a1);
+  animation-duration:6.5s;animation-delay:-2.4s;
+}
+@keyframes onyx-hyp-glitter-down {from {transform:translateY(0);}to {transform:translateY(190px);}}
+.onyx-hypnosis #hyp-portal-motion .hyp-stream-shade,
+.onyx-hypnosis #hyp-portal-motion .hyp-stream-glow,
+.onyx-hypnosis #hyp-portal-motion .hyp-stream-light {
+  fill:none;stroke-linecap:round;stroke-dasharray:34 22;
+  animation:onyx-hyp-stream-up 2.8s linear infinite;
+  animation-play-state:paused;
+}
+.onyx-hypnosis #hyp-portal-motion .hyp-stream-shade {
+  stroke:#a95d12;stroke-width:9;opacity:.48;filter:blur(2.2px);
+}
+.onyx-hypnosis #hyp-portal-motion .hyp-stream-glow {
+  stroke:#c17c1c;stroke-width:4.8;filter:drop-shadow(0 0 3px #e49f31);
+}
+.onyx-hypnosis #hyp-portal-motion .hyp-stream-light {
+  stroke:#edb453;stroke-width:1.4;opacity:.93;
+}
+@keyframes onyx-hyp-stream-up {from {stroke-dashoffset:0;}to {stroke-dashoffset:-56px;}}
+.onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion .hyp-glitter-far,
+.onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion .hyp-glitter-near,
+.onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion .hyp-stream-shade,
+.onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion .hyp-stream-glow,
+.onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion .hyp-stream-light {
+  animation-play-state:running;
+}
+@media(prefers-reduced-motion:reduce){
+  .onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion .hyp-glitter-far,
+  .onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion .hyp-glitter-near,
+  .onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion .hyp-stream-shade,
+  .onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion .hyp-stream-glow,
+  .onyx-hypnosis #hyp-portal-glow.playing + #hyp-portal-motion .hyp-stream-light {animation-duration:18s;}
+}
