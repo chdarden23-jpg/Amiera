@@ -10,7 +10,7 @@ from aneira_luxury_presentation import load_global_theme
 
 SOURCE = Path(__file__).with_name("public_entry")
 ASSET_DIGESTS = {
-    "homepage-approved.jpg": "01a73165c838af2b1d6fea110f54322d0cda4bfa8a52f606bf2cf94245f15ced",
+    "homepage-approved.jpg": "7c1444ce0c55ba3f80ae82eacc28cbebdc2df79fbfea781d53b471e207e567e5",
     "member-signin-approved.jpg": "6708dd456512863dab9d17090273c434a3295b7921687ba0b3aba1d531122529",
 }
 # Only one login artwork has been provided by the owner. No other color
@@ -29,7 +29,7 @@ def _once(text, before, after, label):
 def install_public_entry(root):
     destination = Path(root) / "static" / "approved-public"
     destination.mkdir(parents=True, exist_ok=True)
-    for name in (*ASSET_DIGESTS, "home.html", "signin.html", "signin.js", "entry.css"):
+    for name in (*ASSET_DIGESTS, "home.html", "signin.html", "signin.js", "entry.css", "home.js", "breathing.html", "breathing-shell.css"):
         source = SOURCE / name
         if name in ASSET_DIGESTS and sha256(source.read_bytes()).hexdigest() != ASSET_DIGESTS[name]:
             raise RuntimeError("Approved artwork digest changed: " + name)

@@ -4,26 +4,27 @@ body.entry-public,body.entry-login {min-height:100vh;min-height:100dvh;display:f
 body.entry-public {background:#080808}
 body.entry-login {background:#3c112c}
 .entry-artwork {position:relative;flex:0 0 auto;width:100%;margin:auto;container-type:inline-size}
-.public-home {
-  width:min(100%,calc(100vh * 709 / 1300));
-  width:min(100%,calc(100dvh * 709 / 1300));
-  max-width:709px;
-  aspect-ratio:709 / 1300;
-}
+.public-home {width:100%;max-width:709px;aspect-ratio:512 / 1536;margin:0 auto}
+body.entry-public {overflow-y:auto}
 .member-signin {max-width:925px}
 .entry-image {width:100%;height:auto;display:block}
 .entry-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .entry-hotspot {position:absolute;z-index:3;display:block;box-sizing:border-box;appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;background:transparent;color:transparent;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .entry-hotspot:focus-visible,.entry-field:focus-visible {outline:2px solid #fff2be;outline-offset:2px;border-radius:12px}
 .entry-hotspot:disabled {cursor:wait}
-.public-signin {left:67.4189%;top:2.3846%;width:30.3244%;height:5.7692%;border-radius:4cqw}
-.public-bubble {left:3.9492%;top:50.3846%;width:92.2426%;height:21.3846%;border-radius:4cqw}
-.public-monthly {left:6.9111%;top:79.6923%;width:40.6206%;height:5.0769%;border-radius:3cqw}
-.public-annual {left:53.3145%;top:79.6923%;width:40.4795%;height:5.0769%;border-radius:3cqw}
-.public-org {left:3.5261%;top:86.0000%;width:92.9478%;height:5.3846%;border-radius:4cqw}
-.public-privacy {left:15.9379%;top:91.7692%;width:21.5797%;height:4.5385%;border-radius:3cqw}
-.public-terms {left:41.1848%;top:91.7692%;width:24.1185%;height:4.5385%;border-radius:3cqw}
-.public-contact {left:69.5346%;top:91.7692%;width:14.9506%;height:4.5385%;border-radius:3cqw}
+.public-signin {left:70.312500%;top:0.781250%;width:27.734375%;height:2.278646%;border-radius:4cqw}
+.public-monthly {left:7.421875%;top:17.187500%;width:42.382812%;height:4.036458%;border-radius:4cqw}
+.public-annual {left:50.585938%;top:17.187500%;width:41.992188%;height:4.036458%;border-radius:4cqw}
+.public-org {left:7.421875%;top:21.614583%;width:85.156250%;height:2.864583%;border-radius:4cqw}
+.public-bubble {left:74.609375%;top:59.309896%;width:20.703125%;height:2.408854%;border-radius:4cqw}
+.public-org-bottom {left:2.734375%;top:89.322917%;width:94.726562%;height:7.356771%;border-radius:4cqw}
+.public-privacy {left:20.898438%;top:97.460938%;width:19.140625%;height:1.888021%;border-radius:4cqw}
+.public-terms {left:41.992188%;top:97.460938%;width:23.242188%;height:1.888021%;border-radius:4cqw}
+.public-contact {left:67.382812%;top:97.460938%;width:12.695312%;height:1.888021%;border-radius:4cqw}
+.entry-demo-dialog {box-sizing:border-box;width:min(100%,540px);max-height:96dvh;margin:auto;padding:8px;border:1px solid #c5a059;background:#080808;color:#ffe6ae;border-radius:16px;overflow:auto}
+.entry-demo-dialog::backdrop {background:rgba(8,8,8,.88)}
+.entry-demo-close {display:block;margin:0 0 4px auto;width:44px;height:44px;border:1px solid #c5a059;border-radius:50%;background:#080808;color:#ffe6ae;font-size:25px;cursor:pointer}
+#public-bubble-frame iframe {display:block;border:0;width:100%;height:min(660px,78dvh);background:#080808}
 .member-signin form {position:absolute;inset:0;pointer-events:none;margin:0}
 .member-signin form input,.member-signin form button {pointer-events:auto}
 /* Printed placeholders appear in the original until the editable field is in use.
