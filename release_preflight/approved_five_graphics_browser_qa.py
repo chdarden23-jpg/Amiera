@@ -6,7 +6,7 @@ inspect the outgoing payload without contacting production or Gemini.
 from pathlib import Path
 import base64, json, os
 from io import BytesIO
-from PIL import Image
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 from aneira_affirmation_machine import OPTIONS
 ROOT=Path(__file__).resolve().parents[1]
@@ -31,7 +31,7 @@ window.fetch=async (url,options={})=>{
  if(url.endsWith('/affirmation-unified/catalog'))return respond(__CATALOG__);
  if(url.endsWith('/affirmation-unified')&&options.method==='POST'){
    window.__qa.calls.push(JSON.parse(options.body));
-   await new Promise(resolve=>setTimeout(resolve,500));
+   await new Promise(resolve=>setTimeout(resolve,1600));
    return respond({id:'qa-only-'+window.__qa.calls.length,cards:deck});
  }
  if(url.endsWith('/affirmation-vault'))return respond({cards:[]});
@@ -92,6 +92,14 @@ with sync_playwright() as p:
         assert page.locator(".am-v2-tools-open,.am-v2-crest").count()==0
         assert not page.locator("#am-tools").evaluate("(el)=>el.open")
         page.wait_for_function("Boolean(window.AneiraAffirmationMachine?.catalog())")
+        # The first frame and geometry remain visible and pixel-identical
+        # outside the explicitly changing inner chamber and existing CTA.
+        board=page.locator(".am-v2-board")
+        frame=lambda: board.evaluate("""el=>{const img=getComputedStyle(el,'::before').backgroundImage;window.__firstMachineImage??=img;return {rect:el.getBoundingClientRect().toJSON(),sameImage:img===window.__firstMachineImage}}""")
+        first_frame=frame()
+        if label=="iphone-390":
+            page.locator(".am-v2-next").click()
+            assert page.locator("#am-v2").get_attribute("data-state")=="1"
         expected={}
         texts=("F"*350,"My current priority is meaningful practice.","I want to hear my own words.")
         text_fields=("feeling_text","need_text","desired_text")
@@ -100,8 +108,14 @@ with sync_playwright() as p:
             panel=page.locator(f'[data-am-v2-question="{i}"]')
             verify_exits(page, "#am-v2 > .am-v2-nav", top)
             assert panel.is_visible(),(label,i)
+            assert frame()==first_frame,(label,i,"frame changed")
             options=panel.locator("button[data-am-v2-value]")
             assert options.evaluate_all("opts=>opts.map(o=>o.dataset.amV2Value)")==list(values)
+            assert options.evaluate_all("""opts=>opts.every(o=>{
+                const range=document.createRange();range.selectNodeContents(o);
+                const t=range.getBoundingClientRect(),r=o.getBoundingClientRect(),s=getComputedStyle(o);
+                return t.width<=r.width-parseFloat(s.borderLeftWidth)-parseFloat(s.borderRightWidth)-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)+1;
+            })"""),(label,i,"label overflow")
             assert options.evaluate_all("opts=>opts.every(o=>o.getAttribute('aria-pressed')==='false')")
             if label=="iphone-390":
                 for option in options.all():
@@ -129,11 +143,25 @@ with sync_playwright() as p:
             if label in ("iphone-390","iphone-393"):page.screenshot(path=str(out/f"{w}-{markers[i-1]}.png"))
             page.locator(".am-v2-next").click()
         page.wait_for_selector('#am-v2[data-state="4"]',timeout=5000)
+        assert frame()==first_frame,(label,"processing frame changed")
+        assert page.locator(".am-v2-progress").is_visible()
         verify_exits(page, "#am-v2 > .am-v2-nav", top)
         if label in ("iphone-390","iphone-393"):page.screenshot(path=str(out/f"{w}-processing.png"))
         page.wait_for_selector('#am-v2[data-state="5"]',timeout=10000)
+        assert frame()==first_frame,(label,"result frame changed")
         verify_exits(page, "#am-v2 > .am-v2-nav", top)
         if label in ("iphone-390","iphone-393"):page.screenshot(path=str(out/f"{w}-results.png"))
+        if label in ("iphone-390","iphone-393"):
+            reference=Image.open(out/f"{w}-emotional-state.png").convert("RGB")
+            r=first_frame["rect"]
+            # These regions exclude only the dynamic center, existing CTA and status.
+            upper=max(0,int(r["y"]+r["height"]*.35)-2)
+            lower=min(h,int(r["y"]+r["height"]*.73)+2)
+            edge=int(w*.12)
+            for name in ("goal-alignment","custom-intention","processing","results"):
+                actual=Image.open(out/f"{w}-{name}.png").convert("RGB")
+                for region in ((0,0,w,upper),(0,lower,w,h),(0,upper,edge,lower),(w-edge,upper,w,lower)):
+                    assert ImageChops.difference(reference.crop(region),actual.crop(region)).getbbox() is None,(label,name,region)
         qa=page.evaluate("""() => ({
           state:document.querySelector('#am-v2').dataset.state,
           scroll:document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1,

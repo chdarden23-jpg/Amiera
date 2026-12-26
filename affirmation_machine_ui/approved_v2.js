@@ -15,11 +15,9 @@
  let stage=1,busy=false,cards=[],focusBack=null;
  const machine=()=>window.AneiraAffirmationMachine;
  const report=s=>{status.textContent=s||""};
- const pct=(n,dim)=>(100*n/dim).toFixed(5)+"%";
- const rect=(el,x,y,w,h)=>{el.style.left=pct(x,709);el.style.top=pct(y,1536);el.style.width=pct(w,709);el.style.height=pct(h,1536)};
- function hit(cls,label,geometry,parent,fn){
+ function hit(cls,label,parent,fn){
    const b=document.createElement("button");b.type="button";b.className=cls;b.setAttribute("aria-label",label);
-   rect(b,...geometry);if(fn)b.addEventListener("click",fn);parent.appendChild(b);return b;
+   if(fn)b.addEventListener("click",fn);parent.appendChild(b);return b;
  }
  const engineReady=()=>Boolean(machine()&&machine().catalog()&&typeof machine().generate==="function");
  // The mounted questionnaire is the sole source of inputs for the native
@@ -96,39 +94,48 @@
  function paintActions(){
    actions.replaceChildren();
    const list=[
-     ["Save Set",[117,908,96,99],async()=>{if(!cards.length)return;try{await machine().saveDeck();report("Set saved to your Vault.")}catch(e){report(e.message||"Save failed")}}],
-     ["Regenerate",[239,908,105,99],()=>void generate()],
-     ["Share",[375,908,96,99],async()=>{
+     ["Save Set",async()=>{if(!cards.length)return;try{await machine().saveDeck();report("Set saved to your Vault.")}catch(e){report(e.message||"Save failed")}}],
+     ["Regenerate",()=>void generate()],
+     ["Share",async()=>{
        const text=cards.map(x=>x.text).join("\n\n");
        try{if(navigator.share)await navigator.share({title:"My ANEIRA Affirmations",text});
          else if(navigator.clipboard)await navigator.clipboard.writeText(text);
          else throw Error("Sharing unavailable");
        }catch(e){if(e.name!=="AbortError")report(e.message||"Sharing unavailable")}
      }],
-     ["Add to Favorites",[498,908,105,99],()=>void favoriteSet()]
+     ["Add to Favorites",()=>void favoriteSet()]
    ];
-   for(const [label,position,fn] of list)hit("am-v2-action",label,position,actions,fn);
+   for(const [label,fn] of list){const b=hit("am-v2-action",label,actions,fn);b.textContent=label;}
  }
+ function fitCards(){
+   if(stage!==5)return;
+   for(const card of deck.querySelectorAll(".am-v2-card")){
+     const text=card.textContent;card.style.fontSize=text.length>180?"3.5cqw":text.length>115?"4cqw":"4.5cqw";
+     const initial=parseFloat(getComputedStyle(card).fontSize);
+     for(let size=initial;card.scrollHeight>card.clientHeight+1&&size>initial*.65;size-=.35){
+       card.style.fontSize=Math.max(initial*.65,size-.35)+"px";
+     }
+   }
+ }
+ if("ResizeObserver" in window)new ResizeObserver(fitCards).observe(board);
  function drawCards(items){
    cards=items;deck.replaceChildren();
    for(let i=0;i<3;i++){
      const item=items[i];
-     const b=hit("am-v2-card",item.text,[108,638+i*89,489,79],deck,()=>openTools(i));
+     const b=hit("am-v2-card",item.text,deck,()=>openTools(i));
      const line=document.createElement("span");line.textContent=item.text;b.appendChild(line);
-     if(item.text.length>180)b.style.fontSize="clamp(9px,2.25cqw,17px)";
-     else if(item.text.length>115)b.style.fontSize="clamp(10px,2.85cqw,21px)";
+     if(item.text.length>180)b.style.fontSize="3.5cqw";
+     else if(item.text.length>115)b.style.fontSize="4cqw";
    }
  }
  function show(n,focus=true){
    stage=n;root.dataset.state=String(n);
-   if(n<4){board.classList.remove("am-v2-transition");void board.offsetWidth;board.classList.add("am-v2-transition")}else board.classList.remove("am-v2-transition");
-   next.hidden=n===4;back.hidden=n===1||n===4||n===5;error.hidden=true;results.hidden=n!==5;
+   next.hidden=false;next.disabled=n===4;back.hidden=n===1||n===4||n===5;error.hidden=true;results.hidden=n!==5;
    root.setAttribute("aria-label","ANEIRA Intelligent Affirmations: "+names[n-1]);
    questions.forEach(({panel},i)=>{panel.hidden=n!==i+1;});
-   if(n===5)paintActions();
-   rect(next,...(n===1?[117,1039,475,69]:n===2?[202,1055,414,61]:n===3?[205,1055,390,65]:[120,1054,471,68]));
-   rect(back,...(n===2?[98,1055,85,66]:n===3?[116,1055,78,65]:[0,0,0,0]));
-   next.setAttribute("aria-label",n===1?"Next: What do you need right now?":n===2?"Next: What do you want to feel?":n===3?"Generate Affirmations":"Create Another Set");
+   if(n===5){paintActions();fitCards();}
+   const caption=["Next: Align Your Goal","Next: Make It Yours","Generate Affirmations","Creating Your Affirmations","Create Another Set"][n-1];
+   next.textContent=caption;next.setAttribute("aria-label",caption);
    if(focus){board.tabIndex=-1;board.focus({preventScroll:true})}
  }
  async function generate(){
@@ -146,11 +153,11 @@
      show(4,false);error.hidden=false;
      error.querySelector(".am-v2-error-text").textContent=e.message||"Generation failed; selections retained.";
      error.querySelector(".am-v2-retry").focus({preventScroll:true});
-   }finally{busy=false;next.disabled=false}
+   }finally{busy=false;next.disabled=stage===4}
  }
  next.addEventListener("click",()=>{
    if(busy)return;
-   if(stage===1)show(2);else if(stage===2)show(3);else if(stage===3)void generate();else if(stage===5)show(1);
+   if(stage<3){const {choices,custom}=questions[stage-1];if(!choices.size&&!custom.value.trim()){report("Select an answer or write your own response.");return;}report("");show(stage+1);}else if(stage===3)void generate();else if(stage===5)show(1);
  });
  back.addEventListener("click",()=>{if(!busy&&stage===2)show(1);else if(!busy&&stage===3)show(2)});
  root.querySelector(".am-v2-retry").addEventListener("click",()=>void generate());
