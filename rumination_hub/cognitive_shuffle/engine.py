@@ -26,8 +26,8 @@ class CognitiveShuffleConfig:
     bed_gain: float = 0.14
     word_gap_sec: float = 2.4
     duration_sec: int = 900
-    stereo_beat_enabled: bool = False
-    beat_waveform: str = "sine"        # "sine" | "triangle"
+    stereo_beat_enabled: bool = True
+    beat_waveform: str = "triangle"        # "sine" | "triangle"
     carrier_hz: float = 196.0
     beat_offset_hz: float = 3.5
     beat_gain: float = 0.08

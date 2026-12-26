@@ -1,6 +1,13 @@
 import { AneiraCognitiveShuffleAudio } from "/static/js/aneira_cognitive_shuffle_audio.js";
+import { CognitiveShuffleAudio } from "./audio_engine.js";
 
-let audio = null;
+let audio = null, droneAudio = null;
+function stopAcoustics() {
+  if (droneAudio) droneAudio.stopBed();
+  droneAudio = null;
+  if (audio) audio.stop();
+  audio = null;
+}
 const $ = (id) => document.getElementById(id);
 // Recorded voice playback is isolated from the unchanged acoustic engine.
 // Decode the approved recordings once into separate immutable word buffers,
@@ -73,8 +80,7 @@ function stop(message) {
   generation++;
   clearTimeout(stepTimer);
   clearInterval(clock);
-  if (audio) audio.stop();
-  audio = null;
+  stopAcoustics();
   stopWordVoice();
   running = paused = false;
   $("shuf-stage").classList.add("paused");
@@ -143,7 +149,13 @@ async function startAudio(request) {
   });
   audio = current;
   await current.start();
-  if (request !== generation) current.stop();
+  if (request !== generation) { current.stop(); return; }
+  // Owner-approved combination: reuse the archived dual-triangle drone with
+  // its original default volume and the same active audio context.
+  const drone = new CognitiveShuffleAudio();
+  drone.ctx = current.ctx;
+  droneAudio = drone;
+  drone.startBed("triangle_drone");
 }
 
 for (const button of document.querySelectorAll("[data-duration]")) {
@@ -184,8 +196,7 @@ $("shuf-pause").addEventListener("click", () => {
   clearTimeout(stepTimer);
   clearInterval(clock);
   generation++;
-  if (audio) audio.stop();
-  audio = null;
+  stopAcoustics();
   stopWordVoice();
   $("shuf-stage").classList.add("paused");
   $("shuf-status").textContent = "Paused.";
@@ -208,7 +219,7 @@ for (const id of ["shuf-slope", "shuf-beat-enabled", "shuf-waveform", "shuf-carr
   $(id).addEventListener("change", async () => {
     if (!running || paused) return;
     const request = ++generation;
-    if (audio) audio.stop();
+    stopAcoustics();
     try {
       await startAudio(request);
     } catch (_) {
