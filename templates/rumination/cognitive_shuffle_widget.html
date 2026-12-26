@@ -43,6 +43,23 @@
     <button type="button" id="shuf-stop" class="onyx-hotspot" aria-label="Stop"></button>
   </div>
 </main>
+<dialog id="shuf-intro" class="shuffle-intro" aria-labelledby="shuf-intro-title">
+  <section id="shuf-intro-instructions">
+    <h2 id="shuf-intro-title">Cognitive Shuffle</h2>
+    <p>Interrupt rumination by gently shifting your attention from repeated thoughts to unrelated mental images.</p>
+    <ol>
+      <li>Look at or listen to each word.</li>
+      <li>Picture that object in your mind. Let the previous image go when the next word appears.</li>
+      <li>Keep the images separate. Don't try to connect them or create a story.</li>
+    </ol>
+    <p>You will hear layered triangle-wave tones, a stereo tone pair and pink noise beneath alternating spoken words. Wear both earphones for the stereo experience and use a comfortable listening volume.</p>
+    <button type="button" id="shuf-intro-ok">OK</button>
+  </section>
+  <section id="shuf-intro-countdown" hidden>
+    <h2>Get ready</h2>
+    <div id="shuf-countdown-number" role="status" aria-live="polite" aria-atomic="true">3</div>
+  </section>
+</dialog>
 <script type="module" src="/rumination-hub/cognitive-shuffle/static/shuffle.js"></script>
 </body>
 </html>

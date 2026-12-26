@@ -113,7 +113,7 @@ function preloadSession(duration) {
     .then(data => {if (!data.words?.length) throw new Error("No words available"); sessions.set(duration,data.words);});
 }
 
-async function start() {
+async function start(preparedContext = null) {
   stop("Loading word sequence…");
   const request=generation;
   const duration=Number($("shuf-duration").value);
@@ -121,7 +121,7 @@ async function start() {
   try {
     const loadingVoice=prepareVoices();
     const startingVoice=voiceContext?.resume();
-    const startingAudio=startAudio(request);
+    const startingAudio=startAudio(request, preparedContext);
     const loadingSession=sessions.has(duration)?Promise.resolve():preloadSession(duration);
     if(!voiceClips||!sessions.has(duration)){
       $("shuf-word").textContent="Loading…";
@@ -137,7 +137,7 @@ async function start() {
   } catch (_) { if (request===generation) stop("Unable to start session. Please try again."); }
 }
 
-async function startAudio(request) {
+async function startAudio(request, preparedContext = null) {
   const current = new AneiraCognitiveShuffleAudio({
     slope: $("shuf-slope").value,
     bedGain: Number($("shuf-bed-vol").value),
@@ -147,6 +147,7 @@ async function startAudio(request) {
     beatOffsetHz: Number($("shuf-offset").value),
     beatGain: Number($("shuf-beat-vol").value),
   });
+  if (preparedContext) current.ctx = preparedContext;
   audio = current;
   await current.start();
   if (request !== generation) { current.stop(); return; }
@@ -171,9 +172,69 @@ for (const button of document.querySelectorAll("[data-duration]")) {
   });
 }
 
+// Explain the tool before a new session. Audio contexts can be unlocked by
+// the OK gesture, but no source starts until the visual countdown completes.
+const intro = $("shuf-intro"), introOK = $("shuf-intro-ok");
+const instructions = $("shuf-intro-instructions"), countdown = $("shuf-intro-countdown");
+const countdownNumber = $("shuf-countdown-number");
+let introTimer = null, introContext = null, introToken = 0;
+function resetIntro() {
+  clearTimeout(introTimer); introTimer = null; introToken++;
+  if (introContext) { void introContext.close().catch(()=>{}); introContext = null; }
+  instructions.hidden = false; countdown.hidden = true;
+  introOK.disabled = false; countdownNumber.textContent = "3";
+}
+function openIntro() {
+  if (intro.open) return;
+  resetIntro();
+  intro.showModal();
+  introOK.focus();
+}
+intro.addEventListener("close", resetIntro);
+intro.addEventListener("click", event => {
+  if (event.target === intro) {
+    const rect = intro.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) intro.close();
+  }
+});
+introOK.addEventListener("click", async () => {
+  if (introOK.disabled) return;
+  introOK.disabled = true;
+  const token = ++introToken;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    introContext = new AudioCtx();
+    const acousticReady = introContext.resume();
+    const loading = prepareVoices();
+    const voiceReady = voiceContext.resume();
+    const duration = Number($("shuf-duration").value);
+    await Promise.all([acousticReady, loading, voiceReady, sessions.has(duration) ? Promise.resolve() : preloadSession(duration)]);
+    if (!intro.open || token !== introToken) return;
+    instructions.hidden = true; countdown.hidden = false; countdownNumber.textContent = "3";
+    let number = 3;
+    function tick() {
+      if (!intro.open || token !== introToken) return;
+      if (--number > 0) {
+        countdownNumber.textContent = String(number);
+        introTimer = setTimeout(tick, 1000);
+      } else {
+        const prepared = introContext; introContext = null;
+        intro.close();
+        void start(prepared);
+      }
+    }
+    introTimer = setTimeout(tick, 1000);
+  } catch (_) {
+    if (token === introToken) {
+      intro.close();
+      stop("Unable to start session. Please try again.");
+    }
+  }
+});
+
 $("shuf-play").addEventListener("click", async () => {
   if (running && !paused) return;
-  if (!paused) return void start();
+  if (!paused) { openIntro(); return; }
   const request = ++generation;
   try {
     const startingVoice=voiceContext.resume();
@@ -207,7 +268,7 @@ $("shuf-skip").addEventListener("click", () => {
   clearTimeout(stepTimer);
   next();
 });
-$("shuf-restart").addEventListener("click", start);
+$("shuf-restart").addEventListener("click", () => { if (running) void start(); else openIntro(); });
 $("shuf-stop").addEventListener("click", () => stop("Stopped."));
 $("shuf-bed-vol").addEventListener("input", (event) => {
   if (audio) audio.setBedGain(Number(event.target.value));
