@@ -34,14 +34,14 @@ facts, claim a completed outcome, or perform writes. Return a single JSON object
 For a question response: {"status":"questions","questions":[{"id":"q1","text":"..."}]}.
 For a proposal: {"status":"proposal","goal_title":"...","success_criteria":"...",
 "target_date":null,"milestones":[{"id":"m1","title":"...","due_date":null,
-"depends_on":[],"weight":1,"completion_criteria":"...","actions":[{"id":"a1","title":"...","depends_on":[],"estimated_minutes":null,"variants":[]}]}],
+"depends_on":[],"weight":1,"completion_criteria":"...","actions":[{"id":"a1","title":"...","depends_on":[],"estimated_minutes":null,"scheduled_date":null,"variants":[]}]}],
 "measurements":[{"name":"...","kind":"increase","baseline":null,"target":null,
-"unit":"..."}],"existing_routine_ids":[],"new_routines":[{"name":"...","steps":["..."]}],
+"unit":"..."}],"existing_routine_ids":[],"new_routines":[{"name":"...","steps":["..."],"recurrence_rule":"DAILY","start_date":null}],
 "constraints":["..."],"tips":["..."],"resources":["..."],"barriers":["..."],"contingencies":["..."],
 "strategy":"..."}. Use ISO dates or null. Measurement kinds: increase, decrease,
 frequency, duration, binary, quality, consistency, maintenance, boundary, custom,
 composite. Null means unknown. IDs are draft-local identifiers; only existing routine IDs from supplied context may be referenced.
-Separate mandatory requirements or actual limits into constraints; put optional practical advice in tips, resources into concrete things the member will need, and likely obstacles in barriers. Do not treat a maximum budget as a goal to exhaust; use an explicit spending boundary and track spending, not a decrease-to-zero target for budget remaining. Distinguish member active effort minutes from external waiting and elapsed project duration. Do not claim unverified licensing requirements. For a maximum spending limit, use a boundary measurement named total spending, target equal to the budget ceiling, boundary_direction "maximum", and baseline equal to known spending or null. Use "minimum" for a lower threshold. A boundary is a pass/fail condition, not progress toward exhausting the limit. No fabricated dates or numeric values. For actions, optional estimated_minutes is an estimate, and variants are objects with title and estimated_minutes. Include practical minimum-progress variants when relevant. Milestone weights are optional positive relative effort estimates. Explain which are estimates.
+Schedule a one-time action on a real ISO date when supported by the member’s timeline and dependencies; otherwise leave scheduled_date null. Recurring routines use DAILY, WEEKDAYS, WEEKENDS, or a comma-separated list of MON,TUE,WED,THU,FRI,SAT,SUN, and start_date may be null. Never invent availability or dates. Separate mandatory requirements or actual limits into constraints; put optional practical advice in tips, resources into concrete things the member will need, and likely obstacles in barriers. Do not treat a maximum budget as a goal to exhaust; use an explicit spending boundary and track spending, not a decrease-to-zero target for budget remaining. Distinguish member active effort minutes from external waiting and elapsed project duration. Do not claim unverified licensing requirements. For a maximum spending limit, use a boundary measurement named total spending, target equal to the budget ceiling, boundary_direction "maximum", and baseline equal to known spending or null. Use "minimum" for a lower threshold. A boundary is a pass/fail condition, not progress toward exhausting the limit. No fabricated dates or numeric values. For actions, optional estimated_minutes is an estimate, and variants are objects with title and estimated_minutes. Include practical minimum-progress variants when relevant. Milestone weights are optional positive relative effort estimates. Explain which are estimates.
 
 MANDATORY STRATEGIC REASONING CONTRACT:
 The member's stated objective is authoritative. Preserve its actual outcome, domain, and scope.
@@ -207,7 +207,7 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
     target_date = check_date(result.get("target_date"), "target date", today)
     milestones = array(result.get("milestones"), "milestones", 100)
     require(bool(milestones), "missing milestones")
-    graph, actions, dates = {}, {}, {}
+    graph, actions, dates, action_dates = {}, {}, {}, {}
     combined = {}
     for m in milestones:
         m = obj(m, "milestone")
@@ -234,6 +234,10 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
             actions[aid] = [string(d, "action dependency", 80) for d in array(a.get("depends_on"), "action dependencies")]
             combined["action:"+aid] = ["gate:"+key] + ["action:"+d for d in actions[aid]]
             combined["end:"+key].append("action:"+aid)
+            scheduled=check_date(a.get("scheduled_date"),"action scheduled date",today)
+            require(not (scheduled and due and scheduled>due),"action scheduled after milestone deadline")
+            require(not (scheduled and target_date and scheduled>target_date),"action scheduled after target date")
+            action_dates[aid]=scheduled
             estimate=a.get("estimated_minutes")
             require(estimate is None or type(estimate) is int and 1<=estimate<=1440, "invalid duration estimate")
             for variant in array(a.get("variants",[]), "action variants", 12):
@@ -244,6 +248,9 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
     check_graph(graph, "milestones")
     check_graph(actions, "actions")
     check_graph(combined, "achievement")
+    for aid,deps in actions.items():
+        for dep in deps:
+            require(not (action_dates[aid] and action_dates[dep] and action_dates[dep]>action_dates[aid]),"action schedule precedes dependency")
     for key, deps in graph.items():
         for dep in deps:
             require(not (dates[key] and dates[dep] and dates[dep] > dates[key]), "inconsistent milestone dates")
@@ -252,6 +259,9 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
     for r in array(result.get("new_routines"), "new routines", 30):
         r = obj(r, "routine")
         string(r.get("name"), "routine name", 120)
+        recurrence=r.get("recurrence_rule") or "DAILY"
+        require(isinstance(recurrence,str) and (recurrence in ("DAILY","WEEKDAYS","WEEKENDS") or bool(recurrence) and set(recurrence.split(","))<=set(("MON","TUE","WED","THU","FRI","SAT","SUN"))),"invalid routine recurrence")
+        check_date(r.get("start_date"),"routine start date",today)
         steps = array(r.get("steps"), "routine steps", 100)
         require(bool(steps), "empty routine")
         for s in steps:
@@ -287,10 +297,10 @@ def validate_response(raw: str, owned_routines: set[str], today: date) -> dict:
     # Strip nested unrecognized fields as well.
     clean["milestones"] = [
         {**{k: m.get(k) for k in ("id", "title", "due_date", "depends_on", "weight", "completion_criteria")},
-         "actions": [{**{k: a.get(k) for k in ("id", "title", "depends_on", "estimated_minutes")}, "variants":[{k:v.get(k) for k in ("title","estimated_minutes")} for v in a.get("variants",[])]} for a in m["actions"]]}
+         "actions": [{**{k: a.get(k) for k in ("id", "title", "depends_on", "estimated_minutes", "scheduled_date")}, "variants":[{k:v.get(k) for k in ("title","estimated_minutes")} for v in a.get("variants",[])]} for a in m["actions"]]}
         for m in milestones]
     clean["measurements"] = [{**{k: m.get(k) for k in ("name", "kind", "baseline", "target", "unit")}, **({"boundary_direction":m["boundary_direction"]} if m.get("boundary_direction") else {})} for m in metrics]
-    clean["new_routines"] = [{k: r.get(k) for k in ("name", "steps")} for r in result["new_routines"]]
+    clean["new_routines"] = [{k: r.get(k) for k in ("name", "steps", "recurrence_rule", "start_date")} for r in result["new_routines"]]
     return dict(clean, status="proposal", research_topics=research_topics(result), approval_required=True, saved=False)
 
 

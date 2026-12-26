@@ -78,6 +78,9 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
         return body
     if match and b'data-aneira-approved-tools="true"' in match.group() and entry_path == "/all-tools":
         return body
+    # The scoped Achievement Center owns its complete stylesheet and fixed palette.
+    if match and b'data-aneira-achievement-shell="true"' in match.group() and prefix(entry_path, ("/achievement-center",)):
+        return body
     # The two original organization forms are full documents that omit optional
     # HTML/head tags. Preserve every original byte of content and script.
     # Add only an explicit document tag for these known routes.
@@ -91,6 +94,8 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
         return body
     if not end and not org_form:
         return body
+    if entry_path in ("/daily-routines","/dashboard/toolbox-routines","/dashboard/toolbox-routines.html"):
+        theme = "charcoal"
     mode = page_mode(path, body)
     theme = theme if theme in THEMES else "burgundy"
     # Specialized tools retain their original colors irrespective of selection.

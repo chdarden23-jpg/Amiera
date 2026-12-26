@@ -93,7 +93,7 @@ def make_goal(uid, draft_id, plan, linked, now, checkin_authorized):
                       "completion_criteria":m.get("completion_criteria"),
                       "depends_on": [mid[d] for d in m["depends_on"]],
                       "actions": [{"id": aid[a["id"]], "title": a["title"], "progress": 0,
-                                   "done": False, "completed_at": None, "estimated_minutes":a.get("estimated_minutes"),
+                                   "done": False, "completed_at": None, "estimated_minutes":a.get("estimated_minutes"),"scheduled_date":a.get("scheduled_date"),
                                    "variants":a.get("variants",[]), "depends_on": [aid[d] for d in a["depends_on"]]}
                                   for a in m["actions"]]})
     metrics = [{**m, "id": key_for(uid, draft_id, "metric", str(i))}
@@ -161,14 +161,16 @@ def approve_draft(storage, uid, draft_id, version, existing_ids, new_indices, to
                     if r.get("name", "").strip().casefold() == proposed["name"].strip().casefold()]
             if same:
                 identical = [(k, r) for k, r in same
-                             if [s.get("text") for s in r.get("steps", [])] == proposed["steps"]]
+                             if [s.get("text") for s in r.get("steps", [])] == proposed["steps"]
+                             and (not proposed.get("recurrence_rule") or (r.get("recurrence_rule") or "DAILY")==proposed["recurrence_rule"])
+                             and (not proposed.get("start_date") or r.get("start_date")==proposed["start_date"])]
                 if len(identical) != 1:
                     raise HTTPException(409, "A routine with that name already exists. Revise the proposal or use the existing routine.")
                 rid = identical[0][0]
             else:
                 rid = key_for(uid, draft_id, "routine", str(index))
                 all_routines[rid] = {"schema_version": 1, "scope": "mainstream",
-                    "name": proposed["name"], "created_at": now,
+                    "name": proposed["name"], "created_at": now,"recurrence_rule":proposed.get("recurrence_rule") or "DAILY","start_date":proposed.get("start_date") or today.isoformat(),
                     "steps": [{"id": key_for(uid, draft_id, "routine-step", f"{index}:{j}"), "text": s}
                               for j, s in enumerate(proposed["steps"])],
                     "links": {"goal_ids": [], "checkin_ids": [], "affirmation_ids": [], "tool_ids": []}}

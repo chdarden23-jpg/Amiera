@@ -125,6 +125,7 @@ def validate_changes(g,changes):
             if mins is not None and (type(mins) is not int or not 1<=mins<=1440):
                 raise HTTPException(422,"Invalid duration estimate.")
             clean["estimated_minutes"]=mins
+            if "scheduled_date" in r:clean["scheduled_date"]=valid_day(r["scheduled_date"])
             if "depends_on" in r:
                 deps=r["depends_on"]
                 if not isinstance(deps,list) or any(not isinstance(x,str) or x not in actions for x in deps):
@@ -157,7 +158,7 @@ def apply_changes(g,c):
     for a in c.get("add_actions",[]):
         milestones[a["milestone_id"]].setdefault("actions",[]).append({
             "id":uuid.uuid4().hex,"title":a["title"],"estimated_minutes":a["estimated_minutes"],
-            "depends_on":a.get("depends_on",[]),"progress":0,"done":False,"completed_at":None})
+            "depends_on":a.get("depends_on",[]),"scheduled_date":a.get("scheduled_date"),"progress":0,"done":False,"completed_at":None})
 
 
 def reassess(store,uid,report,question):
@@ -165,7 +166,7 @@ def reassess(store,uid,report,question):
 Return JSON {"explanation":"...","changes":{"strategy":"...","target_date":null,"priority":3,
 "action_updates":[{"id":"existing action id","title":"...","estimated_minutes":null}],
 "add_actions":[{"milestone_id":"existing milestone id","title":"...","estimated_minutes":null}]}}.
-Optional change fields: milestone_updates [{id,title,due_date,depends_on,completion_criteria}], resources, constraints, barriers, contingencies, tips (arrays of strings). Action changes may include depends_on (existing action IDs). Include only changes that are necessary. Omit unneeded keys. Explain the tradeoffs, barriers,
+Optional change fields: milestone_updates [{id,title,due_date,depends_on,completion_criteria}], resources, constraints, barriers, contingencies, tips (arrays of strings). Action changes may include depends_on (existing action IDs) and scheduled_date (ISO date or null, only when a date change is warranted and is supported by the member’s requirements). Include only changes that are necessary. Omit unneeded keys. Explain the tradeoffs, barriers,
 opportunities, feasible alternatives, and effects on measured outcomes. Do not change completed
 records or invent dates or observations. Never perform writes.
 Preserve the actual member objective. Use evidence_report and current measured results to test feasibility and compare alternatives; do not invent new market observations, redirect commercial goals toward emotional management, or treat a search snippet as verified fact.""",

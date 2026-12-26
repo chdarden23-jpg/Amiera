@@ -62,6 +62,15 @@ def validate_goal_graph(g):
         check_graph(combined,"achievement")
     except InvalidPlan as exc:
         raise HTTPException(422,str(exc)) from None
+    dates={a["id"]:a.get("scheduled_date") for m in steps for a in m.get("actions",[])}
+    for m in steps:
+        for a in m.get("actions",[]):
+            when=a.get("scheduled_date")
+            if not when or a.get("done"):continue
+            if m.get("due_date") and when>m["due_date"]:raise HTTPException(422,"Action date exceeds milestone deadline.")
+            if g.get("target_date") and when>g["target_date"]:raise HTTPException(422,"Action date exceeds goal deadline.")
+            if any(dates.get(dep) and dates[dep]>when for dep in a.get("depends_on",[])):raise HTTPException(422,"Action date precedes prerequisite.")
+
 
 
 def save_goal(tx,gid,g,change=None):
@@ -157,12 +166,12 @@ def update_milestone(store,uid,mid,changes,delete=False):
         return {"saved":True,"milestone":None if delete else m}
 
 
-def add_action(store,uid,mid,title,depends_on,estimated_minutes):
+def add_action(store,uid,mid,title,depends_on,estimated_minutes,scheduled_date=None):
     with transaction(store,uid) as tx:
         gid,g,m,_=locate(tx,"milestone",mid)
         if g.get("status")=="completed" or m.get("done"):raise HTTPException(409,"Completed milestone.")
         a={"id":uuid.uuid4().hex,"title":validate_text(title,"action",260),"depends_on":depends_on,
-           "estimated_minutes":estimated_minutes,"progress":0,"done":False,"completed_at":None}
+           "estimated_minutes":estimated_minutes,"scheduled_date":valid_day(scheduled_date),"progress":0,"done":False,"completed_at":None}
         m.setdefault("actions",[]).append(a)
         save_goal(tx,gid,g,"action_created")
         return {"saved":True,"action":a}
@@ -176,7 +185,7 @@ def update_action(store,uid,aid,changes,delete=False,execution_day=None):
             if a.get("done") or a.get("progress"):raise HTTPException(409,"Recorded action evidence must be preserved.")
             m["actions"]=[x for x in m["actions"] if x["id"]!=aid]
         else:
-            if not changes or not set(changes)<={"title","depends_on","estimated_minutes","progress","note","request_id"}:
+            if not changes or not set(changes)<={"title","depends_on","estimated_minutes","scheduled_date","progress","note","request_id"}:
                 raise HTTPException(422,"Unsupported action change.")
             if "title" in changes:a["title"]=validate_text(changes["title"],"action title",260)
             if "depends_on" in changes:
@@ -186,6 +195,10 @@ def update_action(store,uid,aid,changes,delete=False,execution_day=None):
                 v=changes["estimated_minutes"]
                 if v is not None and (type(v) is not int or not 1<=v<=1440):raise HTTPException(422,"Invalid duration.")
                 a["estimated_minutes"]=v
+            if "scheduled_date" in changes:
+                if a.get("done"):raise HTTPException(409,"Completed action date cannot be changed.")
+                a["scheduled_date"]=valid_day(changes["scheduled_date"])
+            if a.get("scheduled_date") and m.get("due_date") and a["scheduled_date"]>m["due_date"]:raise HTTPException(422,"Action date exceeds milestone deadline.")
             if "progress" in changes:
                 v=changes["progress"]
                 if type(v) is not int or not 0<=v<=100:raise HTTPException(422,"Progress must be 0–100.")
@@ -201,7 +214,7 @@ def update_action(store,uid,aid,changes,delete=False,execution_day=None):
                        "local_date":execution_day or date.today().isoformat(),
                        "display_snapshot":{"goal_title":g.get("title"),"title":a.get("title"),
                            "milestone":m.get("title"),"due_date":m.get("due_date") or g.get("target_date"),
-                           "estimated_minutes":a.get("estimated_minutes")}}
+                           "estimated_minutes":a.get("estimated_minutes"),"scheduled_date":a.get("scheduled_date")}}
                 existing=tx.get("dashboard_goal_achievement_execution",event_key)
                 if existing:
                     if any(existing.get(k)!=event[k] for k in ("action_id","progress","note","request_id","local_date")):raise HTTPException(409,"Execution request ID conflict.")

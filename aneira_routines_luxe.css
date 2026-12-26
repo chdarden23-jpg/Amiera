@@ -99,7 +99,7 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
   body.aneira-routines-luxe .aneira-routine-dashboard {
     display:grid; width:100%; min-width:0;
     grid-template-columns:minmax(0,1fr);
-    grid-template-rows:auto auto auto auto minmax(250px,1fr) auto auto;
+    grid-template-rows:auto auto auto auto auto minmax(180px,1fr) auto auto;
     height:auto; min-height:100vh; min-height:100dvh;
     align-content:stretch;
     gap:clamp(5px,.85dvh,8px);
@@ -178,7 +178,7 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
   /* 5 — Eliminate the clunky giant enclosing panel. The heading and every
      individual routine now have their own card/space. */
   body.aneira-routines-luxe .ar-today {
-    min-height:clamp(250px,34dvh,380px); height:auto; display:flex; flex-direction:column;
+    min-height:clamp(180px,27dvh,320px); height:auto; display:flex; flex-direction:column;
     align-self:stretch; overflow:visible;
     padding:0 2px;
     border:0; border-radius:0;
@@ -285,7 +285,7 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
    own, so a long plan/history cannot push the header or footer off screen. */
 @media (max-width:600px) and (min-height:540px) and (orientation:portrait) {
   body.aneira-routines-luxe .aneira-routine-dashboard {
-    grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;
+    grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto auto;
     height:100dvh;
     min-height:0;
     padding-top:env(safe-area-inset-top,0px);
@@ -303,3 +303,17 @@ body.aneira-routines-luxe .ar-template-dialog .aneira-preset-picker select{displ
     overscroll-behavior:contain;
   }
 }
+
+/* Calendar is part of the same approved routine page; no duplicate work list. */
+body.aneira-routines-luxe #routine-list[hidden]{display:none!important}
+body.aneira-routines-luxe .ar-calendar{flex:none;padding:5px 8px;margin:0}
+body.aneira-routines-luxe .ar-calendar-nav{display:grid;grid-template-columns:34px minmax(0,1fr) auto 34px;gap:5px;align-items:center}
+body.aneira-routines-luxe .ar-calendar-nav input{min-width:0;width:100%;min-height:38px;font-size:16px;background:var(--an-paper) padding-box,var(--an-metal) border-box;border:2px solid transparent;border-radius:10px;box-shadow:var(--an-paper-shadow)}
+body.aneira-routines-luxe .ar-calendar button{background:var(--an-paper) padding-box,var(--an-metal) border-box;border:2px solid transparent;border-radius:10px;color:#201b1c;font-weight:700;min-height:44px;box-shadow:var(--an-paper-shadow)}
+body.aneira-routines-luxe .ar-date-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:4px}
+body.aneira-routines-luxe .ar-date-strip button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;font-size:14px}
+body.aneira-routines-luxe .ar-date-strip button[aria-pressed=true]{background:linear-gradient(117deg,transparent 11%,#FFF4D218 25%,#FFFFFF10 29%,transparent 42%) padding-box,radial-gradient(ellipse at 22% -18%,#69697052,transparent 58%) padding-box,linear-gradient(156deg,#414145 0%,#29282A 32%,#242427 66%,#29282A 89%,#414145 100%) padding-box,var(--an-metal) border-box;color:#fff4df;box-shadow:var(--an-dark-shadow)}
+body.aneira-routines-luxe #ar-calendar-routines .ar-routine-details,body.aneira-routines-luxe #ar-goal-actions .ar-routine-details{margin:4px 0;background:var(--an-paper) padding-box,var(--an-metal) border-box;border:2px solid transparent;box-shadow:var(--an-paper-shadow)}
+body.aneira-routines-luxe .ar-goal-actions>p{font-size:14px;margin:5px}
+body.aneira-routines-luxe #ar-milestones a,body.aneira-routines-luxe #ar-milestones small{display:block;padding:3px 4px;color:inherit}
+body.aneira-routines-luxe #ar-milestones small{font-size:12px}

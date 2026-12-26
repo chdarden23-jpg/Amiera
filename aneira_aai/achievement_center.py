@@ -37,6 +37,7 @@ class ActionInput(Strict):
     title:str=Field(min_length=1,max_length=260)
     depends_on:list[str]=Field(default_factory=list,max_length=100)
     estimated_minutes:int|None=Field(None,ge=1,le=1440)
+    scheduled_date:str|None=None
 
 
 class LinkInput(Strict):
@@ -102,23 +103,11 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
 
     def page(req:Request):
         member(req)
-        locked=req.url.path=="/achievement-center/goals" and req.query_params.get("status")=="active"
-        home=req.url.path.rstrip("/") == "/achievement-center"
         html=(HERE/"index.html").read_text(encoding="utf-8")
-        version="achievement-collaboration-20261218-v1"
-        for asset in ("center.css","home-v2.css","locked-goals.css","viewport-fit.css","center.js","locked-goals.js"):
-            html=html.replace("/achievement-center/assets/"+asset, "/achievement-center/assets/"+asset+"?v="+version,1)
-        if locked:
-            html=html.replace('<html lang="en">','<html lang="en" class="ac-locked-goals-page">',1).replace('<body>','<body class="ac-locked-goals">',1)
-        elif home:
-            html=html.replace('<body>','<body class="ac-home-v2">',1)
-        else:
-            html=html.replace('<body>','<body class="ac-engine">',1)
-        if not home:
-            html=html.replace('name="theme-color" content="#560a25"','name="theme-color" content="#3D071B"',1)
-        headers={"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","X-ANEIRA-Achievement-Layout":version}
-        if locked:headers["X-ANEIRA-Goals-Renderer"]="approved-source-v4"
-        return HTMLResponse(html,headers=headers)
+        version="achievement-guided-calendar-v1"
+        for asset in ("center.css","center.js"):
+            html=html.replace("/achievement-center/assets/"+asset,"/achievement-center/assets/"+asset+"?v="+version,1)
+        return HTMLResponse(html,headers={"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","X-ANEIRA-Achievement-Layout":version})
 
     # All destination pages are authenticated and share one responsive renderer;
     # URL path determines the independent workspace.
@@ -264,7 +253,7 @@ def install_center(router:APIRouter,storage,member,protect,record,legacy_create,
 
     @router.post("/api/achievement/milestones/{mid}/actions")
     def new_action(mid:str,p:ActionInput,req:Request):
-        return add_action(storage,uid_write(req),mid,p.title,p.depends_on,p.estimated_minutes)
+        return add_action(storage,uid_write(req),mid,p.title,p.depends_on,p.estimated_minutes,p.scheduled_date)
 
     @router.patch("/api/achievement/actions/{aid}")
     def edit_action(aid:str,changes:dict,req:Request):

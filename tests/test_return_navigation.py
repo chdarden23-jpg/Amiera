@@ -8,8 +8,10 @@ class ReturnNavigationTests(unittest.TestCase):
     def test_no_achievement_overlay(self):
         source = (ROOT / "achievement_center_ui/index.html").read_text()
         self.assertNotIn('class="ac-home-nav"', source)
-        self.assertIn('class="ac-home-hit"', source)
-        self.assertIn('id="home-goal"', source)
+        self.assertIn('class="ac-home"', source)
+        self.assertIn('id="page-content"', source)
+        self.assertNotIn('home-v2.css', source)
+        self.assertNotIn('viewport-fit.css', source)
         self.assertIn('id="ac-screen-nav"', source)
 
     def test_no_injected_return_navigation(self):

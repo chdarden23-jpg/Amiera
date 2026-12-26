@@ -129,7 +129,15 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
         visible={k:v for k,v in row["response"].items() if k not in ("research_topics","evidence_report","analysis_requests")}
         return {"draft_id": draft_id, "version": row["version"],
                 "generation_source": "gemini", "response": visible,
-                "approved_goal_id":row.get("approved_goal_id"), "research_library":row.get("research_library",[])}
+                "approved_goal_id":row.get("approved_goal_id"), "research_library":row.get("research_library",[]), "original_goal":row.get("goal"), "intake_answers":list((row.get("answers") or {}).values()), "pending_answers":row.get("pending_answers",{})}
+
+    @router.get("/api/achievement/drafts")
+    def unfinished_drafts(request:Request):
+        uid=member(request)
+        rows=storage.list_records(uid,KIND)
+        return {"drafts":[{"draft_id":r["key"],"goal":r["data"].get("goal","Unfinished goal")}
+                          for r in rows if r.get("data",{}).get("scope")=="mainstream"
+                          and not r["data"].get("approved_goal_id")]}
 
     @router.get("/api/achievement/ai-usage")
     def member_usage(request:Request):
@@ -158,6 +166,19 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
     def get_draft(draft_id: str, request: Request):
         return response(draft_id, read(member(request), draft_id))
 
+    @router.put("/api/achievement/goals/draft/{draft_id}/partial-answers")
+    def save_partial_answers(draft_id:str,payload:DraftAnswers,request:Request):
+        uid=member(request);protect(request)
+        with transaction(storage,uid) as tx:
+            row=tx.get(KIND,draft_id)
+            if not row or row.get("scope")!="mainstream":raise HTTPException(404,"Draft not found.")
+            if row.get("approved_goal_id") or row["version"]!=payload.version or row["response"].get("status")!="questions":raise HTTPException(409,"Draft changed.")
+            allowed={q["id"] for q in row["response"]["questions"]}
+            if not set(payload.answers)<=allowed or any(len(v)>4000 for v in payload.answers.values()):raise HTTPException(422,"Invalid draft answers.")
+            row["pending_answers"]=payload.answers
+            tx.put(KIND,draft_id,row)
+        return {"saved":True}
+
     @router.post("/api/achievement/goals/draft/{draft_id}/respond")
     def respond(draft_id: str, payload: DraftAnswers, request: Request):
         uid = member(request)
@@ -180,7 +201,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             answers[f"{row['version']}:{key}"[:80]] = (questions[key] + "\nMember answer: " + value)[:5200]
         if len(answers) > 40:
             raise HTTPException(422, "This draft has reached its conversation limit.")
-        updated = {**row, "answers": answers, "version": row["version"] + 1}
+        updated = {**row, "answers": answers, "pending_answers":{}, "version": row["version"] + 1}
         updated["response"] = calculate(uid, updated)
         save_draft_revision(storage, uid, draft_id, payload.version, updated)
         return response(draft_id, updated)
@@ -300,7 +321,7 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
             for a in edit["actions"]:
                 if not isinstance(a,dict): raise HTTPException(422,"Invalid action.")
                 old=previous.get(a.get("id"))
-                revised.append({**(old or {"id":uuid.uuid4().hex,"depends_on":[],"variants":[]}),"title":a.get("title"),"estimated_minutes":a.get("estimated_minutes")})
+                revised.append({**(old or {"id":uuid.uuid4().hex,"depends_on":[],"variants":[]}),"title":a.get("title"),"estimated_minutes":a.get("estimated_minutes"),"scheduled_date":a.get("scheduled_date",(old or {}).get("scheduled_date"))})
             m["actions"]=revised
         plan["new_routines"]=payload.get("new_routines")
         updated={**row,"response":checked(uid,row,plan),"version":row["version"]+1}

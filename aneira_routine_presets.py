@@ -34,22 +34,22 @@ CSS = r'''
 <style id="aneira-preset-style">
 .aneira-preset-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;font:600 14px system-ui,-apple-system,sans-serif;color:var(--plum,#36233b)}
 .aneira-preset-picker select{flex:1;min-width:170px;max-width:360px;min-height:43px;border:1px solid #b99a5d;border-radius:11px;background:#fffaf3;color:#38243e;padding:9px 12px;font:14px system-ui,-apple-system,sans-serif}
-#aneira-preset-dialog{width:min(94vw,610px);max-height:88dvh;overflow:auto;padding:22px;border:1px solid #bea16d;border-radius:18px;background:linear-gradient(145deg,#37223e,#241829);color:#f4e9d9;box-shadow:0 18px 50px #12091399}
+#aneira-preset-dialog{width:min(94vw,610px);max-height:88dvh;overflow:auto;padding:22px;border:1px solid #bea16d;border-radius:18px;background:linear-gradient(145deg,#fff9ed,#fff6e9);color:#201b1c;box-shadow:inset 0 0 0 1px #fff1b4,0 18px 50px #12091366}
 #aneira-preset-dialog::backdrop{background:#0c0712b8}
 #aneira-preset-dialog form{display:grid;gap:13px}
-#aneira-preset-dialog h2{margin:0;color:#dec28a;font:normal 27px/1.15 Georgia,serif}
-#aneira-preset-dialog p{margin:0;color:#e8daca;font:13px/1.4 system-ui,sans-serif}
-#aneira-preset-dialog label{font:600 14px system-ui,sans-serif;color:#f5eada}
-#aneira-preset-dialog input,#aneira-preset-dialog textarea{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid #bb9d67;border-radius:9px;background:#2c1b34;color:#fff3e5;font:15px/1.4 system-ui,sans-serif}
+#aneira-preset-dialog h2{margin:0;color:#201b1c;font:normal 27px/1.15 Georgia,serif}
+#aneira-preset-dialog p{margin:0;color:#201b1c;font:13px/1.4 system-ui,sans-serif}
+#aneira-preset-dialog label{font:600 14px system-ui,sans-serif;color:#201b1c}
+#aneira-preset-dialog input,#aneira-preset-dialog textarea{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid #bb9d67;border-radius:9px;background:#fffaf0;color:#201b1c;font:15px/1.4 system-ui,sans-serif}
 #aneira-preset-dialog textarea{resize:vertical;min-height:55px}
-#aneira-preset-dialog button{border:1px solid #bea16d;border-radius:10px;background:#33213a;color:#f6e8d4;padding:10px 12px;cursor:pointer;font:600 13px system-ui,sans-serif}
+#aneira-preset-dialog button{border:1px solid #bea16d;border-radius:10px;background:#FFF9ED;color:#201B1C;padding:10px 12px;cursor:pointer;font:600 13px system-ui,sans-serif}
 #aneira-preset-dialog button:focus-visible,.aneira-preset-picker select:focus-visible{outline:2px solid #efd49b;outline-offset:3px}
 .aneira-preset-steps-heading,.aneira-preset-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .aneira-preset-step{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px}
 .aneira-preset-step textarea{flex:1}
 #aneira-preset-dialog .aneira-preset-step button{flex:none}
 #aneira-preset-dialog #aneira-preset-save{background:linear-gradient(135deg,#e1c68f,#bb975d);color:#2e1933}
-#aneira-preset-status[data-error="1"]{color:#ffcfcd}
+#aneira-preset-status[data-error="1"]{color:#760a24}
 @media(max-width:420px){#aneira-preset-dialog{padding:15px}.aneira-preset-picker{display:grid;gap:7px}.aneira-preset-picker select{max-width:100%;width:100%}}
 </style>
 '''

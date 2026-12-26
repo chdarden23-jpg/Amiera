@@ -220,7 +220,7 @@ html[data-aneira-theme] body.aneira-routines-luxe :is(.ar-dialog-heading h2,.ar-
 html[data-aneira-theme] body.aneira-routines-luxe :is(dialog p,dialog label,dialog select,dialog input,dialog textarea,dialog button,.ar-list,.ar-history-content){
  font-family:var(--an-ui)!important;color:var(--an-ink)!important;
 }
-html[data-aneira-theme] body.aneira-routines-luxe :is(.routine-toolbar button,.ar-close,dialog select,dialog input:not([type=checkbox]):not([type=radio]),dialog textarea){
+html[data-aneira-theme] body.aneira-routines-luxe :is(.routine-toolbar button,.ar-close,#aneira-preset-dialog button[type=button],dialog select,dialog input:not([type=checkbox]):not([type=radio]),dialog textarea){
  background:var(--an-paper) padding-box,var(--an-metal) border-box!important;border:2px solid transparent!important;
 }
 html[data-aneira-theme] body.aneira-routines-luxe :is(dialog button[type=submit],dialog .primary,.routine-toolbar button[aria-pressed=true]){
