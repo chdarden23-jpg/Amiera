@@ -37,10 +37,10 @@
 .onyx-shuffle .paused .ring { animation-play-state: paused; visibility: hidden; }
 .onyx-shuffle .word-display, .onyx-shuffle #shuf-timer {
   position: absolute; display: flex; align-items: center; justify-content: center;
-  visibility: hidden; background: #100e0d; color: #fbebbc; font: italic 8cqw Georgia, serif;
+  visibility: hidden; color: #fbebbc; font: italic 8cqw Georgia, serif;
 }
 .onyx-shuffle .word-display { left: 27%; top: 32.6%; width: 46%; height: 5.5%; text-transform: uppercase; }
-.onyx-shuffle #shuf-timer { left: 34%; top: 58.7%; width: 32%; height: 3.5%; border-radius: 35%; font-size: 6cqw; }
+.onyx-shuffle #shuf-timer { background:#100e0d; left: 34%; top: 58.7%; width: 32%; height: 3.5%; border-radius: 35%; font-size: 6cqw; }
 .onyx-shuffle #shuf-progress {
   position: absolute; left: 7.1%; top: 67.1%; width: 85.8%; height: 1.4%;
   border: 0; border-radius: 100px; overflow: hidden; visibility: hidden; appearance: none;
@@ -60,16 +60,18 @@
   pointer-events:none;
 }
 
-/* Active word is readable against a moving warm metallic field. */
-.onyx-shuffle .word-display.live {
-  background:linear-gradient(105deg,#201409 0%,#674017 28%,#85521a 49%,#493013 70%,#201409 100%);
-  background-size:220% 100%;color:#fff2c9;text-shadow:0 1px 3px #1c1108;
-  mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent),linear-gradient(to bottom,transparent,black 7%,black 93%,transparent);
-  mask-composite:intersect;
-  animation:onyx-word-luminance 10s ease-in-out infinite alternate;
+/* Only the printed sample word and divider are cleared. The original
+   709×1177 image is unchanged; this transparent patch is under both rings. */
+.onyx-shuffle .orbital-stage::before {
+  content:"";position:absolute;left:27.362482%;top:32.455395%;
+  width:46.262341%;height:7.476635%;
+  background:url('/rumination-hub/cognitive-shuffle/static/shuffle-word-clear.png') center/100% 100% no-repeat;
+  pointer-events:none;
 }
-.onyx-shuffle:has(.paused) .word-display.live {animation-play-state:paused;}
-@keyframes onyx-word-luminance {from {background-position:0% 50%;} to {background-position:100% 50%;}}
+/* The actual spoken word floats over the existing audiovisual motion. */
+.onyx-shuffle .word-display.live {
+  background:transparent;color:#fff2c9;text-shadow:0 1px 3px #1c1108,0 0 2px #100b06;
+}
 @media(prefers-reduced-motion:reduce){
- .onyx-shuffle .ring,.onyx-shuffle .word-display.live {animation-duration:16s;}
+ .onyx-shuffle .ring {animation-duration:16s;}
 }

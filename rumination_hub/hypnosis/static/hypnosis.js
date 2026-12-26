@@ -4,6 +4,9 @@ const $ = (id) => document.getElementById(id);
 let audio;
 let selected;
 let timer;
+let narrationTimer = null;
+let narrationStarted = false;
+const NARRATION_LEAD_IN_MS = 7000;
 let request = 0;
 let start = 0;
 let elapsedMs = 0;
@@ -23,6 +26,32 @@ function playNarration(position=0) {
   void narration.play().catch(()=>{ $("hyp-status").textContent="Playing acoustic session; narration unavailable."; });
 }
 
+function cancelPendingNarration() {
+  if (narrationTimer !== null) clearTimeout(narrationTimer);
+  narrationTimer = null;
+}
+
+// Schedule words against the existing active-session clock. Acoustics
+// start immediately and retain their original synthesized signal and gain.
+// Paused time is not counted toward the seven-second acoustic-only lead-in.
+function scheduleNarration() {
+  cancelPendingNarration();
+  const currentRequest = request;
+  const track = selected;
+  const attempt = () => {
+    narrationTimer = null;
+    if (currentRequest !== request || !playing || paused || selected !== track) return;
+    const activeMs = performance.now() - start;
+    if (activeMs < NARRATION_LEAD_IN_MS) {
+      narrationTimer = setTimeout(attempt, NARRATION_LEAD_IN_MS - activeMs);
+      return;
+    }
+    const position = narrationStarted ? Math.max(0, (activeMs - NARRATION_LEAD_IN_MS) / 1000) : 0;
+    narrationStarted = true;
+    playNarration(position);
+  };
+  narrationTimer = setTimeout(attempt, Math.max(0, NARRATION_LEAD_IN_MS - (performance.now() - start)));
+}
 
 function expandFocus() {
   if(!selected) return;
@@ -59,6 +88,8 @@ function renderProgress(seconds, duration) {
 
 function stopSession(message = "Stopped.") {
   request++;
+  cancelPendingNarration();
+  narrationStarted = false;
   narration.pause();
   try { narration.currentTime=0; } catch (_) {}
   if (audio) {
@@ -129,7 +160,6 @@ async function startPlayback() {
   elapsedMs = 0;
   try {
     const starting=audio.startTrack(track.track_id);
-    playNarration(0);
     const started = await starting;
     if (!started || currentRequest !== request) return;
     $("hyp-status").textContent = `Playing: ${track.title}`;
@@ -140,6 +170,7 @@ async function startPlayback() {
     playing = true;
     renderProgress(0, track.duration_sec);
     startClock(track);
+    scheduleNarration();
   } catch (_) {
     if (currentRequest === request) stopSession("Unable to start audio.");
   }
@@ -150,7 +181,6 @@ $("hyp-play").addEventListener("click", async () => {
   if (!paused) return void startPlayback();
   const currentRequest = request;
   try {
-    playNarration(elapsedMs/1000);
     await audio.ctx.resume();
     if (currentRequest !== request) return;
     paused = false;
@@ -159,6 +189,7 @@ $("hyp-play").addEventListener("click", async () => {
     $("hyp-portal-glow").classList.add("playing");
     $("hyp-status").textContent = `Playing: ${selected.title}`;
     startClock(selected);
+    scheduleNarration();
   } catch (_) {
     if (currentRequest === request) stopSession("Unable to resume audio.");
   }
@@ -171,6 +202,7 @@ $("hyp-pause").addEventListener("click", async () => {
   timer = null;
   playing = false;
   paused = true;
+  cancelPendingNarration();
   try {
     narration.pause();
     await audio.ctx.suspend();
