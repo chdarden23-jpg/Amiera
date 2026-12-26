@@ -24,6 +24,8 @@ def fresh_root(tmp_path):
     for i in range(1, 6):
         copyfile(ROOT / "source" / "affirmation-machine-v2" / f"{i}.png",
                  tmp_path / "source" / "affirmation-machine-v2" / f"{i}.png")
+    for name in ("shared-frame-approved.jpg","shared-question-display.png","calculation-approved.jpg","results-approved.jpg","results-display.png"):
+        copyfile(ROOT/"source"/"affirmation-machine-v2"/name,tmp_path/"source"/"affirmation-machine-v2"/name)
     return tmp_path
 
 
@@ -43,6 +45,8 @@ def test_no_regenerated_artwork_and_no_clipped_vault_or_print(tmp_path):
     assert path == root / "dashboard" / "affirmation_calibrator.html"
     for i in range(1, 6):
         assert (public / f"{i}.png").read_bytes() == (root / "source" / "affirmation-machine-v2" / f"{i}.png").read_bytes()
+    for name in ("shared-frame-approved.jpg","shared-question-display.png","calculation-approved.jpg","results-approved.jpg","results-display.png"):
+        assert (public/name).read_bytes()==(root/"source"/"affirmation-machine-v2"/name).read_bytes()
     for name in ("id=\"affirmation-form\"", "id=\"vault\"", "id=\"record\"",
                  "id=\"print-vault\"", "id=\"download-vault\"", "id=\"adaptive-workspace\""):
         assert rendered.count(name) == old.count(name) == 1, name
@@ -114,3 +118,21 @@ def test_machine_chrome_follows_site_theme_without_moving_artwork(tmp_path,theme
                        b'<body></body></html>', "/dv-hub/", theme)
     assert b'content="#572780"' in dv
     assert b'data-aneira-theme="protected"' in dv
+
+
+def test_results_proportional_display_changes_only_sample_lettering():
+    from PIL import Image, ImageChops, ImageDraw
+    source=ROOT/"source"/"affirmation-machine-v2"
+    original=Image.open(source/"results-approved.jpg").convert("RGB")
+    assert original.size==(861,1536)
+    expected=original.resize((709,1265),Image.Resampling.LANCZOS)
+    actual=Image.open(source/"results-display.png").convert("RGB")
+    assert actual.size==(709,1265)
+    # Include only the three explicitly approved glyph rectangles and
+    # the Lanczos filter support, not the ornate frame or leaf controls.
+    unchanged=Image.new("L",expected.size,255);draw=ImageDraw.Draw(unchanged)
+    for x,y,r,b in ((184,538,685,667),(215,780,662,909),(180,1022,691,1150)):
+        draw.rectangle((int(x*709/861)-4,int(y*1265/1536)-4,int(r*709/861)+4,int(b*1265/1536)+4),fill=0)
+    diff=ImageChops.difference(expected,actual)
+    assert diff.getbbox() is not None
+    for channel in diff.split():assert ImageChops.multiply(channel,unchanged).getbbox() is None

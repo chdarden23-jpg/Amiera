@@ -25,7 +25,7 @@ def test_exact_sources_and_dynamic_text_mask(tmp_path):
         assert ImageChops.difference(original.crop((0,TOP,W,END)),masked).getbbox() is None
 
 def test_all_approved_labels_keep_their_exact_wording_in_the_existing_engine():
-    assert all(len(items)==len(set(items))==12 for items in OPTIONS.values())
+    assert all(len(items)==len(set(items))==({"feelings":15,"needs":12,"desired":12}[key]) for key,items in OPTIONS.items())
     p=Selection(local_date=date.today(),**{k:list(v) for k,v in OPTIONS.items()})
     assert all(normalized_input(p)[key]==list(items) for key,items in OPTIONS.items())
 

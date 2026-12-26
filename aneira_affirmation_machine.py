@@ -22,7 +22,7 @@ LOCKED = (
     "358cec2a66e4f3e09ee3e81708f36d17203f4b8fe5d5b81e390d088d44bff83c",
 )
 OPTIONS = {
-    "feelings": ("Overwhelmed","Angry","Anxious","Exhausted","Disconnected","Sad","Unmotivated","Insecure","Frustrated","Confused","Happy","Hopeful"),
+    "feelings": ("Lonely","Stressed","Restless","Overwhelmed","Angry","Anxious","Exhausted","Disconnected","Sad","Unmotivated","Insecure","Frustrated","Confused","Happy","Hopeful"),
     "needs": ("Clarity","Confidence","Rest","Reassurance","Strength","Motivation","Self-worth","Peace","Direction","Courage","Discipline","Focus"),
     "desired": ("Powerful","Secure","Loved","Confident","Calm","Capable","Independent","Focused","Inspired","Worthy","Free","In Control"),
 }

@@ -5,7 +5,8 @@
  const status=root.querySelector(".am-v2-status"),next=root.querySelector(".am-v2-next"),back=root.querySelector(".am-v2-back");
  const error=root.querySelector(".am-v2-error");
  const deck=root.querySelector(".am-v2-deck"),results=root.querySelector(".am-v2-results");
- const actions=root.querySelector(".am-v2-actions");
+ const actions=document.createElement("div");actions.className="am-v2-secondary-actions";actions.setAttribute("role","group");actions.setAttribute("aria-label","Affirmation set actions");
+ const actionStatus=document.createElement("p");actionStatus.className="am-v2-secondary-status";actionStatus.setAttribute("role","status");actionStatus.setAttribute("aria-live","polite");
  const axes=["feelings","needs","desired"];
  const questions=axes.map((axis,i)=>{
    const panel=root.querySelector('[data-am-v2-question="'+(i+1)+'"]');
@@ -14,7 +15,7 @@
  const names=["How do you feel right now?","What do you need right now?","What do you want to feel?","Creating Your Affirmations","Your Affirmations"];
  let stage=1,busy=false,cards=[],focusBack=null;
  const machine=()=>window.AneiraAffirmationMachine;
- const report=s=>{status.textContent=s||""};
+ const report=s=>{status.textContent=s||"";actionStatus.textContent=s||""};
  function hit(cls,label,parent,fn){
    const b=document.createElement("button");b.type="button";b.className=cls;b.setAttribute("aria-label",label);
    if(fn)b.addEventListener("click",fn);parent.appendChild(b);return b;
@@ -57,6 +58,7 @@
  const portal=oldHeader?.querySelector(".ap-portal-link");
  const resultContent=tools?.querySelector("#results .lux-content");
  if(portal&&resultContent)resultContent.append(portal);
+ if(resultContent)resultContent.prepend(actions,actionStatus);
  if(oldHeader){oldHeader.hidden=true;oldHeader.inert=true;}
  // Secondary tools use a separate top-layer dialog, so exits must live
  // inside it as well; a link behind an open dialog is not actionable.
@@ -95,7 +97,7 @@
    actions.replaceChildren();
    const list=[
      ["Save Set",async()=>{if(!cards.length)return;try{await machine().saveDeck();report("Set saved to your Vault.")}catch(e){report(e.message||"Save failed")}}],
-     ["Regenerate",()=>void generate()],
+     ["Regenerate",()=>{if(tools?.open)tools.close();void generate();}],
      ["Share",async()=>{
        const text=cards.map(x=>x.text).join("\n\n");
        try{if(navigator.share)await navigator.share({title:"My ANEIRA Affirmations",text});
@@ -107,28 +109,72 @@
    ];
    for(const [label,fn] of list){const b=hit("am-v2-action",label,actions,fn);b.textContent=label;}
  }
+ const reducedMotion=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  function fitCards(){
    if(stage!==5)return;
    for(const card of deck.querySelectorAll(".am-v2-card")){
-     const text=card.textContent;card.style.fontSize=text.length>180?"3.5cqw":text.length>115?"4cqw":"4.5cqw";
-     const initial=parseFloat(getComputedStyle(card).fontSize);
-     for(let size=initial;card.scrollHeight>card.clientHeight+1&&size>initial*.65;size-=.35){
-       card.style.fontSize=Math.max(initial*.65,size-.35)+"px";
+     const line=card.querySelector("span");if(!line)continue;
+     const available=line.getBoundingClientRect();
+     if(!available.width||!available.height)continue;
+     // Measure real rendered lines, including long single tokens and the
+     // full 240-character engine limit. Nothing is truncated or hidden.
+     const max=board.clientWidth*.047;
+     const range=document.createRange();range.selectNodeContents(line);
+     function fits(px){
+       card.style.fontSize=px+"px";
+       const rects=[...range.getClientRects()];
+       const box=line.getBoundingClientRect();
+       return rects.length>0&&rects.every(r=>r.left>=box.left+1&&r.right<=box.right-1&&r.top>=box.top+1&&r.bottom<=box.bottom-1);
      }
+     let lo=5,hi=Math.max(lo,max);
+     if(!fits(hi)){for(let n=0;n<14;n++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid;}card.style.fontSize=Math.max(5,lo-.35).toFixed(2)+"px";}
    }
  }
  if("ResizeObserver" in window)new ResizeObserver(fitCards).observe(board);
+ document.fonts?.ready.then(fitCards);
+ let animationToken=0,interactionToken=0;
+ function revealResults(){
+   root.classList.remove("am-awakening-complete","am-awakening-reveal");
+   show(5);
+   if(!reducedMotion()){
+     void board.offsetWidth;
+     root.classList.add("am-awakening-reveal");
+     const token=++animationToken;
+     setTimeout(()=>{if(token===animationToken){root.classList.remove("am-awakening-reveal");fitCards()}},3650);
+   }
+ }
+ function touchPlaque(index,button){
+   if(stage!==5||!cards.length)return;
+   if(!reducedMotion()){
+     button.classList.remove("am-v2-touched");void button.offsetWidth;button.classList.add("am-v2-touched");
+     // The secondary dialog opens whether or not CSS animations are supported.
+     const token=++interactionToken;
+     setTimeout(()=>{button.classList.remove("am-v2-touched");if(token===interactionToken&&stage===5)openTools(index)},180);
+   }else openTools(index);
+ }
  function drawCards(items){
    cards=items;deck.replaceChildren();
    for(let i=0;i<3;i++){
      const item=items[i];
-     const b=hit("am-v2-card",item.text,deck,()=>openTools(i));
+     const b=hit("am-v2-card",item.text,deck,()=>touchPlaque(i,b));
      const line=document.createElement("span");line.textContent=item.text;b.appendChild(line);
-     if(item.text.length>180)b.style.fontSize="3.5cqw";
-     else if(item.text.length>115)b.style.fontSize="4cqw";
+     // A small, deterministic set of transparent light points; no bitmap
+     // decoration, no continuous movement after the one-time reveal.
+     for(let j=0;j<10;j++){
+       const point=document.createElement("i");point.className="am-v2-particle";point.setAttribute("aria-hidden","true");
+       const a=j*Math.PI*2/10;
+       point.style.setProperty("--px",(50+44*Math.cos(a))+"%");
+       point.style.setProperty("--py",(51+43*Math.sin(a))+"%");
+       point.style.setProperty("--dx",(Math.cos(a)*16)+"px");
+       point.style.setProperty("--dy",(Math.sin(a)*16)+"px");
+       point.style.setProperty("--spark-delay",(j*.019)+"s");
+       b.appendChild(point);
+     }
    }
  }
  function show(n,focus=true){
+   if(n!==5){++animationToken;root.classList.remove("am-awakening-reveal")}
+   if(n!==4)root.classList.remove("am-awakening-complete");
    stage=n;root.dataset.state=String(n);
    next.hidden=false;next.disabled=n===4;back.hidden=n===1||n===4||n===5;error.hidden=true;results.hidden=n!==5;
    root.setAttribute("aria-label","ANEIRA Intelligent Affirmations: "+names[n-1]);
@@ -148,7 +194,13 @@
      prepareInputs();show(4,false);
      const result=await machine().generate();
      if(!result?.cards||result.cards.length!==3||result.cards.some(c=>!c?.text))throw Error("Generation did not produce three complete affirmations");
-     drawCards(result.cards);show(5);
+     // Only a successful, complete native response starts the golden release.
+     drawCards(result.cards);
+     if(!reducedMotion()){
+       root.classList.add("am-awakening-complete");
+       await new Promise(resolve=>setTimeout(resolve,400));
+     }
+     revealResults();
    }catch(e){
      show(4,false);error.hidden=false;
      error.querySelector(".am-v2-error-text").textContent=e.message||"Generation failed; selections retained.";

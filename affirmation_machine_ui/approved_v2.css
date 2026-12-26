@@ -57,43 +57,43 @@ html:has(#am-v2) body{color:#113b2a}
 #am-v2-input{position:absolute;left:14.8%;top:42.7%;width:70.4%;height:9.7%;z-index:5;resize:none;border:0;outline-offset:2px;padding:3% 4% 7%;background:radial-gradient(ellipse at 20% 0%,#fffae9,#fae2bb 84%);border:2px solid #dba345;box-shadow:inset 0 0 0 1px #fff2ca,0 2px 5px #70451744;border-radius:2%;font:italic clamp(11px,4cqw,29px)/1.16 Georgia,serif;color:#153c2b;box-sizing:border-box}
 #am-v2-input::placeholder{color:#58614c;opacity:.75}#am-v2-input:focus{outline:2px solid #cb9a48}
 #am-v2-count{position:absolute;left:70%;top:50.2%;width:13%;z-index:6;text-align:right;pointer-events:none;font:600 clamp(9px,2.5cqw,18px) Georgia,serif;color:#183c2d}
-.am-v2-progress,.am-v2-results{
- display:none;position:absolute;left:14.1%;width:71.8%;top:35.9%;height:28.1%;
- padding:1% 2% 1.7%;box-sizing:border-box;isolation:isolate;z-index:5;
- border-radius:6% 6% 3% 3%;overflow:hidden;
- background:radial-gradient(ellipse at 51% 32%,#fffae8 0%,#fcebc1 59%,#f3d79f 98%);
- color:#143925;text-align:center;container-type:inline-size;
-}
-.am-v2-progress{pointer-events:none}
-.am-v2-progress-art{position:relative;overflow:hidden;width:100%;aspect-ratio:510 / 328;min-height:0;max-height:62%;flex:0 0 auto;border-radius:6%;
- background:url('/static/affirmation-machine-v2/4.png') 50% 45.95% / 139.02% auto no-repeat;}
-.am-v2-progress h2,.am-v2-results h2{font:italic 700 6.2cqw/1.1 Georgia,serif;margin:0}
-.am-v2-progress-description{font:600 3.75cqw/1.18 Georgia,serif;margin:0;color:#143925}
-.am-v2-progress-steps{list-style:none;display:grid;gap:2px;margin:0;padding:0;font:600 3.3cqw/1.13 Georgia,serif;color:#143925}
-.am-v2-progress-steps li:nth-child(3){color:#235b37}
-.am-v2-progress .am-v2-orbit,.am-v2-progress .am-v2-light{inset:8% 2%}
-#am-v2[data-state="4"] .am-v2-progress{display:flex;flex-direction:column;gap:2.5%;align-items:center;justify-content:center}
+.am-v2-progress{display:none;position:absolute;inset:0;pointer-events:none;isolation:isolate}
+#am-v2[data-state="4"] .am-v2-progress{display:block}
+.am-v2-progress-art{position:absolute;left:17%;top:33.4%;width:66%;height:33.9%;overflow:hidden;pointer-events:none;isolation:isolate}
 .am-v2-orbit{position:absolute;inset:0;opacity:.65;mix-blend-mode:screen;border-radius:50%;background:conic-gradient(from 90deg,transparent 0deg,#ffdd72b0 18deg,transparent 60deg,transparent 120deg,#ffe7a1ce 144deg,transparent 208deg,transparent 246deg,#ffe9a3cc 268deg,transparent 316deg);mask-image:radial-gradient(ellipse,transparent 0 52%,black 56% 63%,transparent 68%);animation:am-orbit 4s linear infinite}
 .am-v2-light{position:absolute;inset:0;mix-blend-mode:screen;opacity:.21;background:radial-gradient(ellipse at 50% 35%,#fff6b5aa,transparent 38%),radial-gradient(ellipse at 50% 96%,#ffc95acc,transparent 28%);animation:am-pulse 2s ease-in-out infinite alternate}
 .am-v2-tick{position:absolute;left:10%;right:10%;height:8%;border-radius:35%;opacity:0;background:radial-gradient(ellipse,#ffe0a76e,transparent 69%);mix-blend-mode:screen;animation:am-statement 2s ease-in-out infinite}
 .am-v2-tick-1{top:47%}.am-v2-tick-2{top:57%;animation-delay:.4s}.am-v2-tick-3{top:67%;animation-delay:.8s}.am-v2-tick-4{top:77%;animation-delay:1.2s}
 @keyframes am-orbit{to{transform:rotate(360deg)}}@keyframes am-pulse{to{opacity:.54}}@keyframes am-statement{0%,38%,100%{opacity:0}13%{opacity:1}}
-#am-v2[data-state="5"] .am-v2-results{display:grid;grid-template-rows:auto minmax(0,1fr) 20%;gap:1.5%}
-.am-v2-deck{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:2%;min-height:0}
-.am-v2-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5%;align-items:stretch}
-.am-v2-actions button{position:relative;font:700 3.8cqw/1.1 Georgia,serif;border-radius:45%;color:#173a29;padding:1%;cursor:pointer;border:2px solid transparent;background:linear-gradient(#fff8df,#eccc8f) padding-box,linear-gradient(140deg,#9a622a,#fff4cb,#98612b,#fff6d4,#af7937) border-box;box-shadow:0 2px 3px #60401955}
-.am-v2-results .am-v2-card{position:relative;inset:auto;width:100%;height:100%;min-height:0;animation:none;padding:1% 3%;font:italic 700 4.5cqw/1.12 Georgia,serif;overflow:auto}
-.am-v2-results .am-v2-card span{max-height:none;overflow:visible;text-wrap:balance}
+/* Final results: exact full-frame display art; the DOM contains only the
+   three individually interactive plaques, aligned to their real surfaces. */
+.am-v2-results{display:none;position:absolute;inset:0;pointer-events:none;isolation:isolate}
+#am-v2[data-state="5"] .am-v2-results{display:block}
+.am-v2-deck{position:absolute;inset:0;pointer-events:none}
+.am-v2-results .am-v2-card{
+ position:absolute;pointer-events:auto;display:block;min-height:0;box-sizing:border-box;
+ inset:auto;width:78.8%;height:17.45%;left:10.6%;
+ padding:0;background:transparent;border:0;box-shadow:none;
+ color:#123a24;font:italic 700 4.5cqw/1.12 Georgia,'Times New Roman',serif;
+ overflow:visible;cursor:pointer;border-radius:22%;isolation:isolate;
+}
+.am-v2-card:nth-child(1){top:29.4%;--plaque-delay:.08s}
+.am-v2-card:nth-child(2){top:45.05%;--plaque-delay:.84s}
+.am-v2-card:nth-child(3){top:60.8%;--plaque-delay:1.60s}
+.am-v2-results .am-v2-card span{
+ position:absolute;left:14%;width:72%;top:28%;height:57%;
+ padding:0;margin:0;display:grid;place-items:center;text-align:center;
+ text-wrap:balance;overflow-wrap:anywhere;overflow:visible;
+ color:#123a24;z-index:3;max-height:none;font:inherit;
+}
+.am-v2-secondary-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 12px}
+.am-v2-secondary-actions button{position:relative;inset:auto;font:700 14px/1.2 Georgia,serif;border:2px solid transparent;border-radius:999px;padding:9px 12px;cursor:pointer;color:#173a29;background:linear-gradient(#fff8df,#eccc8f) padding-box,linear-gradient(140deg,#9a622a,#fff4cb,#98612b,#fff6d4,#af7937) border-box;box-shadow:0 2px 4px #60401955}
+.am-v2-secondary-status{text-align:center;font:600 13px Georgia,serif;color:#173a29;margin:4px}
 .am-v2-cta{position:absolute;left:18.6%;top:68.2%;width:62.8%;height:3.35%;z-index:6;display:flex;align-items:stretch;border-radius:999px;overflow:hidden;}
 .am-v2-cta button{position:relative;flex:1;min-width:0;inset:auto;width:auto;height:auto;color:#173a29;font:italic 700 3.7cqw/1 Georgia,serif;background:linear-gradient(110deg,#f4ca75,#ffedb6 27%,#f3cf8d 66%,#edb75f);border:0;padding:0 2%;cursor:pointer}
 #am-v2[data-state="1"] .am-v2-cta button{color:transparent;background:none}
 .am-v2-cta .am-v2-back{flex:0 0 18%;font-size:3cqw;border-right:1px solid #af7937}
-#am-v2[data-state="4"] .am-v2-cta button{color:#173a29;cursor:default}
 
-.am-v2-card{z-index:5;display:grid;place-items:center;text-align:center;color:#183b2d;font:italic 700 clamp(10px,3.55cqw,27px)/1.1 Georgia,serif;background:radial-gradient(ellipse at 30% 0%,#fffef3,#ffe6ae 74%,#f6cc80);border:1px solid #d69b3e;border-radius:8%;padding:0.5% 4%;box-shadow:inset 0 1px 2px #fffbea,0 2px 5px #633a1447;animation:am-emerge .46s cubic-bezier(.18,.85,.25,1) both;overflow:hidden}
-.am-v2-card span{max-height:100%;overflow-wrap:anywhere;overflow:hidden;text-wrap:balance}
-.am-v2-card:nth-child(2){animation-delay:.44s}.am-v2-card:nth-child(3){animation-delay:.84s}
-@keyframes am-emerge{from{clip-path:inset(100% 0 0);opacity:0;transform:translateY(-21%) scale(.93)}to{clip-path:inset(0);opacity:1;transform:none}}
 .am-v2-next,.am-v2-back{z-index:6}
 .am-v2-status{position:absolute;top:64.3%;left:14%;right:14%;max-height:2.8%;overflow:hidden;margin:0;text-align:center;font:600 clamp(9px,2.6cqw,16px)/1.2 Georgia,serif;color:#173b2c;pointer-events:none;z-index:10}
 .am-v2-status:empty{display:none}
@@ -113,7 +113,6 @@ html:has(#am-v2) body{color:#113b2a}
 #ap-advanced-dialog .am-v2-tools-nav .ap-dialog-close{position:static;margin:0 0 0 auto;padding-inline:10px}
 #am-tools .am-close{min-height:44px;margin-inline-start:auto;border:1px solid #cc9844;border-radius:999px;padding:9px 18px;background:linear-gradient(160deg,#fff6d9,#dba64c);color:#16432d;font:700 15px Georgia,serif;cursor:pointer}
 
-@media(prefers-reduced-motion:reduce){.am-v2-card{opacity:1!important}}
 
 /* The old questionnaire is an internal bridge, never a second customer UI. */
 body.am-v2-body #am-tools #affirmation-form,
@@ -177,3 +176,201 @@ body.am-v2-body #am-tools #regenerate{display:none!important}
 }
 .am-v2-question textarea::placeholder{color:#4d5a44;opacity:1}
 .am-v2-question :is(button,textarea):focus-visible{outline:2px solid #29543d;outline-offset:-2px}
+
+/* Exact owner replacement question artwork; 709x1536 source, functional rows 135–1400 inclusive.
+   Only the non-artwork black bands are omitted by browser presentation. */
+html:has(#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"])){--am-safe-background:#102d27}
+.am-v2-art-nav{display:none}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-board{
+ position:relative;top:auto;left:auto;right:auto;
+ width:min(100vw,calc(100dvh * 709 / 1266));height:min(100dvh,calc(100vw * 1266 / 709));
+}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-board::before{
+ background-image:url('/static/affirmation-machine-v2/shared-frame-approved.jpg');
+ background-size:100% calc(1536 / 1266 * 100%);background-position:center;
+ clip-path:none;
+}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) > .am-v2-nav{display:none}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-art-nav{display:contents}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-art-nav a{
+ display:block;position:absolute;z-index:24;background:none;border:0;padding:0;
+ color:transparent;font-size:0;text-decoration:none;cursor:pointer;
+}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-art-nav a:focus-visible{outline:2px solid #fff4c7;outline-offset:-2px}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question{
+ position:absolute;inset:0;width:100%;height:100%;padding:0;gap:0;
+ overflow:visible;border-radius:0;display:block;isolation:auto;pointer-events:none;
+}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question::before{display:none}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question h2{
+ position:absolute;margin:0;max-width:none;padding:0;text-align:center;
+ font:italic 700 5.85cqw/1.12 Georgia,'Times New Roman',serif;color:#f7e6b0;
+ background:radial-gradient(ellipse at 50% 52%,#052c10 5%,#073210 60%,#0a3212 100%);
+ border-radius:10%;display:flex;align-items:center;justify-content:center;
+}
+#am-v2[data-state="1"] .am-v2-question h2{clip-path:inset(50%);background:none;color:transparent}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options{display:contents}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button{
+ position:absolute;pointer-events:auto;min-width:0;min-height:0;display:grid;place-items:center;
+ background:none;border:0;border-radius:13%;padding:0;margin:0;box-shadow:none;
+ color:transparent;font:700 3.27cqw/1.05 Georgia,'Times New Roman',serif;
+}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button[aria-pressed="true"]{
+ background:linear-gradient(145deg,#357249,#0d472f 65%,#123d18) padding-box;
+ color:#fff2cd;border:2px solid #d9b466;
+ box-shadow:inset 0 0 1px #fff6c7;
+}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:focus-visible{outline:2px solid #d6b76a;outline-offset:-2px}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question textarea{
+ position:absolute;pointer-events:auto;box-sizing:border-box;display:block;resize:none;border:0;
+ padding:1.1% 1.5%;margin:0;outline:none;background:transparent;border-radius:8px;box-shadow:none;
+ color:#173a29;font:italic 400 max(16px,4cqw)/1.12 Georgia,'Times New Roman',serif;
+}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question textarea::placeholder{color:transparent}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question textarea:focus,#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question textarea:not(:placeholder-shown){
+ background:linear-gradient(155deg,#faedcf,#fcebc6 70%,#f6dfb2);color:#173a29;
+}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-cta{border-radius:999px;overflow:hidden;}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-cta button{font-size:4cqw}
+#am-v2[data-state="1"] .am-v2-cta button{background:none;color:transparent}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-status{top:85%;color:#123e27}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-art-nav a:first-child{left:1.2693935%;top:0.7898894%;width:18.6177715%;height:6.5560821%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-art-nav a:last-child{left:69.9576869%;top:0.7898894%;width:28.0677010%;height:6.5560821%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question h2{left:25.6699577%;top:18.7993681%;width:48.2369535%;height:7.5829384%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question textarea{left:16.6431594%;top:65.4028436%;width:66.5726375%;height:7.7409163%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-cta{left:17.0662906%;top:80.2527646%;width:65.5853315%;height:6.0821485%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(1){left:16.0789845%;top:33.0173776%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(2){left:39.0691114%;top:33.0173776%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(3){left:62.0592384%;top:33.0173776%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(4){left:16.0789845%;top:39.4154818%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(5){left:39.0691114%;top:39.4154818%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(6){left:62.0592384%;top:39.4154818%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(7){left:16.0789845%;top:45.8135861%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(8){left:39.0691114%;top:45.8135861%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(9){left:62.0592384%;top:45.8135861%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(10){left:16.0789845%;top:52.2116904%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(11){left:39.0691114%;top:52.2116904%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(12){left:62.0592384%;top:52.2116904%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(13){left:16.0789845%;top:58.6097946%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(14){left:39.0691114%;top:58.6097946%;width:21.8617772%;height:5.6082148%}
+#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-question-options button:nth-child(15){left:62.0592384%;top:58.6097946%;width:21.8617772%;height:5.6082148%}
+
+
+#am-v2:is([data-state="2"],[data-state="3"]) .am-v2-board::before{background-image:url('/static/affirmation-machine-v2/shared-question-display.png')}
+#am-v2:is([data-state="2"],[data-state="3"]) .am-v2-question h2{background:transparent;border-radius:0;font:italic 700 5.85cqw/1.12 Georgia,'Times New Roman',serif}
+#am-v2:is([data-state="2"],[data-state="3"]) .am-v2-question-options button{color:#183925;font:700 3.18cqw/1.05 Georgia,'Times New Roman',serif;padding:0 1%}
+#am-v2:is([data-state="2"],[data-state="3"]) .am-v2-question-options button[aria-pressed="true"]{color:#fff2cd}
+#am-v2:is([data-state="2"],[data-state="3"]) .am-v2-question textarea{
+ left:15.2%;top:58.08%;width:69.5%;height:15.8%;opacity:1;
+ background:linear-gradient(150deg,#fff3d9,#fcebc6 55%,#f4dda9);
+ border:1.5px solid #b88c40;border-radius:clamp(6px,1.8cqw,13px);
+ box-shadow:inset 0 1px 2px #5b401c29,0 1px 1px #fff6e0;
+ color:#173a29;padding:2% 2.15%;font:italic 400 max(16px,4cqw)/1.12 Georgia,'Times New Roman',serif;
+}
+#am-v2:is([data-state="2"],[data-state="3"]) .am-v2-question textarea::placeholder{color:#43573b;opacity:1}
+#am-v2:is([data-state="2"],[data-state="3"]) .am-v2-cta button{background:none;color:#173a29}
+#am-v2:is([data-state="2"],[data-state="3"]) .am-v2-cta .am-v2-back{border:0;font-size:3cqw}
+/* Exact full-size calculation artwork. Original orbit and pulse animations
+   are painted only over the bowl; no recreated artwork or duplicate text. */
+html:has(#am-v2[data-state="4"]){--am-safe-background:#102d27}
+#am-v2[data-state="4"] .am-v2-board{
+ position:relative;inset:auto;width:min(100vw,calc(100dvh * 861 / 1536));height:min(100dvh,calc(100vw * 1536 / 861));
+}
+#am-v2[data-state="4"] .am-v2-board::before{
+ background-image:url('/static/affirmation-machine-v2/calculation-approved.jpg');background-position:center;background-size:100% 100%;clip-path:none;
+}
+#am-v2[data-state="4"] > .am-v2-nav,
+#am-v2[data-state="4"] .am-v2-cta{display:none}
+#am-v2[data-state="4"] .am-v2-art-nav{display:contents}
+#am-v2[data-state="4"] .am-v2-art-nav a{
+ display:block;position:absolute;z-index:24;background:none;border:0;padding:0;color:transparent;font-size:0;text-decoration:none;cursor:pointer;
+}
+#am-v2[data-state="4"] .am-v2-art-nav a:first-child{left:1%;top:.8%;width:18%;height:6.5%}
+#am-v2[data-state="4"] .am-v2-art-nav a:last-child{left:70.5%;top:.8%;width:28%;height:6.5%}
+#am-v2[data-state="4"] .am-v2-art-nav a:focus-visible{outline:2px solid #fff4c7;outline-offset:-2px}
+
+/* Original final result display at approved 709×1265, all remaining space
+   is the matching botanical background. No baked chrome or duplicated text. */
+html:has(#am-v2[data-state="5"]){--am-safe-background:#102d27}
+#am-v2[data-state="5"] .am-v2-board{
+ position:relative;inset:auto;width:min(100vw,calc(100dvh * 709 / 1265));height:min(100dvh,calc(100vw * 1265 / 709));
+}
+#am-v2[data-state="5"] .am-v2-board::before{
+ background-image:url('/static/affirmation-machine-v2/results-display.png');background-position:center;background-size:100% 100%;clip-path:none;
+}
+#am-v2[data-state="5"] > .am-v2-nav{display:none}
+#am-v2[data-state="5"] .am-v2-art-nav{display:contents}
+#am-v2[data-state="5"] .am-v2-art-nav a{
+ display:block;position:absolute;z-index:24;background:none;border:0;padding:0;color:transparent;font-size:0;text-decoration:none;cursor:pointer;
+}
+#am-v2[data-state="5"] .am-v2-art-nav a:first-child{left:1%;top:.8%;width:18%;height:6.5%}
+#am-v2[data-state="5"] .am-v2-art-nav a:last-child{left:70.5%;top:.8%;width:28%;height:6.5%}
+#am-v2[data-state="5"] .am-v2-art-nav a:focus-visible{outline:2px solid #fff4c7;outline-offset:-2px}
+#am-v2[data-state="5"] .am-v2-cta{
+ position:absolute;left:14.7%;top:81%;width:70.6%;height:5.9%;border-radius:999px;overflow:visible;
+}
+#am-v2[data-state="5"] .am-v2-cta button{color:transparent;background:none}
+#am-v2[data-state="5"] .am-v2-status{position:absolute!important;clip-path:inset(50%)!important;width:1px;height:1px;overflow:hidden}
+.am-v2-card:focus-visible{outline:2px solid #ffde86!important;outline-offset:-2px}
+
+/* Golden Awakening: all movement is on transparent, independently painted
+   light layers. The images and layout remain stationary and unmodified. */
+#am-v2.am-awakening-complete .am-v2-orbit{animation-duration:3.2s;opacity:1}
+#am-v2.am-awakening-complete .am-v2-light{animation:am-awaken-lotus .40s ease-out both}
+#am-v2.am-awakening-complete .am-v2-progress-art::after{
+ content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse,#fff9cc99 0%,#f8ce5755 35%,transparent 69%);
+ mix-blend-mode:screen;animation:am-awaken-release .4s ease-out both;pointer-events:none;
+}
+@keyframes am-awaken-lotus{from{opacity:.35;transform:scale(.75)}65%{opacity:1;transform:scale(1)}to{opacity:.8;transform:scale(1.12)}}
+@keyframes am-awaken-release{from{transform:scale(.35);opacity:.35}65%{opacity:1}to{transform:scale(1.25);opacity:0}}
+.am-v2-energy-stream{
+ display:none;position:absolute;left:48%;width:4%;height:16%;pointer-events:none;z-index:4;border-radius:50%;opacity:0;
+ background:linear-gradient(180deg,transparent,#ffdc6e,#fff8c6,transparent);filter:blur(1px);mix-blend-mode:screen;
+}
+.am-v2-energy-first{top:42.8%;--flow-delay:.54s}
+.am-v2-energy-second{top:58.4%;--flow-delay:1.30s}
+.am-v2-card::before,.am-v2-card::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:22%;opacity:0;z-index:2;
+}
+.am-v2-card::before{
+ background:radial-gradient(circle at 50% 10%,#fff4c9b0 0 2%,transparent 3%),radial-gradient(circle at 12% 50%,#fff6c9bc 0 1.5%,transparent 2.5%),radial-gradient(circle at 90% 50%,#fff6c9bc 0 1.5%,transparent 2.5%),radial-gradient(circle at 50% 93%,#fff7d6b0 0 1.5%,transparent 3%),radial-gradient(ellipse,#ffe69cc0 0%,#ffcd6a75 50%,transparent 76%);
+ box-shadow:inset 0 0 11px 2px #ffd36d,0 0 12px #ffc75077;
+ mix-blend-mode:screen;
+}
+.am-v2-card::after{
+ background:linear-gradient(108deg,transparent 18%,#fff4c7b0 43%,#ffffffb0 49%,#ffdd7c66 54%,transparent 75%);
+ background-size:240% 100%;background-position:100% 0;mix-blend-mode:screen;
+}
+#am-v2.am-awakening-reveal .am-v2-card span{animation:am-plaque-text .72s ease-out var(--plaque-delay) both}
+#am-v2.am-awakening-reveal .am-v2-card::before{animation:am-plaque-glow .82s ease-out var(--plaque-delay) both}
+#am-v2.am-awakening-reveal .am-v2-card::after{animation:am-plaque-reflect .55s ease-out calc(2.44s + var(--plaque-delay)*.29) both}
+#am-v2.am-awakening-reveal .am-v2-energy-stream{display:block;animation:am-flow-down .56s ease-out var(--flow-delay) both}
+#am-v2.am-awakening-reveal .am-v2-cta{animation:am-cta-glow .55s ease-out 3.05s both}
+@keyframes am-plaque-text{from{opacity:0;transform:translateY(2px);filter:blur(1px)}to{opacity:1;transform:none;filter:none}}
+@keyframes am-plaque-glow{0%{opacity:.75;transform:scale(.98)}40%{opacity:.95;transform:scale(1)}to{opacity:0;transform:none}}
+@keyframes am-plaque-reflect{0%{opacity:0;background-position:100% 0}30%{opacity:.65}to{opacity:0;background-position:0 0}}
+@keyframes am-flow-down{from{opacity:0;transform:translateY(-15%) scaleY(.3)}45%{opacity:.75;transform:translateY(15%) scaleY(.7)}to{opacity:0;transform:translateY(55%) scaleY(.15)}}
+@keyframes am-cta-glow{0%,100%{box-shadow:none}50%{box-shadow:0 0 15px 3px #ffdb78b0,inset 0 0 5px #fff2ba}}
+.am-v2-card.am-v2-touched{animation:am-plaque-lift .18s ease-out both}
+.am-v2-card.am-v2-touched::before{animation:am-plaque-glow .24s ease-out both}
+.am-v2-card.am-v2-touched::after{animation:am-plaque-reflect .24s ease-out both}
+@keyframes am-plaque-lift{from{transform:none}50%{transform:translateY(-2px) scale(1.007)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ #am-v2.am-awakening-complete .am-v2-progress-art::after,
+ #am-v2.am-awakening-reveal .am-v2-card span,
+ #am-v2.am-awakening-reveal .am-v2-card::before,
+ #am-v2.am-awakening-reveal .am-v2-card::after,
+ #am-v2.am-awakening-reveal .am-v2-energy-stream,
+ #am-v2.am-awakening-reveal .am-v2-cta,
+ .am-v2-card.am-v2-touched,.am-v2-card.am-v2-touched::before,.am-v2-card.am-v2-touched::after{animation:none!important}
+}
+
+/* Particles gather at the perimeter and disappear after each reveal. */
+.am-v2-particle{position:absolute;left:var(--px);top:var(--py);width:1.15cqw;height:1.15cqw;border-radius:50%;background:radial-gradient(circle,#fffbe2 0%,#ffdb78 35%,transparent 70%);pointer-events:none;opacity:0;z-index:4}
+#am-v2.am-awakening-reveal .am-v2-particle{animation:am-spark .64s ease-out calc(var(--plaque-delay) + var(--spark-delay)) both}
+@keyframes am-spark{from{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}35%{opacity:.9}to{opacity:0;transform:translate(0,0) scale(.7)}}
+/* A touched plaque temporarily uses the exact display artwork as its own
+   layer, aligned to the original location before the subtle lift. */
+.am-v2-card.am-v2-touched{background-image:url('/static/affirmation-machine-v2/results-display.png');background-size:126.903553% 573.065903%;background-position:50% var(--plaque-bg-y);background-repeat:no-repeat;box-shadow:0 3px 7px #061e1599;clip-path:polygon(0 32%,10% 11%,36% 7%,50% 0,64% 7%,90% 11%,100% 32%,100% 76%,90% 96%,10% 96%,0 76%)}
+.am-v2-card:nth-child(1){--plaque-bg-y:35.62%}.am-v2-card:nth-child(2){--plaque-bg-y:54.57%}.am-v2-card:nth-child(3){--plaque-bg-y:73.66%}
+@media(prefers-reduced-motion:reduce){#am-v2.am-awakening-reveal .am-v2-particle{animation:none!important;opacity:0!important}.am-v2-card.am-v2-touched{background:none;box-shadow:none;clip-path:none}}

@@ -4,9 +4,15 @@
     <a href="/my-account">My Account</a>
   </nav>
   <div class="am-v2-board" role="group" aria-label="Intelligent Affirmations, three questions and personalized results">
+    <nav class="am-v2-art-nav" aria-label="ANEIRA navigation">
+      <a href="/dashboard/">Home</a><a href="/my-account">My Account</a>
+    </nav>
     <section class="am-v2-question" data-am-v2-question="1" aria-labelledby="am-v2-question-title-1">
       <h2 id="am-v2-question-title-1">How do you feel right now?</h2>
       <div class="am-v2-question-options" role="group" aria-label="How you feel right now">
+        <button type="button" data-am-v2-value="Lonely" aria-pressed="false">Lonely</button>
+        <button type="button" data-am-v2-value="Stressed" aria-pressed="false">Stressed</button>
+        <button type="button" data-am-v2-value="Restless" aria-pressed="false">Restless</button>
         <button type="button" data-am-v2-value="Overwhelmed" aria-pressed="false">Overwhelmed</button>
         <button type="button" data-am-v2-value="Angry" aria-pressed="false">Angry</button>
         <button type="button" data-am-v2-value="Anxious" aria-pressed="false">Anxious</button>
@@ -23,7 +29,7 @@
       <label class="am-v2-sr" for="am-v2-custom-1">Write your own answer: how you feel right now (optional, up to 350 characters)</label>
       <textarea id="am-v2-custom-1" data-am-v2-custom maxlength="350" rows="2" placeholder="Or write your own answer (optional)"></textarea>
     </section>
-    <section class="am-v2-question" data-am-v2-question="2" aria-labelledby="am-v2-question-title-2">
+    <section class="am-v2-question" data-am-v2-question="2" hidden aria-labelledby="am-v2-question-title-2">
       <h2 id="am-v2-question-title-2">What do you need right now?</h2>
       <div class="am-v2-question-options" role="group" aria-label="What you need right now">
         <button type="button" data-am-v2-value="Clarity" aria-pressed="false">Clarity</button>
@@ -42,7 +48,7 @@
       <label class="am-v2-sr" for="am-v2-custom-2">Write your own answer: what you need right now (optional, up to 350 characters)</label>
       <textarea id="am-v2-custom-2" data-am-v2-custom maxlength="350" rows="2" placeholder="Or write your own answer (optional)"></textarea>
     </section>
-    <section class="am-v2-question" data-am-v2-question="3" aria-labelledby="am-v2-question-title-3">
+    <section class="am-v2-question" data-am-v2-question="3" hidden aria-labelledby="am-v2-question-title-3">
       <h2 id="am-v2-question-title-3">What do you want to feel?</h2>
       <div class="am-v2-question-options" role="group" aria-label="What you want to feel">
         <button type="button" data-am-v2-value="Powerful" aria-pressed="false">Powerful</button>
@@ -61,15 +67,16 @@
       <label class="am-v2-sr" for="am-v2-custom-3">Write your own answer: what you want to feel (optional, up to 350 characters)</label>
       <textarea id="am-v2-custom-3" data-am-v2-custom maxlength="350" rows="2" placeholder="Or write your own answer (optional)"></textarea>
     </section>
-    <div class="am-v2-progress" role="status" aria-label="Creating personalized affirmations" aria-live="off">
-      <h2>Creating Your Affirmations</h2><div class="am-v2-progress-art"><div class="am-v2-orbit"></div><div class="am-v2-light"></div></div><p class="am-v2-progress-description">The machine is crafting personalized affirmations just for you.</p><ul class="am-v2-progress-steps" aria-hidden="true"><li>Understanding your emotional state</li><li>Aligning with your goal</li><li>Generating personalized affirmations</li><li>Preparing your affirmation set</li></ul>
+    <div class="am-v2-progress" role="status" aria-label="Creating your affirmations" aria-live="polite">
+      <div class="am-v2-progress-art" aria-hidden="true"><div class="am-v2-orbit"></div><div class="am-v2-light"></div></div>
     </div>
     <section class="am-v2-results" aria-label="Your personalized affirmations" hidden>
-      <h2>Your Affirmations</h2>
+      <h2 class="am-v2-sr">Your Affirmations</h2>
+      <div class="am-v2-energy-stream am-v2-energy-first" aria-hidden="true"></div>
+      <div class="am-v2-energy-stream am-v2-energy-second" aria-hidden="true"></div>
       <div class="am-v2-deck"></div>
-      <div class="am-v2-actions" role="group" aria-label="Affirmation actions"></div>
     </section>
-    <div class="am-v2-cta"><button class="am-v2-back am-v2-hotspot" type="button" aria-label="Previous stage">Back</button><button class="am-v2-next am-v2-hotspot" type="button" aria-label="Next stage"></button></div>
+    <div class="am-v2-cta"><button class="am-v2-back am-v2-hotspot" type="button" hidden aria-label="Previous stage">Back</button><button class="am-v2-next am-v2-hotspot" type="button" aria-label="Next stage"></button></div>
     <section class="am-v2-error" role="alert" hidden>
       <p class="am-v2-error-text"></p>
       <button type="button" class="am-v2-retry">Try Again</button>
