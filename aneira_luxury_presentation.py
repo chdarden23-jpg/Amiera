@@ -76,6 +76,8 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     entry_path = path.rstrip("/") or "/"
     if match and b'data-aneira-approved-entry="true"' in match.group() and entry_path in ("/", "/login", "/static/approved-public/home.html", "/static/approved-public/signin.html"):
         return body
+    if match and b'data-aneira-approved-tools="true"' in match.group() and entry_path == "/all-tools":
+        return body
     # The two original organization forms are full documents that omit optional
     # HTML/head tags. Preserve every original byte of content and script.
     # Add only an explicit document tag for these known routes.

@@ -347,11 +347,12 @@
   const appearance = $('appearance');
   const themeButtons = [...appearance.querySelectorAll('[data-choice]')];
   const root = document.documentElement;
-  let selectedTheme = root.dataset.aneiraTheme === 'amethyst' ? 'amethyst' : 'botanical';
+  let selectedTheme = ['amethyst','charcoal','botanical'].includes(root.dataset.aneiraTheme) ? root.dataset.aneiraTheme : 'botanical';
   let savingTheme = false;
   let preferenceData;
   function paintGlobalTheme(theme) {
-    selectedTheme = theme === 'amethyst' ? 'amethyst' : 'botanical';
+    selectedTheme = ['amethyst','charcoal','botanical'].includes(theme) ? theme : 'botanical';
+    if (['amethyst','charcoal'].includes(selectedTheme)) document.cookie='aneira_visual_theme='+selectedTheme+'; Path=/; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
     root.dataset.aneiraTheme = selectedTheme;
     for (const button of themeButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.choice === selectedTheme));

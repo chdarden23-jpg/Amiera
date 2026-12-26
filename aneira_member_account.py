@@ -62,7 +62,8 @@ class EmailConfirm(Input):
 
 class Preferences(Input):
     theme: Literal["classic", "contrast"] | None = None
-    global_theme: Literal["botanical", "amethyst"] | None = None
+    global_theme: Literal["botanical", "amethyst", "charcoal"] | None = None
+    home_widgets: list[str] | None = Field(default=None,min_length=4,max_length=4)
     voice_enabled: bool | None = None
     style: Literal["natural", "direct", "analytical", "casual", "humorous", "reflective"] | None = None
     detail: Literal["concise", "balanced", "in_depth"] | None = None
@@ -369,7 +370,9 @@ def install_account(runtime):
         saved=storage.load(user,PROFILE_KIND,"appearance") or {}
         voice=freestyle_intelligence.load_preferences(storage,user)
         from aneira_luxury_presentation import load_global_theme
-        return {"theme":saved.get("theme","classic"),"global_theme":load_global_theme(storage,user),"voice_preferences_supported":True,"conversation_preferences_supported":True,
+        from aneira_member_home_approved import validated_widgets
+        widget_data=storage.load(user,PROFILE_KIND,"home_widgets") or {}
+        return {"home_widgets":validated_widgets(widget_data.get("widgets")),"theme":saved.get("theme","classic"),"global_theme":load_global_theme(storage,user),"voice_preferences_supported":True,"conversation_preferences_supported":True,
                 "voice_enabled":voice["voice_enabled"],"style":voice["style"],"detail":voice["detail"],
                 "memory_enabled":voice["memory_enabled"],"playback_rate":voice["voice_rate"],"styles":STYLES,"details":DETAILS}
 
@@ -379,6 +382,12 @@ def install_account(runtime):
         fields=p.model_dump(exclude_none=True)
         theme=fields.pop("theme",None)
         global_theme=fields.pop("global_theme",None)
+        widgets=fields.pop("home_widgets",None)
+        if widgets is not None:
+            from aneira_member_home_approved import WIDGETS
+            if any(key not in WIDGETS for key in widgets):
+                raise HTTPException(422,"Unknown homepage tool.")
+            storage.save(user,PROFILE_KIND,"home_widgets",{"widgets":widgets})
         if global_theme:
             storage.save(user,PROFILE_KIND,"global_theme",{"theme":global_theme})
         if "playback_rate" in fields:

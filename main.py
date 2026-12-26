@@ -197,6 +197,8 @@ def _start_aneira():
     install_chamber_narration(root)
     from aneira_home_surgical_polish import install_home_surgical_polish
     install_home_surgical_polish(root)
+    from aneira_member_home_approved import install_member_home_approved
+    install_member_home_approved(root)
     core = _CORE + "\nfrom aneira_desktop import add_desktop_layout\nANEIRA_REGISTRATION_HTML = add_desktop_layout(ANEIRA_REGISTRATION_HTML, 'create-account')\n"
     from aneira_signup_firstname import patch_signup_core, verify_signup_patch
     core=patch_signup_core(core)
@@ -227,6 +229,8 @@ def _start_aneira():
     _aneira_install_betrayal_recovery(mod.app, mod.storage, mod.membership, root, approved_name='Betrayal Recovery', admin_only=True)
     from aneira_member_account import install_account
     install_account(mod)
+    from aneira_member_home_approved import install_member_tools
+    install_member_tools(mod)
     from aneira_education_narration import install_education_narration
     install_education_narration(mod)
     from aneira_unified_affirmations import install as _install_unified_affirmations

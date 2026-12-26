@@ -130,3 +130,5 @@ html[data-aneira-theme] #account .account-theme p.status[data-error=true]{color:
  html[data-aneira-luxury="account"] #account .panel{padding:.68rem}
  #account .signout{margin-top:.34rem}
 }
+
+html[data-aneira-theme] #account .account-theme .account-theme-option[data-choice=charcoal]{background:linear-gradient(154deg,#363234,#232123 55%,#100f10)!important}

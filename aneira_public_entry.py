@@ -12,10 +12,10 @@ SOURCE = Path(__file__).with_name("public_entry")
 ASSET_DIGESTS = {
     "homepage-approved.jpg": "7c1444ce0c55ba3f80ae82eacc28cbebdc2df79fbfea781d53b471e207e567e5",
     "member-signin-approved.jpg": "6708dd456512863dab9d17090273c434a3295b7921687ba0b3aba1d531122529",
+    "member-signin-charcoal.jpg": "fcd009d9914fd8024df321ee1405af64384c101b53d656ba372935fe208bb1a4",
 }
-# Only one login artwork has been provided by the owner. No other color
-# images are generated or filtered. The supplied image is the approved default.
-APPROVED_SIGNIN = {"burgundy": "member-signin-approved.jpg"}
+# Both supplied sign-in masters are preserved exactly. Existing default remains.
+APPROVED_SIGNIN = {"burgundy": "member-signin-approved.jpg", "amethyst": "member-signin-approved.jpg", "charcoal": "member-signin-charcoal.jpg"}
 OLD_MONTHLY_PRICE = "price_1UcGYj2Ei05ZtJegkeN774bM"
 NEW_MONTHLY_PRICE = "price_1UpfF42Ei05ZtJegtBkYAkCw"
 
@@ -70,12 +70,14 @@ def member_signin_response(root, storage, request):
     # Reuse the existing session-backed global preference lookup. Anonymous
     # requests have no member identity and retain the approved default.
     try:
-        theme = load_global_theme(storage, storage.identify(request.cookies.get("aneira_session"))
-                                  if request.cookies.get("aneira_session") else None)
+        user=storage.identify(request.cookies.get("aneira_session")) if request.cookies.get("aneira_session") else None
+        theme=load_global_theme(storage,user) if user else request.cookies.get("aneira_visual_theme","burgundy")
     except Exception:
         theme = "burgundy"  # Same presentation-only fallback as the existing theme middleware.
     image = APPROVED_SIGNIN.get(theme, APPROVED_SIGNIN["burgundy"])
     page = (Path(root) / "static" / "approved-public" / "signin.html").read_text(encoding="utf-8")
     if image != APPROVED_SIGNIN["burgundy"]:
         page = page.replace(APPROVED_SIGNIN["burgundy"], image, 1)
+        page = page.replace('<body class="entry-login">','<body class="entry-login" data-entry-theme="charcoal">',1)
+        page = page.replace('<meta name="theme-color" content="#3c112c">','<meta name="theme-color" content="#101010">',1)
     return HTMLResponse(page)

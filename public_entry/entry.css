@@ -43,3 +43,6 @@ body.entry-public {overflow-y:auto}
 .member-visibility {left:78.5%;top:54.25%;width:10.8%;height:6.4%;border-radius:4cqw}
 .member-submit {left:9.4%;top:64.6%;width:81.5%;height:8.7%;border-radius:6cqw}
 .member-back {left:32%;top:75.4%;width:36%;height:5.1%;border-radius:3cqw}
+
+body.entry-login[data-entry-theme="charcoal"]{background:#101010}
+body.entry-login[data-entry-theme="charcoal"] .entry-value-mask{background-image:url("/static/approved-public/member-signin-charcoal.jpg")}
