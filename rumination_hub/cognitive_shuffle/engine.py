@@ -3,6 +3,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 import random
+import json
+from pathlib import Path
+
+from .word_engine import AntiClusteringScheduler, WORD_BANK, WordEntry
 from typing import Dict, List, Sequence
 
 
@@ -19,11 +23,38 @@ WORD_POOLS: Dict[str, Sequence[str]] = {
 }
 
 
+# The actual alternating-voice bank is sourced from the same manifest the
+# browser decodes. Keep the original recordings, and use existing familiar
+# vocabulary from the established anti-clustering scheduler.
+RECORDING_MANIFEST = json.loads((Path(__file__).parent / "static" / "recorded-words.json").read_text())
+RECORDED_WORDS = tuple(word for group in RECORDING_MANIFEST for word in group["words"])
+assert len(RECORDED_WORDS) == len(set(RECORDED_WORDS))
+_BY_WORD = {entry.word: entry for entry in WORD_BANK}
+_EXTRA_CATEGORIES = {
+    "chair": "furniture", "bridge": "architecture", "violin": "music",
+    "book": "stationery", "pillow": "textiles", "clock": "household",
+    "shoe": "clothing", "bottle": "kitchen", "bicycle": "transport",
+    "door": "architecture", "table": "furniture",
+}
+RECORDED_BANK = [
+    _BY_WORD.get(word) or WordEntry(word, _EXTRA_CATEGORIES.get(word, "everyday_objects"), 1)
+    for word in RECORDED_WORDS
+]
+
+
+def build_recorded_session(count: int, seed: int | None = None) -> list[dict]:
+    # The existing anti-clustering engine removes each selected word from the
+    # available bank, irrespective of which approved narrator will speak it.
+    return AntiClusteringScheduler(RECORDED_BANK, seed=seed).generate_session(
+        min(count, len(RECORDED_BANK))
+    )
+
+
 @dataclass
 class CognitiveShuffleConfig:
     profile_id: str = "shuffle_pink_default"
     noise_slope: str = "pink"          # "pink" | "brown"
-    bed_gain: float = 0.14
+    bed_gain: float = 0.035
     word_gap_sec: float = 2.4
     duration_sec: int = 900
     stereo_beat_enabled: bool = True

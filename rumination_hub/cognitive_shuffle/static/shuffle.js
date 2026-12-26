@@ -12,8 +12,7 @@ const $ = (id) => document.getElementById(id);
 // Recorded voice playback is isolated from the unchanged acoustic engine.
 // Decode the approved recordings once into separate immutable word buffers,
 // rather than seeking a media element on every word (which races on mobile Safari).
-const recordedWords=["mailbox","kettle","lantern","chair","umbrella","bridge","anchor","violin","pebble","book","window","pillow","spoon","apple","clock","shoe","basket","candle","blanket","bottle","bicycle","door","cup","table"];
-const voiceSlotSeconds=5;
+const recordingBase="/rumination-hub/cognitive-shuffle/static/";
 let voiceContext=null,voiceSource=null,voiceClips=null,voiceLoading=null;
 function prepareVoices() {
   if (voiceClips) return Promise.resolve(voiceClips);
@@ -21,24 +20,30 @@ function prepareVoices() {
   const Context=window.AudioContext||window.webkitAudioContext;
   if (!Context) return Promise.reject(Error("Recorded speech playback is unavailable"));
   voiceContext ||= new Context();
-  voiceLoading=fetch("/rumination-hub/cognitive-shuffle/static/shuffle-voices.m4a")
-    .then(r=>{if(!r.ok)throw Error("Unable to load word recordings");return r.arrayBuffer();})
-    .then(data=>new Promise((resolve,reject)=>voiceContext.decodeAudioData(data,resolve,reject)))
-    .then(sprite=>{
-      const rate=sprite.sampleRate;
-      const clipLength=Math.round(rate*1.5);
+  voiceLoading=fetch(recordingBase+"recorded-words.json",{cache:"no-store"})
+    .then(r=>{if(!r.ok)throw Error("Unable to load voice manifest");return r.json();})
+    .then(async groups=>{
       const clips=new Map();
-      for (let index=0;index<recordedWords.length;index++) {
-        for(let parity=0;parity<2;parity++){
-          const offset=Math.round((2*index+parity)*voiceSlotSeconds*rate);
-          if(offset+clipLength>sprite.length)throw Error("Missing word recording");
-          const clip=voiceContext.createBuffer(sprite.numberOfChannels,clipLength,rate);
-          for(let c=0;c<sprite.numberOfChannels;c++){
-            clip.getChannelData(c).set(sprite.getChannelData(c).subarray(offset,offset+clipLength));
+      await Promise.all(groups.map(async group=>{
+        const r=await fetch(recordingBase+group.file);
+        if(!r.ok)throw Error("Unable to load word recordings");
+        const data=await r.arrayBuffer();
+        const sprite=await new Promise((resolve,reject)=>voiceContext.decodeAudioData(data,resolve,reject));
+        const rate=sprite.sampleRate,clipLength=Math.round(rate*group.clip_seconds);
+        for(let index=0;index<group.words.length;index++){
+          for(let parity=0;parity<2;parity++){
+            const offset=Math.round((2*index+parity)*group.slot_seconds*rate);
+            if(offset+clipLength>sprite.length)throw Error("Missing word recording");
+            const clip=voiceContext.createBuffer(sprite.numberOfChannels,clipLength,rate);
+            for(let c=0;c<sprite.numberOfChannels;c++){
+              clip.getChannelData(c).set(sprite.getChannelData(c).subarray(offset,offset+clipLength));
+            }
+            const key=group.words[index]+":"+parity;
+            if(clips.has(key))throw Error("Duplicate word recording");
+            clips.set(key,clip);
           }
-          clips.set(recordedWords[index]+":"+parity,clip);
         }
-      }
+      }));
       voiceClips=clips;return clips;
     }).catch(error=>{voiceLoading=null;throw error;});
   return voiceLoading;
@@ -88,7 +93,8 @@ function stop(message) {
 }
 
 function next() {
-  if (!running || paused || index >= words.length) return;
+  if (!running || paused) return;
+  if (index >= words.length) { stop("Session complete."); return; }
   const entry = words[index++];
   try { playRecordedWord(entry.word,index-1); } catch (_) { stop("Word voice unavailable. Please try again."); return; }
   $("shuf-word").textContent = entry.word;
@@ -107,10 +113,14 @@ function startClock() {
 }
 
 function preloadSession(duration) {
-  const params = new URLSearchParams({duration_sec:duration,inter_word_gap_sec:$("shuf-gap").value,speech_rate:$("shuf-rate").value});
-  return fetch(`/rumination-hub/cognitive-shuffle/api/session?${params}`)
+  const params = new URLSearchParams({duration_sec:duration,inter_word_gap_sec:$("shuf-gap").value,speech_rate:$("shuf-rate").value,unique:"true",count:"96"});
+  return fetch(`/rumination-hub/cognitive-shuffle/api/session?${params}`,{cache:"no-store"})
     .then(response => {if (!response.ok) throw new Error("Unable to load session");return response.json();})
-    .then(data => {if (!data.words?.length) throw new Error("No words available"); sessions.set(duration,data.words);});
+    .then(data => {
+      const list=data.words;
+      if (!list?.length || new Set(list.map(entry=>entry.word.toLowerCase())).size!==list.length) throw new Error("Unique word sequence unavailable");
+      sessions.set(duration,list);
+    });
 }
 
 async function start(preparedContext = null) {
@@ -129,7 +139,8 @@ async function start(preparedContext = null) {
     }
     await Promise.all([loadingVoice,startingVoice,startingAudio,loadingSession]);
     if(request!==generation)return;
-    words=sessions.get(duration);
+    words=sessions.get(duration); sessions.delete(duration);
+    if(words.length<Math.ceil(duration/gap)||words.some(entry=>!voiceClips.has(entry.word.toLowerCase()+":0")||!voiceClips.has(entry.word.toLowerCase()+":1")))throw Error("Incomplete word bank");
     index=0;remaining=duration*1000;stepMs=gap*1000;running=true;paused=false;
     $("shuf-stage").classList.remove("paused");
     $("shuf-status").textContent="Running.";
@@ -159,15 +170,16 @@ async function startAudio(request, preparedContext = null) {
   drone.startBed("triangle_drone");
 }
 
-for (const button of document.querySelectorAll("[data-duration]")) {
+for (const button of document.querySelectorAll("[data-duration], [data-intro-duration]")) {
   button.addEventListener("click", () => {
     if (running) return;
-    $("shuf-duration").value = button.dataset.duration;
-    button.closest(".onyx-shuffle")?.classList.add("duration-changed");
-    for (const option of document.querySelectorAll("[data-duration]")) {
-      option.setAttribute("aria-pressed", String(option === button));
+    const duration = button.dataset.duration || button.dataset.introDuration;
+    $("shuf-duration").value = duration;
+    document.querySelector(".onyx-shuffle")?.classList.add("duration-changed");
+    for (const option of document.querySelectorAll("[data-duration], [data-intro-duration]")) {
+      option.setAttribute("aria-pressed", String((option.dataset.duration || option.dataset.introDuration) === duration));
     }
-    remaining = Number(button.dataset.duration) * 1000;
+    remaining = Number(duration) * 1000;
     renderTime();
   });
 }
@@ -183,6 +195,7 @@ function resetIntro() {
   if (introContext) { void introContext.close().catch(()=>{}); introContext = null; }
   instructions.hidden = false; countdown.hidden = true;
   introOK.disabled = false; countdownNumber.textContent = "3";
+  for(const option of intro.querySelectorAll("[data-intro-duration]"))option.disabled=false;
 }
 function openIntro() {
   if (intro.open) return;
@@ -208,7 +221,8 @@ introOK.addEventListener("click", async () => {
     const loading = prepareVoices();
     const voiceReady = voiceContext.resume();
     const duration = Number($("shuf-duration").value);
-    await Promise.all([acousticReady, loading, voiceReady, sessions.has(duration) ? Promise.resolve() : preloadSession(duration)]);
+    for(const option of intro.querySelectorAll("[data-intro-duration]"))option.disabled=true;
+    await Promise.all([acousticReady, loading, voiceReady, preloadSession(duration)]);
     if (!intro.open || token !== introToken) return;
     instructions.hidden = true; countdown.hidden = false; countdownNumber.textContent = "3";
     let number = 3;
@@ -268,7 +282,7 @@ $("shuf-skip").addEventListener("click", () => {
   clearTimeout(stepTimer);
   next();
 });
-$("shuf-restart").addEventListener("click", () => { if (running) void start(); else openIntro(); });
+$("shuf-restart").addEventListener("click", () => { sessions.clear(); if (running) void start(); else openIntro(); });
 $("shuf-stop").addEventListener("click", () => stop("Stopped."));
 $("shuf-bed-vol").addEventListener("input", (event) => {
   if (audio) audio.setBedGain(Number(event.target.value));
@@ -294,6 +308,6 @@ if ($("shuf-progress")) {
   renderTime();
 }
 
-for (const duration of [90,120,180]) { void preloadSession(duration).catch(()=>{}); }
-
+// Instructions appear immediately upon entering the tool, with no audio.
+openIntro();
 void prepareVoices().catch(()=>{});

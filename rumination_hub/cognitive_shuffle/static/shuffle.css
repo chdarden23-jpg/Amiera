@@ -90,3 +90,8 @@
 .shuffle-intro #shuf-intro-countdown:not([hidden]) {min-height:180px;display:grid;align-content:center;justify-items:center}
 .shuffle-intro #shuf-countdown-number {font-size:clamp(76px,22vw,112px);line-height:1.2;color:#f2d7a0;text-shadow:0 0 24px #c2a269}
 @media(max-width:360px){.shuffle-intro{padding:17px;font-size:15px}}
+
+.shuffle-intro-durations{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.shuffle-intro-durations button{flex:1;min-height:40px;padding:5px 8px;border:1px solid #c6a363;border-radius:16px;background:#17120e;color:#f7e7c2;font:15px Georgia,serif;cursor:pointer}
+.shuffle-intro-durations button[aria-pressed="true"]{background:#e1c186;color:#23170d}
+.shuffle-intro-durations button:focus-visible{outline:2px solid #fff7df;outline-offset:2px}
