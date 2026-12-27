@@ -44,7 +44,9 @@ function initializePersonalMode(){
  }
 }
 function drawPersonalEditor(parent){
- const panel=node('section','bb-personal-affirmations');
+ const opener=node('button','bb-option-card bb-personal-opener','Add my own affirmation');opener.type='button';
+ opener.setAttribute('aria-expanded','false');opener.setAttribute('aria-controls','bbPersonalEditor');
+ const panel=node('section','bb-personal-affirmations');panel.id='bbPersonalEditor';panel.hidden=true;
  const heading=node('h3','bb-personal-heading','My Affirmations');
  panel.append(heading,node('p','bb-option-sub','Written only · One affirmation per line. Saved privately on this device.'));
  const field=document.createElement('textarea');field.className='bb-personal-input';field.rows=4;
@@ -68,5 +70,9 @@ function drawPersonalEditor(parent){
  });
  controls.append(saveButton,clearButton);
  panel.append(controls);
- parent.append(panel);
+ opener.addEventListener('click',()=>{
+  const open=panel.hidden;panel.hidden=!open;opener.setAttribute('aria-expanded',String(open));
+  if(open)field.focus({preventScroll:true});
+ });
+ parent.append(opener,panel);
 }

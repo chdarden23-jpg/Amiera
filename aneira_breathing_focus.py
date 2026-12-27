@@ -49,12 +49,12 @@ def install_motivation_and_visuals(root,js):
             if sha256(clip).hexdigest()!=record["sha256"]:raise RuntimeError("Motivation recording hash mismatch")
             (root/"static/audio/breathing-affirmations"/(key+".mp3")).write_bytes(clip)
     additions="\nSOUNDSCAPES.extend("+repr([dict(id=i,name=n,subtitle=d) for i,n,d in [
-        ('moonlit_frame_drum','Moonlit Frame Drum','Soft, low hand-drum tones with a distant earthy hum.'),
+        ('moonlit_frame_drum','Moonlit Frame Drum','Rounded frame-drum rhythms with delicate rim strikes.'),
         ('forest_wood','Forest Wood & Evening Air','Gentle wooden taps and a soft atmospheric texture.'),
-        ('hearth_drum','Hearth & Earth','Quiet Pagan-inspired ambience with occasional low percussion.'),
-        ('whale_dream','Whale Dream','Synthetic whale-like calls drifting through a soft underwater atmosphere.'),
+        ('hearth_drum','Hearth & Earth','Warm, deep hand-drum pulse with subtle fingertip and rim accents.'),
+        ('whale_dream','Whale Dream','Distinct sweeping whale-like calls in gentle original underwater ambience.'),
     ]])+")\n"
-    additions+="\nDECKS['motivation']=('Motivation & Strength',"+repr([(line,line,line) for line in lines])+")\nVISUAL_STYLES.update({'ocean_waves':'Ocean Waves','night_sky':'Night Sky','rose_quartz_heart':'Rose Quartz Heart','ringed_lotus':'Golden Lotus Ring','aneira_herself':'ANEIRA Herself','solar_orb':'Solar Orb'})\n"
+    additions+="\nDECKS['motivation']=('Motivation & Strength',"+repr([(line,line,line) for line in lines])+")\nVISUAL_STYLES.update({'ocean_waves':'Ocean Waves','night_sky':'Night Sky','rose_quartz_heart':'Kintsugi Heart','ringed_lotus':'Golden Lotus Ring','aneira_herself':'ANEIRA Herself','solar_orb':'Solar Orb'})\n"
     if service.count("\nDURATIONS=")!=1:raise RuntimeError("Breathing catalog anchor changed")
     service=service.replace("\nDURATIONS=",additions+"\nDURATIONS=",1)
     service=once(service,"return dict(protocols=protocols,visual_styles=", "return dict(personal_affirmation_scope=__import__('hashlib').sha256(('aneira-personal-affirmations:'+str(uid)).encode()).hexdigest()[:24],protocols=protocols,visual_styles=")
@@ -145,7 +145,7 @@ def install_breathing_focus(root):
     cue_js=(HERE/"breathing_transition_cue.js").read_text()
     entrance="function enter(silent=false){const p=s.phases[s.index];if(!silent){words(p.key);audio.triggerPhaseCue(p.key,p.ms/1000);}}"
     js=once(js,entrance,cue_js+"\n"+entrance.replace("audio.triggerPhaseCue(p.key,p.ms/1000);","audio.triggerPhaseCue(p.key,p.ms/1000);playTransitionCue(p.key);"))
-    js=once(js,"starlight_veil:'Moonlight'};","starlight_veil:'Moonlight',ocean_waves:'Ocean Waves',night_sky:'Night Sky',rose_quartz_heart:'Rose Quartz Heart',ringed_lotus:'Golden Lotus Ring',aneira_herself:'ANEIRA Herself',solar_orb:'Solar Orb'};")
+    js=once(js,"starlight_veil:'Moonlight'};","starlight_veil:'Moonlight',ocean_waves:'Ocean Waves',night_sky:'Night Sky',rose_quartz_heart:'Kintsugi Heart',ringed_lotus:'Golden Lotus Ring',aneira_herself:'ANEIRA Herself',solar_orb:'Solar Orb'};")
     js=once(js,"$('bbPillSound').textContent=sound.name;","$('bbPillSound').textContent=AMBIENT_IDS.has(s.prefs.soundscape_id)?sound.name:'No ambient sound';")
     start=js.index("function drawSounds(){");end=js.index("function drawPace(){",start)
     js=js[:start]+(HERE/"breathing_recorded_ambience.js").read_text()+"\n"+(HERE/"breathing_sound_preview.js").read_text()+"\n"+js[end:]
