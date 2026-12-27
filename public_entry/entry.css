@@ -2,11 +2,24 @@
 html,body {margin:0;padding:0;min-height:100%;width:100%}
 body.entry-public,body.entry-login {min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body.entry-public {background:#080808}
-body.entry-login {background:#3c112c}
+body.entry-login {
+  --signin-viewport:100vh;
+  height:var(--signin-viewport);min-height:var(--signin-viewport);
+  display:grid;place-items:center;box-sizing:border-box;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  background:#3c112c;overflow-y:auto
+}
+@supports(height:100dvh){body.entry-login{--signin-viewport:100dvh}}
 .entry-artwork {position:relative;flex:0 0 auto;width:100%;margin:auto;container-type:inline-size}
 .public-home {width:100%;max-width:709px;aspect-ratio:512 / 1536;margin:0 auto}
 body.entry-public {overflow-y:auto}
-.member-signin {max-width:925px}
+/* Keep the exact original portrait master intact; center it inside the
+   actual usable viewport, including wider tablet and desktop windows. */
+body.entry-login .member-signin {
+  width:min(100%,925px,calc((var(--signin-viewport) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 925 / 1536));
+  aspect-ratio:925 / 1536;max-width:925px;margin:0;
+  align-self:center;justify-self:center
+}
 .entry-image {width:100%;height:auto;display:block}
 .entry-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .entry-hotspot {position:absolute;z-index:3;display:block;box-sizing:border-box;appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;background:transparent;color:transparent;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
