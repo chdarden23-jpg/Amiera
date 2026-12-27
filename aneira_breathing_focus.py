@@ -68,6 +68,15 @@ def install_breathing_focus(root):
     if MARKER in html:return
     html=once(html,'<html lang="en">','<html lang="en" '+MARKER+' data-aneira-theme="charcoal">')
     html=once(html,'<main class="bb-shell" id="bbShell">','<main class="bb-shell" id="bbShell" data-bb-view="library">')
+    # Exact owner-supplied night-water artwork; the viewBox excludes phone UI
+    # without modifying its source bytes or the original visual credit.
+    night_background=(HERE/"breathing_lotus_night_background.jpg").read_bytes()
+    if sha256(night_background).hexdigest()!="6f4ce792e7b8ae88c32049f777dcdb715baa7cb9908a12eaa4b3140779bbf309":
+        raise RuntimeError("Golden Lotus background source hash mismatch")
+    (root/"static/breathing_lotus_night_background.jpg").write_bytes(night_background)
+    lotus_open='<div class="bb-visual bb-visual-lotus is-active" data-visual="golden_lotus" aria-hidden="true">'
+    scenic=(HERE/"breathing_lotus_scenery.html").read_text().strip()
+    html=once(html,lotus_open,lotus_open+scenic)
     phrase='<div class="bb-affirmation-line" id="bbAffirmationLine">Choose your rhythm. Follow the luminous circle.</div>'
     phase='<div class="bb-phase-pill" id="bbPhasePill" role="status" aria-live="off">Your breathing session is ready</div>'
     html=once(html,phrase,'')

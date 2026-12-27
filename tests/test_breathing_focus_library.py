@@ -21,7 +21,8 @@ def test_focus_installer_preserves_engine_and_unrelated_pages(tmp_path):
     assert changed-{'breathing_hub/breathing_bubble.html','static/css/breathing_bubble.css',
                     'static/js/breathing_bubble_controller.js','breathing_hub/service.py'} <= {
                     k for k in before if k.startswith('static/audio/breathing-affirmations/') and k.endswith('.mp3')}
-    assert after.keys()-before.keys()=={f"static/audio/breathing-affirmations/motivation-{i}.mp3" for i in range(1,9)}
+    assert after.keys()-before.keys()=={f"static/audio/breathing-affirmations/motivation-{i}.mp3" for i in range(1,9)}|{"static/breathing_lotus_night_background.jpg"}
+    assert after["static/breathing_lotus_night_background.jpg"]=="6f4ce792e7b8ae88c32049f777dcdb715baa7cb9908a12eaa4b3140779bbf309"
     assert before.keys()<=after.keys()
     assert before['static/js/breathing_audio_engine.js']==after['static/js/breathing_audio_engine.js']
     assert before['static/golden_lotus.js']==after['static/golden_lotus.js']
