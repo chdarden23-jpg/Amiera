@@ -19,7 +19,7 @@ def test_only_new_journal_presentation_assets(tmp_path):
     baseline=hashes(tmp_path)
     install_sessions_native(tmp_path)
     after=hashes(tmp_path)
-    assert {k for k in baseline if baseline[k]!=after.get(k)}=={'interactive_journal.html'}
+    assert {k for k in baseline if baseline[k]!=after.get(k)}=={'interactive_journal.html','interactive_journal.js'}
     assert after.keys()-baseline.keys()=={'static/sessions-native/sessions_native.css','static/sessions-native/sessions_native.js','static/sessions-native/zen.js','static/sessions-native/zen-reflection.mp3'}
     html=(tmp_path/'interactive_journal.html').read_text()
     assert html.count('id="aneira-sessions-native"')==1
@@ -28,7 +28,13 @@ def test_only_new_journal_presentation_assets(tmp_path):
     subprocess.run(['node','--check',str(tmp_path/'static/sessions-native/zen.js')],check=True)
     assert html.count('id="aneira-journal-focus"')==1
     assert '/interactive-journaling.js' in html
-    assert 'id="freestyle-voice-rate"' in html
+    assert 'data-aneira-reply-playback="off"' in html
+    assert 'id="freestyle-voice-rate"' not in html
+    assert 'id="freestyle-style"' in html and 'id="freestyle-memory-review"' in html
+    journal_js=(tmp_path/'interactive_journal.js').read_text()
+    assert 'speechSynthesis' not in journal_js and 'freestyle-listen' not in journal_js
+    assert 'freestyle-memory-enabled' in journal_js and 'freestyle-detail' in journal_js
+    subprocess.run(['node','--check',str(tmp_path/'interactive_journal.js')],check=True)
     script=(tmp_path/'static/sessions-native/sessions_native.js').read_text()
     assert "['hub','guided','gratitude'].includes(mode)" in script
     assert "get('via')==='dv-hub'" in script
