@@ -51,6 +51,11 @@ function drawSounds(){
   audio.setVolumes(s.prefs.ambient_volume,s.prefs.cue_volume);
   if(previewAudio)previewAudio.setVolumes(s.prefs.ambient_volume,s.prefs.cue_volume);
  });
+ // Restore the independent, optional transition cue and its established volume control.
+ const transition=document.createElement('input');transition.type='checkbox';transition.checked=transitionCueEnabled;
+ control(root,'Inhale / exhale ding',transition);
+ transition.addEventListener('change',()=>setTransitionCue(transition.checked));
+ slider(root,'Cue Volume','cue_volume',0,1,.05,()=>audio.setVolumes(s.prefs.ambient_volume,s.prefs.cue_volume));
  const voiceVolume=document.createElement('input');
  voiceVolume.type='range';voiceVolume.min='0';voiceVolume.max='1';voiceVolume.step='.05';
  voiceVolume.value=String(audio.voiceVolume??1);voiceVolume.setAttribute('aria-label','Narration Volume');

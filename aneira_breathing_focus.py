@@ -100,7 +100,10 @@ def install_breathing_focus(root):
     js=install_approved_narration(root,js)
     # Turn off only the requested phase pads. Original synthesis, ambient and narration buses are untouched.
     js=once(js,"phaseCuesEnabled:s.prefs.phase_cues_enabled,","phaseCuesEnabled:false,")
-    js=once(js,"const audio=new window.BreathingAudioEngine({","s.prefs.phase_cues_enabled=false;const audio=new window.BreathingAudioEngine({")
+    # The short fixed-pitch homepage ding is independent of the disabled swept pads.
+    cue_js=(HERE/"breathing_transition_cue.js").read_text()
+    entrance="function enter(silent=false){const p=s.phases[s.index];if(!silent){words(p.key);audio.triggerPhaseCue(p.key,p.ms/1000);}}"
+    js=once(js,entrance,cue_js+"\n"+entrance.replace("audio.triggerPhaseCue(p.key,p.ms/1000);","audio.triggerPhaseCue(p.key,p.ms/1000);playTransitionCue(p.key);"))
     js=once(js,"starlight_veil:'Moonlight'};","starlight_veil:'Moonlight',ocean_waves:'Ocean Waves',night_sky:'Night Sky'};")
     js=once(js,"$('bbPillSound').textContent=sound.name;","$('bbPillSound').textContent=AMBIENT_IDS.has(s.prefs.soundscape_id)?sound.name:'No ambient sound';")
     start=js.index("function drawSounds(){");end=js.index("function drawPace(){",start)
