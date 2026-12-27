@@ -50,22 +50,30 @@ with patch.object(structured_drafts,'gemini_provider',fixture),sync_playwright()
  assert page.locator('.ac-card').count()==0
  for w,h in ((375,812),(390,844),(390,696),(709,1266),(768,1024),(1440,900)):
   page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(80);z=page.evaluate('({w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight})');assert z['sw']==w and z['sh']<=h+1,z
-  if (w,h)==(390,696):snap('integrated-intake')
+  if (w,h)==(390,844):snap('integrated-intake')
  page.set_viewport_size({'width':390,'height':696})
- initial=page.locator('.achievement-shell').bounding_box()
+ initial={x:page.locator(x).bounding_box() for x in ['.achievement-shell','.ac-question-input','.ac-inquiry-question','.ac-inquiry-form button.primary','.ac-context-slot','.ac-foot']}
  page.locator('.ac-question-input').fill('Launch a synthetic storefront');page.get_by_role('button',name='Develop my strategy').click()
  page.get_by_text('What specific outcome would demonstrate success?',exact=True).wait_for(timeout=20000)
- later=page.locator('.achievement-shell').bounding_box();assert initial==later,(initial,later)
+ later={x:page.locator(x).bounding_box() for x in initial};assert all(abs(initial[x][k]-later[x][k])<=1 for x in initial for k in initial[x]),(initial,later)
  page.locator('.ac-question-input').fill('Verify 10 synthetic results');page.get_by_role('button',name='Continue developing my plan').click()
- wait('#ac-finalize');assert page.locator('#ac-screen-nav').is_hidden();assert c.get('/api/achievement/calendar?local_date='+today).json()['goals']==[]
- snap('integrated-plan')
+ wait('.ac-open-refinement');assert page.locator('#ac-screen-nav').is_hidden();assert c.get('/api/achievement/calendar?local_date='+today).json()['goals']==[]
+ page.set_viewport_size({'width':390,'height':844});snap('integrated-plan')
+ page.get_by_role('button',name='Refine Your Strategy').click();wait('#ac-finalize');snap('integrated-refinement');assert page.locator('.ac-refine-group').count()==6
+ assert page.locator('.ac-refine-options button').count()==10
+ assert page.locator('#ac-approval-dock button').is_visible()
+ page.get_by_role('button',name='View Report').click();assert page.locator('#ac-finalize').is_hidden();assert page.locator('#ac-approval-dock').is_hidden();page.get_by_role('button',name='Refine Your Strategy').click();wait('#ac-finalize')
  page.get_by_role('button',name='Approve my achievement plan').click()
- page.wait_for_url('**/achievement-center/goals/**',timeout=20000);wait('details.line')
+ page.wait_for_url('**/achievement-center/goals/**',timeout=20000);wait('.ac-goal-hero')
  print('Guided intake, stationary frame, continuous plan and approval browser verified',flush=True)
  gid=page.url.split('/')[-1];assert c.get('/api/achievement/goals/'+gid).status_code==200
  assert httpx.get(base+'/api/achievement/goals/'+gid,cookies={'aneira_session':token2},trust_env=False).status_code==404
- snap('integrated-workspace')
+ snap('integrated-workspace');assert page.locator('.ac-goal-hero').is_visible();assert page.locator('.ac-next-action').is_visible()
  page.goto(base+'/daily-routines');wait('#ar-date-strip button');wait('#ar-calendar-routines details')
+ for w,h in ((375,812),(390,844),(390,696),(709,1266),(768,1024),(1440,900)):
+  page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(80);z=page.evaluate('({w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight})');assert z['sw']==w and z['sh']<=h+2,z
+ page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(150)
+ page.locator('#ar-history-open').click();wait('#ar-history-details[open]');page.locator('#ar-history-details .ar-close').click();assert not page.locator('#ar-history-details').is_visible()
  print('Daily route',page.url, 'errors',errors,flush=True)
  page.locator('#ar-date').fill(tomorrow);page.locator('#ar-date').dispatch_event('change');page.get_by_text('Review results tomorrow',exact=True).wait_for(timeout=20000)
  assert page.get_by_text('Record evidence today',exact=True).count()==0

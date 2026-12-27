@@ -81,6 +81,12 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     # The scoped Achievement Center owns its complete stylesheet and fixed palette.
     if match and b'data-aneira-achievement-shell="true"' in match.group() and prefix(entry_path, ("/achievement-center",)):
         return body
+    # The approved native Daily Check-Off has its own full-scoped sheet, including dialogs.
+    # Only the installed exact routine page qualifies; unrelated themes and routes are unchanged.
+    if match and entry_path in ("/daily-routines", "/dashboard/toolbox-routines", "/dashboard/toolbox-routines.html") and b'id="aneira-routines-luxe-css"' in body and b'data-toolbox="routines"' in body:
+        tag = THEME_ATTR.sub(b"", match.group())
+        tag = tag[:-1] + b' data-aneira-theme="charcoal">'
+        return body[:match.start()] + tag + body[match.end():]
     # The two original organization forms are full documents that omit optional
     # HTML/head tags. Preserve every original byte of content and script.
     # Add only an explicit document tag for these known routes.
