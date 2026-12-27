@@ -54,6 +54,8 @@ _DESKTOP_META = re.compile(r"<link\b(?=[^>]*\bhref\s*=\s*['\"]?/static/aneira_de
 
 def add_desktop_layout(html: str, name: str) -> str:
     """Normalize viewport and edge chrome without overriding page-specific artwork."""
+    if name == "breathing-hub-breathing-bubble" and 'data-aneira-breathing-library="true"' in html:
+        return html
     # The owner-authorized fixed Daily Check-In owns its responsive layout
     # and browser chrome. Other documents keep the existing desktop adapter.
     if name in {"dashboard-daily-checkin", "dashboard-daily-check-in"} and 'data-aneira-daily-checkin-native="true"' in html:

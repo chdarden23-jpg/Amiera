@@ -78,6 +78,14 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
         return body
     if match and b'data-aneira-approved-tools="true"' in match.group() and entry_path == "/all-tools":
         return body
+    # Member Breathing Bubble owns its library and immersive presentation.
+    if match and b'data-aneira-breathing-library="true"' in match.group() and entry_path == "/breathing-bubble":
+        chosen = theme if theme in ("charcoal","amethyst","botanical") else "charcoal"
+        tag = THEME_ATTR.sub(b"", match.group())
+        tag = tag[:-1] + f' data-aneira-theme="{chosen}">'.encode("ascii")
+        body=body[:match.start()]+tag+body[match.end():]
+        palette={"charcoal":b"#080808","amethyst":b"#2d1133","botanical":b"#102d23"}
+        return body.replace(b'<meta name="theme-color" content="#2D1E3E">',b'<meta name="theme-color" content="'+palette[chosen]+b'">',1)
     # Daily Check-In uses its own verified native charcoal presentation.
     # Do not inject global theme, artwork, or CSS into this marked page.
     if match and b'data-aneira-daily-checkin-native="true"' in match.group() and entry_path in ("/dashboard/daily-check-in", "/dashboard/daily-checkin", "/daily-check-in", "/dashboard/daily_checkin.html"):
