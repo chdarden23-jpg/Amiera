@@ -9,6 +9,7 @@ const BACKGROUND_OPTIONS=Object.freeze({
  cave_waterfall:{name:'Cave Waterfall',file:'breathing_cave_waterfall.jpg',width:1290,height:860},
  starry_cherry:{name:'Starry Cherry Blossoms',file:'breathing_starry_cherry.jpg',width:1290,height:860},
  firefly_forest:{name:'Firefly Forest',file:'breathing_firefly_forest.jpg',width:1290,height:860},
+ firefly_forest_waterfalls:{name:'Firefly Forest Waterfalls',file:'breathing_firefly_forest_waterfalls.jpg',width:1086,height:1448},
  blossom_canal:{name:'Blossom Canal',file:'breathing_blossom_canal.jpg',width:750,height:562},
  solar_sanctuary:{name:'Solar Sanctuary',file:'breathing_solar_sanctuary.jpg',width:1254,height:1254}
 });
@@ -67,6 +68,13 @@ function makeBackgroundScene(id,animated){
  if(id==='firefly_forest'){
   [[8,58],[18,68],[24,84],[39,75],[44,91],[46,55],[53,69],[61,82],[68,47],[73,71],[86,58],[90,84],[96,70],[7,88],[30,62],[34,92],[56,92],[82,86]].forEach(([x,y],i)=>twinkle(x,y,1.1+i%3*.45,-i*.47,true));
  }
+ if(id==='firefly_forest_waterfalls'){
+  // Trace only the two original cascades and their reflections; the source
+  // photograph stays stationary, with discrete drifting firefly glints.
+  [[[14,39],[17,42],[18,49]],[[17,40],[20,43],[20,49]],[[20,41],[22,45],[22,49]],[[23,46],[25,48],[25,50]],[[76,36],[76,41],[75,46]],[[80,35],[79,40],[78,47]],[[83,34],[83,40],[81,46]],[[86,35],[85,40],[84,46]],[[89,35],[88,40],[86,45]],[[72,47],[73,48],[72,50]]].forEach((coords,i)=>makePath(coords,'bb-photo-fall',-i*.7,1.2));
+  [[[12,56],[19,56],[26,56]],[[69,55],[77,55],[84,55]],[[25,64],[40,64],[53,64]],[[47,75],[62,75],[75,75]],[[15,86],[29,86],[44,85]],[[56,92],[71,92],[83,91]]].forEach((coords,i)=>makePath(coords,'bb-photo-ripple',-i*1.8,1.0));
+  [[8,36],[18,38],[23,45],[28,33],[36,40],[45,23],[38,28],[65,26],[75,30],[87,26],[91,34],[95,40],[85,44],[68,41],[64,39],[42,47],[30,46],[93,63],[12,62],[83,67]].forEach(([x,y],i)=>twinkle(x,y,1.05+i%3*.28,-i*.58,true));
+ }
  if(id==='blossom_canal'){
   [[[43,63],[51,63],[58,64]],[[36,68],[48,68],[61,67]],[[38,76],[52,75],[72,77]],[[22,91],[38,90],[59,91]],[[44,96],[56,95],[74,96]],[[48,55],[55,54],[62,55]]].forEach((coords,i)=>makePath(coords,'bb-photo-ripple',-i*1.6,1.35));
  }
@@ -105,3 +113,4 @@ function drawBackground(){
  }
  chooseBackground(selectedBackground,false);
 }
+
