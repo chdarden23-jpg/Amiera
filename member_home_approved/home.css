@@ -43,3 +43,18 @@ html[data-aneira-theme="amethyst"]:has(body.mat-page),html[data-aneira-theme="am
 .mah-widget-face[hidden]{display:none}
 [data-home-theme="amethyst"] .mah-widget-face{background:#2d1133}
 .mah-widget-card{display:block;width:100%;background-repeat:no-repeat;box-sizing:border-box}
+
+/* Exact owner-approved Charcoal v3 artwork. The original Amethyst and
+   All Tools presentation rules remain intact. Only live text is overlaid. */
+.mah-board[data-home-theme="charcoal"]{width:min(100vw,calc(100dvh * 861 / 1536));max-width:861px;aspect-ratio:861/1536}
+.mah-board[data-home-theme="charcoal"] .mah-count-v3{
+ background:linear-gradient(180deg,#fcf1cb 0%,#ffe9b7 25%,#f4d78b 52%,#edc679 80%,#f9d791 100%);
+ border-radius:0;color:#422706;font:italic 700 var(--mah-streak-size,8.6cqw)/1 MAHSerif,Georgia,serif;
+ text-shadow:0 1px #fff3c6;overflow:hidden;white-space:nowrap;
+}
+.mah-board[data-home-theme="charcoal"] .mah-count-v3[data-art-match="true"]{background:transparent;color:transparent;text-shadow:none}
+.mah-board[data-home-theme="charcoal"] .mah-affirmation-v3{
+ background:radial-gradient(ellipse at center,#080707,#030303 85%);border-radius:0;padding:.55cqw 1.5cqw;gap:0;color:#fff4da;
+}
+.mah-board[data-home-theme="charcoal"] .mah-affirmation-v3 .mah-affirmation-copy{font:italic var(--mah-copy-size,5.35cqw)/1.08 MAHSerif,Georgia,serif}
+.mah-board[data-home-theme="charcoal"] .mah-affirmation-v3[data-art-match="true"]{background:transparent;color:transparent}

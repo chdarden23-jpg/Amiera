@@ -11,6 +11,7 @@ from aneira_luxury_presentation import load_global_theme
 SOURCE=Path(__file__).with_name("member_home_approved")
 ASSETS="/static/approved-member/"
 DIGESTS={
+ "charcoal-home-v3.jpg":"9600fabd3ef471b201379cecf8eb951a0aae67259a09e9d73ac90f1de90186ad",
  "charcoal.jpg":"91e779edb482d7d2b01304cd1cc1b6f0d478b475c9681102537bf54a59603f56",
  "amethyst.jpg":"89d7dc440176979924412f45a5e1b629e8413e8fdc490b87a9595dcb460cfbd5",
  "tools-charcoal.jpg":"315a685cd367261bf31a7ef2fed16f95eb566bd13fbbf77141a55b53674b8f4b",
@@ -38,6 +39,7 @@ TOOLS=(
  ("dv","Domestic Violence Hub","/dv-hub/"),
 )
 DEFAULT_WIDGETS=["future","sleep","guided","breathing"]
+CHARCOAL_WIDGETS=["freestyle","sleep","guided","breathing"]
 GROUPED_TOOLS=(
  ("achievement","Achievement Center","/achievement-center","Goal setting, intelligent strategy, milestones, action plans, progress tracking and strategic review."),
  ("manage-routines","Curate & Manage Routines","/achievement-center/routines","Create, edit and customize routines."),
@@ -47,13 +49,12 @@ WIDGETS={k:(label,url) for k,label,url in TOOLS}|{k:(label,url) for k,label,url,
 # Native pixel bounds from each original image. Keep source files unchanged.
 HOME={
  "charcoal":{
-  "nav":((310,15,403,86),(403,15,535,86),(535,15,695,86)),
-  "theme":(417,300,669,348),"checkin":(30,349,258,447),"checknow":(263,358,525,438),
-  "streak":(535,348,675,450),"count":(577,360,625,382),
-  "affirm":(38,470,673,599),"checkoff":(32,674,350,759),"achievement":(359,674,677,759),
-  "tiles":((30,817,192,1056),(195,817,355,1056),(358,817,519,1056),(522,817,682,1056)),
-  "change":((54,991,170,1037),(218,991,334,1037),(380,991,495,1037),(545,991,660,1037)),
-  "all":(92,1071,611,1158),
+  "nav":((409,20,616,120),(618,20,847,120)),
+  "checkin":(16,337,427,464),"count":(569,359,644,442),
+  "affirm":(80,543,781,659),"checkoff":(25,752,839,840),
+  "tiles":((16,913,222,1237),(230,913,430,1237),(438,913,638,1237),(647,913,846,1237)),
+  "change":((43,1152,201,1216),(249,1152,408,1216),(460,1152,617,1216),(670,1152,825,1216)),
+  "all":(55,1264,806,1381),
  },
  "amethyst":{
   "nav":((292,15,394,86),(394,15,525,86),(525,15,695,86)),
@@ -83,33 +84,48 @@ def widget_catalog(theme):
   result[key]={"label":label,"url":url,"aspect":f"{width}/{height}",
                "size":f"{925/width*100:.5f}% {1536/height*100:.5f}%",
                "position":f"{x/(925-width)*100:.5f}% {y/(1536-height)*100:.5f}%"}
- result["future"]={"label":"Build Your Future","url":"/build-your-future/"}
+ result["future"]={"label":"Build Your Future","url":"/build-your-future/","native":True}
  for key,label,url,_ in GROUPED_TOOLS:result[key]={"label":label,"url":url,"native":True}
  return escape(json.dumps(result,separators=(",",":")),quote=True)
 
-def validated_widgets(value):
+def validated_widgets(value,theme=None):
  if isinstance(value,list) and len(value)==4 and all(isinstance(k,str) and k in WIDGETS for k in value):
   return value
- return list(DEFAULT_WIDGETS)
+ return list(CHARCOAL_WIDGETS if theme=="charcoal" else DEFAULT_WIDGETS)
 
 def home_board(theme):
  r=HOME[theme]
- navigation="".join(link(label,url,rect) for label,url,rect in zip(
- ("Home","All Tools","My Account"),("/dashboard/","/all-tools","/my-account"),r["nav"]))
- controls=navigation
- controls+=f'<select class="mah-theme" style="{box(r["theme"])}" aria-label="Select color theme"><option value="{theme}" selected>{"Charcoal" if theme=="charcoal" else "Royal Amethyst"}</option><option value="{"amethyst" if theme=="charcoal" else "charcoal"}">{"Royal Amethyst" if theme=="charcoal" else "Charcoal"}</option></select>'
- controls+=link("Daily Check-In","/dashboard/daily-check-in",r["checkin"])+link("Check In Now","/dashboard/daily-check-in",r["checknow"])+link("Day Streak","/dashboard/daily-check-in",r["streak"])
- controls+=f'<span class="mah-count" style="{box(r["count"])}" aria-live="polite" hidden></span><section class="mah-affirmation" style="{box(r["affirm"])}"><span class="mah-affirmation-title">YOUR DAILY AFFIRMATION</span><span class="mah-affirmation-copy" aria-live="polite">Complete your Daily Check-In</span></section>'
- controls+=link("Daily Check-Off","/daily-routines",r["checkoff"])+link("Achievement Center","/achievement-center",r["achievement"])
- for i,(tile,change,default) in enumerate(zip(r["tiles"],r["change"],DEFAULT_WIDGETS)):
+ charcoal=theme=="charcoal"
+ w,h=(861,1536) if charcoal else (709,1266)
+ art="charcoal-home-v3.jpg" if charcoal else "amethyst.jpg"
+ defaults=CHARCOAL_WIDGETS if charcoal else DEFAULT_WIDGETS
+ def hit(label,url,rect,attrs=""):
+  return link(label,url,rect,attrs,w,h)
+ def bounds(rect):return box(rect,w,h)
+ if charcoal:
+  controls=hit("Home","/dashboard/",r["nav"][0])+hit("My Account","/my-account",r["nav"][1])
+  controls+=hit("Daily Check-In","/dashboard/daily-check-in",r["checkin"])
+  # Only data-bearing sample text is replaced; the approved gold card, icon,
+  # title, border and the full source image are preserved as supplied.
+  controls+=f'<span class="mah-count mah-count-v3" style="{bounds(r["count"])}" aria-live="polite" aria-label="Daily check-in streak">—</span><section class="mah-affirmation mah-affirmation-v3" style="{bounds(r["affirm"])}"><span class="mah-sr">TODAY’S AFFIRMATION</span><span class="mah-affirmation-copy" aria-live="polite">Complete your Daily Check-In</span></section>'
+  controls+=hit("Daily Check-Off","/daily-routines",r["checkoff"])
+ else:
+  controls="".join(hit(label,url,rect) for label,url,rect in zip(
+   ("Home","All Tools","My Account"),("/dashboard/","/all-tools","/my-account"),r["nav"]))
+  controls+=f'<select class="mah-theme" style="{bounds(r["theme"])}" aria-label="Select color theme"><option value="amethyst" selected>Royal Amethyst</option><option value="charcoal">Charcoal</option></select>'
+  controls+=hit("Daily Check-In","/dashboard/daily-check-in",r["checkin"])+hit("Check In Now","/dashboard/daily-check-in",r["checknow"])+hit("Day Streak","/dashboard/daily-check-in",r["streak"])
+  controls+=f'<span class="mah-count" style="{bounds(r["count"])}" aria-live="polite" hidden></span><section class="mah-affirmation" style="{bounds(r["affirm"])}"><span class="mah-affirmation-title">YOUR DAILY AFFIRMATION</span><span class="mah-affirmation-copy" aria-live="polite">Complete your Daily Check-In</span></section>'
+  controls+=hit("Daily Check-Off","/daily-routines",r["checkoff"])+hit("Achievement Center","/achievement-center",r["achievement"])
+ for i,(tile,change,default) in enumerate(zip(r["tiles"],r["change"],defaults)):
   label,url=WIDGETS[default]
   x,y,x2,y2=tile
   inner=(x+8,y+8,x2-8,change[1]-5)
-  controls+=f'<div class="mah-widget-face" style="{box(inner)}" data-widget-face="{i}" hidden><span class="mah-widget-card"></span></div>'
-  controls+=link(label,url,tile,f'data-merchant-widget="{i}"')
-  controls+=link(f"Change {label}",f"/all-tools?choose={i+1}",change,f'data-merchant-change="{i}"')
- controls+=link("All Tools","/all-tools",r["all"])
- return f'<div class="mah-board" data-home-theme="{theme}" data-mah-catalog="{widget_catalog(theme)}"><img class="mah-image" src="{ASSETS}{theme}.jpg" width="709" height="1266" alt="" draggable="false">{controls}</div>'
+  controls+=f'<div class="mah-widget-face" style="{bounds(inner)}" data-widget-face="{i}" hidden><span class="mah-widget-card"></span></div>'
+  controls+=hit(label,url,tile,f'data-merchant-widget="{i}"')
+  controls+=hit(f"Change {label}",f"/all-tools?choose={i+1}",change,f'data-merchant-change="{i}"')
+ controls+=hit("All Tools","/all-tools",r["all"])
+ encoded=escape(json.dumps(defaults,separators=(",",":")),quote=True)
+ return f'<div class="mah-board" data-home-theme="{theme}" data-mah-defaults="{encoded}" data-mah-catalog="{widget_catalog(theme)}"><img class="mah-image" src="{ASSETS}{art}" width="{w}" height="{h}" alt="" draggable="false">{controls}</div>'
 def tools_board(theme,choose=None):
  out=f'<div class="mat-board" data-tools-theme="{theme}"><img class="mah-image" src="{ASSETS}tools-{theme}.jpg" width="925" height="1536" alt="" draggable="false">'
  out+=link("Return to member home","/dashboard/",(250,6,674,121),w=925,h=1536)
@@ -135,7 +151,7 @@ def install_member_home_approved(root):
  if html.count(anchor)!=1:raise RuntimeError("Expected existing member homepage presentation")
  stage='<section class="mah-stage" aria-label="Member home" hidden>'+home_board("charcoal")+home_board("amethyst")+'<p id="mah-status" class="mah-sr" role="status"></p></section>'
  html=html.replace(anchor,stage+anchor,1)
- html=html.replace("</head>",f'<link rel="stylesheet" href="{ASSETS}home.css"><script defer src="{ASSETS}home.js"></script></head>',1)
+ html=html.replace("</head>",f'<link rel="stylesheet" href="{ASSETS}home.css?v=20261227v3"><script defer src="{ASSETS}home.js?v=20261227v3"></script></head>',1)
  page.write_text(html)
 def install_member_tools(runtime):
  app,storage,membership=runtime.app,runtime.storage,runtime.membership

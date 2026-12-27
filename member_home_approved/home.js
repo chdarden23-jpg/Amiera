@@ -55,7 +55,11 @@
   function update(){
    const count=streak?.textContent.trim()||"";
    for(const node of stage.querySelectorAll(".mah-count")){
-    if(/^\d+$/.test(count)){node.textContent=count;node.hidden=false;}else node.hidden=true;
+    if(node.classList.contains('mah-count-v3')){
+     const n=/^\d+$/.test(count)?count:'—';node.textContent=n;node.hidden=false;
+     node.dataset.artMatch=String(n==='1');
+     node.style.setProperty('--mah-streak-size',n.length===1?'8.6cqw':n.length===2?'5.4cqw':n.length===3?'3.7cqw':'2.6cqw');
+    }else if(/^\d+$/.test(count)){node.textContent=count;node.hidden=false;}else node.hidden=true;
    }
    const value=affirm?.textContent.trim()||"";
    for(const node of stage.querySelectorAll(".mah-affirmation")){
@@ -64,7 +68,10 @@
     if(!copy)continue;
     copy.textContent=actual?value:"Complete your Daily Check-In";
     const length=copy.textContent.length;
-    copy.style.setProperty("--mah-copy-size",length>85?"3.6cqw":length>55?"3.95cqw":"4.2cqw");
+    if(node.classList.contains('mah-affirmation-v3')){
+     node.dataset.artMatch=String(copy.textContent==='My calm focus today supports what matters most.');
+     copy.style.setProperty("--mah-copy-size",length>85?"4.1cqw":length>60?"4.65cqw":"5.35cqw");
+    }else copy.style.setProperty("--mah-copy-size",length>85?"3.6cqw":length>55?"3.95cqw":"4.2cqw");
    }
   }
   for(const source of [streak,affirm])if(source)new MutationObserver(update).observe(source,{childList:true,characterData:true,subtree:true});
@@ -72,13 +79,13 @@
   readPreferences().then(data=>{
    const widgets=Array.isArray(data.home_widgets)&&data.home_widgets.length===4?data.home_widgets:defaults;
    for(const board of stage.querySelectorAll(".mah-board")){
-    const catalog=JSON.parse(board.dataset.mahCatalog);
+    const catalog=JSON.parse(board.dataset.mahCatalog),artDefaults=JSON.parse(board.dataset.mahDefaults||JSON.stringify(defaults));
     widgets.forEach((key,i)=>{
      const item=catalog[key],hit=board.querySelector('[data-merchant-widget="'+i+'"]'),change=board.querySelector('[data-merchant-change="'+i+'"]'),face=board.querySelector('[data-widget-face="'+i+'"]');
      if(!item||!hit||!change||!face)return;
      hit.href=item.url;hit.querySelector(".mah-sr").textContent=item.label;
      change.querySelector(".mah-sr").textContent="Change "+item.label;
-     face.hidden=key===defaults[i]||(!item.aspect&&!item.native);
+     face.hidden=key===artDefaults[i]||(!item.aspect&&!item.native);
      if(!face.hidden){
       const card=face.firstElementChild;
       card.classList.toggle('mah-native-card',!!item.native);

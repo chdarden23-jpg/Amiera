@@ -372,7 +372,8 @@ def install_account(runtime):
         from aneira_luxury_presentation import load_global_theme
         from aneira_member_home_approved import validated_widgets
         widget_data=storage.load(user,PROFILE_KIND,"home_widgets") or {}
-        return {"home_widgets":validated_widgets(widget_data.get("widgets")),"theme":saved.get("theme","classic"),"global_theme":load_global_theme(storage,user),"voice_preferences_supported":True,"conversation_preferences_supported":True,
+        selected_global_theme=load_global_theme(storage,user)
+        return {"home_widgets":validated_widgets(widget_data.get("widgets"),selected_global_theme),"theme":saved.get("theme","classic"),"global_theme":selected_global_theme,"voice_preferences_supported":True,"conversation_preferences_supported":True,
                 "voice_enabled":voice["voice_enabled"],"style":voice["style"],"detail":voice["detail"],
                 "memory_enabled":voice["memory_enabled"],"playback_rate":voice["voice_rate"],"styles":STYLES,"details":DETAILS}
 
