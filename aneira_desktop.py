@@ -54,6 +54,10 @@ _DESKTOP_META = re.compile(r"<link\b(?=[^>]*\bhref\s*=\s*['\"]?/static/aneira_de
 
 def add_desktop_layout(html: str, name: str) -> str:
     """Normalize viewport and edge chrome without overriding page-specific artwork."""
+    # The owner-authorized fixed Daily Check-In owns its responsive layout
+    # and browser chrome. Other documents keep the existing desktop adapter.
+    if name in {"dashboard-daily-checkin", "dashboard-daily-check-in"} and 'data-aneira-daily-checkin-native="true"' in html:
+        return html
     # Remove invented compound brand labels from text nodes only.
     # Preserve ANEIRA, functional tool headings, all attributes and scripts.
     # Repair the exact compound label in visible HTML text, never attributes or URLs.

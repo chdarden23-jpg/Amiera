@@ -78,6 +78,10 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
         return body
     if match and b'data-aneira-approved-tools="true"' in match.group() and entry_path == "/all-tools":
         return body
+    # Daily Check-In uses its own verified native charcoal presentation.
+    # Do not inject global theme, artwork, or CSS into this marked page.
+    if match and b'data-aneira-daily-checkin-native="true"' in match.group() and entry_path in ("/dashboard/daily-check-in", "/dashboard/daily-checkin", "/daily-check-in", "/dashboard/daily_checkin.html"):
+        return body
     # The scoped Achievement Center owns its complete stylesheet and fixed palette.
     if match and b'data-aneira-achievement-shell="true"' in match.group() and prefix(entry_path, ("/achievement-center",)):
         return body

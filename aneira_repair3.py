@@ -41,3 +41,35 @@ def install_daily_checkin(root: Path) -> None:
     install_checkin_master(Path(root))
     from aneira_checkin_appearances import install_checkin_appearances
     install_checkin_appearances(Path(root))
+    # Owner-approved replacement: preserve the existing appearance API and
+    # original files, but the Daily Check-In document now has a single native
+    # presentation. None of the retired raster or theme CSS is linked.
+    install_native_charcoal(Path(root))
+
+
+def install_native_charcoal(root: Path) -> None:
+    dashboard=root / "dashboard"
+    # Start from the original functional form, not the appearance overlay.
+    html=(HERE / "repair3" / "preview" / "daily_checkin.html").read_text(encoding="utf-8")
+    html=html.replace('<html lang="en">','<html lang="en" data-aneira-daily-checkin-native="true" data-aneira-theme="charcoal">',1)
+    html=html.replace('content="#21102f"','content="#080808"',1)
+    old='<header class="app-head"><a href="/dashboard/" class="app-back" aria-label="Back to Member Home">‹</a><div class="app-title"><span class="brand-label">ANEIRA · DAILY TOOLS</span><h1>Daily Check-In</h1></div><span class="app-monogram" aria-hidden="true">✦</span></header>'
+    new='<header class="app-head"><span class="brand-label">ANEIRA</span><nav class="checkin-nav" aria-label="Member navigation"><a href="/dashboard/" class="app-back">Home</a><a href="/all-tools">All Tools</a><a href="/my-account">My Account</a></nav></header><h1 class="app-title">Daily Check-In</h1>'
+    if html.count(old)!=1:
+        raise RuntimeError("Daily Check-In native header contract changed")
+    html=html.replace(old,new,1)
+    # Keep the original reflection input in the approved Focus panel rather
+    # than introducing a separate redundant card.
+    old_transition='</label></section>\n<section class="panel reflection-panel">'
+    if html.count(old_transition)!=1:
+        raise RuntimeError("Daily Check-In reflection layout contract changed")
+    html=html.replace(old_transition,'</label><div class="reflection-panel">',1)
+    old_end='</textarea></label></section>\n<div class="submit-area">'
+    if html.count(old_end)!=1:
+        raise RuntimeError("Daily Check-In submit layout contract changed")
+    html=html.replace(old_end,'</textarea></label></div></section>\n<div class="submit-area">',1)
+    for marker in ('id="daily-form"','id="result"','id="submit"','id="feelings-dialog"','id="focus-dialog"','id="patterns"','id="streak"','id="other-feeling"','id="sleep-quality"','id="reflection"'):
+        if html.count(marker)!=1:
+            raise RuntimeError("Daily Check-In functional control contract changed: "+marker)
+    (dashboard/"daily_checkin.html").write_text(html,encoding="utf-8")
+    (dashboard/"daily_checkin.css").write_bytes((HERE/"static"/"checkin-master"/"native-charcoal.css").read_bytes())
