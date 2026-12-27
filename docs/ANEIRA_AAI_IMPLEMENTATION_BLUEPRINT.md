@@ -3,7 +3,7 @@
 ## Implementation blueprint, commercial differentiation, behavioral architecture, and production acceptance
 
 **Product authority:** Queen Chrissie  
-**Build:** AAI release candidate 1.0, dated December 17, 2026  
+**Historical build specification:** AAI release candidate 1.0, dated December 17, 2026. This is not the current deployment workflow.  
 **Target:** ANEIRA's existing Python/FastAPI/member-encrypted record store/PostgreSQL compatibility stack.  
 **Design constraint:** Current owner-approved Daily Routines and Daily Check-In appearance; no alteration to either screen, existing navigation, intelligence, images, original member data, or membership/billing.  
 **Source record:** `research/ANEIRA_Master_Research_and_Implementation.docx` contains the 25-product competitive analysis and behavioral-science register. The prior report contains research-based design proposals, not a claim of proven superiority or measured ANEIRA commercial outcomes.
@@ -203,9 +203,9 @@ F. Responsive behavior must be checked for iPhone safe areas and original one-sc
 
 **A28** Recommendation decision never silently rewrites goal. **A29** Revision lock prevents accidental stale update. **A30** Member can retrieve their own plan history. **A31** Another member's goals, history, measures, barriers and decisions never leak. **A32** CSRF required on all mutations. **A33** Existing encrypted PostgreSQL compatibility works through real integration tests. **A34** No database migration or external paid API required. **A35** CSS/JS only apply to original goal page, no changes to other pages. **A36** Original check-in and routine reference visuals unchanged. **A37** Mobile and desktop goal page pass visual reference approval. **A38** Render/CSP and signed-in session behavior verified in staging. **A39** No change to existing home navigation, billing, Stripe, other intelligence engines or audio work. **A40** Rollback restores original two patched source files and removes only added AAI files.
 
-Automated package tests verify **isolated** implementations of key requirements, not all 40 application-wide acceptance criteria. Run original ANEIRA suites and end-to-end staging/browser verification before a merge, commit or production deployment.
+Automated package tests verify **isolated** implementations of key requirements, not all 40 application-wide acceptance criteria. For changes specific to this historical AAI package, use its relevant end-to-end and browser verification; ordinary application releases follow current deployment guidance.
 
-## 12. Suggested production sequence and owned decision gates
+## 12. Historical proposed AAI integration sequence
 
 **Phase 0 — source fidelity:** Confirm live deployment branch, latest SHA, all site assets and original 3-tool contracts. Freeze screenshots of Daily Routine, Daily Check-In and Goals on both desktop and iPhone. Confirm branch diff and baseline test pass before local changes.
 
@@ -215,7 +215,7 @@ Automated package tests verify **isolated** implementations of key requirements,
 
 **Phase 3 — visual and accessibility verification:** Manually compare authenticated rendered Goals page with approved Daily Routines/Check-In references at all owner-relevant breakpoints; ensure gold/plum/cream/rose palette and controls behave. User approves screenshot comparison; no unauthorized redesign, no unrelated CSS cascade, no changes to existing artwork.
 
-**Phase 4 — staged rollout:** Deploy only when authorized and test gates pass; capture error rate, latency, database queries, member engagement and data correctness. Roll back affected goal files via backups/branch commit and remove additive source files if any critical regression; no destructive database rollback required because new records are in existing member store.
+**Phase 4 — rollout of this package:** Verify relevant authorized changes; use the ordinary release workflow described in `DEPLOYMENT_AND_ROLLBACK.md`; capture error rate, latency, database queries, member engagement and data correctness. Roll back affected goal files via backups/branch commit and remove additive source files if any critical regression; no destructive database rollback required because new records are in existing member store.
 
 **Phase 5 — high-impact enhancements:** Add a deeper intake decomposition engine (member-approval), composite/maintenance metrics, explicitly governed cross-goal conflict graph, actual time vs outcome efficiency, recovery plan-version *apply* and undo, per-member explanations, optional reminders after user opt-in, slow query optimizations. Each enhancement is independently testable and must preserve the original three tools.
 
@@ -227,4 +227,4 @@ For evaluation, compare before/after or appropriately controlled member groups f
 
 ## 14. Product-authority lock and scope boundaries
 
-Nothing in this package authorizes a new home tile, fourth independent tracker, renamed routine controls, a synthetic “AI companion,” changed check-in questions, new theme colors, substituted photos/art, deleted workflow stages, changed membership system, additional API costs, direct database writes, or live Render deployment. The current approved Routine and Check-In screens must stay as they are. If the real branch differs from inspected source or the user has newer approved design files, integration should be re-audited before committing. This package delivers an executable additive engine with a clear status ledger—not a claim that all proposed research mechanisms have already shipped.
+Nothing in this package authorizes a new home tile, fourth independent tracker, renamed routine controls, a synthetic “AI companion,” changed check-in questions, new theme colors, substituted photos/art, deleted workflow stages, changed membership system, additional API costs, or direct database writes. This historical package is not itself authorization for a release; an owner-authorized ordinary release follows current deployment guidance. The current approved Routine and Check-In screens must stay as they are. If the real branch differs from inspected source or the user has newer approved design files, integration should be re-audited before committing. This package delivers an executable additive engine with a clear status ledger—not a claim that all proposed research mechanisms have already shipped.

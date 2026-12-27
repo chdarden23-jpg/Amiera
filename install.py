@@ -200,7 +200,7 @@ def install(repository: Path, apply: bool, backup_dir: Path | None) -> dict:
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('repository', type=Path, help='Local ANEIRA repo checkout')
-    ap.add_argument('--apply', action='store_true', help='Apply validated changes locally (never deploy)')
+    ap.add_argument('--apply', action='store_true', help='Apply validated changes to the local checkout; publication is a separate ordinary release step')
     ap.add_argument('--backup-dir', type=Path, default=None)
     args = ap.parse_args()
     import json

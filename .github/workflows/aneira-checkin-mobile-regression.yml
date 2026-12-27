@@ -46,6 +46,7 @@ jobs:
           npm install --no-save --silent playwright@1.58.2
           npx playwright install chromium
           python -m http.server 8768 -d .preview >/tmp/aneira-checkin-preview.log 2>&1 &
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8768/dashboard/daily-check-in.html >/dev/null || { cat /tmp/aneira-checkin-preview.log; exit 1; }
           node <<'JS'
           const {chromium}=require('playwright');
           const assert=require('node:assert/strict');

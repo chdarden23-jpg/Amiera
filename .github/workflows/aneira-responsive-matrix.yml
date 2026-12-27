@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install image dependency used by presentation installers
+        run: python -m pip install Pillow
       - name: Reconstruct canonical frontend and apply actual startup presentation installers
         shell: bash
         run: |
@@ -90,6 +92,7 @@ jobs:
           npm install --no-save --silent playwright@1.58.2
           npx playwright install --with-deps chromium webkit
           python -m http.server 8771 -d .responsive-preview >/tmp/aneira-responsive-server.log 2>&1 &
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8771/responsive_manifest.json >/dev/null || { cat /tmp/aneira-responsive-server.log; exit 1; }
           node <<'JS'
           const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
           const {chromium,webkit}=require('playwright');
