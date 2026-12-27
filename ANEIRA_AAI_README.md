@@ -4,7 +4,7 @@
 **Owner authority:** Queen Chrissie | **Prepared:** December 17, 2026  
 **Application:** ANEIRA — https://aneiraapp.com  
 **Repository:** `chdarden23-jpg/Amiera` | **Inspected target:** `aneira-postgres-migration`, commit `0d7927a38a79e4e61c902a12d74a42c3b2ea75df`  
-**Deployment:** NOT DEPLOYED; no GitHub repository files or live member records have been changed by this package.
+**Historical preparation record:** This document describes the December 17 package as originally delivered, not the current Achievement Center deployment or release policy.
 
 ## Integration authority and approved visual reference (2026-12-17)
 
@@ -14,7 +14,7 @@ The member supplied two **current mobile screenshots** of the Daily Routines / D
 
 The new Goals view includes: the approved original ANEIRA banner and footer, lotus-framed live count of completed active milestones, prominent Daily Routines and Daily Check-In navigation, the original Goal Tracker tabs, milestone actions and logs, plus an optional advanced-intelligence panel. The original goal tracker JavaScript is not modified. AAI updates when the original goal list changes, including milestone check/uncheck.
 
-**Approval and deployment state:** The scoped package is tested locally and all insertion points are verified against branch `aneira-postgres-migration`. It is **not committed, merged, or deployed**, and its layout has not been pixel-tested inside the authenticated running ANEIRA web app. The formal codex-sdlc runtime is absent from this repository, so its coordinator workflow cannot be claimed complete. Render's live `Amiera` service tracks `aneira-postgres-migration` with auto-deploy disabled.
+**Original package validation state (December 17):** The scoped package is tested locally and all insertion points are verified against branch `aneira-postgres-migration`. It is **not committed, merged, or deployed**, and its layout has not been pixel-tested inside the authenticated running ANEIRA web app. The formal codex-sdlc runtime was absent at inspection; formal orchestration is not a prerequisite for ordinary authorized releases. Render's live `Amiera` service tracks `aneira-postgres-migration` with auto-deploy disabled.
 
 ## Deliverables
 
@@ -68,7 +68,7 @@ cd /path/to/Amiera
 python -m aneira_goal_engine.verify
 python -m pytest -q tests
 
-# 6. Review only the expected files. Do not deploy without integration + UI review.
+# 6. Review the expected files and integration/UI results for this historical installer.
 git status --short
 git diff -- aneira_goal_tracker_live.py goal_program/index.html
 ```
@@ -94,13 +94,13 @@ The installer is **dry-run by default**. It fails rather than altering unexpecte
 
 The earlier research proposed twenty original innovations and twelve cooperating engines. This release candidate **implements parts of those designs**, not every end-to-end future item. Automatic text-to-goal decomposition, full cross-goal conflict governance, universal multi-input composite measures, continuous notification delivery, autonomous calendar rescheduling, predictive confidence intervals, reversible plan version restores, and a full end-to-end PostgreSQL production load test are **not implemented or verified**. The detailed blueprint distinguishes delivered components from next-phase research and engineering requirements. No unrelated enterprise dependencies or externally billed AI APIs are added.
 
-## Required validation before merging or deploying
+## Historical package validation checklist
 
 - Re-check target branch and commit; validate exact existing Goal Tracker HTML, Python router, and dashboard auth contracts.
 - Verify no breakage to the pre-existing 3 visible focus cards, unlimited active goals, member-owned data, existing `/goals` and `/api/goal-tracker` endpoints, routine daily completion and undo, and Daily Check-In affirmations.
 - Run both new tests and the ANEIRA production app's existing tests against its **real database configuration** using disposable test member accounts.
 - Verify mobile/desktop rendering against the owner-approved Daily Routines and Daily Check-In references, including safe-area/full-screen behavior and keyboard accessibility; do not assume visual equivalence from copied tokens.
 - Validate authenticated users, expired sessions, membership, CSRF, member data isolation, cache/CSP, and Render health on a staging environment.
-- Keep production rollout behind explicit owner review and a regression-verified rollback point.
+- For changes to this package, verify a rollback point and the relevant owner-approved behavior. Ordinary current releases follow `DEPLOYMENT_AND_ROLLBACK.md`.
 
 See `docs/RELEASE_VALIDATION.md` for the evidence register and `docs/IMPLEMENTATION_BLUEPRINT.md` for full design and commercial rationale.

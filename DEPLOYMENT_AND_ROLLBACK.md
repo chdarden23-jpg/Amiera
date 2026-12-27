@@ -1,4 +1,10 @@
-# ANEIRA — Deployment, Cutover, Verification & Rollback (NOT EXECUTED)
+# ANEIRA — Current deployment path and historical database cutover checklist
+
+## Ordinary application releases
+
+As configured on 2026-12-27, the production service is Render **Amiera** (`srv-db5j8najnfac73amo9i0`) in the existing owner workspace, tracking `aneira-postgres-migration` in `chdarden23-jpg/Amiera`. Automatic deployment is off; publication is initiated by an authorized manual deployment of the intended commit. Verify the branch head, relevant tests, live deployment status and affected behavior. The owner can authorize an ordinary production release at any point when the requested change is ready. Development sprint labels, historical review-only packages, and SDLC orchestration status are not independent production release prohibitions.
+
+The remaining checklist documents the original proposed SQLite-to-PostgreSQL cutover. Its backup, rehearsal, freeze and data-preservation requirements are specific to actual database migrations or backend switches; they are not ordinary application release gates. Historical evidence is retained in Git history.
 
 ## Non-negotiable prerequisites
 
@@ -6,7 +12,7 @@
 2. Confirm the real SQLite main file and separate education file on the 1 GiB persistent disk. Inspect SQLite integrity and `PRAGMA foreign_key_check`. Preserve WAL-backed data using SQLite's online backup API; copying a live `.sqlite3` file alone is NOT sufficient.
 3. Create and verify encrypted, restorable off-service copies. Keep originals untouched. Preserve the exact existing `ANEIRA_ENCRYPTION_KEY` and education key so encrypted user content remains decryptable. Test restoring both copies in an isolated location.
 4. Confirm authenticated owner, sessions, memberships, Stripe IDs, promo/complimentary access, education, journal, goals, routines, and organization records on the rehearsal snapshot. Record counts/digests.
-5. Use a dedicated review branch once GitHub permissions are fixed. Confirm source diff is restricted to database compatibility, migration tests/utilities and freeze guard; confirm 36 local tests and perform real PostgreSQL tests using an isolated schema (not the production `public` schema).
+5. For a new database migration, use a dedicated review branch. Confirm source diff is restricted to database compatibility, migration tests/utilities and freeze guard; confirm 36 local tests and perform real PostgreSQL tests using an isolated schema (not the production `public` schema).
 
 ## Rehearsal
 
@@ -32,4 +38,4 @@
 
 - **Before PostgreSQL accepts any new writes:** keep freeze enabled, restore the previous approved deployment/SQLite backend settings, confirm the **original** SQLite disk data remains intact, verify accounts, and then lift freeze. Do not delete either data source.
 - **After PostgreSQL accepts writes:** simply pointing ANEIRA at the older SQLite snapshot will **lose new PostgreSQL activity**. Safe rollback requires a separately tested, complete reverse synchronization of all post-cutover writes or a freeze-and-forward-repair strategy. Neither reverse synchronization nor a real-world rollback test was executed here. Treat that as a hard release gate; there is no proven zero-data-loss post-write rollback yet.
-- Render deployments track the `main` branch with auto-deploy. **Never merge into main** until all gates pass and approval is explicit. The connected GitHub integration currently denies branch creation (HTTP 403); fix its repository contents/ref-write permissions before remote branch publication.
+- For a new database migration, confirm the current service configuration and cutover authorization before deploying. The original branch-creation HTTP 403 and former `main` auto-deploy configuration were historical observations, superseded by the ordinary release path above.

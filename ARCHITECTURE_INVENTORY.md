@@ -1,11 +1,13 @@
-# ANEIRA — PostgreSQL 18 Production Migration: Verified Architecture Inventory
+# ANEIRA — Historical PostgreSQL 18 migration architecture inventory
+
+This records the original migration-preparation snapshot, not current application architecture or deployment policy.
 
 **Source:** exact uploaded repository ZIP, with GitHub `main.py` blob SHA matched to extracted `main.py`.
 **Runtime packaging:** repository `main.py` contains two compressed base85 payload segments across `main.py` and `aneira_assets.py`. The actual 611-file app payload is extracted into a temporary directory; `main.py` then injects its FastAPI core. Missing source-level module files at the repository root are therefore expected, not deployment defects.
 **Local smoke test:** imported 293 routes and initialized the app using isolated SQLite storage; no live member data was accessed.
 
 ## Production infrastructure (read-only connector evidence)
-- Web service `Amiera`: `srv-db5j8najnfac73amo9i0`, deploys `main` from `chdarden23-jpg/Amiera`, auto-deploy on commit. 1 GiB persistent disk at `/var/data`, 1 instance, Virginia, command `uvicorn main:app --host 0.0.0.0 --port $PORT`.
+- Historical service configuration at original inspection: `Amiera`, `srv-db5j8najnfac73amo9i0`. The branch and auto-deployment status described by that snapshot have been superseded; see `DEPLOYMENT_AND_ROLLBACK.md` for the current release path. 1 GiB persistent disk at `/var/data`, 1 instance, Virginia, command `uvicorn main:app --host 0.0.0.0 --port $PORT`.
 - Separate service `Amiera-`: `srv-db5il9qd0e5s73fjspt0`, different repository and environment; it is **not** used as a migration target.
 - PostgreSQL resource `aneira-db`: ID `dpg-dcfmkc5g1s2s73b580k0-a`; v18.7, Virginia, plan 0.1 CPU/256 MB, available; read-only query showed **0 tables** in `public`.
 - Render primary service environment includes `ANEIRA_DATABASE`, but connector exposes only variable names. The value was **not** read. The code defaults to `/var/data/aneira.sqlite3` only if no value is configured.

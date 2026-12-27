@@ -1,6 +1,6 @@
 # ANEIRA AAI — Release validation, source authority and evidence register
 
-**Prepared 2026-12-17.** This is an implementation artifact and isolated-tested release candidate, **not** evidence of live deployment or production-grade end-to-end verification.
+**Historical package prepared 2026-12-17.** This records that package's original isolated tests and review status, not current Achievement Center deployment state or general release policy.
 
 ## Repository source baseline (connector-read evidence)
 
@@ -14,7 +14,7 @@
 - `static/checkin-master/approved.css`: `9c705cac8e196f5620ab4a5a905414d8e2a52be4`
 - `aneira_goal_engine` modules read: `engine.py`, `models.py`, `capacity.py`, `patterns.py`, `verify.py`; full Goal Tracker JavaScript/HTML read.
 - Existing required content anchors found exactly once in the inspected goal tracker/router and goal HTML. Installer also verifies those anchors against the actual local checkout before any change.
-- No `.sdlc/project.yaml` or `AGENTS.md` found on target branch at inspected locations; therefore **codex-sdlc formal coordinator orchestration is not initialized and has not been executed**. Standard repository-scoped SDLC initialization is separately required if that framework will orchestrate the later staged implementation.
+- No `.sdlc/project.yaml` or `AGENTS.md` found on target branch at inspected locations; therefore **codex-sdlc formal coordinator orchestration is not initialized and has not been executed**. Formal SDLC orchestration was not part of this package's delivery; it is optional and is not an application deployment prerequisite.
 
 ## Automated evidence and reproducible checks
 
@@ -73,7 +73,7 @@ Expected test coverage includes:
 
 1. Snapshot branch/commit and run approved baseline tests.
 2. Dry-run installer; inspect its exact file manifest and confirm SHA/anchors.
-3. Apply only to review branch/local checkout, not production. Inspect `git diff --name-only` and verify exactly eight file paths.
+3. At the time, the package was prepared for isolated review. Inspect `git diff --name-only` and verify exactly eight file paths if evaluating that historical installer.
 4. Run the package's 40+ unit/API/installer tests and existing `python -m aneira_goal_engine.verify`; run ANEIRA original full test suite under proper dependencies.
 5. With two disposable members, verify no cross-user reads or writes to AAI goal settings, measurements, barriers, versions or decisions.
 6. Verify expired session, inactive membership, missing CSRF, wrong goal, duplicate request ID, stale revision, invalid baseline, cycle, and future observation all fail correctly.
@@ -85,7 +85,7 @@ Expected test coverage includes:
 12. Test Daily Routines create/edit/delete/presets/check-off/history; no original rendering differences.
 13. Compare rendered Goals page to the approved Routine/Check-In visual reference on iPhone viewport, desktop and keyboard; no icons, substitutes, global CSS or art changes.
 14. Verify CSP allows `/goals/aai.js`, scripts run, dashboard auth hooks work; inspect runtime logs and request rate. Confirm support for local timezone date.
-15. Only with Product Owner review and approval, use existing deployment pipeline to stage/merge. No destructive migration necessary. Roll back if any criterion fails.
+15. The historical package needed review before release; ordinary current releases use the existing owner-authorized deployment path. No destructive migration necessary. Roll back if any relevant criterion fails.
 
 ## Truthful completion status
 

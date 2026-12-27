@@ -1,4 +1,6 @@
-# ANEIRA — Migration Validation / Evidence Status
+# ANEIRA — Historical migration validation / evidence status
+
+This is the original migration-package validation record, not current deployment status. It does not impose release requirements on routine application changes.
 
 | Evidence | Result |
 |---|---|
