@@ -115,3 +115,30 @@ html.ss-no-scroll,html.ss-no-scroll body{overflow:hidden!important;overscroll-be
  .ss-chrome {padding-top:max(5px,env(safe-area-inset-top,0px));}
  .ss-sheet {padding-top:max(7px,env(safe-area-inset-top,0px));}
 }
+
+/* Dedicated library entry and return view: the scene stays behind it until
+   the member explicitly chooses a sanctuary. No audio/visual engine changes. */
+.ss-root.ss-library-view{height:100dvh;min-height:0;overflow:hidden}
+.ss-root.ss-library-view :is(.ss-chrome,.ss-canvas){visibility:hidden}
+.ss-root.ss-library-view .ss-blackout{display:none!important}
+.ss-root.ss-library-view .ss-sheet[data-panel=library]{
+ position:absolute;inset:0;transform:none;width:100%;height:100%;max-height:none;
+ border:0;border-radius:0;box-shadow:none;
+ padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+.ss-root.ss-library-view .ss-sheet-head,.ss-root.ss-library-view .ss-sheet-body{width:100%;max-width:1100px;margin-inline:auto}
+.ss-root.ss-library-view .ss-sheet-head{flex:none}
+.ss-root.ss-library-view .ss-sheet-body{flex:1;min-height:0}
+.ss-root.ss-library-view .ss-sheet-returns{justify-content:flex-end}
+.ss-sheet:not([data-panel=library]) .ss-library-home{display:none}
+.ss-library-home{min-height:44px}
+.ss-root.ss-library-view .ss-sheet-head button{min-height:44px}
+@media(min-width:700px){.ss-root.ss-library-view .ss-sheet[data-panel=library]{padding-inline:max(24px,env(safe-area-inset-left))}}
+@media(max-height:500px) and (orientation:landscape){.ss-root.ss-library-view .ss-sheet[data-panel=library]{padding-top:max(6px,env(safe-area-inset-top))}}
+@media(max-width:699px) and (max-height:720px) and (orientation:portrait){
+ .ss-root.ss-library-view .ss-collection{min-height:80px}
+ .ss-root.ss-library-view .ss-collection span{padding:4px 7px}
+ .ss-root.ss-library-view .ss-library-actions{margin:5px 0}
+ .ss-root.ss-library-view .ss-last{min-height:88px}
+ .ss-root.ss-library-view .ss-last>img{min-height:88px;max-height:96px}
+}
