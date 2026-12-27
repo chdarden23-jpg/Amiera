@@ -2,39 +2,40 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>ANEIRA — Emotion vs. Logic</title>
-<link rel="stylesheet" href="/rumination-hub/static/onyx_artwork.css" />
 <link rel="stylesheet" href="/rumination-hub/emotion-logic/static/emotion_logic.css" />
 </head>
-<body>
-<main class="onyx-viewport">
-  <div class="onyx-artwork onyx-emotion" id="emotion-logic-tool">
-    <img class="onyx-image" src="/rumination-hub/static/artwork/emotion-vs-logic-artwork.jpg" width="709" height="1177" alt="ANEIRA Emotion vs. Logic. What thought do you need a reality check on right now? Give me the thought and any important background information." />
-    <a class="onyx-hotspot emotion-hub" href="/rumination-hub/" aria-label="Rumination Hub"><span>← Rumination</span><span>Hub</span></a>
-    <a class="onyx-hotspot emotion-home" href="/" aria-label="Home"></a>
-    <div class="emotion-prompt-cover" aria-hidden="true"></div>
-    <form id="el-form">
-      <div class="emotion-writing">
-        <label class="onyx-sr-only" for="el-message">Enter the thought and any important background information.</label>
-        <textarea id="el-message" required></textarea>
-        <p id="el-status" role="status"></p>
-        <div class="emotion-result" aria-live="polite">
-          <p id="el-reply"></p>
-          <section hidden><h3>Attachment pull</h3><p id="attachment_pull"></p></section>
-          <section hidden><h3>Cognitive trap</h3><p id="cognitive_trap"></p></section>
-          <section hidden><h3>Objective reality</h3><p id="objective_reality"></p></section>
-          <section hidden><h3>Logic anchor</h3><p id="logic_anchor"></p></section>
-        </div>
-        <section id="el-history-section" hidden>
-          <h2>History</h2>
-          <p>Entries are saved on the server for this browser. You can delete them below.</p>
-          <ul id="el-history"></ul>
-        </section>
-      </div>
-      <button id="el-submit" class="onyx-hotspot" type="submit" aria-label="Reality Check"></button>
+<body class="el-page">
+<main id="emotion-logic-tool" class="el-app">
+  <header class="el-header">
+    <div class="el-identity">
+      <svg class="el-portrait" viewBox="175 30 360 360" aria-hidden="true">
+        <image href="/rumination-hub/static/artwork/emotion-vs-logic-artwork.jpg" width="709" height="1177"/>
+      </svg>
+      <div class="el-brand"><span>ANEIRA™</span><h1>Emotion vs. Logic</h1></div>
+    </div>
+    <nav class="el-nav" aria-label="Emotion vs. Logic navigation">
+      <a href="/rumination-hub/">Rumination Hub</a><a href="/dashboard/">Home</a>
+      <button type="button" id="el-history-open">History</button><button type="button" id="el-new">New chat</button>
+    </nav>
+  </header>
+  <section class="el-chamber" aria-label="Reality Check conversation">
+    <div id="el-conversation" class="el-conversation" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions">
+      <p id="el-welcome" class="el-welcome">What thought do you need a reality check on right now?</p>
+    </div>
+    <form id="el-form" class="el-composer">
+      <label class="el-sr-only" for="el-message">Enter your thought and any important background information</label>
+      <textarea id="el-message" required maxlength="12000" rows="2" placeholder="Tell me what's on your mind…"></textarea>
+      <button id="el-submit" type="submit">Reality Check</button>
+      <p id="el-status" role="status" aria-live="polite"></p>
     </form>
-  </div>
+  </section>
+  <dialog id="el-history-dialog" class="el-history-dialog" aria-labelledby="el-history-title">
+    <div class="el-history-head"><h2 id="el-history-title">Conversation History</h2><button id="el-history-close" type="button">Close</button></div>
+    <p class="el-history-note">Your saved entries for this browser. Continue or delete an entry.</p>
+    <ul id="el-history"></ul>
+  </dialog>
 </main>
 <script type="module" src="/rumination-hub/emotion-logic/static/emotion_logic.js"></script>
 </body>
