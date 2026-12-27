@@ -35,6 +35,8 @@ def install_sleep_optimization(root: Path) -> None:
             raise RuntimeError(f'Sleep Suite source drift: {rel}')
         if current != digest:
             pending.append((target, candidate))
+    from aneira_shared_sleep_audio import install_aneira_new_audio
+    install_aneira_new_audio(root)
     for target, candidate in pending:
         temp = target.with_name(target.name + '.sleep-opt-tmp')
         temp.write_bytes(candidate)

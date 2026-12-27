@@ -1,0 +1,18 @@
+{
+  "title": "Quiet Reflections",
+  "original": true,
+  "format": "audio/mpeg",
+  "sha256": "f0ea436430bbf2d4f68d6962290e3767b68cf9966948b4ea397a4fc51cb1dd00",
+  "bytes": 720824,
+  "sample_rate": 44100,
+  "channels": 2,
+  "loop_duration_seconds": 72,
+  "decoded_frames": 3175200,
+  "peak_dbfs": -13.424,
+  "rms_dbfs": -27.047,
+  "seam_adjacent_sample_difference": 0.0021432279609143734,
+  "composition": "Original pentatonic harmonic clouds, soft tuned mallet and breathlike flute; procedural synthesis and periodic reflections, no external samples.",
+  "integrated_lufs": -25.02,
+  "true_peak_dbtp": -13.42,
+  "loudness_range_lu": 3.3
+}

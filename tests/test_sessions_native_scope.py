@@ -20,9 +20,12 @@ def test_only_new_journal_presentation_assets(tmp_path):
     install_sessions_native(tmp_path)
     after=hashes(tmp_path)
     assert {k for k in baseline if baseline[k]!=after.get(k)}=={'interactive_journal.html'}
-    assert after.keys()-baseline.keys()=={'static/sessions-native/sessions_native.css','static/sessions-native/sessions_native.js'}
+    assert after.keys()-baseline.keys()=={'static/sessions-native/sessions_native.css','static/sessions-native/sessions_native.js','static/sessions-native/zen.js','static/sessions-native/zen-reflection.mp3'}
     html=(tmp_path/'interactive_journal.html').read_text()
     assert html.count('id="aneira-sessions-native"')==1
+    assert html.count('id="aneira-sessions-zen"')==1
+    assert sha256((tmp_path/'static/sessions-native/zen-reflection.mp3').read_bytes()).hexdigest()=='f0ea436430bbf2d4f68d6962290e3767b68cf9966948b4ea397a4fc51cb1dd00'
+    subprocess.run(['node','--check',str(tmp_path/'static/sessions-native/zen.js')],check=True)
     assert html.count('id="aneira-journal-focus"')==1
     assert '/interactive-journaling.js' in html
     assert 'id="freestyle-voice-rate"' in html

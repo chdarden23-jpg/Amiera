@@ -41,7 +41,10 @@ def extracted(tmp_path_factory):
     install_sleep_optimization(root)
     after = {str(f.relative_to(root)): hashlib.sha256(f.read_bytes()).hexdigest()
              for f in root.rglob('*') if f.is_file()}
-    assert set(before) == set(after)
+    assert set(before) <= set(after)
+    added=set(after)-set(before)
+    assert added and all(x.startswith("static/audio/aneira-new/") for x in added)
+    assert "static/audio/aneira-new/manifest.json" in added
     changed = {p for p in before if before[p] != after[p]}
     assert len(changed) == 7
     assert all(not p.startswith(('static/audio/','static/images/')) for p in changed)
