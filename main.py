@@ -214,6 +214,8 @@ def _start_aneira():
     install_journal_transport(root)
     from aneira_sessions_master import install_sessions_master
     install_sessions_master(root)
+    from aneira_journal_focus import install_journal_focus
+    install_journal_focus(root)
     from aneira_public_entry import install_public_entry, patch_public_core
     install_public_entry(root)
     core=patch_public_core(core)
