@@ -48,9 +48,17 @@ def install_motivation_and_visuals(root,js):
             clip=z.read(key+".mp3")
             if sha256(clip).hexdigest()!=record["sha256"]:raise RuntimeError("Motivation recording hash mismatch")
             (root/"static/audio/breathing-affirmations"/(key+".mp3")).write_bytes(clip)
-    additions="\nDECKS['motivation']=('Motivation & Strength',"+repr([(line,line,line) for line in lines])+")\nVISUAL_STYLES.update({'ocean_waves':'Ocean Waves','night_sky':'Night Sky'})\n"
+    additions="\nSOUNDSCAPES.extend("+repr([dict(id=i,name=n,subtitle=d) for i,n,d in [
+        ('moonlit_frame_drum','Moonlit Frame Drum','Soft, low hand-drum tones with a distant earthy hum.'),
+        ('forest_wood','Forest Wood & Evening Air','Gentle wooden taps and a soft atmospheric texture.'),
+        ('hearth_drum','Hearth & Earth','Quiet Pagan-inspired ambience with occasional low percussion.'),
+        ('whale_dream','Whale Dream','Synthetic whale-like calls drifting through a soft underwater atmosphere.'),
+    ]])+")\n"
+    additions+="\nDECKS['motivation']=('Motivation & Strength',"+repr([(line,line,line) for line in lines])+")\nVISUAL_STYLES.update({'ocean_waves':'Ocean Waves','night_sky':'Night Sky','rose_quartz_heart':'Rose Quartz Heart','ringed_lotus':'Golden Lotus Ring','aneira_herself':'ANEIRA Herself','solar_orb':'Solar Orb'})\n"
     if service.count("\nDURATIONS=")!=1:raise RuntimeError("Breathing catalog anchor changed")
-    catalog_path.write_text(service.replace("\nDURATIONS=",additions+"\nDURATIONS=",1))
+    service=service.replace("\nDURATIONS=",additions+"\nDURATIONS=",1)
+    service=once(service,"return dict(protocols=protocols,visual_styles=", "return dict(personal_affirmation_scope=__import__('hashlib').sha256(('aneira-personal-affirmations:'+str(uid)).encode()).hexdigest()[:24],protocols=protocols,visual_styles=")
+    catalog_path.write_text(service)
     for name,add in (("ANEIRA_BREATH_AFFIRMATIONS",{"motivation":lines}),("ANEIRA_BREATH_RECORDING_VERSIONS",{k:v["sha256"][:16] for k,v in manifest.items()})):
         pattern=r"const "+name+r"=(\{[^;]*\});"
         found=re.search(pattern,js)
@@ -74,33 +82,48 @@ def install_breathing_focus(root):
     if sha256(night_background).hexdigest()!="6f4ce792e7b8ae88c32049f777dcdb715baa7cb9908a12eaa4b3140779bbf309":
         raise RuntimeError("Golden Lotus background source hash mismatch")
     (root/"static/breathing_lotus_night_background.jpg").write_bytes(night_background)
+    # Authorized source artwork assets are stored as a single exact-byte archive.
+    expected_visuals = {'breathing_aneira_herself.jpg': 'a78285b826eb2b2fb2da816bf6ed9dca1b52a88abc4a96aaaa59a13038ccf0a4', 'breathing_blossom_canal.jpg': '3c849b6d411c2235193c24b37c13fe4862698278290e726649b386689113aa90', 'breathing_cave_waterfall.jpg': '86ae56e0a8f749fbb1535c42d8b57270725d666da4326dd35c98c933bab70ab4', 'breathing_firefly_forest.jpg': '1d711da7bf4b8da2214ee305861961bc6aa3a2fd4209809c048dc3f33a3e9670', 'breathing_forest_stream.jpg': 'edd9c9333940ea4fb9bfece711868ca6d361f1ecac2b914e9e5e9ac8d3b5c512', 'breathing_ringed_lotus.jpg': '998cf67268dad03c884323872bb51404ece7f5f55b9b7b9b0780aea34fd7217f', 'breathing_rose_quartz_heart.jpg': 'e3bb5ab4f8e0dafbdb37be467a208847ba0ac405b060396c38f64a8ec0aba80a', 'breathing_solar_orb.jpg': 'b01f975a3c12ea29345cca6819b38911d9353478479a8d6c926878d7fa19cd23', 'breathing_solar_sanctuary.jpg': '4ef27f02e0a1c8048d403074c46a20b2d9cdfc7e55fc8ece4b25d232e760e578', 'breathing_starry_cherry.jpg': 'e83f146ed11970bcd87c12e1051f346e6856b1c3fa078c3c60c5c8f76cd6cbe7', 'breathing_sunlit_waterfall.jpg': 'b7099d67732ce210f9dccf4506acb8c87f11bc1a0845d5a1acac4cb184feb4a4'}
+    with zipfile.ZipFile(HERE/"breathing_visual_artwork.zip") as artwork:
+        if set(artwork.namelist())!=set(expected_visuals)|{"manifest.json"}:
+            raise RuntimeError("Breathing artwork asset set mismatch")
+        if json.loads(artwork.read("manifest.json"))!=expected_visuals:
+            raise RuntimeError("Breathing artwork manifest mismatch")
+        for name,expected_hash in expected_visuals.items():
+            raw=artwork.read(name)
+            if sha256(raw).hexdigest()!=expected_hash:
+                raise RuntimeError("Breathing artwork hash mismatch: "+name)
+            (root/"static"/name).write_bytes(raw)
     lotus_open='<div class="bb-visual bb-visual-lotus is-active" data-visual="golden_lotus" aria-hidden="true">'
     scenic=(HERE/"breathing_lotus_scenery.html").read_text().strip()
     html=once(html,lotus_open,lotus_open+scenic)
+    html=once(html,lotus_open,'<div class="bb-chosen-backdrop" id="bbChosenBackdrop" hidden aria-hidden="true"></div>'+lotus_open)
     phrase='<div class="bb-affirmation-line" id="bbAffirmationLine">Choose your rhythm. Follow the luminous circle.</div>'
     phase='<div class="bb-phase-pill" id="bbPhasePill" role="status" aria-live="off">Your breathing session is ready</div>'
     html=once(html,phrase,'')
     html=once(html,phase,'')
     html=once(html,'<div class="bb-bubble-ring" aria-hidden="true"></div></div>',(HERE/'breathing_extended_visuals.html').read_text()+'<div class="bb-bubble-ring" aria-hidden="true"></div>'+phase+phrase+'</div>')
     html=once(html,'<button class="bb-btn-secondary bb-spoken-btn" id="bbSpokenBtn" type="button" aria-pressed="false">Include Affirmations</button>','<button id="bbReturnLibrary" type="button" hidden>Back to Library</button>')
-    html=once(html,'<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session">','<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session"><h2 class="bb-library-title">Choose Your Breathing Bubble</h2><div class="bb-visual-library" id="bbVisualLibrary" aria-label="Breathing visuals"></div>')
+    html=once(html,'<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session">','<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session"><h2 class="bb-library-title">Choose Your Breathing Bubble</h2><div class="bb-collection-switch" role="group" aria-label="Breathing visual collections"><button type="button" class="bb-collection-switch__button" data-collection="balls" aria-pressed="true" aria-controls="bbVisualLibrary">Breathing Balls</button><button type="button" class="bb-collection-switch__button" data-collection="backgrounds" aria-pressed="false" aria-controls="bbBackgroundLibrary">Backgrounds</button></div><div class="bb-visual-library" id="bbVisualLibrary" role="group" aria-label="Breathing balls"></div><div class="bb-visual-library bb-background-library" id="bbBackgroundLibrary" role="group" aria-label="Independent backgrounds" hidden></div>')
     html=once(html,'<div class="bb-drawer" id="bbDrawer" hidden>','<dialog class="bb-drawer" id="bbDrawer" aria-labelledby="bbDrawerTitle" hidden>')
     html=once(html,'<div class="bb-summary-strip" id="bbSummaryStrip"></div></div>','<div class="bb-summary-strip" id="bbSummaryStrip"></div></dialog>')
     old='<button class="bb-visual-pick" data-drawer="visual" id="bbVisualPick" type="button" aria-expanded="false" aria-controls="bbDrawer">✦ VISUAL <strong id="bbVisualName">Golden Lotus</strong> <span aria-hidden="true">▾</span></button>'
     html=once(html,old,'<button id="bbVisualPick" type="button" hidden aria-expanded="false" aria-controls="bbDrawer"><strong id="bbVisualName">Golden Lotus</strong></button><div class="bb-library-options"><label class="bb-toggle"><input id="bbWrittenBtn" type="checkbox">Written affirmations</label><label class="bb-toggle"><input id="bbSpokenBtn" type="checkbox">Spoken affirmations</label><label class="bb-toggle"><input id="bbSetupSound" type="checkbox" checked>Sound on</label></div><button class="bb-start-session" id="bbStartSession" type="button">Start Breathing</button>')
     start=js.index("const spokenControl=$('bbSpokenBtn');")
     stop=js.index("function enter(silent=false)",start)
-    js=js[:start]+(HERE/"breathing_focus_controls.js").read_text()+"\n"+js[stop:]
+    js=js[:start]+(HERE/"breathing_backgrounds.js").read_text()+"\n"+(HERE/"breathing_personal_affirmations.js").read_text()+"\n"+(HERE/"breathing_focus_controls.js").read_text()+"\n"+js[stop:]
     js=once(js,"$('bbVisualName').textContent=VISUAL_LABELS[id];","$('bbVisualName').textContent=VISUAL_LABELS[id];updateLibrarySelection();")
     js=once(js,"root.classList.add('is-focus-mode');$('bbBreatheBtn').textContent='Pause';$('bbStopBtn').hidden=false;","root.classList.add('is-focus-mode');setLibraryView('session');$('bbBreatheBtn').textContent='Pause';$('bbStopBtn').hidden=false;")
     js=once(js,"$('bbBreatheBtn').textContent='Begin Breathing';$('bbStopBtn').hidden=true;","$('bbBreatheBtn').textContent='Begin Breathing';$('bbStopBtn').hidden=true;setLibraryView('complete');")
     js=once(js,"$('bbAffirmationLine').textContent='Your session is complete. Return when you choose.';","$('bbAffirmationLine').textContent='Your session is complete. Return when you choose.';$('bbAffirmationLine').classList.remove('is-hidden');")
-    js=once(js,"$('bbPillWords').textContent=bbNarrator.isEnabled()?d.name:'Not included';","$('bbPillWords').textContent=(s.prefs.affirmations_enabled||bbNarrator.isEnabled())?d.name:'Not included';")
+    js=once(js,"$('bbPillWords').textContent=bbNarrator.isEnabled()?d.name:'Not included';","$('bbPillWords').textContent=personalSelected?'My Affirmations (Written)':(s.prefs.affirmations_enabled||bbNarrator.isEnabled())?d.name:'Not included';")
     old_words=""" const spoken=document.createElement('input');spoken.type='checkbox';spoken.id='bbNarrationToggle';spoken.checked=bbNarrator.isEnabled();
  control(root,'Include Affirmations',spoken);
  spoken.addEventListener('change',()=>setAffirmationVoice(spoken.checked));
 """
     js=once(js,old_words,'')
+    js=once(js,"d.id===s.prefs.affirmation_deck_id,'',()=>{if(s.prefs.affirmation_deck_id!==d.id){","!personalSelected&&d.id===s.prefs.affirmation_deck_id,'',()=>{if(personalSelected)setPersonalMode(false);if(s.prefs.affirmation_deck_id!==d.id){")
+    js=once(js,"label();drawWords();save();});}","label();drawWords();save();});drawPersonalEditor(root);}")
     js=once(js,"$('bbDrawer').hidden=true;","if($('bbDrawer').open)$('bbDrawer').close();$('bbDrawer').hidden=true;")
     js=once(js,"$('bbDrawer').hidden=false;","$('bbDrawer').hidden=false;if(!$('bbDrawer').open)$('bbDrawer').showModal();")
     js=once(js,"$('bbDrawerClose').addEventListener('click',closeDrawer);","$('bbDrawerClose').addEventListener('click',closeDrawer);$('bbDrawer').addEventListener('cancel',e=>{e.preventDefault();closeDrawer();});")
@@ -113,10 +136,15 @@ def install_breathing_focus(root):
     cue_js=(HERE/"breathing_transition_cue.js").read_text()
     entrance="function enter(silent=false){const p=s.phases[s.index];if(!silent){words(p.key);audio.triggerPhaseCue(p.key,p.ms/1000);}}"
     js=once(js,entrance,cue_js+"\n"+entrance.replace("audio.triggerPhaseCue(p.key,p.ms/1000);","audio.triggerPhaseCue(p.key,p.ms/1000);playTransitionCue(p.key);"))
-    js=once(js,"starlight_veil:'Moonlight'};","starlight_veil:'Moonlight',ocean_waves:'Ocean Waves',night_sky:'Night Sky'};")
+    js=once(js,"starlight_veil:'Moonlight'};","starlight_veil:'Moonlight',ocean_waves:'Ocean Waves',night_sky:'Night Sky',rose_quartz_heart:'Rose Quartz Heart',ringed_lotus:'Golden Lotus Ring',aneira_herself:'ANEIRA Herself',solar_orb:'Solar Orb'};")
     js=once(js,"$('bbPillSound').textContent=sound.name;","$('bbPillSound').textContent=AMBIENT_IDS.has(s.prefs.soundscape_id)?sound.name:'No ambient sound';")
     start=js.index("function drawSounds(){");end=js.index("function drawPace(){",start)
-    js=js[:start]+(HERE/"breathing_sound_preview.js").read_text()+"\n"+js[end:]
+    js=js[:start]+(HERE/"breathing_recorded_ambience.js").read_text()+"\n"+(HERE/"breathing_sound_preview.js").read_text()+"\n"+js[end:]
+    # Clear visible affordance on the four existing settings buttons, not extra controls.
+    for value_id in ("bbPillProtocol","bbPillSound","bbPillTime","bbPillWords"):
+        pattern=r'(<span class="bb-dock-pill__value" id="'+value_id+r'">[^<]+</span>)(</button>)'
+        html,count=re.subn(pattern,r'\1<span class="bb-dock-pill__change" aria-hidden="true">Change ▾</span>\2',html,count=1)
+        if count!=1:raise RuntimeError("Breathing option affordance anchor changed: "+value_id)
     js=once(js,"function closeDrawer(){s.drawer=null;","function closeDrawer(){stopSoundPreview();s.drawer=null;")
     js=once(js,"window.addEventListener('pagehide',()=>{","window.addEventListener('pagehide',()=>{stopSoundPreview();")
     if js.count("labelText+': '+s.prefs[key]")!=2:raise RuntimeError("Breathing slider label anchor changed")

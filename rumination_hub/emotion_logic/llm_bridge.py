@@ -1,4 +1,4 @@
-"""Deterministic clarification and reflection responses."""
+"""Existing Python intake and reasoning with optional contextual Gemini generation."""
 from __future__ import annotations
 
 from .bayesian_engine import update_belief
@@ -6,8 +6,16 @@ from .intake_engine import parse_intake
 from .logic_engine import analyze_logic
 
 
-def analyze(message: str, context: str = "") -> dict:
+def analyze(message: str, context: str = "", *, transport=None) -> dict:
     packet = parse_intake(message, context)
+    if transport is not None:
+        from .semantic_analysis import reason
+        output = reason(message, context, transport)
+        result = {**output, "intake": packet.to_dict(), "generation_source": "gemini"}
+        if output["context_sufficient"]:
+            result["bayesian"] = update_belief(packet.implied_prior, packet.evidence_items)
+            result["logic"] = analyze_logic(packet.combined_context, packet.evidence_items)
+        return result
     if not packet.context_sufficient:
         return {
             "context_sufficient": False,

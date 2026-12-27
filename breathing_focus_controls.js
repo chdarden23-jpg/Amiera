@@ -2,22 +2,28 @@
 const spokenControl=$('bbSpokenBtn'),writtenControl=$('bbWrittenBtn'),setupSound=$('bbSetupSound');
 function warmAffirmation(deck,index){void bbNarrator.prepare(deck,index).catch(()=>{});}
 function setAffirmationVoice(on){
+ if(personalSelected){spokenControl.checked=false;return;}
  bbNarrator.setEnabled(on);spokenControl.checked=!!on;
  if(on)warmAffirmation(s.prefs.affirmation_deck_id,0);
  label();
 }
 function words(key){
- const e=$('bbAffirmationLine'),written=Boolean(s.prefs.affirmations_enabled),spoken=bbNarrator.isEnabled();
+ const e=$('bbAffirmationLine'),written=Boolean(s.prefs.affirmations_enabled),spoken=!personalSelected&&bbNarrator.isEnabled();
  e.classList.toggle('is-hidden',!written);
  if(!written&&!spoken)return;
  if(s.status!=='running'||s.index!==0||s.phaseMs>=1)return;
  const id=s.prefs.affirmation_deck_id;
- if(written)e.textContent=affirmationLine(id,s.affirmationIndex).text;
- s.sessionDeck=id;
- if(spoken)bbNarrator.sync(id,s.affirmationIndex);
+ if(personalSelected&&personalLines.length){
+  if(written)e.textContent=personalLines[Math.max(0,s.affirmationIndex)%personalLines.length];
+  s.sessionDeck=null; // never log a private text or pretend it's a preset
+ }else{
+  if(written)e.textContent=affirmationLine(id,s.affirmationIndex).text;
+  s.sessionDeck=id;
+  if(spoken)bbNarrator.sync(id,s.affirmationIndex);
+ }
 }
 spokenControl.addEventListener('change',()=>setAffirmationVoice(spokenControl.checked));
-writtenControl.checked=Boolean(s.prefs.affirmations_enabled);
+writtenControl.checked=Boolean(s.prefs.affirmations_enabled);initializePersonalMode();
 writtenControl.addEventListener('change',()=>{s.prefs.affirmations_enabled=writtenControl.checked;label();save();});
 function setLibraryView(view){
  root.dataset.bbView=view;
@@ -25,8 +31,15 @@ function setLibraryView(view){
  $('bbStartSession').disabled=view!=='library';
  requestAnimationFrame(()=>{resize();if(view==='session')$('bbBreatheBtn').focus({preventScroll:true});});
 }
+function showVisualCollection(collection){
+ const backgrounds=collection==='backgrounds';
+ $('bbVisualLibrary').hidden=backgrounds;
+ $('bbBackgroundLibrary').hidden=!backgrounds;
+ root.querySelectorAll('[data-collection]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.collection===collection)));
+}
 function buildVisualLibrary(){
  const list=$('bbVisualLibrary');list.replaceChildren();
+ root.querySelectorAll('[data-collection]').forEach(btn=>btn.addEventListener('click',()=>showVisualCollection(btn.dataset.collection)));
  for(const [id,title] of Object.entries(VISUAL_LABELS)){
    const scene=stage.querySelector('.bb-visual[data-visual="'+id+'"]');
    const button=node('button','bb-library-card');button.type='button';button.dataset.choice=id;
@@ -42,10 +55,12 @@ function buildVisualLibrary(){
    button.addEventListener('click',()=>{setVisual(id);save();});
    list.append(button);
  }
+ buildBackgroundLibrary();
+ showVisualCollection('balls');
  updateLibrarySelection();
 }
 function updateLibrarySelection(){
- $('bbVisualLibrary').querySelectorAll('[data-choice]').forEach(card=>card.setAttribute('aria-pressed',String(card.dataset.choice===s.prefs.visual_style_id)));
+ $('bbDock').querySelectorAll('[data-choice]').forEach(card=>card.setAttribute('aria-pressed',String(card.dataset.choice===s.prefs.visual_style_id)));
 }
 function syncSoundChoice(){
  $('bbSoundBtn').textContent=audio.isMuted?'Sound Off':'Sound On';

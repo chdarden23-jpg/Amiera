@@ -1,5 +1,5 @@
 // Audition an existing soundscape through the unmodified engine, independently of the session.
-const AMBIENT_IDS=new Set(['velvet_drone','warm_brown','tidal_swell','velvet_rain']);
+const AMBIENT_IDS=new Set(['velvet_drone','warm_brown','tidal_swell','velvet_rain',...Object.keys(RECORDED_AMBIENCE)]);
 let previewAudio=null,previewTimer=null,previewToken=0,previewId=null;
 function syncPreviewButtons(){
  $('bbDrawerBody').querySelectorAll('[data-preview]').forEach(button=>{
@@ -17,10 +17,10 @@ async function auditionSound(id){
  if(!AMBIENT_IDS.has(id))return;
  if(previewId===id){stopSoundPreview();return}
  stopSoundPreview();const token=previewToken;
- if(!previewAudio)previewAudio=new window.BreathingAudioEngine({
+ if(!previewAudio)previewAudio=bindRecordedAmbience(new window.BreathingAudioEngine({
   soundscapeId:id,phaseCuesEnabled:false,ambientVolume:s.prefs.ambient_volume,
   cueVolume:s.prefs.cue_volume,voiceCuesEnabled:false
- });
+ }));
  const ok=await previewAudio.unlock();
  if(token!==previewToken||s.drawer!=='sound')return;
  if(!ok){notice('Sound preview is unavailable on this device.');return}
@@ -30,6 +30,13 @@ async function auditionSound(id){
  // Tidal preview uses the same existing mid-breath modulation.
  previewAudio.updateBreathModulation(.5);
  previewId=id;syncPreviewButtons();
+ // Retain the original preview timing for original generated soundscapes.
+ // Recorded clips get the same audition length after the clip has loaded.
+ if(isRecordedAmbience(id)){
+  const ready=await previewAudio.recordedReady;
+  if(token!==previewToken||previewId!==id||s.drawer!=='sound')return;
+  if(!ready){stopSoundPreview();return;}
+ }
  previewTimer=setTimeout(stopSoundPreview,6500);
 }
 function drawSounds(){
