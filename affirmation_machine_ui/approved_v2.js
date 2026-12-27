@@ -1,6 +1,22 @@
 "use strict";
 (() => {
  const root=document.getElementById("am-v2");if(!root)return;
+ // Match the same visible-viewport fitting contract used by the exact member
+ // artwork. Dynamic Safari chrome can temporarily disagree with CSS dvh.
+ // Retain normal browser zoom/accessibility and do not rescale under a keyboard.
+ function fitAffirmationViewport(){
+   const vv=window.visualViewport,doc=document.documentElement;
+   if(vv&&Math.abs(vv.scale-1)>.05){doc.style.removeProperty("--am-viewport-height");return;}
+   if(root.contains(document.activeElement)&&document.activeElement.matches("textarea,input")&&vv&&window.innerHeight-vv.height>120)return;
+   const h=vv?.height||window.innerHeight;
+   if(Number.isFinite(h)&&h>0)doc.style.setProperty("--am-viewport-height",Math.round(h)+"px");
+ }
+ fitAffirmationViewport();
+ window.addEventListener("resize",fitAffirmationViewport,{passive:true});
+ window.visualViewport?.addEventListener("resize",fitAffirmationViewport,{passive:true});
+ window.visualViewport?.addEventListener("scroll",fitAffirmationViewport,{passive:true});
+ root.addEventListener("focusout",()=>requestAnimationFrame(fitAffirmationViewport));
+
  const board=root.querySelector(".am-v2-board"),tools=document.getElementById("am-tools");
  const status=root.querySelector(".am-v2-status"),next=root.querySelector(".am-v2-next"),back=root.querySelector(".am-v2-back");
  const error=root.querySelector(".am-v2-error");

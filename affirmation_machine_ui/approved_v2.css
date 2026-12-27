@@ -1,12 +1,12 @@
 /* ANEIRA stationary first-frame graphic integration. 709 x 1536 source.
    Original Gemini/Python, vault, membership and privacy remain untouched. */
-html:has(#am-v2),html:has(#am-v2) body{padding:0!important;margin:0!important;width:100%;height:100%;min-height:100dvh!important;overflow:hidden!important}
+html:has(#am-v2),html:has(#am-v2) body{padding:0!important;margin:0!important;width:100%;height:100%;min-height:var(--am-viewport-height,100dvh)!important;overflow:hidden!important}
 html:has(#am-v2){--am-safe-background:var(--an-depth-color,#102d27)}
 html[data-aneira-theme=amethyst]:has(#am-v2){--am-safe-background:var(--an-depth-color,#210b35)}
 html:has(#am-v2),html:has(#am-v2) body{background:var(--am-safe-background)!important}
 html:has(#am-v2) body{color:#113b2a}
-#am-v2{position:relative;height:100dvh;width:100%;display:grid;place-items:center;overflow:hidden;isolation:isolate}
-.am-v2-board{position:relative;width:min(100vw,calc(100dvh * 709 / 1536));height:min(100dvh,calc(100vw * 1536 / 709));overflow:hidden;isolation:isolate;flex:none;container-type:inline-size;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#am-v2{position:relative;height:var(--am-viewport-height,100dvh);width:100%;display:grid;place-items:center;overflow:hidden;isolation:isolate}
+.am-v2-board{position:relative;width:min(100vw,calc(var(--am-viewport-height,100dvh) * 709 / 1536));height:min(var(--am-viewport-height,100dvh),calc(100vw * 1536 / 709));overflow:hidden;isolation:isolate;flex:none;container-type:inline-size;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Mask only the decorative 214 top and 291 bottom rows of the PNG.
    Leave the original artwork, positioning canvas and controls untouched. */
 .am-v2-board::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url('/static/affirmation-machine-v2/1.png') center/100% 100% no-repeat;clip-path:inset(13.9322916667% 0 18.9453125%)}
@@ -26,7 +26,7 @@ html:has(#am-v2) body{color:#113b2a}
  }
 }
 
-@media(orientation:landscape){.am-v2-board{height:100dvh;width:calc(100dvh * 709 / 1536)}}
+@media(orientation:landscape){.am-v2-board{height:var(--am-viewport-height,100dvh);width:calc(var(--am-viewport-height,100dvh) * 709 / 1536)}}
 .am-v2-board [hidden]{display:none!important}
 .am-v2-hotspot,.am-v2-choice,.am-v2-card,.am-v2-action{position:absolute;box-sizing:border-box;margin:0;border:0;background:none;padding:0;cursor:pointer;color:transparent;font-size:0;-webkit-tap-highlight-color:transparent}
 .am-v2-hotspot:focus-visible,.am-v2-choice:focus-visible,.am-v2-card:focus-visible,.am-v2-action:focus-visible{outline:2px solid #fff5c7!important;outline-offset:-2px;z-index:10!important}
@@ -46,7 +46,7 @@ html:has(#am-v2) body{color:#113b2a}
 }
 .am-v2-nav a:focus-visible{outline:2px solid #fff3c3;outline-offset:2px}
 @media(min-width:701px),(orientation:landscape){
- #am-v2 > .am-v2-nav{width:min(calc(100% - 20px),max(340px,calc(100dvh * 709 / 1536)));margin-inline:auto}
+ #am-v2 > .am-v2-nav{width:min(calc(100% - 20px),max(340px,calc(var(--am-viewport-height,100dvh) * 709 / 1536)));margin-inline:auto}
 }
 .am-v2-choice{border-radius:16%;z-index:4;transition:box-shadow .12s ease-out}
 .am-v2-choice[aria-pressed=true]{box-shadow:0 0 0 2px #fff7cc,0 0 11px 3px #eaa823,inset 0 0 0 2px #e8ba63}
@@ -183,7 +183,7 @@ html:has(#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"])){--am-saf
 .am-v2-art-nav{display:none}
 #am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-board{
  position:relative;top:auto;left:auto;right:auto;
- width:min(100vw,calc(100dvh * 709 / 1266));height:min(100dvh,calc(100vw * 1266 / 709));
+ width:min(100vw,calc(var(--am-viewport-height,100dvh) * 709 / 1266));height:min(var(--am-viewport-height,100dvh),calc(100vw * 1266 / 709));
 }
 #am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-board::before{
  background-image:url('/static/affirmation-machine-v2/shared-frame-approved.jpg');
@@ -274,7 +274,7 @@ html:has(#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"])){--am-saf
    are painted only over the bowl; no recreated artwork or duplicate text. */
 html:has(#am-v2[data-state="4"]){--am-safe-background:#102d27}
 #am-v2[data-state="4"] .am-v2-board{
- position:relative;inset:auto;width:min(100vw,calc(100dvh * 861 / 1536));height:min(100dvh,calc(100vw * 1536 / 861));
+ position:relative;inset:auto;width:min(100vw,calc(var(--am-viewport-height,100dvh) * 861 / 1536));height:min(var(--am-viewport-height,100dvh),calc(100vw * 1536 / 861));
 }
 #am-v2[data-state="4"] .am-v2-board::before{
  background-image:url('/static/affirmation-machine-v2/calculation-approved.jpg');background-position:center;background-size:100% 100%;clip-path:none;
@@ -293,7 +293,7 @@ html:has(#am-v2[data-state="4"]){--am-safe-background:#102d27}
    is the matching botanical background. No baked chrome or duplicated text. */
 html:has(#am-v2[data-state="5"]){--am-safe-background:#102d27}
 #am-v2[data-state="5"] .am-v2-board{
- position:relative;inset:auto;width:min(100vw,calc(100dvh * 709 / 1265));height:min(100dvh,calc(100vw * 1265 / 709));
+ position:relative;inset:auto;width:min(100vw,calc(var(--am-viewport-height,100dvh) * 709 / 1265));height:min(var(--am-viewport-height,100dvh),calc(100vw * 1265 / 709));
 }
 #am-v2[data-state="5"] .am-v2-board::before{
  background-image:url('/static/affirmation-machine-v2/results-display.png');background-position:center;background-size:100% 100%;clip-path:none;

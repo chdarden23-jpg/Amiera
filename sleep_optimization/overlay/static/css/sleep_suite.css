@@ -222,3 +222,52 @@ html[data-aneira-theme] .ss-root #sleepSheet :is(.ss-scene-item,.ss-scene-item.s
 html[data-aneira-theme] .ss-root #sleepSheet :is(h2,h3,button,input,select,label,output,p,small,.ss-scene-item strong,.ss-collection strong){font-family:var(--ss-serif)!important}
 html[data-aneira-theme] .ss-root #sleepSheet :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),select){background:var(--sl-dark)!important;color:#fff6df!important;border-color:#c7a46b!important}
 html[data-aneira-theme] .ss-root #sleepSheet .ss-search::placeholder{color:#f4e5cc!important}
+
+/* Compact setup library: owner-approved original four-quadrant artwork, used
+   as untouched display crops, not new scene-engine imagery. */
+.ss-root #sleepSheet .ss-suite-grid{gap:10px}
+.ss-root #sleepSheet .ss-suite-intro{padding:7px 0 12px}
+.ss-root #sleepSheet .ss-suite-tile{min-height:0;padding:3px;border-width:3px}
+.ss-root #sleepSheet .ss-main-atlas{display:block;flex:none;width:100%;aspect-ratio:1;max-height:none;background:url('/static/sleep-art/main-atlas.jpg') 0 0/200% 200% no-repeat;border-radius:10px 10px 0 0}
+.ss-root #sleepSheet .ss-suite-tile span{padding:9px 7px;min-height:74px}
+.ss-root #sleepSheet .ss-suite-tile small{font-size:clamp(11px,2.5vw,15px)}
+.ss-root #sleepSheet .ss-affirm-card{min-height:0;padding:3px}
+.ss-root #sleepSheet .ss-affirm-atlas{display:block;flex:0 0 30%;width:30%;aspect-ratio:1;align-self:center;border-radius:9px 0 0 9px;background:url('/static/sleep-art/affirmations-atlas.jpg') 0 0/200% 200% no-repeat}
+.ss-root #sleepSheet .ss-tile-tl{background-position:0 0}.ss-root #sleepSheet .ss-tile-tr{background-position:100% 0}.ss-root #sleepSheet .ss-tile-bl{background-position:0 100%}.ss-root #sleepSheet .ss-tile-br{background-position:100% 100%}
+.ss-root #sleepSheet .ss-setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ss-root #sleepSheet .ss-setup-options{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 11px}
+.ss-root #sleepSheet .ss-setup-options button{flex:1 1 auto;white-space:normal;font-size:13px;padding:8px}
+.ss-root #sleepSheet .ss-session-actions.ss-begin-row{display:block;padding-top:7px}
+.ss-root #sleepSheet .ss-begin,.ss-root #sleepSheet .ss-begin-row button{width:100%;font-size:16px;min-height:48px}
+.ss-root #sleepSheet .ss-session-detail .ss-row{margin:4px 0}
+.ss-root #sleepSheet .ss-session-detail .ss-row input[type=range]{min-height:32px}
+.ss-root #sleepSheet .ss-session-art{height:clamp(115px,19dvh,200px)}
+.ss-root #sleepSheet .ss-session-detail #ssSessionStatus:empty{display:none}
+.ss-root #sleepSheet .ss-session-detail p{margin-block:5px}
+.ss-root #sleepSheet .ss-session-detail .ss-search{margin-bottom:3px}
+@media(max-width:699px) and (orientation:portrait){
+ .ss-root #sleepSheet .ss-main-atlas{max-height:none;aspect-ratio:1}
+ .ss-root #sleepSheet .ss-suite-tile span{min-height:72px;padding:7px 6px}
+ .ss-root #sleepSheet .ss-suite-grid{gap:10px}
+ .ss-root #sleepSheet .ss-suite-tile strong{font-size:16px}
+}
+@media(max-height:680px) and (max-width:699px){.ss-root #sleepSheet .ss-main-atlas{aspect-ratio:1}.ss-root #sleepSheet .ss-suite-tile span{min-height:63px;padding:6px}.ss-root #sleepSheet .ss-suite-intro h3{font-size:23px}}
+@media(min-width:700px){.ss-root #sleepSheet .ss-suite-grid{max-width:920px;margin:auto;gap:15px}.ss-root #sleepSheet .ss-main-atlas{aspect-ratio:1;max-height:none}.ss-root #sleepSheet .ss-suite-tile span{min-height:91px}}
+/* Active sessions are a full-viewport stage: show only the atmosphere.
+   A screen tap reveals essential transport; settings and navigation cannot
+   be reached until Stop & Exit. No persistent chrome, no Expand button. */
+.ss-root.ss-immersive{position:fixed!important;inset:0!important;height:100dvh!important;min-height:0!important;width:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#000!important;z-index:2147483000!important}
+.ss-root.ss-immersive .ss-chrome,.ss-root.ss-immersive #sleepSheet{visibility:hidden!important;display:none!important;pointer-events:none!important}
+.ss-root.ss-immersive .ss-canvas{visibility:visible!important;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ss-immersive-art{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3;background:#000}
+.ss-immersive-tap{position:absolute;inset:0;border:0;display:block;width:100%;height:100%;background:transparent;z-index:4;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ss-immersive-tap:focus-visible{outline:2px solid #e8c98b;outline-offset:-4px}
+.ss-immersive-transport{position:absolute;z-index:5;left:50%;bottom:max(22px,env(safe-area-inset-bottom));width:min(calc(100% - 32px),380px);transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:center;padding:13px 12px;border:1px solid #C5A05966;border-radius:18px;background:#080808cc;backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.ss-immersive-transport.is-visible{opacity:1;pointer-events:auto}
+.ss-immersive-transport p{grid-column:1/-1;text-align:center;margin:0;color:#f6dfad;font:400 13px/1.1 Georgia,serif}
+.ss-immersive-transport p:empty{display:none}
+.ss-immersive-transport button{min-height:48px;border:2px solid transparent;background:var(--sl-dark) padding-box,var(--sl-metal) border-box;color:#fff5d9;border-radius:12px;font:400 15px Georgia,serif;box-shadow:var(--sl-surface-shadow)}
+.ss-immersive-transport button:focus-visible{outline:2px solid #E8C98B;outline-offset:3px}
+.ss-immersive-art[hidden],.ss-immersive-tap[hidden],.ss-immersive-transport[hidden]{display:none!important}
+.ss-root.ss-immersive.ss-session-black :is(.ss-canvas,.ss-immersive-art){visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){.ss-immersive-transport{transition:none}}

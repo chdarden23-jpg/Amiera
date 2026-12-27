@@ -2,10 +2,11 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120A20"><title>Sleep &amp; Soundscapes | ANEIRA</title>
-<link rel="stylesheet" href="/static/css/sleep_suite.css?v=20261227suite2">
+<link rel="stylesheet" href="/static/css/sleep_suite.css?v=20261227immersive3">
 <script defer src="/static/js/sleep_visual_engine.js?v=20261220sleep1"></script>
 <script defer src="/static/js/sleep_audio_engine.js?v=20261220sleep1"></script>
-<script defer src="/static/js/sleep_suite_controller.js?v=20261227suite2"></script>
+<script defer src="/static/js/spoken-session-gain-adapter.js?v=20261227mix1"></script>
+<script defer src="/static/js/sleep_suite_controller.js?v=20261227immersive3"></script>
 </head><body>
 <main class="ss-root ss-library-view" id="sleepSuiteRoot">
   <canvas id="sleepVisualCanvas" class="ss-canvas" aria-hidden="true"></canvas>
@@ -37,9 +38,16 @@
    </footer>
   </div>
   <aside class="ss-sheet" id="sleepSheet" data-panel="library" role="dialog" aria-modal="true" aria-busy="true" aria-labelledby="sleepSheetTitle">
-    <div class="ss-sheet-head"><a class="ss-nav ss-library-home" id="ssLibraryHome" href="/dashboard/">‹ Home</a><h2 id="sleepSheetTitle">Sleep Suite</h2><button id="sleepSheetClose" type="button" disabled>Sanctuary</button></div>
+    <div class="ss-sheet-head"><a class="ss-nav ss-library-home" id="ssLibraryHome" href="/dashboard/">‹ Home</a><h2 id="sleepSheetTitle">Sleep Suite</h2><button id="sleepSheetClose" type="button" disabled>Back</button></div>
     <div class="ss-sheet-body" id="sleepSheetBody"><p role="status">Loading Sleep Library…</p></div>
   </aside>
+  <img id="sleepImmersiveArt" class="ss-immersive-art" alt="" hidden>
+  <button id="sleepImmersiveTap" class="ss-immersive-tap" type="button" aria-label="Reveal playback controls" hidden></button>
+  <div id="sleepImmersiveTransport" class="ss-immersive-transport" hidden inert>
+   <p id="sleepImmersiveStatus" role="status" aria-live="polite"></p>
+   <button id="sleepImmersivePause" type="button">Pause</button>
+   <button id="sleepImmersiveExit" type="button">Stop &amp; Exit</button>
+  </div>
   <button id="sleepBlackoutWake" class="ss-blackout" type="button" hidden aria-label="Restore your sanctuary display">Tap to restore your sanctuary</button>
   <div class="ss-error" id="sleepError" hidden role="status"></div>
 </main>

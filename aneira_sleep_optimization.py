@@ -35,8 +35,28 @@ def install_sleep_optimization(root: Path) -> None:
             raise RuntimeError(f'Sleep Suite source drift: {rel}')
         if current != digest:
             pending.append((target, candidate))
+    # Owner-approved environmental art and isolated narrated-session mixer.
+    artwork = {
+        'main-atlas.jpg': '4d30c2c76ae439800bee7a4efa3298454b814415b27f212ffecfee32d3aa0f3c',
+        'affirmations-atlas.jpg': 'a091f2febb9580a23cd87d0ccbf11f8a25d3a56f8b5338538eb94dac8edd7d80',
+    }
+    art_bytes = {}
+    for name, expected in artwork.items():
+        payload = (PACKAGE / 'art' / name).read_bytes()
+        if hashlib.sha256(payload).hexdigest() != expected:
+            raise RuntimeError(f'Sleep Suite original artwork hash mismatch: {name}')
+        art_bytes[name] = payload
+    adapter_name = 'spoken-session-gain-adapter.js'
+    adapter_bytes = (PACKAGE / 'adapters' / adapter_name).read_bytes()
+    if hashlib.sha256(adapter_bytes).hexdigest() != '75b61b1792c4a3899f7ccc65bbe571303fa895b298537401a4eaf7a310f64511':
+        raise RuntimeError('Sleep Suite spoken-session gain adapter hash mismatch')
     from aneira_shared_sleep_audio import install_aneira_new_audio
     install_aneira_new_audio(root)
+    (root / 'static' / 'js' / adapter_name).write_bytes(adapter_bytes)
+    art_target = root / 'static' / 'sleep-art'
+    art_target.mkdir(parents=True, exist_ok=True)
+    for name, payload in art_bytes.items():
+        (art_target / name).write_bytes(payload)
     for target, candidate in pending:
         temp = target.with_name(target.name + '.sleep-opt-tmp')
         temp.write_bytes(candidate)
