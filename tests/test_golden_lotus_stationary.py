@@ -23,10 +23,11 @@ def test_lotus_and_ring_share_one_breathing_transform():
     assert 'radial-gradient' in find('.bb-visual-lotus .lotus-breath-sphere::before')
     assert 'scale(calc(.77 + var(--breath,.15)*.36))' in find('.bb-home-lotus--moonlight .lotus-breath-sphere')
 
-def test_original_scenery_preserved_and_phone_ui_excluded():
-    assert sha256((ROOT/'breathing_lotus_night_background.jpg').read_bytes()).hexdigest()=='6f4ce792e7b8ae88c32049f777dcdb715baa7cb9908a12eaa4b3140779bbf309'
+def test_original_generated_pool_scene_and_animations():
+    assert sha256((ROOT/'breathing_lotus_night_background.jpg').read_bytes()).hexdigest()=='3caef440a7aa3b9fcaa745bd72846067a38810a04b83d8e799fb70393c1c3b85'
     scenery=(ROOT/'breathing_lotus_scenery.html').read_text()
-    assert 'viewBox="0 76 709 1196"' in scenery
+    assert 'viewBox="0 0 941 1672"' in scenery
     assert 'class="bb-lotus-night-backdrop"' in scenery
     assert 'bb-night-sky-glints' in scenery and 'bb-night-water-ripples' in scenery
+    assert 'bb-night-tree-drift' in scenery
     assert 'bb-night-twinkle' in CSS and 'bb-night-water-flow' in CSS

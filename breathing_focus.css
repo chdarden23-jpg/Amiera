@@ -225,3 +225,100 @@ body:has(.bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="golden_l
 .bb-drawer{overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#c49c5a #151313;scrollbar-width:thin}
 @media(max-width:650px) and (max-height:749px){.bb-shell[data-bb-view="library"] .bb-dock-pill{min-height:46px;padding:5px 7px}.bb-shell[data-bb-view="library"] .bb-pill-bar{gap:5px}.bb-picker-gallery .bb-preview{height:clamp(78px,14dvh,110px)}}
 @media(min-width:700px){.bb-shell[data-bb-view="library"] .bb-dock{max-width:660px;width:100%;margin:auto}}
+
+
+/* Owner-authorized breathing visual refinement. The source artworks stay intact.
+   A true, continuous metal rim and a separate dark bevel distinguish each
+   photographic sphere from whatever independent background the member selects. */
+.bb-immersive-ball{
+ --bb-rim-width:clamp(4px,1.7vw,12px);
+ background:conic-gradient(from -35deg,#71441c 0deg,#d5a963 28deg,#fff3d2 53deg,#b88b46 79deg,#63401f 110deg,#e9c78b 145deg,#fff4dc 170deg,#b88540 194deg,#70441c 224deg,#e6ba74 260deg,#fff0c7 281deg,#ad7937 315deg,#71441c 360deg);
+ padding:var(--bb-rim-width);
+ border:1px solid #f9e8c5;
+ box-shadow:inset 0 1px 2px #fff9e8,inset 0 -2px 3px #523013cc,0 0 0 1px #5a371d,0 1px 7px 2px #0805049c,0 0 calc(12px + var(--breath,.15)*18px) #d9ae64a3;
+}
+.bb-immersive-art{
+ box-shadow:0 0 0 1px #3b2313,0 0 0 2px #fce0a6aa;
+ border:1px solid #6f4828;
+}
+.bb-immersive-ball::before{
+ content:"";position:absolute;inset:var(--bb-rim-width);border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 43%,transparent 44%,#160e1018 56%,#190d143b 77%,#180d12a8 100%);
+ box-shadow:inset 0 0 0 1px #382016aa,inset 0 0 10px #2a160d80;
+ z-index:1;
+}
+/* Keep the important face and central heart luminous, while subduing the
+   surrounding interior scenery enough to define the inner circular edge. */
+.bb-visual-rose-quartz .bb-immersive-ball::before{
+ background:radial-gradient(ellipse 68% 66% at 50% 46%,transparent 54%,#1f0c1820 69%,#1d0d1555 84%,#190a12a8 100%);
+}
+.bb-visual-aneira-herself .bb-immersive-ball::before{
+ background:radial-gradient(ellipse 65% 72% at 50% 46%,transparent 54%,#1b0e1423 72%,#170b1450 87%,#15091495 100%);
+}
+.bb-immersive-ball::after{
+ inset:0;border-radius:50%;z-index:2;
+ background:conic-gradient(from 10deg,transparent 0deg,#fff5d766 24deg,#fffaf0c0 38deg,transparent 59deg,transparent 160deg,#ffefc99c 191deg,transparent 219deg,transparent 360deg);
+ mask-image:radial-gradient(circle,transparent 0 65%,#000 68% 70%,transparent 71%);
+ box-shadow:none;opacity:calc(.4 + var(--breath,.15)*.35);
+}
+.bb-preview .bb-immersive-ball{--bb-rim-width:clamp(2px,5cqh,4px)}
+/* Three non-overlapping visual zones: fixed phase/count, still separate photo
+   behind the breathing orb, and unobstructed written affirmation underneath. */
+.bb-shell[data-bb-view="session"] .bb-lotus-stage{
+ container-type:size;
+ --bb-phase-region:clamp(42px,10cqh,80px);
+ --bb-message-region:clamp(94px,22cqh,160px);
+ --bubble-size:min(60vw,calc((100cqh - var(--bb-phase-region) - var(--bb-message-region))* .61),520px);
+}
+.bb-shell[data-bb-view="session"] .bb-lotus-stage>.bb-visual{
+ padding-block:var(--bb-phase-region) var(--bb-message-region);
+}
+.bb-shell[data-bb-view="session"] .bb-lotus-stage .bb-home-lotus{
+ inset-block:var(--bb-phase-region) var(--bb-message-region);
+}
+.bb-shell[data-bb-view="session"] .bb-phase-pill{
+ top:0;left:0;width:100%;height:var(--bb-phase-region);transform:none;
+ display:grid;place-items:center;padding:0 8px;text-align:center;
+ font:600 clamp(24px,6.4vw,40px)/1.1 Georgia,"Times New Roman",serif;
+ font-variant-numeric:lining-nums tabular-nums;
+ color:#fff4dc;text-shadow:0 2px 3px #080808,0 0 8px #080808;
+}
+.bb-shell[data-bb-view="session"] .bb-affirmation-line{
+ inset:auto 0 0;transform:none;width:100%;height:var(--bb-message-region);
+ display:grid;place-items:center;text-align:center;overflow-y:auto;
+ padding:8px 16px 9px;
+ font:italic 600 clamp(17px,4.8vw,31px)/1.15 var(--bb-serif);
+ color:#fff7e6;background:linear-gradient(transparent,#09060995 26%,#090609bd 100%);
+ text-shadow:0 1px 3px #080808,0 0 7px #080808;
+}
+.bb-shell[data-bb-view="session"] .bb-visual-lotus .bb-home-lotus,
+.bb-shell[data-bb-view="session"] .bb-halo-layer{
+ transform:scale(calc(.78 + var(--breath,.15)*.36));
+}
+.bb-shell[data-bb-view="session"] .bb-home-lotus--moonlight .lotus-breath-sphere{
+ transform:translate(-50%,-50%) scale(calc(.78 + var(--breath,.15)*.36));
+}
+.bb-shell[data-bb-view="session"] .bb-orb-ring{
+ transform:rotate(-28deg) scaleY(.58) scale(calc(.78 + var(--breath,.15)*.36));
+}
+@media(max-height:520px) and (min-width:651px){
+ .bb-shell[data-bb-view="session"] .bb-lotus-stage{--bb-message-region:clamp(62px,23cqh,96px);--bb-phase-region:clamp(30px,11cqh,42px)}
+ .bb-shell[data-bb-view="session"] .bb-phase-pill{font-size:23px}
+ .bb-shell[data-bb-view="session"] .bb-affirmation-line{font-size:17px;line-height:1.12;padding:4px 12px}
+}
+/* Imported original scenic pool: localized tree motion only. */
+.bb-night-tree-drift{transform-box:view-box;animation:bb-night-tree-sway 8s ease-in-out infinite;transform-origin:0 0}
+.bb-night-tree-drift--right{transform-origin:100% 0;animation-delay:-4s}
+@keyframes bb-night-tree-sway{0%,100%{transform:rotate(-.25deg)}50%{transform:rotate(.35deg)}}
+@media(prefers-reduced-motion:reduce){.bb-night-tree-drift{animation:none!important}}
+/* Absolute decorative rings center on the same safe focus chamber as their orb. */
+.bb-shell[data-bb-view="session"] .bb-halo-layer,
+.bb-shell[data-bb-view="session"] .bb-orb-ring{
+ left:50%;top:calc((100% + var(--bb-phase-region) - var(--bb-message-region))/2);
+}
+.bb-shell[data-bb-view="session"] .bb-halo-layer{
+ transform:translate(-50%,-50%) scale(calc(.78 + var(--breath,.15)*.36));
+}
+.bb-shell[data-bb-view="session"] .bb-orb-ring{
+ transform:translate(-50%,-50%) rotate(-28deg) scaleY(.58) scale(calc(.78 + var(--breath,.15)*.36));
+}

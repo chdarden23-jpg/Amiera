@@ -76,10 +76,10 @@ def install_breathing_focus(root):
     if MARKER in html:return
     html=once(html,'<html lang="en">','<html lang="en" '+MARKER+' data-aneira-theme="charcoal">')
     html=once(html,'<main class="bb-shell" id="bbShell">','<main class="bb-shell" id="bbShell" data-bb-view="library">')
-    # Exact owner-supplied night-water artwork; the viewBox excludes phone UI
-    # without modifying its source bytes or the original visual credit.
+    # Owner-authorized original generated turquoise pool; replaces the prior
+    # tagged source entirely. The existing Night Water Pool choice remains.
     night_background=(HERE/"breathing_lotus_night_background.jpg").read_bytes()
-    if sha256(night_background).hexdigest()!="6f4ce792e7b8ae88c32049f777dcdb715baa7cb9908a12eaa4b3140779bbf309":
+    if sha256(night_background).hexdigest()!="3caef440a7aa3b9fcaa745bd72846067a38810a04b83d8e799fb70393c1c3b85":
         raise RuntimeError("Golden Lotus background source hash mismatch")
     (root/"static/breathing_lotus_night_background.jpg").write_bytes(night_background)
     # Authorized source artwork assets are stored as a single exact-byte archive.
@@ -179,3 +179,4 @@ function save(){
     html=re.sub(r'/static/css/breathing_bubble.css\?v=[a-f0-9]+','/static/css/breathing_bubble.css?v='+token,html,count=1)
     html=re.sub(r'/static/js/breathing_bubble_controller.js\?v=[a-f0-9]+','/static/js/breathing_bubble_controller.js?v='+token,html,count=1)
     template.write_text(html);controller.write_text(js);styles.write_text(css)
+
