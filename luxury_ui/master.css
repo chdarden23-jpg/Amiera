@@ -56,8 +56,8 @@ html[data-aneira-luxury] :is(input,textarea,select){max-inline-size:100%}
 
 /* Member home: preserve master image, invisible links, intrinsic artwork plane,
    safe-area sizing and existing breakpoint-specific zero-scroll geometry. */
-html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]) body.aneira-member-home,
-html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]) {
+html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]):not(:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):has(.mah-stage)) body.aneira-member-home,
+html[data-aneira-layout="dashboard-index"]:not([data-aneira-account-view]):not(:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):has(.mah-stage)) {
   background:var(--an-brand)!important;
 }
 html[data-aneira-layout="dashboard-index"] .aneira-member-home:not(:has(.mh-exact-home))
@@ -623,7 +623,7 @@ html[data-aneira-mode="native"] :is(.account>footer,.studio-footer,.unified-foot
 html:is([data-aneira-theme=botanical],[data-aneira-theme=amethyst],[data-aneira-theme=burgundy],[data-aneira-theme=charcoal]) .mh-exact-home{
  background:var(--an-canvas)!important;
 }
-html[data-aneira-layout=dashboard-index][data-aneira-theme] body.aneira-member-home:has(.mh-exact-home){
+html[data-aneira-layout=dashboard-index][data-aneira-theme]:not(:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):has(.mah-stage)) body.aneira-member-home:has(.mh-exact-home){
  background:var(--an-brand)!important;
 }
 @media screen{

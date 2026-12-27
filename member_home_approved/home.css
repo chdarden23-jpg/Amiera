@@ -21,10 +21,10 @@ html[data-aneira-theme="charcoal"] .mah-board[data-home-theme="charcoal"],html[d
 .mah-affirmation-title{font:bold 3.15cqw/1.12 MAHSerif,Georgia,serif;letter-spacing:.22cqw;white-space:nowrap}
 .mah-affirmation-copy{font:italic var(--mah-copy-size,4.2cqw)/1.12 MAHSerif,Georgia,serif;overflow-wrap:break-word;white-space:normal;max-width:100%}
 [data-home-theme="amethyst"] .mah-count{background:radial-gradient(ellipse,#f9e3cc 66%,#f9e3cc00 100%);color:#37182c}
-body.mat-page,html:has(body.mat-page){margin:0!important;padding:0!important;min-height:100dvh;background:#080808}
+body.mat-page,html:has(body.mat-page){margin:0!important;padding:0!important;min-height:var(--aneira-artwork-viewport-height,100dvh);background:#080808}
 html[data-aneira-theme="amethyst"]:has(body.mat-page),html[data-aneira-theme="amethyst"] body.mat-page{background:#2d1133}
-.mat-page main{display:grid;place-items:center;min-height:100dvh;margin:0;padding:0}
-.mat-board{position:relative;width:min(100vw,calc(100dvh * 925 / 1536));max-width:925px;aspect-ratio:925/1536;container-type:inline-size;margin:auto}
+.mat-page main{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;place-content:center;height:var(--aneira-artwork-viewport-height,100dvh);min-height:0;margin:0;padding:0}
+.mat-board{position:relative;width:min(100vw,calc(var(--aneira-artwork-viewport-height,100dvh) * 925 / 1536));max-width:925px;aspect-ratio:925/1536;container-type:inline-size;margin:auto}
 /* Only the six superseded Achievement Center artwork cards are covered; the rest stays exact. */
 .mat-achievement-group{position:absolute;z-index:2;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:.6cqw;background:#1c1916;padding:.15cqw;box-sizing:border-box}
 [data-tools-theme="amethyst"] .mat-achievement-group{background:linear-gradient(180deg,#ecb8af,#efcac4)}

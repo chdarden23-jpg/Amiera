@@ -24,14 +24,14 @@ body { margin: 0; background: #080808; }
     radial-gradient(circle at 79% 98%, #b18c57 0 .7px,transparent 1.5px);
   background-repeat:no-repeat;
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: var(--aneira-artwork-viewport-height,100dvh);
   display: grid;
   place-items: center;
 }
 .onyx-artwork {
   position: relative;
   width: min(100%, calc(100vh * 709 / 1177));
-  width: min(100%, calc(100dvh * 709 / 1177));
+  width: min(100%, calc(var(--aneira-artwork-viewport-height,100dvh) * 709 / 1177));
   aspect-ratio: 709 / 1177;
   isolation: isolate;
   container-type: inline-size;

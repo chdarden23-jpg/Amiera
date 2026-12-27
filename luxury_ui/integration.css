@@ -527,8 +527,8 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
 /* Restore the approved champagne/ivory artwork and native theme chrome.
    Keep the following responsive geometry intact. Scope to the member home. */
 @media screen {
- html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]):has(.mh-exact-home),
- html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home:has(.mh-exact-home){
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]):not(:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):has(.mah-stage)):has(.mh-exact-home),
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]):not(:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):has(.mah-stage)) body.aneira-member-home:has(.mh-exact-home){
   margin:0!important;background:var(--an-brand)!important;background-color:var(--an-depth-color)!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{
@@ -562,7 +562,7 @@ html[data-aneira-surface=landing] :is(a,button)[href*="/create-account"]{backgro
  }
 }
 @media screen and (max-width:600px) and (orientation:portrait){
- html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mh-exact-home){
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme]:not([data-aneira-account-view]):not(:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):has(.mah-stage)) body.aneira-member-home .am-shell:has(.mh-exact-home){
   padding:0!important;min-height:100dvh!important;max-width:none!important;
  }
  html[data-aneira-layout="dashboard-index"][data-aneira-theme] .mh-exact-home{

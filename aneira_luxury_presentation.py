@@ -15,7 +15,7 @@ LOG = logging.getLogger(__name__)
 UI = Path(__file__).with_name("luxury_ui")
 THEME_EDGE_COLORS = {"burgundy": b"#490615", "charcoal": b"#242427", "botanical": b"#102D23", "amethyst": b"#2D1133"}
 THEMES = frozenset(THEME_EDGE_COLORS)
-LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261223-compact-reference"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261223-compact-reference"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff">'
+LINK = b'<link rel="stylesheet" href="/static/luxury/fonts.css"><link rel="stylesheet" href="/static/luxury/master.css?v=20261227-viewport-fit"><link rel="stylesheet" href="/static/luxury/art.css?v=20261220-final"><link rel="stylesheet" href="/static/luxury/integration.css?v=20261227-viewport-fit"><link rel="stylesheet" href="/static/luxury/public-safe.css?v=20261221-signoff">'
 HTML = re.compile(rb"<html\b[^>]*>", re.I)
 HEAD = re.compile(rb"</head\s*>", re.I)
 ORG_BODY_START = re.compile(rb"<(?:body|main|div|section|header|form|h[1-6])\b", re.I)
@@ -69,14 +69,31 @@ def page_mode(path, body):
     # or control overrides: their native selector audit is still required.
     return "legacy"
 
+ARTWORK_VIEWPORT_SCRIPT = b'<script defer src="/static/luxury/artwork-viewport.js?v=20261227-viewport-fit"></script>'
+
+def _artwork_viewport_resources(body: bytes, stylesheet: bytes) -> bytes:
+    """Only known single-screen raster boards receive the shared measurement.
+    Update that page's stylesheet version to avoid a stale mobile cache."""
+    if not HEAD.search(body):
+        return body
+    pattern = rb'(href=["\']' + re.escape(stylesheet) + rb')(?:\?[^"\']*)?(["\'])'
+    body = re.sub(pattern, lambda m: m.group(1) + b'?v=20261227-viewport-fit' + m.group(2), body, count=1)
+    if ARTWORK_VIEWPORT_SCRIPT not in body:
+        body = HEAD.sub(lambda m: ARTWORK_VIEWPORT_SCRIPT + m.group(), body, count=1)
+    return body
+
 def decorate_html(body: bytes, path: str, theme: str) -> bytes:
     match = HTML.search(body)
     end = HEAD.search(body)
     # Owner-approved exact-image entry pages already contain their full UI.
     entry_path = path.rstrip("/") or "/"
     if match and b'data-aneira-approved-entry="true"' in match.group() and entry_path in ("/", "/login", "/static/approved-public/home.html", "/static/approved-public/signin.html"):
+        if entry_path in ("/login", "/static/approved-public/signin.html") and b'class="entry-login' in body and b'member-signin' in body:
+            return _artwork_viewport_resources(body, b"/static/approved-public/entry.css")
         return body
     if match and b'data-aneira-approved-tools="true"' in match.group() and entry_path == "/all-tools":
+        if b'body class="mat-page"' in body and b'mat-board' in body:
+            return _artwork_viewport_resources(body, b"/static/approved-member/home.css")
         return body
     # Member Breathing Bubble owns its library and immersive presentation.
     if match and b'data-aneira-breathing-library="true"' in match.group() and entry_path == "/breathing-bubble":
@@ -185,6 +202,8 @@ def decorate_html(body: bytes, path: str, theme: str) -> bytes:
             implicit_head_end = first_body.start() if first_body else root_end
             body = (body[:root_end] + chrome + _remove_chrome_meta(body[root_end:implicit_head_end])
                     + body[implicit_head_end:])
+    if prefix(entry_path, ("/rumination-hub",)) and b"onyx-viewport" in body and b"onyx_artwork.css" in body:
+        body = _artwork_viewport_resources(body, b"/rumination-hub/static/onyx_artwork.css")
     return body
 
 def decorate_support_mobile(body: bytes, path: str, query: str = "") -> bytes:
@@ -282,7 +301,7 @@ class LuxuryHTMLMiddleware:
 def install_luxury_presentation(app, storage, root):
     target = Path(root) / "static" / "luxury"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css"):
+    for name in ("master.css","fonts.css","lotus-gilt.svg","integration.css","public-safe.css","protected-mobile.css","artwork-viewport.js"):
         copy2(UI / name, target / name)
     copytree(UI / "fonts", target / "fonts", dirs_exist_ok=True)
     from aneira_luxury_art import build_art

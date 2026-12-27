@@ -3,13 +3,13 @@ html,body {margin:0;padding:0;min-height:100%;width:100%}
 body.entry-public,body.entry-login {min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body.entry-public {background:#080808}
 body.entry-login {
-  --signin-viewport:100vh;
+  --signin-viewport:var(--aneira-artwork-viewport-height,100vh);
   height:var(--signin-viewport);min-height:var(--signin-viewport);
   display:grid;place-items:center;box-sizing:border-box;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
   background:#3c112c;overflow-y:auto
 }
-@supports(height:100dvh){body.entry-login{--signin-viewport:100dvh}}
+@supports(height:100dvh){body.entry-login{--signin-viewport:var(--aneira-artwork-viewport-height,100dvh)}}
 .entry-artwork {position:relative;flex:0 0 auto;width:100%;margin:auto;container-type:inline-size}
 .public-home {width:100%;max-width:709px;aspect-ratio:512 / 1536;margin:0 auto}
 body.entry-public {overflow-y:auto}
