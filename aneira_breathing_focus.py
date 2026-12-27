@@ -35,6 +35,30 @@ def install_approved_narration(root,js):
     if count!=1:raise RuntimeError("Approved narration cache binding missing")
     return js
 
+def install_motivation_and_visuals(root,js):
+    import json
+    catalog_path=root/"breathing_hub/service.py"
+    service=catalog_path.read_text()
+    lines=["I am motivated.","I am strong.","I am capable.","I am resilient.","I am focused.","I am determined.","I am ready to begin.","I am committed to my progress."]
+    with zipfile.ZipFile(io.BytesIO(base64.b64decode((HERE/"breathing_motivation_voice.b64").read_text()))) as z:
+        manifest=json.loads(z.read("manifest.json"))
+        expected={f"motivation-{i+1}":line for i,line in enumerate(lines)}
+        if {k:v["text"] for k,v in manifest.items()}!=expected:raise RuntimeError("Motivation recording text mismatch")
+        for key,record in manifest.items():
+            clip=z.read(key+".mp3")
+            if sha256(clip).hexdigest()!=record["sha256"]:raise RuntimeError("Motivation recording hash mismatch")
+            (root/"static/audio/breathing-affirmations"/(key+".mp3")).write_bytes(clip)
+    additions="\nDECKS['motivation']=('Motivation & Strength',"+repr([(line,line,line) for line in lines])+")\nVISUAL_STYLES.update({'ocean_waves':'Ocean Waves','night_sky':'Night Sky'})\n"
+    if service.count("\nDURATIONS=")!=1:raise RuntimeError("Breathing catalog anchor changed")
+    catalog_path.write_text(service.replace("\nDURATIONS=",additions+"\nDURATIONS=",1))
+    for name,add in (("ANEIRA_BREATH_AFFIRMATIONS",{"motivation":lines}),("ANEIRA_BREATH_RECORDING_VERSIONS",{k:v["sha256"][:16] for k,v in manifest.items()})):
+        pattern=r"const "+name+r"=(\{[^;]*\});"
+        found=re.search(pattern,js)
+        if not found:raise RuntimeError("Breathing catalog binding missing: "+name)
+        data=json.loads(found.group(1));data.update(add)
+        js=js[:found.start()]+"const "+name+"="+json.dumps(data,ensure_ascii=False)+";"+js[found.end():]
+    return js
+
 def install_breathing_focus(root):
     root=Path(root)
     template=root/"breathing_hub/breathing_bubble.html"
@@ -48,7 +72,7 @@ def install_breathing_focus(root):
     phase='<div class="bb-phase-pill" id="bbPhasePill" role="status" aria-live="off">Your breathing session is ready</div>'
     html=once(html,phrase,'')
     html=once(html,phase,'')
-    html=once(html,'<div class="bb-bubble-ring" aria-hidden="true"></div></div>','<div class="bb-bubble-ring" aria-hidden="true"></div>'+phase+phrase+'</div>')
+    html=once(html,'<div class="bb-bubble-ring" aria-hidden="true"></div></div>',(HERE/'breathing_extended_visuals.html').read_text()+'<div class="bb-bubble-ring" aria-hidden="true"></div>'+phase+phrase+'</div>')
     html=once(html,'<button class="bb-btn-secondary bb-spoken-btn" id="bbSpokenBtn" type="button" aria-pressed="false">Include Affirmations</button>','<button id="bbReturnLibrary" type="button" hidden>Back to Library</button>')
     html=once(html,'<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session">','<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session"><h2 class="bb-library-title">Choose Your Breathing Bubble</h2><div class="bb-visual-library" id="bbVisualLibrary" aria-label="Breathing visuals"></div>')
     html=once(html,'<div class="bb-drawer" id="bbDrawer" hidden>','<dialog class="bb-drawer" id="bbDrawer" aria-labelledby="bbDrawerTitle" hidden>')
@@ -74,6 +98,32 @@ def install_breathing_focus(root):
     js=once(js,"$('bbSoundBtn').textContent=audio.isMuted?'Sound Off':'Sound On';$('bbSoundBtn').setAttribute('aria-pressed',String(!audio.isMuted));});document.querySelectorAll","syncSoundChoice();});document.querySelectorAll")
     js=once(js,"resize();label();summary();setVisual(s.prefs.visual_style_id);setLotus(.15);requestAnimationFrame(tick);","resize();label();summary();buildVisualLibrary();setVisual(s.prefs.visual_style_id);setLotus(.15);syncSoundChoice();requestAnimationFrame(tick);")
     js=install_approved_narration(root,js)
+    # Turn off only the requested phase pads. Original synthesis, ambient and narration buses are untouched.
+    js=once(js,"phaseCuesEnabled:s.prefs.phase_cues_enabled,","phaseCuesEnabled:false,")
+    js=once(js,"const audio=new window.BreathingAudioEngine({","s.prefs.phase_cues_enabled=false;const audio=new window.BreathingAudioEngine({")
+    js=once(js,"starlight_veil:'Moonlight'};","starlight_veil:'Moonlight',ocean_waves:'Ocean Waves',night_sky:'Night Sky'};")
+    js=once(js,"$('bbPillSound').textContent=sound.name;","$('bbPillSound').textContent=AMBIENT_IDS.has(s.prefs.soundscape_id)?sound.name:'No ambient sound';")
+    start=js.index("function drawSounds(){");end=js.index("function drawPace(){",start)
+    js=js[:start]+(HERE/"breathing_sound_preview.js").read_text()+"\n"+js[end:]
+    js=once(js,"function closeDrawer(){s.drawer=null;","function closeDrawer(){stopSoundPreview();s.drawer=null;")
+    js=once(js,"window.addEventListener('pagehide',()=>{","window.addEventListener('pagehide',()=>{stopSoundPreview();")
+    if js.count("labelText+': '+s.prefs[key]")!=2:raise RuntimeError("Breathing slider label anchor changed")
+    js=js.replace("labelText+': '+s.prefs[key]","labelText+': '+Number(s.prefs[key].toFixed(2))")
+    old_save="function save(){clearTimeout(s.saveTimer);s.saveTimer=setTimeout(async()=>{try{const result=await api('/api/breathing/preferences','POST',s.prefs);s.prefs=result.preferences;}catch(e){notice(e.message);}},400);}"
+    new_save="""let preferenceRevision=0,preferenceQueue=Promise.resolve();
+function save(){
+ const revision=++preferenceRevision,snapshot={...s.prefs};
+ clearTimeout(s.saveTimer);
+ s.saveTimer=setTimeout(()=>{
+  preferenceQueue=preferenceQueue.catch(()=>{}).then(async()=>{
+   try{const result=await api('/api/breathing/preferences','POST',snapshot);
+    if(revision===preferenceRevision)s.prefs=result.preferences;
+   }catch(e){if(revision===preferenceRevision)notice(e.message);}
+  });
+ },400);
+}"""
+    js=once(js,old_save,new_save)
+    js=install_motivation_and_visuals(root,js)
     css=(HERE/"breathing_focus.css").read_text()
     token=sha256((js+css).encode()).hexdigest()[:12]
     html=re.sub(r'/static/css/breathing_bubble.css\?v=[a-f0-9]+','/static/css/breathing_bubble.css?v='+token,html,count=1)

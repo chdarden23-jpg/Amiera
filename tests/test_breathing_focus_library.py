@@ -19,9 +19,10 @@ def test_focus_installer_preserves_engine_and_unrelated_pages(tmp_path):
     after={str(p.relative_to(tmp_path)):digest(p) for p in tmp_path.rglob('*') if p.is_file()}
     changed={k for k in before if before[k]!=after.get(k)}
     assert changed-{'breathing_hub/breathing_bubble.html','static/css/breathing_bubble.css',
-                    'static/js/breathing_bubble_controller.js'} <= {
+                    'static/js/breathing_bubble_controller.js','breathing_hub/service.py'} <= {
                     k for k in before if k.startswith('static/audio/breathing-affirmations/') and k.endswith('.mp3')}
-    assert before.keys()==after.keys()
+    assert after.keys()-before.keys()=={f"static/audio/breathing-affirmations/motivation-{i}.mp3" for i in range(1,9)}
+    assert before.keys()<=after.keys()
     assert before['static/js/breathing_audio_engine.js']==after['static/js/breathing_audio_engine.js']
     assert before['static/golden_lotus.js']==after['static/golden_lotus.js']
     js=(tmp_path/'static/js/breathing_bubble_controller.js').read_text()
@@ -31,7 +32,10 @@ def test_focus_installer_preserves_engine_and_unrelated_pages(tmp_path):
     assert 'setLibraryView(\'session\')' in js
     assert 'source.connect(audio.voiceBus);' in js
     versions=json.loads(re.search(r'const ANEIRA_BREATH_RECORDING_VERSIONS=(\{[^;]+\});',js)[1])
-    assert len(versions)==32
+    assert len(versions)==40
+    assert "phaseCuesEnabled:false," in js
+    assert "ocean_waves:" in js and "night_sky:" in js
+    assert "motivation" in (tmp_path/"breathing_hub/service.py").read_text()
     for name,version in versions.items():
         assert digest(tmp_path/'static/audio/breathing-affirmations'/f'{name}.mp3').startswith(version)
     subprocess.run(['node','--check',str(tmp_path/'static/js/breathing_bubble_controller.js')],check=True)

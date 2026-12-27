@@ -32,6 +32,12 @@ function buildVisualLibrary(){
    const button=node('button','bb-library-card');button.type='button';button.dataset.choice=id;
    const preview=node('div','bb-preview');preview.setAttribute('aria-hidden','true');
    const duplicate=scene.cloneNode(true);duplicate.hidden=false;duplicate.removeAttribute('data-visual');duplicate.classList.add('is-active');
+   for(const element of duplicate.querySelectorAll('[id]')){
+     const original=element.id,replacement=original+'-preview';element.id=replacement;
+     for(const shape of duplicate.querySelectorAll('[fill],[stroke]'))for(const attr of ['fill','stroke']){
+       if(shape.getAttribute(attr)==='url(#'+original+')')shape.setAttribute(attr,'url(#'+replacement+')');
+     }
+   }
    preview.append(duplicate);button.append(preview,node('span','bb-library-name',title));
    button.addEventListener('click',()=>{setVisual(id);save();});
    list.append(button);
