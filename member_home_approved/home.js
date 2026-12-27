@@ -60,8 +60,11 @@
    const value=affirm?.textContent.trim()||"";
    for(const node of stage.querySelectorAll(".mah-affirmation")){
     const actual=/^(?:I(?:[’']m|[’']ve|[’']ll|[’']d)?|My|Me|One deliberate step at a time carries me)\b/i.test(value)&&value.length<=105;
-    node.hidden=!actual;
-    if(actual)node.textContent=value;
+    const copy=node.querySelector(".mah-affirmation-copy");
+    if(!copy)continue;
+    copy.textContent=actual?value:"Complete your Daily Check-In";
+    const length=copy.textContent.length;
+    copy.style.setProperty("--mah-copy-size",length>85?"3.6cqw":length>55?"3.95cqw":"4.2cqw");
    }
   }
   for(const source of [streak,affirm])if(source)new MutationObserver(update).observe(source,{childList:true,characterData:true,subtree:true});
@@ -75,13 +78,15 @@
      if(!item||!hit||!change||!face)return;
      hit.href=item.url;hit.querySelector(".mah-sr").textContent=item.label;
      change.querySelector(".mah-sr").textContent="Change "+item.label;
-     face.hidden=key===defaults[i]||!item.aspect;
+     face.hidden=key===defaults[i]||(!item.aspect&&!item.native);
      if(!face.hidden){
       const card=face.firstElementChild;
-      card.style.aspectRatio=item.aspect;
-      card.style.backgroundImage='url("/static/approved-member/tools-'+board.dataset.homeTheme+'.jpg")';
-      card.style.backgroundSize=item.size;
-      card.style.backgroundPosition=item.position;
+      card.classList.toggle('mah-native-card',!!item.native);
+      card.textContent=item.native?item.label:'';
+      card.style.aspectRatio=item.aspect||'';
+      card.style.backgroundImage=item.native?'none':'url("/static/approved-member/tools-'+board.dataset.homeTheme+'.jpg")';
+      card.style.backgroundSize=item.size||'';
+      card.style.backgroundPosition=item.position||'';
      }
     });
    }

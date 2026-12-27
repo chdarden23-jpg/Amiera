@@ -166,6 +166,21 @@ def install_structured_drafts(router: APIRouter, storage: Any, member: Any, prot
     def get_draft(draft_id: str, request: Request):
         return response(draft_id, read(member(request), draft_id))
 
+    @router.delete("/api/achievement/goals/draft/{draft_id}")
+    def delete_draft(draft_id: str, request: Request):
+        uid = member(request)
+        protect(request)
+        # Only unfinished drafts owned by this member may be discarded.
+        # An approved draft remains part of the canonical goal's provenance.
+        with transaction(storage, uid) as tx:
+            row = tx.get(KIND, draft_id)
+            if not row or row.get("scope") != "mainstream":
+                raise HTTPException(404, "Draft not found.")
+            if row.get("approved_goal_id"):
+                raise HTTPException(409, "Delete the approved goal through Goal Management.")
+            tx.erase(KIND, draft_id)
+        return {"deleted": True}
+
     @router.put("/api/achievement/goals/draft/{draft_id}/partial-answers")
     def save_partial_answers(draft_id:str,payload:DraftAnswers,request:Request):
         uid=member(request);protect(request)

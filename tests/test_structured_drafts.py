@@ -87,6 +87,26 @@ class TestDrafts(TestCase):
             r = self.client.get(path, headers={"x-test-user": "two"})
             self.assertEqual(r.status_code, 404)
 
+    def test_delete_unfinished_draft_is_owned_and_preserves_other_records(self):
+        kind = "dashboard_goal_achievement_draft"
+        source = {"scope":"mainstream","goal":"Test goal","response":{"status":"questions"},"version":1}
+        self.storage.save("one",kind,"draft1",source)
+        self.storage.save("one",kind,"draft2",source)
+        self.storage.save("two",kind,"draft1",source)
+        self.storage.save("one",kind,"approved",{**source,"approved_goal_id":"goal1"})
+        self.storage.save("one",kind,"other-scope",{**source,"scope":"dv"})
+        self.storage.save("one","dashboard_daily_routine","r1",{"name":"Keep me"})
+        path = self.start + "/draft1"
+        self.assertEqual(self.client.delete(path).status_code,401)
+        self.assertEqual(self.client.delete(path,headers={"x-test-user":"intruder"}).status_code,404)
+        self.assertEqual(self.client.delete(self.start+"/approved",headers=self.headers).status_code,409)
+        self.assertEqual(self.client.delete(self.start+"/other-scope",headers=self.headers).status_code,404)
+        self.assertTrue(self.client.delete(path,headers=self.headers).json()["deleted"])
+        self.assertEqual(self.client.get(path,headers=self.headers).status_code,404)
+        self.assertEqual([x["draft_id"] for x in self.client.get("/api/achievement/drafts",headers=self.headers).json()["drafts"]],["draft2"])
+        self.assertEqual(self.storage.load("two",kind,"draft1"),source)
+        self.assertEqual(self.storage.load("one","dashboard_daily_routine","r1"),{"name":"Keep me"})
+
     def test_failure_preserves_existing_records(self):
         def failure(*args):
             raise TimeoutError()

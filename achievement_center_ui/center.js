@@ -44,9 +44,9 @@
     const [goals,drafts]=await Promise.all([read('/goals?local_date='+today()),read('/drafts')]);
     if(!goals.goals.length&&!drafts.drafts.length)return createGoal();
     append(root,btn('Create New Goal',()=>{try{sessionStorage.removeItem('aneira-achievement-draft');sessionStorage.removeItem('aneira-achievement-intake');}catch(_){}return createGoal(true);},true));
-    if(drafts.drafts.length){const block=section(root,'Unfinished goals');for(const d of drafts.drafts)append(block,p(d.goal),btn('Resume draft',async()=>showPlan(root,await read('/goals/draft/'+esc(d.draft_id)))));}
+    if(drafts.drafts.length){const block=section(root,'Unfinished goals');for(const d of drafts.drafts){const row=node('div',null,{class:'ac-change'}),controls=actions();append(controls,btn('Resume draft',async()=>showPlan(root,await read('/goals/draft/'+esc(d.draft_id)))),textbtn('Delete draft',()=>deleteDraft(d.draft_id)));append(row,p(d.goal),controls);block.append(row);}}
     const block=section(root,'My Goals');if(!goals.goals.length)append(block,p('No approved goals yet.'));
-    for(const g of goals.goals){const row=node('div',null,{class:'ac-change'});append(row,h(g.title,3),p(goalStatus(g)+' · '+g.milestones_completed+' of '+g.milestones_total+' milestones'),goalLink(g));block.append(row);}
+    for(const g of goals.goals){const row=node('div',null,{class:'ac-change'});append(row,h(g.title,3),p(goalStatus(g)+' · '+g.milestones_completed+' of '+g.milestones_total+' milestones'),append(actions(),goalLink(g),textbtn('Delete goal',()=>deleteGoal(g.goal_id,home))));block.append(row);}
   }catch(e){show(e.message);append(root,btn('Retry',home));}
  }
   function machineCard(name){const s=section(root,name);s.classList.add('ac-machine-card');return s;}
@@ -234,6 +234,18 @@
  }
 
  function goalStatus(r){return String(r.status||'active').replace(/^./,x=>x.toUpperCase());}
+ async function deleteDraft(id){
+  if(!confirm('Delete this unfinished goal and its saved answers?'))return;
+  await req(api+'/goals/draft/'+esc(id),'DELETE');
+  try{
+   if(sessionStorage.getItem('aneira-achievement-draft')===id){
+    sessionStorage.removeItem('aneira-achievement-draft');
+    sessionStorage.removeItem('aneira-achievement-intake');
+   }
+   for(const key of Object.keys(sessionStorage))if(key.startsWith('aneira-achievement-question-'+id+'-'))sessionStorage.removeItem(key);
+  }catch(_){}
+  await home();
+ }
  async function deleteGoal(gid,after){if(!confirm('Delete this goal and its goal-specific records? Existing independent routines and check-ins will be retained.'))return;await req(api+'/goals/'+esc(gid),'DELETE');await after();}
  async function currentGoals(){return home();}
   function overviewValue(container,label,value){if(value===null||value===undefined||value==='')return;append(container,h(label,3),Array.isArray(value)?list(value.map(x=>typeof x==='string'?x:JSON.stringify(x))):p(typeof value==='boolean'?(value?'Yes':'No'):value));}
@@ -274,7 +286,7 @@
   if(new URLSearchParams(location.search).get('status')==='active')return currentGoals();
   const currentOnly=new URLSearchParams(location.search).get('status')==='active';title(currentOnly?'My Current Goals':'Goals & Milestones');append(root,p('Your achievement portfolio.'),a('Create a goal',base+'/create-goal'));
   const x=await read('/goals?local_date='+today());const filter=node('select');for(const key of ['all','active','paused','someday','archived','completed'])filter.append(node('option',key==='all'?'All goals':key,{value:key}));filter.value=currentOnly?'active':'all';root.append(filter);const area=node('div');root.append(area);
-  const render=()=>{area.replaceChildren();const rows=x.goals.filter(g=>filter.value==='all'||g.status===filter.value);if(!rows.length)area.append(p('No goals in this view.'));for(const r of rows){const s=line();append(s,h(r.title),p(r.status+' · '+r.milestones_completed+' of '+r.milestones_total+' milestones complete'),r.next_milestone?p('Next: '+r.next_milestone.title):null,goalLink(r));area.append(s);}};filter.addEventListener('change',render);render();
+  const render=()=>{area.replaceChildren();const rows=x.goals.filter(g=>filter.value==='all'||g.status===filter.value);if(!rows.length)area.append(p('No goals in this view.'));for(const r of rows){const s=line();append(s,h(r.title),p(r.status+' · '+r.milestones_completed+' of '+r.milestones_total+' milestones complete'),r.next_milestone?p('Next: '+r.next_milestone.title):null,append(actions(),goalLink(r),textbtn('Delete goal',()=>deleteGoal(r.goal_id,goals))));area.append(s);}};filter.addEventListener('change',render);render();
  }
  async function goalWorkspace(gid){
   const view=new URLSearchParams(location.search).get('view');if(['overview','notes','daily','research'].includes(view))return goalReport(gid,view);
@@ -329,7 +341,7 @@
  function renderProposal(parent,r,gid){const s=line();s.dataset.screenLabel='Proposed strategic change';s.classList.add('ac-proposal-result');append(s,h('Proposed change',3),p(r.explanation));for(const [key,value] of Object.entries(r.changes||{})){const change=node('div',null,{class:'ac-change'});append(change,h(key.replaceAll('_',' '),4),Array.isArray(value)?list(value.map(v=>typeof v==='object'?(v.title||JSON.stringify(v))+(v.estimated_minutes?' · '+v.estimated_minutes+' min':''):String(v))):p(value===null?'Not set':String(value)));s.append(change);}const row=actions();append(row,btn('Approve changes',async()=>{await send('/recommendations/'+esc(r.id)+'/approve');await strategy(gid);},true),btn('Reject changes',async()=>{await send('/recommendations/'+esc(r.id)+'/reject');await strategy(gid);}));s.append(row);parent.append(s);return s;}
  async function routines(create){
   title(create?'Create Routine':'My Routines');
-  if(!create){append(root,a('Create routine',base+'/routines/create'),p('Your existing Daily Routines and Check-Offs remain the execution workspace.'));const r=await read('/routines');for(const x of r.routines){const s=section(root,x.data.name);append(s,list(x.data.steps.map(y=>y.text)),a('Manage in Daily Routines', '/daily-routines'));}return;}
+  if(!create){append(root,a('Create or curate a routine',base+'/routines/create'));const r=await read('/routines');if(!r.routines.length)root.append(p('No saved routines yet.'));for(const x of r.routines){const s=section(root,x.data.name);append(s,list(x.data.steps.map(y=>y.text)));const edit=node('details');append(edit,node('summary','Edit routine'));const f=form(edit,'Save routine',async()=>{const steps=acts.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);if(!steps.length)throw Error('Enter at least one routine step.');await req('/api/private-dashboard/routines/'+esc(x.key),'PUT',{name:name.value.trim(),steps});await routines(false);});const name=field(f.f,'Routine name','text',x.data.name,true),acts=field(f.f,'Routine steps — one per line','textarea',x.data.steps.map(y=>y.text).join('\n'),true);f.finish();append(s,edit,textbtn('Delete routine',async()=>{if(!confirm('Delete this routine and its check-off history?'))return;await req('/api/private-dashboard/routines/'+esc(x.key),'DELETE');await routines(false);}));}append(root,a('Open Daily Check-Off','/daily-routines'));return;}
   const gid=new URLSearchParams(location.search).get('goal');
   const pr=await read('/routines/presets');const f=form(root,'Save my routine',async()=>{const steps=acts.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!steps.length)throw new Error('Enter at least one routine step.');const x=await req('/api/private-dashboard/routines','POST',{name:name.value.trim(),steps});if(!x.saved||!x.id)throw new Error('Routine creation was not confirmed.');if(gid)await send('/goals/'+esc(gid)+'/routines/link',{routine_id:x.id});location.assign(base+'/routines');});const preset=select(f.f,'Customize an existing preset',[['','Create from scratch'],...pr.presets.map((x,i)=>[String(i),x.name])]);const name=field(f.f,'Routine name','text','',true),acts=field(f.f,'Routine steps — one per line','textarea','',true);preset.addEventListener('change',()=>{if(preset.value!==''){const x=pr.presets[Number(preset.value)];name.value=x.name;acts.value=x.steps.join('\n');}});f.finish();
   const area=section(root,'Develop a routine with ANEIRA');const aform=form(area,'Suggest routine',async()=>{show('Developing your routine…');const x=await send('/routines/suggest',{goal_id:gid||null,intention:intention.value.trim()});show('');result.replaceChildren(h(x.name),p(x.reason),list(x.steps),btn('Approve routine',async()=>{await send('/routines/approve',{proposal_id:x.id});location.assign(base+'/routines');},true));choosePanel(result);});const intention=field(aform.f,'What should this routine help you accomplish?','textarea','',true);aform.finish();const result=node('section',null,{class:'line','data-screen-label':'Proposed routine'});area.append(result);

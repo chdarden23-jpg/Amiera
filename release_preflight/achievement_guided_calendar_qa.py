@@ -90,25 +90,40 @@ with patch.object(structured_drafts,'gemini_provider',fixture),sync_playwright()
  gid=page.url.split('/')[-1];assert c.get('/api/achievement/goals/'+gid).status_code==200
  assert httpx.get(base+'/api/achievement/goals/'+gid,cookies={'aneira_session':token2},trust_env=False).status_code==404
  validate_viewport('workspace',('.ac-workspace-summary','.ac-workspace-menu'));assert page.locator('.ac-goal-hero').is_visible();assert page.locator('.ac-next-action').is_visible()
- page.goto(base+'/daily-routines');wait('#ar-date-strip button');wait('#ar-calendar-routines details')
- validate_viewport('calendar',('.ar-calendar','.ar-today'))
+ # An independent routine must expose its steps without a goal or extra taps.
+ mod.storage.save(uid,'dashboard_daily_routine','independent-qa',{'scope':'mainstream','name':'Independent test routine','steps':[{'id':'step-one','text':'Independent checklist step'}],'links':{'goal_ids':[]}})
+ page.goto(base+'/daily-routines');wait('#ar-calendar-routines details');assert page.locator('.ar-calendar').is_hidden()
+ assert page.get_by_text('Independent checklist step',exact=True).is_visible()
+ assert page.locator('#ar-calendar-routines details[data-group]:not([open])').count()==0
+ assert page.locator('#ar-milestones').is_hidden()
+ page.get_by_text('Independent checklist step',exact=True).click()
+ page.wait_for_timeout(300)
+ assert page.get_by_text('Independent checklist step',exact=True).locator('..').locator('input').is_checked()
+
+ validate_viewport('calendar',('.ar-progress','.ar-today'))
  page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(150)
  page.locator('#ar-history-open').click();wait('#ar-history-details[open]');page.locator('#ar-history-details .ar-close').click();assert not page.locator('#ar-history-details').is_visible()
  print('Daily route',page.url, 'errors',errors,flush=True)
- page.locator('#ar-date').fill(tomorrow);page.locator('#ar-date').dispatch_event('change');page.get_by_text('Review results tomorrow',exact=True).wait_for(timeout=20000)
- assert page.get_by_text('Record evidence today',exact=True).count()==0
- page.locator('#ar-today-btn').click();page.get_by_text('Record evidence today',exact=True).wait_for(timeout=20000)
+ tomorrow_data=c.get('/api/achievement/calendar?local_date='+tomorrow+'&reference_date='+today).json()
+ assert any(a['title']=='Review results tomorrow' for g in tomorrow_data['goals'] for a in g['actions'])
+ assert page.get_by_text('Review results tomorrow',exact=True).count()==0
+ page.get_by_text('Record evidence today',exact=True).wait_for(timeout=20000)
  assert page.locator('#ar-list-slot').bounding_box()['height']>100,page.locator('#ar-list-slot').bounding_box();snap('integrated-calendar')
+ page.locator('.ar-goal-row').filter(has_text='Record evidence today').locator('summary').click()
  page.get_by_label('Progress for Record evidence today').select_option('100')
  for i in range(100):
   r=c.get('/api/achievement/goals/'+gid).json()
   if r['milestones'][0]['actions'][0]['done']:break
   page.wait_for_timeout(100)
  else:raise AssertionError('goal completion did not persist')
- page.locator('#ar-templates-open').click();wait('#ar-template-dialog[open]')
- assert page.locator('#aneira-preset-select option').count()>=20
- page.locator('#aneira-preset-select').select_option(index=1);wait('#aneira-preset-dialog[open]');snap('integrated-template');print('Preset button colors',page.locator('#aneira-preset-dialog button[type=button]').first.evaluate('(e)=>({color:getComputedStyle(e).color,background:getComputedStyle(e).backgroundImage})'),flush=True)
- print('Calendar dates, real action completion, existing template picker verified; errors:',errors,flush=True)
+ assert page.locator('#ar-templates-open').is_hidden() and page.locator('#ar-manage-open').is_hidden()
+ page.goto(base+'/achievement-center/routines');wait('a[href="/achievement-center/routines/create"]')
+ page.get_by_role('link',name='Create or curate a routine').click()
+ preset=page.get_by_label('Customize an existing preset',exact=True);preset.wait_for(timeout=20000);assert preset.locator('option').count()>=21
+ preset.select_option(index=1)
+ assert page.get_by_label('Routine name',exact=True).input_value()
+ snap('integrated-template')
+ print('Internal date scheduling, visible current-day steps, real action completion, existing template picker verified; errors:',errors,flush=True)
  assert not errors
  b.close()
 server.should_exit=True
