@@ -1,12 +1,12 @@
 /* Owner-approved full image presentation; source art is never transformed. */
 @font-face{font-family:MAHSerif;src:url("/static/member-home/garamond-master/eb-garamond-variable.woff2") format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
 .mah-stage{display:none!important}
-html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mah-stage){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;display:grid!important;place-items:center!important;height:auto!important;min-height:100dvh!important;background:none!important}
-html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]) .mah-stage{display:grid!important;place-items:center!important;width:100%!important;min-height:100dvh!important;margin:0!important;padding:0!important}
+html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mah-stage){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;display:grid!important;grid-template: minmax(0,1fr) / minmax(0,1fr)!important;place-items:center!important;place-content:center!important;height:var(--mah-viewport-height,100dvh)!important;min-height:var(--mah-viewport-height,100dvh)!important;max-height:none!important;background:none!important}
+html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]) .mah-stage{display:grid!important;grid-template: minmax(0,1fr) / minmax(0,1fr)!important;place-items:center!important;place-content:center!important;width:100%!important;height:var(--mah-viewport-height,100dvh)!important;min-height:0!important;margin:0!important;padding:0!important}
 html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]) .mh-exact-home{display:none!important}
-html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"] body.aneira-member-home:has(.mah-stage){background:#080808!important}
-html[data-aneira-layout="dashboard-index"][data-aneira-theme="amethyst"] body.aneira-member-home:has(.mah-stage){background:#2d1133!important}
-.mah-board{display:none;position:relative;box-sizing:border-box;width:min(100vw,calc(100dvh * 709 / 1266));max-width:709px;aspect-ratio:709/1266;container-type:inline-size;margin:auto;padding:0;isolation:isolate}
+html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"]:not([data-aneira-account-view]):has(.mah-stage),html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"]:not([data-aneira-account-view]) body.aneira-member-home:has(.mah-stage){background:#080808!important;margin:0!important;padding:0!important}
+html[data-aneira-layout="dashboard-index"][data-aneira-theme="amethyst"]:not([data-aneira-account-view]):has(.mah-stage),html[data-aneira-layout="dashboard-index"][data-aneira-theme="amethyst"]:not([data-aneira-account-view]) body.aneira-member-home:has(.mah-stage){background:#2d1133!important;margin:0!important;padding:0!important}
+.mah-board{display:none;position:relative;box-sizing:border-box;width:min(100vw,calc(var(--mah-viewport-height,100dvh) * 709 / 1266));max-width:709px;aspect-ratio:709/1266;container-type:inline-size;margin:auto;padding:0;isolation:isolate}
 html[data-aneira-theme="charcoal"] .mah-board[data-home-theme="charcoal"],html[data-aneira-theme="amethyst"] .mah-board[data-home-theme="amethyst"]{display:block}
 .mah-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;border:0;padding:0;margin:0;pointer-events:none}
 .mah-hit,.mah-theme{position:absolute;appearance:none;box-sizing:border-box;display:block;z-index:3;color:transparent!important;background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;cursor:pointer;text-decoration:none!important}
@@ -46,7 +46,7 @@ html[data-aneira-theme="amethyst"]:has(body.mat-page),html[data-aneira-theme="am
 
 /* Exact owner-approved Charcoal v3 artwork. The original Amethyst and
    All Tools presentation rules remain intact. Only live text is overlaid. */
-.mah-board[data-home-theme="charcoal"]{width:min(100vw,calc(100dvh * 861 / 1536));max-width:861px;aspect-ratio:861/1536}
+.mah-board[data-home-theme="charcoal"]{width:min(100vw,calc(var(--mah-viewport-height,100dvh) * 861 / 1536));max-width:861px;aspect-ratio:861/1536}
 .mah-board[data-home-theme="charcoal"] .mah-count-v3{
  background:linear-gradient(180deg,#fcf1cb 0%,#ffe9b7 25%,#f4d78b 52%,#edc679 80%,#f9d791 100%);
  border-radius:0;color:#422706;font:italic 700 var(--mah-streak-size,8.6cqw)/1 MAHSerif,Georgia,serif;

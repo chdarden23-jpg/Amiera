@@ -31,15 +31,10 @@ function setLibraryView(view){
  $('bbStartSession').disabled=view!=='library';
  requestAnimationFrame(()=>{resize();if(view==='session')$('bbBreatheBtn').focus({preventScroll:true});});
 }
-function showVisualCollection(collection){
- const backgrounds=collection==='backgrounds';
- $('bbVisualLibrary').hidden=backgrounds;
- $('bbBackgroundLibrary').hidden=!backgrounds;
- root.querySelectorAll('[data-collection]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.collection===collection)));
-}
-function buildVisualLibrary(){
- const list=$('bbVisualLibrary');list.replaceChildren();
- root.querySelectorAll('[data-collection]').forEach(btn=>btn.addEventListener('click',()=>showVisualCollection(btn.dataset.collection)));
+function drawVisual(){
+ const body=initDrawer('Choose Your Breathing Ball');
+ const list=node('div','bb-visual-library bb-picker-gallery');list.id='bbVisualLibrary';list.setAttribute('role','group');list.setAttribute('aria-label','Breathing balls');
+ body.append(node('p','bb-picker-hint','Scroll to browse all '+Object.keys(VISUAL_LABELS).length+' breathing balls.'),list);
  for(const [id,title] of Object.entries(VISUAL_LABELS)){
    const scene=stage.querySelector('.bb-visual[data-visual="'+id+'"]');
    const button=node('button','bb-library-card');button.type='button';button.dataset.choice=id;
@@ -52,13 +47,12 @@ function buildVisualLibrary(){
      }
    }
    preview.append(duplicate);button.append(preview,node('span','bb-library-name',title));
-   button.addEventListener('click',()=>{setVisual(id);save();});
+   button.addEventListener('click',()=>{setVisual(id);save();closeDrawer();});
    list.append(button);
  }
- buildBackgroundLibrary();
- showVisualCollection('balls');
  updateLibrarySelection();
 }
+function buildVisualLibrary(){chooseBackground(selectedBackground,false);}
 function updateLibrarySelection(){
  $('bbDock').querySelectorAll('[data-choice]').forEach(card=>card.setAttribute('aria-pressed',String(card.dataset.choice===s.prefs.visual_style_id)));
 }

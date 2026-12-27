@@ -6,11 +6,11 @@ from .intake_engine import parse_intake
 from .logic_engine import analyze_logic
 
 
-def analyze(message: str, context: str = "", *, transport=None, previous_reply: str = "") -> dict:
+def analyze(message: str, context: str = "", *, transport=None, previous_reply: str = "", local_time: str = "") -> dict:
     packet = parse_intake(message, context)
     if transport is not None:
         from .semantic_analysis import reason
-        output = reason(message, context, transport, previous_reply)
+        output = reason(message, context, transport, previous_reply, local_time)
         result = {**output, "intake": packet.to_dict(), "generation_source": "gemini"}
         if output["context_sufficient"]:
             result["bayesian"] = update_belief(packet.implied_prior, packet.evidence_items)

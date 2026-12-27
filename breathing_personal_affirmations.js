@@ -59,7 +59,7 @@ function drawPersonalEditor(parent){
   if(!next.length){field.setCustomValidity('Enter at least one affirmation.');field.reportValidity();return;}
   field.setCustomValidity('');personalLines=next;
   if(!personalSelected)setPersonalMode(true);else{persistPersonal();label();}
-  drawWords();
+  closeDrawer();
  });
  field.addEventListener('input',()=>field.setCustomValidity(''));
  clearButton.addEventListener('click',()=>{

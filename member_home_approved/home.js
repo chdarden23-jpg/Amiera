@@ -38,6 +38,19 @@
   document.cookie="aneira_visual_theme="+theme+"; Path=/; Max-Age=31536000; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");
  }
  if(stage&&choices.includes(root.dataset.aneiraTheme)){
+  // Safari's visible viewport changes with the location and browser bars.
+  // Fit the original intrinsic image inside the measured visible height,
+  // and center the entire artwork plane; its image and overlay geometry stay intact.
+  function fitHomeViewport(){
+   const vv=window.visualViewport;
+   if(root.hasAttribute("data-aneira-account-view")||(vv&&Math.abs(vv.scale-1)>.05)){root.style.removeProperty("--mah-viewport-height");return;}
+   const h=vv?.height||window.innerHeight;
+   if(Number.isFinite(h)&&h>0)root.style.setProperty("--mah-viewport-height",Math.round(h)+"px");
+  }
+  fitHomeViewport();
+  window.addEventListener("resize",fitHomeViewport,{passive:true});
+  window.visualViewport?.addEventListener("resize",fitHomeViewport,{passive:true});
+  window.visualViewport?.addEventListener("scroll",fitHomeViewport,{passive:true});
   remember(root.dataset.aneiraTheme);
   const status=document.getElementById("mah-status");
   for(const select of stage.querySelectorAll(".mah-theme")){

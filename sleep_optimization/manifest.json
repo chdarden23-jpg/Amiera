@@ -17,7 +17,7 @@
   },
   "static/js/sleep_suite_controller.js": {
     "original_sha256": "a57a59d9fc9aefacaaf0102842727be405c64f5408f975e6c825df03a5242a1c",
-    "replacement_sha256": "0849af23f0a81eafac97ff4d636b1877aa45f0e506e1f419ad5e9405e17a7bf6"
+    "replacement_sha256": "508c16cb671654f1721e5c254dc21c81dbc5f192420ec7b083b3350b3cf96c6a"
   },
   "static/js/sleep_audio_engine.js": {
     "original_sha256": "bf33ca61e37fc823bff4b78f1447cd7c66c961cfddc5395c7fa809cd407d13d4",

@@ -16,6 +16,7 @@ class AnalysisRequest(BaseModel):
     message: str = Field(max_length=12000)
     context: str = Field(default="", max_length=32000)
     previous_reply: str = Field(default="", max_length=4000)
+    local_time: str = Field(default="", max_length=80)
 
     @field_validator("message")
     @classmethod
@@ -61,7 +62,7 @@ def api_analyze(request: AnalysisRequest, http_request: Request, x_history_key: 
     key = _history_key(x_history_key)
     transport = _member_transport(http_request)
     try:
-        result = analyze(request.message, request.context, transport=transport, previous_reply=request.previous_reply)
+        result = analyze(request.message, request.context, transport=transport, previous_reply=request.previous_reply, local_time=request.local_time)
     except LogicAIUnavailable as exc:
         raise HTTPException(503, detail=str(exc)) from exc
     result["id"] = storage.save_turn(key, request.message, result)

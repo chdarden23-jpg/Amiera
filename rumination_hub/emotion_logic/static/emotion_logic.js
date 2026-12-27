@@ -22,6 +22,7 @@ function turnNode(message,result){
     const reply=element("div","el-message assistant");reply.append(element("span","el-speaker","ANEIRA"));
     if(result.conversational_reply)reply.append(element("p","",result.conversational_reply));
     for(const [key,label] of Object.entries(labels)){
+      if(result.engine==="recovered_reality_check" || result.response===result[key] && result.response===result.conversational_reply)continue;
       if(!result[key])continue;
       const part=element("section","el-section");part.append(element("h2","",label),element("p","",result[key]));reply.append(part);
     }
@@ -77,7 +78,7 @@ $("el-form").addEventListener("submit",async event=>{
   if(conversation.querySelector(".el-welcome"))conversation.replaceChildren();
   const pending=turnNode(message);conversation.append(pending);moveTo(pending);status("Thinking…");
   try{
-    const r=await fetch("/rumination-hub/emotion-logic/api/analyze",{method:"POST",headers,body:JSON.stringify({message,context,previous_reply})});
+    const r=await fetch("/rumination-hub/emotion-logic/api/analyze",{method:"POST",headers,body:JSON.stringify({message,context,previous_reply,local_time:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})})});
     if(!r.ok)throw Error("Unable to analyze");
     const result=await r.json();
     const savedTurn={id:result.id,message,result,created_at:new Date().toISOString().slice(0,19).replace("T"," ")};

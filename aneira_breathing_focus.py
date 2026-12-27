@@ -104,14 +104,23 @@ def install_breathing_focus(root):
     html=once(html,phase,'')
     html=once(html,'<div class="bb-bubble-ring" aria-hidden="true"></div></div>',(HERE/'breathing_extended_visuals.html').read_text()+'<div class="bb-bubble-ring" aria-hidden="true"></div>'+phase+phrase+'</div>')
     html=once(html,'<button class="bb-btn-secondary bb-spoken-btn" id="bbSpokenBtn" type="button" aria-pressed="false">Include Affirmations</button>','<button id="bbReturnLibrary" type="button" hidden>Back to Library</button>')
-    html=once(html,'<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session">','<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session"><h2 class="bb-library-title">Choose Your Breathing Bubble</h2><div class="bb-collection-switch" role="group" aria-label="Breathing visual collections"><button type="button" class="bb-collection-switch__button" data-collection="balls" aria-pressed="true" aria-controls="bbVisualLibrary">Breathing Balls</button><button type="button" class="bb-collection-switch__button" data-collection="backgrounds" aria-pressed="false" aria-controls="bbBackgroundLibrary">Backgrounds</button></div><div class="bb-visual-library" id="bbVisualLibrary" role="group" aria-label="Breathing balls"></div><div class="bb-visual-library bb-background-library" id="bbBackgroundLibrary" role="group" aria-label="Independent backgrounds" hidden></div>')
+    html=once(html,'<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session">','<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session"><h2 class="bb-library-title">Choose Your Breathing Bubble</h2>')
+    html=once(html,'<div class="bb-pill-bar">','<div class="bb-pill-bar">'
+        '<button class="bb-dock-pill" type="button" data-drawer="visual" aria-expanded="false" aria-controls="bbDrawer"><span class="bb-dock-pill__kicker">Breathing Ball</span><span class="bb-dock-pill__value" id="bbVisualName">Golden Lotus</span><span class="bb-dock-pill__change" aria-hidden="true">Change ▾</span></button>'
+        '<button class="bb-dock-pill" type="button" data-drawer="background" aria-expanded="false" aria-controls="bbDrawer"><span class="bb-dock-pill__kicker">Background</span><span class="bb-dock-pill__value" id="bbPillBackground">Original Atmosphere</span><span class="bb-dock-pill__change" aria-hidden="true">Change ▾</span></button>')
     html=once(html,'<div class="bb-drawer" id="bbDrawer" hidden>','<dialog class="bb-drawer" id="bbDrawer" aria-labelledby="bbDrawerTitle" hidden>')
     html=once(html,'<div class="bb-summary-strip" id="bbSummaryStrip"></div></div>','<div class="bb-summary-strip" id="bbSummaryStrip"></div></dialog>')
     old='<button class="bb-visual-pick" data-drawer="visual" id="bbVisualPick" type="button" aria-expanded="false" aria-controls="bbDrawer">✦ VISUAL <strong id="bbVisualName">Golden Lotus</strong> <span aria-hidden="true">▾</span></button>'
-    html=once(html,old,'<button id="bbVisualPick" type="button" hidden aria-expanded="false" aria-controls="bbDrawer"><strong id="bbVisualName">Golden Lotus</strong></button><div class="bb-library-options"><label class="bb-toggle"><input id="bbWrittenBtn" type="checkbox">Written affirmations</label><label class="bb-toggle"><input id="bbSpokenBtn" type="checkbox">Spoken affirmations</label><label class="bb-toggle"><input id="bbSetupSound" type="checkbox" checked>Sound on</label></div><button class="bb-start-session" id="bbStartSession" type="button">Start Breathing</button>')
+    html=once(html,old,'<button id="bbVisualPick" type="button" hidden aria-expanded="false" aria-controls="bbDrawer"></button><div class="bb-library-options"><label class="bb-toggle"><input id="bbWrittenBtn" type="checkbox">Written affirmations</label><label class="bb-toggle"><input id="bbSpokenBtn" type="checkbox">Spoken affirmations</label><label class="bb-toggle"><input id="bbSetupSound" type="checkbox" checked>Sound on</label></div><button class="bb-start-session" id="bbStartSession" type="button">Start Breathing</button>')
     start=js.index("const spokenControl=$('bbSpokenBtn');")
     stop=js.index("function enter(silent=false)",start)
     js=js[:start]+(HERE/"breathing_backgrounds.js").read_text()+"\n"+(HERE/"breathing_personal_affirmations.js").read_text()+"\n"+(HERE/"breathing_focus_controls.js").read_text()+"\n"+js[stop:]
+    # The visual and background choices use the existing dialog body, not a clipped inline gallery.
+    start=js.index("function drawVisual(){")
+    end=js.index("const ANEIRA_BREATH_AFFIRMATIONS",start)
+    js=js[:start]+js[end:]
+    js=once(js,"if(tab==='visual')drawVisual();","if(tab==='visual')drawVisual();if(tab==='background')drawBackground();")
+    js=once(js,"label();drawProtocols();save();if(s.status==='running'||s.status==='paused')s.phasePending=true;","label();save();if(s.status==='running'||s.status==='paused')s.phasePending=true;closeDrawer();")
     js=once(js,"$('bbVisualName').textContent=VISUAL_LABELS[id];","$('bbVisualName').textContent=VISUAL_LABELS[id];updateLibrarySelection();")
     js=once(js,"root.classList.add('is-focus-mode');$('bbBreatheBtn').textContent='Pause';$('bbStopBtn').hidden=false;","root.classList.add('is-focus-mode');setLibraryView('session');$('bbBreatheBtn').textContent='Pause';$('bbStopBtn').hidden=false;")
     js=once(js,"$('bbBreatheBtn').textContent='Begin Breathing';$('bbStopBtn').hidden=true;","$('bbBreatheBtn').textContent='Begin Breathing';$('bbStopBtn').hidden=true;setLibraryView('complete');")
@@ -123,7 +132,7 @@ def install_breathing_focus(root):
 """
     js=once(js,old_words,'')
     js=once(js,"d.id===s.prefs.affirmation_deck_id,'',()=>{if(s.prefs.affirmation_deck_id!==d.id){","!personalSelected&&d.id===s.prefs.affirmation_deck_id,'',()=>{if(personalSelected)setPersonalMode(false);if(s.prefs.affirmation_deck_id!==d.id){")
-    js=once(js,"label();drawWords();save();});}","label();drawWords();save();});drawPersonalEditor(root);}")
+    js=once(js,"label();drawWords();save();});}","label();save();closeDrawer();});drawPersonalEditor(root);}")
     js=once(js,"$('bbDrawer').hidden=true;","if($('bbDrawer').open)$('bbDrawer').close();$('bbDrawer').hidden=true;")
     js=once(js,"$('bbDrawer').hidden=false;","$('bbDrawer').hidden=false;if(!$('bbDrawer').open)$('bbDrawer').showModal();")
     js=once(js,"$('bbDrawerClose').addEventListener('click',closeDrawer);","$('bbDrawerClose').addEventListener('click',closeDrawer);$('bbDrawer').addEventListener('cancel',e=>{e.preventDefault();closeDrawer();});")
@@ -145,6 +154,7 @@ def install_breathing_focus(root):
         pattern=r'(<span class="bb-dock-pill__value" id="'+value_id+r'">[^<]+</span>)(</button>)'
         html,count=re.subn(pattern,r'\1<span class="bb-dock-pill__change" aria-hidden="true">Change ▾</span>\2',html,count=1)
         if count!=1:raise RuntimeError("Breathing option affordance anchor changed: "+value_id)
+    html=html.replace('class="bb-dock-pill" data-drawer=', 'class="bb-dock-pill" type="button" aria-controls="bbDrawer" data-drawer=')
     js=once(js,"function closeDrawer(){s.drawer=null;","function closeDrawer(){stopSoundPreview();s.drawer=null;")
     js=once(js,"window.addEventListener('pagehide',()=>{","window.addEventListener('pagehide',()=>{stopSoundPreview();")
     if js.count("labelText+': '+s.prefs[key]")!=2:raise RuntimeError("Breathing slider label anchor changed")

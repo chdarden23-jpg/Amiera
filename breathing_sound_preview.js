@@ -47,7 +47,7 @@ function drawSounds(){
   option(row,x.name,ANEIRA_SOUNDSCAPE_DETAILS[x.id]||x.subtitle,
    x.id===s.prefs.soundscape_id,'',async()=>{
     stopSoundPreview();await audio.unlock();s.prefs.soundscape_id=x.id;
-    audio.setSoundscape(x.id);label();drawSounds();save();
+    audio.setSoundscape(x.id);label();save();if(s.drawer==='sound')closeDrawer();
    });
   const preview=node('button','bb-preview-sound','Preview');preview.type='button';
   preview.dataset.preview=x.id;preview.setAttribute('aria-label','Preview '+x.name);

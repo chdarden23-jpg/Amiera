@@ -10,7 +10,8 @@ import re
 import zipfile
 
 PACKAGE_DIR = Path(__file__).resolve().parent / "sleep_optimization"
-PACKS = ("aneira_new_audio-ambience.zip","aneira_new_audio-guided.zip","aneira_new_audio-stories.zip")
+OWNER_STORY_IDS = ('the_library_after_rain', 'the_cottage_beyond_the_pines', 'the_train_through_the_silver_mountains', 'the_river_of_stars', 'the_garden_beneath_the_moon', 'the_quiet_coast', 'the_palace_above_the_clouds', 'the_village_under_the_northern_lights', 'an_evening_beside_the_nile', 'the_bookshop_at_closing_time')
+PACKS = ("aneira_new_audio-ambience.zip","aneira_new_audio-guided.zip","aneira_new_audio-stories.zip") + tuple("owner_story_" + key + ".zip" for key in OWNER_STORY_IDS)
 CATALOG = frozenset({"guided","affirmations","stories","soundscapes"})
 REQUIRED_SOUNDS = frozenset({"moonlit_frame_drum","forest_wood","hearth_drum","whale_dream"})
 
@@ -24,7 +25,7 @@ def install_aneira_new_audio(root):
             entries=archive.infolist()
             names=[entry.filename for entry in entries]
             total_size+=sum(x.file_size for x in entries)
-            if len(names)!=len(set(names)) or total_size>48*1024*1024:
+            if len(names)!=len(set(names)) or total_size>80*1024*1024:
                 raise RuntimeError("Invalid new audio archive")
             records=json.loads(archive.read("manifest.json"))
             if not isinstance(records,list) or not records:
@@ -46,7 +47,7 @@ def install_aneira_new_audio(root):
                 all_records.append(record)
             if set(names)!=members|{"manifest.json"}:
                 raise RuntimeError("New audio archive contains unexpected files")
-    if not REQUIRED_SOUNDS<=ids or {r["category"] for r in all_records}!=CATALOG:
+    if not REQUIRED_SOUNDS<=ids or not set(OWNER_STORY_IDS)<=ids or {r["category"] for r in all_records}!=CATALOG:
         raise RuntimeError("All four sleep experiences require completed recordings")
     raw=json.dumps(all_records,ensure_ascii=False,separators=(",",":")).encode("utf-8")
     target.mkdir(parents=True,exist_ok=True)
