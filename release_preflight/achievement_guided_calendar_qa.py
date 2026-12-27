@@ -45,21 +45,42 @@ with patch.object(structured_drafts,'gemini_provider',fixture),sync_playwright()
   except Exception:
    print('WAIT FAILED',q,'status',page.locator('#page-status').text_content() if page.locator('#page-status').count() else None,'errors',errors,'body',page.locator('body').inner_text()[:1500],flush=True);raise
  def snap(name):page.screenshot(path=str(screenshots/(name+'.png')))
+ sizes=((375,812),(390,844),(390,696),(768,1024),(1024,768),(1366,768),(1920,1080))
+ def validate_viewport(name,layout=None):
+  for w,h in sizes:
+   page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(65)
+   dims=page.evaluate('({w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight})')
+   assert dims['sw']==w and dims['sh']<=h+2,(name,dims)
+   if name=='calendar' and w>=1000:
+    shell=page.locator('main.shell').bounding_box();assert shell['width']>=w-2,(name,w,shell)
+   if layout and w>=1000:
+    one,two=page.locator(layout[0]).bounding_box(),page.locator(layout[1]).bounding_box()
+    assert one and two and two['x']>=one['x']+one['width']-1,(name,w,h,one,two)
+   if (w,h) in ((390,844),(768,1024),(1366,768),(1920,1080)):
+    page.evaluate("document.querySelector('#page-content')?.scrollTo(0,0);document.querySelector('.ar-today')?.scrollTo(0,0)")
+    snap(name+'-'+str(w)+'x'+str(h))
+  page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(60)
  page.goto(base+'/achievement-center');wait('.ac-question-input')
  assert page.get_by_text('What would you like to achieve?',exact=True).is_visible()
  assert page.locator('.ac-card').count()==0
- for w,h in ((375,812),(390,844),(390,696),(709,1266),(768,1024),(1440,900)):
-  page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(80);z=page.evaluate('({w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight})');assert z['sw']==w and z['sh']<=h+1,z
-  if (w,h)==(390,844):snap('integrated-intake')
+ validate_viewport('intake',('.ac-question-input','.ac-context-slot'))
  page.set_viewport_size({'width':390,'height':696})
- initial={x:page.locator(x).bounding_box() for x in ['.achievement-shell','.ac-question-input','.ac-inquiry-question','.ac-inquiry-form button.primary','.ac-context-slot','.ac-foot']}
+ tracks=['.achievement-shell','.ac-question-input','.ac-inquiry-question','.ac-inquiry-form button.primary','.ac-context-slot','.ac-foot']
+ initial={}
+ for w,h in ((390,696),(768,1024),(1366,768),(1920,1080)):
+  page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(80);initial[w]={x:page.locator(x).bounding_box() for x in tracks}
+ page.set_viewport_size({'width':390,'height':696})
  page.locator('.ac-question-input').fill('Launch a synthetic storefront');page.get_by_role('button',name='Develop my strategy').click()
  page.get_by_text('What specific outcome would demonstrate success?',exact=True).wait_for(timeout=20000)
- later={x:page.locator(x).bounding_box() for x in initial};assert all(abs(initial[x][k]-later[x][k])<=1 for x in initial for k in initial[x]),(initial,later)
+ for w,h in ((390,696),(768,1024),(1366,768),(1920,1080)):
+  page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(80)
+  later={x:page.locator(x).bounding_box() for x in tracks}
+  assert all(abs(initial[w][x][k]-later[x][k])<=1 for x in tracks for k in initial[w][x]),(w,initial[w],later)
+ page.set_viewport_size({'width':390,'height':696})
  page.locator('.ac-question-input').fill('Verify 10 synthetic results');page.get_by_role('button',name='Continue developing my plan').click()
  wait('.ac-open-refinement');assert page.locator('#ac-screen-nav').is_hidden();assert c.get('/api/achievement/calendar?local_date='+today).json()['goals']==[]
- page.set_viewport_size({'width':390,'height':844});snap('integrated-plan')
- page.get_by_role('button',name='Refine Your Strategy').click();wait('#ac-finalize');snap('integrated-refinement');assert page.locator('.ac-refine-group').count()==6
+ validate_viewport('plan',('.ac-report-primary','.ac-report-secondary'))
+ page.get_by_role('button',name='Refine Your Strategy').click();wait('#ac-finalize');validate_viewport('refinement',('.ac-refine-list','#ac-approve-form'));assert page.locator('.ac-refine-group').count()==6
  assert page.locator('.ac-refine-options button').count()==10
  assert page.locator('#ac-approval-dock button').is_visible()
  page.get_by_role('button',name='View Report').click();assert page.locator('#ac-finalize').is_hidden();assert page.locator('#ac-approval-dock').is_hidden();page.get_by_role('button',name='Refine Your Strategy').click();wait('#ac-finalize')
@@ -68,10 +89,9 @@ with patch.object(structured_drafts,'gemini_provider',fixture),sync_playwright()
  print('Guided intake, stationary frame, continuous plan and approval browser verified',flush=True)
  gid=page.url.split('/')[-1];assert c.get('/api/achievement/goals/'+gid).status_code==200
  assert httpx.get(base+'/api/achievement/goals/'+gid,cookies={'aneira_session':token2},trust_env=False).status_code==404
- snap('integrated-workspace');assert page.locator('.ac-goal-hero').is_visible();assert page.locator('.ac-next-action').is_visible()
+ validate_viewport('workspace',('.ac-workspace-summary','.ac-workspace-menu'));assert page.locator('.ac-goal-hero').is_visible();assert page.locator('.ac-next-action').is_visible()
  page.goto(base+'/daily-routines');wait('#ar-date-strip button');wait('#ar-calendar-routines details')
- for w,h in ((375,812),(390,844),(390,696),(709,1266),(768,1024),(1440,900)):
-  page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(80);z=page.evaluate('({w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight})');assert z['sw']==w and z['sh']<=h+2,z
+ validate_viewport('calendar',('.ar-calendar','.ar-today'))
  page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(150)
  page.locator('#ar-history-open').click();wait('#ar-history-details[open]');page.locator('#ar-history-details .ar-close').click();assert not page.locator('#ar-history-details').is_visible()
  print('Daily route',page.url, 'errors',errors,flush=True)

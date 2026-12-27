@@ -11,12 +11,12 @@ body[data-toolbox="routines"].aneira-routines-luxe{
  --ar-face:linear-gradient(180deg,#fff9ec,#f9e8cc 48%,#eed4a8 96%);
  --ar-bevel:inset 0 1px 0 #fffbe8,inset 0 0 0 1px #9a632f,inset 0 0 0 2px #ffe7b8,inset 0 -3px 5px #81512240,0 3px 5px #3b160f4a;
  --ar-dark-bevel:inset 0 1px 1px #fff8dabb,inset 0 0 0 1px #9c622d,inset 0 0 0 2px #f8d89a88,inset 0 -5px 9px #100a06c0,0 3px 5px #160f09aa;
- margin:0;min-height:100dvh;background:var(--ar-silk)!important;color:var(--ar-ink);font:17px/1.3 var(--ar-font)
+ margin:0;min-height:100dvh;background:var(--ar-silk),#080808!important;color:var(--ar-ink);font:17px/1.3 var(--ar-font)
 }
 body.aneira-routines-luxe *,body.aneira-routines-luxe *:before,body.aneira-routines-luxe *:after{box-sizing:border-box}
 body.aneira-routines-luxe .top,body.aneira-routines-luxe .shell>.tool-nav{display:none}
 body.aneira-routines-luxe .shell{width:100%;max-width:760px;margin:0 auto;padding:0;background:none;min-height:100dvh;border:none;box-shadow:none}
-body.aneira-routines-luxe .aneira-routine-dashboard{background:var(--ar-silk);height:100dvh;display:flex;flex-direction:column;min-width:0;padding:0 4px 4px;gap:5px}
+body.aneira-routines-luxe .aneira-routine-dashboard{background:var(--ar-silk),#080808;height:100dvh;display:flex;flex-direction:column;min-width:0;padding:0 4px 4px;gap:5px}
 body.aneira-routines-luxe .ar-top{flex:0 0 clamp(65px,9.8dvh,98px);display:grid;place-items:center}
 body.aneira-routines-luxe .ar-header-art{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff0ca;font:600 clamp(27px,8vw,39px)/1 var(--ar-font);letter-spacing:.16em;text-shadow:0 1px #92602c,0 3px 5px #000}
 body.aneira-routines-luxe .ar-header-art:before{content:"";width:57px;height:33px;margin-bottom:3px;background:url('/static/luxury/lotus-gilt.svg') center/contain no-repeat}
@@ -86,3 +86,52 @@ body.aneira-routines-luxe :focus-visible{outline:2px solid #9e6729;outline-offse
 @media(max-height:700px){body.aneira-routines-luxe .ar-top{flex-basis:min(15.7vw,75px);min-height:58px}body.aneira-routines-luxe .ar-frame{gap:5px;padding:6px;border-width:4px}body.aneira-routines-luxe .ar-progress{padding:5px}body.aneira-routines-luxe .ar-option{min-height:44px}body.aneira-routines-luxe .ar-calendar-nav button{min-height:44px}}
 @media(max-width:370px){body.aneira-routines-luxe .ar-option{font-size:14px}body.aneira-routines-luxe .ar-footer a{font-size:15px}body.aneira-routines-luxe .ar-frame{padding:5px}body.aneira-routines-luxe .ar-progress h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){body.aneira-routines-luxe *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Responsive reflow of the same native calendar and routine controls. */
+@media(min-width:601px){
+ body[data-toolbox="routines"].aneira-routines-luxe main.shell{width:100%!important;max-width:none!important;margin:0;padding:0}
+ body.aneira-routines-luxe .aneira-routine-dashboard{padding:0 10px 8px;gap:6px}
+ body.aneira-routines-luxe .ar-top{flex-basis:clamp(70px,10dvh,98px);min-height:0}
+ body.aneira-routines-luxe .ar-header-art{background-size:clamp(440px,63.6dvh,600px) auto}
+ body.aneira-routines-luxe .ar-frame{padding:12px;border-width:6px;gap:10px}
+ body.aneira-routines-luxe .ar-page-title{align-self:center;min-width:min(74%,530px);padding:8px 20px;font-size:34px}
+ body.aneira-routines-luxe .ar-calendar,body.aneira-routines-luxe .ar-progress,body.aneira-routines-luxe .ar-data-section{padding:10px}
+ body.aneira-routines-luxe .ar-date-strip button{min-height:58px}
+ body.aneira-routines-luxe .ar-date-strip button strong{font-size:26px}
+ body.aneira-routines-luxe .ar-date-strip button small{font-size:15px}
+ body.aneira-routines-luxe .ar-progress h2{font-size:25px}
+ body.aneira-routines-luxe .ar-progress-caption{font-size:16px}
+ body.aneira-routines-luxe .ar-goal-heading{font-size:27px}
+ body.aneira-routines-luxe .ar-routine-details>summary{font-size:23px;min-height:49px}
+ body.aneira-routines-luxe .routine-step,body.aneira-routines-luxe .ar-goal-check{font-size:21px}
+ body.aneira-routines-luxe .ar-option{font-size:20px;min-height:52px}
+ body.aneira-routines-luxe .ar-footer{align-self:center;width:min(100%,520px);flex-basis:48px}
+ body.aneira-routines-luxe .ar-footer a{font-size:19px}
+}
+@media(min-width:1000px){
+ body.aneira-routines-luxe .aneira-routine-dashboard{padding:0 clamp(12px,1.1vw,24px) 8px}
+ body.aneira-routines-luxe .ar-top{flex-basis:clamp(70px,10dvh,98px)}
+ body.aneira-routines-luxe .ar-frame{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:clamp(16px,2.5vw,44px);row-gap:12px;align-items:start;padding:clamp(15px,2vw,34px)}
+ body.aneira-routines-luxe .ar-page-title{grid-column:1/-1;justify-self:center;min-width:360px;max-width:75%;align-self:start}
+ body.aneira-routines-luxe .ar-calendar{grid-column:1;grid-row:2;padding:14px}
+ body.aneira-routines-luxe .ar-calendar-nav{grid-template-columns:46px minmax(0,1fr) auto 46px;gap:7px}
+ body.aneira-routines-luxe .ar-calendar-nav input{font-size:24px}
+ body.aneira-routines-luxe .ar-calendar-nav button{font-size:20px}
+ body.aneira-routines-luxe #ar-today-btn{font-size:18px}
+ body.aneira-routines-luxe .ar-progress{grid-column:1;grid-row:3;padding:14px}
+ body.aneira-routines-luxe .ar-options{grid-column:1;grid-row:4;align-self:start;gap:9px}
+ body.aneira-routines-luxe .ar-today{grid-column:2;grid-row:2/5;height:100%;min-height:0;overflow:auto;align-self:stretch}
+ body.aneira-routines-luxe .ar-list{gap:12px}
+ body.aneira-routines-luxe .ar-data-section{padding:8px}
+ body.aneira-routines-luxe .ar-goal-heading{font-size:clamp(25px,2vw,33px);padding:7px 13px}
+ body.aneira-routines-luxe .ar-list p{font:17px/1.3 var(--ar-font)}
+ body.aneira-routines-luxe .ar-goal-meta{font-size:14px}
+ body.aneira-routines-luxe .ar-goal-row select{font-size:16px;min-height:44px}
+ body.aneira-routines-luxe #ar-message-slot{grid-column:1/-1;grid-row:5}
+ body.aneira-routines-luxe .ar-footer{width:min(100%,480px)}
+}
+@media(min-width:1000px) and (max-height:650px){
+ body.aneira-routines-luxe .ar-top{flex-basis:60px}
+ body.aneira-routines-luxe .ar-header-art{background-size:380px auto}
+ body.aneira-routines-luxe .ar-frame{padding:9px;gap:8px}
+}
