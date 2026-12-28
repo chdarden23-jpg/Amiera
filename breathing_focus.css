@@ -333,7 +333,7 @@ body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]) .bb-
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-dock-pill[data-drawer="words"]{left:6.5%;top:74.95%;width:87.4%;height:4.4%}
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] :is(.bb-dock-pill[data-drawer="sound"],.bb-dock-pill[data-drawer="words"]) .bb-dock-pill__value{left:45%;right:7%;top:22%;bottom:27%}
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-toggle{
- position:absolute;display:block;z-index:2;margin:0;padding:0;height:7.4%;width:28.2%;top:80%;min-height:0;font-size:0;border:0;background:none;box-shadow:none;
+ position:absolute;display:block;z-index:2;margin:0;padding:0;height:7.4%;width:28.2%;top:80%;min-height:36px;font-size:0;border:0;background:none;box-shadow:none;
 }
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-toggle:has(#bbWrittenBtn){left:6.4%}
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-toggle:has(#bbSpokenBtn){left:36%}
