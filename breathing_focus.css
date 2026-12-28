@@ -321,9 +321,6 @@ body:has(.bb-shell[data-bb-view="library"]) .bb-topbar .bb-nav-link{font-size:cl
 }
 /* Keep the important face and central heart luminous, while subduing the
    surrounding interior scenery enough to define the inner circular edge. */
-.bb-visual-rose-quartz .bb-immersive-ball::before{
- background:radial-gradient(ellipse 68% 66% at 50% 46%,transparent 54%,#1f0c1820 69%,#1d0d1555 84%,#190a12a8 100%);
-}
 .bb-visual-aneira-herself .bb-immersive-ball::before{
  background:radial-gradient(ellipse 65% 72% at 50% 46%,transparent 54%,#1b0e1423 72%,#170b1450 87%,#15091495 100%);
 }
@@ -417,33 +414,61 @@ body:has(.bb-shell[data-bb-view="library"]) .bb-topbar .bb-nav-link{font-size:cl
 /* Personal text editor is deliberately collapsed until requested. */
 .bb-personal-opener{display:block;width:100%;min-height:44px;margin-top:8px;padding:7px 10px;text-align:center;font-size:18px;color:var(--bb-gold)}
 
-/* Two owner-supplied heart spheres contain their own genuine illuminated rims.
-   Original JPEGs remain exact. Independent alpha masks remove only the exterior
-   canvas; unlike the old generic ball, there is no artificial metal ring,
-   circular crop, padding, or interior darkening of these two photographs. */
-.bb-visual-owner-heart{overflow:visible}
+/* The original illuminated artwork remains the breathing object. No replacement
+   ring or photo disc: the transparent image includes its original rim, flowers,
+   wings, repairs and stars. Only native light changes with the existing breath. */
+.bb-visual-owner-heart{
+ overflow:visible;
+ --bb-heart-mid:#ffdc7580;--bb-heart-core:#fff8dcbb;--bb-heart-fade:#ffe8a558;
+ --bb-heart-shadow:#ffc95c65;--bb-heart-specular:#fff5dc80;
+ --bb-heart-glint:#fff6d9;--bb-heart-gold:#ffd68566;--bb-heart-iridescent:#d1e9ffbb;
+ --bb-heart-flare:#ffda8f;--bb-heart-light:#fff4cc;--bb-heart-light-fade:#ffd16280;
+ --bb-heart-pearl:#fff8e3;--bb-heart-pearl-fade:#ffd47880;--bb-heart-halo:#ffeab4;
+}
+.bb-visual-owner-heart[data-visual="winged_heart"]{
+ --bb-heart-mid:#fff1d980;--bb-heart-core:#fffdf5bb;--bb-heart-fade:#fff5e758;
+ --bb-heart-shadow:#fff2de65;--bb-heart-specular:#ffffff80;
+ --bb-heart-glint:#fffdf7;--bb-heart-gold:#fff6e366;--bb-heart-iridescent:#e5f3ffbb;
+ --bb-heart-flare:#fff4dc;--bb-heart-light:#fffaf0;--bb-heart-light-fade:#fff1d880;
+ --bb-heart-pearl:#ffffff;--bb-heart-pearl-fade:#fff2e180;--bb-heart-halo:#fff7e8;
+}
 .bb-owner-sphere{
  position:relative;isolation:isolate;display:block;flex:none;width:var(--bubble-size);
  aspect-ratio:1;overflow:visible;
  transform:scale(calc(.78 + var(--breath,.15)*.36));transition:transform .12s linear;
- filter:drop-shadow(0 0 calc(2px + var(--breath,.15)*4px) #fff0b7a0) drop-shadow(0 0 calc(6px + var(--breath,.15)*9px) #ffc95c88);
+}
+.bb-owner-sphere::before{
+ content:"";position:absolute;pointer-events:none;z-index:0;inset:-2%;border-radius:50%;
+ background:radial-gradient(circle closest-side,transparent 68%,#ffeac000 77%,var(--bb-heart-mid) 86%,var(--bb-heart-core) 94%,var(--bb-heart-fade) 98%,transparent 100%);
+ filter:blur(calc(2px + var(--breath,.15)*5px));
+ opacity:calc(.13 + var(--breath,.15)*.61);
 }
 .bb-owner-sphere-art{
- position:absolute;display:block;max-width:none;max-height:none;
+ position:absolute;display:block;max-width:none;max-height:none;z-index:1;
  width:var(--bb-owner-art-size);height:auto;left:var(--bb-owner-art-left);top:var(--bb-owner-art-top);
  border:0;border-radius:0;padding:0;margin:0;object-fit:contain;pointer-events:none;
- -webkit-mask-image:var(--bb-owner-mask);mask-image:var(--bb-owner-mask);
- -webkit-mask-size:100% 100%;mask-size:100% 100%;
- -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;mask-mode:alpha;
+ filter:drop-shadow(0 0 calc(1px + var(--breath,.15)*3px) var(--bb-heart-specular)) drop-shadow(0 0 calc(3px + var(--breath,.15)*7px) var(--bb-heart-shadow));
 }
+.bb-owner-sphere::after{
+ content:"";position:absolute;pointer-events:none;z-index:2;inset:-1.5%;border-radius:50%;
+ background:conic-gradient(from 14deg,transparent 0deg,var(--bb-heart-glint) 22deg,var(--bb-heart-gold) 33deg,transparent 46deg,transparent 75deg,var(--bb-heart-iridescent) 91deg,var(--bb-heart-flare) 106deg,transparent 120deg,transparent 154deg,var(--bb-heart-light) 187deg,var(--bb-heart-light-fade) 211deg,transparent 237deg,transparent 280deg,var(--bb-heart-pearl) 309deg,var(--bb-heart-pearl-fade) 335deg,transparent 360deg);
+ mask-image:radial-gradient(circle closest-side,transparent 89%,#0009 92%,#000 94% 97%,transparent 100%);
+ filter:blur(calc(.5px + var(--breath,.15)*1.6px)) drop-shadow(0 0 3px var(--bb-heart-halo));
+ mix-blend-mode:screen;opacity:calc(.05 + var(--breath,.15)*.65);
+ animation:bb-heart-light-drift 19s linear infinite;
+}
+.bb-kintsugi-seam-light{
+ position:absolute;pointer-events:none;z-index:3;width:var(--bb-owner-art-size);height:auto;
+ left:var(--bb-owner-art-left);top:var(--bb-owner-art-top);overflow:visible;
+ mix-blend-mode:screen;opacity:calc(var(--breath,.15)*.85);
+ filter:drop-shadow(0 0 calc(1px + var(--breath,.15)*2px) #ffe9b0) drop-shadow(0 0 calc(2px + var(--breath,.15)*4px) #ffbd53);
+}
+.bb-preview .bb-kintsugi-seam-light{display:none}
 .bb-shell[data-bb-view="session"] .bb-lotus-stage:is([data-visual="rose_quartz_heart"],[data-visual="winged_heart"]){
- --bubble-size:min(73vw,calc((100cqh - 90px)*.67),520px);
+ --bubble-size:min(66vw,calc((100cqh - 90px)*.63),480px);
  --bb-outer-diameter:var(--bubble-size);
 }
-.bb-preview .bb-owner-sphere{filter:drop-shadow(0 0 3px #ffe5a880)}
-@media(max-height:520px) and (min-width:651px){
- .bb-shell[data-bb-view="session"] .bb-lotus-stage:is([data-visual="rose_quartz_heart"],[data-visual="winged_heart"]){
-  --bubble-size:min(70vw,calc((100cqh - 85px)*.65),520px);
- }
-}
-@media(prefers-reduced-motion:reduce){.bb-owner-sphere{transition:none}}
+.bb-preview .bb-owner-sphere-art{filter:drop-shadow(0 0 3px #ffe5a880)}
+@keyframes bb-heart-light-drift{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.bb-owner-sphere{transition:none}.bb-owner-sphere::after{animation:none}}
+
