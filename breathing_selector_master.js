@@ -10,8 +10,9 @@ function installBreathingSelectorMaster(){
  // Keep original Home anchor and URL, not a replacement navigation route.
  home.classList.add('bb-master-home');home.setAttribute('aria-label','Home');dock.append(home);
  const image=document.createElement('img');image.className='bb-master-art';image.src='/static/breathing_selection_frame.png?v=f7be0f9bbde4';image.alt='';image.draggable=false;
+ const lowerImage=image.cloneNode();lowerImage.classList.add('bb-master-art--lower');
  const preview=document.createElement('div');preview.className='bb-master-preview bb-lotus-stage';preview.setAttribute('role','img');
- dock.prepend(image,preview);
+ dock.prepend(image,lowerImage,preview);
  root.dataset.bbMasterSelector='true';
  let previous='';
  function cloneWithUniqueIds(source){

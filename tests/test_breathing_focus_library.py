@@ -39,7 +39,7 @@ def test_focus_installer_preserves_engine_and_unrelated_pages(tmp_path):
     assert 'source.connect(audio.voiceBus);' in js
     versions=json.loads(re.search(r'const ANEIRA_BREATH_RECORDING_VERSIONS=(\{[^;]+\});',js)[1])
     assert len(versions)==40
-    assert "phaseCuesEnabled:false," in js
+    assert "phaseCuesEnabled:s.prefs.phase_cues_enabled," in js
     assert "playTransitionCue(p.key)" in js
     assert "s.prefs.phase_cues_enabled=false;" not in js
     assert "freq=783.99" in js and "dur=.95,volume=.014" in js
@@ -65,6 +65,9 @@ def test_focus_theme_scope():
         rendered=decorate_html(html,'/breathing-bubble/',theme)
         assert ('data-aneira-theme="'+theme+'"').encode() in rendered
         assert b'/static/luxury/master.css' not in rendered
+
+def test_filled_aura_scale_and_color():
+    subprocess.run(['node', str(Path(__file__).with_name('test_breathing_light_engine.js'))], check=True)
 
 def test_transition_ding_exact_settings_and_phase_gate(tmp_path):
     """The public-source short tone is fixed pitch; only inhale/exhale trigger it."""

@@ -2,9 +2,8 @@
 const spokenControl=$('bbSpokenBtn'),writtenControl=$('bbWrittenBtn'),setupSound=$('bbSetupSound');
 function warmAffirmation(deck,index){void bbNarrator.prepare(deck,index).catch(()=>{});}
 function setAffirmationVoice(on){
- if(personalSelected){spokenControl.checked=false;return;}
  bbNarrator.setEnabled(on);spokenControl.checked=!!on;
- if(on)warmAffirmation(s.prefs.affirmation_deck_id,0);
+ if(on&&!personalSelected)warmAffirmation(s.prefs.affirmation_deck_id,0);
  label();
 }
 function words(key){
@@ -23,7 +22,7 @@ function words(key){
  }
 }
 spokenControl.addEventListener('change',()=>setAffirmationVoice(spokenControl.checked));
-writtenControl.checked=Boolean(s.prefs.affirmations_enabled);initializePersonalMode();
+writtenControl.checked=Boolean(s.prefs.affirmations_enabled);spokenControl.checked=bbNarrator.isEnabled();initializePersonalMode();
 writtenControl.addEventListener('change',()=>{s.prefs.affirmations_enabled=writtenControl.checked;label();save();});
 function setLibraryView(view){
  root.dataset.bbView=view;

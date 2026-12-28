@@ -64,7 +64,7 @@ body:has(.bb-shell[data-bb-view="session"]) .bb-topbar,body:has(.bb-shell[data-b
 .bb-shell[data-bb-view="session"]{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0}
 .bb-shell:not([data-bb-view="library"]) .bb-dock{display:none}
 .bb-card-frame,.bb-sanctuary-card{display:flex;flex-direction:column;flex:1;min-height:0}
-.bb-lotus-stage{position:relative;display:block;flex:1;min-height:200px;isolation:isolate;overflow:hidden;--bubble-size:min(67vw,54dvh,520px);background:radial-gradient(ellipse at 50% 50%,#8f6e391c,transparent 75%),var(--bb-bg)}
+.bb-lotus-stage{position:relative;display:block;flex:1;min-height:200px;isolation:isolate;overflow:visible;--bubble-size:min(58vw,46dvh,420px);background:radial-gradient(ellipse at 50% 50%,#8f6e391c,transparent 75%),var(--bb-bg)}
 /* Dimensional, breathing-responsive visual surfaces. The original lotus image is unchanged. */
 .bb-visual{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;isolation:isolate;pointer-events:none}
 .bb-visual:not(.is-active){display:none}
@@ -80,7 +80,6 @@ body:has(.bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="golden_l
 .bb-night-water-ripples{transform-box:fill-box;transform-origin:center;animation:bb-night-water-flow 13s ease-in-out infinite}
 .bb-night-water-ripples--near{animation-duration:10s;animation-delay:-5s}
 @keyframes bb-night-water-flow{0%,100%{transform:translate(-9px,0);opacity:.32}50%{transform:translate(11px,3px);opacity:.75}}
-@media(prefers-reduced-motion:reduce){.bb-night-sky-glints circle,.bb-night-water-ripples{animation:none!important}}
 .bb-phase-pill{position:absolute;z-index:12;top:clamp(22px,8dvh,85px);left:50%;transform:translateX(-50%);width:90%;text-align:center;font:600 clamp(25px,7vw,44px)/1 var(--bb-serif);color:var(--bb-gold);text-shadow:0 2px 7px #080808}
 .bb-affirmation-line{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(63vw,480px);padding:0;text-align:center;font:italic 600 clamp(21px,5.8vw,38px)/1.12 var(--bb-serif);color:#fff7e5;text-shadow:0 1px 3px #080808,0 1px 7px #080808,0 0 12px #080808;overflow-wrap:break-word;pointer-events:none}
 .bb-lotus-stage[data-visual="golden_lotus"] .bb-affirmation-line{text-shadow:0 1px 2px #080808,0 0 5px #080808,0 0 12px #080808,0 0 18px #080808}
@@ -98,7 +97,6 @@ body:has(.bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="golden_l
 .bb-dismiss{min-height:38px;padding:4px 14px;margin-top:6px}
 @media(min-width:700px){.bb-shell{padding:12px}.bb-dock{gap:12px;padding:14px}.bb-visual-library{grid-template-columns:repeat(3,minmax(0,1fr))}.bb-preview{height:clamp(85px,16dvh,175px)}.bb-pill-bar{grid-template-columns:repeat(4,minmax(0,1fr))}.bb-dock-pill{min-height:68px}.bb-library-options{grid-template-columns:repeat(3,1fr)}.bb-toggle{font-size:19px}.bb-start-session{min-height:50px}.bb-nav-link{font-size:18px}.bb-title{font-size:32px}}
 @media(max-width:650px) and (max-height:749px){.bb-shell{padding:4px}.bb-dock{padding:6px;gap:5px}.bb-visual-library{gap:5px}.bb-preview{height:clamp(58px,9.9dvh,82px)}.bb-library-name{min-height:22px;font-size:15px}.bb-dock-pill{min-height:44px}.bb-toggle{min-height:31px}.bb-topbar{padding:5px 8px}}
-@media(prefers-reduced-motion:reduce){.bb-visual *,.bb-visual *::before,.bb-visual *::after{animation:none!important}}
 @media(min-width:651px) and (max-height:520px){
  .bb-topbar{padding:4px 10px}.bb-title{font-size:24px}.bb-shell{padding:4px}.bb-dock{gap:5px;padding:6px}
  .bb-visual-library{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.bb-preview{height:clamp(44px,16dvh,80px)}
@@ -146,7 +144,6 @@ body:has(.bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="golden_l
 /* The collections contain more choices but never push fixed configuration out of reach. */
 .bb-visual-library{max-height:clamp(135px,48dvh,420px);overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#c49c5a #151313;scrollbar-width:thin;padding:2px}
 @media(min-width:651px) and (max-height:520px){.bb-visual-library{max-height:41dvh}}
-@media(prefers-reduced-motion:reduce){.bb-photo-ripple,.bb-photo-fall,.bb-photo-star,.bb-photo-firefly,.bb-chosen-backdrop *{animation:none!important}}
 .bb-lotus-stage[data-bb-background]:not([data-bb-background="original"]) .bb-phase-pill{color:#fff4dc;text-shadow:0 2px 4px #080808,0 0 8px #080808,0 0 15px #080808}
 /* Intrinsic gallery rows preserve the name and selection checkmark while scrolling. */
 .bb-visual-library{grid-auto-rows:max-content;align-content:start}
@@ -161,7 +158,6 @@ body:has(.bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="golden_l
 /* Gentle solar corona radiance: no photo scaling or flashing. */
 .bb-photo-solar-radiance{opacity:.12;filter:drop-shadow(0 0 7px #ffdea2);animation:bb-solar-radiance 14s ease-in-out infinite}
 @keyframes bb-solar-radiance{0%,100%{opacity:.08}50%{opacity:.28}}
-@media(prefers-reduced-motion:reduce){.bb-photo-solar-radiance{animation:none}}
 
 /* Owner-approved setup only. The six selectors retain their actual callbacks,
    modal galleries and current selections; the obsolete enclosing frame is gone. */
@@ -253,7 +249,7 @@ body:has(.bb-shell[data-bb-view="library"]) .bb-topbar .bb-nav-link{font-size:cl
    written affirmation rests at the exact center of the breathing sphere. */
 .bb-shell[data-bb-view="session"] .bb-lotus-stage{
  container-type:size;
- --bubble-size:min(60vw,calc((100cqh - 120px)*.67),520px);
+ --bubble-size:min(58vw,calc((100cqh - 112px) / 1.5),420px);
  --bb-outer-diameter:var(--bubble-size);
  --bb-aura-clearance:calc(var(--bubble-size)*.72 + 14px);
 }
@@ -272,20 +268,18 @@ body:has(.bb-shell[data-bb-view="library"]) .bb-topbar .bb-nav-link{font-size:cl
  display:block;text-align:center;overflow-wrap:anywhere;
  padding:0;
  font:italic 600 clamp(13px,calc(var(--bb-outer-diameter)*.081),29px)/1.13 var(--bb-serif);
- color:#fffaf0;background:none;
- text-shadow:0 1px 2px #130907,0 2px 5px #080808,0 0 8px #080808a0;
+ color:#fffaf0;background:radial-gradient(ellipse,#080808a8,transparent 75%);
+ text-shadow:0 1px 2px #080808,0 2px 5px #080808,0 0 10px #080808;
 }
 @media(max-height:520px) and (min-width:651px){
- .bb-shell[data-bb-view="session"] .bb-lotus-stage{--bubble-size:min(60vw,calc((100cqh - 120px)*.67),520px)}
+ .bb-shell[data-bb-view="session"] .bb-lotus-stage{--bubble-size:min(58vw,calc((100cqh - 112px) / 1.5),420px)}
  .bb-shell[data-bb-view="session"] .bb-phase-pill{font-size:23px}
  .bb-shell[data-bb-view="session"] .bb-affirmation-line{line-height:1.1}
 }
-@media(prefers-reduced-motion:reduce){.bb-shell[data-bb-view="session"] .bb-phase-pill{transition:none}}
 /* Imported original scenic pool: localized tree motion only. */
 .bb-night-tree-drift{transform-box:view-box;animation:bb-night-tree-sway 8s ease-in-out infinite;transform-origin:0 0}
 .bb-night-tree-drift--right{transform-origin:100% 0;animation-delay:-4s}
 @keyframes bb-night-tree-sway{0%,100%{transform:rotate(-.25deg)}50%{transform:rotate(.35deg)}}
-@media(prefers-reduced-motion:reduce){.bb-night-tree-drift{animation:none!important}}
 
 /* Personal text editor is deliberately collapsed until requested. */
 .bb-personal-opener{display:block;width:100%;min-height:44px;margin-top:8px;padding:7px 10px;text-align:center;font-size:18px;color:var(--bb-gold)}
@@ -293,7 +287,7 @@ body:has(.bb-shell[data-bb-view="library"]) .bb-topbar .bb-nav-link{font-size:cl
 
 
 /* Exact 709 × 1266 owner artwork. Native control overlays only. */
-html:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]),body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]){background:#080604}
+html:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]),body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]){background:#261b17}
 body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]){display:grid;place-items:center;min-height:100dvh;padding:0}
 body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]) .bb-topbar{display:none}
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"]{
@@ -303,11 +297,16 @@ body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]) .bb-
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-dock{
  display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;min-height:0;margin:0;padding:0;border:0;container-type:size;background:none;box-shadow:none;
 }
+.bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-notice:not(:empty){
+ position:absolute;z-index:10;top:13%;left:5%;right:5%;margin:0;padding:6px;
+ color:#fff4dc;background:#17100ef0;border:1px solid #cfa75f;border-radius:10px;
+}
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] :is(.bb-pill-bar,.bb-library-options){display:contents}
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-library-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-master-art{
  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;
 }
+.bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-master-art--lower{display:none}
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-master-preview{
  position:absolute;display:block;margin:0;padding:0;left:3.05%;top:14.38%;width:93.9%;height:29.3%;
  border-radius:4.7cqw;overflow:hidden;isolation:isolate;container-type:size;min-height:0;--breath:.15;
@@ -381,13 +380,34 @@ body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]) .bb-
   width:min(100%,calc(var(--bb-master-available-height) * 709 / 1266));
   height:var(--bb-master-available-height);max-height:100%;aspect-ratio:auto;
  }
- .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-master-art{
-  object-fit:fill;
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-dock{
+  --bb-art-height:calc(100cqw * 1266 / 709);
  }
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-master-art{
+  top:0;bottom:auto;height:var(--bb-art-height);object-fit:contain;
+  clip-path:inset(0 0 56% 0);
+ }
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-master-art--lower{
+  display:block;top:auto;bottom:0;clip-path:inset(44% 0 0 0);
+ }
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-master-preview{
+  top:calc(var(--bb-art-height) * .1438);bottom:calc(var(--bb-art-height) * .5632);
+  height:auto;border:2px solid #cfa75f;
+ }
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-dock-pill[data-drawer="visual"]{top:calc(100% - var(--bb-art-height) * .4995);height:calc(var(--bb-art-height) * .0675)}
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-dock-pill[data-drawer="background"]{top:calc(100% - var(--bb-art-height) * .429);height:calc(var(--bb-art-height) * .0665)}
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-dock-pill[data-drawer="protocol"]{top:calc(100% - var(--bb-art-height) * .4995);height:calc(var(--bb-art-height) * .0675)}
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-dock-pill[data-drawer="pace"]{top:calc(100% - var(--bb-art-height) * .429);height:calc(var(--bb-art-height) * .0665)}
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-dock-pill[data-drawer="sound"]{top:calc(100% - var(--bb-art-height) * .2955);height:calc(var(--bb-art-height) * .044)}
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-dock-pill[data-drawer="words"]{top:calc(100% - var(--bb-art-height) * .2505);height:calc(var(--bb-art-height) * .044)}
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-toggle{top:calc(100% - var(--bb-art-height) * .2);height:calc(var(--bb-art-height) * .074)}
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-master-home{top:calc(var(--bb-art-height) * .007);height:calc(var(--bb-art-height) * .057)}
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-start-session{top:calc(100% - var(--bb-art-height) * .104);height:calc(var(--bb-art-height) * .084)}
 }
 
 /* Locked source masters: static, original aspect and complete image. */
 .bb-locked-master{position:relative;display:block;z-index:1;width:var(--bubble-size);height:auto;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;}
+.bb-visual[data-visual="aneira_herself"] .bb-locked-master{clip-path:circle(49% at 50% 48.6%)}
 
 /* Fixed proportional 320 × 260 field, radius 64, center (160,130).
    The single canvas paints the moving atmosphere above immutable artwork. */
