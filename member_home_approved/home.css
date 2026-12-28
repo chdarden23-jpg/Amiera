@@ -50,6 +50,15 @@ html[data-aneira-theme="amethyst"]:has(body.mat-page),html[data-aneira-theme="am
   --mah-usable:calc(var(--mah-viewport-height,100dvh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
   --mah-fit-height:var(--mah-usable);--mah-fit-ratio:auto;--mah-art-fit:fill;
  }
+ /* Charcoal v3 has a verified blank matte (12 top and 39 bottom source rows).
+    Align the visible art plane to the viewport; all text and hitboxes stay on it. */
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"]:not([data-aneira-account-view]) .mah-stage{overflow:hidden}
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"] .mah-board[data-home-theme="charcoal"]{
+  width:min(100%,calc(var(--mah-usable) * 861 / 1485));
+  height:calc(var(--mah-usable) * 1536 / 1485);
+  margin:0 auto;align-self:start;transform:translateY(calc(var(--mah-usable) * -12 / 1485));
+ }
+
  html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]) body.aneira-member-home:has(.mah-stage){
   box-sizing:border-box!important;min-height:var(--mah-viewport-height,100dvh)!important;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;

@@ -60,7 +60,11 @@ def test_focus_installer_preserves_engine_and_unrelated_pages(tmp_path):
     css=(tmp_path/'static/css/breathing_bubble.css').read_text()
     stationary=re.search(r'\.bb-heart-fixed-art\{([^}]+)\}',css)[1]
     assert all(name+":" not in stationary for name in ("filter","transform","opacity"))
-    assert "var(--bb-radial-drift)" in css
+    assert "scale(calc(1 + .36 * var(--breath,0)))" in css
+    assert "bb-heart-rim-shimmer" in css
+    assert "opacity:calc(.04 + .96 * var(--breath,0))" in css
+    assert html.count('class="bb-heart-radiant-rim"')==2
+    assert "bb-kintsugi-rim-gradient" in html and "bb-winged-rim-gradient" in html
     assert "motivation" in (tmp_path/"breathing_hub/service.py").read_text()
     for name,version in versions.items():
         assert digest(tmp_path/'static/audio/breathing-affirmations'/f'{name}.mp3').startswith(version)

@@ -151,7 +151,7 @@ def install_member_home_approved(root):
  if html.count(anchor)!=1:raise RuntimeError("Expected existing member homepage presentation")
  stage='<section class="mah-stage" aria-label="Member home" hidden>'+home_board("charcoal")+home_board("amethyst")+'<p id="mah-status" class="mah-sr" role="status"></p></section>'
  html=html.replace(anchor,stage+anchor,1)
- html=html.replace("</head>",f'<link rel="stylesheet" href="{ASSETS}home.css?v=20261228-mobile-fit"><script defer src="{ASSETS}home.js?v=20261227v3"></script></head>',1)
+ html=html.replace("</head>",f'<link rel="stylesheet" href="{ASSETS}home.css?v=20261228-mobile-fit2"><script defer src="{ASSETS}home.js?v=20261227v3"></script></head>',1)
  page.write_text(html)
 def install_member_tools(runtime):
  app,storage,membership=runtime.app,runtime.storage,runtime.membership
