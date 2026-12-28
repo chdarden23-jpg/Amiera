@@ -516,3 +516,24 @@ body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]) .bb-
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-master-home{left:78.3%;top:.7%;width:18.1%;height:5.7%;border-radius:6cqw}
 .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-start-session{left:2.2%;top:89.6%;width:95.6%;height:8.4%;border-radius:6cqw}
 .bb-shell[data-bb-master-selector="true"]:not([data-bb-view="library"]) :is(.bb-master-art,.bb-master-preview,.bb-master-home){display:none}
+
+/* Owner-authorized mobile selector viewport fit only. Keep all overlay
+   coordinates relative to the unchanged 709 x 1266 artwork. */
+@media (max-width:709px) and (orientation:portrait){
+ html:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]){
+  height:100%;min-height:0;overflow:hidden;
+ }
+ body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]){
+  --bb-master-available-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  height:100dvh;min-height:0;overflow:hidden;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+ }
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"]{
+  width:min(100%,calc(var(--bb-master-available-height) * 709 / 1266));
+  height:var(--bb-master-available-height);max-height:100%;aspect-ratio:auto;
+ }
+ .bb-shell[data-bb-master-selector="true"][data-bb-view="library"] .bb-master-art{
+  object-fit:fill;
+ }
+}
