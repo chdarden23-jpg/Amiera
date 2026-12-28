@@ -68,8 +68,7 @@ body:has(.bb-shell[data-bb-view="session"]) .bb-topbar,body:has(.bb-shell[data-b
 /* Dimensional, breathing-responsive visual surfaces. The original lotus image is unchanged. */
 .bb-visual{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;isolation:isolate;pointer-events:none}
 .bb-visual:not(.is-active){display:none}
-/* Golden Lotus: one large feathered blossom and clear white ring breathe
-   as a single visual over the independently animated night-water backdrop. */
+/* Independent scenic backdrop. */
 :root{--bb-lotus-atmosphere:radial-gradient(ellipse at 50% 46%,#7b685455 0%,#3d393b 28%,#242326 60%,#141415 100%)}
 html[data-aneira-theme="amethyst"]{--bb-lotus-atmosphere:radial-gradient(ellipse at 50% 46%,#b7758955 0%,#6b3a7540 30%,#402049 60%,#2d1133 100%)}
 .bb-visual-lotus{--lotus-width:min(84vw,calc(var(--bubble-size)*1.29),620px);background:var(--bb-lotus-atmosphere)}
@@ -83,19 +82,6 @@ body:has(.bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="golden_l
 .bb-night-water-ripples--near{animation-duration:10s;animation-delay:-5s}
 @keyframes bb-night-water-flow{0%,100%{transform:translate(-9px,0);opacity:.32}50%{transform:translate(11px,3px);opacity:.75}}
 @media(prefers-reduced-motion:reduce){.bb-night-sky-glints circle,.bb-night-water-ripples{animation:none!important}}
-.bb-ocean-atmosphere{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 52%,#a26e3c92 0%,#374f5680 24%,transparent 52%),linear-gradient(#060c14,#101e2d 45%,#213641 58%,#040a10);opacity:.95}
-.bb-ocean-waves{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 -3px 10px #ca97533b)}
-.bb-ocean-texture{position:absolute;left:-10%;right:-10%;bottom:0;height:43%;background-image:repeating-radial-gradient(ellipse 120% 36% at 50% -12%,transparent 0 9px,#d0b78328 11px 12px,transparent 14px 28px),repeating-linear-gradient(177deg,transparent 0 8px,#d3ddc612 9px,transparent 10px 16px);mix-blend-mode:screen;opacity:.8;mask-image:linear-gradient(transparent,#000 18%,#000 85%,transparent);animation:bb-wave-slide 13s ease-in-out infinite alternate}
-.bb-wave-distant{animation:bb-wave-slide 19s ease-in-out infinite alternate;transform-origin:center}
-.bb-wave-middle{animation:bb-wave-slide 14s ease-in-out infinite alternate-reverse;transform-origin:center}
-.bb-wave-front{animation:bb-wave-slide 11s ease-in-out infinite alternate;transform-origin:center}
-.bb-ocean-orb{z-index:3;background:radial-gradient(ellipse at 32% 22%,#ffd692 0%,#c5904f 15%,transparent 39%),radial-gradient(ellipse at 74% 72%,#8cbeab66 0%,transparent 46%),radial-gradient(circle at 35% 30%,#c99758,#6e5636 43%,#203a43 73%,#0a171f 96%);box-shadow:inset 0 0 24px #fbc97caa,inset -14px -20px 40px #10252cb0,0 0 30px #db9f46b0,0 0 calc(35px + var(--breath,.15)*50px) #b59050a0}
-.bb-night-nebula{position:absolute;inset:0;background:radial-gradient(ellipse at 32% 35%,#38476383 0%,transparent 44%),radial-gradient(ellipse at 66% 55%,#754d2765 0%,transparent 41%),radial-gradient(ellipse at 49% 50%,#654e393b 0%,transparent 56%),linear-gradient(145deg,#080a14,#11182b 43%,#090e1a 70%,#030609)}
-.bb-night-stars{position:absolute;inset:-15%;opacity:.68;background-image:radial-gradient(2px 2px at 20% 15%,#f6d390 50%,transparent 70%),radial-gradient(1px 1px at 77% 21%,#d9e5e4 50%,transparent 75%),radial-gradient(2px 2px at 42% 66%,#e6b569 50%,transparent 75%),radial-gradient(1px 1px at 11% 82%,#e8d9c3 50%,transparent 75%),radial-gradient(1.5px 1.5px at 61% 44%,#dcb67b 50%,transparent 80%);background-size:137px 151px,121px 103px,163px 149px,95px 107px,179px 137px;animation:bb-night-float 32s linear infinite}
-.bb-preview .bb-night-stars{background-size:43px 53px,57px 41px,61px 59px,39px 47px,73px 63px}
-.bb-night-orb{z-index:3;background:radial-gradient(ellipse at 31% 21%,#fbd48e 0%,#ba8242 15%,transparent 40%),radial-gradient(ellipse at 78% 56%,#a86e4d80 0%,transparent 49%),radial-gradient(circle at 35% 30%,#ac804c,#65543b 44%,#262d45 73%,#09101f 94%);box-shadow:inset 0 0 25px #f9c77f88,inset -14px -20px 40px #0d1427a0,0 0 30px #db9f46b0,0 0 calc(35px + var(--breath,.15)*55px) #c28a386c}
-@keyframes bb-wave-slide{from{transform:translateX(-3%) translateY(0)}to{transform:translateX(3%) translateY(1.2%)}}
-@keyframes bb-night-float{from{transform:translateY(6%)}to{transform:translateY(-6%)}}
 .bb-phase-pill{position:absolute;z-index:12;top:clamp(22px,8dvh,85px);left:50%;transform:translateX(-50%);width:90%;text-align:center;font:600 clamp(25px,7vw,44px)/1 var(--bb-serif);color:var(--bb-gold);text-shadow:0 2px 7px #080808}
 .bb-affirmation-line{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(63vw,480px);padding:0;text-align:center;font:italic 600 clamp(21px,5.8vw,38px)/1.12 var(--bb-serif);color:#fff7e5;text-shadow:0 1px 3px #080808,0 1px 7px #080808,0 0 12px #080808;overflow-wrap:break-word;pointer-events:none}
 .bb-lotus-stage[data-visual="golden_lotus"] .bb-affirmation-line{text-shadow:0 1px 2px #080808,0 0 5px #080808,0 0 12px #080808,0 0 18px #080808}
@@ -277,14 +263,11 @@ body:has(.bb-shell[data-bb-view="library"]) .bb-topbar .bb-nav-link{font-size:cl
  container-type:size;
  --bubble-size:min(60vw,calc((100cqh - 80px)*.61),520px);
  --bb-outer-diameter:var(--bubble-size);
- --bb-sphere-scale:calc(.78 + var(--breath,.15)*.36);
- --bb-current-diameter:calc(var(--bb-outer-diameter)*var(--bb-sphere-scale));
+ --bb-current-diameter:var(--bb-outer-diameter);
 }
 .bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="golden_lotus"]{
  --bb-outer-diameter:calc(min(84vw,calc(var(--bubble-size)*1.29),620px)*1.06);
 }
-.bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="aura_halo"]{--bb-outer-diameter:calc(var(--bubble-size)*1.37)}
-.bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="starlight_veil"]{--bb-outer-diameter:calc(var(--bubble-size)*1.12)}
 .bb-shell[data-bb-view="session"] .bb-lotus-stage>.bb-visual{padding:0}
 .bb-shell[data-bb-view="session"] .bb-phase-pill{
  top:50%;left:0;width:100%;height:auto;transform:translateY(calc(-100% - var(--bb-current-diameter)*.5 - 10px));
@@ -319,13 +302,7 @@ body:has(.bb-shell[data-bb-view="library"]) .bb-topbar .bb-nav-link{font-size:cl
 .bb-personal-opener{display:block;width:100%;min-height:44px;margin-top:8px;padding:7px 10px;text-align:center;font-size:18px;color:var(--bb-gold)}
 
 
-/* Both heart masters are complete, stationary original-derived transparent PNGs.
-   Equal visible rim diameter, with only their transparent canvas margins accounted
-   for. No transform, opacity, filter, ring, halo, or recolor on the artwork itself. */
-.bb-visual-heart-stationary{overflow:visible}
 
-
-@media(prefers-reduced-motion:reduce){}
 /* Exact 709 × 1266 owner artwork. Native control overlays only. */
 html:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]),body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]){background:#080604}
 body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]){display:grid;place-items:center;min-height:100dvh;padding:0}
@@ -422,3 +399,14 @@ body:has(.bb-shell[data-bb-master-selector="true"][data-bb-view="library"]) .bb-
 
 /* Locked source masters: static, original aspect and complete image. */
 .bb-locked-master{position:relative;display:block;z-index:1;width:var(--bubble-size);height:auto;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;}
+
+/* Fixed proportional 320 × 260 field, radius 64, center (160,130).
+   The single canvas paints the moving atmosphere above immutable artwork. */
+.bb-glitter-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+.bb-visual-purple-gold{background:#100A16}
+.bb-light-field{position:relative;width:min(100%,calc(100cqh * 320 / 260));aspect-ratio:320/260;display:grid;place-items:center}
+.bb-light-sphere{position:relative;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at center,#9665BD 0%,#3B164F 64%,#180E25 100%);border:2px solid #FFF0CF;box-shadow:inset 0 0 9px #FFF0CF,inset 0 0 15px #D4AA70,0 0 5px #FFF0CF,0 0 13px #D4AA70,0 0 24px #D4AA7088;box-sizing:border-box}
+.bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="purple_gold_shimmer"]{--bb-outer-diameter:40cqw;background:#100A16}
+.bb-lotus-stage[data-visual="purple_gold_shimmer"] .bb-affirmation-line{width:min(38cqw,440px);font-size:clamp(15px,4vw,26px);line-height:1.14}
+.bb-shell[data-bb-view="session"] .bb-lotus-stage[data-visual="purple_gold_shimmer"] .bb-phase-pill{top:50%;transform:translateY(calc(-100% - 20cqw - 12px))}
+.bb-preview .bb-light-field,.bb-master-preview .bb-light-field{width:min(100%,calc(100cqh * 320 / 260))}

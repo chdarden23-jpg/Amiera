@@ -54,7 +54,7 @@ def install_motivation_and_visuals(root,js):
         ('hearth_drum','Hearth & Earth','Warm, deep hand-drum pulse with subtle fingertip and rim accents.'),
         ('whale_dream','Whale Dream','Distinct sweeping whale-like calls in gentle original underwater ambience.'),
     ]])+")\n"
-    additions+="\nDECKS['motivation']=('Motivation & Strength',"+repr([(line,line,line) for line in lines])+")\nVISUAL_STYLES.clear(); VISUAL_STYLES.update({'golden_lotus':'Golden Lotus','rose_quartz_heart':'Kintsugi Heart','winged_heart':'Winged Heart','aneira_herself':'ANEIRA Herself'})\n"
+    additions+="\nDECKS['motivation']=('Motivation & Strength',"+repr([(line,line,line) for line in lines])+")\nVISUAL_STYLES.clear(); VISUAL_STYLES.update({'golden_lotus':'Golden Lotus','rose_quartz_heart':'Kintsugi Heart','winged_heart':'Winged Heart','aneira_herself':'ANEIRA Herself','purple_gold_shimmer':'Purple & Gold Shimmer'})\n"
     if service.count("\nDURATIONS=")!=1:raise RuntimeError("Breathing catalog anchor changed")
     service=service.replace("\nDURATIONS=",additions+"\nDURATIONS=",1)
     service=once(service,"return dict(protocols=protocols,visual_styles=", "return dict(personal_affirmation_scope=__import__('hashlib').sha256(('aneira-personal-affirmations:'+str(uid)).encode()).hexdigest()[:24],protocols=protocols,visual_styles=")
@@ -159,7 +159,7 @@ def install_breathing_focus(root):
     cue_js=(HERE/"breathing_transition_cue.js").read_text()
     entrance="function enter(silent=false){const p=s.phases[s.index];if(!silent){words(p.key);audio.triggerPhaseCue(p.key,p.ms/1000);}}"
     js=once(js,entrance,cue_js+"\n"+entrance.replace("audio.triggerPhaseCue(p.key,p.ms/1000);","audio.triggerPhaseCue(p.key,p.ms/1000);playTransitionCue(p.key);"))
-    js=once(js,"const VISUAL_LABELS={golden_lotus:'Golden Lotus',celestial_orb:'Radiant Celestial Orb',aura_halo:'Luminous Aura Halo',starlight_veil:'Moonlight'};","const VISUAL_LABELS={golden_lotus:'Golden Lotus',rose_quartz_heart:'Kintsugi Heart',winged_heart:'Winged Heart',aneira_herself:'ANEIRA Herself'};")
+    js=once(js,"const VISUAL_LABELS={golden_lotus:'Golden Lotus',celestial_orb:'Radiant Celestial Orb',aura_halo:'Luminous Aura Halo',starlight_veil:'Moonlight'};","const VISUAL_LABELS={golden_lotus:'Golden Lotus',rose_quartz_heart:'Kintsugi Heart',winged_heart:'Winged Heart',aneira_herself:'ANEIRA Herself',purple_gold_shimmer:'Purple & Gold Shimmer'};")
     js=once(js,"$('bbPillSound').textContent=sound.name;","$('bbPillSound').textContent=AMBIENT_IDS.has(s.prefs.soundscape_id)?sound.name:'No ambient sound';")
     start=js.index("function drawSounds(){");end=js.index("function drawPace(){",start)
     js=js[:start]+(HERE/"breathing_recorded_ambience.js").read_text()+"\n"+(HERE/"breathing_sound_preview.js").read_text()+"\n"+js[end:]
@@ -196,6 +196,10 @@ function save(){
     selector_js=(HERE/"breathing_selector_master.js").read_text()
     selector_init="resize();label();summary();buildVisualLibrary();setVisual(s.prefs.visual_style_id);setLotus(.15);syncSoundChoice();requestAnimationFrame(tick);"
     js=once(js,selector_init,selector_js+"\n"+selector_init+"installBreathingSelectorMaster();")
+    light_js=(HERE/"breathing_light_engine.js").read_text()
+    js=once(js,"function resize(){}\nfunction glitter(dt){}",light_js+"\nfunction resize(){resizeLight();}\nfunction glitter(dt){}")
+    js=once(js,"  stage.style.setProperty('--breath-light',(.72+s.expand*.28).toFixed(4));\n stage.style.setProperty('--breath-scale',(.86+s.expand*.19).toFixed(4));\n stage.style.setProperty('--breath-glow',(.42+s.expand*.58).toFixed(3));","  paintBreathingLight(s.expand);")
+    js=once(js,"$('bbVisualName').textContent=VISUAL_LABELS[id];updateLibrarySelection();","$('bbVisualName').textContent=VISUAL_LABELS[id];updateLibrarySelection();resizeLight();")
     css=(HERE/"breathing_focus.css").read_text()
     token=sha256((js+css).encode()).hexdigest()[:12]
     html=re.sub(r'/static/css/breathing_bubble.css\?v=[a-f0-9]+','/static/css/breathing_bubble.css?v='+token,html,count=1)
