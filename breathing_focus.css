@@ -441,8 +441,8 @@ body:has(.bb-shell[data-bb-view="library"]) .bb-topbar .bb-nav-link{font-size:cl
  transform:translateY(calc(-100% - var(--bb-heart-safe-half) - 7px));transition:none;
 }
 .bb-shell[data-bb-view="session"] .bb-lotus-stage:is([data-visual="rose_quartz_heart"],[data-visual="winged_heart"]) .bb-affirmation-line{
- top:calc(50% + var(--bb-heart-safe-half) + 12px);left:50%;transform:translateX(-50%);
- width:min(88vw,520px);max-height:max(36px,calc(50% - var(--bb-heart-safe-half) - 17px));overflow:auto;
+ top:calc(50% + var(--bb-heart-fixed-size)*.575 + 7px);left:50%;transform:translateX(-50%);
+ width:min(88vw,520px);max-height:max(36px,calc(50% - var(--bb-heart-fixed-size)*.575 - 12px));overflow:auto;
  font-size:clamp(15px,4.8vw,26px);line-height:1.18;pointer-events:auto;
 }
 .bb-shell[data-bb-view="session"] .bb-lotus-stage:is([data-visual="rose_quartz_heart"],[data-visual="winged_heart"]) #bbGlitterCanvas{visibility:hidden}
