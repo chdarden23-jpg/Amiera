@@ -7,11 +7,18 @@ const lightParticles=Array.from({length:100},(_,i)=>{
   size:.55+noise(i+201)*1.35, brightness:.62+noise(i+301)*.38,
   travel:12+noise(i+401)*13,color:i%3===0?'#D4AA70':'#FFF0CF'};
 });
-const lightRims={golden_lotus:.493,rose_quartz_heart:.466,winged_heart:.402,aneira_herself:.49};
+// Actual visible circular perimeter of each exact transparent master, relative
+// to the fixed image rectangle. Artwork itself is never scaled during a breath.
+const artworkRims={
+ golden_lotus:{x:.5,y:.5,r:.492,inner:.28},
+ rose_quartz_heart:{x:.487,y:.481,r:.468},
+ winged_heart:{x:.495,y:.494,r:.404},
+ aneira_herself:{x:.5,y:.486,r:.49}
+};
 const lightReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
 let lightLayout=null;
 function resizeLight(){
- const canvas=lightCanvas, box=stage.getBoundingClientRect();
+ const canvas=lightCanvas,box=stage.getBoundingClientRect();
  if(!box.width||!box.height)return;
  const visual=stage.dataset.visual,scene=stage.querySelector('.bb-visual.is-active');
  const center=scene?.querySelector('.bb-light-sphere,.bb-locked-master');
@@ -21,27 +28,65 @@ function resizeLight(){
  if(canvas.width!==Math.round(box.width*dpr)||canvas.height!==Math.round(box.height*dpr)){
   canvas.width=Math.round(box.width*dpr);canvas.height=Math.round(box.height*dpr);
  }
- const reference=visual==='purple_gold_shimmer',radius=reference?art.width/2:art.width*lightRims[visual];
- const cx=art.left-box.left+art.width/2,cy=art.top-box.top+art.height/2;
- // In the 320×260 reference the central radius is 64. For locked artwork,
- // preserve its size and adapt only the independent atmosphere to the space.
+ const reference=visual==='purple_gold_shimmer',rim=artworkRims[visual];
+ if(!reference&&!rim)return;
+ const radius=reference?art.width/2:art.width*rim.r;
+ const cx=art.left-box.left+art.width*(reference?.5:rim.x);
+ const cy=art.top-box.top+art.height*(reference?.5:rim.y);
  const scale=radius/64,room=Math.min(cx,box.width-cx,cy,box.height-cy)-3;
- lightLayout={visual,reference,cx,cy,radius,scale,dpr,room,w:box.width,h:box.height};
+ // Reserve space for the entire maximum aura AND the countdown. The label
+ // sits above that maximum envelope for every phase, so no jumping/overlap.
+ const labelHeight=Math.max(38,$('bbPhasePill').offsetHeight||0);
+ const free=Math.min(cx,box.width-cx,cy-labelHeight-18,box.height-cy)-4;
+ const maxAura=reference?radius:Math.max(radius+1,Math.min(free,radius+Math.max(26,radius*.50)));
+ if(!reference)stage.style.setProperty('--bb-aura-clearance',(box.height/2-cy+maxAura+14)+'px');
+ else stage.style.removeProperty('--bb-aura-clearance');
+ lightLayout={visual,reference,cx,cy,radius,scale,dpr,room,w:box.width,h:box.height,maxAura,inner:rim?.inner*art.width};
  paintBreathingLight(s.expand);
+}
+function paintArtworkAura(c,l,b){
+ const {cx,cy,radius,maxAura,visual,inner}=l;
+ const lotus=visual==='golden_lotus';
+ // The winged, kintsugi, and figure fields originate at the stationary rim.
+ // Lotus begins at its existing INNER gold illumination, then passes its
+ // outer layer. All paths use the existing cosine-eased phase signal.
+ const start=lotus?inner:radius*.985;
+ const rest=lotus?inner+(radius-inner)*.20:Math.min(maxAura,radius+Math.max(6,radius*.07));
+ const end=rest+(maxAura-rest)*b;
+ if(end<=start)return;
+ const g=c.createRadialGradient(cx,cy,start,cx,cy,end);
+ const white=visual==='winged_heart',gold=visual==='rose_quartz_heart';
+ const tint=(rgb,a)=>'rgba('+rgb+','+a+')';
+ const rimColor=white?'255,252,247':gold?'255,210,135':lotus?'173,94,232':'255,208,130';
+ const outerColor=white?'255,252,247':gold?'255,187,83':lotus?'155,72,221':'175,99,235';
+ // A continuous soft FILLED glow, no strokes, dots, flares, or additive
+ // blending. Interior alpha is zero for the three rim-originating effects.
+ // Lotus gets a gentle purple interior layer, never a white flash.
+ const peak=lotus?.15+.14*b:.19+.25*b;
+ g.addColorStop(0,tint(rimColor,0));
+ g.addColorStop(.15,tint(rimColor,peak*.72));
+ g.addColorStop(.32,tint(rimColor,peak));
+ g.addColorStop(.58,tint(outerColor,peak*.74));
+ g.addColorStop(.82,tint(outerColor,peak*.25));
+ g.addColorStop(1,tint(outerColor,0));
+ c.fillStyle=g;
+ c.fillRect(cx-end,cy-end,end*2,end*2);
 }
 function paintBreathingLight(signal){
  const l=lightLayout,c=lightContext;if(!l||!c)return;
  const b=lightReduced.matches?0:Math.max(0,Math.min(1,signal));
  c.setTransform(l.dpr,0,0,l.dpr,0,0);c.clearRect(0,0,l.w,l.h);
- const {cx,cy,radius,scale,reference,room,visual}=l;
  if(root.dataset.bbView==='library')return;
+ if(!l.reference){paintArtworkAura(c,l,b);return;}
+ // Prior separately approved fifth Purple & Gold Shimmer visual only.
+ const {cx,cy,radius,scale,reference,room,visual}=l;
  // Map radial distances without ever moving the artwork. The reference uses
  // exact radius 88→124; locked art has a viewport-bounded outward envelope.
- const radial=r=>reference?r*scale:radius+(r-64)*Math.min(scale,Math.max(0,(room-radius)/66));
+ const radial=r=>r*scale;
  const aura=radial(88+36*b);
  if(aura<=radius)return;
- const purple=visual==='purple_gold_shimmer'||visual==='aneira_herself';
- const white=visual==='winged_heart';
+ const purple=true;
+ const white=false;
  const warm=white?'255,248,229':'255,218,153';
  // Atmosphere is light, never a solid or hollow expanding disk. Keep the
  // sharply defined gold perimeter and individual luminous particles distinct.
@@ -69,36 +114,7 @@ function paintBreathingLight(signal){
   c.beginPath();c.arc(x,y,p.size*Math.min(scale,2),0,Math.PI*2);c.fill();
  }
  c.globalAlpha=1;c.shadowBlur=0;
- // Derive a separate transparent illumination mask from the exact original
- // heart's gold-colored pixels. The original JPEG remains untouched.
- if(visual==='rose_quartz_heart'){
-  const img=stage.querySelector('.bb-visual.is-active .bb-locked-master');
-  const art=img.getBoundingClientRect(),mask=kintsugiLightMask(img);
-  if(mask){
-   c.globalAlpha=.04+.86*b;
-   c.drawImage(mask,art.left-stage.getBoundingClientRect().left,art.top-stage.getBoundingClientRect().top,art.width,art.height);
-   c.globalAlpha=1;
-  }
  }
-}
-let veinMask=null;
-function kintsugiLightMask(img){
- if(veinMask)return veinMask;
- if(!img.complete||!img.naturalWidth)return null;
- const mask=document.createElement('canvas');mask.width=mask.height=600;
- const ctx=mask.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,600,600);
- const data=ctx.getImageData(0,0,600,600),px=data.data;
- ctx.clearRect(0,0,600,600);
- // Limit the overlay to the heart silhouette, not the outer frame or flowers.
- const inside=(x,y)=>ctx.isPointInPath(heart,x,y);
- const heart=new Path2D('M300 177 C220 80 93 103 92 230 C92 325 190 390 300 459 C410 390 508 325 508 230 C507 103 380 80 300 177 Z');
- for(let y=0;y<600;y++)for(let x=0;x<600;x++){
-  const i=4*(y*600+x),r=px[i],g=px[i+1],b=px[i+2],gold= g-b>22&&r>=g&&g/r>.55&&g/r<.96&&r>110;
-  if(gold&&inside(x,y)){px[i]=255;px[i+1]=232;px[i+2]=180;px[i+3]=Math.min(255,90+2*(g-b));}
-  else px[i+3]=0;
- }
- ctx.putImageData(data,0,0);veinMask=mask;return mask;
-}
 const lightObserver=new ResizeObserver(resizeLight);
 lightObserver.observe(stage);
 stage.querySelectorAll('.bb-locked-master').forEach(img=>{if(!img.complete)img.addEventListener('load',resizeLight,{once:true});});

@@ -94,8 +94,8 @@ def install_breathing_focus(root):
             if sha256(raw).hexdigest()!=expected_hash:
                 raise RuntimeError("Breathing artwork hash mismatch: "+name)
             (root/"static"/name).write_bytes(raw)
-    # Owner locked these exact four original JPEG masters. No image processing.
-    locked_masters = {'locked_golden_lotus.jpg': '78d725d71e0e17253a296e27a61ece08ff57bcad99c968f1280296444c2a3456', 'locked_rose_quartz_heart.jpg': '31f792119edec387b7294d42769e5d4cca35835d4ece6dd1a21952523599e7bb', 'locked_winged_heart.jpg': '6ad9e4753b64a4325e40414d05a83dd0dbafb8922988401fcc087cbe4de4ca2a', 'locked_aneira_herself.jpg': 'a78285b826eb2b2fb2da816bf6ed9dca1b52a88abc4a96aaaa59a13038ccf0a4'}
+    # Original transparent PNGs; figure exterior alpha only. Preserve all artwork RGB and source PNG bytes.
+    locked_masters = {'ANEIRA_true_circle_breathing_bubble.png': '7197330b3a758e2ac72f1f1dab57f822c131b5e673d02449f4c6b01947ae1701', 'rose-quartz-breathing-bubble.png': 'e8bb1605cd3c20f0dc8d9cf5a5d5732dc4ce55d7ef8790ebc7121dfc4db80092', 'winged-heart-breathing-bubble.png': 'c767bd743adab5e0aabcf4986d969b47fef85e8662e52f9a636fedc344d192c6', 'ANEIRA-meditating-figure.png': 'b8cd4c498dd462bcebfb6510a1332d2ad1aea4d4aeb9a337780c1d7573e03907'}
     with zipfile.ZipFile(HERE/"breathing_locked_masters.zip") as artwork:
         if set(artwork.namelist())!=set(locked_masters)|{"manifest.json"} or json.loads(artwork.read("manifest.json"))!=locked_masters:
             raise RuntimeError("Locked breathing master asset manifest mismatch")
@@ -110,7 +110,7 @@ def install_breathing_focus(root):
         if count!=1:raise RuntimeError("Retired visual slot missing: "+removed)
     lotus_open='<div class="bb-visual bb-visual-lotus is-active" data-visual="golden_lotus" aria-hidden="true">'
     scenic=(HERE/"breathing_lotus_scenery.html").read_text().strip()
-    html=once(html,lotus_open,lotus_open+scenic+'<img class="bb-locked-master" src="/static/locked_golden_lotus.jpg?v=78d725d71e0e" alt="" draggable="false">')
+    html=once(html,lotus_open,lotus_open+scenic+'<img class="bb-locked-master" src="/static/ANEIRA_true_circle_breathing_bubble.png?v=7197330b3a75" alt="" draggable="false">')
     html=once(html,lotus_open,'<div class="bb-chosen-backdrop" id="bbChosenBackdrop" hidden aria-hidden="true"></div>'+lotus_open)
     phrase='<div class="bb-affirmation-line" id="bbAffirmationLine">Choose your rhythm. Follow the luminous circle.</div>'
     phase='<div class="bb-phase-pill" id="bbPhasePill" role="status" aria-live="off">Your breathing session is ready</div>'
