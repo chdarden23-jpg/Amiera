@@ -35,11 +35,13 @@ function drawVisual(){
  const body=initDrawer('Choose Your Breathing Ball');
  const list=node('div','bb-visual-library bb-picker-gallery');list.id='bbVisualLibrary';list.setAttribute('role','group');list.setAttribute('aria-label','Breathing balls');
  body.append(node('p','bb-picker-hint','Scroll to browse all '+Object.keys(VISUAL_LABELS).length+' breathing balls.'),list);
+ const illustrated=node('div','bb-picker-column'),plain=node('div','bb-picker-column');list.append(illustrated,plain);
+ const illustratedIds=new Set(['golden_lotus','rose_quartz_heart','winged_heart','aneira_herself']);
  for(const [id,title] of Object.entries(VISUAL_LABELS)){
    const scene=stage.querySelector('.bb-visual[data-visual="'+id+'"]');
    const button=node('button','bb-library-card');button.type='button';button.dataset.choice=id;
    const preview=node('div','bb-preview');preview.setAttribute('aria-hidden','true');
-   const duplicate=scene.cloneNode(true);duplicate.hidden=false;duplicate.removeAttribute('data-visual');duplicate.classList.add('is-active');
+   const duplicate=scene.cloneNode(true);duplicate.hidden=false;duplicate.removeAttribute('data-visual');duplicate.classList.add('is-active');duplicate.querySelector('.bb-lotus-night-backdrop')?.remove();
    for(const element of duplicate.querySelectorAll('[id]')){
      const original=element.id,replacement=original+'-preview';element.id=replacement;
      for(const shape of duplicate.querySelectorAll('[fill],[stroke]'))for(const attr of ['fill','stroke']){
@@ -48,7 +50,8 @@ function drawVisual(){
    }
    preview.append(duplicate);button.append(preview,node('span','bb-library-name',title));
    button.addEventListener('click',()=>{setVisual(id);save();closeDrawer();});
-   list.append(button);
+   button.setAttribute('aria-pressed',String(id===s.prefs.visual_style_id));
+   (illustratedIds.has(id)?illustrated:plain).append(button);
  }
  updateLibrarySelection();
 }

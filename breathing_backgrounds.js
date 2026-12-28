@@ -103,13 +103,14 @@ function drawBackground(){
  const body=initDrawer('Choose Your Background');
  const list=node('div','bb-visual-library bb-picker-gallery bb-background-library');list.id='bbBackgroundLibrary';list.setAttribute('role','group');list.setAttribute('aria-label','Independent backgrounds');
  body.append(node('p','bb-picker-hint','Scroll to browse all '+Object.keys(BACKGROUND_OPTIONS).length+' backgrounds.'),list);
+ const illustrated=node('div','bb-picker-column'),other=node('div','bb-picker-column');list.append(illustrated,other);
  for(const [id,config] of Object.entries(BACKGROUND_OPTIONS)){
   const btn=node('button','bb-library-card bb-background-card');btn.type='button';btn.dataset.backdrop=id;
   const preview=node('div','bb-preview bb-background-preview');preview.setAttribute('aria-hidden','true');
   if(id==='original')preview.classList.add('bb-original-background-preview');
   else preview.append(makeBackgroundScene(id,false));
   btn.append(preview,node('span','bb-library-name',config.name));
-  btn.addEventListener('click',()=>{chooseBackground(id);closeDrawer();});list.append(btn);
+  btn.addEventListener('click',()=>{chooseBackground(id);closeDrawer();});(id==='original'?other:illustrated).append(btn);
  }
  chooseBackground(selectedBackground,false);
 }

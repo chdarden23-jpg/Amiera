@@ -30,23 +30,32 @@ def literal(source_text, identifier):
 
 def inspection(ref):
     main = source(ref,'main.py')
-    assets = source(ref,'aneira_assets.py')
     core = literal(main,'_CORE')
-    # Modern production main.py loads the *unchanged* first packed segment
-    # from aneira_embedded_bundle.py. Resolve that literal without executing
-    # application code; legacy origin/main keeps the inline literal.
-    try:
-        first = literal(main, 'PAYLOAD_PART_ONE')
-    except ValueError:
-        if 'PAYLOAD_PART_ONE = _load_embedded_payload()' not in main:
-            raise
-        bundle = source(ref, 'aneira_embedded_bundle.py')
-        first = literal(bundle, 'PAYLOAD_PART_ONE')
-    chunks = (first, literal(assets,'PAYLOAD_PART_TWO'))
-    zipbytes = io.BytesIO()
-    for chunk in chunks:
-        for offset in range(0,len(chunk),65535):
-            zipbytes.write(base64.b85decode(chunk[offset:offset+65535]))
+    if 'from aneira_runtime_archive import write_runtime_archive' in main:
+        manifest=literal(source(ref,'aneira_runtime_archive.py'),'PARTS')
+        zipbytes=io.BytesIO()
+        for name,size,digest in manifest:
+            blob=subprocess.check_output(['git','show',f'{ref}:runtime_payload/{name}'])
+            if len(blob)!=size or hashlib.sha256(blob).hexdigest()!=digest:
+                raise RuntimeError("Runtime part integrity mismatch: "+name)
+            zipbytes.write(blob)
+    else:
+        assets = source(ref,'aneira_assets.py')
+        # Modern production main.py loads the *unchanged* first packed segment
+        # from aneira_embedded_bundle.py. Resolve that literal without executing
+        # application code; legacy origin/main keeps the inline literal.
+        try:
+            first = literal(main, 'PAYLOAD_PART_ONE')
+        except ValueError:
+            if 'PAYLOAD_PART_ONE = _load_embedded_payload()' not in main:
+                raise
+            bundle = source(ref, 'aneira_embedded_bundle.py')
+            first = literal(bundle, 'PAYLOAD_PART_ONE')
+        chunks = (first, literal(assets,'PAYLOAD_PART_TWO'))
+        zipbytes = io.BytesIO()
+        for chunk in chunks:
+            for offset in range(0,len(chunk),65535):
+                zipbytes.write(base64.b85decode(chunk[offset:offset+65535]))
     zipbytes.seek(0)
     files = {}
     with zipfile.ZipFile(zipbytes) as z:
@@ -73,7 +82,8 @@ def main():
         print(f' {label} {name}')
     if len(changed)>1000:
         print(f' ... {len(changed)-1000} paths omitted')
-    if removed:
+    approved_visual_removals={"static/aneira_lotus_cinematic.webp","static/aneira_lotus_cinematic_blended.png","static/aneira_lotus_public.webp"}
+    if set(removed)-approved_visual_removals:
         print('ERROR: Unreviewed packaged file removals')
         raise SystemExit(1)
 

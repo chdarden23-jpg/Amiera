@@ -21,18 +21,11 @@ def test_focus_installer_preserves_engine_and_unrelated_pages(tmp_path):
     assert changed-{'breathing_hub/breathing_bubble.html','static/css/breathing_bubble.css',
                     'static/js/breathing_bubble_controller.js','breathing_hub/service.py'} <= {
                     k for k in before if k.startswith('static/audio/breathing-affirmations/') and k.endswith('.mp3')}
-    assert after.keys()-before.keys()=={f"static/audio/breathing-affirmations/motivation-{i}.mp3" for i in range(1,9)}|{"static/breathing_lotus_night_background.jpg","static/breathing_selection_home_approved.jpg"}|{'static/breathing_ringed_lotus.jpg', 'static/breathing_kintsugi_transparent.png', 'static/breathing_winged_transparent.png', 'static/breathing_cave_waterfall.jpg', 'static/breathing_solar_orb.jpg', 'static/breathing_solar_sanctuary.jpg', 'static/breathing_blossom_canal.jpg', 'static/breathing_sunlit_waterfall.jpg', 'static/breathing_forest_stream.jpg', 'static/breathing_firefly_forest.jpg', 'static/breathing_aneira_herself.jpg', 'static/breathing_starry_cherry.jpg', 'static/breathing_firefly_forest_waterfalls.jpg'}
-    assert after["static/breathing_selection_home_approved.jpg"]=="25fa1c42698df4fd0c766f02432a6f3fb0ba7ec0d02ed60ffe45ed3f06aaf42f"
-    assert after["static/breathing_lotus_night_background.jpg"]=="3caef440a7aa3b9fcaa745bd72846067a38810a04b83d8e799fb70393c1c3b85"
-    for name,expected in {'breathing_aneira_herself.jpg': 'a78285b826eb2b2fb2da816bf6ed9dca1b52a88abc4a96aaaa59a13038ccf0a4', 'breathing_blossom_canal.jpg': '3c849b6d411c2235193c24b37c13fe4862698278290e726649b386689113aa90', 'breathing_cave_waterfall.jpg': '86ae56e0a8f749fbb1535c42d8b57270725d666da4326dd35c98c933bab70ab4', 'breathing_firefly_forest.jpg': '1d711da7bf4b8da2214ee305861961bc6aa3a2fd4209809c048dc3f33a3e9670', 'breathing_firefly_forest_waterfalls.jpg': '6e10eaf68693a48c8eac99028be03b9a7118e73d71a5becdc54c8f4a6d456832', 'breathing_forest_stream.jpg': 'edd9c9333940ea4fb9bfece711868ca6d361f1ecac2b914e9e5e9ac8d3b5c512', 'breathing_kintsugi_transparent.png': '72b7328d48a9e738ff2cbbd192b2e68e5f722f04474035621966aa2251e6ff7f', 'breathing_ringed_lotus.jpg': '998cf67268dad03c884323872bb51404ece7f5f55b9b7b9b0780aea34fd7217f', 'breathing_solar_orb.jpg': 'b01f975a3c12ea29345cca6819b38911d9353478479a8d6c926878d7fa19cd23', 'breathing_solar_sanctuary.jpg': '4ef27f02e0a1c8048d403074c46a20b2d9cdfc7e55fc8ece4b25d232e760e578', 'breathing_starry_cherry.jpg': 'e83f146ed11970bcd87c12e1051f346e6856b1c3fa078c3c60c5c8f76cd6cbe7', 'breathing_sunlit_waterfall.jpg': 'b7099d67732ce210f9dccf4506acb8c87f11bc1a0845d5a1acac4cb184feb4a4', 'breathing_winged_transparent.png': '3e3282a9390a9977bd56205cba8fe1cb65129017f248d55812f7fcdd27b32c5b'}.items():
+    expected_assets = {'locked_aneira_herself.jpg': 'a78285b826eb2b2fb2da816bf6ed9dca1b52a88abc4a96aaaa59a13038ccf0a4', 'locked_golden_lotus.jpg': '78d725d71e0e17253a296e27a61ece08ff57bcad99c968f1280296444c2a3456', 'locked_rose_quartz_heart.jpg': '31f792119edec387b7294d42769e5d4cca35835d4ece6dd1a21952523599e7bb', 'locked_winged_heart.jpg': '6ad9e4753b64a4325e40414d05a83dd0dbafb8922988401fcc087cbe4de4ca2a', 'breathing_blossom_canal.jpg': '3c849b6d411c2235193c24b37c13fe4862698278290e726649b386689113aa90', 'breathing_cave_waterfall.jpg': '86ae56e0a8f749fbb1535c42d8b57270725d666da4326dd35c98c933bab70ab4', 'breathing_firefly_forest.jpg': '1d711da7bf4b8da2214ee305861961bc6aa3a2fd4209809c048dc3f33a3e9670', 'breathing_firefly_forest_waterfalls.jpg': '6e10eaf68693a48c8eac99028be03b9a7118e73d71a5becdc54c8f4a6d456832', 'breathing_forest_stream.jpg': 'edd9c9333940ea4fb9bfece711868ca6d361f1ecac2b914e9e5e9ac8d3b5c512', 'breathing_solar_sanctuary.jpg': '4ef27f02e0a1c8048d403074c46a20b2d9cdfc7e55fc8ece4b25d232e760e578', 'breathing_starry_cherry.jpg': 'e83f146ed11970bcd87c12e1051f346e6856b1c3fa078c3c60c5c8f76cd6cbe7', 'breathing_sunlit_waterfall.jpg': 'b7099d67732ce210f9dccf4506acb8c87f11bc1a0845d5a1acac4cb184feb4a4', 'breathing_selection_frame.png': 'f7be0f9bbde49ffd33f27d265e626c4b63733ecc6f3bb22b7d1afc1a1b20bd3a', 'breathing_lotus_night_background.jpg': '3caef440a7aa3b9fcaa745bd72846067a38810a04b83d8e799fb70393c1c3b85'}
+    assert after.keys()-before.keys()=={f"static/audio/breathing-affirmations/motivation-{i}.mp3" for i in range(1,9)}|{"static/"+name for name in expected_assets}
+    for name,expected in expected_assets.items():
         assert after["static/"+name]==expected
-    assert all('static/'+name not in after for name in ('breathing_kintsugi_mask.png','breathing_winged_mask.png','breathing_rose_quartz_heart.jpg','breathing_winged_heart.jpg'))
-    from PIL import Image
-    for name in ('breathing_kintsugi_transparent.png','breathing_winged_transparent.png'):
-        with Image.open(tmp_path/'static'/name) as image:
-            assert image.mode=='RGBA' and image.size==(1536,1536)
-            assert image.getchannel('A').getextrema()==(0,255)
-            assert image.getpixel((0,0))[3]==0
+    assert all("static/"+name not in after for name in ("breathing_kintsugi_transparent.png","breathing_winged_transparent.png","breathing_ringed_lotus.jpg","breathing_solar_orb.jpg","breathing_aneira_herself.jpg"))
     assert before.keys()<=after.keys()
     assert before['static/js/breathing_audio_engine.js']==after['static/js/breathing_audio_engine.js']
     assert before['static/golden_lotus.js']==after['static/golden_lotus.js']
@@ -50,21 +43,14 @@ def test_focus_installer_preserves_engine_and_unrelated_pages(tmp_path):
     assert "playTransitionCue(p.key)" in js
     assert "s.prefs.phase_cues_enabled=false;" not in js
     assert "freq=783.99" in js and "dur=.95,volume=.014" in js
-    assert "ocean_waves:" in js and "night_sky:" in js and "winged_heart:" in js
+    assert "winged_heart:" in js and "aneira_herself:" in js
     assert "firefly_forest_waterfalls:" in js and 'data-visual="winged_heart"' in html
-    assert all(name in html for name in ("breathing_kintsugi_transparent.png","breathing_winged_transparent.png"))
-    assert "bb-kintsugi-seam-light" in html and "bb-new-kintsugi-seams" in html
-    assert html.count('class="bb-heart-fixed-art"')==2
-    assert html.count('class="bb-heart-orbit-particles"')==2
-    assert "bb-owner-sphere" not in html
+    assert html.count('class="bb-locked-master"')==4
+    assert all(name in html for name in ("locked_golden_lotus.jpg","locked_rose_quartz_heart.jpg","locked_winged_heart.jpg","locked_aneira_herself.jpg"))
+    assert "bb-heart-radiant-rim" not in html and "bb-heart-fixed-art" not in html
     css=(tmp_path/'static/css/breathing_bubble.css').read_text()
-    stationary=re.search(r'\.bb-heart-fixed-art\{([^}]+)\}',css)[1]
-    assert all(name+":" not in stationary for name in ("filter","transform","opacity"))
-    assert "scale(calc(1 + .36 * var(--breath,0)))" in css
-    assert "bb-heart-rim-shimmer" in css
-    assert "opacity:calc(.04 + .96 * var(--breath,0))" in css
-    assert html.count('class="bb-heart-radiant-rim"')==2
-    assert "bb-kintsugi-rim-gradient" in html and "bb-winged-rim-gradient" in html
+    stationary=re.search(r'\.bb-locked-master\{([^{}]+)\}',css)[1]
+    assert all(name+":" not in stationary for name in ("filter","transform","opacity","clip-path"))
     assert "motivation" in (tmp_path/"breathing_hub/service.py").read_text()
     for name,version in versions.items():
         assert digest(tmp_path/'static/audio/breathing-affirmations'/f'{name}.mp3').startswith(version)

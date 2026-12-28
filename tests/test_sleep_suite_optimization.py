@@ -27,11 +27,8 @@ def payload(path, name):
 def extracted(tmp_path_factory):
     root = tmp_path_factory.mktemp('sleep-bundle')
     with (root / 'payload.zip').open('wb') as handle:
-        for path, name in [(REPO/'aneira_embedded_bundle.py','PAYLOAD_PART_ONE'),
-                           (REPO/'aneira_assets.py','PAYLOAD_PART_TWO')]:
-            segment = payload(path, name)
-            for i in range(0, len(segment), 65535):
-                handle.write(base64.b85decode(segment[i:i+65535]))
+        from aneira_runtime_archive import write_runtime_archive
+        write_runtime_archive(handle)
     with zipfile.ZipFile(root/'payload.zip') as z:
         assert z.testzip() is None
         z.extractall(root)

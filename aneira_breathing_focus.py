@@ -54,7 +54,7 @@ def install_motivation_and_visuals(root,js):
         ('hearth_drum','Hearth & Earth','Warm, deep hand-drum pulse with subtle fingertip and rim accents.'),
         ('whale_dream','Whale Dream','Distinct sweeping whale-like calls in gentle original underwater ambience.'),
     ]])+")\n"
-    additions+="\nDECKS['motivation']=('Motivation & Strength',"+repr([(line,line,line) for line in lines])+")\nVISUAL_STYLES.update({'ocean_waves':'Ocean Waves','night_sky':'Night Sky','rose_quartz_heart':'Kintsugi Heart','winged_heart':'Winged Heart','ringed_lotus':'Golden Lotus Ring','aneira_herself':'ANEIRA Herself','solar_orb':'Solar Orb'})\n"
+    additions+="\nDECKS['motivation']=('Motivation & Strength',"+repr([(line,line,line) for line in lines])+")\nVISUAL_STYLES.clear(); VISUAL_STYLES.update({'golden_lotus':'Golden Lotus','rose_quartz_heart':'Kintsugi Heart','winged_heart':'Winged Heart','aneira_herself':'ANEIRA Herself'})\n"
     if service.count("\nDURATIONS=")!=1:raise RuntimeError("Breathing catalog anchor changed")
     service=service.replace("\nDURATIONS=",additions+"\nDURATIONS=",1)
     service=once(service,"return dict(protocols=protocols,visual_styles=", "return dict(personal_affirmation_scope=__import__('hashlib').sha256(('aneira-personal-affirmations:'+str(uid)).encode()).hexdigest()[:24],protocols=protocols,visual_styles=")
@@ -83,8 +83,8 @@ def install_breathing_focus(root):
         raise RuntimeError("Golden Lotus background source hash mismatch")
     (root/"static/breathing_lotus_night_background.jpg").write_bytes(night_background)
     # Authorized source artwork assets are stored as a single exact-byte archive.
-    expected_visuals = {'breathing_aneira_herself.jpg': 'a78285b826eb2b2fb2da816bf6ed9dca1b52a88abc4a96aaaa59a13038ccf0a4', 'breathing_blossom_canal.jpg': '3c849b6d411c2235193c24b37c13fe4862698278290e726649b386689113aa90', 'breathing_cave_waterfall.jpg': '86ae56e0a8f749fbb1535c42d8b57270725d666da4326dd35c98c933bab70ab4', 'breathing_firefly_forest.jpg': '1d711da7bf4b8da2214ee305861961bc6aa3a2fd4209809c048dc3f33a3e9670', 'breathing_firefly_forest_waterfalls.jpg': '6e10eaf68693a48c8eac99028be03b9a7118e73d71a5becdc54c8f4a6d456832', 'breathing_forest_stream.jpg': 'edd9c9333940ea4fb9bfece711868ca6d361f1ecac2b914e9e5e9ac8d3b5c512', 'breathing_kintsugi_transparent.png': '72b7328d48a9e738ff2cbbd192b2e68e5f722f04474035621966aa2251e6ff7f', 'breathing_ringed_lotus.jpg': '998cf67268dad03c884323872bb51404ece7f5f55b9b7b9b0780aea34fd7217f', 'breathing_solar_orb.jpg': 'b01f975a3c12ea29345cca6819b38911d9353478479a8d6c926878d7fa19cd23', 'breathing_solar_sanctuary.jpg': '4ef27f02e0a1c8048d403074c46a20b2d9cdfc7e55fc8ece4b25d232e760e578', 'breathing_starry_cherry.jpg': 'e83f146ed11970bcd87c12e1051f346e6856b1c3fa078c3c60c5c8f76cd6cbe7', 'breathing_sunlit_waterfall.jpg': 'b7099d67732ce210f9dccf4506acb8c87f11bc1a0845d5a1acac4cb184feb4a4', 'breathing_winged_transparent.png': '3e3282a9390a9977bd56205cba8fe1cb65129017f248d55812f7fcdd27b32c5b'}
-    with zipfile.ZipFile(HERE/"breathing_visual_artwork.zip") as artwork:
+    expected_visuals = {'breathing_blossom_canal.jpg': '3c849b6d411c2235193c24b37c13fe4862698278290e726649b386689113aa90', 'breathing_cave_waterfall.jpg': '86ae56e0a8f749fbb1535c42d8b57270725d666da4326dd35c98c933bab70ab4', 'breathing_firefly_forest.jpg': '1d711da7bf4b8da2214ee305861961bc6aa3a2fd4209809c048dc3f33a3e9670', 'breathing_firefly_forest_waterfalls.jpg': '6e10eaf68693a48c8eac99028be03b9a7118e73d71a5becdc54c8f4a6d456832', 'breathing_forest_stream.jpg': 'edd9c9333940ea4fb9bfece711868ca6d361f1ecac2b914e9e5e9ac8d3b5c512', 'breathing_solar_sanctuary.jpg': '4ef27f02e0a1c8048d403074c46a20b2d9cdfc7e55fc8ece4b25d232e760e578', 'breathing_starry_cherry.jpg': 'e83f146ed11970bcd87c12e1051f346e6856b1c3fa078c3c60c5c8f76cd6cbe7', 'breathing_sunlit_waterfall.jpg': 'b7099d67732ce210f9dccf4506acb8c87f11bc1a0845d5a1acac4cb184feb4a4'}
+    with zipfile.ZipFile(HERE/"breathing_background_artwork.zip") as artwork:
         if set(artwork.namelist())!=set(expected_visuals)|{"manifest.json"}:
             raise RuntimeError("Breathing artwork asset set mismatch")
         if json.loads(artwork.read("manifest.json"))!=expected_visuals:
@@ -94,15 +94,29 @@ def install_breathing_focus(root):
             if sha256(raw).hexdigest()!=expected_hash:
                 raise RuntimeError("Breathing artwork hash mismatch: "+name)
             (root/"static"/name).write_bytes(raw)
+    # Owner locked these exact four original JPEG masters. No image processing.
+    locked_masters = {'locked_golden_lotus.jpg': '78d725d71e0e17253a296e27a61ece08ff57bcad99c968f1280296444c2a3456', 'locked_rose_quartz_heart.jpg': '31f792119edec387b7294d42769e5d4cca35835d4ece6dd1a21952523599e7bb', 'locked_winged_heart.jpg': '6ad9e4753b64a4325e40414d05a83dd0dbafb8922988401fcc087cbe4de4ca2a', 'locked_aneira_herself.jpg': 'a78285b826eb2b2fb2da816bf6ed9dca1b52a88abc4a96aaaa59a13038ccf0a4'}
+    with zipfile.ZipFile(HERE/"breathing_locked_masters.zip") as artwork:
+        if set(artwork.namelist())!=set(locked_masters)|{"manifest.json"} or json.loads(artwork.read("manifest.json"))!=locked_masters:
+            raise RuntimeError("Locked breathing master asset manifest mismatch")
+        for name,digest in locked_masters.items():
+            raw=artwork.read(name)
+            if sha256(raw).hexdigest()!=digest:
+                raise RuntimeError("Locked breathing master bytes changed: "+name)
+            (root/"static"/name).write_bytes(raw)
+    # Retired placeholders contain no artwork and are not active choices.
+    for removed in ('celestial_orb','aura_halo','starlight_veil'):
+        html,count=re.subn(r'<div class="bb-visual [^"]*" data-visual="'+removed+r'"[^>]*></div>','',html,count=1)
+        if count!=1:raise RuntimeError("Retired visual slot missing: "+removed)
     lotus_open='<div class="bb-visual bb-visual-lotus is-active" data-visual="golden_lotus" aria-hidden="true">'
     scenic=(HERE/"breathing_lotus_scenery.html").read_text().strip()
-    html=once(html,lotus_open,lotus_open+scenic)
+    html=once(html,lotus_open,lotus_open+scenic+'<img class="bb-locked-master" src="/static/locked_golden_lotus.jpg?v=78d725d71e0e" alt="" draggable="false">')
     html=once(html,lotus_open,'<div class="bb-chosen-backdrop" id="bbChosenBackdrop" hidden aria-hidden="true"></div>'+lotus_open)
     phrase='<div class="bb-affirmation-line" id="bbAffirmationLine">Choose your rhythm. Follow the luminous circle.</div>'
     phase='<div class="bb-phase-pill" id="bbPhasePill" role="status" aria-live="off">Your breathing session is ready</div>'
     html=once(html,phrase,'')
     html=once(html,phase,'')
-    html=once(html,'<div class="bb-bubble-ring" aria-hidden="true"></div></div>',(HERE/'breathing_extended_visuals.html').read_text()+'<div class="bb-bubble-ring" aria-hidden="true"></div>'+phase+phrase+'</div>')
+    html=once(html,'<!-- BB_VISUAL_SLOTS --></div>',(HERE/'breathing_visual_slots.html').read_text()+phase+phrase+'</div>')
     html=once(html,'<button class="bb-btn-secondary bb-spoken-btn" id="bbSpokenBtn" type="button" aria-pressed="false">Include Affirmations</button>','<button id="bbReturnLibrary" type="button" hidden>Back to Library</button>')
     html=once(html,'<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session">','<section class="bb-dock" id="bbDock" aria-label="Customize your breathing session"><h2 class="bb-library-title">Choose Your Breathing Bubble</h2>')
     html=once(html,'<div class="bb-pill-bar">','<div class="bb-pill-bar">'
@@ -145,7 +159,7 @@ def install_breathing_focus(root):
     cue_js=(HERE/"breathing_transition_cue.js").read_text()
     entrance="function enter(silent=false){const p=s.phases[s.index];if(!silent){words(p.key);audio.triggerPhaseCue(p.key,p.ms/1000);}}"
     js=once(js,entrance,cue_js+"\n"+entrance.replace("audio.triggerPhaseCue(p.key,p.ms/1000);","audio.triggerPhaseCue(p.key,p.ms/1000);playTransitionCue(p.key);"))
-    js=once(js,"starlight_veil:'Moonlight'};","starlight_veil:'Moonlight',ocean_waves:'Ocean Waves',night_sky:'Night Sky',rose_quartz_heart:'Kintsugi Heart',winged_heart:'Winged Heart',ringed_lotus:'Golden Lotus Ring',aneira_herself:'ANEIRA Herself',solar_orb:'Solar Orb'};")
+    js=once(js,"const VISUAL_LABELS={golden_lotus:'Golden Lotus',celestial_orb:'Radiant Celestial Orb',aura_halo:'Luminous Aura Halo',starlight_veil:'Moonlight'};","const VISUAL_LABELS={golden_lotus:'Golden Lotus',rose_quartz_heart:'Kintsugi Heart',winged_heart:'Winged Heart',aneira_herself:'ANEIRA Herself'};")
     js=once(js,"$('bbPillSound').textContent=sound.name;","$('bbPillSound').textContent=AMBIENT_IDS.has(s.prefs.soundscape_id)?sound.name:'No ambient sound';")
     start=js.index("function drawSounds(){");end=js.index("function drawPace(){",start)
     js=js[:start]+(HERE/"breathing_recorded_ambience.js").read_text()+"\n"+(HERE/"breathing_sound_preview.js").read_text()+"\n"+js[end:]
@@ -175,10 +189,10 @@ function save(){
     js=once(js,old_save,new_save)
     js=install_motivation_and_visuals(root,js)
     # Exact independently approved selection screen; never alter session artwork.
-    selector_art=(HERE/"breathing_selection_home_approved.jpg").read_bytes()
-    if sha256(selector_art).hexdigest()!="25fa1c42698df4fd0c766f02432a6f3fb0ba7ec0d02ed60ffe45ed3f06aaf42f":
+    selector_art=(HERE/"breathing_selection_frame.png").read_bytes()
+    if sha256(selector_art).hexdigest()!="f7be0f9bbde49ffd33f27d265e626c4b63733ecc6f3bb22b7d1afc1a1b20bd3a":
         raise RuntimeError("Breathing selector owner artwork hash mismatch")
-    (root/"static/breathing_selection_home_approved.jpg").write_bytes(selector_art)
+    (root/"static/breathing_selection_frame.png").write_bytes(selector_art)
     selector_js=(HERE/"breathing_selector_master.js").read_text()
     selector_init="resize();label();summary();buildVisualLibrary();setVisual(s.prefs.visual_style_id);setLotus(.15);syncSoundChoice();requestAnimationFrame(tick);"
     js=once(js,selector_init,selector_js+"\n"+selector_init+"installBreathingSelectorMaster();")

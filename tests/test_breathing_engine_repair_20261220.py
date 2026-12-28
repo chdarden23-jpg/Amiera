@@ -21,16 +21,9 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def unpack_original(root: Path) -> None:
-    s = (REPO / "aneira_embedded_bundle.py").read_text(encoding="utf-8")
-    start = s.index("PAYLOAD_PART_ONE = (") + len("PAYLOAD_PART_ONE = ")
-    one = ast.literal_eval(s[start : s.index("\n_CORE = ", start)].strip())
-    s = (REPO / "aneira_assets.py").read_text(encoding="utf-8")
-    start = s.index("PAYLOAD_PART_TWO = (") + len("PAYLOAD_PART_TWO = ")
-    two = ast.literal_eval(s[start:].strip())
+    from aneira_runtime_archive import write_runtime_archive
     memory = io.BytesIO()
-    for segment in (one, two):
-        for offset in range(0, len(segment), 65535):
-            memory.write(base64.b85decode(segment[offset : offset + 65535]))
+    write_runtime_archive(memory)
     memory.seek(0)
     with zipfile.ZipFile(memory) as archive:
         archive.extractall(root)
@@ -86,7 +79,7 @@ class BreathingEngineRepairTests(unittest.TestCase):
             self.assertIn(term, html)
         for term in ["bbGlitterCanvas", "bbLotusStage"]:
             self.assertIn(term, html)
-        self.assertIn("aneira_lotus_cinematic_blended.png", css)
+        self.assertNotIn("aneira_lotus_cinematic_blended.png", css)
         self.assertIn("prefers-reduced-motion", css)
         self.assertIn("min-height:44px", css)
         self.assertIn("phaseCuesEnabled:false,", self.controller)
