@@ -38,6 +38,11 @@ html[data-aneira-layout] :is(.am-explore-col, .am-small-tile, .ar-progress-copy,
     max-width: 100%;
   }
 }
+@media (max-width: 709px) and (orientation: portrait) {
+  html[data-aneira-layout] body:not(:has(.mah-stage,#am-v2,#dc-locked,.bb-shell,.ss-root,.onyx-viewport,#gh-approved-home,#dv-approved-mobile,#account,.achievement-shell,.el-app,.diary-world,[data-sessions-native])) {
+    align-content: safe center;
+  }
+}
 @media (max-width: 600px) {
   /* Apple Safari does not auto-zoom text-entry controls at >= 16px. */
   html[data-aneira-layout] :is(

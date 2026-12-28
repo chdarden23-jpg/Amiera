@@ -77,7 +77,7 @@ def _artwork_viewport_resources(body: bytes, stylesheet: bytes) -> bytes:
     if not HEAD.search(body):
         return body
     pattern = rb'(href=["\']' + re.escape(stylesheet) + rb')(?:\?[^"\']*)?(["\'])'
-    body = re.sub(pattern, lambda m: m.group(1) + b'?v=20261227-viewport-fit' + m.group(2), body, count=1)
+    body = re.sub(pattern, lambda m: m.group(1) + b'?v=20261228-mobile-fit' + m.group(2), body, count=1)
     if ARTWORK_VIEWPORT_SCRIPT not in body:
         body = HEAD.sub(lambda m: ARTWORK_VIEWPORT_SCRIPT + m.group(), body, count=1)
     return body

@@ -27,11 +27,13 @@ body { margin: 0; background: #080808; }
   min-height: var(--aneira-artwork-viewport-height,100dvh);
   display: grid;
   place-items: center;
+  place-content:center;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
 }
 .onyx-artwork {
   position: relative;
   width: min(100%, calc(100vh * 709 / 1177));
-  width: min(100%, calc(var(--aneira-artwork-viewport-height,100dvh) * 709 / 1177));
+  width: min(100%, calc((var(--aneira-artwork-viewport-height,100dvh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 709 / 1177));
   aspect-ratio: 709 / 1177;
   isolation: isolate;
   container-type: inline-size;

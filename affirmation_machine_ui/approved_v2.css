@@ -18,6 +18,7 @@ html:has(#am-v2) body{color:#113b2a}
   --am-safe-top:env(safe-area-inset-top,0px);
   --am-safe-bottom:env(safe-area-inset-bottom,0px);
   --am-art-height:calc(100% - var(--am-safe-top) - var(--am-safe-bottom));
+  --am-phone-height:calc(var(--am-viewport-height,100dvh) - var(--am-safe-top) - var(--am-safe-bottom));
  }
  .am-v2-board{
   position:absolute;left:0;right:0;width:100%;
@@ -183,7 +184,7 @@ html:has(#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"])){--am-saf
 .am-v2-art-nav{display:none}
 #am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-board{
  position:relative;top:auto;left:auto;right:auto;
- width:min(100vw,calc(var(--am-viewport-height,100dvh) * 709 / 1266));height:min(var(--am-viewport-height,100dvh),calc(100vw * 1266 / 709));
+ width:min(100vw,calc(var(--am-viewport-height,100dvh) * 709 / 1266));height:var(--am-phone-height,min(var(--am-viewport-height,100dvh),calc(100vw * 1266 / 709)));
 }
 #am-v2:is([data-state="1"],[data-state="2"],[data-state="3"]) .am-v2-board::before{
  background-image:url('/static/affirmation-machine-v2/shared-frame-approved.jpg');
@@ -274,7 +275,7 @@ html:has(#am-v2:is([data-state="1"],[data-state="2"],[data-state="3"])){--am-saf
    are painted only over the bowl; no recreated artwork or duplicate text. */
 html:has(#am-v2[data-state="4"]){--am-safe-background:#102d27}
 #am-v2[data-state="4"] .am-v2-board{
- position:relative;inset:auto;width:min(100vw,calc(var(--am-viewport-height,100dvh) * 861 / 1536));height:min(var(--am-viewport-height,100dvh),calc(100vw * 1536 / 861));
+ position:relative;inset:auto;width:min(100vw,calc(var(--am-viewport-height,100dvh) * 861 / 1536));height:var(--am-phone-height,min(var(--am-viewport-height,100dvh),calc(100vw * 1536 / 861)));
 }
 #am-v2[data-state="4"] .am-v2-board::before{
  background-image:url('/static/affirmation-machine-v2/calculation-approved.jpg');background-position:center;background-size:100% 100%;clip-path:none;
@@ -293,7 +294,7 @@ html:has(#am-v2[data-state="4"]){--am-safe-background:#102d27}
    is the matching botanical background. No baked chrome or duplicated text. */
 html:has(#am-v2[data-state="5"]){--am-safe-background:#102d27}
 #am-v2[data-state="5"] .am-v2-board{
- position:relative;inset:auto;width:min(100vw,calc(var(--am-viewport-height,100dvh) * 709 / 1265));height:min(var(--am-viewport-height,100dvh),calc(100vw * 1265 / 709));
+ position:relative;inset:auto;width:min(100vw,calc(var(--am-viewport-height,100dvh) * 709 / 1265));height:var(--am-phone-height,min(var(--am-viewport-height,100dvh),calc(100vw * 1265 / 709)));
 }
 #am-v2[data-state="5"] .am-v2-board::before{
  background-image:url('/static/affirmation-machine-v2/results-display.png');background-position:center;background-size:100% 100%;clip-path:none;

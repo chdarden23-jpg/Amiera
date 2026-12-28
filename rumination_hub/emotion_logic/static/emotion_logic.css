@@ -6,7 +6,7 @@ body.el-page *,body.el-page *::before,body.el-page *::after{box-sizing:border-bo
   --el-gold:linear-gradient(155deg,#68401d 0%,#b68a48 9%,#fff4d2 19%,#d8b16a 33%,#91612e 46%,#ffe6b0 58%,#b68a48 72%,#fff4d2 87%,#91612e 100%);
   --el-polished:linear-gradient(145deg,#262220 0%,#12100f 35%,#080808 69%,#211a13 100%);
   --el-bevel:inset 0 1px 0 #fff4d277,inset 0 0 0 1px #b68a4870,inset 0 -2px 3px #0005,0 3px 9px #0008;
-  display:grid;grid-template-rows:auto minmax(0,1fr);gap:9px;width:100%;max-width:1080px;height:100dvh;height:var(--el-viewport,100dvh);padding:6px 8px max(6px,env(safe-area-inset-bottom));margin:auto;overflow:hidden;isolation:isolate;color:#f9ecd4;background:radial-gradient(ellipse at 18% 5%,#76512928,transparent 44%),#080808;font-family:Georgia,serif
+  display:grid;grid-template-rows:auto minmax(0,1fr);gap:9px;width:100%;max-width:1080px;height:100dvh;height:var(--el-viewport,100dvh);padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom));margin:auto;overflow:hidden;isolation:isolate;color:#f9ecd4;background:radial-gradient(ellipse at 18% 5%,#76512928,transparent 44%),#080808;font-family:Georgia,serif
 }
 .el-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;padding:8px 10px;border:1.5px solid transparent;border-radius:20px;background:var(--el-polished) padding-box,var(--el-gold) border-box;box-shadow:var(--el-bevel)}
 .el-identity{display:flex;align-items:center;min-width:0;gap:8px}
@@ -47,7 +47,7 @@ body.el-page *,body.el-page *::before,body.el-page *::after{box-sizing:border-bo
 .el-history-actions{display:flex;gap:7px;margin-top:9px}
 .el-app :focus-visible{outline:2px solid #fff2bc;outline-offset:2px}
 .el-sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-@media(max-width:370px){.el-header{padding:7px;gap:4px}.el-portrait{width:36px;height:36px}.el-identity{gap:5px}.el-brand h1{font-size:14px}.el-brand span{font-size:10px}.el-nav a,.el-nav button{font-size:10px;padding:5px}.el-app{padding:4px 5px max(4px,env(safe-area-inset-bottom));gap:5px}.el-composer button{min-width:76px}}
+@media(max-width:370px){.el-header{padding:7px;gap:4px}.el-portrait{width:36px;height:36px}.el-identity{gap:5px}.el-brand h1{font-size:14px}.el-brand span{font-size:10px}.el-nav a,.el-nav button{font-size:10px;padding:5px}.el-app{padding:max(4px,env(safe-area-inset-top)) 5px max(4px,env(safe-area-inset-bottom));gap:5px}.el-composer button{min-width:76px}}
 @media(min-width:800px){.el-app{padding:12px 18px max(12px,env(safe-area-inset-bottom));gap:13px}.el-portrait{width:64px;height:64px}.el-nav{grid-template-columns:repeat(4,auto)}.el-nav a,.el-nav button{font-size:15px;min-height:42px;padding:8px 15px}.el-brand h1{font-size:26px}.el-conversation{font-size:17px}.el-composer textarea{min-height:72px}.el-composer button{min-width:145px}}
 @media(max-height:450px){.el-header{padding:4px 7px}.el-portrait{width:32px;height:32px}.el-nav a,.el-nav button{min-height:25px}.el-composer textarea{min-height:42px}}
 

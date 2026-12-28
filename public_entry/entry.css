@@ -12,15 +12,23 @@ body.entry-login {
 @supports(height:100dvh){body.entry-login{--signin-viewport:var(--aneira-artwork-viewport-height,100dvh)}}
 .entry-artwork {position:relative;flex:0 0 auto;width:100%;margin:auto;container-type:inline-size}
 .public-home {width:100%;max-width:709px;aspect-ratio:512 / 1536;margin:0 auto}
-body.entry-public {overflow-y:auto}
+body.entry-public {overflow-y:auto;justify-content:safe center}
+@media screen and (max-width:709px) and (orientation:portrait){
+ body.entry-login{--signin-fit-height:calc(var(--signin-viewport) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));--signin-fit-ratio:auto;--signin-fit-object:fill}
+ body.entry-login .member-signin{container-type:size}
+ body.entry-login .entry-value-mask{background-size:100cqw 100cqh}
+ body.entry-login .member-email-mask{background-position:-48.5cqw -45.495cqh}
+ body.entry-login .member-password-mask{background-position:-48.5cqw -55.204cqh}
+}
 /* Keep the exact original portrait master intact; center it inside the
    actual usable viewport, including wider tablet and desktop windows. */
 body.entry-login .member-signin {
   width:min(100%,925px,calc((var(--signin-viewport) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 925 / 1536));
-  aspect-ratio:925 / 1536;max-width:925px;margin:0;
+  height:var(--signin-fit-height,auto);aspect-ratio:var(--signin-fit-ratio,925 / 1536);max-width:925px;margin:0;
   align-self:center;justify-self:center
 }
 .entry-image {width:100%;height:auto;display:block}
+.member-signin>.entry-image{height:var(--signin-fit-height,auto);object-fit:var(--signin-fit-object,contain)}
 .entry-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .entry-hotspot {position:absolute;z-index:3;display:block;box-sizing:border-box;appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;background:transparent;color:transparent;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .entry-hotspot:focus-visible,.entry-field:focus-visible {outline:2px solid #fff2be;outline-offset:2px;border-radius:12px}

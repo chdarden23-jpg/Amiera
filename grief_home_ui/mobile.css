@@ -12,6 +12,7 @@
     --gh-safe-top:env(safe-area-inset-top,0px);
     --gh-safe-bottom:env(safe-area-inset-bottom,0px);
     --gh-inner:calc(100dvh - var(--gh-safe-top) - var(--gh-safe-bottom) - 48px);
+    --gh-art-h:var(--gh-inner);
     --gh-art-w:min(100vw,max(0px,calc(var(--gh-inner) * 709 / 1031)));
     position:relative;display:grid;grid-template-rows:calc(var(--gh-safe-top) + 48px) minmax(0,1fr);
     width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;
@@ -33,14 +34,12 @@
        requires shifting the whole art. Never change its proportions. */
     position:absolute;isolation:isolate;line-height:0;
     left:50%;transform:translateX(-50%);
-    top:clamp(calc(var(--gh-safe-top) + 48px),
-              calc(50% - var(--gh-art-w) * 554 / 709),
-              calc(100% - var(--gh-safe-bottom) - var(--gh-art-w) * 1031 / 709));
-    width:var(--gh-art-w);aspect-ratio:709/1031;
+    top:calc(var(--gh-safe-top) + 48px);
+    width:var(--gh-art-w);height:var(--gh-art-h);
   }
   #gh-approved-home .gh-art img{
     position:absolute;left:0;top:calc(-214 * 100% / 1031);
-    width:100%;height:auto;max-width:none;max-height:none;display:block;pointer-events:none;
+    width:100%;height:calc(100% * 1536 / 1031);max-width:none;max-height:none;display:block;object-fit:fill;pointer-events:none;
   }
   #gh-approved-home .gh-hotspot{
     position:absolute;z-index:1;display:block;padding:0;border:0;
