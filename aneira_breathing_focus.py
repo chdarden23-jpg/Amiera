@@ -174,6 +174,14 @@ function save(){
 }"""
     js=once(js,old_save,new_save)
     js=install_motivation_and_visuals(root,js)
+    # Exact independently approved selection screen; never alter session artwork.
+    selector_art=(HERE/"breathing_selection_home_approved.jpg").read_bytes()
+    if sha256(selector_art).hexdigest()!="25fa1c42698df4fd0c766f02432a6f3fb0ba7ec0d02ed60ffe45ed3f06aaf42f":
+        raise RuntimeError("Breathing selector owner artwork hash mismatch")
+    (root/"static/breathing_selection_home_approved.jpg").write_bytes(selector_art)
+    selector_js=(HERE/"breathing_selector_master.js").read_text()
+    selector_init="resize();label();summary();buildVisualLibrary();setVisual(s.prefs.visual_style_id);setLotus(.15);syncSoundChoice();requestAnimationFrame(tick);"
+    js=once(js,selector_init,selector_js+"\n"+selector_init+"installBreathingSelectorMaster();")
     css=(HERE/"breathing_focus.css").read_text()
     token=sha256((js+css).encode()).hexdigest()[:12]
     html=re.sub(r'/static/css/breathing_bubble.css\?v=[a-f0-9]+','/static/css/breathing_bubble.css?v='+token,html,count=1)
