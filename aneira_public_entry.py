@@ -10,7 +10,7 @@ from aneira_luxury_presentation import load_global_theme
 
 SOURCE = Path(__file__).with_name("public_entry")
 ASSET_DIGESTS = {
-    "homepage-approved.jpg": "7c1444ce0c55ba3f80ae82eacc28cbebdc2df79fbfea781d53b471e207e567e5",
+    "homepage-approved.jpg": "595c26d5b45f294ad6fb1695b5b4019b37be0d8c93630a3892a0436db3f1c19b",
     "member-signin-approved.jpg": "6708dd456512863dab9d17090273c434a3295b7921687ba0b3aba1d531122529",
     "member-signin-charcoal.jpg": "fcd009d9914fd8024df321ee1405af64384c101b53d656ba372935fe208bb1a4",
 }
