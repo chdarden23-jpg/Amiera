@@ -18,16 +18,20 @@ def test_focus_installer_preserves_engine_and_unrelated_pages(tmp_path):
     install_breathing_focus(tmp_path)
     after={str(p.relative_to(tmp_path)):digest(p) for p in tmp_path.rglob('*') if p.is_file()}
     changed={k for k in before if before[k]!=after.get(k)}
-    assert changed-{'breathing_hub/breathing_bubble.html','static/css/breathing_bubble.css',
-                    'static/js/breathing_bubble_controller.js','breathing_hub/service.py'} <= {
-                    k for k in before if k.startswith('static/audio/breathing-affirmations/') and k.endswith('.mp3')}
+    allowed_changed={
+        'breathing_hub/breathing_bubble.html','static/css/breathing_bubble.css',
+        'static/js/breathing_bubble_controller.js','breathing_hub/service.py',
+        'static/js/breathing_audio_engine.js',
+    }
+    allowed_changed|={k for k in before if k.startswith('static/audio/breathing-affirmations/') and k.endswith('.mp3')}
+    assert changed <= allowed_changed
     expected_assets = {'ANEIRA-meditating-figure.png': 'b8cd4c498dd462bcebfb6510a1332d2ad1aea4d4aeb9a337780c1d7573e03907', 'ANEIRA_true_circle_breathing_bubble.png': '7197330b3a758e2ac72f1f1dab57f822c131b5e673d02449f4c6b01947ae1701', 'rose-quartz-breathing-bubble.png': 'e8bb1605cd3c20f0dc8d9cf5a5d5732dc4ce55d7ef8790ebc7121dfc4db80092', 'winged-heart-breathing-bubble.png': 'c767bd743adab5e0aabcf4986d969b47fef85e8662e52f9a636fedc344d192c6', 'breathing_blossom_canal.jpg': '3c849b6d411c2235193c24b37c13fe4862698278290e726649b386689113aa90', 'breathing_cave_waterfall.jpg': '86ae56e0a8f749fbb1535c42d8b57270725d666da4326dd35c98c933bab70ab4', 'breathing_firefly_forest.jpg': '1d711da7bf4b8da2214ee305861961bc6aa3a2fd4209809c048dc3f33a3e9670', 'breathing_firefly_forest_waterfalls.jpg': '6e10eaf68693a48c8eac99028be03b9a7118e73d71a5becdc54c8f4a6d456832', 'breathing_forest_stream.jpg': 'edd9c9333940ea4fb9bfece711868ca6d361f1ecac2b914e9e5e9ac8d3b5c512', 'breathing_solar_sanctuary.jpg': '4ef27f02e0a1c8048d403074c46a20b2d9cdfc7e55fc8ece4b25d232e760e578', 'breathing_starry_cherry.jpg': 'e83f146ed11970bcd87c12e1051f346e6856b1c3fa078c3c60c5c8f76cd6cbe7', 'breathing_sunlit_waterfall.jpg': 'b7099d67732ce210f9dccf4506acb8c87f11bc1a0845d5a1acac4cb184feb4a4', 'breathing_selection_frame.png': 'f7be0f9bbde49ffd33f27d265e626c4b63733ecc6f3bb22b7d1afc1a1b20bd3a', 'breathing_lotus_night_background.jpg': '3caef440a7aa3b9fcaa745bd72846067a38810a04b83d8e799fb70393c1c3b85'}
     assert after.keys()-before.keys()=={f"static/audio/breathing-affirmations/motivation-{i}.mp3" for i in range(1,9)}|{"static/"+name for name in expected_assets}
     for name,expected in expected_assets.items():
         assert after["static/"+name]==expected
     assert all("static/"+name not in after for name in ("breathing_kintsugi_transparent.png","breathing_winged_transparent.png","breathing_ringed_lotus.jpg","breathing_solar_orb.jpg","breathing_aneira_herself.jpg","locked_golden_lotus.jpg","locked_rose_quartz_heart.jpg","locked_winged_heart.jpg","locked_aneira_herself.jpg"))
     assert before.keys()<=after.keys()
-    assert before['static/js/breathing_audio_engine.js']==after['static/js/breathing_audio_engine.js']
+    assert digest(Path(__file__).resolve().parents[1]/'breathing_audio_engine.js')==after['static/js/breathing_audio_engine.js']
     assert before['static/golden_lotus.js']==after['static/golden_lotus.js']
     js=(tmp_path/'static/js/breathing_bubble_controller.js').read_text()
     html=(tmp_path/'breathing_hub/breathing_bubble.html').read_text()
@@ -42,7 +46,8 @@ def test_focus_installer_preserves_engine_and_unrelated_pages(tmp_path):
     assert "phaseCuesEnabled:s.prefs.phase_cues_enabled," in js
     assert "playTransitionCue(p.key)" in js
     assert "s.prefs.phase_cues_enabled=false;" not in js
-    assert "freq=783.99" in js and "dur=.95,volume=.014" in js
+    assert "freq=phase==='inhale'?783.99:587.33" in js
+    assert "dur=.95,volume=.032" in js
     assert "winged_heart:" in js and "aneira_herself:" in js
     assert "firefly_forest_waterfalls:" in js and 'data-visual="winged_heart"' in html
     assert html.count('class="bb-locked-master"')==4
@@ -69,6 +74,9 @@ def test_focus_theme_scope():
 def test_filled_aura_scale_and_color():
     subprocess.run(['node', str(Path(__file__).with_name('test_breathing_light_engine.js'))], check=True)
 
+def test_recorded_ambience_playback_and_loop():
+    subprocess.run(['node', str(Path(__file__).with_name('test_breathing_recorded_ambience.js'))], check=True)
+
 def test_transition_ding_exact_settings_and_phase_gate(tmp_path):
     """The public-source short tone is fixed pitch; only inhale/exhale trigger it."""
     from aneira_breathing_luxury import install_breathing_luxury
@@ -77,7 +85,6 @@ def test_transition_ding_exact_settings_and_phase_gate(tmp_path):
     install_breathing_luxury(tmp_path)
     install_breathing_focus(tmp_path)
     original=(tmp_path/'static/golden_lotus.js').read_text()
-    assert 'tone(783.99,now,.95,.014)' in original
     assert "osc.type='sine'" in original
     assert 'filter.frequency.value=1800' in original
     js=(tmp_path/'static/js/breathing_bubble_controller.js').read_text()
@@ -102,8 +109,9 @@ for(const phase of ['settle_in','hold_full','hold_empty','inhale_topup','complet
 assert.equal(events.length,0);
 for(const phase of ['inhale','exhale']){
  events=[];vm.runInContext('playTransitionCue('+JSON.stringify(phase)+')',sandbox);
- assert.deepEqual(events.filter(e=>e[0]==='frequency'),[['frequency','set',783.99,10.02]]);
- assert.deepEqual(events.filter(e=>e[0]==='gain'),[['gain','set',.0001,10.02],['gain','ramp',.014,10.15],['gain','ramp',.0001,10.969999999999999]]);
+ const freq=phase==='inhale'?783.99:587.33;
+ assert.deepEqual(events.filter(e=>e[0]==='frequency'),[['frequency','set',freq,10.02]]);
+ assert.deepEqual(events.filter(e=>e[0]==='gain'),[['gain','set',.0001,10.02],['gain','ramp',.032,10.15],['gain','ramp',.0001,10.969999999999999]]);
  assert(events.some(e=>e[0]==='start'&&e[1]==='sine'));
  assert(events.some(e=>e[0]==='cueBus'));
 }

@@ -60,41 +60,7 @@ def install_breathing_luxury(root: Path) -> None:
         sync_anchor + "\n  stage.style.setProperty('--breath',s.expand.toFixed(4));" +
         "\n  stage.style.setProperty('--breath-light',(.72+s.expand*.28).toFixed(4));", 1)
 
-    # Preserve the member-controlled phase cue switch and volume slider.
-    chime_constructor = "phaseCuesEnabled:s.prefs.phase_cues_enabled,"
-    assert js.count(chime_constructor) == 1, "Breathing phase-chime constructor changed"
-    js = js.replace(chime_constructor, "phaseCuesEnabled:s.prefs.phase_cues_enabled,", 1)
-
-    chime_controls = (
-        "const toggle=document.createElement('input');"
-        "toggle.type='checkbox';"
-        "toggle.checked=s.prefs.phase_cues_enabled;"
-        "control(root,'Eyes-Closed Musical Phase Cues',toggle);"
-        "toggle.addEventListener('change',()=>{s.prefs.phase_cues_enabled=toggle.checked;"
-        "audio.phaseCuesEnabled=toggle.checked;save();});"
-    )
-    chime_volume = "slider(root,'Phase Cue Volume','cue_volume',0,1,.05,()=>audio.setVolumes(s.prefs.ambient_volume,s.prefs.cue_volume));"
-    assert js.count(chime_controls) == 1, "Breathing chime switch changed"
-    assert js.count(chime_volume) == 1, "Breathing chime volume control changed"
-    js = js.replace(chime_volume, chime_volume +
-        "const voiceVolume=document.createElement('input');voiceVolume.type='range';"
-        "voiceVolume.min='0';voiceVolume.max='1';voiceVolume.step='.05';"
-        "voiceVolume.value=String(audio.voiceVolume??1);voiceVolume.setAttribute('aria-label','Narration Volume');"
-        "control(root,'Narration Volume',voiceVolume);"
-        "voiceVolume.addEventListener('input',()=>audio.setVoiceVolume(voiceVolume.value));", 1)
-    # Remove the Chimes Only soundscape from the selectable list.
-    # Preserve every other soundscape and the breathing engine.
-    chimes_option = "for(const x of b.soundscapes)option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{"
-    assert js.count(chimes_option) == 1, "Breathing soundscape menu changed"
-    js = js.replace(chimes_option, "for(const x of b.soundscapes)option(grid,x.name,x.subtitle,x.id===s.prefs.soundscape_id,'',async()=>{", 1)
-    # Previously saved Chimes Only preferences must fall back to an existing ambient soundscape.
-    # This changes the local selection without overwriting any other preference.
-    selected_sound_anchor = "const audio=new window.BreathingAudioEngine({"
-    assert js.count(selected_sound_anchor) == 1, "Breathing audio setup changed"
-    js = js.replace(selected_sound_anchor,
-        ""
-        + selected_sound_anchor, 1)
-    assert "phaseCuesEnabled:s.prefs.phase_cues_enabled," in js
+    assert "phaseCuesEnabled:s.prefs.phase_cues_enabled," in js, "Breathing phase-cue preference missing"
     assert "audio.triggerPhaseCue(p.key,p.ms/1000)" in js  # voice pathway preserved
     assert "slider(root,'Ambient Volume'" in js
     assert "audio.startSessionAudio()" in js

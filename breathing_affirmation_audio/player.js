@@ -3,13 +3,16 @@
 // skipped rather than spoken in the wrong breathing phase.
 function createAffirmationNarrator(audio, report, hasSession, clipId, versions = {}) {
   const downloads = new Map(), decoded = new Map();
-  let enabled = true, node = null, generation = 0;
-  const MAX_BOUNDARY_LATENCY_MS = 10000;
+  let enabled = true, node = null, generation = 0, isPlaying = false;
+  const MAX_DECODE_WAIT_MS = 10000;
+  const MAX_BOUNDARY_LATENCY_MS = 500;
 
   function stop() {
     generation++;
     const source = node;
     node = null;
+    isPlaying = false;
+    audio.duckAmbient?.(false);
     if (source) {
       source.onended = null;
       try { source.stop(); } catch (_) {}
@@ -44,7 +47,7 @@ function createAffirmationNarrator(audio, report, hasSession, clipId, versions =
       let timeout;
       item.ready = Promise.race([
         raw.then(bytes => context.decodeAudioData(bytes.slice(0))),
-        new Promise((_, reject) => { timeout = setTimeout(() => reject(Error('Narration decode timed out')), MAX_BOUNDARY_LATENCY_MS); })
+        new Promise((_, reject) => { timeout = setTimeout(() => reject(Error('Narration decode timed out')), MAX_DECODE_WAIT_MS); })
       ]).then(buffer => { item.buffer = buffer; return buffer; })
         .finally(() => clearTimeout(timeout));
       decoded.set(id, item);
@@ -65,7 +68,7 @@ function createAffirmationNarrator(audio, report, hasSession, clipId, versions =
     // A decoded clip is played only for its own still-current cycle boundary.
     // On slow networks it can start slightly late, never after another cycle.
     void prepare(deck, index).then(() => {
-      if (ticket !== generation || !enabled || !hasSession() || audio.isMuted) return;
+      if (ticket !== generation || !enabled || !hasSession() || audio.isMuted || isPlaying) return;
       if (performance.now() - requestedAt > MAX_BOUNDARY_LATENCY_MS) return;
       const recording = decoded.get(id);
       if (!recording?.buffer || recording.ctx !== audio.ctx || !audio.voiceBus || !audio.master) return;
@@ -76,9 +79,18 @@ function createAffirmationNarrator(audio, report, hasSession, clipId, versions =
       node = source;
       source.onended = () => {
         try { source.disconnect(); } catch (_) {}
-        if (node === source) node = null;
+        if (node === source) {
+          node = null;
+          isPlaying = false;
+          audio.duckAmbient?.(false);
+        }
       };
-      try { source.start(); }
+      try {
+        source.start();
+        node = source;
+        isPlaying = true;
+        audio.duckAmbient?.(true);
+      }
       catch (error) {
         stop();
         if (enabled && hasSession()) report('Narration could not start. Visual breathing remains available.');
