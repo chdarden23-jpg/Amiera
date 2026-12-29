@@ -1,8 +1,10 @@
 /* Owner-approved full image presentation; source art is never transformed. */
 @font-face{font-family:MAHSerif;src:url("/static/member-home/garamond-master/eb-garamond-variable.woff2") format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
 .mah-stage{display:none!important}
-html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mah-stage){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;display:grid!important;grid-template: minmax(0,1fr) / minmax(0,1fr)!important;place-items:center!important;place-content:center!important;height:var(--mah-usable, var(--mah-viewport-height,100dvh))!important;min-height:0!important;max-height:none!important;background:none!important}
-html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]) .mah-stage{display:grid!important;grid-template: minmax(0,1fr) / minmax(0,1fr)!important;place-items:center!important;place-content:center!important;width:100%!important;height:var(--mah-usable, var(--mah-viewport-height,100dvh))!important;min-height:0!important;margin:0!important;padding:0!important}
+html[data-aneira-layout="dashboard-index"][data-aneira-theme="amethyst"]:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mah-stage){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;display:grid!important;grid-template: minmax(0,1fr) / minmax(0,1fr)!important;place-items:center!important;place-content:center!important;height:var(--mah-usable, var(--mah-viewport-height,100dvh))!important;min-height:0!important;max-height:none!important;background:none!important}
+html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"]:not([data-aneira-account-view]) body.aneira-member-home .am-shell:has(.mah-stage){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;display:block!important;height:auto!important;min-height:0!important;max-height:none!important;background:none!important}
+html[data-aneira-layout="dashboard-index"][data-aneira-theme="amethyst"]:not([data-aneira-account-view]) .mah-stage{display:grid!important;grid-template: minmax(0,1fr) / minmax(0,1fr)!important;place-items:center!important;place-content:center!important;width:100%!important;height:var(--mah-usable, var(--mah-viewport-height,100dvh))!important;min-height:0!important;margin:0!important;padding:0!important}
+html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"]:not([data-aneira-account-view]) .mah-stage{display:block!important;width:100%!important;height:auto!important;margin:0!important;padding:env(safe-area-inset-top,0px) 0 0!important;box-sizing:border-box}
 html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]) .mh-exact-home{display:none!important}
 html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"]:not([data-aneira-account-view]):has(.mah-stage),html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"]:not([data-aneira-account-view]) body.aneira-member-home:has(.mah-stage){background:#080808!important;margin:0!important;padding:0!important}
 html[data-aneira-layout="dashboard-index"][data-aneira-theme="amethyst"]:not([data-aneira-account-view]):has(.mah-stage),html[data-aneira-layout="dashboard-index"][data-aneira-theme="amethyst"]:not([data-aneira-account-view]) body.aneira-member-home:has(.mah-stage){background:#2d1133!important;margin:0!important;padding:0!important}
@@ -46,20 +48,13 @@ html[data-aneira-theme="amethyst"]:has(body.mat-page),html[data-aneira-theme="am
 
 /* Mobile source sizing: use the actual viewport, with no width-derived height cap. */
 @media screen and (max-width:709px) and (orientation:portrait){
- html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]):has(.mah-stage){
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme="amethyst"]:not([data-aneira-account-view]):has(.mah-stage){
   --mah-usable:calc(var(--mah-viewport-height,100dvh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
   --mah-fit-height:var(--mah-usable);--mah-fit-ratio:auto;--mah-art-fit:fill;
  }
- /* Charcoal v3 has a verified blank matte (12 top and 39 bottom source rows).
-    Align the visible art plane to the viewport; all text and hitboxes stay on it. */
- html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"]:not([data-aneira-account-view]) .mah-stage{overflow:hidden}
- html[data-aneira-layout="dashboard-index"][data-aneira-theme="charcoal"] .mah-board[data-home-theme="charcoal"]{
-  width:min(100%,calc(var(--mah-usable) * 861 / 1485));
-  height:calc(var(--mah-usable) * 1536 / 1485);
-  margin:0 auto;align-self:start;transform:translateY(calc(var(--mah-usable) * -12 / 1485));
- }
 
- html[data-aneira-layout="dashboard-index"]:is([data-aneira-theme="charcoal"],[data-aneira-theme="amethyst"]):not([data-aneira-account-view]) body.aneira-member-home:has(.mah-stage){
+
+ html[data-aneira-layout="dashboard-index"][data-aneira-theme="amethyst"]:not([data-aneira-account-view]) body.aneira-member-home:has(.mah-stage){
   box-sizing:border-box!important;min-height:var(--mah-viewport-height,100dvh)!important;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;
   display:grid;place-items:center;
@@ -72,7 +67,7 @@ html[data-aneira-theme="amethyst"]:has(body.mat-page),html[data-aneira-theme="am
 }
 /* Exact owner-approved Charcoal v3 artwork. The original Amethyst and
    All Tools presentation rules remain intact. Only live text is overlaid. */
-.mah-board[data-home-theme="charcoal"]{width:min(100%,calc(var(--mah-usable,var(--mah-viewport-height,100dvh)) * 861 / 1536));max-width:861px;aspect-ratio:var(--mah-fit-ratio,861/1536)}
+.mah-board[data-home-theme="charcoal"]{width:100%;max-width:861px;height:auto;aspect-ratio:861/1536;margin:0 auto}
 .mah-board[data-home-theme="charcoal"] .mah-count-v3{
  background:linear-gradient(180deg,#fcf1cb 0%,#ffe9b7 25%,#f4d78b 52%,#edc679 80%,#f9d791 100%);
  border-radius:0;color:#422706;font:italic 700 var(--mah-streak-size,8.6cqw)/1 MAHSerif,Georgia,serif;
