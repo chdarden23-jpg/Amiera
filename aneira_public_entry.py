@@ -29,7 +29,7 @@ def _once(text, before, after, label):
 def install_public_entry(root):
     destination = Path(root) / "static" / "approved-public"
     destination.mkdir(parents=True, exist_ok=True)
-    for name in (*ASSET_DIGESTS, "home.html", "signin.html", "signin.js", "entry.css", "home.js", "breathing.html", "breathing-shell.css"):
+    for name in (*ASSET_DIGESTS, "home.html", "signin.html", "signin.js", "entry.css", "home.js", "breathing.html", "breathing-shell.css", "tool-demos.html", "tool-demos.css"):
         source = SOURCE / name
         if name in ASSET_DIGESTS and sha256(source.read_bytes()).hexdigest() != ASSET_DIGESTS[name]:
             raise RuntimeError("Approved artwork digest changed: " + name)
@@ -63,6 +63,7 @@ def patch_public_core(core):
     core = _once(core, "'individual_monthly': ('ANEIRA_STRIPE_MONTHLY_PRICE_ID', '" + OLD_MONTHLY_PRICE + "')",
                  "'individual_monthly': ('ANEIRA_STRIPE_MONTHLY_PRICE_ID', '" + NEW_MONTHLY_PRICE + "')",
                  "monthly registration checkout fallback")
+    core = core.replace("@app.get('/contact')\n", "@app.get('/tool-demos', include_in_schema=False)\ndef public_tool_demos():return FileResponse(ROOT/'static/approved-public/tool-demos.html')\n@app.get('/contact')\n", 1)
     return core
 
 
