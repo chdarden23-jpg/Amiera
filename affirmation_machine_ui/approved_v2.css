@@ -106,7 +106,6 @@ html:has(#am-v2) body{color:#113b2a}
 #am-v2[data-state="2"] .am-v2-goals{display:contents}
 .am-v2-column{position:absolute;top:6%;height:88%;width:12%;border-radius:999px;pointer-events:none;background:radial-gradient(ellipse,#ffe28f99 0%,transparent 68%);mix-blend-mode:screen;animation:am-pulse 1.65s ease-in-out infinite alternate}
 .am-v2-column-left{left:-7%}.am-v2-column-right{right:-7%;animation-delay:.55s}
-@media(prefers-reduced-motion:reduce){.am-v2-column,.am-v2-orbit,.am-v2-light,.am-v2-tick{animation:none!important;opacity:0!important}}
 #am-tools{box-sizing:border-box;border:2px solid #d3a151;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#fff5d7,#f5e4c5 68%,#e2c492);color:#173d32;box-shadow:0 15px 46px #061e16c9,inset 0 1px 0 #fffbeb;width:min(96vw,940px);max-height:91dvh;overflow:auto;padding:14px}
 #am-tools::backdrop{background:#081f1dcc}
 #am-tools .am-v2-tools-nav{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:12;margin:0 0 9px;padding:3px 0;background:linear-gradient(180deg,#fff5d7 74%,#fff5d700)}

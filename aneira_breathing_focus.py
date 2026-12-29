@@ -153,9 +153,9 @@ def install_breathing_focus(root):
     js=once(js,"$('bbSoundBtn').textContent=audio.isMuted?'Sound Off':'Sound On';$('bbSoundBtn').setAttribute('aria-pressed',String(!audio.isMuted));});document.querySelectorAll","syncSoundChoice();});document.querySelectorAll")
     js=once(js,"resize();label();summary();setVisual(s.prefs.visual_style_id);setLotus(.15);requestAnimationFrame(tick);","resize();label();summary();buildVisualLibrary();setVisual(s.prefs.visual_style_id);setLotus(.15);syncSoundChoice();requestAnimationFrame(tick);")
     js=install_approved_narration(root,js)
-    # Turn off only the requested phase pads. Original synthesis, ambient and narration buses are untouched.
-    js=once(js,"phaseCuesEnabled:s.prefs.phase_cues_enabled,","phaseCuesEnabled:false,")
-    # The short fixed-pitch homepage ding is independent of the disabled swept pads.
+    js=once(js,"if(ok&&bbNarrator.isEnabled()&&!audio.isMuted){",
+        "if(ok&&!personalSelected&&bbNarrator.isEnabled()&&!audio.isMuted){")
+    # The short fixed-pitch homepage ding is independent of the phase cues.
     cue_js=(HERE/"breathing_transition_cue.js").read_text()
     entrance="function enter(silent=false){const p=s.phases[s.index];if(!silent){words(p.key);audio.triggerPhaseCue(p.key,p.ms/1000);}}"
     js=once(js,entrance,cue_js+"\n"+entrance.replace("audio.triggerPhaseCue(p.key,p.ms/1000);","audio.triggerPhaseCue(p.key,p.ms/1000);playTransitionCue(p.key);"))

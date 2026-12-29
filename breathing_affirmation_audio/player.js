@@ -3,7 +3,7 @@
 // skipped rather than spoken in the wrong breathing phase.
 function createAffirmationNarrator(audio, report, hasSession, clipId, versions = {}) {
   const downloads = new Map(), decoded = new Map();
-  let enabled = false, node = null, generation = 0;
+  let enabled = true, node = null, generation = 0;
   const MAX_BOUNDARY_LATENCY_MS = 10000;
 
   function stop() {

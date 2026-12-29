@@ -101,7 +101,6 @@ button,input,textarea,select{font:inherit;color:inherit}button,a,input,textarea,
 .ac-foot a+a{border-left:1px solid #e6c58599}
 @media(max-height:700px){.ac-brand-bar{flex-basis:min(22.3vw,86px);min-height:65px}.destination .ac-inquiry-form{grid-template-rows:58px minmax(65px,1fr) 48px 13px 44px 44px;gap:4px}.destination:has(#page-content[data-view=guided]) #page-status{height:29px;min-height:29px;max-height:29px}.ac-inquiry-banner{flex-basis:43px}.destination{padding:6px;border-width:4px}}
 @media(max-width:360px){.ac-goal-stats{grid-template-columns:69px 1fr 1fr;gap:5px}.ac-goal-ring{width:66px;height:66px}.ac-goal-stats p{font-size:16px}.ac-foot a{font-size:15px}.destination{padding:5px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 /* The phone interface is still the source of truth. These wrappers do not
    create duplicate screens, data or controls; on a phone they have no boxes. */
