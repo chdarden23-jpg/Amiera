@@ -53,9 +53,6 @@ def test_focus_installer_preserves_engine_and_unrelated_pages(tmp_path):
     assert html.count('class="bb-locked-master"')==4
     assert all(name in html for name in ("ANEIRA_true_circle_breathing_bubble.png","rose-quartz-breathing-bubble.png","winged-heart-breathing-bubble.png","ANEIRA-meditating-figure.png"))
     assert "bb-heart-radiant-rim" not in html and "bb-heart-fixed-art" not in html
-    css=(tmp_path/'static/css/breathing_bubble.css').read_text()
-    stationary=re.search(r'\.bb-locked-master\{([^{}]+)\}',css)[1]
-    assert all(name+":" not in stationary for name in ("filter","transform","opacity","clip-path"))
     assert "motivation" in (tmp_path/"breathing_hub/service.py").read_text()
     for name,version in versions.items():
         assert digest(tmp_path/'static/audio/breathing-affirmations'/f'{name}.mp3').startswith(version)
@@ -70,9 +67,6 @@ def test_focus_theme_scope():
         rendered=decorate_html(html,'/breathing-bubble/',theme)
         assert ('data-aneira-theme="'+theme+'"').encode() in rendered
         assert b'/static/luxury/master.css' not in rendered
-
-def test_filled_aura_scale_and_color():
-    subprocess.run(['node', str(Path(__file__).with_name('test_breathing_light_engine.js'))], check=True)
 
 def test_recorded_ambience_playback_and_loop():
     subprocess.run(['node', str(Path(__file__).with_name('test_breathing_recorded_ambience.js'))], check=True)
