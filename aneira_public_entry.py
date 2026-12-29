@@ -10,7 +10,6 @@ from aneira_luxury_presentation import load_global_theme
 
 SOURCE = Path(__file__).with_name("public_entry")
 ASSET_DIGESTS = {
-    "homepage-approved.jpg": "595c26d5b45f294ad6fb1695b5b4019b37be0d8c93630a3892a0436db3f1c19b",
     "member-signin-approved.jpg": "6708dd456512863dab9d17090273c434a3295b7921687ba0b3aba1d531122529",
     "member-signin-charcoal.jpg": "fcd009d9914fd8024df321ee1405af64384c101b53d656ba372935fe208bb1a4",
 }
@@ -29,7 +28,7 @@ def _once(text, before, after, label):
 def install_public_entry(root):
     destination = Path(root) / "static" / "approved-public"
     destination.mkdir(parents=True, exist_ok=True)
-    for name in (*ASSET_DIGESTS, "home.html", "signin.html", "signin.js", "entry.css", "home.js", "breathing.html", "breathing-shell.css", "tool-demos.html", "tool-demos.css"):
+    for name in (*ASSET_DIGESTS, "home.html", "signin.html", "signin.js", "entry.css", "breathing.html", "breathing-shell.css", "tool-demos.html", "tool-demos.css"):
         source = SOURCE / name
         if name in ASSET_DIGESTS and sha256(source.read_bytes()).hexdigest() != ASSET_DIGESTS[name]:
             raise RuntimeError("Approved artwork digest changed: " + name)

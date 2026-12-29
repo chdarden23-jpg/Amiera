@@ -1,7 +1,9 @@
-/* Public entry only. The source JPEG is the complete visible composition. */
+/* Public entry and sign-in. */
 html,body {margin:0;padding:0;min-height:100%;width:100%}
-body.entry-public,body.entry-login {min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-body.entry-public {background:#080808}
+body.entry-login {min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body.entry-public {background:#080808;color:#f7eddb;font:16px/1.5 system-ui,sans-serif}
+body.entry-public main{box-sizing:border-box;padding:1rem;overflow-wrap:anywhere}
+body.entry-public a{color:inherit}
 body.entry-login {
   --signin-viewport:var(--aneira-artwork-viewport-height,100vh);
   height:var(--signin-viewport);min-height:var(--signin-viewport);
@@ -11,12 +13,6 @@ body.entry-login {
 }
 @supports(height:100dvh){body.entry-login{--signin-viewport:var(--aneira-artwork-viewport-height,100dvh)}}
 .entry-artwork {position:relative;flex:0 0 auto;width:100%;margin:auto;container-type:inline-size}
-.public-home {width:min(100%,861px,calc(100dvh * 861 / 1536));max-width:861px;aspect-ratio:861 / 1536;margin:0 auto;flex:none}
-body.entry-public {height:100dvh;min-height:100dvh;overflow:hidden;justify-content:center;align-items:center}
-@media screen and (max-width:709px) and (orientation:portrait){
- .public-home {width:100%;height:100dvh;max-height:100dvh;aspect-ratio:auto;container-type:size}
- .public-home>.entry-image {width:100%;height:100%;object-fit:fill}
-}
 @media screen and (max-width:709px) and (orientation:portrait){
  body.entry-login{--signin-fit-height:calc(var(--signin-viewport) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));--signin-fit-ratio:auto;--signin-fit-object:fill}
  body.entry-login .member-signin{container-type:size}
@@ -37,17 +33,6 @@ body.entry-login .member-signin {
 .entry-hotspot {position:absolute;z-index:3;display:block;box-sizing:border-box;appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;background:transparent;color:transparent;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .entry-hotspot:focus-visible,.entry-field:focus-visible {outline:2px solid #fff2be;outline-offset:2px;border-radius:12px}
 .entry-hotspot:disabled {cursor:wait}
-.public-signin {left:69.105691%;top:6.315104%;width:29.036005%;height:4.557292%;border-radius:4cqw}
-.public-membership {left:54.123113%;top:74.414062%;width:41.579559%;height:5.468750%;border-radius:4cqw}
-.public-bubble {left:34.378630%;top:54.882812%;width:20.209059%;height:2.343750%;border-radius:4cqw}
-.public-org-bottom {left:1.161440%;top:81.054688%;width:97.677120%;height:10.611979%;border-radius:4cqw}
-.public-privacy {left:21.370499%;top:93.619792%;width:15.911731%;height:3.125000%;border-radius:4cqw}
-.public-terms {left:43.554007%;top:93.619792%;width:19.860627%;height:3.125000%;border-radius:4cqw}
-.public-contact {left:68.524971%;top:93.619792%;width:11.498258%;height:3.125000%;border-radius:4cqw}
-.entry-demo-dialog {box-sizing:border-box;width:min(100%,540px);max-height:96dvh;margin:auto;padding:8px;border:1px solid #c5a059;background:#080808;color:#ffe6ae;border-radius:16px;overflow:auto}
-.entry-demo-dialog::backdrop {background:rgba(8,8,8,.88)}
-.entry-demo-close {display:block;margin:0 0 4px auto;width:44px;height:44px;border:1px solid #c5a059;border-radius:50%;background:#080808;color:#ffe6ae;font-size:25px;cursor:pointer}
-#public-bubble-frame iframe {display:block;border:0;width:100%;height:min(660px,78dvh);background:#080808}
 .member-signin form {position:absolute;inset:0;pointer-events:none;margin:0}
 .member-signin form input,.member-signin form button {pointer-events:auto}
 /* Printed placeholders appear in the original until the editable field is in use.
