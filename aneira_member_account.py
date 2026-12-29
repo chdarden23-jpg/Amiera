@@ -476,7 +476,7 @@ def install_account(runtime):
     sections={"profile":"personal-profile","membership":"membership-information","progress":"my-progress",
               "library":"my-library","preferences":"personalization","reminders":"notifications","privacy":"privacy-security",
               "support":"help-support","benefits":"member-benefits","legal":"legal-information","signout":"sign-out"}
-    install_directory(router,member,origin,section_ids=sections,hide_private_previews=True)
+    install_directory(router,member,origin,section_ids=sections,catalog=(),hide_private_previews=True)
     install_billing(router,member,origin)
     install_records(router,member,origin)
     install_reminders(router,member,origin,app=app,store=reminder_store)
