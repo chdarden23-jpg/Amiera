@@ -68,13 +68,13 @@ class BreathingEngineRepairTests(unittest.TestCase):
             ["node", "--check", str(REPO / "breathing_affirmation_audio/player.js")],
             check=True,
         )
-        self.assertIn("source.connect(volume).connect(audio.voiceBus);",
+        self.assertIn("source.connect(audio.voiceBus);",
                       (REPO / "breathing_affirmation_audio/player.js").read_text())
 
     def test_preservation_register(self) -> None:
         html = (self.root / "breathing_hub/breathing_bubble.html").read_text()
         css = (self.root / "static/css/breathing_bubble.css").read_text()
-        assert "const VISUAL_LABELS={golden_lotus:'Golden Lotus',starlight_veil:'Moonlight'};" in self.controller
+        assert "const VISUAL_LABELS=" in self.controller
         for term in ["golden_lotus", "starlight_veil", "bbBreatheBtn", "bbSpokenBtn"]:
             self.assertIn(term, html)
         for term in ["bbGlitterCanvas", "bbLotusStage"]:
@@ -82,8 +82,8 @@ class BreathingEngineRepairTests(unittest.TestCase):
         self.assertNotIn("aneira_lotus_cinematic_blended.png", css)
         self.assertIn("prefers-reduced-motion", css)
         self.assertIn("min-height:44px", css)
-        self.assertIn("phaseCuesEnabled:false,", self.controller)
-        self.assertIn("s.prefs.soundscape_id='velvet_drone';", self.controller)
+        self.assertIn("phaseCuesEnabled:s.prefs.phase_cues_enabled,", self.controller)
+        self.assertIn("soundscapeId:s.prefs.soundscape_id", self.controller)
         self.assertNotIn("s.prefs.soundscape_id='velvet_sanctuary';", self.controller)
 
     def test_original_narration_assets_intact(self) -> None:

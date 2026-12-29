@@ -48,15 +48,26 @@ def install_motivation_and_visuals(root,js):
             clip=z.read(key+".mp3")
             if sha256(clip).hexdigest()!=record["sha256"]:raise RuntimeError("Motivation recording hash mismatch")
             (root/"static/audio/breathing-affirmations"/(key+".mp3")).write_bytes(clip)
-    additions="\nSOUNDSCAPES.extend("+repr([dict(id=i,name=n,subtitle=d) for i,n,d in [
+    additions="\nSOUNDSCAPES[:]=[sound for sound in SOUNDSCAPES if sound['id']!='cues_only']\n"
+    additions+="\nSOUNDSCAPES.extend("+repr([dict(id=i,name=n,subtitle=d) for i,n,d in [
         ('moonlit_frame_drum','Moonlit Frame Drum','Rounded frame-drum rhythms with delicate rim strikes.'),
         ('forest_wood','Forest Wood & Evening Air','Gentle wooden taps and a soft atmospheric texture.'),
         ('hearth_drum','Hearth & Earth','Warm, deep hand-drum pulse with subtle fingertip and rim accents.'),
-        ('whale_dream','Whale Dream','Distinct sweeping whale-like calls in gentle original underwater ambience.'),
     ]])+")\n"
     additions+="\nDECKS['motivation']=('Motivation & Strength',"+repr([(line,line,line) for line in lines])+")\nVISUAL_STYLES.clear(); VISUAL_STYLES.update({'golden_lotus':'Golden Lotus','rose_quartz_heart':'Kintsugi Heart','winged_heart':'Winged Heart','aneira_herself':'ANEIRA Herself','purple_gold_shimmer':'Purple & Gold Shimmer'})\n"
+    additions+="RHYTHM_GOALS={'extended_exhale':'Longer exhales — Settle gently','physiological_sigh':'Double inhale — Fast stress reset','coherent_5':'Even 5–5 — Find steady rhythm','resonance_55':'5.5 BPM — Nervous system balance','box_breathing':'Four equal phases — Focus and ground','downregulate_478':'4–7–8 — Sleep wind-down','custom':'Your counts — Comfortable personal pace'}\n"
     if service.count("\nDURATIONS=")!=1:raise RuntimeError("Breathing catalog anchor changed")
     service=service.replace("\nDURATIONS=",additions+"\nDURATIONS=",1)
+    service=once(service,"DURATIONS=(60,120,180,300,600)","DURATIONS=(60,120,180,300,600,900,1200)")
+    service=once(service,"duration_seconds=180,soundscape_id=","duration_seconds=300,soundscape_id=")
+    service=once(service,"duration_seconds INTEGER NOT NULL DEFAULT 180,","duration_seconds INTEGER NOT NULL DEFAULT 300,")
+    service=once(service,"protocols.append(dict(id=pid,name=name,subtitle=subtitle,badge=badge,description=description,","protocols.append(dict(id=pid,name=name,subtitle=subtitle,badge=badge,goal=RHYTHM_GOALS.get(pid,'Comfortable paced breathing'),description=description,")
+    service=once(service," def voice_available(self):\n  return all((self.asset_dir/n).is_file() for n in ('inhale.m4a','exhale.m4a'))\n","")
+    service=once(service,",voice_cues_enabled=False","")
+    service=once(service,",'voice_cues_enabled'","")
+    service=once(service,"  p['voice_cues_enabled']=bool(p['voice_cues_enabled'] and self.voice_available())\n","")
+    service=once(service,"  current['voice_cues_enabled']=current['voice_cues_enabled'] and self.voice_available()\n","")
+    service=once(service,",voice_assets_available=self.voice_available(),voice_asset_base_url='/static/audio/breath_cues/'","")
     service=once(service,"return dict(protocols=protocols,visual_styles=", "return dict(personal_affirmation_scope=__import__('hashlib').sha256(('aneira-personal-affirmations:'+str(uid)).encode()).hexdigest()[:24],protocols=protocols,visual_styles=")
     catalog_path.write_text(service)
     for name,add in (("ANEIRA_BREATH_AFFIRMATIONS",{"motivation":lines}),("ANEIRA_BREATH_RECORDING_VERSIONS",{k:v["sha256"][:16] for k,v in manifest.items()})):
@@ -74,6 +85,8 @@ def install_breathing_focus(root):
     styles=root/"static/css/breathing_bubble.css"
     html,js=template.read_text(),controller.read_text()
     if MARKER in html:return
+    import shutil
+    shutil.copyfile(HERE/"breathing_audio_engine.js",root/"static/js/breathing_audio_engine.js")
     html=once(html,'<html lang="en">','<html lang="en" '+MARKER+' data-aneira-theme="charcoal">')
     html=once(html,'<main class="bb-shell" id="bbShell">','<main class="bb-shell" id="bbShell" data-bb-view="library">')
     # Owner-authorized original generated turquoise pool; replaces the prior

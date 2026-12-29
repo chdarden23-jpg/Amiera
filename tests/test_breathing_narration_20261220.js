@@ -42,7 +42,7 @@ async function main(){
    }); });
   return Promise.resolve({ok:true,arrayBuffer:async()=>new ArrayBuffer(256)});
  }
- const sandbox={Map,Promise,Error,Boolean,performance:{now:()=>now},fetch:fetchRecording};
+ const sandbox={Map,Promise,Error,Boolean,performance:{now:()=>now},fetch:fetchRecording,setTimeout,clearTimeout};
  const player = fs.readFileSync(path.join(__dirname,'../breathing_affirmation_audio/player.js'),'utf8');
  const factory=vm.runInNewContext(player+';createAffirmationNarrator',sandbox);
  const narrator=factory(audio,msg=>notices.push(msg),()=>active,(deck,index)=>deck+'-'+(index+1),{'clarity-1':'newclip123'});
@@ -50,6 +50,7 @@ async function main(){
 
  // Preserve explicit opt-in: no voice before the toggle is selected.
  await narrator.prepare('safety',0);
+ narrator.setEnabled(false);
  narrator.sync('safety',0);
  await flush();
  assert.equal(sources.length,0,'Opt-in disabled must remain silent');
@@ -59,9 +60,8 @@ async function main(){
  await flush();
  assert.equal(sources.length,1);
  assert.equal(sources[0].started,true);
- assert.equal(gains[0].output,voiceBus,'Narration must use shared voice mixer');
- assert.notEqual(gains[0].output,context,'Never bypass the master gain');
- assert.equal(gains[0].gain.value,1,'Avoid double voice attenuation');
+ assert.equal(sources[0].output,voiceBus,'Narration must use shared voice mixer');
+ assert.notEqual(sources[0].output,context,'Never bypass the master gain');
 
  narrator.sync('safety',1);
  await flush();

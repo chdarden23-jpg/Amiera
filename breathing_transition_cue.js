@@ -11,7 +11,7 @@ function setTransitionCue(enabled){
 function playTransitionCue(phase,engine=audio){
  if(!transitionCueEnabled||!engine.ctx||engine.isMuted||!engine.isRunning||!engine.cueBus)return;
  if(phase!=='inhale'&&phase!=='exhale')return;
- const a=engine.ctx,at=a.currentTime+.02,dur=.95,volume=.014,freq=783.99;
+ const a=engine.ctx,at=a.currentTime+.02,dur=.95,volume=.032,freq=phase==='inhale'?783.99:587.33;
  const osc=a.createOscillator(),env=a.createGain(),filter=a.createBiquadFilter();
  osc.type='sine';osc.frequency.setValueAtTime(freq,at);
  filter.type='lowpass';filter.frequency.value=1800;
