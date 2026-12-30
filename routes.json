@@ -1,0 +1,172 @@
+{
+  "/": {
+    "file": "pages/home.html",
+    "access": "public",
+    "parent": null
+  },
+  "/view-tool-demos": {
+    "file": "pages/view-tool-demos.html",
+    "access": "public",
+    "parent": "/"
+  },
+  "/privacy-policy": {
+    "file": "pages/privacy-policy.html",
+    "access": "public",
+    "parent": "/"
+  },
+  "/terms-of-service": {
+    "file": "pages/terms-of-service.html",
+    "access": "public",
+    "parent": "/"
+  },
+  "/contact": {
+    "file": "pages/contact.html",
+    "access": "public",
+    "parent": "/"
+  },
+  "/member-sign-in": {
+    "file": "pages/member-sign-in.html",
+    "access": "public",
+    "parent": "/"
+  },
+  "/become-a-member": {
+    "file": "pages/become-a-member.html",
+    "access": "public",
+    "parent": "/"
+  },
+  "/member-home": {
+    "file": "pages/member-home.html",
+    "access": "member",
+    "parent": "/member-sign-in"
+  },
+  "/my-account": {
+    "file": "pages/my-account.html",
+    "access": "member",
+    "parent": "/member-home"
+  },
+  "/daily-check-in": {
+    "file": "pages/daily-check-in.html",
+    "access": "member",
+    "parent": "/member-home"
+  },
+  "/daily-check-off": {
+    "file": "pages/daily-check-off.html",
+    "access": "member",
+    "parent": "/member-home"
+  },
+  "/all-tools": {
+    "file": "pages/all-tools.html",
+    "access": "member",
+    "parent": "/member-home"
+  },
+  "/customizable-shortcuts": {
+    "file": "pages/customizable-shortcuts.html",
+    "access": "member",
+    "parent": "/member-home"
+  },
+  "/rumination-hub": {
+    "file": "pages/rumination-hub.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/sessions": {
+    "file": "pages/sessions.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/achievement-center": {
+    "file": "pages/achievement-center.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/routines": {
+    "file": "pages/routines.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/breathing-bubble": {
+    "file": "pages/breathing-bubble.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/sleep-soundscapes": {
+    "file": "pages/sleep-soundscapes.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/affirmation-machine": {
+    "file": "pages/affirmation-machine.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/patterns-tracking": {
+    "file": "pages/patterns-tracking.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/grief-hub": {
+    "file": "pages/grief-hub.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/domestic-violence-hub": {
+    "file": "pages/domestic-violence-hub.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/admin-preview/the-stillness-key": {
+    "file": "pages/admin-preview/the-stillness-key.html",
+    "access": "administrator",
+    "parent": null
+  },
+  "/admin-preview/betrayal-recovery": {
+    "file": "pages/admin-preview/betrayal-recovery.html",
+    "access": "administrator",
+    "parent": null
+  },
+  "/admin-preview/daily-reflection-diary": {
+    "file": "pages/admin-preview/daily-reflection-diary.html",
+    "access": "administrator",
+    "parent": null
+  },
+  "/admin-preview/disengagement-chamber": {
+    "file": "pages/admin-preview/disengagement-chamber.html",
+    "access": "administrator",
+    "parent": null
+  },
+  "/organizations": {
+    "file": "pages/organizations.html",
+    "access": "public",
+    "parent": "/"
+  },
+  "/organizations/overview": {
+    "file": "pages/organizations/overview.html",
+    "access": "public",
+    "parent": "/organizations"
+  },
+  "/organizations/employee-tools": {
+    "file": "pages/organizations/employee-tools.html",
+    "access": "public",
+    "parent": "/organizations"
+  },
+  "/organizations/licensing": {
+    "file": "pages/organizations/licensing.html",
+    "access": "public",
+    "parent": "/organizations"
+  },
+  "/organizations/checkout": {
+    "file": "pages/organizations/checkout.html",
+    "access": "public",
+    "parent": "/organizations"
+  },
+  "/organizations/enrollment": {
+    "file": "pages/organizations/enrollment.html",
+    "access": "public",
+    "parent": "/organizations"
+  },
+  "/organizations/admin": {
+    "file": "pages/organizations/admin.html",
+    "access": "organization-admin",
+    "parent": "/organizations"
+  }
+}
