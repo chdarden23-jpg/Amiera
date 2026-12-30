@@ -4,6 +4,11 @@
     "access": "public",
     "parent": null
   },
+  "/store": {
+    "file": "pages/store.html",
+    "access": "public",
+    "parent": "/"
+  },
   "/view-tool-demos": {
     "file": "pages/view-tool-demos.html",
     "access": "public",
