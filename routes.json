@@ -164,11 +164,6 @@
     "access": "owner",
     "parent": "/owner-suite"
   },
-  "/owner-suite/disengagement-chamber": {
-    "file": "pages/owner-suite/disengagement-chamber.html",
-    "access": "owner",
-    "parent": "/owner-suite"
-  },
   "/owner-suite": {
     "file": "pages/owner-suite.html",
     "access": "owner",
