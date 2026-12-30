@@ -6,43 +6,42 @@
   <title>Domestic Violence Hub - ANEIRA</title>
   <style>
     * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
     body {
-      min-height: 100dvh;
       margin: 0;
       background: #120319;
       font-family: Arial, sans-serif;
     }
-    .hub {
+    .hub-artwork {
       position: relative;
       width: 100%;
-      max-width: 480px;
-      min-height: 100dvh;
+      max-width: 100%;
       margin: 0 auto;
-      background: #120319;
     }
-    .image-panel { position: relative; }
-    .image-panel img {
+    .hub-artwork img {
       display: block;
       width: 100%;
       height: auto;
     }
     .quick-exit {
       position: fixed;
-      z-index: 1;
-      top: calc(env(safe-area-inset-top, 0px) + 8px);
-      right: max(calc(env(safe-area-inset-right, 0px) + 8px), calc((100vw - 480px) / 2 + 8px));
-      padding: 6px 11px;
-      border: 1px solid rgba(212, 174, 104, 0.8);
+      z-index: 2;
+      top: max(8px, env(safe-area-inset-top, 0px));
+      right: max(8px, env(safe-area-inset-right, 0px));
+      padding: 6px 10px;
+      border: 1px solid rgba(212, 174, 104, 0.9);
       border-radius: 999px;
-      background: rgba(18, 3, 25, 0.82);
+      background: rgba(18, 3, 25, 0.88);
       color: #f5dfb2;
       font: inherit;
       font-size: 12px;
-      line-height: 1;
+      line-height: 1.1;
       cursor: pointer;
     }
     .hotspot {
       position: absolute;
+      display: block;
+      background: transparent;
     }
     .quick-exit:focus-visible,
     .hotspot:focus-visible {
@@ -52,18 +51,17 @@
   </style>
 </head>
 <body>
-  <main class="hub">
+  <main>
     <button class="quick-exit" type="button" onclick="window.location.replace('https://google.com')">Quick Exit</button>
-    <div class="image-panel">
-      <!-- Live R2 inner-page template for upcoming DV Hub pages: https://media.aneiraapp.com/images/domestic-violence-hub/3BC5D8E9-50A2-46A1-95D4-A80FDFC78CA8.png -->
-      <img src="https://media.aneiraapp.com/images/domestic-violence-hub/B3991C30-AE26-4E90-96B8-9057C71039D1.png" alt="Domestic Violence Hub resources">
-      <a class="hotspot" href="#" aria-label="Assessments hero" style="top: 34%; left: 5%; width: 90%; height: 15.5%;"></a>
-      <a class="hotspot" href="#" aria-label="Education Center" style="top: 51%; left: 5%; width: 44%; height: 10.5%;"></a>
-      <a class="hotspot" href="#" aria-label="Journal Atelier" style="top: 51%; left: 51%; width: 44%; height: 10.5%;"></a>
-      <a class="hotspot" href="#" aria-label="Guided Journaling" style="top: 62.5%; left: 5%; width: 44%; height: 10.5%;"></a>
-      <a class="hotspot" href="#" aria-label="Emotion-Led Interactives" style="top: 62.5%; left: 51%; width: 44%; height: 10.5%;"></a>
-      <a class="hotspot" href="#" aria-label="Interactive Affirmations" style="top: 74%; left: 5%; width: 44%; height: 10.5%;"></a>
-      <a class="hotspot" href="#" aria-label="I Feel Triggered" style="top: 74%; left: 51%; width: 44%; height: 10.5%;"></a>
+    <div class="hub-artwork">
+      <img src="https://media.aneiraapp.com/images/domestic-violence-hub/6519B6AB-FBF9-49E9-93B7-1AFE31F5304D.png" alt="Domestic Violence Hub resources">
+      <a class="hotspot" href="/daily-check-in" aria-label="Assessments hero" style="top: 34%; left: 5%; width: 90%; height: 15.5%;"></a>
+      <a class="hotspot" href="/view-tool-demos" aria-label="Education Center" style="top: 51%; left: 5%; width: 44%; height: 10.5%;"></a>
+      <a class="hotspot" href="/sessions" aria-label="Journal Atelier" style="top: 51%; left: 51%; width: 44%; height: 10.5%;"></a>
+      <a class="hotspot" href="/sessions" aria-label="Guided Journaling" style="top: 62.5%; left: 5%; width: 44%; height: 10.5%;"></a>
+      <a class="hotspot" href="/rumination-hub" aria-label="Emotion-Led Interactives" style="top: 62.5%; left: 51%; width: 44%; height: 10.5%;"></a>
+      <a class="hotspot" href="/affirmation-machine" aria-label="Interactive Affirmations" style="top: 74%; left: 5%; width: 44%; height: 10.5%;"></a>
+      <a class="hotspot" href="/breathing-bubble" aria-label="I Feel Triggered" style="top: 74%; left: 51%; width: 44%; height: 10.5%;"></a>
     </div>
   </main>
 </body>

@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 app = FastAPI(title="ANEIRA", docs_url=None, redoc_url=None, openapi_url=None)
 ROOT = Path(__file__).parent
@@ -15,6 +15,10 @@ def health():
 @app.post("/api/billing/stripe/webhook")
 def billing_unavailable():
     return JSONResponse({"detail": "Billing integration temporarily unavailable"}, status_code=503)
+
+@app.get("/assets/css/design-system.css", include_in_schema=False)
+def design_system_stylesheet():
+    return FileResponse(ROOT / "assets" / "css" / "design-system.css", media_type="text/css")
 
 def page_handler(spec):
     def page():

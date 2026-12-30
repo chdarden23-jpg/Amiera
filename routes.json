@@ -64,6 +64,11 @@
     "access": "member",
     "parent": "/member-home"
   },
+  "/disengagement-chamber": {
+    "file": "pages/disengagement-chamber.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
   "/customizable-shortcuts": {
     "file": "pages/customizable-shortcuts.html",
     "access": "member",
