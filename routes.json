@@ -114,26 +114,6 @@
     "access": "member",
     "parent": "/all-tools"
   },
-  "/admin-preview/the-stillness-key": {
-    "file": "pages/admin-preview/the-stillness-key.html",
-    "access": "administrator",
-    "parent": null
-  },
-  "/admin-preview/betrayal-recovery": {
-    "file": "pages/admin-preview/betrayal-recovery.html",
-    "access": "administrator",
-    "parent": null
-  },
-  "/admin-preview/daily-reflection-diary": {
-    "file": "pages/admin-preview/daily-reflection-diary.html",
-    "access": "administrator",
-    "parent": null
-  },
-  "/admin-preview/disengagement-chamber": {
-    "file": "pages/admin-preview/disengagement-chamber.html",
-    "access": "administrator",
-    "parent": null
-  },
   "/organizations": {
     "file": "pages/organizations.html",
     "access": "public",
@@ -168,5 +148,30 @@
     "file": "pages/organizations/admin.html",
     "access": "organization-admin",
     "parent": "/organizations"
+  },
+  "/owner-suite/the-stillness-key": {
+    "file": "pages/owner-suite/the-stillness-key.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/betrayal-recovery": {
+    "file": "pages/owner-suite/betrayal-recovery.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/daily-reflection-diary": {
+    "file": "pages/owner-suite/daily-reflection-diary.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/disengagement-chamber": {
+    "file": "pages/owner-suite/disengagement-chamber.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite": {
+    "file": "pages/owner-suite.html",
+    "access": "owner",
+    "parent": null
   }
 }
