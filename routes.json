@@ -253,5 +253,10 @@
     "file": "pages/member-backend.html",
     "access": "member-administration",
     "parent": null
+  },
+  "/clinician-backend": {
+    "file": "pages/clinician-backend.html",
+    "access": "clinician",
+    "parent": null
   }
 }
