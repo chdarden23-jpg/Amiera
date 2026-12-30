@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f0e5">
+  <title>Partner Hub — ANEIRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link href="/assets/css/design-system.css" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/partners/hub" aria-label="ANEIRA partner hub">ANEIRA</a>
+    <nav class="primary-nav" aria-label="Partner navigation">
+      <a href="/partners/hub">Applicant Hub</a>
+      <a href="/workspace">Partner Workspace</a>
+      <a href="/admin/partners/overview">Administration</a>
+      <a class="button button--secondary" href="/partners/login">Sign in</a>
+    </nav>
+  </header>
+  <main id="portal" class="content-section" tabindex="-1"></main>
+  <footer class="site-footer">
+    <a href="/">ANEIRA Home</a>
+    <a href="/partners/info/affiliate">Affiliate program</a>
+    <a href="/partners/info/eap-sales">EAP licensing</a>
+    <a href="/workspace/shared/support">Partner support</a>
+  </footer>
+  <script>
+    (() => {
+      const routes = [
+        ["/partners/register", "Create partner account", "Applicant Hub"],
+        ["/partners/login", "Partner sign in", "Applicant Hub"],
+        ["/partners/forgot-password", "Reset password", "Applicant Hub"],
+        ["/partners/hub", "Applicant Hub", "Applicant Hub"],
+        ["/partners/info/affiliate", "Affiliate program", "Applicant Hub"],
+        ["/partners/info/eap-sales", "EAP sales program", "Applicant Hub"],
+        ["/partners/apply", "Choose an application track", "Applicant Hub"],
+        ["/partners/apply/affiliate", "Affiliate application", "Applicant Hub"],
+        ["/partners/apply/eap-sales", "EAP sales application", "Applicant Hub"],
+        ["/partners/status", "Application status", "Applicant Hub"],
+        ["/partners/account", "Partner account", "Applicant Hub"],
+        ["/workspace", "Partner Workspace", "Workspace"],
+        ["/workspace/affiliate/dashboard", "Affiliate dashboard", "Affiliate"],
+        ["/workspace/affiliate/links", "Links, codes & QR", "Affiliate"],
+        ["/workspace/affiliate/analytics", "Affiliate analytics", "Affiliate"],
+        ["/workspace/affiliate/resources", "Marketing & content library", "Affiliate"],
+        ["/workspace/affiliate/training", "Affiliate training", "Affiliate"],
+        ["/workspace/sales/dashboard", "EAP sales dashboard", "EAP Sales"],
+        ["/workspace/sales/leads", "Leads", "EAP Sales"],
+        ["/workspace/sales/pipeline", "Sales pipeline", "EAP Sales"],
+        ["/workspace/sales/proposals", "Proposal seat estimator", "EAP Sales"],
+        ["/workspace/sales/resources", "Sales resources", "EAP Sales"],
+        ["/workspace/sales/training", "EAP sales training", "EAP Sales"],
+        ["/workspace/shared/resources", "Shared brand assets", "Shared"],
+        ["/workspace/shared/support", "Partner support", "Shared"],
+        ["/workspace/account", "Payout & tax settings", "Shared"],
+        ["/admin/partners/overview", "Partner administration", "Administration"],
+        ["/admin/partners/applications", "Applications", "Administration"],
+        ["/admin/partners/affiliates", "Affiliates", "Administration"],
+        ["/admin/partners/sales-reps", "EAP sales representatives", "Administration"],
+        ["/admin/partners/eap-crm", "EAP CRM", "Administration"],
+        ["/admin/partners/commissions", "Commissions", "Administration"],
+        ["/admin/partners/payouts", "Payouts", "Administration"],
+        ["/admin/partners/resources", "Resource publishing", "Administration"],
+        ["/admin/partners/communications", "Communications", "Administration"],
+        ["/admin/partners/analytics", "Program analytics", "Administration"],
+        ["/admin/partners/settings", "Program settings", "Administration"]
+      ];
+      const byPath = Object.fromEntries(routes.map(([path, label, group]) => [path, { path, label, group }]));
+      const path = decodeURI(window.location.pathname.replace(/\/+$/, "") || "/partners/hub");
+      const currentPath = path.replace(/\/(applications|affiliates)\/[^/]+$/, "/$1/{id}");
+      const page = byPath[currentPath] || (
+        currentPath === "/admin/partners/applications/{id}"
+          ? { path: currentPath, label: "Application detail", group: "Administration" }
+          : currentPath === "/admin/partners/affiliates/{id}"
+            ? { path: currentPath, label: "Affiliate detail", group: "Administration" }
+            : byPath["/partners/hub"]
+      );
+      const portal = document.getElementById("portal");
+      const e = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+      const link = (route, label, className = "") =>
+        `<a class="${className}" href="${e(route)}">${e(label)}</a>`;
+      const card = (route, label, description) =>
+        `<a class="content-card" href="${e(route)}"><span class="card-kicker">${e(byPath[route]?.group || "Partner tools")}</span><h2>${e(label)}</h2><p>${e(description)}</p></a>`;
+      const groupCards = (group) => routes.filter(([, , section]) => section === group)
+        .map(([route, label]) => card(route, label, pageDescriptions[route] || "Open this area of the partner workspace."))
+        .join("");
+      const pageDescriptions = {
+        "/partners/register": "Create a standalone partner account. A consumer membership is not required.",
+        "/partners/login": "Sign in to your separate ANEIRA partner account.",
+        "/partners/forgot-password": "Password recovery for standalone partner accounts.",
+        "/partners/info/affiliate": "Program overview, eligibility, transparent disclosures, and common questions.",
+        "/partners/info/eap-sales": "Organization licensing, buyer fit, sales framework, and privacy boundaries.",
+        "/partners/apply": "Choose the Affiliate or EAP Sales application track.",
+        "/partners/apply/affiliate": "Application form connection will be added through ANEIRA Google Workspace.",
+        "/partners/apply/eap-sales": "Application form connection will be added through ANEIRA Google Workspace.",
+        "/partners/status": "There are no submitted applications to display in this empty-stage shell.",
+        "/partners/account": "Profile, password, and communication preferences for your partner account.",
+        "/workspace/affiliate/dashboard": "Affiliate overview, onboarding progress, and referral activity will appear here.",
+        "/workspace/affiliate/links": "Prepare a campaign link, referral code, and QR placement.",
+        "/workspace/affiliate/analytics": "No referral activity is available yet.",
+        "/workspace/affiliate/resources": "Graphics, captions, and approved product information will appear here.",
+        "/workspace/affiliate/training": "Onboarding, FTC templates, and playbooks will appear here.",
+        "/workspace/sales/dashboard": "EAP Sales overview, opportunities, and next steps will appear here.",
+        "/workspace/sales/leads": "No organization leads are available yet.",
+        "/workspace/sales/pipeline": "No opportunities are in the sales pipeline yet.",
+        "/workspace/sales/proposals": "Estimate a seat count while approved licensing rates are being configured.",
+        "/workspace/sales/resources": "Sales decks, scripts, and objection guides will appear here.",
+        "/workspace/sales/training": "EAP sales onboarding and playbooks will appear here.",
+        "/workspace/shared/resources": "Shared brand assets and approved partner materials will appear here.",
+        "/workspace/shared/support": "Review support guidance or prepare a future support request.",
+        "/workspace/account": "Payout and tax settings are placeholders until account services are connected.",
+        "/admin/partners/applications": "No partner applications are waiting for review.",
+        "/admin/partners/affiliates": "No approved Affiliate partners are listed.",
+        "/admin/partners/sales-reps": "No EAP Sales representatives are listed.",
+        "/admin/partners/eap-crm": "No organization records or opportunities are connected.",
+        "/admin/partners/payouts": "No payout records or tax documents are connected.",
+        "/admin/partners/communications": "No partner communications or campaign records are connected.",
+        "/admin/partners/analytics": "Program analytics will appear after approved partner activity is connected.",
+        "/admin/partners/settings": "Edit placeholder rates and future Google Form URL slots; nothing is saved."
+      };
+      const copy = {
+        "/partners/info/affiliate": {
+          intro: "Share ANEIRA with your community through a transparent referral relationship. Participation is separate from consumer membership.",
+          sections: [
+            ["Program at a glance", "Approved partners receive program materials and a trackable referral link after onboarding. Commission terms and payment operations are not active in this UI shell."],
+            ["Eligibility", "Applicants should be 18 or older, represent their channels accurately, and agree to follow ANEIRA brand guidance. Approval criteria and review timing will be finalized before applications open."],
+            ["FTC disclosure basics", "Clearly disclose a material connection near each endorsement. Use plain language such as “I may earn a commission if you purchase through my link.” Disclosures must be easy to notice and understand; a profile-only disclosure is not enough."],
+            ["Frequently asked questions", "Do I need ANEIRA membership? No. Partner accounts are standalone. When do links activate? After approval and program setup. Can I make health claims? No—use only approved product information and never promise outcomes."]
+          ]
+        },
+        "/partners/info/eap-sales": {
+          intro: "Introduce organization leaders to ANEIRA licensing options with a clear, privacy-conscious sales process.",
+          sections: [
+            ["Organization licensing", "Seat-based licensing information, contract steps, and proposal materials will be provided after the EAP program framework is approved."],
+            ["Potential buyers", "Common stakeholders include people operations, benefits leaders, employee assistance teams, and procurement. Confirm organization fit and decision process before preparing a proposal."],
+            ["Compensation framework", "Commission rates, eligibility milestones, and payment terms are not yet configured. No compensation is calculated or promised by this placeholder."],
+            ["Privacy boundaries", "Sales records are separate from consumer member accounts and health or DV information. Do not collect employee-level health details or confidential shelter/outreach information."]
+          ]
+        },
+        "/partners/hub": {
+          intro: "A standalone starting point for partner applicants. Partner access does not require an ANEIRA consumer membership.",
+          sections: []
+        },
+        "/workspace": {
+          intro: "Choose an Affiliate or EAP Sales workspace. Each track has its own dashboard, resources, and training.",
+          sections: []
+        },
+        "/admin/partners/overview": {
+          intro: "Administrative shell for partner program operations. All lists, metrics, and settings are intentionally empty and disconnected from consumer records.",
+          sections: []
+        },
+        "/partners/apply": {
+          intro: "Applications are split into two separate tracks. Select the track that best describes your role.",
+          sections: []
+        },
+        "/partners/apply/affiliate": {
+          intro: "Affiliate onboarding will use an ANEIRA Google Workspace form. The connection is intentionally a placeholder until the approved form is ready.",
+          sections: [["Before you begin", "Review the affiliate eligibility and FTC disclosure guidance. Do not submit confidential health, DV, or shelter/outreach information."]]
+        },
+        "/partners/apply/eap-sales": {
+          intro: "EAP Sales onboarding will use a separate ANEIRA Google Workspace form. The connection is intentionally a placeholder until the approved form is ready.",
+          sections: [["Before you begin", "Review the organization licensing overview. Do not include employee health details or consumer member information."]]
+        },
+        "/partners/status": {
+          intro: "Application updates will appear here after the future application and review workflow is connected.",
+          sections: [["No applications yet", "There are no applications associated with this standalone partner account. Start an Affiliate or EAP Sales application when the Google Workspace form is available."]]
+        },
+        "/workspace/affiliate/resources": {
+          intro: "Only approved, current partner materials belong in the content library.",
+          sections: [
+            ["Graphics", "No approved campaign graphics are published yet."],
+            ["Captions & copy", "No approved captions or disclosure-ready copy are published yet."],
+            ["Product information", "Approved product descriptions and claims guidance will be published here."]
+          ]
+        },
+        "/workspace/affiliate/training": {
+          intro: "Complete onboarding before sharing referral materials.",
+          sections: [
+            ["Onboarding", "Partner orientation and program expectations will be available here."],
+            ["FTC templates", "Disclosure examples will be provided for common formats and placements."],
+            ["Playbooks", "No affiliate playbooks have been published yet."]
+          ]
+        },
+        "/workspace/sales/resources": {
+          intro: "Use only approved organization-facing sales materials.",
+          sections: [
+            ["Sales decks", "No approved organization decks are available yet."],
+            ["Talk tracks", "Sales scripts and discovery prompts will be published here."],
+            ["Objection guides", "No approved objection-handling guide is available yet."]
+          ]
+        },
+        "/workspace/sales/training": {
+          intro: "EAP Sales onboarding and enablement are not connected yet.",
+          sections: [
+            ["Sales onboarding", "Program overview and sales process training will appear here."],
+            ["Buyer conversations", "Discovery and qualification playbooks will appear here."],
+            ["Privacy & claims", "Guidance will reinforce approved claims and employee privacy boundaries."]
+          ]
+        },
+        "/workspace/shared/resources": {
+          intro: "Shared materials are intended for approved partners across both tracks.",
+          sections: [["Brand assets", "Logos, brand guidance, and approved product information will be published here."]]
+        },
+        "/admin/partners/applications": {
+          intro: "Review queues will be connected to the future Google Workspace intake workflow.",
+          sections: [["No applications", "Affiliate and EAP Sales submissions are kept in separate review tracks. No applications are connected yet."]]
+        },
+        "/admin/partners/payouts": {
+          intro: "Payout operations will remain disconnected until approved finance and tax workflows are established.",
+          sections: [["No payout records", "Affiliate payout and EAP Sales commission records are not configured. No tax data is stored in this shell."]]
+        },
+        "/admin/partners/communications": {
+          intro: "Partner announcements and track-specific updates will be managed here after communications are connected.",
+          sections: [["No communications", "No partner messages, mailing lists, or campaign activity are connected."]]
+        }
+      };
+      const parentLinks = (route) => {
+        if (route.startsWith("/partners/")) return routes.filter(([p]) => p.startsWith("/partners/")).map(([p, label]) => [p, label]);
+        if (route.startsWith("/workspace/affiliate/")) return routes.filter(([p]) => p.startsWith("/workspace/affiliate/")).map(([p, label]) => [p, label]);
+        if (route.startsWith("/workspace/sales/")) return routes.filter(([p]) => p.startsWith("/workspace/sales/")).map(([p, label]) => [p, label]);
+        if (route.startsWith("/workspace/")) return routes.filter(([p]) => p.startsWith("/workspace/")).map(([p, label]) => [p, label]);
+        if (route.startsWith("/admin/partners/")) return routes.filter(([p]) => p.startsWith("/admin/partners/")).map(([p, label]) => [p, label]);
+        return [];
+      };
+      const message = (heading, text) =>
+        `<section class="content-card" aria-label="${e(heading)}"><span class="card-kicker">Empty-stage preview</span><h2>${e(heading)}</h2><p>${e(text)}</p></section>`;
+      const blocks = (copy[currentPath]?.sections || []);
+      const infoCards = blocks.map(([heading, text]) => message(heading, text)).join("");
+      const section = (heading, entries) => `<section class="content-section" aria-labelledby="${e(heading.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}"><div class="section-heading"><p class="eyebrow">Explore</p><h2 id="${e(heading.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">${e(heading)}</h2></div><div class="card-grid">${entries}</div></section>`;
+      let action = "";
+      if (currentPath === "/partners/register" || currentPath === "/partners/login" || currentPath === "/partners/forgot-password" || currentPath === "/partners/account") {
+        const isRegister = currentPath === "/partners/register";
+        const isForgot = currentPath === "/partners/forgot-password";
+        action = `<section class="dark-section" aria-labelledby="account-form-title"><p class="eyebrow">Standalone partner account</p><h2 id="account-form-title">${isRegister ? "Create your account" : isForgot ? "Password recovery" : currentPath === "/partners/account" ? "Account settings" : "Sign in"}</h2><p>Account services are not connected in this preview. No consumer membership is needed for a partner account.</p><form><label for="partner-email">Email address</label><input id="partner-email" type="email" autocomplete="email" placeholder="you@example.com" ${isForgot ? "" : "required"}>${isRegister || currentPath === "/partners/account" ? '<p><label for="partner-name">Display name</label><input id="partner-name" type="text" autocomplete="name" placeholder="Your name"></p>' : ""}${!isForgot ? '<p><label for="partner-password">Password</label><input id="partner-password" type="password" autocomplete="current-password" placeholder="Password"></p>' : ""}${currentPath === "/partners/account" ? '<fieldset><legend>Communication preferences</legend><p><label><input type="checkbox" checked> Program updates</label></p><p><label><input type="checkbox"> Monthly resource digest</label></p><p><label><input type="checkbox"> Training announcements</label></p></fieldset>' : ""}<p><button class="button button--primary" type="button" disabled>Continue — account connection pending</button></p></form><p>${link("/partners/forgot-password", "Forgot password?")} · ${link("/partners/register", "Create partner account")} · ${link("/partners/login", "Sign in")}</p></section>`;
+      }
+      if (currentPath === "/partners/apply") {
+        action = `<section class="card-grid" aria-label="Application tracks">${card("/partners/apply/affiliate", "Affiliate", "For creators and community partners who want to share ANEIRA with a referral link.")}${card("/partners/apply/eap-sales", "EAP Sales", "For representatives introducing ANEIRA organization licensing to potential buyers.")}</section>`;
+      }
+      if (currentPath === "/partners/apply/affiliate" || currentPath === "/partners/apply/eap-sales") {
+        action = `<section class="dark-section"><p class="eyebrow">Future Google Workspace connection</p><h2>Application form link</h2><p>No form URL is configured yet. When approved, this slot will open the ANEIRA-managed Google Form and its companion Google Docs workflow.</p><button class="button button--secondary" type="button" disabled>Application form coming soon</button></section>`;
+      }
+      if (currentPath === "/workspace/affiliate/links") {
+        action = `<section class="dark-section"><p class="eyebrow">Link builder preview</p><h2>Create a campaign placement</h2><label for="campaign-name">Campaign name</label><input id="campaign-name" type="text" placeholder="e.g. Spring newsletter"><p><label for="destination">Approved destination</label><select id="destination"><option>ANEIRA overview</option><option>Membership information</option><option>Organization programs</option></select></p><label for="referral-code">Referral code</label><input id="referral-code" type="text" placeholder="Code will be assigned after approval"><p><button class="button button--primary" type="button" disabled>Generate link &amp; QR — pending setup</button></p><div class="content-card" aria-live="polite"><span class="card-kicker">Preview</span><p id="link-preview">Your campaign link and QR placement will appear here.</p><p>QR image placeholder — no code is generated or tracked yet.</p></div></section>`;
+      }
+      if (currentPath === "/workspace/sales/proposals") {
+        action = `<section class="dark-section"><p class="eyebrow">Planning tool · not a quote</p><h2>Seat estimator</h2><label for="seat-count">Estimated seats</label><input id="seat-count" type="range" min="10" max="1000" step="10" value="100"><p><strong><output id="seat-output" for="seat-count">100</output> seats</strong></p><div class="card-grid"><div class="content-card"><span class="card-kicker">Seat count</span><h3 id="seat-summary">100</h3></div><div class="content-card"><span class="card-kicker">Approved rate</span><h3>Not configured</h3></div><div class="content-card"><span class="card-kicker">Estimate</span><h3>Unavailable</h3></div></div><p>Configure approved licensing rates in administration before sharing a proposal. This preview is not a quote.</p></section>`;
+      }
+      if (currentPath === "/admin/partners/settings") {
+        action = `<section class="dark-section"><p class="eyebrow">Placeholder settings · not saved</p><h2>Program configuration</h2><div class="card-grid"><div class="content-card"><h3>Affiliate rate</h3><label for="affiliate-rate">Approved rate (placeholder)</label><input id="affiliate-rate" inputmode="decimal" placeholder="Not configured"></div><div class="content-card"><h3>EAP sales rate</h3><label for="sales-rate">Approved rate (placeholder)</label><input id="sales-rate" inputmode="decimal" placeholder="Not configured"></div><div class="content-card"><h3>Affiliate Google Form</h3><label for="affiliate-form">Future form URL</label><input id="affiliate-form" type="url" placeholder="https://docs.google.com/forms/..."></div><div class="content-card"><h3>EAP Sales Google Form</h3><label for="eap-form">Future form URL</label><input id="eap-form" type="url" placeholder="https://docs.google.com/forms/..."></div></div><p><button class="button button--primary" type="button" disabled>Save settings — connection pending</button></p></section>`;
+      }
+      if (currentPath === "/admin/partners/resources") {
+        action = `<section class="dark-section"><p class="eyebrow">Content publishing · not connected</p><h2>Prepare a resource</h2><label for="resource-title">Resource title</label><input id="resource-title" type="text" placeholder="Title"><p><label for="resource-type">Resource type</label><select id="resource-type"><option>Brand asset</option><option>Affiliate graphic</option><option>Caption or copy</option><option>Sales deck</option><option>Training guide</option></select></p><p><label for="resource-track">Audience</label><select id="resource-track"><option>Shared partner library</option><option>Affiliate partners</option><option>EAP Sales representatives</option></select></p><label for="resource-url">Future Google Drive URL</label><input id="resource-url" type="url" placeholder="https://drive.google.com/..."><p><button class="button button--primary" type="button" disabled>Publish resource — connection pending</button></p></section>`;
+      }
+      if (currentPath === "/admin/partners/commissions") {
+        const track = new URLSearchParams(window.location.search).get("track") === "eap" ? "eap" : "affiliate";
+        action = `<nav class="segmented-tabs" aria-label="Commission track">${link("/admin/partners/commissions?track=affiliate", "Affiliate", track === "affiliate" ? "is-selected" : "")}${link("/admin/partners/commissions?track=eap", "EAP Sales", track === "eap" ? "is-selected" : "")}</nav>${message(track === "affiliate" ? "Affiliate commissions" : "EAP Sales commissions", "No commission records are available. Rate rules and activity are not connected in this shell.")}`;
+      }
+      const pageIndex = ["/partners/hub", "/workspace", "/admin/partners/overview"].includes(currentPath);
+      const group = currentPath === "/partners/hub" ? "Applicant Hub" : currentPath === "/workspace" ? "Workspace" : currentPath === "/admin/partners/overview" ? "Administration" : page.group;
+      const groupContent = currentPath === "/partners/hub"
+        ? section("Applicant services", groupCards("Applicant Hub"))
+        : currentPath === "/workspace"
+          ? `${section("Affiliate workspace", groupCards("Affiliate"))}${section("EAP Sales workspace", groupCards("EAP Sales"))}${section("Shared partner services", groupCards("Shared"))}`
+          : currentPath === "/admin/partners/overview"
+            ? section("Administration", groupCards("Administration"))
+            : "";
+      const nearby = parentLinks(currentPath).filter(([route]) => route !== currentPath)
+        .map(([route, label]) => card(route, label, pageDescriptions[route] || "Open this program area.")).join("");
+      const pageTitle = currentPath.endsWith("/{id}")
+        ? `${page.label} · ${e(decodeURIComponent(path.split("/").pop()))}`
+        : page.label;
+      document.title = `${page.label} — ANEIRA`;
+      portal.innerHTML = `<section class="section-heading"><p class="eyebrow">${e(group)} · ${pageIndex ? "Three-stage partner program" : "Partner portal"}</p><h1>${pageTitle}</h1><p>${e(copy[currentPath]?.intro || pageDescriptions[currentPath] || "This area is ready for its future partner workflow connection.")}</p><p class="segmented-tabs" aria-label="Partner stages">${link("/partners/hub", "Stage 1 · Applicant")}${link("/workspace", "Stage 2 · Workspace")}${link("/admin/partners/overview", "Stage 3 · Admin")}</p></section>${action}${infoCards ? `<section class="card-grid">${infoCards}</section>` : ""}${groupContent}${!pageIndex && nearby ? section("Navigate this workspace", nearby) : ""}${!pageIndex && !blocks.length && !action ? message("Nothing here yet", pageDescriptions[currentPath] || "This area is intentionally empty until partner program services are connected.") : ""}<p class="member-note">Partner program shell only · No live application, member, health, DV, payout, or CRM data is connected.</p>`;
+      const range = document.getElementById("seat-count");
+      if (range) range.addEventListener("input", () => {
+        document.getElementById("seat-output").value = range.value;
+        document.getElementById("seat-summary").textContent = range.value;
+      });
+      const campaign = document.getElementById("campaign-name");
+      if (campaign) campaign.addEventListener("input", () => {
+        document.getElementById("link-preview").textContent = campaign.value
+          ? `Campaign: ${campaign.value} · Link generation awaits program setup.`
+          : "Your campaign link and QR placement will appear here.";
+      });
+    })();
+  </script>
+</body>
+</html>

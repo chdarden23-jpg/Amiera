@@ -20,13 +20,19 @@ def billing_unavailable():
 def design_system_stylesheet():
     return FileResponse(ROOT / "assets" / "css" / "design-system.css", media_type="text/css")
 
-def page_handler(spec):
+def page_handler(spec, has_id=False):
     def page():
         # Private operational pages remain closed until verified role authentication is implemented.
         if spec["access"] not in ("public", "member"):
             return HTMLResponse("Authentication required", status_code=401, headers={"Cache-Control": "no-store"})
         return HTMLResponse((ROOT / spec["file"]).read_text(), headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
-    return page
+    if not has_id:
+        return page
+
+    def page_with_id(id: str):
+        return page()
+
+    return page_with_id
 
 for route, spec in ROUTES.items():
-    app.add_api_route(route, page_handler(spec), methods=["GET"], name=route)
+    app.add_api_route(route, page_handler(spec, "{id}" in route), methods=["GET"], name=route)

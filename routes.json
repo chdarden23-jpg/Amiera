@@ -263,5 +263,200 @@
     "file": "pages/clinician-backend.html",
     "access": "clinician",
     "parent": null
+  },
+  "/partners/register": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/hub"
+  },
+  "/partners/login": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/hub"
+  },
+  "/partners/forgot-password": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/login"
+  },
+  "/partners/hub": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": null
+  },
+  "/partners/info/affiliate": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/hub"
+  },
+  "/partners/info/eap-sales": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/hub"
+  },
+  "/partners/apply": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/hub"
+  },
+  "/partners/apply/affiliate": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/apply"
+  },
+  "/partners/apply/eap-sales": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/apply"
+  },
+  "/partners/status": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/hub"
+  },
+  "/partners/account": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/hub"
+  },
+  "/workspace": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/partners/hub"
+  },
+  "/workspace/affiliate/dashboard": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace"
+  },
+  "/workspace/affiliate/links": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace/affiliate/dashboard"
+  },
+  "/workspace/affiliate/analytics": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace/affiliate/dashboard"
+  },
+  "/workspace/affiliate/resources": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace/affiliate/dashboard"
+  },
+  "/workspace/affiliate/training": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace/affiliate/dashboard"
+  },
+  "/workspace/sales/dashboard": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace"
+  },
+  "/workspace/sales/leads": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace/sales/dashboard"
+  },
+  "/workspace/sales/pipeline": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace/sales/dashboard"
+  },
+  "/workspace/sales/proposals": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace/sales/dashboard"
+  },
+  "/workspace/sales/resources": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace/sales/dashboard"
+  },
+  "/workspace/sales/training": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace/sales/dashboard"
+  },
+  "/workspace/shared/resources": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace"
+  },
+  "/workspace/shared/support": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace"
+  },
+  "/workspace/account": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/workspace"
+  },
+  "/admin/partners/overview": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": null
+  },
+  "/admin/partners/applications": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/overview"
+  },
+  "/admin/partners/applications/{id}": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/applications"
+  },
+  "/admin/partners/affiliates": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/overview"
+  },
+  "/admin/partners/affiliates/{id}": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/affiliates"
+  },
+  "/admin/partners/sales-reps": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/overview"
+  },
+  "/admin/partners/eap-crm": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/overview"
+  },
+  "/admin/partners/commissions": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/overview"
+  },
+  "/admin/partners/payouts": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/overview"
+  },
+  "/admin/partners/resources": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/overview"
+  },
+  "/admin/partners/communications": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/overview"
+  },
+  "/admin/partners/analytics": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/overview"
+  },
+  "/admin/partners/settings": {
+    "file": "pages/partners-portal.html",
+    "access": "public",
+    "parent": "/admin/partners/overview"
   }
 }
