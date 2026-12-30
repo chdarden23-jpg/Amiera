@@ -18,10 +18,7 @@ def billing_unavailable():
 
 def page_handler(spec):
     def page():
-        # Only public structural placeholders are available until authentication is rebuilt.
-        if spec["access"] != "public":
-            return HTMLResponse((ROOT / spec["file"]).read_text(), status_code=503, headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
-        return HTMLResponse((ROOT / spec["file"]).read_text())
+        return HTMLResponse((ROOT / spec["file"]).read_text(), headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
     return page
 
 for route, spec in ROUTES.items():
