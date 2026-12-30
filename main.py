@@ -18,6 +18,9 @@ def billing_unavailable():
 
 def page_handler(spec):
     def page():
+        # Private operational pages remain closed until verified role authentication is implemented.
+        if spec["access"] not in ("public", "member"):
+            return HTMLResponse("Authentication required", status_code=401, headers={"Cache-Control": "no-store"})
         return HTMLResponse((ROOT / spec["file"]).read_text(), headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
     return page
 

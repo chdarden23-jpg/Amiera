@@ -173,5 +173,85 @@
     "file": "pages/owner-suite.html",
     "access": "owner",
     "parent": null
+  },
+  "/owner-suite/financial-suite": {
+    "file": "pages/owner-suite/financial-suite.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/account-lifecycle": {
+    "file": "pages/owner-suite/account-lifecycle.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/clinician-program": {
+    "file": "pages/owner-suite/clinician-program.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/partner-benefit-console": {
+    "file": "pages/owner-suite/partner-benefit-console.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/affiliate-ledger": {
+    "file": "pages/owner-suite/affiliate-ledger.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/dv-phoenix-network": {
+    "file": "pages/owner-suite/dv-phoenix-network.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/document-vault-media": {
+    "file": "pages/owner-suite/document-vault-media.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/communications-crm-support": {
+    "file": "pages/owner-suite/communications-crm-support.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/analytics-intelligence": {
+    "file": "pages/owner-suite/analytics-intelligence.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/owner-suite/release-localization-compliance": {
+    "file": "pages/owner-suite/release-localization-compliance.html",
+    "access": "owner",
+    "parent": "/owner-suite"
+  },
+  "/administrator-backend": {
+    "file": "pages/administrator-backend.html",
+    "access": "administrator",
+    "parent": null
+  },
+  "/affiliate-backend": {
+    "file": "pages/affiliate-backend.html",
+    "access": "affiliate-administration",
+    "parent": null
+  },
+  "/affiliate-hub": {
+    "file": "pages/affiliate-hub.html",
+    "access": "affiliate",
+    "parent": null
+  },
+  "/partner-benefits-backend": {
+    "file": "pages/partner-benefits-backend.html",
+    "access": "partner-administration",
+    "parent": null
+  },
+  "/partner-benefits-backend/domestic-violence-free-services": {
+    "file": "pages/partner-benefits-backend/domestic-violence-free-services.html",
+    "access": "partner-administration",
+    "parent": "/partner-benefits-backend"
+  },
+  "/member-backend": {
+    "file": "pages/member-backend.html",
+    "access": "member-administration",
+    "parent": null
   }
 }
