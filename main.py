@@ -51,6 +51,19 @@ ROUTES = json.loads((ROOT / "routes.json").read_text())
 
 
 @app.middleware("http")
+async def canonical_public_domain(request: Request, call_next):
+    if (
+        request.url.hostname == "amiera-qzt4.onrender.com"
+        and request.method in ("GET", "HEAD")
+        and request.url.path not in ("/health", "/healthz")
+        and not request.url.path.startswith("/api/")
+    ):
+        target = request.url.replace(scheme="https", netloc="aneiraapp.com")
+        return RedirectResponse(str(target), status_code=308)
+    return await call_next(request)
+
+
+@app.middleware("http")
 async def private_grief_cache_control(request: Request, call_next):
     response = await call_next(request)
     if request.url.path.startswith("/api/grief/"):
@@ -142,6 +155,8 @@ def page_handler(spec, has_id=False):
             "pages/breathing-bubble.html",
             "pages/sleep-soundscapes.html",
         }
+        if spec["file"] not in design_exceptions | {"pages/achievement-center.html", "pages/daily-check-off.html"}:
+            html = html.replace('<html lang="en">', '<html lang="en" data-aneira-master="artwork">', 1)
         if spec["file"] not in design_exceptions:
             html = html.replace("</body>", '<script defer src="/assets/js/design-system.js"></script>\n</body>', 1)
         response = HTMLResponse(html, headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
