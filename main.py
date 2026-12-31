@@ -10,7 +10,7 @@ ROUTES = json.loads((ROOT / "routes.json").read_text())
 @app.get("/health")
 @app.get("/healthz")
 def health():
-    return {"status": "ok", "mode": "structural-shell"}
+    return {"status": "ok", "mode": "foundation"}
 
 @app.post("/api/billing/stripe/webhook")
 def billing_unavailable():

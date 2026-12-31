@@ -25,22 +25,14 @@
   <section class="dark-section" aria-labelledby="sign-in-title">
   <h2 id="sign-in-title">Member sign in</h2>
   <p>Member authentication is not connected yet. Please do not enter your password until sign-in is available.</p>
-  <form id="sign-in-form" method="post" action="/member-sign-in">
-    <p><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></p>
-    <p><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></p>
-    <button class="button button--primary" type="submit">Sign in</button>
-    <p id="sign-in-status" role="status" aria-live="polite"></p>
+  <form>
+    <p><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" disabled></p>
+    <p><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" disabled></p>
+    <button class="button button--primary" type="button" disabled>Sign in unavailable</button>
   </form>
   <p><a href="/become-a-member">Become a Member</a> · <a href="/member-home">Member Home</a> · <a href="/">Return home</a></p>
 </section>
 </main>
 <footer class="site-footer"><a href="/">Home</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms of Service</a><a href="/contact">Contact</a></footer>
-<script>
-  document.getElementById("sign-in-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    document.getElementById("password").value = "";
-    document.getElementById("sign-in-status").textContent = "Sign-in is not available yet. Authentication has not been connected.";
-  });
-</script>
 </body>
 </html>
