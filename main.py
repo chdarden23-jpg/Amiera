@@ -35,4 +35,6 @@ def page_handler(spec, has_id=False):
     return page_with_id
 
 for route, spec in ROUTES.items():
+    if route.startswith("/admin/partners/"):
+        spec = {**spec, "access": "partner-administration"}
     app.add_api_route(route, page_handler(spec, "{id}" in route), methods=["GET"], name=route)

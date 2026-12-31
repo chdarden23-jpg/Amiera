@@ -243,6 +243,8 @@ input[type="radio"] { accent-color: var(--color-gold-dark); }
   color: var(--color-ivory-light);
 }
 .dark-section h1, .dark-section h2, .dark-section h3 { color: var(--color-gold-light); }
+.dark-section a { color: var(--color-gold-light); }
+.dark-section a:hover { color: var(--color-white); }
 
 .lotus-button {
   display: inline-grid;
