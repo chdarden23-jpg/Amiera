@@ -96,7 +96,6 @@
         .map(([route, label]) => card(route, label, pageDescriptions[route] || "Open this area of the partner workspace."))
         .join("");
       const pageDescriptions = {
-        "/partners/register": "Create a standalone partner account. A consumer membership is not required.",
         "/partners/login": "Sign in to your separate ANEIRA partner account.",
         "/partners/forgot-password": "Password recovery for standalone partner accounts.",
         "/partners/info/affiliate": "Program overview, eligibility, transparent disclosures, and common questions.",
@@ -149,7 +148,7 @@
           ]
         },
         "/partners/hub": {
-          intro: "A standalone starting point for partner applicants. Partner access does not require an ANEIRA consumer membership.",
+          intro: "",
           sections: []
         },
         "/workspace": {
@@ -234,10 +233,10 @@
         return [];
       };
       const message = (heading, text) =>
-        `<section class="content-card" aria-label="${e(heading)}"><span class="card-kicker">Empty-stage preview</span><h2>${e(heading)}</h2><p>${e(text)}</p></section>`;
+        `<section class="content-card" aria-label="${e(heading)}"><h2>${e(heading)}</h2><p>${e(text)}</p></section>`;
       const blocks = (copy[currentPath]?.sections || []);
       const infoCards = blocks.map(([heading, text]) => message(heading, text)).join("");
-      const section = (heading, entries) => `<section class="content-section" aria-labelledby="${e(heading.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}"><div class="section-heading"><p class="eyebrow">Explore</p><h2 id="${e(heading.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">${e(heading)}</h2></div><div class="card-grid">${entries}</div></section>`;
+      const section = (heading, entries) => `<section class="content-section" aria-labelledby="${e(heading.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}"><div class="section-heading"><h2 id="${e(heading.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">${e(heading)}</h2></div><div class="card-grid">${entries}</div></section>`;
       let action = "";
       if (currentPath === "/partners/register" || currentPath === "/partners/login" || currentPath === "/partners/forgot-password" || currentPath === "/partners/account") {
         const isRegister = currentPath === "/partners/register";
@@ -281,7 +280,7 @@
         ? `${page.label} · ${e(decodeURIComponent(path.split("/").pop()))}`
         : page.label;
       document.title = `${page.label} — ANEIRA`;
-      portal.innerHTML = `<section class="section-heading"><p class="eyebrow">${e(group)} · ${pageIndex ? "Three-stage partner program" : "Partner portal"}</p><h1>${pageTitle}</h1><p>${e(copy[currentPath]?.intro || pageDescriptions[currentPath] || "This area is ready for its future partner workflow connection.")}</p><p class="segmented-tabs" aria-label="Partner stages">${link("/partners/hub", "Stage 1 · Applicant")}${link("/workspace", "Stage 2 · Workspace")}${link("/admin/partners/overview", "Stage 3 · Admin")}</p></section>${action}${infoCards ? `<section class="card-grid">${infoCards}</section>` : ""}${groupContent}${!pageIndex && nearby ? section("Navigate this workspace", nearby) : ""}${!pageIndex && !blocks.length && !action ? message("Nothing here yet", pageDescriptions[currentPath] || "This area is intentionally empty until partner program services are connected.") : ""}<p class="member-note">No live application, member, health, DV, payout, or CRM data is connected.</p>`;
+      portal.innerHTML = `<section class="section-heading"><p class="eyebrow">${e(group)}</p><h1>${pageTitle}</h1><p>${e(copy[currentPath]?.intro ?? pageDescriptions[currentPath] ?? "")}</p><p class="segmented-tabs" aria-label="Partner stages">${link("/partners/hub", "Applicant")}${link("/workspace", "Workspace")}${link("/admin/partners/overview", "Admin")}</p></section>${action}${infoCards ? `<section class="card-grid">${infoCards}</section>` : ""}${groupContent}${!pageIndex && nearby ? section("Navigate this workspace", nearby) : ""}${!pageIndex && !blocks.length && !action ? message("Nothing here yet", pageDescriptions[currentPath] || "This area is intentionally empty until partner program services are connected.") : ""}<p class="member-note">No live application, member, health, DV, payout, or CRM data is connected.</p>`;
       const range = document.getElementById("seat-count");
       if (range) range.addEventListener("input", () => {
         document.getElementById("seat-output").value = range.value;

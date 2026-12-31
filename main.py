@@ -22,12 +22,30 @@ def billing_unavailable():
 def design_system_stylesheet():
     return FileResponse(ROOT / "assets" / "css" / "design-system.css", media_type="text/css")
 
+@app.get("/assets/design/quilted-ivory.svg", include_in_schema=False)
+def quilted_ivory_texture():
+    return FileResponse(ROOT / "assets" / "design" / "quilted-ivory.svg", media_type="image/svg+xml")
+
+@app.get("/assets/js/design-system.js", include_in_schema=False)
+def design_system_script():
+    return FileResponse(ROOT / "assets" / "js" / "design-system.js", media_type="text/javascript")
+
 def page_handler(spec, has_id=False):
     def page():
         # Private operational pages remain closed until verified role authentication is implemented.
         if spec["access"] not in ("public", "member"):
             return HTMLResponse("Authentication required", status_code=401, headers={"Cache-Control": "no-store"})
-        return HTMLResponse((ROOT / spec["file"]).read_text(), headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
+        html = (ROOT / spec["file"]).read_text()
+        design_exceptions = {
+            "pages/home.html",
+            "pages/domestic-violence-hub.html",
+            "pages/grief-hub.html",
+            "pages/breathing-bubble.html",
+            "pages/sleep-soundscapes.html",
+        }
+        if spec["file"] not in design_exceptions:
+            html = html.replace("</body>", '<script defer src="/assets/js/design-system.js"></script>\n</body>', 1)
+        return HTMLResponse(html, headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
     if not has_id:
         return page
 
