@@ -8,33 +8,43 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/design-system.css">
+  <style>
+    .member-layout { max-width: 60rem; padding-block: 1rem; text-align: center; }
+    .member-layout h2 { margin: .6rem 0; font-size: 1.1rem; }
+    .member-layout .dark-section { padding: 1rem; }
+    .check-in-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .shortcut-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .5rem; }
+    .shortcut-grid .content-card { min-height: 0; padding: .65rem .3rem; display: flex; flex-direction: column; justify-content: space-between; gap: .5rem; }
+    .shortcut-grid a { overflow-wrap: anywhere; }
+    .wide-button { width: 100%; }
+    @media(max-width:480px) { .shortcut-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  </style>
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/">ANEIRA</a>
-  <nav class="primary-nav" aria-label="Site navigation">
-    <a href="/">Home</a>
-    <a href="/partners/hub">Affiliate &amp; EAP Partners</a>
-    <a href="/store">Store</a>
-    <a href="/view-tool-demos">Tool Demos</a>
-    <a href="/member-sign-in">Member Sign In</a>
-
-    <a href="/all-tools">Tools</a>
-    <a href="/organizations">Resources</a>
-    <a href="/my-account">My Account</a>
-  </nav>
+<header class="site-header" style="justify-content:space-between">
+  <a class="brand" href="/member-home">ANEIRA™</a>
+  <nav aria-label="Account navigation"><a style="color:var(--color-gold-light)" href="/my-account">My Account</a></nav>
 </header>
-<main class="content-section">
-  <div class="section-heading"><h1>Member Home</h1><p>Find your way around ANEIRA.</p></div>
-  <div class="card-grid">
-  <a class="content-card" href="/my-account"><h2>My Account</h2><p>Visit your account area.</p></a>
-  <a class="content-card" href="/daily-check-in"><h2>Daily Check-In</h2><p>Visit your daily check-in.</p></a>
-  <a class="content-card" href="/daily-check-off"><h2>Daily Check-Off</h2><p>Visit your daily check-off.</p></a>
-  <a class="content-card" href="/all-tools"><h2>All Tools</h2><p>Explore the tool directory.</p></a>
-  <a class="content-card" href="/customizable-shortcuts"><h2>Customizable Shortcuts</h2><p>Explore your shortcuts.</p></a>
-  <a class="content-card" href="/member-sign-in"><h2>Member Sign In</h2><p>Return to member sign in.</p></a>
-</div><p class="member-note">Member authentication and saved member data are not connected yet.</p>
+<main class="content-section member-layout">
+  <p>Your Daily Toolkit for Clarity, Focus &amp; Progress</p>
+  <section class="dark-section check-in-row">
+    <a class="button button--primary" href="/daily-check-in">Daily Check-In ›</a>
+    <span aria-label="Day Streak"><span aria-hidden="true">❧</span> <output id="day-streak">—</output> Day Streak <span aria-hidden="true">❧</span></span>
+  </section>
+  <section class="dark-section" style="margin-top:.75rem">
+    <h2>TODAY’S AFFIRMATION</h2>
+    <p id="daily-affirmation" aria-live="polite"></p>
+  </section>
+  <h2>DAILY TOOLS</h2>
+  <a class="button button--primary wide-button" href="/daily-check-off">Daily Check-Off ›</a>
+  <h2>MY TOOLS</h2>
+  <div class="shortcut-grid">
+    <article class="content-card"><a href="/sessions">Freestyle Journal</a><a class="button button--secondary" href="/customizable-shortcuts">Change ›</a></article>
+    <article class="content-card"><a href="/sleep-soundscapes">Sleep &amp; Soundscapes</a><a class="button button--secondary" href="/customizable-shortcuts">Change ›</a></article>
+    <article class="content-card"><a href="/sessions">Guided Journaling</a><a class="button button--secondary" href="/customizable-shortcuts">Change ›</a></article>
+    <article class="content-card"><a href="/breathing-bubble">Breathing</a><a class="button button--secondary" href="/customizable-shortcuts">Change ›</a></article>
+  </div>
+  <p><a class="button button--primary wide-button" href="/all-tools">All Tools ›</a></p>
 </main>
-<footer class="site-footer"><a href="/">Home</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms of Service</a><a href="/contact">Contact</a></footer>
 </body>
 </html>

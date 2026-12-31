@@ -8,39 +8,61 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/design-system.css">
+  <style>
+    .tools-layout { max-width: 76rem; padding-block: .75rem; text-align: center; }
+    .tools-layout section { margin-bottom: .65rem; }
+    .tools-layout .dark-section { padding: .35rem .5rem; margin: 0 0 .4rem; font-size: clamp(.85rem,2.4vw,1.2rem); }
+    .tools-layout .card-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; }
+    .tools-layout .content-card { min-height: 0; padding: .5rem .35rem; }
+    .tools-layout .content-card h3 { font-size: clamp(.85rem,2.1vw,1.2rem); margin: 0 0 .25rem; }
+    .tools-layout .content-card p { font-size: clamp(.75rem,1.6vw,.95rem); line-height: 1.25; }
+    @media(min-width:1000px) and (max-height:850px) { .tools-layout { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; } }
+    @media(max-width:480px) { .tools-layout .card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  </style>
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/">ANEIRA</a>
-  <nav class="primary-nav" aria-label="Site navigation">
-    <a href="/">Home</a>
-    <a href="/partners/hub">Affiliate &amp; EAP Partners</a>
-    <a href="/store">Store</a>
-    <a href="/view-tool-demos">Tool Demos</a>
-    <a href="/member-sign-in">Member Sign In</a>
-
-    <a href="/all-tools">Tools</a>
-    <a href="/organizations">Resources</a>
-    <a href="/my-account">My Account</a>
-  </nav>
+<header class="site-header" style="justify-content:center">
+  <a class="brand" href="/member-home">ANEIRA™</a>
 </header>
-<main class="content-section">
-  <div class="section-heading"><h1>All Tools</h1><p>Explore ANEIRA tools and experiences.</p></div>
-  <div class="card-grid">
-  <a class="content-card" href="/disengagement-chamber"><h2>Disengagement Chamber</h2><p>This room is being redesigned.</p></a>
-  <a class="content-card" href="/rumination-hub"><h2>Rumination Suite</h2><p>Explore tools for difficult thoughts.</p></a>
-  <a class="content-card" href="/sessions"><h2>Sessions / Interactive Journaling</h2><p>Explore reflection and journaling.</p></a>
-  <a class="content-card" href="/achievement-center"><h2>Achievement Center</h2><p>Explore goals and progress.</p></a>
-  <a class="content-card" href="/routines"><h2>Curate &amp; Manage Routines</h2><p>Explore routines.</p></a>
-  <a class="content-card" href="/breathing-bubble"><h2>Breathing Bubble</h2><p>Visit the breathing artwork.</p></a>
-  <a class="content-card" href="/sleep-soundscapes"><h2>Sleep &amp; Soundscapes</h2><p>Visit the sleep experience.</p></a>
-  <a class="content-card" href="/affirmation-machine"><h2>Affirmation Machine</h2><p>Explore affirmations.</p></a>
-  <a class="content-card" href="/patterns-tracking"><h2>Patterns &amp; Tracking</h2><p>Explore patterns over time.</p></a>
-  <a class="content-card" href="/grief-hub"><h2>Grief Hub</h2><p>Explore the grief support hub.</p></a>
-  <a class="content-card" href="/domestic-violence-hub"><h2>Domestic Violence Hub</h2><p>Explore resources and navigation.</p></a>
-  <a class="content-card" href="/daily-check-off"><h2>Daily Check-Off</h2><p>Visit your daily check-off.</p></a>
-</div><p class="member-note">Some experiences are not yet connected. <a href="/member-home">Return to Member Home</a>.</p>
+<main class="content-section tools-layout" aria-label="All Tools">
+  <section>
+    <h2 class="dark-section">RUMINATION HUB</h2>
+    <div class="card-grid">
+      <a class="content-card" href="/rumination-hub"><h3>Cognitive Shuffle</h3><p>Interrupts repetitive thought loops with strategic audio-visual redirection.</p></a>
+      <a class="content-card" href="/rumination-hub"><h3>Emotion vs. Logic (Reality Check)</h3><p>Challenge assumptions, examine evidence and separate emotion from established facts.</p></a>
+      <a class="content-card" href="/rumination-hub"><h3>Hypnosis Reset</h3><p>Immersive hypnosis to quiet mental noise, reset thought patterns and restore focus.</p></a>
+    </div>
+  </section>
+  <section>
+    <h2 class="dark-section">SESSIONS HUB</h2>
+    <div class="card-grid">
+      <a class="content-card" href="/sessions"><h3>Freestyle Journal</h3><p>A two-way, interactive conversation for real-time exploration, processing and deeper clarity.</p></a>
+      <a class="content-card" href="/sessions"><h3>Guided Journal</h3><p>Topic-based, prompted journaling for insight, reflection and problem-solving.</p></a>
+      <a class="content-card" href="/sessions"><h3>Gratitude Journal</h3><p>Prompted gratitude journaling to shift focus, build a positive mindset and track what you're thankful for.</p></a>
+    </div>
+  </section>
+  <section>
+    <h2 class="dark-section">ACHIEVEMENT CENTER</h2>
+    <div class="card-grid">
+      <a class="content-card" href="/achievement-center"><h3>Create Goal</h3><p>Define what you want to achieve and set a clear, focused target.</p></a>
+      <a class="content-card" href="/achievement-center"><h3>Build Strategy</h3><p>Break your goal into actionable steps with a structured plan.</p></a>
+      <a class="content-card" href="/achievement-center"><h3>Progress Tracker</h3><p>Track your progress, measure results and stay accountable.</p></a>
+      <a class="content-card" href="/achievement-center"><h3>Review &amp; Adjust</h3><p>Evaluate what's working, refine your strategy and make adjustments.</p></a>
+      <a class="content-card" href="/routines"><h3>Daily Routines</h3><p>Create, customize and manage your daily routines and habits.</p></a>
+      <a class="content-card" href="/achievement-center"><h3>Goal Follow-Up</h3><p>Stay on track with scheduled check-ins and next-step action reminders.</p></a>
+    </div>
+  </section>
+  <section>
+    <h2 class="dark-section">CLARITY &amp; WELL-BEING TOOLS</h2>
+    <div class="card-grid">
+      <a class="content-card" href="/breathing-bubble"><h3>Breathing Bubble</h3><p>Guided breathing exercises with customizable pace, duration and calming audio.</p></a>
+      <a class="content-card" href="/sleep-soundscapes"><h3>Sleep &amp; Soundscapes</h3><p>A curated library of immersive sounds and soundscapes with a mixer and timers for rest, focus and deep sleep.</p></a>
+      <a class="content-card" href="/affirmation-machine"><h3>Affirmation Machine</h3><p>A personalized affirmation creator that delivers powerful, targeted affirmations for what you need most.</p></a>
+      <a class="content-card" href="/patterns-tracking"><h3>View Patterns &amp; Tracking</h3><p>See your trends in mood, sleep, focus and overall well-being.</p></a>
+      <a class="content-card" href="/grief-hub"><h3>Grief Hub</h3><p>Compassionate support for loss, change and life transitions through guided exercises, journals and assessments.</p></a>
+      <a class="content-card" href="/domestic-violence-hub"><h3>Domestic Violence Hub</h3><p>A private, secure space with safety planning, assessments, education and emotion-led tools for empowerment and stability.</p></a>
+    </div>
+  </section>
 </main>
-<footer class="site-footer"><a href="/">Home</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms of Service</a><a href="/contact">Contact</a></footer>
 </body>
 </html>
