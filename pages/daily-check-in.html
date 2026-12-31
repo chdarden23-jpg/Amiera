@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-aneira-master="artwork">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,27 +7,163 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/design-system.css">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261231e">
+  <style>
+    body { min-height: 100dvh; }
+    .check-header, .check-layout { width: min(100% - 1rem, 60rem); margin-inline: auto; }
+    .check-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding-block:calc(.75rem + env(safe-area-inset-top, 0px)) .5rem; }
+    .check-header nav { display:flex; flex-wrap:wrap; gap:.65rem; font-size:clamp(.75rem,2.4vw,1rem); }
+    .check-header a, .check-layout a, dialog a { color:var(--color-ink); text-decoration:none; }
+    .check-layout, #check-form { display:grid; gap:.5rem; text-align:center; }
+    .check-layout { padding-block:.5rem 1rem; }
+    .check-layout h1, .check-layout h2, dialog h2 { margin:0; font-weight:600; }
+    .check-layout h2, dialog h2 { font-size:clamp(.9rem,3.2vw,1.3rem); }
+    .check-layout p { margin:.25rem 0; }
+    .pair, .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }
+    .focus-choices { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .art-pill, .art-banner { display:grid; place-items:center; min-width:0; min-height:2.75rem; padding:.65rem 12%; border:0; background:var(--aneira-r2-short-frame) center / 100% 100% no-repeat; color:var(--color-ink); font:600 clamp(.72rem,2.5vw,1rem) var(--font-body); overflow-wrap:anywhere; cursor:pointer; text-align:center; }
+    .art-banner { background-image:var(--aneira-r2-lotus-banner); min-height:4rem; padding:1rem 18%; }
+    h1.art-banner { font-size:clamp(1.15rem,4vw,1.8rem); }
+    .art-pill[aria-pressed=true] { outline:2px solid var(--color-gold-dark); outline-offset:-3px; text-decoration:underline; }
+    .check-card { min-width:0; padding:clamp(1.2rem,4vw,2.5rem) 10%; background:var(--aneira-r2-content-card) center / 100% 100% no-repeat; }
+    .check-card label { display:block; text-align:left; margin-top:.4rem; font-size:clamp(.75rem,2.5vw,1rem); }
+    .metric { display:flex; justify-content:space-between; gap:.2rem; flex-wrap:wrap; }
+    .check-card input[type=range] { display:block; margin:0; }
+    .check-card input[type=range]::-webkit-slider-thumb { box-shadow:none; }
+    .check-card input[type=range]::-moz-range-thumb { box-shadow:none; }
+    .check-card input[type=range]::-webkit-slider-runnable-track { background:var(--aneira-r2-progress) center / 100% 100% no-repeat; }
+    .check-card input[type=range]::-moz-range-track { background:var(--aneira-r2-progress) center / 100% 100% no-repeat; }
+    dialog { width:min(94%,34rem); max-height:85dvh; overflow:auto; border:0; padding:2rem 8%; background:var(--aneira-r2-content-card) center / 100% 100% no-repeat; color:var(--color-ink); text-align:center; }
+    dialog::backdrop { background:rgb(0 0 0 / 45%); }
+    dialog .choices { margin-block:.75rem; }
+    dialog .art-pill { margin-block:.25rem; }
+    #mirror-dialog { background-image:var(--aneira-r2-ornate-frame); padding:3rem 10%; }
+    .response { min-height:5rem; margin:.5rem 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .mirror-lotus { height:3rem; background:var(--aneira-r2-lotus-emblem) center / contain no-repeat; }
+    :focus-visible { outline:2px solid var(--color-gold-dark); outline-offset:2px; }
+  </style>
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/">ANEIRA</a>
-  <nav class="primary-nav" aria-label="Site navigation">
-    <a href="/">Home</a>
-    <a href="/partners/hub">Affiliate &amp; EAP Partners</a>
-    <a href="/store">Store</a>
-    <a href="/view-tool-demos">Tool Demos</a>
-    <a href="/member-sign-in">Member Sign In</a>
-
-    <a href="/all-tools">Tools</a>
-    <a href="/organizations">Resources</a>
-    <a href="/my-account">My Account</a>
-  </nav>
+<header class="check-header">
+  <a class="brand" href="/member-home">ANEIRA™</a>
+  <nav aria-label="Account navigation"><a href="/member-home">Home</a><a href="/all-tools">All Tools</a><a href="/my-account">My Account</a></nav>
 </header>
-<main class="content-section">
-  <div class="section-heading"><h1>Daily Check-In</h1><p>Take a moment to check in with yourself.</p></div>
-  <section class="dark-section"><h2>Daily Check-In</h2><p>The check-in experience and saved responses are not connected yet.</p><p><a href="/all-tools">Return to All Tools</a> · <a href="/member-home">Member Home</a> · <a href="/">Home</a></p></section>
+<main class="check-layout">
+  <h1 class="art-banner">Daily Check-In</h1>
+  <div class="pair">
+    <div class="art-pill">Check-In Streak: <output id="check-in-streak" aria-live="polite"></output></div>
+    <a class="art-pill" href="/patterns-tracking">View My Patterns</a>
+  </div>
+  <form id="check-form">
+    <div class="pair">
+      <section class="check-card">
+        <h2>How Are You Feeling Today?</h2>
+        <p>Select all that apply</p>
+        <div class="choices" id="feelings"></div>
+        <button class="art-pill" type="button" data-open="more-feelings">More Feelings +23</button>
+      </section>
+      <section class="check-card">
+        <h2>How Are You Doing?</h2>
+        <div id="metrics"></div>
+        <label for="sleep">Hours of Sleep</label>
+        <input id="sleep" name="sleep" type="number" min="0" max="24" step="0.5">
+      </section>
+    </div>
+    <section class="check-card">
+      <h2>What Is Your Focus Today?</h2>
+      <p>Select all that apply</p>
+      <div class="choices focus-choices" id="focus"></div>
+      <button class="art-pill" type="button" data-open="more-focus">More options</button>
+      <label for="specific-focus">Your specific focus:</label>
+      <input id="specific-focus" name="specific_focus" type="text">
+      <label for="looking-forward">Name one thing you're looking forward to today:</label>
+      <input id="looking-forward" name="looking_forward" type="text">
+    </section>
+    <button class="art-banner" type="submit">Complete Check-In</button>
+  </form>
 </main>
-<footer class="site-footer"><a href="/">Home</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms of Service</a><a href="/contact">Contact</a></footer>
+<dialog id="more-feelings" aria-labelledby="feelings-title">
+  <h2 id="feelings-title">More Feelings</h2>
+  <div class="choices" id="extra-feelings"></div>
+  <button class="art-pill" type="button" data-close>Done</button>
+</dialog>
+<dialog id="more-focus" aria-labelledby="focus-title">
+  <h2 id="focus-title">More Options</h2>
+  <div class="choices" id="extra-focus"></div>
+  <button class="art-pill" type="button" data-close>Done</button>
+</dialog>
+<dialog id="mirror-dialog" aria-labelledby="mirror-title">
+  <h2 id="mirror-title" class="art-banner">Daily Mirror</h2>
+  <div class="response" id="daily-mirror" aria-live="polite"></div>
+  <h2 class="art-banner">Daily Affirmation</h2>
+  <div class="response" id="daily-affirmation" aria-live="polite"></div>
+  <div class="mirror-lotus" aria-hidden="true"></div>
+  <div class="pair">
+    <button class="art-pill" type="button" data-close>Close</button>
+    <a class="art-pill" href="/member-home">Member Home</a>
+  </div>
+</dialog>
+<script>
+  const form = document.getElementById('check-form');
+  const selected = { feelings: new Set(), focus: new Set() };
+  function choices(id, group, names) {
+    const container = document.getElementById(id);
+    names.forEach(name => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'art-pill';
+      button.textContent = name;
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => {
+        const active = !selected[group].has(name);
+        if (active) selected[group].add(name); else selected[group].delete(name);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      container.append(button);
+    });
+  }
+  choices('feelings', 'feelings', ['Happy','Calm','Peaceful','Hopeful','Motivated','Grateful']);
+  choices('extra-feelings', 'feelings', ['Proud','Inspired','Curious','Relaxed','Loved','Optimistic','Anxious','Overwhelmed','Sad','Irritable','Tired','Stressed','Frustrated','Lonely','Uncertain','Restless','Disconnected','Disappointed','Nervous','Exhausted','Conflicted','Angry','Numb']);
+  choices('focus', 'focus', ['Work','Relationships','Health','Finances','Rest','Self-Care','Family']);
+  choices('extra-focus', 'focus', ['Personal Growth','Education','Career','Goals','Home','Organization','Creativity','Spirituality','Healing','Social Life','Boundaries','Productivity','Business']);
+  const metrics = {};
+  for (const [key, title] of [['energy','Energy'],['stress','Stress'],['mental_clarity','Mental Clarity'],['physical_well_being','Physical Well-Being']]) {
+    const label = document.createElement('label');
+    label.htmlFor = key;
+    label.className = 'metric';
+    const name = document.createElement('span');
+    name.textContent = title;
+    const output = document.createElement('output');
+    output.htmlFor = key;
+    output.textContent = '—/10';
+    label.append(name, output);
+    const input = document.createElement('input');
+    input.type = 'range'; input.id = key; input.min = '0'; input.max = '10'; input.step = '1';
+    input.setAttribute('aria-valuetext', 'Not selected');
+    metrics[key] = null;
+    const update = () => {
+      metrics[key] = Number(input.value);
+      output.textContent = input.value + '/10';
+      input.setAttribute('aria-valuetext', input.value + ' out of 10');
+    };
+    input.addEventListener('input', update);
+    input.addEventListener('change', update);
+    document.getElementById('metrics').append(label, input);
+  }
+  document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.open).showModal()));
+  document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const fields = new FormData(form);
+    const detail = { feelings:[...selected.feelings], focus:[...selected.focus], ...metrics,
+      sleep:fields.get('sleep') === '' ? null : Number(fields.get('sleep')),
+      specific_focus:fields.get('specific_focus'), looking_forward:fields.get('looking_forward') };
+    document.getElementById('daily-mirror').textContent = '';
+    document.getElementById('daily-affirmation').textContent = '';
+    document.getElementById('mirror-dialog').showModal();
+    // Integration hook only: no backend endpoint or persistence is implemented here.
+    form.dispatchEvent(new CustomEvent('aneira:check-in', { detail, bubbles:true }));
+  });
+</script>
 </body>
 </html>
