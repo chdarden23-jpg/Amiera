@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-aneira-master="artwork">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/design-system.css">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261231c">
   <style>
     .member-layout { max-width: 60rem; padding-block: 1rem; text-align: center; }
     .member-layout h2 { margin: .6rem 0; font-size: 1.1rem; }
@@ -15,7 +15,8 @@
     .check-in-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
     .shortcut-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .5rem; }
     .shortcut-grid .content-card { min-height: 0; padding: .65rem .3rem; display: flex; flex-direction: column; justify-content: space-between; gap: .5rem; }
-    .shortcut-grid a { overflow-wrap: anywhere; }
+    .shortcut-grid a { overflow-wrap: anywhere; text-decoration: none; }
+    .check-in-row .button, .check-in-row [aria-label="Day Streak"] { white-space: nowrap; }
     .wide-button { width: 100%; }
     @media(max-width:480px) { .shortcut-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
   </style>
