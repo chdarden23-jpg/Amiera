@@ -459,31 +459,31 @@ aneira-card { display: contents; }
 
 /* Artwork-backed master: opt in only on non-exempt server-rendered pages. */
 :root[data-aneira-master="artwork"] {
-  --aneira-r2-quilted-ivory: url("https://media.aneiraapp.com/Site%20template/9C73F244-536A-4B99-AEB1-88D880302978.png");
-  --aneira-r2-gold-frame: url("https://media.aneiraapp.com/Site%20template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png");
-  --aneira-r2-gold-ribbon: url("https://media.aneiraapp.com/Site%20template/D7499DBD-E69A-4070-B741-574FC915B30F.png");
-  --aneira-r2-lotus-emblem: url("https://media.aneiraapp.com/Site%20template/DC0392C1-3500-4B55-B3AD-1305590230C0.png");
-  --aneira-r2-content-card: url("https://media.aneiraapp.com/Site%20template/04311681-29C1-46CB-A5C4-E761894FC6A8.png");
-  --aneira-r2-short-frame: url("https://media.aneiraapp.com/Site%20template/B8B24A83-F902-4455-A6A3-9FDA6FE9D797.png");
-  --aneira-r2-icon-button: url("https://media.aneiraapp.com/Site%20template/FAE5B2C0-ADA4-41FA-9AB3-146DC6A4D965.png");
-  --aneira-r2-tabs: url("https://media.aneiraapp.com/Site%20template/F052B755-F47C-4001-84E3-FEA364F73F21.png");
-  --aneira-r2-inputs: url("https://media.aneiraapp.com/Site%20template/2E950488-E2A3-46BC-92F7-7807BCC5EB63.png");
-  --aneira-r2-progress: url("https://media.aneiraapp.com/Site%20template/5FEF1107-52C7-42FF-AE11-CA00E4F6DEA4.png");
+  --aneira-r2-quilted-ivory: url("https://media.aneiraapp.com/Site-template/9C73F244-536A-4B99-AEB1-88D880302978.png");
+  --aneira-r2-gold-frame: url("https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png");
+  --aneira-r2-gold-ribbon: url("https://media.aneiraapp.com/Site-template/D7499DBD-E69A-4070-B741-574FC915B30F.png");
+  --aneira-r2-lotus-emblem: url("https://media.aneiraapp.com/Site-template/DC0392C1-3500-4B55-B3AD-1305590230C0.png");
+  --aneira-r2-content-card: url("https://media.aneiraapp.com/Site-template/04311681-29C1-46CB-A5C4-E761894FC6A8.png");
+  --aneira-r2-short-frame: url("https://media.aneiraapp.com/Site-template/B8B24A83-F902-4455-A6A3-9FDA6FE9D797.png");
+  --aneira-r2-icon-button: url("https://media.aneiraapp.com/Site-template/FAE5B2C0-ADA4-41FA-9AB3-146DC6A4D965.png");
+  --aneira-r2-tabs: url("https://media.aneiraapp.com/Site-template/F052B755-F47C-4001-84E3-FEA364F73F21.png");
+  --aneira-r2-inputs: url("https://media.aneiraapp.com/Site-template/2E950488-E2A3-46BC-92F7-7807BCC5EB63.png");
+  --aneira-r2-progress: url("https://media.aneiraapp.com/Site-template/5FEF1107-52C7-42FF-AE11-CA00E4F6DEA4.png");
 }
 :root[data-aneira-master="artwork"] body { background-image: var(--aneira-r2-quilted-ivory); background-size: 480px auto; background-repeat: repeat; background-attachment: scroll; }
-:root[data-aneira-master="artwork"] .site-header { position:relative; border: 12px solid transparent; border-image: var(--aneira-r2-gold-frame) 22% / 12px stretch; background-image: var(--aneira-r2-gold-ribbon), linear-gradient(145deg,#39291a,#100b08); background-size: 100% 100%; background-repeat:no-repeat; padding: 1rem; }
+:root[data-aneira-master="artwork"] .site-header { position:relative; border-style: solid; border-width: 12px; border-color: rgba(0,0,0,0.01); border-image-source: var(--aneira-r2-gold-frame); border-image-slice: 22%; border-image-width: 12px; border-image-repeat: stretch; background-image: var(--aneira-r2-gold-ribbon), linear-gradient(145deg,#39291a,#100b08); background-size: 100% 100%; background-repeat:no-repeat; padding: 1rem; }
 :root[data-aneira-master="artwork"] .brand::before { background-image: var(--aneira-r2-lotus-emblem); width:2em;height:1.5em; }
-:root[data-aneira-master="artwork"] .content-card { background: var(--aneira-r2-content-card) center / 100% 100% no-repeat; border:0; padding: max(1.2rem, 12%); color:#302016; }
+:root[data-aneira-master="artwork"] .content-card { background-image: var(--aneira-r2-content-card); background-position: center; background-size: 100% 100%; background-repeat: no-repeat; border:0; padding: max(1.2rem, 12%); color:#302016; }
 :root[data-aneira-master="artwork"] .content-card p { color:#302016; }
-:root[data-aneira-master="artwork"] .dark-section { border: 12px solid transparent; border-image: var(--aneira-r2-gold-frame) 22% / 12px stretch; background: radial-gradient(ellipse at top,#503921,#120d09 75%); }
-:root[data-aneira-master="artwork"] .button { border: 6px solid transparent; border-image: var(--aneira-r2-gold-frame) 22% / 6px stretch; background-clip: padding-box; }
+:root[data-aneira-master="artwork"] .dark-section { border-style: solid; border-width: 12px; border-color: rgba(0,0,0,0.01); border-image-source: var(--aneira-r2-gold-frame); border-image-slice: 22%; border-image-width: 12px; border-image-repeat: stretch; background: radial-gradient(ellipse at top,#503921,#120d09 75%); }
+:root[data-aneira-master="artwork"] .button { border-style: solid; border-width: 6px; border-color: rgba(0,0,0,0.01); border-image-source: var(--aneira-r2-gold-frame); border-image-slice: 22%; border-image-width: 6px; border-image-repeat: stretch; background-clip: padding-box; }
 :root[data-aneira-master="artwork"] .button--primary,
 :root[data-aneira-master="artwork"] .dark-section .button--primary { background-color:#20150d; background-image:linear-gradient(#49331f,#120c08); color:#fff4dc; }
-:root[data-aneira-master="artwork"] .button--secondary { background:var(--aneira-r2-short-frame) center / 100% 100% no-repeat; color:#25190e; }
+:root[data-aneira-master="artwork"] .button--secondary { background-image:var(--aneira-r2-short-frame); background-position:center; background-size:100% 100%; background-repeat:no-repeat; color:#25190e; }
 :root[data-aneira-master="artwork"] .button:hover { color:#20150d; background:#e9c47c; }
 :root[data-aneira-master="artwork"] .button[aria-pressed=true],
 :root[data-aneira-master="artwork"] .button.is-selected { background:#20150d;color:#fff4dc; }
-:root[data-aneira-master="artwork"] .lotus-button { background:var(--aneira-r2-icon-button) center / contain no-repeat; border:0; border-radius:.5rem; }
+:root[data-aneira-master="artwork"] .lotus-button { background-image:var(--aneira-r2-icon-button); background-position:center; background-size:contain; background-repeat:no-repeat; border:0; border-radius:.5rem; }
 :root[data-aneira-master="artwork"] .segmented-tabs { border:5px solid transparent; border-image:var(--aneira-r2-gold-frame) 22% / 5px stretch; background:#f4e5ce; }
 :root[data-aneira-master="artwork"] .segmented-tabs a,
 :root[data-aneira-master="artwork"] .segmented-tabs button { background-image:var(--aneira-r2-tabs); background-size:300% 230%; background-position:50% 50%; background-repeat:no-repeat; }
