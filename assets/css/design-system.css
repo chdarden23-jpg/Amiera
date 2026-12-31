@@ -471,12 +471,8 @@ aneira-card { display: contents; }
   --aneira-r2-progress: url("https://media.aneiraapp.com/Site-template/5FEF1107-52C7-42FF-AE11-CA00E4F6DEA4.png");
 }
 :root[data-aneira-master="artwork"] body { background-image: var(--aneira-r2-quilted-ivory); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: scroll; }
-:root[data-aneira-master="artwork"] .site-header { position:relative; border-style: solid; border-width: 12px; border-color: rgba(0,0,0,0.01); border-image-source: var(--aneira-r2-gold-frame); border-image-slice: 22%; border-image-width: 12px; border-image-repeat: stretch; background-image: linear-gradient(145deg,#39291a,#100b08); background-size: 100% 100%; background-repeat:no-repeat; padding: 1rem; }
 :root[data-aneira-master="artwork"] .brand::before { background-image: var(--aneira-r2-lotus-emblem); width:2em;height:1.5em; }
-:root[data-aneira-master="artwork"] .content-card { background-image: var(--aneira-r2-content-card); background-position: center; background-size: 100% 100%; background-repeat: no-repeat; border:0; padding: max(1.2rem, 12%); color:#302016; }
 :root[data-aneira-master="artwork"] .content-card p { color:#302016; }
-:root[data-aneira-master="artwork"] .dark-section { border-style: solid; border-width: 12px; border-color: rgba(0,0,0,0.01); border-image-source: var(--aneira-r2-gold-frame); border-image-slice: 22%; border-image-width: 12px; border-image-repeat: stretch; background: radial-gradient(ellipse at top,#503921,#120d09 75%); }
-:root[data-aneira-master="artwork"] .button { border: 2px solid #d4af6a; border-image: none; border-radius: 999px; box-shadow: 0 0 12px rgba(212,175,106,0.35), inset 0 1px 0 rgba(255,244,220,0.45); background-clip: padding-box; }
 :root[data-aneira-master="artwork"] .button--primary,
 :root[data-aneira-master="artwork"] .dark-section .button--primary { background-color:#20150d; background-image:linear-gradient(#49331f,#120c08); color:#fff4dc; }
 :root[data-aneira-master="artwork"] .button--secondary { background-image:var(--aneira-r2-short-frame); background-position:center; background-size:100% 100%; background-repeat:no-repeat; color:#25190e; }
@@ -484,7 +480,6 @@ aneira-card { display: contents; }
 :root[data-aneira-master="artwork"] .button[aria-pressed=true],
 :root[data-aneira-master="artwork"] .button.is-selected { background:#20150d;color:#fff4dc; }
 :root[data-aneira-master="artwork"] .lotus-button { background-image:var(--aneira-r2-icon-button); background-position:center; background-size:contain; background-repeat:no-repeat; border:0; border-radius:.5rem; }
-:root[data-aneira-master="artwork"] .segmented-tabs { border:5px solid transparent; border-image:var(--aneira-r2-gold-frame) 22% / 5px stretch; background:#f4e5ce; }
 :root[data-aneira-master="artwork"] .segmented-tabs a,
 :root[data-aneira-master="artwork"] .segmented-tabs button { background-image:var(--aneira-r2-tabs); background-size:300% 230%; background-position:50% 50%; background-repeat:no-repeat; }
 :root[data-aneira-master="artwork"] .segmented-tabs [aria-selected=true],
@@ -505,6 +500,3 @@ aneira-card { display: contents; }
 
 :root[data-aneira-master="artwork"] :is(input[type=email], input[type=password]) { background-color: transparent; border-radius: 999px; }
 :root[data-aneira-master="artwork"] :is(input[type=email], input[type=password]):-webkit-autofill { -webkit-text-fill-color: var(--color-ink); -webkit-box-shadow: 0 0 0 1000px #f6f0e5 inset; border-radius: 999px; }
-:root[data-aneira-master="artwork"] .sign-in-layout .content-card { padding: 16% 13%; }
-:root[data-aneira-master="artwork"] .shortcut-grid .content-card { padding: 18% 13% 14%; }
-:root[data-aneira-master="artwork"] .tools-layout .content-card { padding: 18% 13% 14%; }
