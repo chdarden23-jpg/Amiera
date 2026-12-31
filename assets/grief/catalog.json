@@ -1,0 +1,136 @@
+{
+  "TRACKS": {
+    "A": "Bereavement & Death Loss",
+    "B": "Health, Pregnancy/Infant & Life-Structure Loss"
+  },
+  "EXERCISES": [
+    {
+      "id": "wave",
+      "name": "Acute Grief Wave Protocol",
+      "description": "A focused reset and present-day reality anchor.",
+      "fields": [
+        "trigger",
+        "physical_signal",
+        "present_fact"
+      ]
+    },
+    {
+      "id": "oscillation",
+      "name": "Dual-Process Oscillation Planner",
+      "description": "Choose a defined loss block and one restoration action.",
+      "fields": [
+        "loss_minutes",
+        "loss_activity",
+        "restoration_action",
+        "mode"
+      ]
+    },
+    {
+      "id": "reality",
+      "name": "What-If & Hindsight Reality Breaker",
+      "description": "Separate facts, information at the time, and hindsight claims.",
+      "fields": [
+        "loop",
+        "known_then",
+        "learned_later",
+        "control"
+      ]
+    },
+    {
+      "id": "letter",
+      "name": "Unsent Letter & Memory Vault",
+      "description": "Write privately, extract a core truth, lock, or permanently delete.",
+      "fields": [
+        "recipient_or_subject",
+        "draft"
+      ]
+    },
+    {
+      "id": "inventory",
+      "name": "Secondary Loss & Autonomy Inventory",
+      "description": "Record practical losses and a next action for goals.",
+      "fields": [
+        "roles",
+        "routines",
+        "financial",
+        "support",
+        "next_step"
+      ]
+    },
+    {
+      "id": "anniversary",
+      "name": "Trigger & Anniversary Battle Plan",
+      "description": "Specify what to expect, boundaries, and exact replacement routine.",
+      "fields": [
+        "date",
+        "event",
+        "expect",
+        "boundaries",
+        "replacement"
+      ]
+    },
+    {
+      "id": "affirmation",
+      "name": "Reality-Anchor Affirmation Minter",
+      "description": "Turn a completed exercise into a first-person reality statement.",
+      "fields": [
+        "source_log_id",
+        "core_truth"
+      ]
+    }
+  ],
+  "ASSESSMENTS": {
+    "load": {
+      "name": "Grief Load & Functional Impact Scale",
+      "items": [
+        "Your grief interrupts essential daily responsibilities.",
+        "Your emotional distress makes ordinary decisions difficult.",
+        "You have difficulty concentrating or remembering instructions.",
+        "Your attention returns repeatedly to the loss despite other obligations.",
+        "Your body feels tense or unusually exhausted.",
+        "Physical symptoms interfere with your normal activity.",
+        "Your sleep is disrupted by reminders or worry.",
+        "You wake without feeling restored.",
+        "You find it difficult to connect with reliable support.",
+        "Your daily routine has become difficult to maintain."
+      ]
+    },
+    "oscillation": {
+      "name": "Loss vs. Restoration Oscillation Screener",
+      "items": [
+        "You spend most available time replaying the loss.",
+        "Thoughts about the loss stop you from attending to current tasks.",
+        "You have difficulty shifting attention away from loss-related thoughts.",
+        "You fill every available hour with tasks to avoid thinking about the loss.",
+        "You do not allow yourself time to acknowledge what changed.",
+        "You rely on overwork or constant activity to avoid reminders."
+      ]
+    },
+    "somatic": {
+      "name": "Somatic & Sleep Disruption Index",
+      "items": [
+        "You experience muscle tension during grief waves.",
+        "You experience stress-related stomach or appetite changes.",
+        "You notice fatigue that disrupts ordinary activity.",
+        "Your body remains alert when you want to rest.",
+        "Your sleep is interrupted by loss-related thoughts.",
+        "You struggle to fall asleep because of reminders.",
+        "You awaken exhausted after sleeping.",
+        "Physical stress symptoms interfere with responsibilities."
+      ]
+    },
+    "redflag": {
+      "name": "Prolonged Grief Clinical Red-Flag Screener",
+      "items": [
+        "You experience persistent, intense yearning for the person who died.",
+        "You experience persistent preoccupation with the person who died or the death.",
+        "You have difficulty accepting that the death occurred.",
+        "You avoid important parts of daily life because of reminders.",
+        "You have intense emotional pain connected with the death.",
+        "You find it difficult to reconnect with your present life.",
+        "Your sense of identity is severely disrupted by the death.",
+        "You struggle to maintain essential work, home, or care responsibilities."
+      ]
+    }
+  }
+}

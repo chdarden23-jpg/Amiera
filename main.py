@@ -2,8 +2,10 @@ from pathlib import Path
 import json
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from grief_routes import router as grief_router
 
 app = FastAPI(title="ANEIRA", docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(grief_router)
 ROOT = Path(__file__).parent
 ROUTES = json.loads((ROOT / "routes.json").read_text())
 

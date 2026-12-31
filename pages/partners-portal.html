@@ -18,7 +18,12 @@
       <a href="/workspace">Partner Workspace</a>
       <a href="/admin/partners/overview">Administration</a>
       <a class="button button--secondary" href="/partners/login">Sign in</a>
-    </nav>
+
+    <a href="/">Home</a>
+    <a href="/all-tools">Tools</a>
+    <a href="/organizations">Resources</a>
+    <a href="/my-account">My Account</a>
+  </nav>
   </header>
   <main id="portal" class="content-section" tabindex="-1"></main>
   <footer class="site-footer">
@@ -99,7 +104,7 @@
         "/partners/apply": "Choose the Affiliate or EAP Sales application track.",
         "/partners/apply/affiliate": "Application form connection will be added through ANEIRA Google Workspace.",
         "/partners/apply/eap-sales": "Application form connection will be added through ANEIRA Google Workspace.",
-        "/partners/status": "There are no submitted applications to display in this empty-stage shell.",
+        "/partners/status": "Application status is not connected yet.",
         "/partners/account": "Profile, password, and communication preferences for your partner account.",
         "/workspace/affiliate/dashboard": "Affiliate overview, onboarding progress, and referral activity will appear here.",
         "/workspace/affiliate/links": "Prepare a campaign link, referral code, and QR placement.",
@@ -276,7 +281,7 @@
         ? `${page.label} · ${e(decodeURIComponent(path.split("/").pop()))}`
         : page.label;
       document.title = `${page.label} — ANEIRA`;
-      portal.innerHTML = `<section class="section-heading"><p class="eyebrow">${e(group)} · ${pageIndex ? "Three-stage partner program" : "Partner portal"}</p><h1>${pageTitle}</h1><p>${e(copy[currentPath]?.intro || pageDescriptions[currentPath] || "This area is ready for its future partner workflow connection.")}</p><p class="segmented-tabs" aria-label="Partner stages">${link("/partners/hub", "Stage 1 · Applicant")}${link("/workspace", "Stage 2 · Workspace")}${link("/admin/partners/overview", "Stage 3 · Admin")}</p></section>${action}${infoCards ? `<section class="card-grid">${infoCards}</section>` : ""}${groupContent}${!pageIndex && nearby ? section("Navigate this workspace", nearby) : ""}${!pageIndex && !blocks.length && !action ? message("Nothing here yet", pageDescriptions[currentPath] || "This area is intentionally empty until partner program services are connected.") : ""}<p class="member-note">Partner program shell only · No live application, member, health, DV, payout, or CRM data is connected.</p>`;
+      portal.innerHTML = `<section class="section-heading"><p class="eyebrow">${e(group)} · ${pageIndex ? "Three-stage partner program" : "Partner portal"}</p><h1>${pageTitle}</h1><p>${e(copy[currentPath]?.intro || pageDescriptions[currentPath] || "This area is ready for its future partner workflow connection.")}</p><p class="segmented-tabs" aria-label="Partner stages">${link("/partners/hub", "Stage 1 · Applicant")}${link("/workspace", "Stage 2 · Workspace")}${link("/admin/partners/overview", "Stage 3 · Admin")}</p></section>${action}${infoCards ? `<section class="card-grid">${infoCards}</section>` : ""}${groupContent}${!pageIndex && nearby ? section("Navigate this workspace", nearby) : ""}${!pageIndex && !blocks.length && !action ? message("Nothing here yet", pageDescriptions[currentPath] || "This area is intentionally empty until partner program services are connected.") : ""}<p class="member-note">No live application, member, health, DV, payout, or CRM data is connected.</p>`;
       const range = document.getElementById("seat-count");
       if (range) range.addEventListener("input", () => {
         document.getElementById("seat-output").value = range.value;
