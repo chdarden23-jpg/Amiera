@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261231d">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261231e">
   <style>
     body { min-height: 100dvh; }
     .member-header, .member-layout { width: min(100% - 1rem, 60rem); margin-inline: auto; }
@@ -21,7 +21,8 @@
     .check-in-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .shortcut-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .member-action { display: grid; place-items: center; min-width: 0; min-height: 3rem; padding: .65rem 12%; background: var(--aneira-r2-short-frame) center / 100% 100% no-repeat; font-size: clamp(.8rem, 2.6vw, 1rem); font-weight: 600; }
-    .member-affirmation { padding: 1rem 12%; }
+    .member-affirmation { padding: clamp(2rem, 7vw, 4rem) 20%; background: var(--aneira-r2-ornate-frame) center / 100% 100% no-repeat; }
+    .member-wide { width: min(100%, 32rem); justify-self: center; min-height: clamp(4rem, 14vw, 7rem); padding: 1.25rem 18%; background: var(--aneira-r2-lotus-banner) center / 100% 100% no-repeat; }
     #daily-affirmation { margin: .5rem 0 0; min-height: 2.5em; }
     .shortcut { min-width: 0; display: grid; grid-template-rows: 1fr auto; gap: .35rem; padding: 22% 12% 18%; background: var(--aneira-r2-content-card) center / 100% 100% no-repeat; }
     .shortcut > a:first-child { display: grid; place-items: center; min-height: 4.5em; font-size: clamp(.7rem, 2.65vw, 1rem); line-height: 1.2; overflow-wrap: break-word; }
@@ -32,7 +33,7 @@
 <body>
 <header class="member-header">
   <a class="brand" href="/member-home">ANEIRA™</a>
-  <nav aria-label="Account navigation"><a href="/member-home">Home</a><a href="/my-account">My Account</a></nav>
+  <nav aria-label="Account navigation"><a href="/my-account">My Account</a></nav>
 </header>
 <main class="content-section member-layout">
   <section class="check-in-row">
@@ -44,7 +45,7 @@
     <p id="daily-affirmation" aria-live="polite"></p>
   </section>
   <h2>DAILY TOOLS</h2>
-  <a class="member-action" href="/daily-check-off">Daily Check-Off</a>
+  <a class="member-action member-wide" href="/daily-check-off">Daily Check-Off</a>
   <h2>MY TOOLS</h2>
   <div class="shortcut-grid">
     <article class="shortcut"><a href="/sessions">Freestyle Journal</a><a class="member-action" href="/all-tools?slot=1" aria-label="Change Freestyle Journal">Change</a></article>
@@ -52,7 +53,7 @@
     <article class="shortcut"><a href="/sessions">Guided Journaling</a><a class="member-action" href="/all-tools?slot=3" aria-label="Change Guided Journaling">Change</a></article>
     <article class="shortcut"><a href="/breathing-bubble">Breathing</a><a class="member-action" href="/all-tools?slot=4" aria-label="Change Breathing">Change</a></article>
   </div>
-  <a class="member-action" href="/all-tools">All Tools</a>
+  <a class="member-action member-wide" href="/all-tools">All Tools</a>
 </main>
 </body>
 </html>

@@ -469,6 +469,8 @@ aneira-card { display: contents; }
   --aneira-r2-tabs: url("https://media.aneiraapp.com/Site-template/F052B755-F47C-4001-84E3-FEA364F73F21.png");
   --aneira-r2-inputs: url("https://media.aneiraapp.com/Site-template/2E950488-E2A3-46BC-92F7-7807BCC5EB63.png");
   --aneira-r2-progress: url("https://media.aneiraapp.com/Site-template/5FEF1107-52C7-42FF-AE11-CA00E4F6DEA4.png");
+  --aneira-r2-lotus-banner: url("https://media.aneiraapp.com/Site-template/524D57D8-90E1-4865-9F60-8927EFEF0F17.png");
+  --aneira-r2-ornate-frame: url("https://media.aneiraapp.com/Site-template/E1F96821-5425-4CBC-8A02-5E30FD1C1F32.png");
 }
 :root[data-aneira-master="artwork"] body { background-image: var(--aneira-r2-quilted-ivory); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: scroll; }
 :root[data-aneira-master="artwork"] .brand::before { background-image: var(--aneira-r2-lotus-emblem); width:2em;height:1.5em; }
