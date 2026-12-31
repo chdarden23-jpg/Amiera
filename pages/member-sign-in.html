@@ -8,31 +8,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/design-system.css">
+  <style>
+    .sign-in-layout { max-width: 32rem; padding-block: 1.25rem; }
+    .sign-in-layout .content-card { min-height: 0; }
+    .sign-in-layout .button { width: 100%; }
+    .sign-in-layout p { margin-block: .8rem; }
+  </style>
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/">ANEIRA</a>
-  <nav class="primary-nav" aria-label="Site navigation">
-    <a href="/">Home</a>
-    <a href="/partners/hub">Affiliate &amp; EAP Partners</a>
-    <a href="/store">Store</a>
-    <a href="/view-tool-demos">Tool Demos</a>
-    <a href="/member-sign-in">Member Sign In</a>
-  </nav>
+<header class="site-header" style="justify-content:center">
+  <a class="brand" href="/">ANEIRA™</a>
 </header>
-<main class="content-section">
-  <div class="section-heading"><h1>Member Sign In</h1><p>Welcome back to ANEIRA.</p></div>
-  <section class="dark-section" aria-labelledby="sign-in-title">
-  <h2 id="sign-in-title">Member sign in</h2>
-  <form id="sign-in-form" method="post" action="/member-sign-in">
-    <p><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></p>
-    <p><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></p>
-    <button class="button button--primary" type="submit">Sign in</button>
-    <p id="sign-in-status" role="status" aria-live="polite"></p>
-  </form>
-  <p><a href="/become-a-member">Become a Member</a> · <a href="/member-home">Member Home</a> · <a href="/">Return home</a></p>
-</section>
+<main class="content-section sign-in-layout">
+  <div class="section-heading"><h1>Member Sign In</h1></div>
+  <section class="content-card">
+    <form id="sign-in-form" method="post" action="/member-sign-in">
+      <p><label for="email">Email Address</label><input id="email" name="email" type="email" autocomplete="username" required></p>
+      <p><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></p>
+      <button class="button button--primary" type="submit">Sign In</button>
+      <p id="sign-in-status" role="status" aria-live="polite"></p>
+    </form>
+    <p style="text-align:center">New to ANEIRA? <a href="/become-a-member">Create Your Account</a></p>
+  </section>
 </main>
-<footer class="site-footer"><a href="/">Home</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms of Service</a><a href="/contact">Contact</a></footer>
 </body>
 </html>
