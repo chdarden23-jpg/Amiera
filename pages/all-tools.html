@@ -7,27 +7,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261231d">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261231e">
   <style>
-    .tools-layout { max-width: 76rem; padding-block: .75rem; text-align: center; }
-    .tools-layout section { margin-bottom: .65rem; }
-    .tools-layout h2.dark-section { color: var(--color-gold-light); }
-    .tools-layout .dark-section { padding: .35rem .5rem; margin: 0 0 .4rem; font-size: clamp(.85rem,2.4vw,1.2rem); }
-    .tools-layout .card-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; }
-    .tools-layout .content-card { min-height: 0; padding: .5rem .35rem; }
-    .tools-layout .content-card h3 { font-size: clamp(.85rem,2.1vw,1.2rem); margin: 0 0 .25rem; }
-    .tools-layout .content-card p { font-size: clamp(.75rem,1.6vw,.95rem); line-height: 1.25; }
-    @media(min-width:1000px) and (max-height:850px) { .tools-layout { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; } }
-    @media(max-width:480px) { .tools-layout .card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    .member-header, .tools-layout { width: min(100% - 1rem, 60rem); margin-inline: auto; }
+    .member-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: calc(.75rem + env(safe-area-inset-top, 0px)) .5rem; }
+    .member-header a { color: var(--color-ink); text-decoration: none; }
+    .member-header .brand { font-size: clamp(.95rem, 3.5vw, 1.5rem); letter-spacing: .04em; white-space: nowrap; }
+    .member-header nav { font-size: clamp(.8rem, 2.5vw, 1rem); }
+    .tools-layout { padding-block: .5rem 1rem; text-align: center; }
+    .tools-layout section { margin-bottom: .5rem; }
+    .tools-layout .tool-banner { display: grid; place-items: center; width: min(100%, 32rem); min-height: clamp(3.5rem, 12vw, 6rem); padding: 1rem 18%; margin: 0 auto .25rem; font-size: clamp(.75rem, 2.4vw, 1.2rem); background: var(--aneira-r2-lotus-banner) center / 100% 100% no-repeat; }
+    .tools-layout .card-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .25rem; }
+    .tools-layout .content-card { display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: clamp(1rem, 3vw, 2rem) 13%; border: 0; border-radius: 0; background: var(--aneira-r2-content-card) center / 100% 100% no-repeat; box-shadow: none; transform: none; }
+    .tools-layout .content-card h3 { font-size: clamp(.75rem,2.1vw,1.2rem); margin: 0 0 .25rem; }
+    .tools-layout .content-card p { font-size: clamp(.68rem,1.6vw,.95rem); line-height: 1.25; }
+    .tools-layout .achievement-card { grid-column: span 2; grid-row: span 2; padding: 12% 13%; }
+    .achievement-card p + p { margin-top: .35rem; }
   </style>
 </head>
 <body>
-<header class="site-header" style="justify-content:center">
+<header class="member-header">
   <a class="brand" href="/member-home">ANEIRA™</a>
+  <nav aria-label="Account navigation"><a href="/my-account">My Account</a></nav>
 </header>
 <main class="content-section tools-layout" aria-label="All Tools">
   <section>
-    <h2 class="dark-section">RUMINATION HUB</h2>
+    <h2 class="tool-banner">RUMINATION HUB</h2>
     <div class="card-grid">
       <a class="content-card" href="/rumination-hub"><h3>Cognitive Shuffle</h3><p>Interrupts repetitive thought loops with strategic audio-visual redirection.</p></a>
       <a class="content-card" href="/rumination-hub"><h3>Emotion vs. Logic (Reality Check)</h3><p>Challenge assumptions, examine evidence and separate emotion from established facts.</p></a>
@@ -35,7 +40,7 @@
     </div>
   </section>
   <section>
-    <h2 class="dark-section">SESSIONS HUB</h2>
+    <h2 class="tool-banner">SESSIONS HUB</h2>
     <div class="card-grid">
       <a class="content-card" href="/sessions"><h3>Freestyle Journal</h3><p>A two-way, interactive conversation for real-time exploration, processing and deeper clarity.</p></a>
       <a class="content-card" href="/sessions"><h3>Guided Journal</h3><p>Topic-based, prompted journaling for insight, reflection and problem-solving.</p></a>
@@ -43,23 +48,26 @@
     </div>
   </section>
   <section>
-    <h2 class="dark-section">ACHIEVEMENT CENTER</h2>
+    <h2 class="tool-banner">ACHIEVEMENT CENTER</h2>
     <div class="card-grid">
-      <a class="content-card" href="/achievement-center"><h3>Create Goal</h3><p>Define what you want to achieve and set a clear, focused target.</p></a>
-      <a class="content-card" href="/achievement-center"><h3>Build Strategy</h3><p>Break your goal into actionable steps with a structured plan.</p></a>
-      <a class="content-card" href="/achievement-center"><h3>Progress Tracker</h3><p>Track your progress, measure results and stay accountable.</p></a>
-      <a class="content-card" href="/achievement-center"><h3>Review &amp; Adjust</h3><p>Evaluate what's working, refine your strategy and make adjustments.</p></a>
-      <a class="content-card" href="/routines"><h3>Daily Routines</h3><p>Create, customize and manage your daily routines and habits.</p></a>
-      <a class="content-card" href="/achievement-center"><h3>Goal Follow-Up</h3><p>Stay on track with scheduled check-ins and next-step action reminders.</p></a>
+      <a class="content-card achievement-card" href="/achievement-center"><h3>Achievement Center</h3>
+        <p><strong>Create Goal</strong> — Define what you want to achieve and set a clear, focused target.</p>
+        <p><strong>Build Strategy</strong> — Break your goal into actionable steps with a structured plan.</p>
+        <p><strong>Progress Tracker</strong> — Track your progress, measure results and stay accountable.</p>
+        <p><strong>Review &amp; Adjust</strong> — Evaluate what's working, refine your strategy and make adjustments.</p>
+        <p><strong>Goal Follow-Up</strong> — Stay on track with scheduled check-ins and next-step action reminders.</p>
+      </a>
+      <a class="content-card" href="/patterns-tracking"><h3>Patterns &amp; Tracking</h3><p>See your trends in mood, sleep, focus and overall well-being.</p></a>
+      <a class="content-card" href="/routines"><h3>Manage Routines</h3><p>Create, customize and manage your daily routines and habits.</p></a>
     </div>
   </section>
   <section>
-    <h2 class="dark-section">CLARITY &amp; WELL-BEING TOOLS</h2>
+    <h2 class="tool-banner">CLARITY &amp; WELL-BEING TOOLS</h2>
     <div class="card-grid">
       <a class="content-card" href="/breathing-bubble"><h3>Breathing Bubble</h3><p>Guided breathing exercises with customizable pace, duration and calming audio.</p></a>
       <a class="content-card" href="/sleep-soundscapes"><h3>Sleep &amp; Soundscapes</h3><p>A curated library of immersive sounds and soundscapes with a mixer and timers for rest, focus and deep sleep.</p></a>
       <a class="content-card" href="/affirmation-machine"><h3>Affirmation Machine</h3><p>A personalized affirmation creator that delivers powerful, targeted affirmations for what you need most.</p></a>
-      <a class="content-card" href="/patterns-tracking"><h3>View Patterns &amp; Tracking</h3><p>See your trends in mood, sleep, focus and overall well-being.</p></a>
+      <a class="content-card" href="/disengagement-chamber"><h3>Disengagement Chamber</h3><p>A space for stepping back.</p></a>
       <a class="content-card" href="/grief-hub"><h3>Grief Hub</h3><p>Compassionate support for loss, change and life transitions through guided exercises, journals and assessments.</p></a>
       <a class="content-card" href="/domestic-violence-hub"><h3>Domestic Violence Hub</h3><p>A private, secure space with safety planning, assessments, education and emotion-led tools for empowerment and stability.</p></a>
     </div>
