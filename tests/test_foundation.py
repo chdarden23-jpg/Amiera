@@ -1,4 +1,7 @@
+import asyncio
 import unittest
+
+from starlette.requests import Request
 
 from main import ROOT, health, page_handler
 
@@ -8,8 +11,16 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(health(), {"status": "ok", "mode": "foundation"})
 
     def test_native_design_components_are_injected_only_on_inner_pages(self):
-        inner_page = page_handler({"file": "pages/member-sign-in.html", "access": "public"})()
-        home_page = page_handler({"file": "pages/home.html", "access": "public"})()
+        def render(spec):
+            scope = {
+                "type": "http", "method": "GET", "scheme": "http",
+                "server": ("localhost", 80), "client": ("localhost", 1234),
+                "path": "/", "raw_path": b"/", "query_string": b"", "headers": [],
+            }
+            return asyncio.run(page_handler(spec)(Request(scope)))
+
+        inner_page = render({"file": "pages/member-sign-in.html", "access": "public"})
+        home_page = render({"file": "pages/home.html", "access": "public"})
         self.assertIn(b"/assets/js/design-system.js", inner_page.body)
         self.assertNotIn(b"/assets/js/design-system.js", home_page.body)
 

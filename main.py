@@ -1,15 +1,42 @@
 from pathlib import Path
 from contextlib import asynccontextmanager
 import json
-from fastapi import FastAPI
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
-from database import open_pool
+from urllib.parse import parse_qs
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from psycopg import Error
+from psycopg_pool import PoolClosed, PoolTimeout
+
+from database import (
+    SESSION_AGE,
+    authenticate_member,
+    create_member,
+    csrf_token,
+    database_connection,
+    identify_member,
+    initialize_database,
+    logout_member,
+    member_entitlement,
+    open_pool,
+    require_csrf,
+)
 from grief_routes import router as grief_router
+import logging
+
+log = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.database_pool = await open_pool()
+    app.state.database_ready = False
+    if app.state.database_pool is not None:
+        try:
+            await initialize_database(app.state.database_pool)
+            app.state.database_ready = True
+        except (Error, PoolClosed, PoolTimeout, RuntimeError, ValueError):
+            log.error("ANEIRA PostgreSQL schema initialization failed.")
     try:
         yield
     finally:
@@ -21,6 +48,15 @@ app = FastAPI(title="ANEIRA", docs_url=None, redoc_url=None, openapi_url=None, l
 app.include_router(grief_router)
 ROOT = Path(__file__).parent
 ROUTES = json.loads((ROOT / "routes.json").read_text())
+
+
+@app.middleware("http")
+async def private_grief_cache_control(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/grief/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
 
 @app.get("/health")
 @app.get("/healthz")
@@ -43,10 +79,60 @@ def quilted_ivory_texture():
 def design_system_script():
     return FileResponse(ROOT / "assets" / "js" / "design-system.js", media_type="text/javascript")
 
+async def _form_values(request: Request):
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type == "application/json":
+        try:
+            payload = await request.json()
+        except ValueError:
+            raise HTTPException(400, "Invalid request.") from None
+        if not isinstance(payload, dict):
+            raise HTTPException(400, "Invalid request.")
+        return payload, False
+    if content_type == "application/x-www-form-urlencoded":
+        try:
+            fields = parse_qs((await request.body()).decode("utf-8"), keep_blank_values=True, max_num_fields=20)
+        except (UnicodeDecodeError, ValueError):
+            raise HTTPException(400, "Invalid request.") from None
+        return {key: values[-1] for key, values in fields.items()}, True
+    raise HTTPException(415, "Unsupported request format.")
+
+
+def _session_cookie(response: Response, request: Request, token: str):
+    scheme = request.headers.get("x-forwarded-proto", request.url.scheme).split(",", 1)[0].strip()
+    response.set_cookie(
+        "aneira_session",
+        token,
+        httponly=True,
+        secure=scheme == "https",
+        samesite="lax",
+        max_age=SESSION_AGE,
+        path="/",
+    )
+
+
+def _clear_session_cookie(response: Response):
+    response.delete_cookie("aneira_session", httponly=True, samesite="lax", path="/")
+
+
+def _csrf_cookie(response: Response, request: Request, token: str):
+    scheme = request.headers.get("x-forwarded-proto", request.url.scheme).split(",", 1)[0].strip()
+    response.set_cookie(
+        "aneira_csrf",
+        token,
+        httponly=False,
+        secure=scheme == "https",
+        samesite="lax",
+        max_age=3600,
+        path="/",
+    )
+
+
 def page_handler(spec, has_id=False):
-    def page():
+    async def page(request: Request):
         # Private operational pages remain closed until verified role authentication is implemented.
-        if spec["access"] not in ("public", "member"):
+        is_guest_grief = spec["file"] == "pages/grief-hub.html"
+        if spec["access"] not in ("public", "member") and not is_guest_grief:
             return HTMLResponse("Authentication required", status_code=401, headers={"Cache-Control": "no-store"})
         html = (ROOT / spec["file"]).read_text()
         design_exceptions = {
@@ -58,12 +144,43 @@ def page_handler(spec, has_id=False):
         }
         if spec["file"] not in design_exceptions:
             html = html.replace("</body>", '<script defer src="/assets/js/design-system.js"></script>\n</body>', 1)
-        return HTMLResponse(html, headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
+        response = HTMLResponse(html, headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
+        if spec["file"] in ("pages/member-sign-in.html", "pages/become-a-member.html", "pages/grief-hub.html"):
+            token = csrf_token()
+            if spec["file"] == "pages/member-sign-in.html":
+                html = html.replace(
+                    '<form id="sign-in-form" method="post" action="/member-sign-in">',
+                    f'<form id="sign-in-form" method="post" action="/member-sign-in"><input type="hidden" name="csrf_token" value="{token}">',
+                    1,
+                )
+            elif spec["file"] == "pages/become-a-member.html":
+                html = html.replace(
+                    '<form id="member-registration-form" method="post" action="/api/register">',
+                    f'<form id="member-registration-form" method="post" action="/api/register"><input type="hidden" name="csrf_token" value="{token}">',
+                    1,
+                )
+            response = HTMLResponse(html, headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
+            _csrf_cookie(response, request, token)
+        if spec["access"] == "member" and not is_guest_grief:
+            pool = request.app.state.database_pool
+            if pool is None or not request.app.state.database_ready:
+                return HTMLResponse("Database temporarily unavailable.", status_code=503, headers={"Cache-Control": "no-store"})
+            try:
+                async with database_connection(request) as connection:
+                    member = await identify_member(connection, request.cookies.get("aneira_session"))
+                    if not member:
+                        return RedirectResponse("/member-sign-in", status_code=303, headers={"Cache-Control": "no-store"})
+                    entitlement = await member_entitlement(connection, member[0])
+                    if not entitlement["active"]:
+                        return HTMLResponse("Membership access is unavailable.", status_code=403, headers={"Cache-Control": "no-store"})
+            except HTTPException as error:
+                return HTMLResponse(error.detail, status_code=error.status_code, headers={"Cache-Control": "no-store"})
+        return response
     if not has_id:
         return page
 
-    def page_with_id(id: str):
-        return page()
+    async def page_with_id(id: str, request: Request):
+        return await page(request)
 
     return page_with_id
 
@@ -71,3 +188,78 @@ for route, spec in ROUTES.items():
     if route.startswith("/admin/partners/"):
         spec = {**spec, "access": "partner-administration"}
     app.add_api_route(route, page_handler(spec, "{id}" in route), methods=["GET"], name=route)
+
+
+@app.post("/member-sign-in", include_in_schema=False)
+async def member_sign_in(request: Request):
+    payload, is_form = await _form_values(request)
+    await require_csrf(request, payload.get("csrf_token"))
+    pool = request.app.state.database_pool
+    if pool is None or not request.app.state.database_ready:
+        raise HTTPException(503, "Database temporarily unavailable.")
+    async with database_connection(request) as connection:
+        member_id, token = await authenticate_member(
+            connection,
+            payload.get("email", ""),
+            payload.get("password", ""),
+            request.cookies.get("aneira_session"),
+        )
+    response = RedirectResponse("/member-home", status_code=303) if is_form else JSONResponse({"authenticated": True})
+    _session_cookie(response, request, token)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.post("/api/login", include_in_schema=False)
+async def api_login(request: Request):
+    return await member_sign_in(request)
+
+
+@app.post("/api/register", include_in_schema=False)
+async def member_register(request: Request):
+    payload, is_form = await _form_values(request)
+    await require_csrf(request, payload.get("csrf_token"))
+    pool = request.app.state.database_pool
+    if pool is None or not request.app.state.database_ready:
+        raise HTTPException(503, "Database temporarily unavailable.")
+    try:
+        async with database_connection(request) as connection:
+            _, token = await create_member(
+                connection,
+                payload.get("email", ""),
+                payload.get("password", ""),
+                request.cookies.get("aneira_session"),
+            )
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    response = RedirectResponse("/member-sign-in", status_code=303) if is_form else JSONResponse({"created": True}, status_code=201)
+    _session_cookie(response, request, token)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.post("/api/logout", include_in_schema=False)
+async def api_logout(request: Request):
+    payload, _ = await _form_values(request)
+    await require_csrf(request, payload.get("csrf_token"))
+    pool = request.app.state.database_pool
+    if pool is None or not request.app.state.database_ready:
+        raise HTTPException(503, "Database temporarily unavailable.")
+    async with database_connection(request) as connection:
+        await logout_member(connection, request.cookies.get("aneira_session"))
+    response = JSONResponse({"authenticated": False}, headers={"Cache-Control": "no-store"})
+    _clear_session_cookie(response)
+    return response
+
+
+@app.get("/api/me", include_in_schema=False)
+async def api_me(request: Request):
+    async with database_connection(request) as connection:
+        member = await identify_member(connection, request.cookies.get("aneira_session"))
+        if not member:
+            raise HTTPException(401, "Sign in to continue.")
+        entitlement = await member_entitlement(connection, member[0])
+        return JSONResponse(
+            {"authenticated": True, "membership_active": entitlement["active"]},
+            headers={"Cache-Control": "no-store"},
+        )

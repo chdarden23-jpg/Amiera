@@ -28,10 +28,13 @@ new MutationObserver(updateGriefTheme).observe(griefHome, {attributes: true, att
 updateGriefTheme();
 
 async function griefRequest(path, method = 'GET', payload) {
+  const csrf = document.cookie.split('; ').find(item => item.startsWith('aneira_csrf='));
+  const headers = payload === undefined ? {} : {'Content-Type': 'application/json'};
+  if (method !== 'GET' && csrf) headers['x-aneira-csrf'] = decodeURIComponent(csrf.slice('aneira_csrf='.length));
   const response = await fetch(path, {
     method,
     credentials: 'same-origin',
-    headers: payload === undefined ? {} : {'Content-Type': 'application/json'},
+    headers,
     body: payload === undefined ? undefined : JSON.stringify(payload),
     cache: 'no-store'
   });
@@ -43,11 +46,12 @@ async function griefRequest(path, method = 'GET', payload) {
 async function griefApi(path, method = 'GET', payload) {
   if (path === '/api/grief/state') {
     if (!griefSession) griefSession = await griefRequest(path);
-    griefSession.vault_count = griefLetters.length;
+    if (!griefSession.persisted) griefSession.vault_count = griefLetters.length;
     return griefSession;
   }
   if (path === '/api/grief/profile') {
     const result = await griefRequest(path, method, payload);
+    if (result.persisted) griefSession = await griefRequest('/api/grief/state');
     griefSession.profile = {track: result.track, subtype: result.subtype};
     griefSession.context.track = result.track;
     griefSession.context.track_name = result.label;
@@ -58,12 +62,24 @@ async function griefApi(path, method = 'GET', payload) {
   }
   if (path === '/api/grief/chapters') {
     if (!griefSession.chapters.some(chapter => chapter.id === payload.chapter_id)) throw Error('Unknown chapter');
+    if (griefSession.persisted) {
+      const result = await griefRequest(path, method, payload);
+      griefSession = await griefRequest('/api/grief/state');
+      return result;
+    }
     griefSession.completed = griefSession.completed.filter(id => id !== payload.chapter_id);
     if (payload.completed) griefSession.completed.push(payload.chapter_id);
     return {persisted: false};
   }
-  if (path === '/api/grief/vault' && method === 'GET') return {entries: griefLetters};
+  if (path === '/api/grief/vault' && method === 'GET') {
+    return griefSession.persisted ? griefRequest(path) : {entries: griefLetters};
+  }
   if (path.startsWith('/api/grief/vault/') && method === 'DELETE') {
+    if (griefSession.persisted) {
+      const result = await griefRequest(path, method);
+      griefSession = await griefRequest('/api/grief/state');
+      return result;
+    }
     const id = decodeURIComponent(path.slice('/api/grief/vault/'.length));
     const index = griefLetters.findIndex(entry => entry.id === id);
     if (index < 0) throw Error('Entry not found');
@@ -73,11 +89,21 @@ async function griefApi(path, method = 'GET', payload) {
   const id = crypto.randomUUID();
   const created = Date.now() / 1000;
   if (path === '/api/grief/wave') {
+    if (griefSession.persisted) {
+      const result = await griefRequest(path, method, {...payload, request_id: id});
+      griefSession = await griefRequest('/api/grief/state');
+      return result;
+    }
     griefSession.logs.push({id, exercise_id: 'wave', action: 'completed', created});
     return {id, source: 'guided reset', persisted: false,
       anchor: 'Name the surface supporting your feet, loosen your shoulders, and take one slower exhale. Choose the next immediate task when you are ready.'};
   }
   if (path === '/api/grief/exercises') {
+    if (griefSession.persisted) {
+      const result = await griefRequest(path, method, {...payload, request_id: id});
+      griefSession = await griefRequest('/api/grief/state');
+      return result;
+    }
     const exercise = griefSession.exercises.find(item => item.id === payload.exercise_id);
     if (!exercise) throw Error('Unknown exercise');
     const values = payload.values;
@@ -108,6 +134,11 @@ async function griefApi(path, method = 'GET', payload) {
       persisted: false};
   }
   if (path === '/api/grief/assessments') {
+    if (griefSession.persisted) {
+      const result = await griefRequest(path, method, {...payload, request_id: id});
+      griefSession = await griefRequest('/api/grief/state');
+      return result;
+    }
     const assessment = griefSession.assessment_catalog[payload.instrument];
     if (!assessment || payload.answers.length !== assessment.items.length || payload.answers.some(value => !Number.isInteger(value) || value < 0 || value > 4)) throw Error('Each answer must be 0–4');
     if (payload.instrument === 'redflag' && (payload.months_since_death === null || payload.months_since_death < 0 || payload.months_since_death > 1200)) throw Error('Enter months since the death');
