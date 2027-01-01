@@ -1,8 +1,9 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
+  let recognition=null;
   const state = {draftId:null, goalId:null, proposalId:null, qaHistory:[], currentQuestion:null,
-    readyToGenerate:false, editIndex:null, busy:false, retry:null, generationKey:null, overview:null};
+    readyToGenerate:false, editIndex:null, busy:false, retry:null, generationKey:null, overview:null, approvedVersionId:null};
   const el = (tag, value, cls) => {
     const node = document.createElement(tag);
     if (value !== undefined && value !== null) node.textContent = String(value);
@@ -36,6 +37,7 @@
   }
   const post=(url,data)=>api(url,{method:"POST",body:JSON.stringify(data)});
   function showView(view) {
+    if(view!=="view-intake"&&recognition)recognition.stop();
     for (const id of ["view-entry","view-intake","view-processing","view-overview","view-workspace"]) $(id).classList.toggle("hidden",id!==view);
     for (const [id,expected] of [["intake-controls","view-intake"],["intake-extra-controls","view-intake"],
       ["entry-controls","view-entry"],["overview-controls","view-overview"],["workspace-controls","view-workspace"]]) $(id).classList.toggle("hidden",view!==expected);
@@ -51,7 +53,7 @@
   function clearError() { $("ac-error-panel").classList.add("hidden");state.retry=null; }
   function setBusy(busy) {
     state.busy=busy;
-    document.querySelectorAll(".ac-viewport button").forEach(b=>{ if (!b.closest("dialog")) b.disabled=busy; });
+    document.querySelectorAll(".ac-viewport button, .ac-viewport input[type=checkbox]").forEach(b=>{ if (!b.closest("dialog")) b.disabled=busy; });
   }
   async function run(fn) {
     if(state.busy) return;
@@ -74,15 +76,16 @@
   }
   async function startNewDraft() {
     const data=await post(base+"/drafts",{timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/New_York"});
-    state.draftId=data.draft_id;state.qaHistory=[];state.editIndex=null;state.generationKey=null;
+    state.draftId=data.draft_id;state.qaHistory=[];state.editIndex=null;state.generationKey=null;state.approvedVersionId=null;
     applyQuestion(data.next_question);showView("view-intake");
   }
   async function resumeDraft(id) {
     const data=await api(base+"/drafts/"+encodeURIComponent(id));
-    state.draftId=data.draft_id;state.qaHistory=data.qa_history||[];state.editIndex=null;state.generationKey=null;
+    state.draftId=data.draft_id;state.qaHistory=data.qa_history||[];state.editIndex=null;state.generationKey=null;state.approvedVersionId=null;
     applyQuestion(data.next_question);showView("view-intake");
   }
   function applyQuestion(q) {
+    if(recognition){const active=recognition;recognition=null;$("btn-dictate").textContent="Dictate";active.abort();}
     if(!q) throw new Error("The next question is unavailable. Resume the draft and retry.");
     state.currentQuestion=q;state.readyToGenerate=!!q.ready_to_generate;
     $("intake-answer").value="";
@@ -121,13 +124,23 @@
     $("ac-progress-label").textContent="Editing Question "+(idx+1);
   };
   $("btn-dictate").onclick=()=>{
+    if(recognition){recognition.stop();return;}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR){error("Voice dictation is not supported in this browser.",null);return;}
     try {
-      const rec=new SR();rec.lang="en-US";
-      rec.onresult=e=>{const t=e.results[0][0].transcript;$("intake-answer").value+=($("intake-answer").value?" ":"")+t;};
-      rec.onerror=()=>error("Voice dictation unavailable. You can still type your answer.",null);rec.start();
-    } catch {error("Voice dictation unavailable. You can still type your answer.",null);}
+      const rec=new SR();recognition=rec;rec.lang=navigator.language||"en-US";
+      const reset=()=>{if(recognition!==rec)return;recognition=null;$("btn-dictate").textContent="Dictate";};
+      rec.onresult=e=>{
+        // Only final speech results from the active question; preserve typed text.
+        if(recognition!==rec)return;
+        const parts=[];
+        for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)parts.push(e.results[i][0].transcript);
+        if(parts.length)$("intake-answer").value+=($("intake-answer").value?" ":"")+parts.join(" ");
+      };
+      rec.onend=reset;
+      rec.onerror=()=>{if(recognition!==rec)return;reset();error("Voice dictation unavailable. You can still type your answer.",null);};
+      rec.start();$("btn-dictate").textContent="Stop Dictation";
+    } catch {recognition=null;$("btn-dictate").textContent="Dictate";error("Voice dictation unavailable. You can still type your answer.",null);}
   };
   $("btn-new-goal").onclick=()=>run(startNewDraft);
   $("btn-new-from-workspace").onclick=()=>run(startNewDraft);
@@ -178,7 +191,7 @@
       if(fromReview) {
         state.overview.p.research_references=[...(state.overview.p.research_references||[]),res];
         renderOverview(state.overview.p,state.overview.review);
-      } else await openWorkspace(state.goalId);
+      } else await openWorkspace(state.goalId,true);
     },"Research");
   }
   const revisionChips=()=>group(...[["add_milestone","Add More Milestones"],["break_down","Break My Steps Down Further"],
@@ -207,41 +220,53 @@
       heading("11. Measurements"),...(plan.measurements||[]).map(m=>card(title(m.metric_name),p("Baseline: "+(m.baseline_value??"Unknown")+" | Target: "+(m.target_value??"TBD")+" "+(m.unit||"")))),
       heading("12. Proposed Execution Calendar"),...(plan.proposed_calendar||[]).map(e=>card(title(e.title),p(e.date))),
       heading("13. Research & Saved Sources"),...researchCards(plan.research_references),
-      heading("14. Collaborative Review ("+(review.passed?"Validated":"Needs Review")+")"),revisionChips(),chip("Research Something for Me",()=>research(true)));
+      heading("14. Collaborative Review ("+(review.passed?"Validated":"Needs Review")+")"),revisionChips(),chip("Research Something for Me",()=>research(true)),...(state.approvedVersionId?[chip("Return to Current Approved Strategy",()=>openWorkspace(state.goalId,true))]:[]));
   }
   $("btn-approve-strategy").onclick=()=>run(async()=>{
-    await post(goalPath()+"/approve",{proposal_id:state.proposalId});await openWorkspace(state.goalId);
+    await post(goalPath()+"/approve",{proposal_id:state.proposalId});await openWorkspace(state.goalId,true);
   });
   function completion(item,type) {
     const label=el("label",null,"ac-check");
     const check=el("input");check.type="checkbox";check.checked=item.completed??item.status==="completed";
-    check.onchange=()=>{const intended=check.checked;run(async()=>{try{await post(goalPath()+"/complete",{item_type:type,item_id:item.id,completed:intended});await openWorkspace(state.goalId);}
+    check.onchange=()=>{const intended=check.checked;run(async()=>{try{await post(goalPath()+"/complete",{item_type:type,item_id:item.id,completed:intended});await openWorkspace(state.goalId,true);}
       catch(e){check.checked=!intended;throw e;}});};
     return append(label,check,el("span",item.title));
   }
-  function statusChange(status) {return async()=>{await api(goalPath()+"/status",{method:"PATCH",body:JSON.stringify({status})});await openWorkspace(state.goalId);};}
-  function note() {dialog("Goal Notes",[{key:"content",label:"Note or update",type:"textarea",required:true}],async v=>{await post(goalPath()+"/notes",v);await openWorkspace(state.goalId);});}
-  function milestone() {dialog("Add Milestone",[{key:"title",label:"Milestone title",required:true},{key:"description",label:"Description",type:"textarea"},{key:"due_date",label:"Due date",type:"date"},{key:"completion_criteria",label:"Completion criteria",type:"textarea",required:true}],async v=>{v.due_date ||= null;await post(goalPath()+"/milestones",v);await openWorkspace(state.goalId);});}
-  function measurement() {dialog("Record Measurement",[{key:"metric_name",label:"Metric",required:true},{key:"baseline_value",label:"Baseline",type:"number"},{key:"current_value",label:"Current value",type:"number"},{key:"target_value",label:"Target",type:"number"},{key:"unit",label:"Unit"},{key:"observation_method",label:"Observation method",type:"textarea"}],async v=>{for(const k of ["baseline_value","current_value","target_value"])v[k]=v[k]===""?null:Number(v[k]);await post(goalPath()+"/measurements",v);await openWorkspace(state.goalId);});}
-  async function openWorkspace(id) {
-    const w=await api(base+"/goals/"+encodeURIComponent(id));state.goalId=id;
-    if(w.current_proposal?.status==="proposed") {state.proposalId=w.current_proposal.proposal_id;renderOverview(w.current_proposal.payload,w.current_proposal.review);return;}
+  function statusChange(status) {return async()=>{await api(goalPath()+"/status",{method:"PATCH",body:JSON.stringify({status})});if(status==="deleted")await boot(false);else await openWorkspace(state.goalId,true);};}
+  function deleteGoal(){dialog("Remove Saved Goal",[],async()=>{await statusChange("deleted")();},"Remove Goal");}
+  function note() {dialog("Goal Notes",[{key:"content",label:"Note or update",type:"textarea",required:true}],async v=>{await post(goalPath()+"/notes",v);await openWorkspace(state.goalId,true);});}
+  function milestone() {dialog("Add Milestone",[{key:"title",label:"Milestone title",required:true},{key:"description",label:"Description",type:"textarea"},{key:"due_date",label:"Due date",type:"date"},{key:"completion_criteria",label:"Completion criteria",type:"textarea",required:true}],async v=>{v.due_date ||= null;await post(goalPath()+"/milestones",v);await openWorkspace(state.goalId,true);});}
+  function measurement() {dialog("Record Measurement",[{key:"metric_name",label:"Metric",required:true},{key:"baseline_value",label:"Baseline",type:"number"},{key:"current_value",label:"Current value",type:"number"},{key:"target_value",label:"Target",type:"number"},{key:"unit",label:"Unit"},{key:"observation_method",label:"Observation method",type:"textarea"}],async v=>{for(const k of ["baseline_value","current_value","target_value"])v[k]=v[k]===""?null:Number(v[k]);await post(goalPath()+"/measurements",v);await openWorkspace(state.goalId,true);});}
+  async function openWorkspace(id,showApproved=false) {
+    const sameWorkspace=state.goalId===id&&!$("view-workspace").classList.contains("hidden");
+    const openSections=sameWorkspace?new Set([...$("view-workspace").querySelectorAll("details[open]>summary")].map(x=>x.textContent)):null;
+    const previousScroll=sameWorkspace?$("ac-center").scrollTop:0;
+    const w=await api(base+"/goals/"+encodeURIComponent(id));state.goalId=id;state.approvedVersionId=w.goal.active_version_id;
+    if(w.current_proposal?.status==="proposed"&&(!showApproved||!state.approvedVersionId)) {state.proposalId=w.current_proposal.proposal_id;renderOverview(w.current_proposal.payload,w.current_proposal.review);return;}
     state.proposalId=w.current_proposal?.proposal_id||null;
     showView("view-workspace");$("ac-progress-label").textContent="Living Goal Workspace";$("ac-save-state").textContent="Saved";
-    const progress=el("progress",null,"ac-progress");progress.max=100;progress.value=w.progress.task_completion_pct;
+    const progress=el("progress",null,"ac-progress");progress.max=100;
+    const planPct=w.progress.execution_completion_pct;
+    if(planPct===null){progress.hidden=true;}else{progress.value=planPct;}
+    progress.setAttribute("aria-label","Milestones and actions completed");
     const done=new Set(w.actions.filter(a=>a.status==="completed").map(a=>a.id));
     const next=w.actions.find(a=>a.status!=="completed"&&(a.dependency_ids||[]).every(id=>done.has(id)));
-    const active=w.versions[0]?.snapshot;
+    const activeVersion=w.versions.find(v=>v.id===w.goal.active_version_id);
+    const active=activeVersion?.snapshot;
     $("view-workspace").replaceChildren(
-      accordion("1. Goal and Current Strategy",true,card(title(w.goal.title),p(w.goal.objective_text),p("Target: "+(w.goal.target_date||"Unscheduled")),p(active?.recommended_strategy||""),p(w.goal.success_criteria||""))),
-      accordion("2. Progress and Next Action",true,card(p("Milestones: "+w.progress.milestones_completed+"/"+w.progress.milestones_total+" | Actions: "+w.progress.actions_completed+"/"+w.progress.actions_total),progress,p(w.progress.task_completion_pct+"% action completion"),p("Routine completions: "+w.progress.routine_step_completions),p(next?"Next action: "+next.title:"No pending dated action.")),...w.measurements.filter((m,i,all)=>all.findIndex(x=>x.metric_name===m.metric_name)===i).map(m=>card(title(m.metric_name),p("Baseline: "+(m.baseline_value??"Unknown")+" · Current: "+(m.current_value??"Unknown")+" · Target: "+(m.target_value??"Unknown")+" "+m.unit))),chip("Record Measurement",measurement)),
-      accordion("3. Milestones and Dated Actions",false,...w.milestones.map(m=>card(completion(m,"milestone"),p(m.due_date||"Unscheduled"),p(m.completion_criteria))),...w.actions.map(a=>card(completion(a,"dated_action"),p(a.scheduled_date||"Unscheduled"),p(a.deliverable))),chip("Add Milestone",milestone)),
-      accordion("4. Supporting Routines",false,...w.routines.map(r=>card(title(r.name),p(r.recurrence_rule),...r.steps.map(s=>completion(s,"routine_step"))))),
+      accordion("1. Goal and Current Strategy",true,card(title(w.goal.title),p(w.goal.objective_text),p("Target: "+(w.goal.target_date||"Unscheduled")),p(active?.recommended_strategy||""),p(w.goal.success_criteria||""),p(activeVersion?"Approved start: "+activeVersion.approved_start_date:""),...(w.current_proposal?.status==="proposed"?[chip("Review Pending Revision",()=>openWorkspace(state.goalId))]:[]))),
+      accordion("2. Progress and Next Action",true,card(p("Milestones: "+w.progress.milestones_completed+"/"+w.progress.milestones_total+" | Actions: "+w.progress.actions_completed+"/"+w.progress.actions_total),progress,p(planPct===null?"No finite plan items yet.":planPct+"% plan items completed ("+w.progress.execution_completed+"/"+w.progress.execution_total+")"),p(w.progress.task_completion_pct+"% action completion"),p("Recorded routine completions: "+w.progress.routine_step_completions),p(next?"Next action: "+next.title:w.actions.some(a=>a.status!=="completed")?"Pending actions remain; prerequisites are not complete.":"No pending dated action.")),...w.measurements.filter((m,i,all)=>all.findIndex(x=>x.metric_name===m.metric_name)===i).map(m=>card(title(m.metric_name),p("Baseline: "+(m.baseline_value??"Unknown")+" · Current: "+(m.current_value??"Unknown")+" · Target: "+(m.target_value??"Unknown")+" "+m.unit))),chip("Record Measurement",measurement),...(w.measurements.length?[accordion("Measurement History",false,...w.measurements.map(m=>card(title(m.metric_name),p(m.recorded_at?.slice(0,10)||""),p("Baseline: "+(m.baseline_value??"Unknown")+" · Current: "+(m.current_value??"Unknown")+" · Target: "+(m.target_value??"Unknown")+" "+m.unit),p(m.observation_method||""))))]:[])),
+      accordion("3. Milestones and Dated Actions",false,...w.milestones.map(m=>card(completion(m,"milestone"),p(m.due_date||"Unscheduled"),p(m.completion_criteria))),...w.actions.map(a=>card(completion(a,"dated_action"),p(a.scheduled_date||"Unscheduled"),p(a.deliverable))),chip("Add Milestone",milestone),...(w.calendar||[]).map(e=>card(title(e.title),p(e.date+" · "+e.status)))),
+      accordion("4. Supporting Routines",false,...w.routines.map(r=>card(title(r.name),p(r.recurrence_rule+(r.start_date?" · Starts "+r.start_date:"")),p(r.scheduled_today?"Scheduled today ("+w.local_date+")":"Not scheduled today ("+w.local_date+")"),...r.steps.map(s=>completion(s,"routine_step"))))),
       accordion("5. Research & Documents",false,...researchCards(w.research),chip("Research Something for Me",()=>research(false)),group(...[["complete_overview","Overview PDF"],["intake_qa","Intake PDF"],["approved_strategy","Approved Strategy PDF"],["research_report","Research PDF"],["milestone_detail","Milestone Detail PDF"]].map(([a,b])=>link(b,goalPath()+"/exports/"+a)))),
       accordion("6. Notes and Updates",false,...w.notes.map(n=>card(p(n.content))),chip("Add Goal Note",note)),
-      accordion("7. Review and Adjust Strategy",false,p("Plan versions saved: "+w.versions.length),...w.revisions.map(r=>card(p(r.summary))),...(state.proposalId?[revisionChips()]:[])),
-      accordion("8. Goal Management",false,p("Current status: "+w.goal.status),group(chip("Resume Active Goal",statusChange("active")),chip("Pause",statusChange("paused")),chip("Mark Complete",statusChange("completed")),chip("Archive",statusChange("archived"))))
+      accordion("7. Review and Adjust Strategy",false,p("Plan versions saved: "+w.versions.length),...w.versions.map(v=>accordion("Approved version "+v.version_number,false,p("Start: "+v.approved_start_date),p(v.snapshot?.recommended_strategy||""),p(v.snapshot?.rationale||""),...((v.snapshot?.milestones||[]).map(m=>card(title(m.title),p(m.completion_criteria),p(m.due_date||"Unscheduled")))),...((v.snapshot?.actions||[]).map(a=>card(title(a.title),p(a.deliverable),p(a.scheduled_date||"Unscheduled")))),...((v.snapshot?.routines||[]).map(r=>card(title(r.name),p(r.recurrence_rule),list((r.steps||[]).map(s=>s.title))))))),...w.revisions.map(r=>card(p(r.summary))),...(state.proposalId?[revisionChips()]:[])),
+      accordion("8. Goal Management",false,p("Current status: "+w.goal.status),group(chip("Resume Active Goal",statusChange("active")),chip("Pause",statusChange("paused")),chip("Mark Complete",statusChange("completed")),chip("Archive",statusChange("archived")),chip("Remove Saved Goal",deleteGoal)))
     );
+    if(openSections){
+      $("view-workspace").querySelectorAll("details").forEach(d=>{d.open=openSections.has(d.querySelector("summary")?.textContent);});
+      $("ac-center").scrollTop=previousScroll;
+    }
   }
   run(boot);
 })();

@@ -87,8 +87,8 @@ def with_db(fn):
         session = kwargs.pop("db")
         try:
             return await session.run_sync(lambda db: fn(*args, db=db, **kwargs))
-        except (IntelligenceProviderNotConfiguredError, ResearchProviderNotConfiguredError):
-            raise HTTPException(503, "Achievement Center intelligence or research is temporarily unavailable. Please retry.") from None
+        except (IntelligenceProviderNotConfiguredError, ResearchProviderNotConfiguredError) as exc:
+            raise HTTPException(503, str(exc) or "Achievement Center intelligence or research is temporarily unavailable. Please retry.") from None
         except (SQLAlchemyError, Error, PoolTimeout, PoolClosed):
             raise HTTPException(503, "Achievement Center data is temporarily unavailable. Please retry.") from None
     return wrapped

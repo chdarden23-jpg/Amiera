@@ -12,7 +12,7 @@ import psycopg
 from fastapi.testclient import TestClient
 from achievement_center.adapters.intelligence_provider import register_intelligence_provider
 from achievement_center.adapters.research import register_research_provider
-from achievement_center.intelligence.engine import compute_quantitative_plan, parse_target_date
+from achievement_center.intelligence.engine import compute_quantitative_plan, parse_target_date, compute_goal_progress, routine_matches_date
 from database import session_digest
 from main import app
 
@@ -133,14 +133,33 @@ def test_complete_isolated_workflow():
         assert len(w["milestones"])==3 and len(w["actions"])==2 and len(w["routines"])==1
         assert all(x["id"] not in ("m1","m2","a1","a2","r1") for x in w["milestones"]+w["actions"]+w["routines"])
         assert w["actions"][0]["milestone_id"] in {x["id"] for x in w["milestones"]}
+        assert w["progress"]["execution_completion_pct"]==0
+        assert w["routines"][0]["scheduled_today"] is True
+        assert w["calendar"]
         for typ,item in (("milestone",w["milestones"][0]),("dated_action",w["actions"][0]),("routine_step",w["routines"][0]["steps"][0])):
             assert ok(c.post(f"/api/achievement/goals/{gid}/complete",json={"item_type":typ,"item_id":item["id"],"completed":True}))["completed"]
+            changed=ok(c.get(f"/api/achievement/goals/{gid}"))
+            if typ=="milestone":
+                assert changed["progress"]["execution_completed"]==1 and changed["progress"]["execution_completion_pct"]==20
+                assert changed["progress"]["task_completion_pct"]==0
+                assert any(e["status"]=="completed" and item["title"] in e["title"] for e in changed["calendar"])
+            if typ=="dated_action":
+                assert changed["progress"]["execution_completion_pct"]==40
+                assert changed["progress"]["task_completion_pct"]==50
+            if typ=="routine_step":
+                assert changed["progress"]["execution_completion_pct"]==40
+                assert changed["routines"][0]["steps"][0]["completed"]
+        ok(c.post(f"/api/achievement/goals/{gid}/complete",json={"item_type":"milestone","item_id":w["milestones"][0]["id"],"completed":False}))
+        assert ok(c.get(f"/api/achievement/goals/{gid}"))["progress"]["execution_completion_pct"]==20
+        ok(c.post(f"/api/achievement/goals/{gid}/complete",json={"item_type":"milestone","item_id":w["milestones"][0]["id"],"completed":True}))
         ok(c.post(f"/api/achievement/goals/{gid}/notes",json={"content":"Test note <script>unaltered text</script>"}))
         ok(c.post(f"/api/achievement/goals/{gid}/measurements",json={"metric_name":"Balance","current_value":1350,"unit":"USD"}))
         ok(c.post(f"/api/achievement/goals/{gid}/milestones",json={"title":"Additional verified check","completion_criteria":"Statement reconciliation","due_date":"2030-01-01"}))
         updated=ok(c.get(f"/api/achievement/goals/{gid}"))
         assert updated["progress"]["actions_completed"]==1 and updated["progress"]["milestones_completed"]==1
         assert updated["progress"]["routine_step_completions"]==1
+        assert updated["progress"]["execution_completion_pct"]==33.3
+        assert len(updated["measurements"])>=2 and all("recorded_at" in m for m in updated["measurements"])
         assert updated["notes"][0]["content"]=="Test note <script>unaltered text</script>"
         assert any(m["current_value"]==1350 for m in updated["measurements"])
         pdfs=[]
@@ -175,6 +194,9 @@ def test_complete_isolated_workflow():
         second_ids={x["id"] for x in second_workspace["milestones"]+second_workspace["actions"]+second_workspace["routines"]}
         assert first_ids.isdisjoint(second_ids)
         for ident in first_ids|second_ids:uuid.UUID(ident)
+        assert ok(c.patch(f"/api/achievement/goals/{second['goal_id']}/status",json={"status":"deleted"}))["status"]=="deleted"
+        assert c.get(f"/api/achievement/goals/{second['goal_id']}").status_code==404
+        assert ok(c.get("/api/achievement/entry-state"))["goals"]==[]
         assert ok(sign_in(c,"a"))["goals"][0]["id"]==gid
         assert parse_target_date("2032-02-29",date(2027,1,1)).isoformat()=="2032-02-29"
 
@@ -202,7 +224,26 @@ def test_live_provider_transport_contract_without_external_credentials():
             result=await greenlet_spawn(gemini.grounded_research,"protocol test","fictional goal","general")
             assert result["sources"][0]["url"]=="https://example.test/source"
             assert observed[-1][1]["tools"]==[{"googleSearch":{}}]
+        def quota_error(*args):
+            raise HTTPError(None,429,"test-only response",{},None)
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"TEST_ONLY_NON_SECRET"}), patch.object(gemini,"_transport",quota_error):
+            with pytest.raises(ResearchProviderNotConfiguredError, match="HTTP 429"):
+                await greenlet_spawn(gemini.grounded_research,"test","test","test")
         with patch.dict(os.environ,{"GEMINI_API_KEY":""}):
             with pytest.raises(ResearchProviderNotConfiguredError):
                 await greenlet_spawn(gemini.grounded_research,"test","test","test")
     asyncio.run(check())
+
+def test_execution_progress_and_archive_recurrence():
+    m=[{"status":"completed"},{"status":"pending"}]
+    a=[{"status":"pending"},{"status":"pending"}]
+    observed=compute_goal_progress(m,a,12,[])
+    assert observed["execution_completion_pct"]==25
+    assert observed["task_completion_pct"]==0
+    assert observed["routine_step_completions"]==12
+    assert observed["outcome_verified"] is False
+    assert compute_goal_progress([],[],0,[])["execution_completion_pct"] is None
+    assert routine_matches_date("WEEKENDS","2027-01-01",date(2027,1,2))
+    assert not routine_matches_date("WEEKENDS","2027-01-03",date(2027,1,2))
+    assert not routine_matches_date("MON,WED,FRI",None,date(2027,1,2))
+    assert routine_matches_date("MON,WED,FRI",None,date(2027,1,4))

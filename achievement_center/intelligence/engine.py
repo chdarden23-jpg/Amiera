@@ -298,6 +298,10 @@ def compute_goal_progress(milestones: List[Dict[str, Any]], actions: List[Dict[s
     total_a = len(actions)
     done_a = sum(1 for a in actions if a.get("status") == "completed")
     has_outcome = any(m.get("current_value") is not None for m in measurements)
+    execution_completed = done_m + done_a
+    execution_total = total_m + total_a
+    # Finite plan execution is distinct from outcome evidence and indefinite recurring routines.
+    execution_pct = round(100.0 * execution_completed / execution_total, 1) if execution_total else None
     return {
         "milestones_completed": done_m,
         "milestones_total": total_m,
@@ -305,10 +309,32 @@ def compute_goal_progress(milestones: List[Dict[str, Any]], actions: List[Dict[s
         "actions_total": total_a,
         "routine_step_completions": routine_completions,
         "task_completion_pct": round((done_a / total_a) * 100.0, 1) if total_a > 0 else 0.0,
+        "execution_completed": execution_completed,
+        "execution_total": execution_total,
+        "execution_completion_pct": execution_pct,
         "outcome_verified": has_outcome,
         "uncertainty_assessment": update_uncertainty_estimate(done_a, total_a, has_outcome),
     }
 
+
+def routine_matches_date(recurrence_rule: str, start_date_str: Optional[str], target_dt: date) -> bool:
+    if start_date_str:
+        try:
+            if target_dt < date.fromisoformat(start_date_str):
+                return False
+        except ValueError:
+            pass
+    rule = (recurrence_rule or "DAILY").upper().strip()
+    weekday_map = {0: "MON", 1: "TUE", 2: "WED", 3: "THU", 4: "FRI", 5: "SAT", 6: "SUN"}
+    day_code = weekday_map[target_dt.weekday()]
+    if rule == "DAILY":
+        return True
+    if rule == "WEEKDAYS":
+        return target_dt.weekday() < 5
+    if rule == "WEEKENDS":
+        return target_dt.weekday() >= 5
+    tokens = [t.strip() for t in rule.split(",") if t.strip()]
+    return day_code in tokens
 
 # ---------- Module K: Independent Plan-Review Intelligence ----------
 def review_and_repair_plan(strategy: Dict[str, Any]) -> Dict[str, Any]:

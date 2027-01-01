@@ -20,7 +20,7 @@ from achievement_center.intelligence.engine import (
     next_adaptive_question,
     generate_strategy_payload,
     review_and_repair_plan,
-    compute_goal_progress,
+    compute_goal_progress, routine_matches_date,
     extract_context,
     build_research_prompt,
     IntelligenceProviderNotConfiguredError,
@@ -168,6 +168,12 @@ def _review(payload):
                 if not isinstance(item.get(key), str) or not item[key].strip():
                     defects.append("Missing or invalid " + key)
     for x in payload["routines"]:
+        recurrence = x.get("recurrence_rule")
+        if isinstance(recurrence, str):
+            rule = recurrence.upper().strip()
+            days = [d.strip() for d in rule.split(",") if d.strip()]
+            if rule not in ("DAILY", "WEEKDAYS", "WEEKENDS") and (not days or any(d not in ("MON","TUE","WED","THU","FRI","SAT","SUN") for d in days)):
+                defects.append("Unsupported recurrence format; use the original weekday schedule.")
         if not isinstance(x.get("steps"), list) or any(not isinstance(y, dict) or not isinstance(y.get("title"), str) for y in x.get("steps", [])):
             defects.append("Invalid supporting routine steps.")
     for item, key in [(payload, "target_date")] + [(m, "due_date") for m in payload["milestones"]] + [(a, "scheduled_date") for a in payload["actions"]] + [(r, "start_date") for r in payload["routines"]]:
@@ -418,7 +424,7 @@ def revise_proposal(goal_id: str, proposal_id: str, req: ReviseProposalRequest, 
         raise HTTPException(422, "Submit revision instructions rather than replacing the plan.")
     new_payload = copy.deepcopy(prop.payload_json)
     previous_status = prop.status
-    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id).first()
+    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id, Goal.status != "deleted").first()
     if not goal:
         raise HTTPException(404, "Goal not found.")
     if not req.notes.strip():
@@ -456,7 +462,7 @@ def revise_proposal(goal_id: str, proposal_id: str, req: ReviseProposalRequest, 
     review = _review(new_payload)
     if not review["passed"]:
         raise HTTPException(422, {"message": "Plan review failed.", "defects": review["defects"]})
-    db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id).with_for_update().first()
+    db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id, Goal.status != "deleted").with_for_update().first()
     prop = db.query(StrategyProposal).filter(StrategyProposal.id == proposal_id, StrategyProposal.member_id == member_id,
                                             StrategyProposal.goal_id == goal_id).with_for_update().first()
     db.refresh(prop)
@@ -489,7 +495,7 @@ def revise_proposal(goal_id: str, proposal_id: str, req: ReviseProposalRequest, 
 @router.post("/api/achievement/goals/{goal_id}/approve")
 @with_db
 def approve_strategy(goal_id: str, req: ApproveStrategyRequest, member_id: str = Depends(resolve_member_id), db: Session = Depends(get_db)):
-    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id).with_for_update().first()
+    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id, Goal.status != "deleted").with_for_update().first()
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found.")
     prop = db.query(StrategyProposal).filter(
@@ -684,19 +690,26 @@ def get_goal_workspace(goal_id: str, member_id: str = Depends(resolve_member_id)
 
     m_dicts = [{"id": m.id, "title": m.title, "due_date": m.due_date, "completion_criteria": m.completion_criteria, "status": m.status, "prerequisites": m.prerequisites_json} for m in milestones]
     a_dicts = [{"id": a.id, "milestone_id": a.milestone_id, "title": a.title, "deliverable": a.deliverable, "scheduled_date": a.scheduled_date, "status": a.status, "dependency_ids": a.dependency_ids_json, "estimated_minutes": a.estimated_minutes} for a in actions]
-    meas_dicts = [{"id": x.id, "metric_name": x.metric_name, "baseline_value": x.baseline_value, "current_value": x.current_value, "target_value": x.target_value, "unit": x.unit, "observation_method": x.observation_method} for x in measurements]
+    meas_dicts = [{"id": x.id, "metric_name": x.metric_name, "baseline_value": x.baseline_value, "current_value": x.current_value, "target_value": x.target_value, "unit": x.unit, "observation_method": x.observation_method, "recorded_at": x.recorded_at.isoformat() if x.recorded_at else None} for x in measurements]
     progress = compute_goal_progress(m_dicts, a_dicts, rt_comp, meas_dicts)
 
-    local_day = local_today(goal.timezone).isoformat()
+    local_dt = local_today(goal.timezone)
+    local_day = local_dt.isoformat()
     done_steps = {c.item_id for c in db.query(CompletionEvent).filter(CompletionEvent.member_id == member_id, CompletionEvent.goal_id == goal_id, CompletionEvent.item_type == "routine_step", CompletionEvent.local_date == local_day, CompletionEvent.completed == True).all()}
     routine_out = []
     for r in routines:
         steps = db.query(RoutineStep).filter(RoutineStep.routine_id == r.id, RoutineStep.member_id == member_id, RoutineStep.is_active == True).order_by(RoutineStep.order_index.asc()).all()
-        routine_out.append({"id": r.id, "name": r.name, "recurrence_rule": r.recurrence_rule, "steps": [{"id": s.id, "title": s.title, "completed": s.id in done_steps} for s in steps]})
+        routine_out.append({"id": r.id, "name": r.name, "recurrence_rule": r.recurrence_rule, "start_date": r.start_date,
+                            "scheduled_today": routine_matches_date(r.recurrence_rule, r.start_date, local_dt),
+                            "steps": [{"id": s.id, "title": s.title, "completed": s.id in done_steps} for s in steps]})
 
     return {
         "goal": {"id": goal.id, "title": goal.title, "objective_text": goal.objective_text, "status": goal.status, "target_date": goal.target_date, "success_criteria": goal.success_criteria, "active_version_id": goal.active_version_id},
         "progress": progress,
+        "local_date": local_day,
+        "calendar": [{"id": e.id, "event_type": e.event_type, "title": e.title, "date": e.event_date, "status": e.status}
+                     for e in db.query(CalendarEvent).filter(CalendarEvent.goal_id == goal_id, CalendarEvent.member_id == member_id,
+                                    CalendarEvent.status != "cancelled").order_by(CalendarEvent.event_date.asc(), CalendarEvent.id).all()],
         "current_proposal": _current_proposal(db, member_id, goal_id),
         "milestones": m_dicts,
         "actions": a_dicts,
@@ -711,7 +724,7 @@ def get_goal_workspace(goal_id: str, member_id: str = Depends(resolve_member_id)
 @router.post("/api/achievement/goals/{goal_id}/milestones")
 @with_db
 def add_milestone(goal_id: str, req: MilestoneCreateRequest, member_id: str = Depends(resolve_member_id), db: Session = Depends(get_db)):
-    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id).first()
+    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id, Goal.status != "deleted").first()
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found.")
     if req.due_date:
@@ -730,7 +743,7 @@ def add_milestone(goal_id: str, req: MilestoneCreateRequest, member_id: str = De
 @router.post("/api/achievement/goals/{goal_id}/research")
 @with_db
 def run_goal_research(goal_id: str, req: ResearchRequest, member_id: str = Depends(resolve_member_id), db: Session = Depends(get_db)):
-    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id).first()
+    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id, Goal.status != "deleted").first()
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found.")
     if req.milestone_id and not db.query(Milestone).filter(Milestone.id == req.milestone_id, Milestone.member_id == member_id, Milestone.goal_id == goal_id).first():
@@ -757,7 +770,7 @@ def run_goal_research(goal_id: str, req: ResearchRequest, member_id: str = Depen
 @router.post("/api/achievement/goals/{goal_id}/notes")
 @with_db
 def add_goal_note(goal_id: str, req: NoteRequest, member_id: str = Depends(resolve_member_id), db: Session = Depends(get_db)):
-    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id).first()
+    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id, Goal.status != "deleted").first()
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found.")
     note = GoalNote(id=_uid("note"), goal_id=goal_id, member_id=member_id, note_type=req.note_type, content=req.content)
@@ -768,7 +781,7 @@ def add_goal_note(goal_id: str, req: NoteRequest, member_id: str = Depends(resol
 @router.post("/api/achievement/goals/{goal_id}/measurements")
 @with_db
 def add_measurement(goal_id: str, req: MeasurementRequest, member_id: str = Depends(resolve_member_id), db: Session = Depends(get_db)):
-    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id).first()
+    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id, Goal.status != "deleted").first()
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found.")
     if any(x is not None and not __import__("math").isfinite(x) for x in (req.baseline_value, req.current_value, req.target_value)):
@@ -789,7 +802,7 @@ def add_measurement(goal_id: str, req: MeasurementRequest, member_id: str = Depe
 def update_goal_status(goal_id: str, req: GoalStatusRequest, member_id: str = Depends(resolve_member_id), db: Session = Depends(get_db)):
     if req.status not in {"active", "paused", "archived", "completed", "deleted"}:
         raise HTTPException(status_code=400, detail="Invalid goal status.")
-    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id).first()
+    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id, Goal.status != "deleted").first()
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found.")
     goal.status = req.status
@@ -804,7 +817,7 @@ def export_goal_pdf(export_type: str, goal_id: str, member_id: str = Depends(res
     allowed = {"complete_overview", "intake_qa", "approved_strategy", "research_report", "milestone_detail"}
     if export_type not in allowed:
         raise HTTPException(status_code=400, detail=f"Unsupported export type. Choose from {sorted(allowed)}")
-    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id).first()
+    goal = db.query(Goal).filter(Goal.id == goal_id, Goal.member_id == member_id, Goal.status != "deleted").first()
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found.")
 
@@ -859,6 +872,10 @@ def complete_goal_item(goal_id: str, req: CompletionRequest, member_id: str = De
     if req.item_type != "routine_step":
         item.status = "completed" if req.completed else "pending"
         item.completed_at = datetime.now(timezone.utc) if req.completed else None
+        calendar_filter = CalendarEvent.milestone_id == item.id if req.item_type == "milestone" else CalendarEvent.action_id == item.id
+        for calendar in db.query(CalendarEvent).filter(CalendarEvent.member_id == member_id, CalendarEvent.goal_id == goal_id,
+                CalendarEvent.event_type == req.item_type, calendar_filter, CalendarEvent.status != "cancelled").all():
+            calendar.status = "completed" if req.completed else "scheduled"
     event = db.query(CompletionEvent).filter(CompletionEvent.member_id == member_id, CompletionEvent.goal_id == goal_id,
                 CompletionEvent.item_type == req.item_type, CompletionEvent.item_id == req.item_id,
                 CompletionEvent.local_date == day).first()
