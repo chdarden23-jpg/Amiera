@@ -167,7 +167,7 @@
   --luxury-ivory-flat: #fff6e7;
   --luxury-ink: #171717;
   --luxury-light: var(--theme-primary-text);
-  --luxury-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 231 167 / 36%), 0 3px 6px rgb(0 0 0 / 28%);
+  --luxury-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 231 167 / 36%), 0 3px 6px rgb(50 28 9 / 36%);
   --luxury-dark-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 255 255 / 17%), inset 0 -4px 9px rgb(0 0 0 / 47%), 0 3px 6px rgb(0 0 0 / 40%);
   background: var(--theme-quilt-tint);
 }
@@ -182,31 +182,31 @@
 }
 :root[data-aneira-luxury] body {
   margin: 0; min-height: 100vh; min-height: 100dvh; min-height: 100svh;
-  display: flex; flex-direction: column; background: var(--theme-quilt-tint);
+  display: flex; flex-direction: column; background: transparent;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
-:root[data-aneira-luxury] body::before,
-:root[data-aneira-luxury] body::after {
-  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+:root[data-aneira-luxury]::before,
+:root[data-aneira-luxury]::after {
+  content: ""; position: fixed; inset: 0; min-width: 100vw; min-height: 100vh; min-height: 100lvh; z-index: 0; pointer-events: none;
   background: var(--luxury-quilt) center top / var(--luxury-quilt-width) var(--luxury-quilt-height) repeat;
 }
-:root[data-aneira-luxury] body::before {
+:root[data-aneira-luxury]::before {
   filter: saturate(0) brightness(.21) contrast(1.08);
 }
 /* Colorize only the darkened satin luminance layer. The untouched gold-tuft
    overlay is still composited above it with its existing precise mask. */
-:root[data-aneira-luxury][data-aneira-customer-theme]:not([data-aneira-customer-theme="royal-onyx"]) body {
+:root[data-aneira-luxury][data-aneira-customer-theme]:not([data-aneira-customer-theme="royal-onyx"]) {
   isolation: isolate;
 }
-:root[data-aneira-luxury][data-aneira-customer-theme]:not([data-aneira-customer-theme="royal-onyx"]) body::before {
+:root[data-aneira-luxury][data-aneira-customer-theme]:not([data-aneira-customer-theme="royal-onyx"])::before {
   filter: saturate(0) brightness(var(--theme-quilt-brightness)) contrast(1.08);
   mix-blend-mode: luminosity;
 }
 /* Avoid exposing an unfiltered full ivory layer on a browser without masks. */
-:root[data-aneira-luxury] body::after { content: none; }
+:root[data-aneira-luxury]::after { content: none; }
 @supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
-:root[data-aneira-luxury] body::after {
+:root[data-aneira-luxury]::after {
   content: "";
   -webkit-mask-image: var(--luxury-quilt-gold-mask);
   -webkit-mask-size: var(--luxury-quilt-width) var(--luxury-quilt-height);
@@ -268,10 +268,10 @@
 :root[data-aneira-luxury="page"] .master-header {
   position: relative; display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center; gap: .25rem .4rem; width: 100%; min-width: 0;
+  align-items: center; gap: .2rem; width: 100%; min-width: 0;
   min-height: clamp(2.85rem, calc(var(--shell-width) * .112), 5.85rem);
   margin: 0; padding: clamp(.3rem, calc(var(--shell-width) * .012), .7rem) 5%;
-  border: 3px solid transparent; border-radius: clamp(1.2rem, calc(var(--shell-width) * .054), 2.8rem);
+  border: 3px solid transparent; border-radius: 999px;
   background: var(--luxury-dark) padding-box, var(--luxury-rim) border-box;
   box-shadow: var(--luxury-dark-shadow);
 }
@@ -448,6 +448,13 @@
   -webkit-text-fill-color: var(--luxury-ink);
   -webkit-box-shadow: 0 0 0 1000px #fff6e7 inset;
 }
+:root[data-aneira-luxury="page"] .sign-in-layout :is(input[type="email"],input[type="password"]):-webkit-autofill,
+:root[data-aneira-luxury="page"] .sign-in-layout :is(input[type="email"],input[type="password"]):-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--luxury-ink);
+  -webkit-box-shadow: 0 0 0 1000px #fff6e7 inset;
+  box-shadow: 0 0 0 1000px #fff6e7 inset;
+  caret-color: var(--luxury-ink);
+}
 :root[data-aneira-luxury="page"] label { color: inherit; }
 :root[data-aneira-luxury="page"] :is(input[type="range"],input[type="checkbox"],input[type="radio"]) { accent-color: #b89558; }
 :root[data-aneira-luxury="page"] .master-content table { width: 100%; max-width: 100%; color: var(--luxury-ink); background: var(--luxury-ivory-flat); }
@@ -604,7 +611,7 @@
   flex: 1 1 auto; margin-block: 0;
 }
 :root[data-aneira-luxury="page"] .master-shell {
-  --master-gap: clamp(.3rem, calc(var(--shell-width) * .012), .75rem);
+  --master-gap: clamp(.35rem, calc(var(--shell-width) * .014), .85rem);
 }
 :root[data-aneira-luxury="page"] .master-shell > :is(.master-header,.master-footer),
 :root[data-aneira-luxury="home"] .member-shell > .member-header { flex: 0 0 auto; }
@@ -621,11 +628,11 @@
 }
 :root[data-aneira-luxury="home"] .member-layout > * { flex: 0 0 auto; }
 :root[data-aneira-luxury="page"] .master-header {
-  min-height: clamp(2.6rem, calc(var(--shell-width) * .10), 5.2rem);
-  padding-block: clamp(.2rem, calc(var(--shell-width) * .009), .5rem);
+  min-height: clamp(2.85rem, calc(var(--shell-width) * .112), 5.85rem);
+  padding-block: clamp(.3rem, calc(var(--shell-width) * .012), .7rem);
 }
 :root[data-aneira-luxury="page"] .master-header-lotus {
-  width: clamp(3.1rem, calc(var(--shell-width) * .16), 8.3rem);
+  width: clamp(3.6rem, calc(var(--shell-width) * .2), 10.4rem);
 }
 :root[data-aneira-luxury="page"] .master-header .master-nav {
   gap: .2rem .5rem; padding-block: .2rem .1rem;
@@ -707,9 +714,17 @@
 }
 
 /* All Tools: three columns, including the two-row achievement feature. */
+:root[data-aneira-luxury="page"] .tools-layout > .tools-section {
+  gap: clamp(.25rem, calc(var(--shell-width) * .012), .65rem);
+  padding: clamp(.125rem, calc(var(--shell-width) * .008), .68rem);
+}
+:root[data-aneira-luxury="page"] .tools-layout > .tools-section > .card-grid > .content-card {
+  padding: clamp(.25rem, calc(var(--shell-width) * .012), .65rem) clamp(.0625rem, calc(var(--shell-width) * .003), .35rem);
+  text-align: center;
+}
 :root[data-aneira-luxury="page"] .tools-layout > .tools-section > .card-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.2rem, 1vw, .8rem);
+  gap: clamp(.125rem, calc(var(--shell-width) * .006), .4rem);
 }
 :root[data-aneira-luxury="page"] .tools-layout > .tools-section > .card-grid > .achievement-card {
   grid-column: 1 / span 2; grid-row: 1 / span 2;
@@ -718,12 +733,6 @@
   :root[data-aneira-luxury="page"] .check-layout .check-card :is(.choices .art-pill,.art-pill) {
     min-height: 2rem; padding: .3rem .2rem;
     font-size: clamp(.6875rem, 2.8vw, .92rem);
-  }
-  :root[data-aneira-luxury="page"] .tools-layout > .tools-section {
-    gap: .25rem; padding: clamp(.25rem, 1.4vw, .55rem);
-  }
-  :root[data-aneira-luxury="page"] .tools-layout > .tools-section > .card-grid > .content-card {
-    padding: .3rem clamp(.125rem, .8vw, .4rem);
   }
   :root[data-aneira-luxury="page"] .tools-layout > .tools-section > .card-grid > .content-card h3 {
     font-size: clamp(.6875rem, calc(var(--shell-width) * .030), 1.2rem);
