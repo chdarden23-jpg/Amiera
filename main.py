@@ -98,6 +98,10 @@ def design_system_stylesheet():
 def quilted_ivory_texture():
     return FileResponse(ROOT / "assets" / "design" / "quilted-ivory.svg", media_type="image/svg+xml")
 
+@app.get("/assets/design/day-streak-medallion.webp", include_in_schema=False)
+def day_streak_medallion():
+    return FileResponse(ROOT / "assets" / "design" / "day-streak-medallion.webp", media_type="image/webp")
+
 @app.get("/assets/js/design-system.js", include_in_schema=False)
 def design_system_script():
     return FileResponse(ROOT / "assets" / "js" / "design-system.js", media_type="text/javascript")

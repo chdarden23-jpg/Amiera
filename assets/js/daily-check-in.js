@@ -97,12 +97,28 @@
     return item ? item.slice("aneira_csrf=".length) : "";
   }
 
-  function display(result, openDialog = false) {
+  function display(result, openDialog = false, celebrate = false) {
     setText("check-in-streak", result.checkin_streak);
     setText("daily-mirror", result.today_exists ? result.mirror_text : "");
     setText("daily-affirmation", result.today_exists ? result.affirmation_text : "");
     const dialog = $("mirror-dialog");
-    if (openDialog && result.today_exists && dialog && !dialog.open) dialog.showModal();
+    const reveal = $("streak-reveal");
+    const medallion = $("streak-medallion");
+    const numeral = $("streak-medallion-number");
+    const count = result.checkin_streak;
+    const hasStreak = result.today_exists && Number.isSafeInteger(count) && count > 0;
+    if (dialog) dialog.classList.remove("streak-celebrating");
+    if (reveal) reveal.hidden = !hasStreak;
+    if (numeral) {
+      numeral.textContent = hasStreak ? String(count) : "";
+      numeral.style.setProperty("--streak-digits", hasStreak ? String(String(count).length) : "1");
+    }
+    if (medallion) medallion.setAttribute("aria-label", hasStreak ? String(count) + " Day Streak" : "Day Streak");
+    if (openDialog && result.today_exists && dialog) {
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+      if (celebrate && hasStreak) dialog.classList.add("streak-celebrating");
+    }
   }
 
   function restore(data) {
@@ -208,7 +224,7 @@
       if (local.local_date === localContext().local_date) {
         revision = result.revision;
         revisionDate = local.local_date;
-        display(result, true);
+        display(result, true, response.status === 200);
       } else {
         // A request crossing local midnight was stored under its original date.
         await loadToday(false);

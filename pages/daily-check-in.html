@@ -85,6 +85,129 @@
       overflow: auto;
       overscroll-behavior: contain;
     }
+    /* Day Streak medallion: native saved numeral, original transparent art,
+       and one success-only reveal sequence. */
+    #mirror-dialog .streak-reveal {
+      --streak-size: clamp(8rem, 44vw, 13rem);
+      position: relative;
+      display: grid;
+      justify-items: center;
+      min-width: 0;
+      padding: var(--mirror-gap) 0 0;
+    }
+    #mirror-dialog .streak-reveal[hidden] { display: none; }
+    #mirror-dialog .streak-medallion {
+      position: relative;
+      width: var(--streak-size);
+      max-width: 100%;
+      aspect-ratio: 1;
+      flex: none;
+    }
+    #mirror-dialog .streak-medallion img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+    #mirror-dialog .streak-medallion-number {
+      position: absolute;
+      left: 50%;
+      top: 45.5%;
+      transform: translate(-50%, -50%);
+      color: var(--theme-gold-highlight);
+      font: 600 min(calc(var(--streak-size) * .29), calc(var(--streak-size) * .33 / var(--streak-digits, 1)))/1 var(--font-display);
+      font-variant-numeric: lining-nums tabular-nums;
+      white-space: nowrap;
+      filter: drop-shadow(0 1px 2px var(--theme-gold-primary));
+      pointer-events: none;
+    }
+    @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+      #mirror-dialog .streak-medallion-number {
+        background: var(--luxury-gold);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+      }
+    }
+    #mirror-dialog .streak-glow {
+      position: absolute;
+      inset: 2%;
+      border: 2px solid var(--theme-gold-highlight);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--theme-gold-highlight), inset 0 0 8px var(--theme-gold-primary);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #mirror-dialog .streak-sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #mirror-dialog .streak-sparkles > span {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(5px, calc(var(--streak-size) * .04), 10px);
+      aspect-ratio: 1;
+      background: var(--luxury-gold);
+      clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+    #mirror-dialog .streak-sparkles > span:nth-child(1) { --spark-x: 0; --spark-y: -.60; }
+    #mirror-dialog .streak-sparkles > span:nth-child(2) { --spark-x: .40; --spark-y: -.49; }
+    #mirror-dialog .streak-sparkles > span:nth-child(3) { --spark-x: .63; --spark-y: -.18; }
+    #mirror-dialog .streak-sparkles > span:nth-child(4) { --spark-x: .58; --spark-y: .30; }
+    #mirror-dialog .streak-sparkles > span:nth-child(5) { --spark-x: .30; --spark-y: .54; }
+    #mirror-dialog .streak-sparkles > span:nth-child(6) { --spark-x: -.30; --spark-y: .54; }
+    #mirror-dialog .streak-sparkles > span:nth-child(7) { --spark-x: -.58; --spark-y: .30; }
+    #mirror-dialog .streak-sparkles > span:nth-child(8) { --spark-x: -.63; --spark-y: -.18; }
+    #mirror-dialog .streak-sparkles > span:nth-child(9) { --spark-x: -.40; --spark-y: -.49; }
+    #mirror-dialog .streak-sparkles > span:nth-child(10) { --spark-x: .22; --spark-y: -.59; }
+    #mirror-dialog.streak-celebrating .streak-medallion {
+      animation: aneira-streak-bloom .62s cubic-bezier(.2,.8,.2,1) both;
+    }
+    #mirror-dialog.streak-celebrating .streak-glow {
+      animation: aneira-streak-glow 1.15s ease-out both;
+    }
+    #mirror-dialog.streak-celebrating .streak-sparkles > span {
+      animation: aneira-streak-sparkle .95s ease-out .12s both;
+    }
+    #mirror-dialog.streak-celebrating .mirror-display,
+    #mirror-dialog.streak-celebrating .mirror-print-row {
+      animation: aneira-streak-plaque .5s ease-out 1.25s both;
+    }
+    @keyframes aneira-streak-bloom {
+      from { opacity: 0; transform: scale(.6); }
+      65% { opacity: 1; transform: scale(1.045); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes aneira-streak-glow {
+      from { opacity: 0; transform: scale(.78); }
+      35% { opacity: .65; }
+      to { opacity: 0; transform: scale(1.17); }
+    }
+    @keyframes aneira-streak-sparkle {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+      28% { opacity: .9; }
+      to {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--streak-size) * var(--spark-x)), calc(-50% + var(--streak-size) * var(--spark-y))) scale(.65);
+      }
+    }
+    @keyframes aneira-streak-plaque {
+      from { opacity: 0; transform: translateY(.65rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #mirror-dialog.streak-celebrating .streak-medallion,
+      #mirror-dialog.streak-celebrating .streak-glow,
+      #mirror-dialog.streak-celebrating .streak-sparkles > span,
+      #mirror-dialog.streak-celebrating .mirror-display,
+      #mirror-dialog.streak-celebrating .mirror-print-row { animation: none; }
+    }
     #mirror-dialog .mirror-display {
       position: relative;
       min-width: 0;
@@ -217,8 +340,10 @@
       :root[data-aneira-luxury="page"] body::before,
       :root[data-aneira-luxury="page"] body::after { content: none; }
       :root[data-aneira-luxury="page"] body > :not(#mirror-dialog),
+      #mirror-dialog .streak-reveal,
       #mirror-dialog .mirror-print-row,
       #mirror-dialog .mirror-controls { display: none; }
+      #mirror-dialog.streak-celebrating .mirror-display { animation: none; opacity: 1; transform: none; }
       :root[data-aneira-luxury="page"] #mirror-dialog.check-dialog[open] {
         --mirror-width: 34rem;
         position: static;
@@ -314,6 +439,17 @@
   <button class="art-pill" type="button" data-close>Done</button>
 </dialog>
 <dialog id="mirror-dialog" aria-labelledby="mirror-title" class="check-dialog">
+  <div id="streak-reveal" class="streak-reveal" hidden>
+    <div id="streak-medallion" class="streak-medallion" role="img" aria-label="Day Streak">
+      <img src="/assets/design/day-streak-medallion.webp" width="1254" height="1254" alt="">
+      <span id="streak-medallion-number" class="streak-medallion-number"></span>
+      <span class="streak-glow" aria-hidden="true"></span>
+      <span class="streak-sparkles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </span>
+    </div>
+  </div>
   <div class="mirror-display">
     <div class="mirror-frame" aria-hidden="true">
       <svg class="frame-rail frame-left" viewBox="0 320 154 384" preserveAspectRatio="none" focusable="false"><image href="https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png" width="1536" height="1024"/></svg>
