@@ -12,6 +12,11 @@
   
   <script src="/assets/js/master-theme.js?v=20270101b"></script>
   <link rel="stylesheet" href="/assets/css/master-luxury.css?v=20270101b">
+  <style>
+    .check-sleep-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--master-gap); }
+    .check-sleep-row > div { min-width: 0; }
+    @media (max-width: 480px) { .check-sleep-row { grid-template-columns: minmax(0, 1fr); } }
+  </style>
 </head>
 <body>
 <div class="master-shell">
@@ -44,8 +49,18 @@
       <section class="check-card">
         <h2>How Are You Doing?</h2>
         <div id="metrics"></div>
-        <label for="sleep">Hours of Sleep</label>
-        <input id="sleep" name="sleep" type="number" min="0" max="24" step="0.5">
+        <div class="check-sleep-row">
+          <div><label for="sleep">Hours of Sleep</label>
+            <input id="sleep" name="sleep" type="number" min="0" max="24" step="any"></div>
+          <div><label for="sleep-quality">Sleep Quality</label>
+            <select id="sleep-quality" name="sleep_quality">
+              <option value="">—</option>
+              <option value="Poor">Poor</option>
+              <option value="Fair">Fair</option>
+              <option value="Good">Good</option>
+              <option value="Excellent">Excellent</option>
+            </select></div>
+        </div>
       </section>
     </div>
     <section class="check-card">
@@ -83,67 +98,6 @@
     <a class="art-pill" href="/member-home">Member Home</a>
   </div>
 </dialog>
-<script>
-  const form = document.getElementById('check-form');
-  const selected = { feelings: new Set(), focus: new Set() };
-  function choices(id, group, names) {
-    const container = document.getElementById(id);
-    names.forEach(name => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'art-pill';
-      button.textContent = name;
-      button.setAttribute('aria-pressed', 'false');
-      button.addEventListener('click', () => {
-        const active = !selected[group].has(name);
-        if (active) selected[group].add(name); else selected[group].delete(name);
-        button.setAttribute('aria-pressed', String(active));
-      });
-      container.append(button);
-    });
-  }
-  choices('feelings', 'feelings', ['Happy','Calm','Peaceful','Hopeful','Motivated','Grateful']);
-  choices('extra-feelings', 'feelings', ['Proud','Inspired','Curious','Relaxed','Loved','Optimistic','Anxious','Overwhelmed','Sad','Irritable','Tired','Stressed','Frustrated','Lonely','Uncertain','Restless','Disconnected','Disappointed','Nervous','Exhausted','Conflicted','Angry','Numb']);
-  choices('focus', 'focus', ['Work','Relationships','Health','Finances','Rest','Self-Care','Family']);
-  choices('extra-focus', 'focus', ['Personal Growth','Education','Career','Goals','Home','Organization','Creativity','Spirituality','Healing','Social Life','Boundaries','Productivity','Business']);
-  const metrics = {};
-  for (const [key, title] of [['energy','Energy'],['stress','Stress'],['mental_clarity','Mental Clarity'],['physical_well_being','Physical Well-Being']]) {
-    const label = document.createElement('label');
-    label.htmlFor = key;
-    label.className = 'metric';
-    const name = document.createElement('span');
-    name.textContent = title;
-    const output = document.createElement('output');
-    output.htmlFor = key;
-    output.textContent = '—/10';
-    label.append(name, output);
-    const input = document.createElement('input');
-    input.type = 'range'; input.id = key; input.min = '0'; input.max = '10'; input.step = '1';
-    input.setAttribute('aria-valuetext', 'Not selected');
-    metrics[key] = null;
-    const update = () => {
-      metrics[key] = Number(input.value);
-      output.textContent = input.value + '/10';
-      input.setAttribute('aria-valuetext', input.value + ' out of 10');
-    };
-    input.addEventListener('input', update);
-    input.addEventListener('change', update);
-    document.getElementById('metrics').append(label, input);
-  }
-  document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.open).showModal()));
-  document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const fields = new FormData(form);
-    const detail = { feelings:[...selected.feelings], focus:[...selected.focus], ...metrics,
-      sleep:fields.get('sleep') === '' ? null : Number(fields.get('sleep')),
-      specific_focus:fields.get('specific_focus'), looking_forward:fields.get('looking_forward') };
-    document.getElementById('daily-mirror').textContent = '';
-    document.getElementById('daily-affirmation').textContent = '';
-    document.getElementById('mirror-dialog').showModal();
-    // Integration hook only: no backend endpoint or persistence is implemented here.
-    form.dispatchEvent(new CustomEvent('aneira:check-in', { detail, bubbles:true }));
-  });
-</script>
+<script src="/assets/js/daily-check-in.js"></script>
 </body>
 </html>

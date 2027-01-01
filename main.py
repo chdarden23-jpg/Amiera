@@ -22,6 +22,8 @@ from database import (
     require_csrf,
 )
 from grief_routes import router as grief_router
+from daily_checkin_routes import router as daily_checkin_router
+from daily_checkin_schema import initialize_daily_checkin_schema
 import logging
 
 log = logging.getLogger(__name__)
@@ -31,12 +33,19 @@ log = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     app.state.database_pool = await open_pool()
     app.state.database_ready = False
+    app.state.daily_checkin_ready = False
     if app.state.database_pool is not None:
         try:
             await initialize_database(app.state.database_pool)
             app.state.database_ready = True
         except (Error, PoolClosed, PoolTimeout, RuntimeError, ValueError):
             log.error("ANEIRA PostgreSQL schema initialization failed.")
+        if app.state.database_ready:
+            try:
+                await initialize_daily_checkin_schema(app.state.database_pool)
+                app.state.daily_checkin_ready = True
+            except (Error, PoolClosed, PoolTimeout, RuntimeError, ValueError):
+                log.error("Daily Check-In schema is unavailable.")
     try:
         yield
     finally:
@@ -46,6 +55,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="ANEIRA", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.include_router(grief_router)
+app.include_router(daily_checkin_router)
 ROOT = Path(__file__).parent
 ROUTES = json.loads((ROOT / "routes.json").read_text())
 
