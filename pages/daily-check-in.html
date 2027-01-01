@@ -16,6 +16,56 @@
     .check-sleep-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--master-gap); }
     .check-sleep-row > div { min-width: 0; }
     @media (max-width: 480px) { .check-sleep-row { grid-template-columns: minmax(0, 1fr); } }
+    /* Daily Check-In only: move the existing quilt layers to the viewport
+       root so body clipping cannot leave unpainted screen or safe-area edges. */
+    @media screen {
+      :root[data-aneira-luxury="page"] {
+        min-height: 100%;
+        isolation: isolate;
+        background-color: var(--theme-quilt-tint);
+        background-image: var(--luxury-quilt);
+        background-size: var(--luxury-quilt-width) var(--luxury-quilt-height);
+        background-position: center top;
+        background-repeat: repeat;
+        background-blend-mode: multiply;
+      }
+      :root[data-aneira-luxury="page"] body { background: transparent; isolation: auto; }
+      :root[data-aneira-luxury="page"] body::before,
+      :root[data-aneira-luxury="page"] body::after { content: none; }
+      :root[data-aneira-luxury="page"]::before,
+      :root[data-aneira-luxury="page"]::after {
+        content: "";
+        position: fixed;
+        inset: -1rem;
+        inset: calc(-1rem - env(safe-area-inset-top, 0px))
+               calc(-1rem - env(safe-area-inset-right, 0px))
+               calc(-1rem - env(safe-area-inset-bottom, 0px))
+               calc(-1rem - env(safe-area-inset-left, 0px));
+        min-width: calc(100vw + 2rem);
+        min-height: calc(100vh + 2rem);
+        min-width: calc(100lvw + 2rem + env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px));
+        min-height: calc(100lvh + 2rem + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+        z-index: 0;
+        pointer-events: none;
+        background: var(--luxury-quilt) center top / var(--luxury-quilt-width) var(--luxury-quilt-height) repeat;
+      }
+      :root[data-aneira-luxury="page"]::before {
+        filter: saturate(0) brightness(.21) contrast(1.08);
+      }
+      :root[data-aneira-luxury="page"][data-aneira-customer-theme]:not([data-aneira-customer-theme="royal-onyx"])::before {
+        filter: saturate(0) brightness(var(--theme-quilt-brightness)) contrast(1.08);
+        mix-blend-mode: luminosity;
+      }
+      :root[data-aneira-luxury="page"]::after { content: none; }
+      @supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
+        :root[data-aneira-luxury="page"]::after {
+          content: "";
+          -webkit-mask: var(--luxury-quilt-gold-mask) center top / var(--luxury-quilt-width) var(--luxury-quilt-height) repeat;
+          mask: var(--luxury-quilt-gold-mask) center top / var(--luxury-quilt-width) var(--luxury-quilt-height) repeat;
+          mask-mode: alpha;
+        }
+      }
+    }
     /* Daily Mirror display only. Reuse the approved Member Home materials,
        exact gold frame artwork and Playfair typography. */
     :root[data-aneira-luxury="page"] #mirror-dialog.check-dialog {
@@ -130,6 +180,68 @@
       gap: var(--mirror-gap);
       padding: var(--mirror-gap) var(--mirror-inset);
     }
+    #mirror-dialog .mirror-print-row {
+      display: grid;
+      justify-items: center;
+      padding: var(--mirror-gap) var(--mirror-inset) 0;
+    }
+    :root[data-aneira-luxury="page"] #mirror-dialog .mirror-print {
+      width: 74%;
+      min-height: 44px;
+      padding: .35rem 12%;
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background: var(--luxury-dark) padding-box, var(--luxury-rim) border-box;
+      box-shadow: var(--luxury-dark-shadow);
+      color: var(--luxury-light);
+      font: 600 clamp(.95rem, calc(var(--mirror-width) * .045), 2.34rem)/1.15 var(--font-display);
+      text-align: center;
+      cursor: pointer;
+    }
+    @media print {
+      @page { margin: 12mm; }
+      :root[data-aneira-luxury="page"],
+      :root[data-aneira-luxury="page"] body {
+        display: block;
+        width: auto;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+        background: transparent;
+      }
+      :root[data-aneira-luxury="page"]::before,
+      :root[data-aneira-luxury="page"]::after,
+      :root[data-aneira-luxury="page"] body::before,
+      :root[data-aneira-luxury="page"] body::after { content: none; }
+      :root[data-aneira-luxury="page"] body > :not(#mirror-dialog),
+      #mirror-dialog .mirror-print-row,
+      #mirror-dialog .mirror-controls { display: none; }
+      :root[data-aneira-luxury="page"] #mirror-dialog.check-dialog[open] {
+        --mirror-width: 34rem;
+        position: static;
+        inset: auto;
+        display: block;
+        width: var(--mirror-width);
+        max-width: 100%;
+        height: auto;
+        max-height: none;
+        margin: 0 max(0px, calc((100% - var(--mirror-width)) / 2));
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        overflow: visible;
+        background: transparent;
+      }
+      #mirror-dialog::backdrop { display: none; background: transparent; }
+      #mirror-dialog .mirror-display { break-inside: avoid; }
+      #mirror-dialog, #mirror-dialog * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
   </style>
 </head>
 <body>
@@ -219,11 +331,17 @@
       </div>
     </div>
   </div>
+  <div class="mirror-print-row">
+    <button id="mirror-print" class="art-pill mirror-print" type="button">Print</button>
+  </div>
   <div class="mirror-controls">
     <button class="art-pill" type="button" data-close>Close</button>
     <a class="art-pill" href="/member-home">Member Home</a>
   </div>
 </dialog>
 <script src="/assets/js/daily-check-in.js"></script>
+<script>
+  document.getElementById("mirror-print")?.addEventListener("click", () => window.print());
+</script>
 </body>
 </html>
