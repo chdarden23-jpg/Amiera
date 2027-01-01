@@ -38,6 +38,11 @@
       display: block; width: 100%; height: 100%; min-width: 0; min-height: 0;
       object-fit: contain; object-position: center;
     }
+    /* Use the original top and bottom clearance to fill tall phone screens.
+       Keep contain on wider screens where cover would cut the interface. */
+    @media (min-aspect-ratio: 673/1536) and (max-aspect-ratio: 673/1452) {
+      .breathing-bubble-artwork { object-fit: cover; object-position: center; }
+    }
   </style>
 </head>
 <body>
