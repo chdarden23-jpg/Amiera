@@ -2,26 +2,44 @@
 <html lang="en" data-aneira-master="artwork">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171316">
   <title>Member Home — ANEIRA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/design-system.css?v=20261231e">
   <style>
+    html,
+    :root[data-aneira-master="artwork"] body {
+      background: #171316;
+    }
+    :root[data-aneira-master="artwork"] body {
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
     .member-shell {
-      --frame-side: min(10vw, 5.2rem);
-      --frame-cap: min(20.8333vw, 10.8333rem);
+      --shell-width: min(calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 52rem);
+      --frame-side: calc(var(--shell-width) * .1);
+      --frame-cap: calc(var(--shell-width) * .208333);
+      --frame-inset: calc(var(--shell-width) * .085);
       position: relative;
       display: flex;
       flex-direction: column;
       width: min(100%, 52rem);
-      min-height: 100vh;
-      min-height: 100dvh;
-      min-height: 100svh;
+      min-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      min-height: calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       margin: 0 auto;
-      padding: max(min(14vw, 7.28rem), env(safe-area-inset-top, 0px)) var(--frame-side)
-        max(min(14.5vw, 7.54rem), env(safe-area-inset-bottom, 0px));
+      padding: calc(var(--shell-width) * .14) var(--frame-inset) calc(var(--shell-width) * .145);
+    }
+    .member-shell::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--shell-width) * .035) calc(var(--shell-width) * .025);
+      border-radius: calc(var(--shell-width) * .115);
+      background: var(--aneira-r2-quilted-ivory) center top / 100% auto repeat-y;
+      pointer-events: none;
     }
     /* Crop the original frame into full-width caps and straight side rails.
        The ornamental caps retain their source aspect ratio at every width. */
@@ -37,9 +55,11 @@
     .member-header {
       display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center; gap: .25rem;
+      width: calc(100% - .6rem); align-self: center;
+      min-height: clamp(2.8rem, 10vw, 4.7rem);
       padding: clamp(.45rem, 1.3vw, .85rem) clamp(.45rem, 2vw, 1rem);
       border-radius: 999px;
-      border: 1px solid var(--color-gold-light);
+      border: 2px solid var(--color-gold);
     }
     .member-header .brand {
       color: var(--color-gold-light); font-size: clamp(.78rem, 3vw, 1.5rem);
@@ -47,7 +67,7 @@
     }
     .member-header .brand::before { display: none; }
     .member-emblem {
-      width: clamp(2.1rem, 11vw, 5rem); aspect-ratio: 2;
+      width: clamp(2.8rem, 15vw, 6rem); aspect-ratio: 2;
       background: var(--aneira-r2-lotus-emblem) center / contain no-repeat;
     }
     .member-header nav { display: flex; justify-content: flex-end; min-width: 0; text-align: right; }
@@ -56,49 +76,58 @@
       font-size: clamp(.7rem, 2.65vw, 1rem); line-height: 1.2; white-space: nowrap;
     }
     .member-layout {
-      display: grid; flex: none; margin-block: auto; gap: clamp(.5rem, 2vw, 1rem);
-      padding: clamp(.6rem, 2.8vw, 1.4rem) 0; text-align: center;
+      display: flex; flex-direction: column; flex: 1 0 auto;
+      justify-content: space-between; margin-block: 0; gap: clamp(.7rem, 2vw, 1rem);
+      padding: clamp(.65rem, 2.5vw, 1.4rem) 0; text-align: center;
     }
     .member-layout a { color: var(--color-ink); text-decoration: none; }
     .member-layout h2 { margin: 0; font-size: clamp(.84rem, 3vw, 1.25rem); line-height: 1.25; }
-    .check-in-row, .shortcut-grid { display: grid; gap: clamp(.25rem, 1vw, .65rem); align-items: stretch; }
-    .check-in-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .shortcut-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .check-in-row, .shortcut-grid { display: grid; align-items: stretch; min-width: 0; }
+    .check-in-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.3rem, 1vw, .65rem); }
+    .shortcut-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1px, .25vw, .5rem); }
     .member-action {
       display: grid; place-items: center; min-width: 0; min-height: clamp(2.85rem, 11vw, 4.7rem);
-      padding: .6rem 13%; background: var(--aneira-r2-short-frame) center / 100% 100% no-repeat;
+      padding: .6rem 13%;
       font-size: clamp(.74rem, 2.8vw, 1.1rem); font-weight: 600;
-      line-height: 1.2; overflow-wrap: anywhere;
+      line-height: 1.2; overflow-wrap: break-word;
+    }
+    .check-in-row .member-action {
+      aspect-ratio: 3 / 2; min-height: 5.5rem;
+      padding: 16% 12% 14%;
+      background: var(--aneira-r2-content-card) center / 100% 100% no-repeat;
     }
     .member-affirmation {
-      display: grid; align-content: center; min-width: 0; min-height: clamp(7rem, 27vw, 13rem);
-      padding: clamp(1.3rem, 5vw, 2.6rem) 18%;
+      display: grid; align-content: center; justify-items: center; min-width: 0;
+      min-height: clamp(7rem, 27vw, 13rem); padding: clamp(1.3rem, 5vw, 2.6rem) 18%;
       background: var(--aneira-r2-ornate-frame) center / 100% 100% no-repeat;
     }
-    .member-affirmation h2 { overflow-wrap: anywhere; }
-    #daily-affirmation { margin: .4rem 0 0; min-height: 1.7em; overflow-wrap: anywhere; }
-    .member-chamber {
-      display: grid; gap: clamp(.35rem, 1.6vw, .85rem); min-width: 0;
-      padding: clamp(.4rem, 1.8vw, .95rem);
-    }
-    .member-chamber h2 { color: var(--color-gold-light); }
+    .member-affirmation h2 { overflow-wrap: break-word; max-width: 100%; }
+    #daily-affirmation { margin: 0; min-width: 0; width: 100%; overflow-wrap: break-word; }
+    #daily-affirmation:not(:empty) { margin-block-start: .4rem; }
+    .member-section { display: grid; gap: clamp(.35rem, 1.6vw, .85rem); min-width: 0; }
+    .member-section h2 { color: var(--color-ink); }
     .member-wide {
-      width: min(100%, 32rem); justify-self: center;
+      width: min(100%, 32rem); justify-self: center; align-self: center;
       min-height: clamp(3.25rem, 12vw, 6.5rem); padding: .8rem 18%;
       background: var(--aneira-r2-lotus-banner) center / 100% 100% no-repeat;
     }
     .shortcut {
-      min-width: 0; display: grid; grid-template-rows: 1fr auto; gap: .2rem;
-      padding: 19% 12% 14%;
+      min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 1fr auto; gap: .35rem;
+      padding: clamp(2rem, 4vw, 3.6rem) 9.5% clamp(2rem, 4vw, 3.2rem);
       background: var(--aneira-r2-content-card) center / 100% 100% no-repeat;
     }
     .shortcut > a:first-child {
-      display: grid; place-items: center; min-width: 0; min-height: 4.8em;
+      display: flex; align-items: center; justify-content: center;
+      min-width: 0; width: 100%; min-height: 4.8em;
       font-size: clamp(.6875rem, 2.8vw, 1rem); line-height: 1.18;
       overflow-wrap: break-word;
     }
+    .shortcut-label { display: block; width: 100%; min-width: 0; max-width: 100%; overflow-wrap: break-word; }
     .shortcut .member-action {
-      min-height: 2rem; padding: .35rem 8%;
+      width: 100%; min-height: 2rem; padding: .35rem .15rem;
+      background: var(--color-gold); color: var(--color-obsidian);
+      border: 1px solid var(--color-gold-dark); border-radius: 999px;
       font-size: clamp(.6875rem, 2.8vw, .94rem);
       overflow-wrap: break-word;
     }
@@ -129,17 +158,17 @@
       <h2>TODAY'S AFFIRMATION</h2>
       <p id="daily-affirmation" aria-live="polite"></p>
     </section>
-    <section class="dark-section member-chamber">
+    <section class="member-section">
       <h2>DAILY TOOLS</h2>
       <a class="member-action member-wide" href="/daily-check-off">Daily Check-Off</a>
     </section>
-    <section class="dark-section member-chamber">
+    <section class="member-section">
       <h2>MY TOOLS</h2>
       <div class="shortcut-grid">
-        <article class="shortcut"><a href="/sessions">Freestyle Journal</a><a class="member-action" href="/all-tools?slot=1" aria-label="Change Freestyle Journal">Change</a></article>
-        <article class="shortcut"><a href="/sleep-soundscapes">Sleep &amp; Soundscapes</a><a class="member-action" href="/all-tools?slot=2" aria-label="Change Sleep &amp; Soundscapes">Change</a></article>
-        <article class="shortcut"><a href="/sessions">Guided Journaling</a><a class="member-action" href="/all-tools?slot=3" aria-label="Change Guided Journaling">Change</a></article>
-        <article class="shortcut"><a href="/breathing-bubble">Breathing</a><a class="member-action" href="/all-tools?slot=4" aria-label="Change Breathing">Change</a></article>
+        <article class="shortcut"><a href="/sessions"><span class="shortcut-label">Freestyle Journal</span></a><a class="member-action" href="/all-tools?slot=1" aria-label="Change Freestyle Journal">Change</a></article>
+        <article class="shortcut"><a href="/sleep-soundscapes"><span class="shortcut-label">Sleep &amp; Sound<wbr>scapes</span></a><a class="member-action" href="/all-tools?slot=2" aria-label="Change Sleep &amp; Soundscapes">Change</a></article>
+        <article class="shortcut"><a href="/sessions"><span class="shortcut-label">Guided Journaling</span></a><a class="member-action" href="/all-tools?slot=3" aria-label="Change Guided Journaling">Change</a></article>
+        <article class="shortcut"><a href="/breathing-bubble"><span class="shortcut-label">Breathing</span></a><a class="member-action" href="/all-tools?slot=4" aria-label="Change Breathing">Change</a></article>
       </div>
     </section>
     <a class="member-action member-wide" href="/all-tools">All Tools</a>
