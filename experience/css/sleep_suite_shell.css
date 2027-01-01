@@ -202,3 +202,47 @@ html, body {
   .ss-library-title .ss-emblem {width:86px;}
   .ss-home-grid .ss-home-tile {min-height:62px;}
 }
+
+/* ANEIRA Sleep Suite — Subtle Atmospheric Depth Layer Animations
+ * Attach to layered SVG environment and Ocean & Night Sky views.
+ */
+@keyframes ss-drift-slow {
+  0%, 100% { transform: translate3d(0px, 0px, 0); }
+  50% { transform: translate3d(6px, -3px, 0); }
+}
+@keyframes ss-breathe {
+  0%, 100% { transform: scale(1.000); }
+  50% { transform: scale(1.012); }
+}
+@keyframes ss-mist {
+  0%, 100% { transform: translate3d(-14px, 0px, 0); opacity: 0.78; }
+  50% { transform: translate3d(14px, -6px, 0); opacity: 1.0; }
+}
+@keyframes ss-rain {
+  0% { transform: translate3d(0px, -24px, 0); opacity: 0.0; }
+  20% { opacity: 0.22; }
+  80% { opacity: 0.18; }
+  100% { transform: translate3d(-6px, 48px, 0); opacity: 0.0; }
+}
+@keyframes ss-twinkle {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.72; }
+}
+
+.ss-anim-drift-slow { animation: ss-drift-slow 28s ease-in-out infinite; transform-origin: center; }
+.ss-anim-breathe { animation: ss-breathe 18s ease-in-out infinite; transform-origin: center bottom; }
+.ss-anim-mist { animation: ss-mist 34s ease-in-out infinite; }
+.ss-anim-rain { animation: ss-rain 2.8s linear infinite; }
+.ss-anim-twinkle { animation: ss-twinkle 7s ease-in-out infinite; }
+.ss-anim-twinkle:nth-child(2n) { animation-duration: 9.5s; animation-delay: -2.1s; }
+.ss-anim-twinkle:nth-child(3n) { animation-duration: 12s; animation-delay: -4.7s; }
+.ss-anim-rain:nth-child(2n) { animation-duration: 2.3s; animation-delay: -0.9s; }
+.ss-anim-rain:nth-child(3n) { animation-duration: 3.2s; animation-delay: -1.7s; }
+
+
+/* Supplied V2 local artwork keeps the existing stage and control layout. */
+.ss-interface-backdrop {opacity:.22; object-fit:contain;}
+.ss-media-artwork {position:relative; overflow:hidden; width:min(100%,calc(clamp(180px,36dvh,430px)*709/1266)); aspect-ratio:709/1266; margin:8px auto; border-radius:14px;}
+.ss-media-artwork[hidden] {display:none;}
+.ss-media-artwork:fullscreen {width:100%;height:100%;aspect-ratio:auto;margin:0;background:var(--ss-bg);}
+.ss-media-artwork .ss-artwork-layer {object-fit:contain;}

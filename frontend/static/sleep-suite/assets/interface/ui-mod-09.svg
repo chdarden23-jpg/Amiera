@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>3 AM Reset</title><defs>
+    <linearGradient id="cG" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#09070F"/>
+      <stop offset="55%" stop-color="#1D1020"/>
+      <stop offset="100%" stop-color="#490615"/>
+    </linearGradient>
+    <radialGradient id="cHalo" cx="0.5" cy="0.34" r="0.42">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#09070F" stop-opacity="0"/>
+    </radialGradient></defs>
+    <rect width="709" height="1266" fill="url(#cG)"/>
+    <rect width="709" height="1266" fill="url(#cHalo)"/>
+    <circle cx="127.7" cy="386.1" r="1.8" fill="#FAF8F5" fill-opacity="0.39"/><circle cx="199.1" cy="170.8" r="1.6" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="509.6" cy="353.6" r="1.5" fill="#FAF8F5" fill-opacity="0.49"/><circle cx="386.4" cy="272.3" r="1.1" fill="#FAF8F5" fill-opacity="0.50"/><circle cx="97.6" cy="486.2" r="2.0" fill="#FAF8F5" fill-opacity="0.15"/><circle cx="236.2" cy="89.3" r="1.0" fill="#FAF8F5" fill-opacity="0.30"/><circle cx="544.2" cy="106.4" r="1.9" fill="#FAF8F5" fill-opacity="0.51"/><circle cx="286.8" cy="131.6" r="1.6" fill="#FAF8F5" fill-opacity="0.49"/><circle cx="225.9" cy="515.1" r="2.0" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="474.4" cy="295.0" r="0.9" fill="#FAF8F5" fill-opacity="0.17"/><circle cx="657.6" cy="203.8" r="1.2" fill="#FAF8F5" fill-opacity="0.23"/><circle cx="276.5" cy="427.8" r="1.5" fill="#FAF8F5" fill-opacity="0.48"/><circle cx="228.2" cy="486.7" r="1.2" fill="#FAF8F5" fill-opacity="0.37"/><circle cx="391.8" cy="298.8" r="1.8" fill="#FAF8F5" fill-opacity="0.36"/><circle cx="416.3" cy="149.6" r="1.7" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="64.6" cy="55.5" r="1.0" fill="#FAF8F5" fill-opacity="0.24"/><circle cx="417.6" cy="322.8" r="1.0" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="116.6" cy="362.5" r="1.6" fill="#FAF8F5" fill-opacity="0.46"/><circle cx="633.1" cy="572.2" r="1.5" fill="#FAF8F5" fill-opacity="0.48"/><circle cx="523.1" cy="85.3" r="1.1" fill="#FAF8F5" fill-opacity="0.19"/><circle cx="475.9" cy="533.1" r="0.9" fill="#FAF8F5" fill-opacity="0.35"/><circle cx="419.0" cy="551.4" r="1.1" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="448.5" cy="56.3" r="1.5" fill="#FAF8F5" fill-opacity="0.40"/><circle cx="255.6" cy="321.2" r="0.9" fill="#FAF8F5" fill-opacity="0.32"/><circle cx="358.8" cy="76.7" r="1.7" fill="#FAF8F5" fill-opacity="0.43"/><circle cx="532.9" cy="220.5" r="1.1" fill="#FAF8F5" fill-opacity="0.51"/><circle cx="325.4" cy="562.9" r="1.9" fill="#FAF8F5" fill-opacity="0.37"/><circle cx="536.1" cy="125.3" r="1.2" fill="#FAF8F5" fill-opacity="0.20"/><circle cx="344.9" cy="115.3" r="0.8" fill="#FAF8F5" fill-opacity="0.48"/><circle cx="170.8" cy="202.5" r="0.9" fill="#FAF8F5" fill-opacity="0.38"/><circle cx="517.3" cy="312.9" r="1.7" fill="#FAF8F5" fill-opacity="0.26"/><circle cx="188.3" cy="126.2" r="1.1" fill="#FAF8F5" fill-opacity="0.30"/>
+    <path d="M 0 1266 L 0 870.7 Q 0.0 870.7 35.5 891.0 Q 70.9 911.4 106.4 892.8 Q 141.8 874.3 177.2 883.9 Q 212.7 893.5 248.2 861.6 Q 283.6 829.6 319.1 832.8 Q 354.5 836.0 390.0 876.5 Q 425.4 917.1 460.9 867.8 Q 496.3 818.5 531.8 850.9 Q 567.2 883.4 602.7 867.5 Q 638.1 851.7 673.5 861.9 L 709 872.1 L 709 1266 Z" fill="#09070F" fill-opacity="0.65"/>
+    <path d="M 0 1266 L 0 973.4 Q 0.0 973.4 29.5 998.2 Q 59.1 1023.1 88.6 1024.7 Q 118.2 1026.2 147.7 1013.2 Q 177.2 1000.2 206.8 1010.9 Q 236.3 1021.6 265.9 1002.7 Q 295.4 983.7 325.0 1009.5 Q 354.5 1035.4 384.0 1034.6 Q 413.6 1033.8 443.1 1018.7 Q 472.7 1003.7 502.2 1021.4 Q 531.8 1039.2 561.3 1045.4 Q 590.8 1051.6 620.4 1020.4 Q 649.9 989.3 679.5 998.8 L 709 1008.3 L 709 1266 Z" fill="#09070F" fill-opacity="0.88"/>
+    <rect x="34" y="34" width="641" height="1198" rx="20" fill="none" stroke="#C5A059" stroke-opacity="0.42" stroke-width="1.5"/>
+    <rect x="46" y="46" width="617" height="1174" rx="14" fill="none" stroke="#C5A059" stroke-opacity="0.18" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="88" fill="none" stroke="#C5A059" stroke-opacity="0.36" stroke-width="1.2"/>
+    <circle cx="354.5" cy="410" r="64" fill="none" stroke="#C5A059" stroke-opacity="0.20" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="24" fill="#C5A059" fill-opacity="0.22"/>
+    <circle cx="364.5" cy="406" r="22" fill="#1D1020" fill-opacity="0.85"/>
+    <text x="354.5" y="130" text-anchor="middle" fill="#C5A059" font-family="Georgia, 'Playfair Display', serif" font-size="16" letter-spacing="5">MODULE 09</text>
+    <line x1="294.5" y1="150" x2="414.5" y2="150" stroke="#C5A059" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="354.5" y="610" text-anchor="middle" fill="#FAF8F5" font-family="Georgia, 'Playfair Display', serif" font-size="38" font-weight="400"><tspan x="354.5" dy="0">3 AM Reset</tspan></text>
+    <text x="354.5" y="688" text-anchor="middle" fill="#C5A059" fill-opacity="0.85" font-family="Georgia, Garamond, serif" font-size="18" letter-spacing="1.5">Calm Return After Waking</text>
+    <text x="354.5" y="1190" text-anchor="middle" fill="#FAF8F5" fill-opacity="0.45" font-family="Georgia, serif" font-size="13" letter-spacing="6">ANEIRA SLEEP SUITE</text>
+    </svg>

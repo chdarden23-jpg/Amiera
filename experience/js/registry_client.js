@@ -20,13 +20,22 @@ export class AssetRegistryClient {
     return (this.manifest.stems || []).find((s) => s.stem_id === stemId) || null;
   }
   updateSlotUrl(assetId, r2Url) {
-    const isConnected = typeof r2Url === "string" && r2Url.trim().startsWith("https://");
+    const trimmed = typeof r2Url === "string" ? r2Url.trim() : "";
+    let local = false;
+    if (trimmed.startsWith("/static/") || trimmed.startsWith("assets/")) {
+      try {
+        const decoded=decodeURIComponent(trimmed);
+        local=!decoded.includes("..")&&!decoded.includes("\\")&&!decoded.includes("%")&&!decoded.includes("?")&&!decoded.includes("#");
+      } catch { local=false; }
+    }
+    const isConnected = trimmed.startsWith("https://") || local;
     const status = r2Url ? (isConnected ? "CONNECTED" : "INVALID_URL") : SLOT_STATUS_UNCONNECTED;
-    if (status === "INVALID_URL") throw new Error(`Refusing non-HTTPS media URL for ${assetId}`);
+    if (status === "INVALID_URL") throw new Error(`Refusing invalid media URL for ${assetId}`);
     const patch = (slot) => {
-      if (slot && slot.asset_id === assetId) { slot.r2_url = r2Url ? r2Url.trim() : null; slot.status = status; return true; }
+      if (slot && slot.asset_id === assetId) { slot.r2_url = r2Url ? (trimmed.startsWith("assets/") ? "/static/sleep-suite/"+trimmed : trimmed) : null; slot.status = status; return true; }
       return false;
     };
+    for (const art of this.manifest.interface_artwork || []) if (patch(art.slot)) return true;
     for (const g of this.manifest.graphics || []) if (patch(g.slot)) return true;
     for (const s of this.manifest.stems || []) if (patch(s.slot)) return true;
     for (const st of this.manifest.stories || []) if (patch(st.narration_slot) || patch(st.default_ambient_slot) || patch(st.cover_slot)) return true;

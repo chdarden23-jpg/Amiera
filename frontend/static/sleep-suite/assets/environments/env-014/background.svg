@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>Floating Hinoki Tea House — Background</title><defs>
+    <linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#05141F"/>
+      <stop offset="52%" stop-color="#0A2D44"/>
+      <stop offset="100%" stop-color="#144055"/>
+    </linearGradient>
+    <radialGradient id="haloG" cx="0.378" cy="0.254" r="0.45">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#A5D2E0" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#05141F" stop-opacity="0"/>
+    </radialGradient></defs><rect width="709" height="1266" fill="url(#bgG)"/><rect width="709" height="1266" fill="url(#haloG)"/><circle cx="268" cy="321" r="34" fill="#FAF8F5" fill-opacity="0.72"/><circle cx="278.9" cy="316.9" r="31.3" fill="#0A2D44" fill-opacity="0.92"/></svg>

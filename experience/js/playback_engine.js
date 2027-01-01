@@ -10,7 +10,7 @@ export function detectBrowserCapabilities() {
 export class SleepPlaybackEngine {
   constructor({ onStateChange = () => {} } = {}) {
     this.onStateChange = onStateChange; this.state = "idle"; this.contentId = null; this.title = null;
-    this.narrationEl = null; this.ambientEl = null;
+    this.narrationEl = null; this.ambientEl = null; this.additionalAmbientEls=[]; this.loopPrimary=false;
     this.masterVolume = 0.75; this.narrationVolume = 0.85; this.ambientVolume = 0.45; this.fadeOutSeconds = 30; this.fadeCurve = "equal_power";
     this.timerSlots = Array.from({ length: 9 }, (_, i) => ({
       slot_id: `TIMER-${String(i + 1).padStart(2, "0")}`, duration_seconds: null, label: null,
@@ -33,24 +33,26 @@ export class SleepPlaybackEngine {
     this._emit();
   }
   setContinuousAllNight() { this.continuousAllNight = true; this.timerDurationSec = null; this._timerEndMs = null; this._timerRemainingMs = null; this._emit(); }
-  async play({ contentId, title, narrationUrl, ambientUrl = null, startAt = 0 }) {
+  async play({ contentId, title, narrationUrl, ambientUrl = null, startAt = 0, loopPrimary=false, extraAmbientUrls=[] }) {
     this.stop(); const generation=this.generation; this.contentId = contentId; this.title = title || contentId; this.lastError = null; this.endReason=null;
     if (!narrationUrl) {
       this.state = "asset_unavailable"; this.lastError = `Asset slot for ${contentId} is unconnected (UNCONNECTED_OWNER_SLOT).`;
       this._emit(); return;
     }
-    this.narrationEl = new Audio(narrationUrl); this.narrationEl.crossOrigin = "anonymous";
-    if (startAt) { const el=this.narrationEl; el.addEventListener("loadedmetadata",()=>{if(generation===this.generation)el.currentTime=Math.min(startAt,el.duration||startAt);},{once:true}); } this.narrationEl.volume = this.masterVolume * this.narrationVolume;
+    this.narrationEl = new Audio(narrationUrl); this.narrationEl.crossOrigin = "anonymous"; this.loopPrimary=loopPrimary;this.narrationEl.loop=loopPrimary;
+    if (startAt) { const el=this.narrationEl; el.addEventListener("loadedmetadata",()=>{if(generation===this.generation)el.currentTime=Math.min(startAt,el.duration||startAt);},{once:true}); } this.narrationEl.volume = this.masterVolume * (this.loopPrimary?this.ambientVolume:this.narrationVolume);
     if (ambientUrl) {
       this.ambientEl = new Audio(ambientUrl); this.ambientEl.crossOrigin = "anonymous";
       this.ambientEl.loop = true; this.ambientEl.volume = this.masterVolume * this.ambientVolume;
     }
+    for(const url of extraAmbientUrls){const media=new Audio(url);media.crossOrigin="anonymous";media.loop=true;media.volume=this.masterVolume*this.ambientVolume;this.additionalAmbientEls.push(media);}
     this.narrationEl.addEventListener("ended", () => { if (generation===this.generation && (!this.continuousAllNight || !this.ambientEl)) this.stop("completed"); });
     try {
       this.state="loading"; this._emit();
       await this.narrationEl.play();
       if(generation!==this.generation)return;
       if (this.ambientEl) await this.ambientEl.play().catch(() => {});
+      for(const media of this.additionalAmbientEls) {if(generation!==this.generation)return;await media.play().catch(()=>{});}
       if(generation!==this.generation)return;
       this.state = "playing";
       if (!this.continuousAllNight && this._timerRemainingMs) this._timerEndMs = Date.now() + this._timerRemainingMs;
@@ -60,14 +62,14 @@ export class SleepPlaybackEngine {
   }
   pause() {
     if (this.state !== "playing" && this.state !== "fading_out") return;
-    this.narrationEl?.pause(); this.ambientEl?.pause();
+    this.narrationEl?.pause(); this.ambientEl?.pause();for(const media of this.additionalAmbientEls)media.pause();
     if (this._timerEndMs) this._timerRemainingMs = Math.max(0, this._timerEndMs - Date.now());
     this._timerEndMs = null; this.state = "paused"; this._releaseWakeLock(); this._emit();
   }
   async resume() {
     if (this.state !== "paused") return;
     const generation=this.generation;
-    try { await this.narrationEl?.play(); if(generation!==this.generation)return; if(this.ambientEl)await this.ambientEl.play().catch(()=>{}); }
+    try { await this.narrationEl?.play(); if(generation!==this.generation)return; if(this.ambientEl)await this.ambientEl.play().catch(()=>{});for(const media of this.additionalAmbientEls){if(generation!==this.generation)return;await media.play().catch(()=>{});} }
     catch(err){if(generation===this.generation){this.state="error";this.lastError=err?.message||"Playback failed.";this._emit();}return;}
     if(generation!==this.generation)return;
     if (!this.continuousAllNight && this._timerRemainingMs) this._timerEndMs = Date.now() + this._timerRemainingMs;
@@ -82,8 +84,9 @@ export class SleepPlaybackEngine {
     this._applyGain(1.0);
   }
   _applyGain(fade) {
-    if (this.narrationEl) this.narrationEl.volume = Math.max(0, Math.min(1, this.masterVolume * this.narrationVolume * fade));
+    if (this.narrationEl) this.narrationEl.volume = Math.max(0, Math.min(1, this.masterVolume * (this.loopPrimary?this.ambientVolume:this.narrationVolume) * fade));
     if (this.ambientEl) this.ambientEl.volume = Math.max(0, Math.min(1, this.masterVolume * this.ambientVolume * fade));
+    for(const media of this.additionalAmbientEls)media.volume=Math.max(0,Math.min(1,this.masterVolume*this.ambientVolume*fade));
   }
   _startTicker() { clearInterval(this._tickHandle); this._tickHandle = setInterval(() => this._tick(), 500); }
   _tick() {
@@ -113,6 +116,7 @@ export class SleepPlaybackEngine {
     clearInterval(this._tickHandle); this._tickHandle = null;
     if (this.narrationEl) { this.narrationEl.pause(); this.narrationEl.removeAttribute("src"); this.narrationEl.load(); this.narrationEl = null; }
     if (this.ambientEl) { this.ambientEl.pause(); this.ambientEl.removeAttribute("src"); this.ambientEl.load(); this.ambientEl = null; }
+    for(const media of this.additionalAmbientEls){media.pause();media.removeAttribute("src");media.load();}this.additionalAmbientEls=[];this.loopPrimary=false;
     this._timerEndMs = null; this._releaseWakeLock(); this.state = "stopped"; this._emit();
   }
   dispose() { this.stop(); globalThis.document?.removeEventListener?.("visibilitychange", this._onVisibility); }

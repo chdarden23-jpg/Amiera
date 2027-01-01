@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>Lanterns on the Salt Marsh</title><defs>
+    <linearGradient id="cG" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#08131A"/>
+      <stop offset="55%" stop-color="#122B3B"/>
+      <stop offset="100%" stop-color="#223D4A"/>
+    </linearGradient>
+    <radialGradient id="cHalo" cx="0.5" cy="0.34" r="0.42">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#08131A" stop-opacity="0"/>
+    </radialGradient></defs>
+    <rect width="709" height="1266" fill="url(#cG)"/>
+    <rect width="709" height="1266" fill="url(#cHalo)"/>
+    <circle cx="316.6" cy="210.7" r="1.9" fill="#FAF8F5" fill-opacity="0.51"/><circle cx="505.6" cy="270.1" r="1.4" fill="#FAF8F5" fill-opacity="0.39"/><circle cx="245.7" cy="402.2" r="1.9" fill="#FAF8F5" fill-opacity="0.18"/><circle cx="396.9" cy="395.4" r="1.4" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="312.5" cy="292.9" r="1.0" fill="#FAF8F5" fill-opacity="0.45"/><circle cx="66.5" cy="330.7" r="1.9" fill="#FAF8F5" fill-opacity="0.17"/><circle cx="501.7" cy="49.2" r="1.0" fill="#FAF8F5" fill-opacity="0.42"/><circle cx="56.0" cy="416.0" r="1.8" fill="#FAF8F5" fill-opacity="0.42"/><circle cx="400.2" cy="538.1" r="1.2" fill="#FAF8F5" fill-opacity="0.22"/><circle cx="476.9" cy="539.6" r="1.4" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="485.0" cy="514.4" r="2.0" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="508.9" cy="319.2" r="2.0" fill="#FAF8F5" fill-opacity="0.53"/><circle cx="256.2" cy="78.9" r="1.9" fill="#FAF8F5" fill-opacity="0.28"/><circle cx="431.9" cy="360.0" r="0.9" fill="#FAF8F5" fill-opacity="0.15"/><circle cx="551.7" cy="318.2" r="2.0" fill="#FAF8F5" fill-opacity="0.28"/><circle cx="157.8" cy="83.5" r="1.3" fill="#FAF8F5" fill-opacity="0.50"/><circle cx="258.2" cy="430.1" r="1.8" fill="#FAF8F5" fill-opacity="0.51"/><circle cx="465.5" cy="332.0" r="0.9" fill="#FAF8F5" fill-opacity="0.20"/><circle cx="113.0" cy="192.1" r="1.9" fill="#FAF8F5" fill-opacity="0.17"/><circle cx="80.6" cy="191.7" r="1.1" fill="#FAF8F5" fill-opacity="0.40"/><circle cx="637.5" cy="363.0" r="1.4" fill="#FAF8F5" fill-opacity="0.42"/><circle cx="494.4" cy="297.4" r="1.5" fill="#FAF8F5" fill-opacity="0.48"/><circle cx="444.5" cy="193.0" r="2.0" fill="#FAF8F5" fill-opacity="0.51"/><circle cx="195.7" cy="145.8" r="1.9" fill="#FAF8F5" fill-opacity="0.52"/><circle cx="329.0" cy="553.7" r="1.4" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="267.3" cy="159.3" r="1.2" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="578.6" cy="134.0" r="1.6" fill="#FAF8F5" fill-opacity="0.21"/><circle cx="170.7" cy="491.0" r="1.4" fill="#FAF8F5" fill-opacity="0.18"/><circle cx="309.9" cy="495.9" r="1.1" fill="#FAF8F5" fill-opacity="0.50"/><circle cx="504.7" cy="418.7" r="1.8" fill="#FAF8F5" fill-opacity="0.43"/><circle cx="182.7" cy="73.6" r="1.5" fill="#FAF8F5" fill-opacity="0.36"/><circle cx="160.3" cy="271.2" r="1.1" fill="#FAF8F5" fill-opacity="0.52"/>
+    <path d="M 0 1266 L 0 823.1 Q 0.0 823.1 35.5 844.5 Q 70.9 865.9 106.4 871.9 Q 141.8 878.0 177.2 884.2 Q 212.7 890.4 248.2 897.0 Q 283.6 903.6 319.1 875.4 Q 354.5 847.3 390.0 833.4 Q 425.4 819.6 460.9 875.2 Q 496.3 930.8 531.8 899.6 Q 567.2 868.4 602.7 878.0 Q 638.1 887.6 673.5 861.6 L 709 835.6 L 709 1266 Z" fill="#08131A" fill-opacity="0.65"/>
+    <path d="M 0 1266 L 0 1051.8 Q 0.0 1051.8 29.5 1013.5 Q 59.1 975.2 88.6 995.7 Q 118.2 1016.2 147.7 1027.7 Q 177.2 1039.2 206.8 1024.0 Q 236.3 1008.7 265.9 995.9 Q 295.4 983.1 325.0 1010.6 Q 354.5 1038.1 384.0 1034.2 Q 413.6 1030.3 443.1 1023.3 Q 472.7 1016.3 502.2 1030.6 Q 531.8 1044.9 561.3 1018.7 Q 590.8 992.5 620.4 997.3 Q 649.9 1002.1 679.5 984.7 L 709 967.3 L 709 1266 Z" fill="#08131A" fill-opacity="0.88"/>
+    <rect x="34" y="34" width="641" height="1198" rx="20" fill="none" stroke="#C5A059" stroke-opacity="0.42" stroke-width="1.5"/>
+    <rect x="46" y="46" width="617" height="1174" rx="14" fill="none" stroke="#C5A059" stroke-opacity="0.18" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="88" fill="none" stroke="#C5A059" stroke-opacity="0.36" stroke-width="1.2"/>
+    <circle cx="354.5" cy="410" r="64" fill="none" stroke="#C5A059" stroke-opacity="0.20" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="24" fill="#C5A059" fill-opacity="0.22"/>
+    <circle cx="364.5" cy="406" r="22" fill="#122B3B" fill-opacity="0.85"/>
+    <text x="354.5" y="130" text-anchor="middle" fill="#C5A059" font-family="Georgia, 'Playfair Display', serif" font-size="16" letter-spacing="5">SLEEP STORY · PROPOSED</text>
+    <line x1="294.5" y1="150" x2="414.5" y2="150" stroke="#C5A059" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="354.5" y="610" text-anchor="middle" fill="#FAF8F5" font-family="Georgia, 'Playfair Display', serif" font-size="38" font-weight="400"><tspan x="354.5" dy="0">Lanterns on the Salt</tspan><tspan x="354.5" dy="48">Marsh</tspan></text>
+    <text x="354.5" y="736" text-anchor="middle" fill="#C5A059" fill-opacity="0.85" font-family="Georgia, Garamond, serif" font-size="18" letter-spacing="1.5">18 min · Still Water</text>
+    <text x="354.5" y="1190" text-anchor="middle" fill="#FAF8F5" fill-opacity="0.45" font-family="Georgia, serif" font-size="13" letter-spacing="6">ANEIRA SLEEP SUITE</text>
+    </svg>

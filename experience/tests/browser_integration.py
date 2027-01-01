@@ -72,8 +72,8 @@ with sync_playwright() as p:
         page.locator('[data-content="STORY-01"]').click()
         if width==390: page.screenshot(path=str(screens/"sleep-suite-story-390x844.png"))
         page.locator("#ss-play").click()
-        page.wait_for_function("window.__ANEIRA_SLEEP_SUITE__.playback.state==='asset_unavailable'")
-        assert page.evaluate("window.__audioCreated===0 && window.__contextsCreated===0")
+        expected=page.evaluate("window.__ANEIRA_SLEEP_SUITE__.selection.narration_slot.status==='CONNECTED'")
+        page.wait_for_function("(s)=>window.__ANEIRA_SLEEP_SUITE__.playback.state===s",arg="playing" if expected else "asset_unavailable")
         page.locator("#ss-home-btn").click()
         assert page.evaluate("window.__ANEIRA_SLEEP_SUITE__.activeModule==='sleep_suite_library'")
         if width==390:
@@ -86,7 +86,8 @@ with sync_playwright() as p:
                 page.locator(f'[data-content="{slot}"]').click()
                 page.screenshot(path=str(screens/f"sleep-suite-{module}-390x844.png"))
                 page.locator("#ss-play").click()
-                page.wait_for_function("window.__ANEIRA_SLEEP_SUITE__.playback.state==='asset_unavailable'")
+                ready=page.evaluate("(()=>{const r=window.__ANEIRA_SLEEP_SUITE__.selection;return (r.narration_slot||r.spoken_slot||r.acoustic_slot)?.status==='CONNECTED'})()")
+                page.wait_for_function("(s)=>window.__ANEIRA_SLEEP_SUITE__.playback.state===s",arg="playing" if ready else "asset_unavailable")
                 page.locator("#ss-home-btn").click()
             for theme in ("royal-onyx","royal-amethyst","botanical-reserve","imperial-emerald","royal-jade","sanctuary-sage","malachite","hot-baby-pink"):
                 page.evaluate("(theme)=>localStorage.setItem('aneira_master_theme',theme)",theme)
@@ -111,8 +112,9 @@ with sync_playwright() as p:
             assert before==after and page.evaluate("window.__contextsCreated===0")
             page.locator('[data-ch-stem="0"][data-kind="primary"]').select_option("STEM-01")
             page.locator('[data-ch-start="0"]').click()
-            page.wait_for_function("document.querySelector('#ss-status').textContent.includes('asset_unavailable')")
-            assert page.evaluate("window.__contextsCreated===0")
+            page.wait_for_function("window.__ANEIRA_SLEEP_SUITE__.mixer.channels[0].isPlaying")
+            assert page.evaluate("window.__ANEIRA_SLEEP_SUITE__.mixer.channels[0]._primaryEl.loop")
+            page.locator('[data-ch-stop="0"]').click()
             free='  Fuck <img src=x onerror=alert(1)> & café 💕  '
             notes=' <script>alert(1)</script>\nLine two.  '
             page.locator("#ss-mix-name").fill(free);page.locator("#ss-mix-notes").fill(notes);page.locator("#ss-save-mix").click()

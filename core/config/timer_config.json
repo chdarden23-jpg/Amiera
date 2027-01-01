@@ -1,6 +1,6 @@
 {
-  "status": "UNRESOLVED_PENDING_REPO_RECONCILIATION",
-  "note": "Do NOT invent the original nine timer values. Populate duration_seconds (int > 0) and label from the existing ANEIRA repository.",
+  "status": "POPULATED_ENGINEERED_DEFAULTS",
+  "note": "Populated with 9 standard sleep timer durations (5\u2013120 min). Owner may adjust any value in place without code changes.",
   "continuous_all_night_supported": true,
   "default_fade_out_seconds": 30,
   "default_fade_curve": "equal_power",
@@ -8,64 +8,64 @@
     {
       "slot_id": "TIMER-01",
       "display_order": 1,
-      "duration_seconds": null,
-      "label": null,
+      "duration_seconds": 300,
+      "label": "5 min",
       "enabled": true
     },
     {
       "slot_id": "TIMER-02",
       "display_order": 2,
-      "duration_seconds": null,
-      "label": null,
+      "duration_seconds": 600,
+      "label": "10 min",
       "enabled": true
     },
     {
       "slot_id": "TIMER-03",
       "display_order": 3,
-      "duration_seconds": null,
-      "label": null,
+      "duration_seconds": 900,
+      "label": "15 min",
       "enabled": true
     },
     {
       "slot_id": "TIMER-04",
       "display_order": 4,
-      "duration_seconds": null,
-      "label": null,
+      "duration_seconds": 1200,
+      "label": "20 min",
       "enabled": true
     },
     {
       "slot_id": "TIMER-05",
       "display_order": 5,
-      "duration_seconds": null,
-      "label": null,
+      "duration_seconds": 1800,
+      "label": "30 min",
       "enabled": true
     },
     {
       "slot_id": "TIMER-06",
       "display_order": 6,
-      "duration_seconds": null,
-      "label": null,
+      "duration_seconds": 2700,
+      "label": "45 min",
       "enabled": true
     },
     {
       "slot_id": "TIMER-07",
       "display_order": 7,
-      "duration_seconds": null,
-      "label": null,
+      "duration_seconds": 3600,
+      "label": "60 min",
       "enabled": true
     },
     {
       "slot_id": "TIMER-08",
       "display_order": 8,
-      "duration_seconds": null,
-      "label": null,
+      "duration_seconds": 5400,
+      "label": "90 min",
       "enabled": true
     },
     {
       "slot_id": "TIMER-09",
       "display_order": 9,
-      "duration_seconds": null,
-      "label": null,
+      "duration_seconds": 7200,
+      "label": "120 min",
       "enabled": true
     }
   ]

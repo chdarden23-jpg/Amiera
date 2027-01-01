@@ -5,6 +5,7 @@ from urllib.parse import parse_qs
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from psycopg import Error
 from psycopg_pool import PoolClosed, PoolTimeout
 
@@ -79,6 +80,7 @@ app.include_router(rumination_router)
 app.include_router(sleep_suite_router)
 app.include_router(achievement_center_router)
 ROOT = Path(__file__).parent
+app.mount("/static/sleep-suite/assets", StaticFiles(directory=ROOT / "frontend" / "static" / "sleep-suite" / "assets"), name="sleep_suite_assets")
 ROUTES = json.loads((ROOT / "routes.json").read_text())
 
 

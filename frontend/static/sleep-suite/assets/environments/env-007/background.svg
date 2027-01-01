@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>Canvas Tent in Pine Mist — Background</title><defs>
+    <linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E0E1B"/>
+      <stop offset="52%" stop-color="#1B1D39"/>
+      <stop offset="100%" stop-color="#2D1945"/>
+    </linearGradient>
+    <radialGradient id="haloG" cx="0.611" cy="0.344" r="0.45">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#9FB0CB" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0E0E1B" stop-opacity="0"/>
+    </radialGradient></defs><rect width="709" height="1266" fill="url(#bgG)"/><rect width="709" height="1266" fill="url(#haloG)"/></svg>

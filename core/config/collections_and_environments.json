@@ -1,0 +1,2418 @@
+{
+  "collections": [
+    {
+      "collection_id": "COL-01",
+      "display_order": 1,
+      "name": "Velvet Rain & Glass",
+      "description": "Sheltered rain sanctuaries—conservatories, skylit lofts, quiet verandas, and rain-washed stone—for steady, rhythmic calm.",
+      "cover_asset_id": null,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "collection_id": "COL-02",
+      "display_order": 2,
+      "name": "Deep Water & Tides",
+      "description": "Calm coastal coves, moonlit harbors, drifting lakes, and sheltered marshlands shaped by slow, unhurried water.",
+      "cover_asset_id": null,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "collection_id": "COL-03",
+      "display_order": 3,
+      "name": "Whispering Woods & Moss",
+      "description": "Old-growth cedar groves, misty pine valleys, twilight bamboo paths, and fern-lined clearings held in quiet earth.",
+      "cover_asset_id": null,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "collection_id": "COL-04",
+      "display_order": 4,
+      "name": "Hearth & Burgundy Haven",
+      "description": "Warm candlelit interiors—libraries, bookbinder lofts, stone hearths, tea rooms, and linen alcoves wrapped in plum and amber.",
+      "cover_asset_id": null,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "collection_id": "COL-05",
+      "display_order": 5,
+      "name": "Starlight & High Peaks",
+      "description": "Above-the-clouds observatories, quiet alpine ridges, snow-hushed passes, and velvet indigo skies stretching past dusk.",
+      "cover_asset_id": null,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "collection_id": "COL-06",
+      "display_order": 6,
+      "name": "Slow Journeys & Still Towns",
+      "description": "Night sleeper trains, lantern-lit cobblestone lanes, quiet courtyards, and pre-dawn bakeries drifting gently toward morning.",
+      "cover_asset_id": null,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "environment_id": "ENV-001",
+      "collection_id": "COL-01",
+      "display_order": 1,
+      "name": "Midnight Glass Conservatory",
+      "subtitle": "Warm mist-rain gliding across curved iron panes",
+      "graphic_layer_ids": [
+        "GFX-001",
+        "GFX-002",
+        "GFX-003",
+        "GFX-004"
+      ],
+      "default_stem_ids": [
+        "STEM-01",
+        "STEM-13",
+        "STEM-18"
+      ],
+      "tags": [
+        "rain",
+        "glass",
+        "ferns",
+        "warm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-002",
+      "collection_id": "COL-01",
+      "display_order": 2,
+      "name": "Obsidian Skylight Loft",
+      "subtitle": "Soft drizzle drumming overhead in a dim city attic",
+      "graphic_layer_ids": [
+        "GFX-005",
+        "GFX-006",
+        "GFX-007",
+        "GFX-008"
+      ],
+      "default_stem_ids": [
+        "STEM-01",
+        "STEM-16",
+        "STEM-19"
+      ],
+      "tags": [
+        "rain",
+        "loft",
+        "city",
+        "cozy"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-003",
+      "collection_id": "COL-01",
+      "display_order": 3,
+      "name": "Apothecary Slate Awning",
+      "subtitle": "Dry warm flagstones overlooking a rain-washed courtyard",
+      "graphic_layer_ids": [
+        "GFX-009",
+        "GFX-010",
+        "GFX-011",
+        "GFX-012"
+      ],
+      "default_stem_ids": [
+        "STEM-02",
+        "STEM-09",
+        "STEM-17"
+      ],
+      "tags": [
+        "rain",
+        "herbs",
+        "stone",
+        "courtyard"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-004",
+      "collection_id": "COL-01",
+      "display_order": 4,
+      "name": "Cedar Porch in October",
+      "subtitle": "Fine autumn rain falling beyond a sheltered timber rail",
+      "graphic_layer_ids": [
+        "GFX-013",
+        "GFX-014",
+        "GFX-015",
+        "GFX-016"
+      ],
+      "default_stem_ids": [
+        "STEM-02",
+        "STEM-07",
+        "STEM-16"
+      ],
+      "tags": [
+        "rain",
+        "autumn",
+        "porch",
+        "wood"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-005",
+      "collection_id": "COL-01",
+      "display_order": 5,
+      "name": "Copper Rain-Chain Garden",
+      "subtitle": "Clear rainwater trickling down scalloped copper cups",
+      "graphic_layer_ids": [
+        "GFX-017",
+        "GFX-018",
+        "GFX-019",
+        "GFX-020"
+      ],
+      "default_stem_ids": [
+        "STEM-02",
+        "STEM-09",
+        "STEM-13"
+      ],
+      "tags": [
+        "rain",
+        "water",
+        "garden",
+        "calm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-006",
+      "collection_id": "COL-01",
+      "display_order": 6,
+      "name": "Botanical Palm Atrium",
+      "subtitle": "Humid lantern-lit greenery beneath a velvet storm sky",
+      "graphic_layer_ids": [
+        "GFX-021",
+        "GFX-022",
+        "GFX-023",
+        "GFX-024"
+      ],
+      "default_stem_ids": [
+        "STEM-01",
+        "STEM-10",
+        "STEM-18"
+      ],
+      "tags": [
+        "rain",
+        "palms",
+        "tropical",
+        "warm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-007",
+      "collection_id": "COL-01",
+      "display_order": 7,
+      "name": "Canvas Tent in Pine Mist",
+      "subtitle": "Hushed steady patter tapping on taut waxed canvas",
+      "graphic_layer_ids": [
+        "GFX-025",
+        "GFX-026",
+        "GFX-027",
+        "GFX-028"
+      ],
+      "default_stem_ids": [
+        "STEM-03",
+        "STEM-08",
+        "STEM-16"
+      ],
+      "tags": [
+        "rain",
+        "tent",
+        "forest",
+        "sheltered"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-008",
+      "collection_id": "COL-01",
+      "display_order": 8,
+      "name": "Quiet Gallery Solarium",
+      "subtitle": "Wide arched glass framing soft twilight rain and fog",
+      "graphic_layer_ids": [
+        "GFX-029",
+        "GFX-030",
+        "GFX-031",
+        "GFX-032"
+      ],
+      "default_stem_ids": [
+        "STEM-01",
+        "STEM-17",
+        "STEM-20"
+      ],
+      "tags": [
+        "rain",
+        "glass",
+        "quiet",
+        "minimal"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-009",
+      "collection_id": "COL-01",
+      "display_order": 9,
+      "name": "Dusk Veranda & Jasmine",
+      "subtitle": "Night-blooming vines swaying beside silver sheets of rain",
+      "graphic_layer_ids": [
+        "GFX-033",
+        "GFX-034",
+        "GFX-035",
+        "GFX-036"
+      ],
+      "default_stem_ids": [
+        "STEM-02",
+        "STEM-07",
+        "STEM-13"
+      ],
+      "tags": [
+        "rain",
+        "floral",
+        "evening",
+        "breeze"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-010",
+      "collection_id": "COL-01",
+      "display_order": 10,
+      "name": "Stone Cloister Walkway",
+      "subtitle": "Covered medieval arches echoing a gentle courtyard shower",
+      "graphic_layer_ids": [
+        "GFX-037",
+        "GFX-038",
+        "GFX-039",
+        "GFX-040"
+      ],
+      "default_stem_ids": [
+        "STEM-02",
+        "STEM-19",
+        "STEM-16"
+      ],
+      "tags": [
+        "rain",
+        "stone",
+        "echo",
+        "peaceful"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-011",
+      "collection_id": "COL-01",
+      "display_order": 11,
+      "name": "Tin-Roof Greenhouse Nook",
+      "subtitle": "Rhythmic muted rain over terracotta pots and warm blankets",
+      "graphic_layer_ids": [
+        "GFX-041",
+        "GFX-042",
+        "GFX-043",
+        "GFX-044"
+      ],
+      "default_stem_ids": [
+        "STEM-03",
+        "STEM-16",
+        "STEM-18"
+      ],
+      "tags": [
+        "rain",
+        "tin-roof",
+        "cozy",
+        "steady"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0E1118",
+          "#1B2232",
+          "#2D1E3E",
+          "#C5A059",
+          "#9FB3C8"
+        ],
+        "motif": "rain_arch"
+      }
+    },
+    {
+      "environment_id": "ENV-012",
+      "collection_id": "COL-02",
+      "display_order": 12,
+      "name": "Sheltered Crescent Cove",
+      "subtitle": "Glassy moonlight swells sliding across smooth pale sand",
+      "graphic_layer_ids": [
+        "GFX-045",
+        "GFX-046",
+        "GFX-047",
+        "GFX-048"
+      ],
+      "default_stem_ids": [
+        "STEM-04",
+        "STEM-07",
+        "STEM-17"
+      ],
+      "tags": [
+        "ocean",
+        "cove",
+        "moonlight",
+        "calm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-013",
+      "collection_id": "COL-02",
+      "display_order": 13,
+      "name": "Salt Marsh Lantern Channel",
+      "subtitle": "Slow tidal drift past whispering reeds and amber pilings",
+      "graphic_layer_ids": [
+        "GFX-049",
+        "GFX-050",
+        "GFX-051",
+        "GFX-052"
+      ],
+      "default_stem_ids": [
+        "STEM-05",
+        "STEM-13",
+        "STEM-07"
+      ],
+      "tags": [
+        "marsh",
+        "water",
+        "lanterns",
+        "reeds"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-014",
+      "collection_id": "COL-02",
+      "display_order": 14,
+      "name": "Floating Hinoki Tea House",
+      "subtitle": "Mirror-still mountain lake breathing beneath cedar pontoons",
+      "graphic_layer_ids": [
+        "GFX-053",
+        "GFX-054",
+        "GFX-055",
+        "GFX-056"
+      ],
+      "default_stem_ids": [
+        "STEM-05",
+        "STEM-15",
+        "STEM-17"
+      ],
+      "tags": [
+        "lake",
+        "tea",
+        "mist",
+        "zen"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-015",
+      "collection_id": "COL-02",
+      "display_order": 15,
+      "name": "Quiet Harbor at Low Tide",
+      "subtitle": "Moored wooden hulls rocking softly against hemp fenders",
+      "graphic_layer_ids": [
+        "GFX-057",
+        "GFX-058",
+        "GFX-059",
+        "GFX-060"
+      ],
+      "default_stem_ids": [
+        "STEM-05",
+        "STEM-04",
+        "STEM-19"
+      ],
+      "tags": [
+        "harbor",
+        "boats",
+        "night",
+        "water"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-016",
+      "collection_id": "COL-02",
+      "display_order": 16,
+      "name": "Basalt Tidepool Dusk",
+      "subtitle": "Gentle outgoing ripples reflecting deep indigo twilight",
+      "graphic_layer_ids": [
+        "GFX-061",
+        "GFX-062",
+        "GFX-063",
+        "GFX-064"
+      ],
+      "default_stem_ids": [
+        "STEM-04",
+        "STEM-06",
+        "STEM-17"
+      ],
+      "tags": [
+        "ocean",
+        "stone",
+        "dusk",
+        "gentle"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-017",
+      "collection_id": "COL-02",
+      "display_order": 17,
+      "name": "Silver Lagoon & Willows",
+      "subtitle": "Drooping willow tips brushing an unbroken satin pond",
+      "graphic_layer_ids": [
+        "GFX-065",
+        "GFX-066",
+        "GFX-067",
+        "GFX-068"
+      ],
+      "default_stem_ids": [
+        "STEM-05",
+        "STEM-08",
+        "STEM-18"
+      ],
+      "tags": [
+        "lake",
+        "willow",
+        "still",
+        "soft"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-018",
+      "collection_id": "COL-02",
+      "display_order": 18,
+      "name": "Deep Fjord Mist",
+      "subtitle": "Dark sheltered sea framed by towering shadowed cliffs",
+      "graphic_layer_ids": [
+        "GFX-069",
+        "GFX-070",
+        "GFX-071",
+        "GFX-072"
+      ],
+      "default_stem_ids": [
+        "STEM-04",
+        "STEM-16",
+        "STEM-20"
+      ],
+      "tags": [
+        "fjord",
+        "ocean",
+        "deep",
+        "mist"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-019",
+      "collection_id": "COL-02",
+      "display_order": 19,
+      "name": "Pebble Shore After Sunset",
+      "subtitle": "Soft hush of foam rolling back over rounded dark stones",
+      "graphic_layer_ids": [
+        "GFX-073",
+        "GFX-074",
+        "GFX-075",
+        "GFX-076"
+      ],
+      "default_stem_ids": [
+        "STEM-04",
+        "STEM-06",
+        "STEM-17"
+      ],
+      "tags": [
+        "ocean",
+        "pebbles",
+        "shore",
+        "rhythm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-020",
+      "collection_id": "COL-02",
+      "display_order": 20,
+      "name": "Canal Boat Window",
+      "subtitle": "Slow lapping reflections drifting along a quiet brick canal",
+      "graphic_layer_ids": [
+        "GFX-077",
+        "GFX-078",
+        "GFX-079",
+        "GFX-080"
+      ],
+      "default_stem_ids": [
+        "STEM-05",
+        "STEM-16",
+        "STEM-14"
+      ],
+      "tags": [
+        "water",
+        "boat",
+        "cozy",
+        "night"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-021",
+      "collection_id": "COL-02",
+      "display_order": 21,
+      "name": "Mossy Riverbend Dock",
+      "subtitle": "Low amber lantern over a wide, unhurried valley stream",
+      "graphic_layer_ids": [
+        "GFX-081",
+        "GFX-082",
+        "GFX-083",
+        "GFX-084"
+      ],
+      "default_stem_ids": [
+        "STEM-06",
+        "STEM-09",
+        "STEM-13"
+      ],
+      "tags": [
+        "river",
+        "dock",
+        "lantern",
+        "calm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-022",
+      "collection_id": "COL-02",
+      "display_order": 22,
+      "name": "Bioluminescent Inlet",
+      "subtitle": "Faint glowing ripples beneath a quiet starlit bay",
+      "graphic_layer_ids": [
+        "GFX-085",
+        "GFX-086",
+        "GFX-087",
+        "GFX-088"
+      ],
+      "default_stem_ids": [
+        "STEM-04",
+        "STEM-20",
+        "STEM-21"
+      ],
+      "tags": [
+        "ocean",
+        "stars",
+        "glow",
+        "deep"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#08121B",
+          "#10283B",
+          "#1A3B4C",
+          "#C5A059",
+          "#A8D0DC"
+        ],
+        "motif": "water_tide"
+      }
+    },
+    {
+      "environment_id": "ENV-023",
+      "collection_id": "COL-03",
+      "display_order": 23,
+      "name": "Ancient Cedar Sanctuary",
+      "subtitle": "Towering red cedars filtering a cool, resinous night breeze",
+      "graphic_layer_ids": [
+        "GFX-089",
+        "GFX-090",
+        "GFX-091",
+        "GFX-092"
+      ],
+      "default_stem_ids": [
+        "STEM-08",
+        "STEM-07",
+        "STEM-18"
+      ],
+      "tags": [
+        "forest",
+        "cedar",
+        "wind",
+        "deep"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-024",
+      "collection_id": "COL-03",
+      "display_order": 24,
+      "name": "Silver Olive Terrace",
+      "subtitle": "Warm sun-baked limestone walls beneath moonlit olive leaves",
+      "graphic_layer_ids": [
+        "GFX-093",
+        "GFX-094",
+        "GFX-095",
+        "GFX-096"
+      ],
+      "default_stem_ids": [
+        "STEM-13",
+        "STEM-07",
+        "STEM-17"
+      ],
+      "tags": [
+        "orchard",
+        "olive",
+        "crickets",
+        "warm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-025",
+      "collection_id": "COL-03",
+      "display_order": 25,
+      "name": "Midnight Bamboo Grove",
+      "subtitle": "Soft rustling stalks and hushed mountain air after dusk",
+      "graphic_layer_ids": [
+        "GFX-097",
+        "GFX-098",
+        "GFX-099",
+        "GFX-100"
+      ],
+      "default_stem_ids": [
+        "STEM-08",
+        "STEM-09",
+        "STEM-18"
+      ],
+      "tags": [
+        "bamboo",
+        "forest",
+        "zen",
+        "breeze"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-026",
+      "collection_id": "COL-03",
+      "display_order": 26,
+      "name": "Fern Hollow Brook",
+      "subtitle": "Slender woodland stream winding over mossy granite",
+      "graphic_layer_ids": [
+        "GFX-101",
+        "GFX-102",
+        "GFX-103",
+        "GFX-104"
+      ],
+      "default_stem_ids": [
+        "STEM-09",
+        "STEM-08",
+        "STEM-18"
+      ],
+      "tags": [
+        "brook",
+        "forest",
+        "water",
+        "moss"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-027",
+      "collection_id": "COL-03",
+      "display_order": 27,
+      "name": "Birch Clearing in Fog",
+      "subtitle": "Pale slender trunks wrapped in silent autumn valley mist",
+      "graphic_layer_ids": [
+        "GFX-105",
+        "GFX-106",
+        "GFX-107",
+        "GFX-108"
+      ],
+      "default_stem_ids": [
+        "STEM-07",
+        "STEM-17",
+        "STEM-18"
+      ],
+      "tags": [
+        "birch",
+        "fog",
+        "autumn",
+        "quiet"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-028",
+      "collection_id": "COL-03",
+      "display_order": 28,
+      "name": "Redwood Twilight Cathedral",
+      "subtitle": "Vast still canopy holding deep velvety evening quiet",
+      "graphic_layer_ids": [
+        "GFX-109",
+        "GFX-110",
+        "GFX-111",
+        "GFX-112"
+      ],
+      "default_stem_ids": [
+        "STEM-08",
+        "STEM-16",
+        "STEM-20"
+      ],
+      "tags": [
+        "redwood",
+        "forest",
+        "still",
+        "grounded"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-029",
+      "collection_id": "COL-03",
+      "display_order": 29,
+      "name": "Mossy Orchard Hammock",
+      "subtitle": "Gentle sway beneath quiet fruit trees and evening crickets",
+      "graphic_layer_ids": [
+        "GFX-113",
+        "GFX-114",
+        "GFX-115",
+        "GFX-116"
+      ],
+      "default_stem_ids": [
+        "STEM-13",
+        "STEM-07",
+        "STEM-17"
+      ],
+      "tags": [
+        "orchard",
+        "crickets",
+        "summer",
+        "rest"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-030",
+      "collection_id": "COL-03",
+      "display_order": 30,
+      "name": "Pine Ridge Firetower",
+      "subtitle": "High sheltered timber deck above a sea of dark evergreens",
+      "graphic_layer_ids": [
+        "GFX-117",
+        "GFX-118",
+        "GFX-119",
+        "GFX-120"
+      ],
+      "default_stem_ids": [
+        "STEM-08",
+        "STEM-10",
+        "STEM-16"
+      ],
+      "tags": [
+        "pine",
+        "wind",
+        "high",
+        "calm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-031",
+      "collection_id": "COL-03",
+      "display_order": 31,
+      "name": "Willow Creek Meadow",
+      "subtitle": "Soft meadow grass and distant cicada hush under the moon",
+      "graphic_layer_ids": [
+        "GFX-121",
+        "GFX-122",
+        "GFX-123",
+        "GFX-124"
+      ],
+      "default_stem_ids": [
+        "STEM-09",
+        "STEM-13",
+        "STEM-18"
+      ],
+      "tags": [
+        "meadow",
+        "creek",
+        "night",
+        "soft"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-032",
+      "collection_id": "COL-03",
+      "display_order": 32,
+      "name": "Cypress Courtyard Garden",
+      "subtitle": "Tall dark cypresses guarding a quiet marble fountain",
+      "graphic_layer_ids": [
+        "GFX-125",
+        "GFX-126",
+        "GFX-127",
+        "GFX-128"
+      ],
+      "default_stem_ids": [
+        "STEM-09",
+        "STEM-17",
+        "STEM-20"
+      ],
+      "tags": [
+        "cypress",
+        "fountain",
+        "garden",
+        "classic"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-033",
+      "collection_id": "COL-03",
+      "display_order": 33,
+      "name": "Moss-Covered Stone Bridge",
+      "subtitle": "Unhurried twilight stream beneath a low ivied arch",
+      "graphic_layer_ids": [
+        "GFX-129",
+        "GFX-130",
+        "GFX-131",
+        "GFX-132"
+      ],
+      "default_stem_ids": [
+        "STEM-06",
+        "STEM-09",
+        "STEM-18"
+      ],
+      "tags": [
+        "bridge",
+        "stream",
+        "ivy",
+        "peaceful"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#0B1410",
+          "#16261E",
+          "#23382C",
+          "#C5A059",
+          "#A3BFA8"
+        ],
+        "motif": "forest_canopy"
+      }
+    },
+    {
+      "environment_id": "ENV-034",
+      "collection_id": "COL-04",
+      "display_order": 34,
+      "name": "Burgundy Velvet Library",
+      "subtitle": "Floor-to-ceiling walnut shelves warmed by a low hearth",
+      "graphic_layer_ids": [
+        "GFX-133",
+        "GFX-134",
+        "GFX-135",
+        "GFX-136"
+      ],
+      "default_stem_ids": [
+        "STEM-11",
+        "STEM-12",
+        "STEM-16"
+      ],
+      "tags": [
+        "library",
+        "fireplace",
+        "burgundy",
+        "warm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-035",
+      "collection_id": "COL-04",
+      "display_order": 35,
+      "name": "Bookbinder's Candlelit Loft",
+      "subtitle": "Beeswax pillars, rag paper, and a murmuring cast-iron stove",
+      "graphic_layer_ids": [
+        "GFX-137",
+        "GFX-138",
+        "GFX-139",
+        "GFX-140"
+      ],
+      "default_stem_ids": [
+        "STEM-11",
+        "STEM-19",
+        "STEM-16"
+      ],
+      "tags": [
+        "loft",
+        "candle",
+        "stove",
+        "cozy"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-036",
+      "collection_id": "COL-04",
+      "display_order": 36,
+      "name": "Lighthouse Keeper's Hearth",
+      "subtitle": "Four-foot stone walls, peat embers, and distant muted sea",
+      "graphic_layer_ids": [
+        "GFX-141",
+        "GFX-142",
+        "GFX-143",
+        "GFX-144"
+      ],
+      "default_stem_ids": [
+        "STEM-11",
+        "STEM-04",
+        "STEM-16"
+      ],
+      "tags": [
+        "lighthouse",
+        "hearth",
+        "ocean",
+        "wool"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-037",
+      "collection_id": "COL-04",
+      "display_order": 37,
+      "name": "Weaver's Winter Alcove",
+      "subtitle": "Flax linen curtains beside a gently warmed chimney wall",
+      "graphic_layer_ids": [
+        "GFX-145",
+        "GFX-146",
+        "GFX-147",
+        "GFX-148"
+      ],
+      "default_stem_ids": [
+        "STEM-11",
+        "STEM-10",
+        "STEM-16"
+      ],
+      "tags": [
+        "cottage",
+        "hearth",
+        "linen",
+        "winter"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-038",
+      "collection_id": "COL-04",
+      "display_order": 38,
+      "name": "Watchmaker's Quiet Study",
+      "subtitle": "Muffled felt-damped pendulums beneath a green-glass lamp",
+      "graphic_layer_ids": [
+        "GFX-149",
+        "GFX-150",
+        "GFX-151",
+        "GFX-152"
+      ],
+      "default_stem_ids": [
+        "STEM-12",
+        "STEM-11",
+        "STEM-17"
+      ],
+      "tags": [
+        "clocks",
+        "study",
+        "warm",
+        "vintage"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-039",
+      "collection_id": "COL-04",
+      "display_order": 39,
+      "name": "Plum & Gold Reading Nook",
+      "subtitle": "Deep armchair tucked inside draped velvet and amber glow",
+      "graphic_layer_ids": [
+        "GFX-153",
+        "GFX-154",
+        "GFX-155",
+        "GFX-156"
+      ],
+      "default_stem_ids": [
+        "STEM-11",
+        "STEM-19",
+        "STEM-20"
+      ],
+      "tags": [
+        "plum",
+        "gold",
+        "velvet",
+        "sanctuary"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-040",
+      "collection_id": "COL-04",
+      "display_order": 40,
+      "name": "Amber Study at Midnight",
+      "subtitle": "Cedarwood desk, cooling chamomile tea, and hushed lamplight",
+      "graphic_layer_ids": [
+        "GFX-157",
+        "GFX-158",
+        "GFX-159",
+        "GFX-160"
+      ],
+      "default_stem_ids": [
+        "STEM-15",
+        "STEM-12",
+        "STEM-19"
+      ],
+      "tags": [
+        "study",
+        "tea",
+        "amber",
+        "quiet"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-041",
+      "collection_id": "COL-04",
+      "display_order": 41,
+      "name": "Stone Hearth Bedroom",
+      "subtitle": "Banked oak coals softly warming wide plank pine floors",
+      "graphic_layer_ids": [
+        "GFX-161",
+        "GFX-162",
+        "GFX-163",
+        "GFX-164"
+      ],
+      "default_stem_ids": [
+        "STEM-11",
+        "STEM-16",
+        "STEM-19"
+      ],
+      "tags": [
+        "bedroom",
+        "hearth",
+        "embers",
+        "rest"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-042",
+      "collection_id": "COL-04",
+      "display_order": 42,
+      "name": "Tiled Stove Tea Parlor",
+      "subtitle": "Quiet ceramic hearth and simmering copper kettle sigh",
+      "graphic_layer_ids": [
+        "GFX-165",
+        "GFX-166",
+        "GFX-167",
+        "GFX-168"
+      ],
+      "default_stem_ids": [
+        "STEM-15",
+        "STEM-11",
+        "STEM-17"
+      ],
+      "tags": [
+        "tea",
+        "kettle",
+        "stove",
+        "cozy"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-043",
+      "collection_id": "COL-04",
+      "display_order": 43,
+      "name": "Velvet Canopy Chamber",
+      "subtitle": "Heavy drawn drapery softening the whole room into stillness",
+      "graphic_layer_ids": [
+        "GFX-169",
+        "GFX-170",
+        "GFX-171",
+        "GFX-172"
+      ],
+      "default_stem_ids": [
+        "STEM-16",
+        "STEM-19",
+        "STEM-20"
+      ],
+      "tags": [
+        "bedroom",
+        "velvet",
+        "dark",
+        "sheltered"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-044",
+      "collection_id": "COL-04",
+      "display_order": 44,
+      "name": "Mahogany Chalet Lounge",
+      "subtitle": "Glowing birch embers while silent winter dusk gathers outside",
+      "graphic_layer_ids": [
+        "GFX-173",
+        "GFX-174",
+        "GFX-175",
+        "GFX-176"
+      ],
+      "default_stem_ids": [
+        "STEM-11",
+        "STEM-10",
+        "STEM-16"
+      ],
+      "tags": [
+        "chalet",
+        "fireplace",
+        "wood",
+        "winter"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#14090D",
+          "#2E0C16",
+          "#490615",
+          "#C5A059",
+          "#E8C391"
+        ],
+        "motif": "hearth_window"
+      }
+    },
+    {
+      "environment_id": "ENV-045",
+      "collection_id": "COL-05",
+      "display_order": 45,
+      "name": "Observatory Above the Clouds",
+      "subtitle": "Weathered copper dome opening onto velvet indigo stars",
+      "graphic_layer_ids": [
+        "GFX-177",
+        "GFX-178",
+        "GFX-179",
+        "GFX-180"
+      ],
+      "default_stem_ids": [
+        "STEM-10",
+        "STEM-20",
+        "STEM-21"
+      ],
+      "tags": [
+        "stars",
+        "observatory",
+        "clouds",
+        "indigo"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-046",
+      "collection_id": "COL-05",
+      "display_order": 46,
+      "name": "Alpine Snowfall Cabin",
+      "subtitle": "Thick hushed flakes drifting past frosted timber eaves",
+      "graphic_layer_ids": [
+        "GFX-181",
+        "GFX-182",
+        "GFX-183",
+        "GFX-184"
+      ],
+      "default_stem_ids": [
+        "STEM-10",
+        "STEM-11",
+        "STEM-16"
+      ],
+      "tags": [
+        "snow",
+        "cabin",
+        "winter",
+        "quiet"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-047",
+      "collection_id": "COL-05",
+      "display_order": 47,
+      "name": "Granite Summit Starfield",
+      "subtitle": "Clear high-altitude air beneath a luminous Milky Way",
+      "graphic_layer_ids": [
+        "GFX-185",
+        "GFX-186",
+        "GFX-187",
+        "GFX-188"
+      ],
+      "default_stem_ids": [
+        "STEM-10",
+        "STEM-20",
+        "STEM-21"
+      ],
+      "tags": [
+        "mountains",
+        "stars",
+        "night",
+        "vast"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-048",
+      "collection_id": "COL-05",
+      "display_order": 48,
+      "name": "Aurora Over Quiet Tundra",
+      "subtitle": "Slow pale-gold and plum curtains glowing above frozen silence",
+      "graphic_layer_ids": [
+        "GFX-189",
+        "GFX-190",
+        "GFX-191",
+        "GFX-192"
+      ],
+      "default_stem_ids": [
+        "STEM-20",
+        "STEM-21",
+        "STEM-10"
+      ],
+      "tags": [
+        "aurora",
+        "stars",
+        "winter",
+        "ambient"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-049",
+      "collection_id": "COL-05",
+      "display_order": 49,
+      "name": "Cloud-Sea Ridge Deck",
+      "subtitle": "Dark wooded peaks floating above motionless silver valley fog",
+      "graphic_layer_ids": [
+        "GFX-193",
+        "GFX-194",
+        "GFX-195",
+        "GFX-196"
+      ],
+      "default_stem_ids": [
+        "STEM-07",
+        "STEM-20",
+        "STEM-17"
+      ],
+      "tags": [
+        "clouds",
+        "fog",
+        "mountains",
+        "serene"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-050",
+      "collection_id": "COL-05",
+      "display_order": 50,
+      "name": "Crescent Moon Over Dunes",
+      "subtitle": "Cool silver desert sand beneath an unbroken starlit dome",
+      "graphic_layer_ids": [
+        "GFX-197",
+        "GFX-198",
+        "GFX-199",
+        "GFX-200"
+      ],
+      "default_stem_ids": [
+        "STEM-07",
+        "STEM-21",
+        "STEM-17"
+      ],
+      "tags": [
+        "desert",
+        "moon",
+        "stars",
+        "still"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-051",
+      "collection_id": "COL-05",
+      "display_order": 51,
+      "name": "Frosted Pine Timberline",
+      "subtitle": "Crisp quiet elevation where only a soft breeze drifts past",
+      "graphic_layer_ids": [
+        "GFX-201",
+        "GFX-202",
+        "GFX-203",
+        "GFX-204"
+      ],
+      "default_stem_ids": [
+        "STEM-10",
+        "STEM-08",
+        "STEM-16"
+      ],
+      "tags": [
+        "pine",
+        "snow",
+        "mountains",
+        "wind"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-052",
+      "collection_id": "COL-05",
+      "display_order": 52,
+      "name": "Twilight Canyon Overlook",
+      "subtitle": "Warm rose-slate stone cooling into deep purple dusk",
+      "graphic_layer_ids": [
+        "GFX-205",
+        "GFX-206",
+        "GFX-207",
+        "GFX-208"
+      ],
+      "default_stem_ids": [
+        "STEM-07",
+        "STEM-16",
+        "STEM-20"
+      ],
+      "tags": [
+        "canyon",
+        "dusk",
+        "plum",
+        "quiet"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-053",
+      "collection_id": "COL-05",
+      "display_order": 53,
+      "name": "Glacier Lake Starlight",
+      "subtitle": "Mirror-flat alpine water doubling a calm sky of stars",
+      "graphic_layer_ids": [
+        "GFX-209",
+        "GFX-210",
+        "GFX-211",
+        "GFX-212"
+      ],
+      "default_stem_ids": [
+        "STEM-05",
+        "STEM-20",
+        "STEM-21"
+      ],
+      "tags": [
+        "lake",
+        "alpine",
+        "stars",
+        "still"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-054",
+      "collection_id": "COL-05",
+      "display_order": 54,
+      "name": "Highland Heather Moor",
+      "subtitle": "Soft rolling hills hushed beneath low drifting evening mist",
+      "graphic_layer_ids": [
+        "GFX-213",
+        "GFX-214",
+        "GFX-215",
+        "GFX-216"
+      ],
+      "default_stem_ids": [
+        "STEM-07",
+        "STEM-10",
+        "STEM-16"
+      ],
+      "tags": [
+        "highlands",
+        "mist",
+        "wind",
+        "calm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-055",
+      "collection_id": "COL-05",
+      "display_order": 55,
+      "name": "Velvet Nebula Drift",
+      "subtitle": "Deep, weightless indigo expanse with soft distant shimmer",
+      "graphic_layer_ids": [
+        "GFX-217",
+        "GFX-218",
+        "GFX-219",
+        "GFX-220"
+      ],
+      "default_stem_ids": [
+        "STEM-20",
+        "STEM-21",
+        "STEM-19"
+      ],
+      "tags": [
+        "space",
+        "cosmos",
+        "deep",
+        "ambient"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#090814",
+          "#17132B",
+          "#2D1E3E",
+          "#C5A059",
+          "#D6CBE8"
+        ],
+        "motif": "mountain_stars"
+      }
+    },
+    {
+      "environment_id": "ENV-056",
+      "collection_id": "COL-06",
+      "display_order": 56,
+      "name": "Cedar Valley Sleeper Train",
+      "subtitle": "Honey-walnut berth swaying along hushed, misty river rails",
+      "graphic_layer_ids": [
+        "GFX-221",
+        "GFX-222",
+        "GFX-223",
+        "GFX-224"
+      ],
+      "default_stem_ids": [
+        "STEM-14",
+        "STEM-16",
+        "STEM-19"
+      ],
+      "tags": [
+        "train",
+        "travel",
+        "rails",
+        "cozy"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    },
+    {
+      "environment_id": "ENV-057",
+      "collection_id": "COL-06",
+      "display_order": 57,
+      "name": "Paper-Lantern Bakery Dawn",
+      "subtitle": "Warm brick oven glow two quiet hours before sunrise",
+      "graphic_layer_ids": [
+        "GFX-225",
+        "GFX-226",
+        "GFX-227",
+        "GFX-228"
+      ],
+      "default_stem_ids": [
+        "STEM-19",
+        "STEM-11",
+        "STEM-16"
+      ],
+      "tags": [
+        "bakery",
+        "warm",
+        "lantern",
+        "dawn"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    },
+    {
+      "environment_id": "ENV-058",
+      "collection_id": "COL-06",
+      "display_order": 58,
+      "name": "Cobblestone Lane at 2 AM",
+      "subtitle": "Misty amber streetlamps along shuttered stone cottages",
+      "graphic_layer_ids": [
+        "GFX-229",
+        "GFX-230",
+        "GFX-231",
+        "GFX-232"
+      ],
+      "default_stem_ids": [
+        "STEM-07",
+        "STEM-19",
+        "STEM-17"
+      ],
+      "tags": [
+        "village",
+        "night",
+        "lanterns",
+        "quiet"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    },
+    {
+      "environment_id": "ENV-059",
+      "collection_id": "COL-06",
+      "display_order": 59,
+      "name": "Coastal Night Ferry Deck",
+      "subtitle": "Low muffled hum gliding smoothly across calm dark bay water",
+      "graphic_layer_ids": [
+        "GFX-233",
+        "GFX-234",
+        "GFX-235",
+        "GFX-236"
+      ],
+      "default_stem_ids": [
+        "STEM-04",
+        "STEM-19",
+        "STEM-16"
+      ],
+      "tags": [
+        "ferry",
+        "ocean",
+        "travel",
+        "steady"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    },
+    {
+      "environment_id": "ENV-060",
+      "collection_id": "COL-06",
+      "display_order": 60,
+      "name": "Unattended Whistle Stop",
+      "subtitle": "Empty timber platform lit by two warm frosted-glass lamps",
+      "graphic_layer_ids": [
+        "GFX-237",
+        "GFX-238",
+        "GFX-239",
+        "GFX-240"
+      ],
+      "default_stem_ids": [
+        "STEM-07",
+        "STEM-14",
+        "STEM-17"
+      ],
+      "tags": [
+        "station",
+        "night",
+        "mist",
+        "still"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    },
+    {
+      "environment_id": "ENV-061",
+      "collection_id": "COL-06",
+      "display_order": 61,
+      "name": "Quiet Pergola at Midnight",
+      "subtitle": "Drifting white linen curtains and pierced-brass lanterns",
+      "graphic_layer_ids": [
+        "GFX-241",
+        "GFX-242",
+        "GFX-243",
+        "GFX-244"
+      ],
+      "default_stem_ids": [
+        "STEM-13",
+        "STEM-07",
+        "STEM-17"
+      ],
+      "tags": [
+        "pergola",
+        "linen",
+        "night",
+        "crickets"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    },
+    {
+      "environment_id": "ENV-062",
+      "collection_id": "COL-06",
+      "display_order": 62,
+      "name": "Alpine Gondola at Dusk",
+      "subtitle": "Silent suspended glide above soft indigo pines and snow",
+      "graphic_layer_ids": [
+        "GFX-245",
+        "GFX-246",
+        "GFX-247",
+        "GFX-248"
+      ],
+      "default_stem_ids": [
+        "STEM-10",
+        "STEM-20",
+        "STEM-17"
+      ],
+      "tags": [
+        "mountains",
+        "dusk",
+        "travel",
+        "calm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    },
+    {
+      "environment_id": "ENV-063",
+      "collection_id": "COL-06",
+      "display_order": 63,
+      "name": "Harbor Inn Corner Room",
+      "subtitle": "Lace curtains fluttering lightly above a sleeping coastal town",
+      "graphic_layer_ids": [
+        "GFX-249",
+        "GFX-250",
+        "GFX-251",
+        "GFX-252"
+      ],
+      "default_stem_ids": [
+        "STEM-04",
+        "STEM-12",
+        "STEM-19"
+      ],
+      "tags": [
+        "inn",
+        "harbor",
+        "cozy",
+        "ocean"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    },
+    {
+      "environment_id": "ENV-064",
+      "collection_id": "COL-06",
+      "display_order": 64,
+      "name": "Old Courtyard Fountain",
+      "subtitle": "Soft stone trickle in a moonlit, shuttered stone square",
+      "graphic_layer_ids": [
+        "GFX-253",
+        "GFX-254",
+        "GFX-255",
+        "GFX-256"
+      ],
+      "default_stem_ids": [
+        "STEM-09",
+        "STEM-13",
+        "STEM-17"
+      ],
+      "tags": [
+        "courtyard",
+        "fountain",
+        "village",
+        "calm"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    },
+    {
+      "environment_id": "ENV-065",
+      "collection_id": "COL-06",
+      "display_order": 65,
+      "name": "Sleeper Car in Autumn Rain",
+      "subtitle": "Warm brass sconce as silver raindrops streak past the glass",
+      "graphic_layer_ids": [
+        "GFX-257",
+        "GFX-258",
+        "GFX-259",
+        "GFX-260"
+      ],
+      "default_stem_ids": [
+        "STEM-14",
+        "STEM-01",
+        "STEM-16"
+      ],
+      "tags": [
+        "train",
+        "rain",
+        "travel",
+        "cozy"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    },
+    {
+      "environment_id": "ENV-066",
+      "collection_id": "COL-06",
+      "display_order": 66,
+      "name": "Quiet Harbor Bridge Mist",
+      "subtitle": "Soft glowing lamps lined along a calm fog-wrapped span",
+      "graphic_layer_ids": [
+        "GFX-261",
+        "GFX-262",
+        "GFX-263",
+        "GFX-264"
+      ],
+      "default_stem_ids": [
+        "STEM-05",
+        "STEM-19",
+        "STEM-16"
+      ],
+      "tags": [
+        "bridge",
+        "fog",
+        "harbor",
+        "minimal"
+      ],
+      "enabled": true,
+      "metadata": {
+        "palette": [
+          "#100D14",
+          "#241B29",
+          "#3B2635",
+          "#C5A059",
+          "#E0CFA9"
+        ],
+        "motif": "journey_horizon"
+      }
+    }
+  ]
+}

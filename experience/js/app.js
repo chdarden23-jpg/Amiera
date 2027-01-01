@@ -29,9 +29,9 @@ const HOME_GROUPS = [
     ["personalized_sleep_library","Favorites & saved mixes"]]]
 ];
 const DESCRIPTIONS = Object.fromEntries(HOME_GROUPS.flatMap(([, , items])=>items));
-const LOTUS="https://media.aneiraapp.com/Site-template/DC0392C1-3500-4B55-B3AD-1305590230C0.png";
-const PLAQUE="https://media.aneiraapp.com/Site-template/E1F96821-5425-4CBC-8A02-5E30FD1C1F32.png";
-const RIBBON="https://media.aneiraapp.com/Site-template/D7499DBD-E69A-4070-B741-574FC915B30F.png";
+const LOTUS="/static/sleep-suite/assets/interface/aneira-shared/lotus.png";
+const PLAQUE="/static/sleep-suite/assets/interface/aneira-shared/plaque.png";
+const RIBBON="/static/sleep-suite/assets/interface/aneira-shared/ribbon.png";
 
 const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const idOf=r=>r.story_id||r.session_id||r.environment_id||r.scene_id||r.stem_id;
@@ -45,7 +45,7 @@ export class SleepSuiteApp {
   constructor({persistence=new ApiPersistenceAdapter()}={}) {
     this.persistence=persistence;this.registry=new AssetRegistryClient();this.mixer=new PersonalSoundMixerEngine();
     this.playback=new SleepPlaybackEngine({onStateChange:s=>this.renderFooter(s)});
-    this.activeModule="sleep_suite_library";this.profile=null;this.selection=null;this.collection="";
+    this.activeModule="sleep_suite_library";this.isEntry=true;this.profile=null;this.selection=null;this.collection="";
     this.searchText="";this.searchHits=null;this.selectedMix=null;this.pending=Promise.resolve();
     this.lastSnap={state:"idle"};this.logStart=null;this.initialized=false;this.mixSnapshot=null;
   }
@@ -106,7 +106,7 @@ export class SleepSuiteApp {
   navigate(moduleId){
     if(!MODULES.some(([id])=>id===moduleId)||!this.initialized)return;
     if(moduleId!==this.activeModule){this.stopPlayback("navigation");this.stopMixer();}
-    this.activeModule=moduleId;this.selection=null;this.collection="";this.searchHits=null;this.render();
+    this.activeModule=moduleId;this.isEntry=false;this.selection=null;this.collection="";this.searchHits=null;this.render();
   }
   getFavorite(r){const m=this.profile;return r.environment_id?["environment",m.favorite_environment_ids]:r.story_id?["story",m.favorite_story_ids]:r.session_id&&r.session_id!=="RESET3AM-01"?["session",m.favorite_session_ids]:null;}
   listMarkup(records){return `<div class="ss-grid">${records.map(r=>{
@@ -122,11 +122,12 @@ export class SleepSuiteApp {
     ${option("continuous","Continuous all night",this.playback.continuousAllNight)}</select></label>`;}
   selectedMarkup(){
     const r=this.selection;
+    const hasAmbient=connected(r.ambient_slot||r.default_ambient_slot);
     return `<section class="ss-card ss-selected"><h2>${esc(labelOf(r))}</h2>
       <div class="ss-row">${button('id="ss-play"',"Play")}${button('id="ss-pause"',"Pause")}${button('id="ss-resume"',"Resume")}
-      ${button('id="ss-restart"',"Restart")}${button('id="ss-stop"',"Stop")}</div>
+      ${button('id="ss-restart"',"Restart")}${button('id="ss-stop"',"Stop")}${hasAmbient?button('id="ss-play-ambient"',"Ambient only"):""}</div>
       <label>Playback <input id="ss-position" type="range" min="0" max="1" value="0" step=".1" disabled></label><output id="ss-time">0:00 / —</output>
-      ${this.timerMarkup()}${this.activeModule==="ocean_and_night_sky"?button('id="ss-fs-btn"',"Fullscreen"):""}</section>`;
+      ${this.timerMarkup()}${this.activeModule==="ocean_and_night_sky"?button('id="ss-fs-btn"',"Fullscreen"):""}</section><div class="ss-media-artwork" id="ss-media-artwork" aria-hidden="true" hidden></div>`;
   }
   stemSelect(ch,kind){return `<label>${kind==="primary"?"Primary":"Secondary"} stem <select class="ss-select" data-ch-stem="${ch.index}" data-kind="${kind}">
       ${option("","No stem",!ch.config[kind+"_stem_id"])}${(this.registry.manifest.stems||[]).map(s=>option(s.stem_id,s.name||s.stem_id,ch.config[kind+"_stem_id"]===s.stem_id)).join("")}</select></label>`;}
@@ -195,9 +196,17 @@ export class SleepSuiteApp {
   }
   renderArtwork(){
     const box=document.getElementById("ss-artwork-stack");box.replaceChildren();
-    const r=this.selection;if(!r)return;
-    const slots=r.environment_id?this.registry.getEnvironmentGraphics(r.environment_id).map(g=>g.slot):r.visual_layer_slots||[r.artwork_slot,r.cover_slot];
-    for(const s of slots.filter(connected)){const img=document.createElement("img");img.className="ss-artwork-layer";img.src=s.r2_url;img.alt="";box.append(img);}
+    const moduleIndex=MODULES.findIndex(([id])=>id===this.activeModule)+1;
+    const artworkId=this.isEntry?"UI-HOME":`UI-MOD-${String(moduleIndex).padStart(2,"0")}`;
+    const backdrop=(this.registry.manifest.interface_artwork||[]).find(a=>a.asset_id===artworkId)?.slot;
+    if(connected(backdrop)){const image=document.createElement("img");image.className="ss-artwork-layer ss-interface-backdrop";image.src=backdrop.r2_url;image.alt="";box.append(image);}
+    const r=this.selection, media=document.getElementById("ss-media-artwork");if(!r||!media)return;
+    const slots=r.environment_id?this.registry.getEnvironmentGraphics(r.environment_id).map(g=>({slot:g.slot,role:g.layer_role})):
+      r.visual_layer_slots?r.visual_layer_slots.map((slot,i)=>({slot,role:["background","midground","foreground","atmosphere"][i]})):
+      [r.artwork_slot,r.cover_slot].map(slot=>({slot,role:null}));
+    const anim={background:"ss-anim-breathe",midground:"ss-anim-drift-slow",foreground:"ss-anim-breathe",atmosphere:r.scene_id?"ss-anim-twinkle":"ss-anim-mist"};
+    for(const {slot,role} of slots.filter(v=>connected(v.slot))){const img=document.createElement("img");img.className="ss-artwork-layer"+(anim[role]?" "+anim[role]:"");img.src=slot.r2_url;img.alt="";media.append(img);}
+    media.hidden=!media.childElementCount;
   }
   findRecord(id){const m=this.registry.manifest;return [...(m.environments||[]),...(m.stories||[]),...(m.guided_sessions||[]),...(m.affirmations||[]),...(m.ocean_night_sky_scenes||[]),m.reset_3am].find(r=>r&&idOf(r)===id);}
   selectRecord(id){
@@ -207,14 +216,19 @@ export class SleepSuiteApp {
     if(r.environment_id)this.run(async()=>{this.profile=await this.persistence.remember(r.environment_id);});
     this.render();
   }
-  async playSelected(){
+  async playSelected(ambientOnly=false){
     const r=this.selection;if(!r)return;
     this.stopPlayback("restart");
-    let asset=r.narration_slot||r.spoken_slot||r.acoustic_slot;
-    if(r.environment_id){const stem=this.registry.getStemById(r.default_stem_ids?.[0]);asset=stem?.slot;}
-    const ambient=r.ambient_slot||r.default_ambient_slot;
+    let asset=r.narration_slot||r.spoken_slot||r.acoustic_slot, ambient=r.ambient_slot||r.default_ambient_slot;
+    let loopPrimary=Boolean(r.scene_id||r.environment_id||ambientOnly),extraAmbientUrls=[];
+    if(r.environment_id){
+      const stems=(r.default_stem_ids||[]).map(id=>this.registry.getStemById(id)?.slot).filter(connected);
+      asset=stems[0];ambient=stems[1];extraAmbientUrls=stems.slice(2).map(connected);
+    }
+    if(ambientOnly){asset=ambient;ambient=null;extraAmbientUrls=[];}
     await this.playback.play({contentId:idOf(r),title:labelOf(r),narrationUrl:connected(asset)||null,
-      ambientUrl:connected(ambient)||null,startAt:this.profile.playback_positions[idOf(r)]||0});
+      ambientUrl:connected(ambient)||null,loopPrimary,extraAmbientUrls,
+      startAt:loopPrimary?0:this.profile.playback_positions[idOf(r)]||0});
     if(this.playback.state==="playing")this.logStart=new Date().toISOString();
   }
   async startChannel(index){
@@ -232,9 +246,9 @@ export class SleepSuiteApp {
     all("[data-content]","click",el=>this.selectRecord(el.dataset.content));
     all("[data-favorite]","click",el=>this.run(async()=>{this.profile=(await this.persistence.favorite(el.dataset.favorite,el.dataset.id)).profile;this.render();}));
     b.querySelector("#ss-collection")?.addEventListener("change",e=>{this.collection=e.target.value;this.render();});
-    one("#ss-play",()=>this.playSelected().catch(e=>this.setStatus(e.message)));one("#ss-pause",()=>{this.playback.pause();const s=this.lastSnap;if(s.contentId)this.run(()=>this.persistence.savePosition(s.contentId,s.positionSec||0));});
+    one("#ss-play",()=>this.playSelected().catch(e=>this.setStatus(e.message)));one("#ss-play-ambient",()=>this.playSelected(true).catch(e=>this.setStatus(e.message)));one("#ss-pause",()=>{this.playback.pause();const s=this.lastSnap;if(s.contentId)this.run(()=>this.persistence.savePosition(s.contentId,s.positionSec||0));});
     one("#ss-resume",()=>this.run(()=>this.playback.resume()));one("#ss-restart",()=>this.playback.restart());one("#ss-stop",()=>this.stopPlayback());
-    one("#ss-fs-btn",()=>document.documentElement.requestFullscreen?.().catch(()=>this.setStatus("Fullscreen is unavailable in this browser.")));
+    one("#ss-fs-btn",()=>{const art=document.getElementById("ss-media-artwork");if(art?.requestFullscreen&&!art.hidden)art.requestFullscreen().catch(()=>this.setStatus("Fullscreen is unavailable in this browser."));else this.setStatus("Fullscreen is unavailable in this browser.");});
     b.querySelector("#ss-position")?.addEventListener("input",e=>this.playback.seek(Number(e.target.value)));
     b.querySelector("#ss-timer")?.addEventListener("change",e=>{const value=e.target.value;if(!value)return;this.saveAudioPreferences({...this.profile.audio_preferences,default_timer_slot_id:value==="continuous"?null:value,continuous_all_night_default:value==="continuous"});});
     b.querySelector("#ss-mixer-master")?.addEventListener("input",e=>this.mixer.setMasterVolume(e.target.value));

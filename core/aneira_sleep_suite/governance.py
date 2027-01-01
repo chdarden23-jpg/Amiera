@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from typing import Iterable, Optional
-from urllib.parse import urlparse
+from urllib.parse import urlparse, unquote
 
 PACKAGE_NAME = "aneira-sleep-suite-core"
 PACKAGE_VERSION = "1.0.0-rc1"
@@ -118,6 +118,13 @@ def validate_media_url(
         if allow_fixture_scheme:
             return True, "TEST_FIXTURE_URI"
         return False, "fixture:// URIs are prohibited outside test harness mode"
+    raw = url.strip()
+    if raw.startswith(("/static/", "assets/")):
+        decoded = unquote(raw)
+        if (".." in decoded or "\\" in decoded or "%" in decoded or parsed.netloc
+                or parsed.query or parsed.fragment):
+            return False, "Invalid local media path."
+        return True, SLOT_STATUS_CONNECTED
     if parsed.scheme != "https":
         return False, f"Production media URLs must use https:// (got {parsed.scheme!r})"
     if not parsed.netloc:

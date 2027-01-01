@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>The Floating Tea House at Dusk</title><defs>
+    <linearGradient id="cG" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#09121B"/>
+      <stop offset="55%" stop-color="#18283B"/>
+      <stop offset="100%" stop-color="#2D1E3E"/>
+    </linearGradient>
+    <radialGradient id="cHalo" cx="0.5" cy="0.34" r="0.42">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#09121B" stop-opacity="0"/>
+    </radialGradient></defs>
+    <rect width="709" height="1266" fill="url(#cG)"/>
+    <rect width="709" height="1266" fill="url(#cHalo)"/>
+    <circle cx="323.6" cy="492.0" r="1.8" fill="#FAF8F5" fill-opacity="0.41"/><circle cx="364.7" cy="280.3" r="1.5" fill="#FAF8F5" fill-opacity="0.35"/><circle cx="539.1" cy="61.8" r="1.2" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="591.4" cy="219.1" r="1.6" fill="#FAF8F5" fill-opacity="0.49"/><circle cx="380.7" cy="490.4" r="1.9" fill="#FAF8F5" fill-opacity="0.52"/><circle cx="572.1" cy="190.9" r="1.2" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="281.7" cy="525.3" r="0.9" fill="#FAF8F5" fill-opacity="0.32"/><circle cx="122.9" cy="305.6" r="1.2" fill="#FAF8F5" fill-opacity="0.44"/><circle cx="274.8" cy="325.6" r="1.2" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="668.0" cy="191.0" r="1.5" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="539.4" cy="261.3" r="1.4" fill="#FAF8F5" fill-opacity="0.52"/><circle cx="551.1" cy="229.4" r="1.7" fill="#FAF8F5" fill-opacity="0.37"/><circle cx="371.5" cy="413.1" r="1.9" fill="#FAF8F5" fill-opacity="0.30"/><circle cx="650.1" cy="496.5" r="1.2" fill="#FAF8F5" fill-opacity="0.24"/><circle cx="41.4" cy="76.4" r="1.8" fill="#FAF8F5" fill-opacity="0.34"/><circle cx="664.7" cy="219.0" r="1.1" fill="#FAF8F5" fill-opacity="0.36"/><circle cx="352.2" cy="190.6" r="1.1" fill="#FAF8F5" fill-opacity="0.49"/><circle cx="446.7" cy="261.7" r="1.8" fill="#FAF8F5" fill-opacity="0.49"/><circle cx="464.1" cy="324.4" r="1.9" fill="#FAF8F5" fill-opacity="0.46"/><circle cx="342.7" cy="164.8" r="1.6" fill="#FAF8F5" fill-opacity="0.51"/><circle cx="596.8" cy="444.3" r="1.9" fill="#FAF8F5" fill-opacity="0.30"/><circle cx="494.9" cy="178.3" r="1.4" fill="#FAF8F5" fill-opacity="0.54"/><circle cx="197.3" cy="216.1" r="1.2" fill="#FAF8F5" fill-opacity="0.51"/><circle cx="544.6" cy="69.1" r="1.4" fill="#FAF8F5" fill-opacity="0.24"/><circle cx="519.6" cy="416.0" r="1.0" fill="#FAF8F5" fill-opacity="0.46"/><circle cx="95.7" cy="429.0" r="0.9" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="470.6" cy="82.3" r="1.1" fill="#FAF8F5" fill-opacity="0.44"/><circle cx="170.0" cy="70.6" r="0.8" fill="#FAF8F5" fill-opacity="0.55"/><circle cx="364.6" cy="63.6" r="1.8" fill="#FAF8F5" fill-opacity="0.18"/><circle cx="438.8" cy="222.2" r="1.3" fill="#FAF8F5" fill-opacity="0.37"/><circle cx="225.2" cy="188.2" r="1.8" fill="#FAF8F5" fill-opacity="0.48"/><circle cx="553.9" cy="298.5" r="2.0" fill="#FAF8F5" fill-opacity="0.38"/>
+    <path d="M 0 1266 L 0 886.4 Q 0.0 886.4 35.5 909.2 Q 70.9 932.0 106.4 927.8 Q 141.8 923.6 177.2 905.1 Q 212.7 886.6 248.2 853.5 Q 283.6 820.4 319.1 818.3 Q 354.5 816.2 390.0 816.1 Q 425.4 816.0 460.9 866.7 Q 496.3 917.3 531.8 896.1 Q 567.2 874.8 602.7 855.1 Q 638.1 835.4 673.5 838.7 L 709 842.0 L 709 1266 Z" fill="#09121B" fill-opacity="0.65"/>
+    <path d="M 0 1266 L 0 1035.9 Q 0.0 1035.9 29.5 1035.5 Q 59.1 1035.1 88.6 1044.6 Q 118.2 1054.1 147.7 1047.0 Q 177.2 1039.8 206.8 1043.2 Q 236.3 1046.5 265.9 1015.6 Q 295.4 984.6 325.0 1007.6 Q 354.5 1030.6 384.0 1033.4 Q 413.6 1036.3 443.1 1013.5 Q 472.7 990.6 502.2 995.2 Q 531.8 999.8 561.3 998.6 Q 590.8 997.4 620.4 997.7 Q 649.9 998.1 679.5 997.2 L 709 996.4 L 709 1266 Z" fill="#09121B" fill-opacity="0.88"/>
+    <rect x="34" y="34" width="641" height="1198" rx="20" fill="none" stroke="#C5A059" stroke-opacity="0.42" stroke-width="1.5"/>
+    <rect x="46" y="46" width="617" height="1174" rx="14" fill="none" stroke="#C5A059" stroke-opacity="0.18" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="88" fill="none" stroke="#C5A059" stroke-opacity="0.36" stroke-width="1.2"/>
+    <circle cx="354.5" cy="410" r="64" fill="none" stroke="#C5A059" stroke-opacity="0.20" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="24" fill="#C5A059" fill-opacity="0.22"/>
+    <circle cx="364.5" cy="406" r="22" fill="#18283B" fill-opacity="0.85"/>
+    <text x="354.5" y="130" text-anchor="middle" fill="#C5A059" font-family="Georgia, 'Playfair Display', serif" font-size="16" letter-spacing="5">SLEEP STORY · PROPOSED</text>
+    <line x1="294.5" y1="150" x2="414.5" y2="150" stroke="#C5A059" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="354.5" y="610" text-anchor="middle" fill="#FAF8F5" font-family="Georgia, 'Playfair Display', serif" font-size="38" font-weight="400"><tspan x="354.5" dy="0">The Floating Tea House</tspan><tspan x="354.5" dy="48">at Dusk</tspan></text>
+    <text x="354.5" y="736" text-anchor="middle" fill="#C5A059" fill-opacity="0.85" font-family="Georgia, Garamond, serif" font-size="18" letter-spacing="1.5">27 min · Mountain Lake</text>
+    <text x="354.5" y="1190" text-anchor="middle" fill="#FAF8F5" fill-opacity="0.45" font-family="Georgia, serif" font-size="13" letter-spacing="6">ANEIRA SLEEP SUITE</text>
+    </svg>

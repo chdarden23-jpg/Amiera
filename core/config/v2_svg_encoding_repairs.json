@@ -1,0 +1,163 @@
+[
+  {
+    "asset_id": "GFX-033",
+    "path": "assets/environments/env-009/background.svg",
+    "supplied_sha256": "0bdb53cbf142274d9785afe8b703b33e84061ee925bae2bdc9f7707c56f28d15",
+    "repaired_sha256": "b4c514694112bf04fe6c4ac6570861df68f5e4ea735cbeadc0e550bf0957b79c",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-034",
+    "path": "assets/environments/env-009/midground.svg",
+    "supplied_sha256": "e54662cf4c691fe7dc818563e2411762cfba60de0535f2727fa315af5296d9d4",
+    "repaired_sha256": "65f33cde2eb706d42d00208553ec3046295ca37dfba44054bce515a74f295a92",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-035",
+    "path": "assets/environments/env-009/foreground.svg",
+    "supplied_sha256": "20202c5b2022317546d0168a136897a6dc0d30b04dc1eadc594233c989f99362",
+    "repaired_sha256": "3c2e0dd47c622fe587963e4063a7b16549fecce2195ccac8be81b71aeec7b8de",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-036",
+    "path": "assets/environments/env-009/atmosphere.svg",
+    "supplied_sha256": "0f774396f569784a8355777b7330bfe3036c94b80f3519fbc8771135fbea69c4",
+    "repaired_sha256": "b2d11a3fce3028b909a0821c8f759dc5be8656793debdf18cb2c1ccf05b29568",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-065",
+    "path": "assets/environments/env-017/background.svg",
+    "supplied_sha256": "3ce09a09e2d380fe3273b9526d325964e8ebad134f41addf7638244f451b3e2d",
+    "repaired_sha256": "f321a08bf0615d4a78141da178174f58a3cb1c98bdf36ff6fe54301fb90ccb1d",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-066",
+    "path": "assets/environments/env-017/midground.svg",
+    "supplied_sha256": "281a3ea588f7397a284352935d5331ae63482cef9786e345125a0f20b4ac4259",
+    "repaired_sha256": "2b4cec6f0775f4776305174640497c09c8355ae3a7de99bc46214ef24171a0c7",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-067",
+    "path": "assets/environments/env-017/foreground.svg",
+    "supplied_sha256": "bbb41988be948e4a2a468a0124a4cbd5749c38372c468d9797cfdfe689053139",
+    "repaired_sha256": "832b6525e152070895d7bcee15e4a2c9bbbb413f4e50856f8fd132faff891ec8",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-068",
+    "path": "assets/environments/env-017/atmosphere.svg",
+    "supplied_sha256": "66cdd04478eab1b9417905ac572e08ed6d2f868805962cd7e3d56dc08b42cce2",
+    "repaired_sha256": "53c4f60de1274bc1c9b818bf73f6735c9971ce67724d05141262bf21afaaf213",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-153",
+    "path": "assets/environments/env-039/background.svg",
+    "supplied_sha256": "473b7a520862a64cd554a9f9ea6e7d5b7d2918a8e483a3fd5679c8838bfa2135",
+    "repaired_sha256": "b2a7825bb85d204a832b99b425ed9cb3e6583a01a93e35966bc35e25ca28216f",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-154",
+    "path": "assets/environments/env-039/midground.svg",
+    "supplied_sha256": "14d862c27794a342aa4103005e5462bcacc6ef0c5621fc0494615f5bc8f689cf",
+    "repaired_sha256": "989b9bbf31400b40e7723d13d7a371dc20be0baab1c077ded70ef0b2eddb5219",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-155",
+    "path": "assets/environments/env-039/foreground.svg",
+    "supplied_sha256": "411fdf9c55a1d5f129c277f35d7d89b6195fd81cf9faabec7449b94241c969f4",
+    "repaired_sha256": "1bee062a47ede35516a829fc421181c3dbfab928f2a5dc0a59f92df7ff3a00dd",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "GFX-156",
+    "path": "assets/environments/env-039/atmosphere.svg",
+    "supplied_sha256": "62ea4ac55ce2604ad2243e9beff7f5bf19bdc61c1fb7ab058c4fd19f7c9b18bd",
+    "repaired_sha256": "1d0cccd77d6c7fa65d8b2b3f4960e0bfd2d9c64c3756510f9edeafab393678a7",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "ONS-01-LAYER-1",
+    "path": "assets/ocean-night-sky/ons-01/layer-1.svg",
+    "supplied_sha256": "a3d7ddebbcb12d87779078ba794a0e500e8cb411d19ef3e400565b79f83e7b56",
+    "repaired_sha256": "b10293fdd0456d0973803d36f821f09d9c221f37a7668c5c7eebbf88bf4e3d4c",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "ONS-01-LAYER-2",
+    "path": "assets/ocean-night-sky/ons-01/layer-2.svg",
+    "supplied_sha256": "da0e468328374709dc778c77e86e48ea5a0c06f5051f2fdc27577aa7b261ebeb",
+    "repaired_sha256": "04c559f068ddebdd4358abb3d61be1863c469d907661e84bca2a86acf30f60d7",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "ONS-01-LAYER-3",
+    "path": "assets/ocean-night-sky/ons-01/layer-3.svg",
+    "supplied_sha256": "b447ee7dfc0cae7385c98382e903907af791373be0550c551fd6139301022438",
+    "repaired_sha256": "102abb921b42e5bf5203ee85c5cc4208397a882c64d5cdd1213315d306771806",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "ONS-01-LAYER-4",
+    "path": "assets/ocean-night-sky/ons-01/layer-4.svg",
+    "supplied_sha256": "b8985aa71dfa4fd296de0bb19ebde50c66add6a6bac7230f4adf3019c184ecd9",
+    "repaired_sha256": "67c9f43c858ab28c9918ef852225330166750fffa43d054dad861a42641b45c1",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "ONS-02-LAYER-1",
+    "path": "assets/ocean-night-sky/ons-02/layer-1.svg",
+    "supplied_sha256": "da475cb023d03749edcfbc69945cd34fc4938c44c76da1a48aecf10364e2d3d9",
+    "repaired_sha256": "8f7417e46081946a6ca305e44d61b3c5505a5df11e106117bd978017eeb00b3f",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "ONS-02-LAYER-2",
+    "path": "assets/ocean-night-sky/ons-02/layer-2.svg",
+    "supplied_sha256": "3dd8ac7d5b3861b7ff80fb840e1dd281d7e4fbbe4c4c56395663df47f9b62763",
+    "repaired_sha256": "0cc6a68ca15ad09d22cfa420cb1a4bb38090e768ae848332f35a2ab871d7045e",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "ONS-02-LAYER-3",
+    "path": "assets/ocean-night-sky/ons-02/layer-3.svg",
+    "supplied_sha256": "f5cb10273260f99310038793dcf60dd7f6b055ebbd325349c8a564404873ac03",
+    "repaired_sha256": "6104d54929cf19eb496ccbbb865fea64049a637123ed3f4b4323bf8d1460c577",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "ONS-02-LAYER-4",
+    "path": "assets/ocean-night-sky/ons-02/layer-4.svg",
+    "supplied_sha256": "57d2c3fbcfd80e20e37ecf0db3f116a8333e6d39b188ba01d370f9438bab80a2",
+    "repaired_sha256": "df4ce78c6c78c5d21fe340d1714293f45caf316a7e2c0d734842be64209a83c4",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "UI-MOD-02",
+    "path": "assets/interface/ui-mod-02.svg",
+    "supplied_sha256": "f1af9d83e4c2c3073bdd207badb49348fc050c46a5d0514563d51023f92246a7",
+    "repaired_sha256": "1d92be3418d110f211ea5a6e64c6fb3ca831c06c9ca99564513085db461175ae",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "UI-MOD-07",
+    "path": "assets/interface/ui-mod-07.svg",
+    "supplied_sha256": "7fad87d0357f9adf1b614abda4a76da17256cef5519fa4d595378b9ad8e61cd6",
+    "repaired_sha256": "17c239a91de0be095d69f4c17cbeb1c9f53593a72cfd535e4adc7c3e1e49996f",
+    "change": "escaped raw ampersands as XML entities only"
+  },
+  {
+    "asset_id": "UI-MOD-08",
+    "path": "assets/interface/ui-mod-08.svg",
+    "supplied_sha256": "66801ba3fd6b5b0443bed455c9a3c1487891b7e676ab355d9ba7c9dfacc88300",
+    "repaired_sha256": "80aaa84f2d602be78cb91a2cb57fc1b7eede5f336890782f9ce670533563013d",
+    "change": "escaped raw ampersands as XML entities only"
+  }
+]

@@ -20,7 +20,7 @@ def load_registry(config=CONFIG):
             raise RegistryError("Non-approved media is not a production slot.")
         valid, status = validate_media_url(raw.get("r2_url"), allowed_hosts=registry.allowed_r2_hosts)
         if not valid:
-            raise RegistryError("Invalid configured R2 media URL.")
+            raise RegistryError("Invalid configured media URL.")
         raw["origin"] = m.ContentOrigin.APPROVED_SLOT
         raw["status"] = status
         return m.AssetSlot(**raw)
@@ -60,4 +60,10 @@ def load_registry(config=CONFIG):
         if raw["origin"] != m.ContentOrigin.APPROVED_SLOT:
             raise RegistryError("Non-approved reset content cannot be published.")
         registry.reset_3am = m.Reset3AMSlot(**raw)
+    registry.storage_mode = manifest.get("storage_mode")
+    registry.static_prefix = manifest.get("static_prefix")
+    registry.interface_artwork = [
+        {**entry, "slot": slot(entry["slot"]).to_dict()}
+        for entry in manifest.get("interface_artwork", [])
+    ]
     return registry

@@ -1,0 +1,34 @@
+{
+  "status": "CONFIRMED",
+  "guided_session_routing": {
+    "GUIDED-01": {
+      "canonical_name": "The Body Sanctuary",
+      "module_id": "guided_sleep_meditation"
+    },
+    "GUIDED-02": {
+      "canonical_name": "Unwind the Day",
+      "module_id": "sleep_talk_down"
+    },
+    "GUIDED-03": {
+      "canonical_name": "Sleep Talk Down",
+      "module_id": "sleep_talk_down"
+    },
+    "GUIDED-04": {
+      "canonical_name": "Guided Sleep Meditation",
+      "module_id": "guided_sleep_meditation"
+    },
+    "GUIDED-05": {
+      "canonical_name": "Guided Sleep Hypnosis",
+      "module_id": "guided_sleep_hypnosis"
+    }
+  },
+  "ocean_and_night_sky": {
+    "default_scene_count": 2,
+    "scenes": [
+      "ONS-01",
+      "ONS-02"
+    ],
+    "extensible": true,
+    "note": "2 scenes included by default (Ocean + Night Sky). Additional scenes may be appended to the registry without code changes."
+  }
+}

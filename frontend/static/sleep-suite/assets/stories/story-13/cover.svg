@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>The Paper-Lantern Bakery Before Dawn</title><defs>
+    <linearGradient id="cG" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#160C0D"/>
+      <stop offset="55%" stop-color="#331817"/>
+      <stop offset="100%" stop-color="#490615"/>
+    </linearGradient>
+    <radialGradient id="cHalo" cx="0.5" cy="0.34" r="0.42">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#160C0D" stop-opacity="0"/>
+    </radialGradient></defs>
+    <rect width="709" height="1266" fill="url(#cG)"/>
+    <rect width="709" height="1266" fill="url(#cHalo)"/>
+    <circle cx="437.9" cy="448.2" r="1.4" fill="#FAF8F5" fill-opacity="0.31"/><circle cx="49.7" cy="518.2" r="1.3" fill="#FAF8F5" fill-opacity="0.53"/><circle cx="90.0" cy="59.1" r="2.0" fill="#FAF8F5" fill-opacity="0.44"/><circle cx="589.6" cy="483.4" r="1.2" fill="#FAF8F5" fill-opacity="0.54"/><circle cx="104.5" cy="470.8" r="1.3" fill="#FAF8F5" fill-opacity="0.24"/><circle cx="218.1" cy="217.6" r="1.4" fill="#FAF8F5" fill-opacity="0.52"/><circle cx="386.4" cy="205.8" r="1.3" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="326.0" cy="260.9" r="1.4" fill="#FAF8F5" fill-opacity="0.15"/><circle cx="664.6" cy="40.2" r="1.9" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="653.8" cy="503.0" r="1.1" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="621.5" cy="218.3" r="0.9" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="495.6" cy="402.5" r="1.1" fill="#FAF8F5" fill-opacity="0.27"/><circle cx="321.9" cy="296.6" r="1.0" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="413.9" cy="55.3" r="1.9" fill="#FAF8F5" fill-opacity="0.19"/><circle cx="347.3" cy="261.0" r="1.7" fill="#FAF8F5" fill-opacity="0.20"/><circle cx="470.2" cy="387.2" r="1.2" fill="#FAF8F5" fill-opacity="0.30"/><circle cx="641.9" cy="229.2" r="2.0" fill="#FAF8F5" fill-opacity="0.32"/><circle cx="105.5" cy="370.3" r="1.3" fill="#FAF8F5" fill-opacity="0.33"/><circle cx="149.8" cy="519.9" r="1.1" fill="#FAF8F5" fill-opacity="0.40"/><circle cx="540.0" cy="92.4" r="1.5" fill="#FAF8F5" fill-opacity="0.37"/><circle cx="143.4" cy="440.2" r="1.4" fill="#FAF8F5" fill-opacity="0.28"/><circle cx="666.6" cy="164.9" r="2.0" fill="#FAF8F5" fill-opacity="0.35"/><circle cx="589.4" cy="413.3" r="1.2" fill="#FAF8F5" fill-opacity="0.39"/><circle cx="452.7" cy="109.2" r="1.0" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="564.7" cy="383.3" r="1.9" fill="#FAF8F5" fill-opacity="0.22"/><circle cx="395.2" cy="458.3" r="1.6" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="433.0" cy="453.4" r="1.9" fill="#FAF8F5" fill-opacity="0.34"/><circle cx="365.5" cy="537.3" r="2.0" fill="#FAF8F5" fill-opacity="0.21"/><circle cx="297.6" cy="284.2" r="1.3" fill="#FAF8F5" fill-opacity="0.27"/><circle cx="316.8" cy="489.0" r="1.9" fill="#FAF8F5" fill-opacity="0.41"/><circle cx="368.1" cy="225.2" r="1.5" fill="#FAF8F5" fill-opacity="0.46"/><circle cx="69.9" cy="360.9" r="1.1" fill="#FAF8F5" fill-opacity="0.27"/>
+    <path d="M 0 1266 L 0 911.7 Q 0.0 911.7 35.5 870.2 Q 70.9 828.7 106.4 871.1 Q 141.8 913.4 177.2 927.7 Q 212.7 941.9 248.2 924.2 Q 283.6 906.4 319.1 871.4 Q 354.5 836.5 390.0 885.6 Q 425.4 934.8 460.9 935.5 Q 496.3 936.2 531.8 880.3 Q 567.2 824.3 602.7 852.6 Q 638.1 880.9 673.5 907.1 L 709 933.2 L 709 1266 Z" fill="#160C0D" fill-opacity="0.65"/>
+    <path d="M 0 1266 L 0 981.3 Q 0.0 981.3 29.5 1007.2 Q 59.1 1033.0 88.6 1000.8 Q 118.2 968.6 147.7 987.7 Q 177.2 1006.7 206.8 989.5 Q 236.3 972.3 265.9 1013.4 Q 295.4 1054.5 325.0 1019.8 Q 354.5 985.1 384.0 1010.5 Q 413.6 1035.9 443.1 1040.0 Q 472.7 1044.0 502.2 1048.2 Q 531.8 1052.4 561.3 1010.0 Q 590.8 967.6 620.4 992.9 Q 649.9 1018.3 679.5 1015.3 L 709 1012.4 L 709 1266 Z" fill="#160C0D" fill-opacity="0.88"/>
+    <rect x="34" y="34" width="641" height="1198" rx="20" fill="none" stroke="#C5A059" stroke-opacity="0.42" stroke-width="1.5"/>
+    <rect x="46" y="46" width="617" height="1174" rx="14" fill="none" stroke="#C5A059" stroke-opacity="0.18" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="88" fill="none" stroke="#C5A059" stroke-opacity="0.36" stroke-width="1.2"/>
+    <circle cx="354.5" cy="410" r="64" fill="none" stroke="#C5A059" stroke-opacity="0.20" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="24" fill="#C5A059" fill-opacity="0.22"/>
+    <circle cx="364.5" cy="406" r="22" fill="#331817" fill-opacity="0.85"/>
+    <text x="354.5" y="130" text-anchor="middle" fill="#C5A059" font-family="Georgia, 'Playfair Display', serif" font-size="16" letter-spacing="5">SLEEP STORY · PROPOSED</text>
+    <line x1="294.5" y1="150" x2="414.5" y2="150" stroke="#C5A059" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="354.5" y="610" text-anchor="middle" fill="#FAF8F5" font-family="Georgia, 'Playfair Display', serif" font-size="38" font-weight="400"><tspan x="354.5" dy="0">The Paper-Lantern</tspan><tspan x="354.5" dy="48">Bakery Before Dawn</tspan></text>
+    <text x="354.5" y="736" text-anchor="middle" fill="#C5A059" fill-opacity="0.85" font-family="Georgia, Garamond, serif" font-size="18" letter-spacing="1.5">18 min · Pre-Dawn Warmth</text>
+    <text x="354.5" y="1190" text-anchor="middle" fill="#FAF8F5" fill-opacity="0.45" font-family="Georgia, serif" font-size="13" letter-spacing="6">ANEIRA SLEEP SUITE</text>
+    </svg>

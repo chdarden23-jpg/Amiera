@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>Ocean &amp; Night Sky</title><defs>
+    <linearGradient id="cG" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#060D17"/>
+      <stop offset="55%" stop-color="#0F2238"/>
+      <stop offset="100%" stop-color="#1B3452"/>
+    </linearGradient>
+    <radialGradient id="cHalo" cx="0.5" cy="0.34" r="0.42">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#060D17" stop-opacity="0"/>
+    </radialGradient></defs>
+    <rect width="709" height="1266" fill="url(#cG)"/>
+    <rect width="709" height="1266" fill="url(#cHalo)"/>
+    <circle cx="484.3" cy="269.8" r="1.7" fill="#FAF8F5" fill-opacity="0.50"/><circle cx="651.9" cy="565.7" r="0.8" fill="#FAF8F5" fill-opacity="0.24"/><circle cx="151.2" cy="557.5" r="1.7" fill="#FAF8F5" fill-opacity="0.21"/><circle cx="589.0" cy="255.4" r="1.8" fill="#FAF8F5" fill-opacity="0.53"/><circle cx="77.5" cy="102.8" r="1.9" fill="#FAF8F5" fill-opacity="0.20"/><circle cx="483.0" cy="345.6" r="1.1" fill="#FAF8F5" fill-opacity="0.33"/><circle cx="213.9" cy="292.7" r="1.3" fill="#FAF8F5" fill-opacity="0.48"/><circle cx="243.7" cy="317.1" r="1.0" fill="#FAF8F5" fill-opacity="0.15"/><circle cx="569.2" cy="551.3" r="1.3" fill="#FAF8F5" fill-opacity="0.22"/><circle cx="175.1" cy="402.4" r="1.2" fill="#FAF8F5" fill-opacity="0.46"/><circle cx="365.9" cy="249.2" r="2.0" fill="#FAF8F5" fill-opacity="0.18"/><circle cx="203.7" cy="178.4" r="1.7" fill="#FAF8F5" fill-opacity="0.54"/><circle cx="193.2" cy="412.9" r="0.9" fill="#FAF8F5" fill-opacity="0.30"/><circle cx="422.9" cy="92.4" r="1.9" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="437.0" cy="552.7" r="1.0" fill="#FAF8F5" fill-opacity="0.38"/><circle cx="195.0" cy="203.0" r="1.3" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="504.3" cy="400.4" r="1.6" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="215.8" cy="429.8" r="1.8" fill="#FAF8F5" fill-opacity="0.36"/><circle cx="219.6" cy="353.9" r="1.0" fill="#FAF8F5" fill-opacity="0.36"/><circle cx="251.9" cy="246.6" r="1.2" fill="#FAF8F5" fill-opacity="0.27"/><circle cx="587.4" cy="119.8" r="2.0" fill="#FAF8F5" fill-opacity="0.49"/><circle cx="491.3" cy="310.0" r="1.3" fill="#FAF8F5" fill-opacity="0.28"/><circle cx="330.3" cy="572.7" r="1.9" fill="#FAF8F5" fill-opacity="0.41"/><circle cx="310.4" cy="199.3" r="1.6" fill="#FAF8F5" fill-opacity="0.34"/><circle cx="540.1" cy="543.2" r="1.6" fill="#FAF8F5" fill-opacity="0.38"/><circle cx="533.0" cy="378.3" r="1.0" fill="#FAF8F5" fill-opacity="0.37"/><circle cx="254.4" cy="572.0" r="1.8" fill="#FAF8F5" fill-opacity="0.42"/><circle cx="395.3" cy="329.1" r="1.4" fill="#FAF8F5" fill-opacity="0.22"/><circle cx="218.3" cy="156.7" r="1.4" fill="#FAF8F5" fill-opacity="0.38"/><circle cx="654.6" cy="172.9" r="1.5" fill="#FAF8F5" fill-opacity="0.28"/><circle cx="369.1" cy="366.6" r="1.8" fill="#FAF8F5" fill-opacity="0.50"/><circle cx="301.1" cy="427.3" r="1.3" fill="#FAF8F5" fill-opacity="0.19"/>
+    <path d="M 0 1266 L 0 883.7 Q 0.0 883.7 35.5 904.4 Q 70.9 925.0 106.4 891.4 Q 141.8 857.8 177.2 864.2 Q 212.7 870.7 248.2 856.6 Q 283.6 842.5 319.1 839.2 Q 354.5 836.0 390.0 869.9 Q 425.4 903.7 460.9 887.5 Q 496.3 871.3 531.8 889.3 Q 567.2 907.4 602.7 925.8 Q 638.1 944.2 673.5 881.4 L 709 818.7 L 709 1266 Z" fill="#060D17" fill-opacity="0.65"/>
+    <path d="M 0 1266 L 0 1041.1 Q 0.0 1041.1 29.5 1009.1 Q 59.1 977.0 88.6 1004.6 Q 118.2 1032.2 147.7 1016.0 Q 177.2 999.9 206.8 988.0 Q 236.3 976.0 265.9 1008.6 Q 295.4 1041.2 325.0 1032.8 Q 354.5 1024.5 384.0 1008.7 Q 413.6 992.9 443.1 1022.9 Q 472.7 1052.9 502.2 1021.3 Q 531.8 989.7 561.3 984.4 Q 590.8 979.1 620.4 1016.5 Q 649.9 1054.0 679.5 1043.7 L 709 1033.3 L 709 1266 Z" fill="#060D17" fill-opacity="0.88"/>
+    <rect x="34" y="34" width="641" height="1198" rx="20" fill="none" stroke="#C5A059" stroke-opacity="0.42" stroke-width="1.5"/>
+    <rect x="46" y="46" width="617" height="1174" rx="14" fill="none" stroke="#C5A059" stroke-opacity="0.18" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="88" fill="none" stroke="#C5A059" stroke-opacity="0.36" stroke-width="1.2"/>
+    <circle cx="354.5" cy="410" r="64" fill="none" stroke="#C5A059" stroke-opacity="0.20" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="24" fill="#C5A059" fill-opacity="0.22"/>
+    <circle cx="364.5" cy="406" r="22" fill="#0F2238" fill-opacity="0.85"/>
+    <text x="354.5" y="130" text-anchor="middle" fill="#C5A059" font-family="Georgia, 'Playfair Display', serif" font-size="16" letter-spacing="5">MODULE 08</text>
+    <line x1="294.5" y1="150" x2="414.5" y2="150" stroke="#C5A059" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="354.5" y="610" text-anchor="middle" fill="#FAF8F5" font-family="Georgia, 'Playfair Display', serif" font-size="38" font-weight="400"><tspan x="354.5" dy="0">Ocean &amp; Night Sky</tspan></text>
+    <text x="354.5" y="688" text-anchor="middle" fill="#C5A059" fill-opacity="0.85" font-family="Georgia, Garamond, serif" font-size="18" letter-spacing="1.5">Fullscreen Atmospheric Immersion</text>
+    <text x="354.5" y="1190" text-anchor="middle" fill="#FAF8F5" fill-opacity="0.45" font-family="Georgia, serif" font-size="13" letter-spacing="6">ANEIRA SLEEP SUITE</text>
+    </svg>

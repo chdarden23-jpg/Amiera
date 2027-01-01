@@ -77,6 +77,13 @@ class TestGovernanceAndCapacity(unittest.TestCase):
         for slot in reg.iter_all_slots():
             self.assertIsNone(slot.r2_url)
             self.assertEqual(slot.status, SLOT_STATUS_UNCONNECTED)
+    def test_local_media_paths_and_traversal(self):
+        from aneira_sleep_suite.governance import validate_media_url
+        for path in ("/static/sleep-suite/assets/stems/stem-01.wav","assets/stems/stem-01.wav"):
+            self.assertEqual(validate_media_url(path),(True,"CONNECTED"))
+        for path in ("/static/../private","assets/../x","/static/%2e%2e/private","/static/%252e%252e/private","/static/..\\private","http://example.com/file.wav","//example.com/static/x"):
+            self.assertFalse(validate_media_url(path)[0],path)
+
     def test_url_validation_and_allowlist(self):
         self.assertEqual(validate_media_url(None), (True, SLOT_STATUS_UNCONNECTED))
         self.assertEqual(validate_media_url("http://insecure.example.com/a.mp3")[0], False)

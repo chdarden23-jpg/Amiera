@@ -76,6 +76,9 @@ class AssetSlot:
     status: str = SLOT_STATUS_UNCONNECTED
     origin: ContentOrigin = ContentOrigin.APPROVED_SLOT
     notes: str = ""
+    local_path: Optional[str] = None
+    file_size_bytes: Optional[int] = None
+    estimated_duration_seconds: Optional[float] = None
 
     def is_connected(self) -> bool:
         return bool(self.r2_url) and self.status == "CONNECTED"
@@ -184,6 +187,7 @@ class OceanNightSkyScene:
     visual_layer_slots: List[AssetSlot] = field(default_factory=list)
     acoustic_slot: AssetSlot = field(default_factory=lambda: AssetSlot("", "audio_ambient"))
     supports_fullscreen: bool = True
+    description: Optional[str] = None
 
 
 @dataclass

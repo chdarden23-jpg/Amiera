@@ -450,7 +450,10 @@ class AssetRegistry:
 
     def export_manifest_dict(self) -> Dict[str, Any]:
         return {
-            "summary": self.capacity_summary(),
+            **({"storage_mode": self.storage_mode, "static_prefix": self.static_prefix,
+                "interface_artwork": self.interface_artwork} if getattr(self, "storage_mode", None) else {}),
+            "summary": {**self.capacity_summary(), **({"interface_artwork_assets": len(self.interface_artwork)}
+                if getattr(self, "storage_mode", None) else {})},
             "collections": [asdict(c) for c in sorted(self.collections.values(), key=lambda x: x.display_order)],
             "environments": [asdict(e) for e in sorted(self.environments.values(), key=lambda x: x.display_order)],
             "graphics": [

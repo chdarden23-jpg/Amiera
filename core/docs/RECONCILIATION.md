@@ -1,3 +1,5 @@
+> Original package reconciliation below. For the subsequent supplied local media package and verified current state, see V2_LOCAL_DELIVERY.md.
+
 # ANEIRA Sleep Suite — integration reconciliation
 Base: production aneira-postgres-migration, 6ff5c0c8678c342d7153e0fe850edb01bedd5e0e. Isolated branch feat/sleep-suite-reconciliation; no production merge or deployment.
 

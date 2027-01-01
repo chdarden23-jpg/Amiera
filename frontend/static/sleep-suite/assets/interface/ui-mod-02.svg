@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>Story Time &amp; Sleep Stories</title><defs>
+    <linearGradient id="cG" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#120A12"/>
+      <stop offset="55%" stop-color="#2A1628"/>
+      <stop offset="100%" stop-color="#490615"/>
+    </linearGradient>
+    <radialGradient id="cHalo" cx="0.5" cy="0.34" r="0.42">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#120A12" stop-opacity="0"/>
+    </radialGradient></defs>
+    <rect width="709" height="1266" fill="url(#cG)"/>
+    <rect width="709" height="1266" fill="url(#cHalo)"/>
+    <circle cx="185.3" cy="68.7" r="1.7" fill="#FAF8F5" fill-opacity="0.53"/><circle cx="64.0" cy="60.9" r="1.3" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="48.7" cy="397.7" r="1.0" fill="#FAF8F5" fill-opacity="0.23"/><circle cx="243.8" cy="45.5" r="0.9" fill="#FAF8F5" fill-opacity="0.44"/><circle cx="301.5" cy="193.3" r="1.5" fill="#FAF8F5" fill-opacity="0.19"/><circle cx="657.9" cy="356.1" r="0.8" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="323.0" cy="426.9" r="1.1" fill="#FAF8F5" fill-opacity="0.24"/><circle cx="89.6" cy="532.8" r="1.6" fill="#FAF8F5" fill-opacity="0.19"/><circle cx="175.7" cy="295.1" r="1.7" fill="#FAF8F5" fill-opacity="0.35"/><circle cx="63.3" cy="245.6" r="1.6" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="101.0" cy="275.1" r="1.1" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="76.4" cy="184.1" r="1.2" fill="#FAF8F5" fill-opacity="0.48"/><circle cx="660.9" cy="485.2" r="1.6" fill="#FAF8F5" fill-opacity="0.50"/><circle cx="636.7" cy="333.5" r="1.4" fill="#FAF8F5" fill-opacity="0.17"/><circle cx="599.5" cy="254.3" r="1.4" fill="#FAF8F5" fill-opacity="0.26"/><circle cx="263.6" cy="48.7" r="0.8" fill="#FAF8F5" fill-opacity="0.43"/><circle cx="96.4" cy="371.3" r="1.5" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="397.7" cy="395.2" r="1.9" fill="#FAF8F5" fill-opacity="0.54"/><circle cx="71.8" cy="59.7" r="1.2" fill="#FAF8F5" fill-opacity="0.35"/><circle cx="171.9" cy="328.9" r="0.8" fill="#FAF8F5" fill-opacity="0.45"/><circle cx="384.5" cy="40.5" r="1.1" fill="#FAF8F5" fill-opacity="0.20"/><circle cx="211.0" cy="342.6" r="0.9" fill="#FAF8F5" fill-opacity="0.21"/><circle cx="83.3" cy="111.1" r="1.8" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="457.6" cy="237.3" r="1.1" fill="#FAF8F5" fill-opacity="0.46"/><circle cx="85.2" cy="57.2" r="2.0" fill="#FAF8F5" fill-opacity="0.20"/><circle cx="209.3" cy="543.8" r="1.0" fill="#FAF8F5" fill-opacity="0.45"/><circle cx="172.1" cy="480.4" r="1.6" fill="#FAF8F5" fill-opacity="0.37"/><circle cx="329.7" cy="50.1" r="1.8" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="592.0" cy="251.1" r="1.5" fill="#FAF8F5" fill-opacity="0.15"/><circle cx="423.5" cy="282.8" r="1.6" fill="#FAF8F5" fill-opacity="0.28"/><circle cx="118.6" cy="326.9" r="1.2" fill="#FAF8F5" fill-opacity="0.46"/><circle cx="71.0" cy="278.5" r="1.7" fill="#FAF8F5" fill-opacity="0.27"/>
+    <path d="M 0 1266 L 0 820.8 Q 0.0 820.8 35.5 826.0 Q 70.9 831.2 106.4 872.4 Q 141.8 913.5 177.2 906.4 Q 212.7 899.4 248.2 889.8 Q 283.6 880.2 319.1 880.4 Q 354.5 880.6 390.0 848.1 Q 425.4 815.6 460.9 876.3 Q 496.3 937.0 531.8 939.8 Q 567.2 942.6 602.7 882.3 Q 638.1 821.9 673.5 842.7 L 709 863.5 L 709 1266 Z" fill="#120A12" fill-opacity="0.65"/>
+    <path d="M 0 1266 L 0 1013.3 Q 0.0 1013.3 29.5 997.3 Q 59.1 981.2 88.6 988.9 Q 118.2 996.5 147.7 1017.2 Q 177.2 1037.9 206.8 1009.9 Q 236.3 981.9 265.9 1009.6 Q 295.4 1037.3 325.0 1024.9 Q 354.5 1012.5 384.0 1026.9 Q 413.6 1041.2 443.1 1046.1 Q 472.7 1050.9 502.2 1010.7 Q 531.8 970.4 561.3 985.8 Q 590.8 1001.1 620.4 1015.4 Q 649.9 1029.7 679.5 1037.9 L 709 1046.1 L 709 1266 Z" fill="#120A12" fill-opacity="0.88"/>
+    <rect x="34" y="34" width="641" height="1198" rx="20" fill="none" stroke="#C5A059" stroke-opacity="0.42" stroke-width="1.5"/>
+    <rect x="46" y="46" width="617" height="1174" rx="14" fill="none" stroke="#C5A059" stroke-opacity="0.18" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="88" fill="none" stroke="#C5A059" stroke-opacity="0.36" stroke-width="1.2"/>
+    <circle cx="354.5" cy="410" r="64" fill="none" stroke="#C5A059" stroke-opacity="0.20" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="24" fill="#C5A059" fill-opacity="0.22"/>
+    <circle cx="364.5" cy="406" r="22" fill="#2A1628" fill-opacity="0.85"/>
+    <text x="354.5" y="130" text-anchor="middle" fill="#C5A059" font-family="Georgia, 'Playfair Display', serif" font-size="16" letter-spacing="5">MODULE 02</text>
+    <line x1="294.5" y1="150" x2="414.5" y2="150" stroke="#C5A059" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="354.5" y="610" text-anchor="middle" fill="#FAF8F5" font-family="Georgia, 'Playfair Display', serif" font-size="38" font-weight="400"><tspan x="354.5" dy="0">Story Time &amp; Sleep</tspan><tspan x="354.5" dy="48">Stories</tspan></text>
+    <text x="354.5" y="736" text-anchor="middle" fill="#C5A059" fill-opacity="0.85" font-family="Georgia, Garamond, serif" font-size="18" letter-spacing="1.5">13 Unhurried Nocturnal Tales</text>
+    <text x="354.5" y="1190" text-anchor="middle" fill="#FAF8F5" fill-opacity="0.45" font-family="Georgia, serif" font-size="13" letter-spacing="6">ANEIRA SLEEP SUITE</text>
+    </svg>

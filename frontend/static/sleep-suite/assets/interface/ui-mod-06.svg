@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>Sleep Affirmations</title><defs>
+    <linearGradient id="cG" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#140A10"/>
+      <stop offset="55%" stop-color="#301420"/>
+      <stop offset="100%" stop-color="#490615"/>
+    </linearGradient>
+    <radialGradient id="cHalo" cx="0.5" cy="0.34" r="0.42">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#140A10" stop-opacity="0"/>
+    </radialGradient></defs>
+    <rect width="709" height="1266" fill="url(#cG)"/>
+    <rect width="709" height="1266" fill="url(#cHalo)"/>
+    <circle cx="632.4" cy="120.4" r="0.8" fill="#FAF8F5" fill-opacity="0.31"/><circle cx="422.9" cy="59.9" r="1.3" fill="#FAF8F5" fill-opacity="0.19"/><circle cx="290.2" cy="150.6" r="1.5" fill="#FAF8F5" fill-opacity="0.27"/><circle cx="456.3" cy="227.8" r="1.5" fill="#FAF8F5" fill-opacity="0.20"/><circle cx="448.6" cy="131.1" r="1.9" fill="#FAF8F5" fill-opacity="0.33"/><circle cx="499.7" cy="300.1" r="0.9" fill="#FAF8F5" fill-opacity="0.34"/><circle cx="154.9" cy="152.7" r="0.9" fill="#FAF8F5" fill-opacity="0.18"/><circle cx="191.3" cy="272.6" r="0.8" fill="#FAF8F5" fill-opacity="0.21"/><circle cx="71.7" cy="328.1" r="1.8" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="40.9" cy="49.5" r="1.1" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="152.3" cy="108.7" r="1.6" fill="#FAF8F5" fill-opacity="0.23"/><circle cx="427.1" cy="380.9" r="1.4" fill="#FAF8F5" fill-opacity="0.22"/><circle cx="228.6" cy="181.6" r="1.5" fill="#FAF8F5" fill-opacity="0.50"/><circle cx="327.5" cy="321.9" r="1.2" fill="#FAF8F5" fill-opacity="0.33"/><circle cx="592.1" cy="88.0" r="0.8" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="428.3" cy="563.7" r="1.0" fill="#FAF8F5" fill-opacity="0.22"/><circle cx="570.8" cy="149.1" r="1.8" fill="#FAF8F5" fill-opacity="0.31"/><circle cx="620.7" cy="346.8" r="1.9" fill="#FAF8F5" fill-opacity="0.39"/><circle cx="357.1" cy="105.8" r="0.9" fill="#FAF8F5" fill-opacity="0.20"/><circle cx="429.5" cy="82.8" r="1.9" fill="#FAF8F5" fill-opacity="0.27"/><circle cx="645.1" cy="313.9" r="1.7" fill="#FAF8F5" fill-opacity="0.23"/><circle cx="661.3" cy="444.9" r="0.9" fill="#FAF8F5" fill-opacity="0.23"/><circle cx="575.2" cy="254.8" r="1.1" fill="#FAF8F5" fill-opacity="0.36"/><circle cx="382.9" cy="202.8" r="1.5" fill="#FAF8F5" fill-opacity="0.26"/><circle cx="429.3" cy="492.9" r="1.1" fill="#FAF8F5" fill-opacity="0.54"/><circle cx="298.3" cy="142.1" r="0.9" fill="#FAF8F5" fill-opacity="0.40"/><circle cx="549.3" cy="297.8" r="1.6" fill="#FAF8F5" fill-opacity="0.27"/><circle cx="216.2" cy="432.0" r="1.5" fill="#FAF8F5" fill-opacity="0.42"/><circle cx="367.3" cy="320.0" r="1.2" fill="#FAF8F5" fill-opacity="0.22"/><circle cx="81.1" cy="309.3" r="1.9" fill="#FAF8F5" fill-opacity="0.49"/><circle cx="365.2" cy="547.5" r="1.1" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="388.7" cy="225.2" r="1.2" fill="#FAF8F5" fill-opacity="0.27"/>
+    <path d="M 0 1266 L 0 907.1 Q 0.0 907.1 35.5 864.5 Q 70.9 821.9 106.4 844.6 Q 141.8 867.3 177.2 876.8 Q 212.7 886.4 248.2 851.9 Q 283.6 817.3 319.1 868.7 Q 354.5 920.1 390.0 885.3 Q 425.4 850.5 460.9 834.8 Q 496.3 819.2 531.8 833.8 Q 567.2 848.4 602.7 881.1 Q 638.1 913.9 673.5 912.8 L 709 911.7 L 709 1266 Z" fill="#140A10" fill-opacity="0.65"/>
+    <path d="M 0 1266 L 0 1052.3 Q 0.0 1052.3 29.5 1051.7 Q 59.1 1051.0 88.6 1026.6 Q 118.2 1002.2 147.7 1023.1 Q 177.2 1044.0 206.8 1038.3 Q 236.3 1032.6 265.9 1001.7 Q 295.4 970.8 325.0 981.0 Q 354.5 991.2 384.0 994.3 Q 413.6 997.4 443.1 983.6 Q 472.7 969.8 502.2 970.3 Q 531.8 970.8 561.3 983.0 Q 590.8 995.3 620.4 999.8 Q 649.9 1004.4 679.5 1002.3 L 709 1000.3 L 709 1266 Z" fill="#140A10" fill-opacity="0.88"/>
+    <rect x="34" y="34" width="641" height="1198" rx="20" fill="none" stroke="#C5A059" stroke-opacity="0.42" stroke-width="1.5"/>
+    <rect x="46" y="46" width="617" height="1174" rx="14" fill="none" stroke="#C5A059" stroke-opacity="0.18" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="88" fill="none" stroke="#C5A059" stroke-opacity="0.36" stroke-width="1.2"/>
+    <circle cx="354.5" cy="410" r="64" fill="none" stroke="#C5A059" stroke-opacity="0.20" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="24" fill="#C5A059" fill-opacity="0.22"/>
+    <circle cx="364.5" cy="406" r="22" fill="#301420" fill-opacity="0.85"/>
+    <text x="354.5" y="130" text-anchor="middle" fill="#C5A059" font-family="Georgia, 'Playfair Display', serif" font-size="16" letter-spacing="5">MODULE 06</text>
+    <line x1="294.5" y1="150" x2="414.5" y2="150" stroke="#C5A059" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="354.5" y="610" text-anchor="middle" fill="#FAF8F5" font-family="Georgia, 'Playfair Display', serif" font-size="38" font-weight="400"><tspan x="354.5" dy="0">Sleep Affirmations</tspan></text>
+    <text x="354.5" y="688" text-anchor="middle" fill="#C5A059" fill-opacity="0.85" font-family="Georgia, Garamond, serif" font-size="18" letter-spacing="1.5">Soft Spoken Nighttime Reminders</text>
+    <text x="354.5" y="1190" text-anchor="middle" fill="#FAF8F5" fill-opacity="0.45" font-family="Georgia, serif" font-size="13" letter-spacing="6">ANEIRA SLEEP SUITE</text>
+    </svg>

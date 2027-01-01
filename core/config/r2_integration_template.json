@@ -1,8 +1,7 @@
 {
-  "allowed_r2_hosts": [
-    "media.aneiraapp.com"
-  ],
-  "public_base_url": "https://media.aneiraapp.com",
-  "credentials_included": false,
-  "note": "Populate allowed_r2_hosts with Chrissie's approved Cloudflare R2 custom domain(s). Missing URLs are intentional owner connection slots and not engineering defects."
+  "storage_mode": "local_static",
+  "static_prefix": "/static/sleep-suite/assets",
+  "allowed_r2_hosts": [],
+  "public_base_url": null,
+  "credentials_included": false
 }

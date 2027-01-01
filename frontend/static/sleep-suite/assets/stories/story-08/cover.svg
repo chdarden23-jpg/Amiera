@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>The Orchard of Silver Olives</title><defs>
+    <linearGradient id="cG" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#0D1410"/>
+      <stop offset="55%" stop-color="#1D2B22"/>
+      <stop offset="100%" stop-color="#2F3D31"/>
+    </linearGradient>
+    <radialGradient id="cHalo" cx="0.5" cy="0.34" r="0.42">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0D1410" stop-opacity="0"/>
+    </radialGradient></defs>
+    <rect width="709" height="1266" fill="url(#cG)"/>
+    <rect width="709" height="1266" fill="url(#cHalo)"/>
+    <circle cx="93.1" cy="87.2" r="1.4" fill="#FAF8F5" fill-opacity="0.32"/><circle cx="157.8" cy="138.6" r="1.9" fill="#FAF8F5" fill-opacity="0.22"/><circle cx="68.5" cy="179.3" r="1.1" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="448.8" cy="110.8" r="2.0" fill="#FAF8F5" fill-opacity="0.36"/><circle cx="115.2" cy="238.6" r="1.5" fill="#FAF8F5" fill-opacity="0.35"/><circle cx="509.2" cy="343.4" r="1.6" fill="#FAF8F5" fill-opacity="0.38"/><circle cx="200.3" cy="494.8" r="1.7" fill="#FAF8F5" fill-opacity="0.27"/><circle cx="548.8" cy="377.7" r="1.2" fill="#FAF8F5" fill-opacity="0.27"/><circle cx="209.3" cy="496.8" r="1.3" fill="#FAF8F5" fill-opacity="0.42"/><circle cx="171.7" cy="266.4" r="0.8" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="452.5" cy="349.9" r="1.9" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="596.3" cy="260.7" r="1.3" fill="#FAF8F5" fill-opacity="0.44"/><circle cx="530.3" cy="505.3" r="1.7" fill="#FAF8F5" fill-opacity="0.41"/><circle cx="94.3" cy="368.7" r="1.1" fill="#FAF8F5" fill-opacity="0.38"/><circle cx="503.5" cy="563.5" r="1.0" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="423.7" cy="438.4" r="1.6" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="359.1" cy="391.8" r="1.3" fill="#FAF8F5" fill-opacity="0.39"/><circle cx="272.2" cy="541.9" r="1.7" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="231.9" cy="481.0" r="1.2" fill="#FAF8F5" fill-opacity="0.40"/><circle cx="66.7" cy="517.3" r="1.1" fill="#FAF8F5" fill-opacity="0.45"/><circle cx="433.0" cy="116.8" r="2.0" fill="#FAF8F5" fill-opacity="0.40"/><circle cx="408.9" cy="526.3" r="1.0" fill="#FAF8F5" fill-opacity="0.34"/><circle cx="660.6" cy="392.3" r="1.5" fill="#FAF8F5" fill-opacity="0.34"/><circle cx="449.5" cy="279.1" r="1.9" fill="#FAF8F5" fill-opacity="0.28"/><circle cx="668.7" cy="126.4" r="1.4" fill="#FAF8F5" fill-opacity="0.46"/><circle cx="568.2" cy="341.9" r="2.0" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="499.9" cy="360.0" r="1.1" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="623.5" cy="140.8" r="1.6" fill="#FAF8F5" fill-opacity="0.23"/><circle cx="137.1" cy="359.2" r="1.2" fill="#FAF8F5" fill-opacity="0.22"/><circle cx="301.7" cy="358.9" r="1.6" fill="#FAF8F5" fill-opacity="0.37"/><circle cx="196.9" cy="179.1" r="1.5" fill="#FAF8F5" fill-opacity="0.46"/><circle cx="120.4" cy="50.5" r="0.8" fill="#FAF8F5" fill-opacity="0.26"/>
+    <path d="M 0 1266 L 0 880.9 Q 0.0 880.9 35.5 869.6 Q 70.9 858.2 106.4 867.5 Q 141.8 876.7 177.2 856.7 Q 212.7 836.6 248.2 832.5 Q 283.6 828.3 319.1 833.5 Q 354.5 838.6 390.0 870.3 Q 425.4 902.0 460.9 870.5 Q 496.3 839.1 531.8 887.9 Q 567.2 936.8 602.7 896.7 Q 638.1 856.6 673.5 900.5 L 709 944.4 L 709 1266 Z" fill="#0D1410" fill-opacity="0.65"/>
+    <path d="M 0 1266 L 0 1027.5 Q 0.0 1027.5 29.5 1038.8 Q 59.1 1050.1 88.6 1023.0 Q 118.2 996.0 147.7 1024.3 Q 177.2 1052.6 206.8 1010.7 Q 236.3 968.8 265.9 1001.7 Q 295.4 1034.7 325.0 1015.7 Q 354.5 996.7 384.0 984.3 Q 413.6 971.9 443.1 999.9 Q 472.7 1027.8 502.2 1023.0 Q 531.8 1018.2 561.3 1036.1 Q 590.8 1054.1 620.4 1018.8 Q 649.9 983.5 679.5 978.5 L 709 973.5 L 709 1266 Z" fill="#0D1410" fill-opacity="0.88"/>
+    <rect x="34" y="34" width="641" height="1198" rx="20" fill="none" stroke="#C5A059" stroke-opacity="0.42" stroke-width="1.5"/>
+    <rect x="46" y="46" width="617" height="1174" rx="14" fill="none" stroke="#C5A059" stroke-opacity="0.18" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="88" fill="none" stroke="#C5A059" stroke-opacity="0.36" stroke-width="1.2"/>
+    <circle cx="354.5" cy="410" r="64" fill="none" stroke="#C5A059" stroke-opacity="0.20" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="24" fill="#C5A059" fill-opacity="0.22"/>
+    <circle cx="364.5" cy="406" r="22" fill="#1D2B22" fill-opacity="0.85"/>
+    <text x="354.5" y="130" text-anchor="middle" fill="#C5A059" font-family="Georgia, 'Playfair Display', serif" font-size="16" letter-spacing="5">SLEEP STORY · PROPOSED</text>
+    <line x1="294.5" y1="150" x2="414.5" y2="150" stroke="#C5A059" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="354.5" y="610" text-anchor="middle" fill="#FAF8F5" font-family="Georgia, 'Playfair Display', serif" font-size="38" font-weight="400"><tspan x="354.5" dy="0">The Orchard of Silver</tspan><tspan x="354.5" dy="48">Olives</tspan></text>
+    <text x="354.5" y="736" text-anchor="middle" fill="#C5A059" fill-opacity="0.85" font-family="Georgia, Garamond, serif" font-size="18" letter-spacing="1.5">18 min · Warm Dusk</text>
+    <text x="354.5" y="1190" text-anchor="middle" fill="#FAF8F5" fill-opacity="0.45" font-family="Georgia, serif" font-size="13" letter-spacing="6">ANEIRA SLEEP SUITE</text>
+    </svg>

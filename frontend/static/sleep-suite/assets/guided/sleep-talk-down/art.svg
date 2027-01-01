@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 709 1266" width="709" height="1266" preserveAspectRatio="xMidYMid meet"><title>Sleep Talk Down</title><defs>
+    <linearGradient id="cG" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#0C0E18"/>
+      <stop offset="55%" stop-color="#1A1F33"/>
+      <stop offset="100%" stop-color="#2D1E3E"/>
+    </linearGradient>
+    <radialGradient id="cHalo" cx="0.5" cy="0.34" r="0.42">
+      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0C0E18" stop-opacity="0"/>
+    </radialGradient></defs>
+    <rect width="709" height="1266" fill="url(#cG)"/>
+    <rect width="709" height="1266" fill="url(#cHalo)"/>
+    <circle cx="610.8" cy="94.8" r="1.4" fill="#FAF8F5" fill-opacity="0.52"/><circle cx="480.0" cy="142.8" r="1.9" fill="#FAF8F5" fill-opacity="0.45"/><circle cx="408.0" cy="575.8" r="1.6" fill="#FAF8F5" fill-opacity="0.38"/><circle cx="322.2" cy="51.7" r="1.1" fill="#FAF8F5" fill-opacity="0.19"/><circle cx="196.1" cy="183.4" r="1.5" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="229.7" cy="495.3" r="2.0" fill="#FAF8F5" fill-opacity="0.49"/><circle cx="582.4" cy="409.0" r="1.6" fill="#FAF8F5" fill-opacity="0.24"/><circle cx="416.3" cy="138.4" r="1.6" fill="#FAF8F5" fill-opacity="0.31"/><circle cx="118.1" cy="230.4" r="1.2" fill="#FAF8F5" fill-opacity="0.27"/><circle cx="138.6" cy="516.8" r="1.2" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="611.7" cy="568.6" r="1.8" fill="#FAF8F5" fill-opacity="0.50"/><circle cx="233.1" cy="172.2" r="1.2" fill="#FAF8F5" fill-opacity="0.18"/><circle cx="599.4" cy="458.6" r="1.5" fill="#FAF8F5" fill-opacity="0.42"/><circle cx="341.3" cy="558.9" r="1.4" fill="#FAF8F5" fill-opacity="0.16"/><circle cx="411.4" cy="375.6" r="1.5" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="120.2" cy="375.5" r="1.9" fill="#FAF8F5" fill-opacity="0.28"/><circle cx="195.4" cy="436.4" r="1.8" fill="#FAF8F5" fill-opacity="0.23"/><circle cx="363.4" cy="166.0" r="1.4" fill="#FAF8F5" fill-opacity="0.32"/><circle cx="399.7" cy="144.7" r="0.9" fill="#FAF8F5" fill-opacity="0.15"/><circle cx="609.3" cy="232.9" r="1.3" fill="#FAF8F5" fill-opacity="0.25"/><circle cx="495.3" cy="287.7" r="1.3" fill="#FAF8F5" fill-opacity="0.49"/><circle cx="221.7" cy="198.9" r="1.2" fill="#FAF8F5" fill-opacity="0.52"/><circle cx="183.1" cy="410.3" r="1.6" fill="#FAF8F5" fill-opacity="0.20"/><circle cx="85.8" cy="110.5" r="1.7" fill="#FAF8F5" fill-opacity="0.47"/><circle cx="398.2" cy="282.4" r="1.9" fill="#FAF8F5" fill-opacity="0.32"/><circle cx="590.3" cy="108.1" r="1.8" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="280.2" cy="244.1" r="0.8" fill="#FAF8F5" fill-opacity="0.44"/><circle cx="123.7" cy="498.5" r="1.5" fill="#FAF8F5" fill-opacity="0.19"/><circle cx="537.1" cy="493.6" r="1.8" fill="#FAF8F5" fill-opacity="0.23"/><circle cx="659.9" cy="348.3" r="1.3" fill="#FAF8F5" fill-opacity="0.29"/><circle cx="396.0" cy="274.9" r="1.5" fill="#FAF8F5" fill-opacity="0.55"/><circle cx="184.0" cy="148.3" r="1.8" fill="#FAF8F5" fill-opacity="0.51"/>
+    <path d="M 0 1266 L 0 867.5 Q 0.0 867.5 35.5 898.3 Q 70.9 929.1 106.4 936.4 Q 141.8 943.8 177.2 903.8 Q 212.7 863.8 248.2 879.2 Q 283.6 894.5 319.1 867.6 Q 354.5 840.7 390.0 844.6 Q 425.4 848.5 460.9 884.8 Q 496.3 921.1 531.8 927.0 Q 567.2 932.9 602.7 887.8 Q 638.1 842.6 673.5 879.3 L 709 916.0 L 709 1266 Z" fill="#0C0E18" fill-opacity="0.65"/>
+    <path d="M 0 1266 L 0 999.8 Q 0.0 999.8 29.5 998.1 Q 59.1 996.5 88.6 993.7 Q 118.2 990.8 147.7 998.4 Q 177.2 1006.1 206.8 998.4 Q 236.3 990.8 265.9 1008.9 Q 295.4 1027.0 325.0 1038.2 Q 354.5 1049.3 384.0 1039.3 Q 413.6 1029.3 443.1 1020.1 Q 472.7 1010.8 502.2 1001.9 Q 531.8 992.9 561.3 1003.5 Q 590.8 1014.1 620.4 1018.6 Q 649.9 1023.1 679.5 1015.0 L 709 1006.9 L 709 1266 Z" fill="#0C0E18" fill-opacity="0.88"/>
+    <rect x="34" y="34" width="641" height="1198" rx="20" fill="none" stroke="#C5A059" stroke-opacity="0.42" stroke-width="1.5"/>
+    <rect x="46" y="46" width="617" height="1174" rx="14" fill="none" stroke="#C5A059" stroke-opacity="0.18" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="88" fill="none" stroke="#C5A059" stroke-opacity="0.36" stroke-width="1.2"/>
+    <circle cx="354.5" cy="410" r="64" fill="none" stroke="#C5A059" stroke-opacity="0.20" stroke-width="1"/>
+    <circle cx="354.5" cy="410" r="24" fill="#C5A059" fill-opacity="0.22"/>
+    <circle cx="364.5" cy="406" r="22" fill="#1A1F33" fill-opacity="0.85"/>
+    <text x="354.5" y="130" text-anchor="middle" fill="#C5A059" font-family="Georgia, 'Playfair Display', serif" font-size="16" letter-spacing="5">GUIDED SESSION</text>
+    <line x1="294.5" y1="150" x2="414.5" y2="150" stroke="#C5A059" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="354.5" y="610" text-anchor="middle" fill="#FAF8F5" font-family="Georgia, 'Playfair Display', serif" font-size="38" font-weight="400"><tspan x="354.5" dy="0">Sleep Talk Down</tspan></text>
+    <text x="354.5" y="688" text-anchor="middle" fill="#C5A059" fill-opacity="0.85" font-family="Georgia, Garamond, serif" font-size="18" letter-spacing="1.5">14 min · Gentle Descent</text>
+    <text x="354.5" y="1190" text-anchor="middle" fill="#FAF8F5" fill-opacity="0.45" font-family="Georgia, serif" font-size="13" letter-spacing="6">ANEIRA SLEEP SUITE</text>
+    </svg>

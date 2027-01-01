@@ -29,3 +29,10 @@ assert.equal(playback.state,"asset_unavailable");
 assert.equal(mediaConstructed,0);assert.equal(mixer.ctx,null);
 playback.dispose();
 console.log("Intentional null owner-slot playback check passed; no media or AudioContext created.");
+
+// V2 supports byte-identical locally served files; traversal and HTTP remain rejected.
+assert.equal(reg.updateSlotUrl("STEM-01-AUDIO","/static/sleep-suite/assets/stems/stem-01.wav"),true);
+assert.equal(reg.updateSlotUrl("STEM-01-AUDIO","assets/stems/stem-01.wav"),true);
+assert.equal(reg.getStemById("STEM-01").slot.r2_url,"/static/sleep-suite/assets/stems/stem-01.wav");
+for(const invalid of ["/static/../private","assets/../x","/static/%2e%2e/private","/static/%252e%252e/private","http://example.com/x"]) assert.throws(()=>reg.updateSlotUrl("STEM-01-AUDIO",invalid));
+console.log("V2 local static path and traversal/HTTP rejection checks passed.");
