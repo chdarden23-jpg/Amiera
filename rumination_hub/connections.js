@@ -1,5 +1,17 @@
 // Existing same-origin member session; no credentials in browser code.
 const csrf=()=>{const value=document.cookie.split('; ').find(part=>part.startsWith('aneira_csrf='));return value?decodeURIComponent(value.slice('aneira_csrf='.length)):''};
+// Owner configuration: assign approved playable audio URLs independently.
+// null is intentional; do not substitute another recording.
+export const audioAssets={
+ hypnosis:{
+  'Quiet the Overthinking':null,
+  'Break the Thought Loop':null,
+  'Release the Trauma Bond':null,
+  'Emotional Reset':null,
+  'Reclaim Your Control':null
+ },
+ shuffleMusic:null
+};
 export const connections={
  homeURL:'/member-home',
  realityCheck:async({thought,signal})=>{
@@ -8,7 +20,7 @@ export const connections={
   const body=await response.json();if(typeof body.response!=='string'||!body.response.trim())throw new Error('Reality Check returned no response.');
   return body.response;
  },
- // No approved production URLs have yet been identified. Do not invent or substitute assets.
- hypnosisSource:null,
- shuffleMusicSource:null
+ // Only the explicitly configured slot is returned. No fallback, gain changes, or audio generation.
+ hypnosisSource:async(sessionName,{signal})=>{signal?.throwIfAborted();return audioAssets.hypnosis[sessionName]??null},
+ shuffleMusicSource:async({signal})=>{signal?.throwIfAborted();return audioAssets.shuffleMusic}
 };

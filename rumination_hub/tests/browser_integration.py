@@ -38,7 +38,7 @@ with sync_playwright() as p:
  page.goto(BASE+PAGES['hypnosis'])
  for n in range(5):
   page.locator(f'#session{n}').click();assert page.locator(f'#session{n}').get_attribute('aria-pressed')=='true'
-  assert 'pending' in page.locator('#status').inner_text()
+  assert 'not configured' in page.locator('#status').inner_text()
  for id in ['play','pause','restart','stop']:page.locator('#'+id).click()
  page.get_by_role('link',name='Rumination Hub').click();assert urlparse(page.url).path=='/rumination-hub/index.html'
  page.get_by_role('link',name='Open Shuffle').click();page.wait_for_selector('#vault[open]')
@@ -56,7 +56,7 @@ with sync_playwright() as p:
   page.locator('#play').click();page.wait_for_timeout(100);page.locator('#restart').click();page.wait_for_timeout(100);assert page.locator('#progress').evaluate('(e)=>e.value')<1.0
   page.locator('#stop').click();assert page.locator('#remaining').inner_text()==target
  page.get_by_role('link',name='Rumination Hub').click();assert urlparse(page.url).path=='/rumination-hub/index.html'
- print('PASS browser navigation, complete uncensored input transmission, 401 error recovery, 5 hypnosis selections (DISCONNECTED), shuffle instruction/countdown, word, pause/skip/resume/restart/stop, all durations (MUSIC DISCONNECTED)')
+ print('PASS browser navigation, complete uncensored input transmission, 401 error recovery, 5 hypnosis selections (OWNER SLOTS EMPTY), shuffle instruction/countdown, word, pause/skip/resume/restart/stop, all durations (MUSIC SLOT EMPTY)')
  rows=[]
  for width,height in [(390,844),(709,1266),(768,1024),(1366,768),(1920,1080)]:
   page.set_viewport_size({'width':width,'height':height})
