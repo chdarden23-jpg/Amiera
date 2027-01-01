@@ -27,7 +27,10 @@ def _transport(model, key, payload):
 
 def _call(instruction, context, *, research=False):
     key = os.getenv("GEMINI_API_KEY")
-    model = os.getenv("ANEIRA_ACHIEVEMENT_GEMINI_MODEL") or os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite"
+    # Explicitly owner-approved search-only model. Keep the planning model and credential unchanged.
+    # Google's legacy eligibility is determined by the actual API; never fall back to paid grounding.
+    model = ("gemini-2.5-flash-lite" if research else
+             os.getenv("ANEIRA_ACHIEVEMENT_GEMINI_MODEL") or os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite")
     if not key:
         raise ProviderError("Gemini is not configured.")
     payload = {"systemInstruction": {"parts": [{"text": instruction}]},

@@ -223,12 +223,21 @@ def test_live_provider_transport_contract_without_external_credentials():
             assert observed[0][0]=="gemini-3.5-flash-lite" and observed[1][0]=="gemini-3.1-flash-lite"
             result=await greenlet_spawn(gemini.grounded_research,"protocol test","fictional goal","general")
             assert result["sources"][0]["url"]=="https://example.test/source"
+            assert observed[-1][0]=="gemini-2.5-flash-lite"
             assert observed[-1][1]["tools"]==[{"googleSearch":{}}]
         def quota_error(*args):
             raise HTTPError(None,429,"test-only response",{},None)
         with patch.dict(os.environ,{"GEMINI_API_KEY":"TEST_ONLY_NON_SECRET"}), patch.object(gemini,"_transport",quota_error):
             with pytest.raises(ResearchProviderNotConfiguredError, match="HTTP 429"):
                 await greenlet_spawn(gemini.grounded_research,"test","test","test")
+        attempted=[]
+        def legacy_not_available(model,key,payload):
+            attempted.append(model)
+            raise HTTPError(None,404,"test-only eligibility response",{},None)
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"TEST_ONLY_NON_SECRET"}), patch.object(gemini,"_transport",legacy_not_available):
+            with pytest.raises(ResearchProviderNotConfiguredError, match="HTTP 404"):
+                await greenlet_spawn(gemini.grounded_research,"test","test","test")
+            assert attempted==["gemini-2.5-flash-lite"]
         with patch.dict(os.environ,{"GEMINI_API_KEY":""}):
             with pytest.raises(ResearchProviderNotConfiguredError):
                 await greenlet_spawn(gemini.grounded_research,"test","test","test")
