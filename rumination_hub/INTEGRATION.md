@@ -1,7 +1,7 @@
 # Rumination Hub isolated integration
 
 Owner-approved ZIP: ANEIRA_Rumination_Hub_Complete.zip, 909163 bytes, SHA-256 b1a5d70998916ffa83ad246ac141da1aceb7a5016fbe84873417fd4a92ff5254.
-All 23 listed archive checksums verified. The ZIP contains 24 files, including the checksum manifest. Original artwork is checked against artwork-sha256.txt. Original engine and CSS are unchanged. Hypnosis uses the original 925×1536 canvas; others 1024×1536.
+All 23 listed archive checksums verified. The ZIP contains 24 files, including the checksum manifest. Original artwork is checked against artwork-sha256.txt. Original engine and quilt pattern are unchanged; module-local CSS and presentation code add the 709×1266 master layout as documented below. Hypnosis uses the original 925×1536 canvas; others 1024×1536.
 
 ## Connections
 - Existing /rumination-hub and member session/entitlement path; exact nested routes for three experiences and existing Home navigation.
@@ -15,3 +15,12 @@ Run `npm test` here. From repository root run `python -m pytest tests/test_rumin
 `PYTHONPATH=. CHROMIUM_EXECUTABLE=/path/to/chromium python rumination_hub/tests/browser_integration.py`.
 Media-state contract: `PYTHONPATH=. CHROMIUM_EXECUTABLE=/path/to/chromium python rumination_hub/tests/browser_media_state.py`.
 The browser regression loads actual candidate files in Chromium via same-origin local routing and exercises the actual isolated API's missing-session response. It does not claim successful live Gemini or audio playback. A separate browser media-state harness verifies independent slots and play/pause/seek/restart/stop, stale selection cleanup and Shuffle synchronization using test-only HTMLMediaElement method instrumentation; it never requests or produces any audio bytes. The backend contract test uses explicitly local test fixtures, not production responses. Screenshots are isolated Chromium renderings, not physical iOS Safari.
+
+
+## Mandatory master-presentation correction
+All four interfaces use the same native 709×1266 master canvas, scaled uniformly to the available viewport. At exactly 709×1266 with no platform inset, stage geometry is exactly 0,0,709,1266. The source artwork cannot fill this ratio with a single proportional image, so presentation.js paints every original section at the same uniform scale, adding only non-destructive spacer material at selected existing non-content separators. No WebP source file is edited. All original content sections remain present at original proportions, and every original hotspot's coordinates are remapped by the same separator offsets (none crosses a separator except the intentionally enlarged conversation chamber). The original CSS quilt covers only exterior space beyond the master ratio or safe areas. The additional separator material is a presentation-layer adaptation for owner visual review, not a replacement image.
+
+Emotion vs. Logic now uses the full original gold-bordered chamber: a full multiline composer initially, internally scrolling conversation transcript and persistent composer after submission. Member/assistant text is rendered as textContent, exact full turns are kept only in browser memory during the page session, and the authenticated endpoint passes entire history with the current thought to the existing provider. No server-side conversation persistence or vocabulary restrictions were added. The existing Reality Check button remains and is repositioned as a native visible submit control when the actual visual viewport shrinks from keyboard focus; entered draft and prior turns remain intact. Hardware Safari keyboard remains unverified; Chromium viewport-resize simulation passed.
+
+Additional regression: `PYTHONPATH=. CHROMIUM_EXECUTABLE=/path/to/chromium python rumination_hub/tests/browser_conversation.py`.
+The test uses a local auth/provider contract fixture explicitly labeled test-only; never a genuine response or a production member. Two long complete exchanges, exact context, internal scroll, keyboard resize and draft preservation passed. Genuine authenticated Gemini still requires an authorized runtime. All original audio slots and existing media lifecycle harness remain intact.

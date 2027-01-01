@@ -18,6 +18,7 @@ def register_asset(path, mime):
 for _path, _mime in (
     ("style.css", "text/css"),
     ("app.js", "application/javascript"),
+    ("presentation.js", "application/javascript"),
     ("connections.js", "application/javascript"),
     ("engine.js", "application/javascript"),
     ("assets/hub.webp", "image/webp"),
@@ -32,6 +33,8 @@ INSTRUCTION = (
     "Challenge assumptions, examine the evidence provided, distinguish established facts from "
     "interpretations and emotions, identify uncertainties, and offer clear reasoning tied to the "
     "member's actual circumstances. Do not invent facts or claim another person's intentions are known. "
+    "Use the provided previous conversation turns as context and reply to the latest member thought. "
+    "Continue naturally, answer follow-up questions, and ask a relevant question when more information would help. "
     "Return your natural, personalized analysis as the response text; do not use a fixed template."
 )
 
@@ -50,8 +53,18 @@ async def reality_check(request: Request):
     thought = payload.get("thought") if isinstance(payload, dict) else None
     if not isinstance(thought, str) or not thought.strip():
         raise HTTPException(422, "Enter a thought to continue.", headers=headers)
+    history = payload.get("history", [])
+    if (not isinstance(history, list) or any(not isinstance(turn, dict)
+            or turn.get("role") not in ("member", "assistant")
+            or not isinstance(turn.get("text"), str) for turn in history)):
+        raise HTTPException(422, "Invalid conversation history.", headers=headers)
+    # Browser-held session history is data, never system instructions. No truncation,
+    # persistence, word filtering or private-data logging.
+    context = {"thought": thought, "history": [
+        {"role": turn["role"], "text": turn["text"]} for turn in history
+    ]}
     try:
-        response = await GeminiDailyProvider().generate(INSTRUCTION, {"thought": thought}, "response")
+        response = await GeminiDailyProvider().generate(INSTRUCTION, context, "response")
     except IntelligenceUnavailable:
         raise HTTPException(503, "Reality Check intelligence is temporarily unavailable.", headers=headers) from None
     if not response.strip():

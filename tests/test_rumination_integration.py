@@ -21,7 +21,7 @@ class RuminationIntegrationTests(unittest.TestCase):
             self.assertEqual(res.headers["content-type"], "image/webp")
             self.assertEqual(hashlib.sha256(res.content).hexdigest(), digest)
         for name, mime in (("style.css", "text/css"), ("app.js", "application/javascript"),
-                           ("engine.js", "application/javascript"), ("connections.js", "application/javascript")):
+                           ("engine.js", "application/javascript"), ("connections.js", "application/javascript"), ("presentation.js", "application/javascript")):
             res = client.get("/rumination-hub/" + name)
             self.assertEqual(res.status_code, 200)
             self.assertIn(mime, res.headers["content-type"])
@@ -47,7 +47,16 @@ class RuminationIntegrationTests(unittest.TestCase):
                                    headers={"X-ANEIRA-CSRF":"test-csrf"})
             self.assertEqual(accepted.status_code, 200)
             self.assertEqual(accepted.json(), {"response":"Test-only contract response"})
-            self.assertEqual(generate.await_args.args[1], {"thought": thought})
+            self.assertEqual(generate.await_args.args[1], {"thought": thought, "history": []})
+            prior = [{"role":"member","text":thought},{"role":"assistant","text":"First response, test only."}]
+            second = " follow-up\n" + "context " * 600
+            response = "Comprehensive response. " * 800
+            generate.return_value = response
+            follow_up = client.post("/api/rumination/reality-check",
+                json={"thought":second,"history":prior},headers={"X-ANEIRA-CSRF":"test-csrf"})
+            self.assertEqual(follow_up.status_code,200)
+            self.assertEqual(follow_up.json()["response"],response)
+            self.assertEqual(generate.await_args.args[1], {"thought":second,"history":prior})
             self.assertTrue(auth.await_args.kwargs["entitlement"])
     def test_all_pages_existing_member_route_and_no_theme_injection(self):
         client = TestClient(app)

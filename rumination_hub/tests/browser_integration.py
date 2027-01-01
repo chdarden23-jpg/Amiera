@@ -34,7 +34,7 @@ with sync_playwright() as p:
   page.get_by_role('link',name=label).click();assert urlparse(page.url).path==PAGES[kind]
   page.get_by_role('link',name='Home').click();assert urlparse(page.url).path=='/member-home';page.goto(BASE+PAGES['hub'])
  page.get_by_role('link',name='Open Comparison').click();thought='  Here is my thought.\nImportant background — exact text.  ';page.locator('#thought').fill(thought);assert page.locator('#thought').input_value()==thought
- page.locator('#submit').click();page.wait_for_function("document.querySelector('#status').textContent.includes('Sign in to continue.')");assert posts==[{'thought':thought}];assert not page.locator('#submit').is_disabled()
+ page.locator('#submit').click();page.wait_for_function("document.querySelector('#status').textContent.includes('Sign in to continue.')");assert posts==[{'thought':thought,'history':[]}];assert not page.locator('#submit').is_disabled()
  page.goto(BASE+PAGES['hypnosis'])
  for n in range(5):
   page.locator(f'#session{n}').click();assert page.locator(f'#session{n}').get_attribute('aria-pressed')=='true'
@@ -69,6 +69,8 @@ with sync_playwright() as p:
    assert d['quilt'] and all(x>=-1 and y>=-1 and r<=width+1 and bot<=height+1 for _,x,y,r,bot in d['controls'])
    assert list(map(int,(d['aw'],d['ah'])))==d['natural']
    if width in (390,709):assert abs(d['w']-width)<1
+   assert abs(d['h']-d['w']*1266/709)<1
+   if width==709:assert abs(d['h']-1266)<1
    rows.append({'page':name,'viewport':[width,height],**{k:v for k,v in d.items() if k!='controls'},'controls':len(d['controls'])})
    page.screenshot(path=str(OUT/f'{name}-{width}x{height}.png'))
  assert not errs,errs

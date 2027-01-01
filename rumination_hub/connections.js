@@ -14,8 +14,8 @@ export const audioAssets={
 };
 export const connections={
  homeURL:'/member-home',
- realityCheck:async({thought,signal})=>{
-  const response=await fetch('/api/rumination/reality-check',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-ANEIRA-CSRF':csrf()},body:JSON.stringify({thought}),signal});
+ realityCheck:async({thought,history,signal})=>{
+  const response=await fetch('/api/rumination/reality-check',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-ANEIRA-CSRF':csrf()},body:JSON.stringify({thought,history}),signal});
   if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(typeof body.detail==='string'?body.detail:'Reality Check temporarily unavailable.')}
   const body=await response.json();if(typeof body.response!=='string'||!body.response.trim())throw new Error('Reality Check returned no response.');
   return body.response;
