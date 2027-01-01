@@ -12,6 +12,27 @@ const MODULES = [
   ["personalized_sleep_library","Personalized Sleep Library"]
 ];
 const MODES=["standard","dim","ember","amber","oled"];
+const HOME_GROUPS = [
+  ["Sound & Stories","feature", [
+    ["story_time_sleep_stories","Nighttime storytelling"],
+    ["sleep_and_soundscapes","6 collections · 66 environments"]]],
+  ["Guided Sleep","guided", [
+    ["sleep_talk_down","Spoken sleep sessions"],
+    ["guided_sleep_meditation","Guided meditation"],
+    ["guided_sleep_hypnosis","Guided hypnosis"],
+    ["sleep_affirmations","Spoken affirmations"]]],
+  ["Nighttime Experiences","night", [
+    ["ocean_and_night_sky","Atmospheric scenes"],
+    ["reset_3am","Nighttime awakening reset"]]],
+  ["Your Personal Library","personal", [
+    ["personal_sound_mixer","Four independent channels"],
+    ["personalized_sleep_library","Favorites & saved mixes"]]]
+];
+const DESCRIPTIONS = Object.fromEntries(HOME_GROUPS.flatMap(([, , items])=>items));
+const LOTUS="https://media.aneiraapp.com/Site-template/DC0392C1-3500-4B55-B3AD-1305590230C0.png";
+const PLAQUE="https://media.aneiraapp.com/Site-template/E1F96821-5425-4CBC-8A02-5E30FD1C1F32.png";
+const RIBBON="https://media.aneiraapp.com/Site-template/D7499DBD-E69A-4070-B741-574FC915B30F.png";
+
 const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const idOf=r=>r.story_id||r.session_id||r.environment_id||r.scene_id||r.stem_id;
 const labelOf=r=>r.title||r.canonical_name||r.name||idOf(r);
@@ -143,13 +164,31 @@ export class SleepSuiteApp {
     const title=document.getElementById("ss-module-title"),body=document.getElementById("ss-body");
     title.textContent=MODULES.find(([id])=>id===this.activeModule)?.[1]||"Sleep Suite";
     if(this.activeModule==="sleep_suite_library"){
-      body.innerHTML=`<div class="ss-library-title"><img class="ss-emblem" src="https://media.aneiraapp.com/Site-template/DC0392C1-3500-4B55-B3AD-1305590230C0.png" alt=""><h2>Sleep Suite</h2></div>
-       <div class="ss-grid ss-home-grid">${MODULES.slice(1).map(([id,label])=>button(`data-nav="${esc(id)}"`,label)).join("")}</div>${this.displayMarkup()}`;
+      body.innerHTML=`<div class="ss-library-title">
+        <img class="ss-emblem" src="${LOTUS}" alt="">
+        <div class="ss-title-plaque"><img class="ss-plaque-art" src="${PLAQUE}" alt="">
+          <div class="ss-plaque-copy"><h2>Sleep Suite</h2><p>Your nighttime sanctuary</p></div></div>
+      </div><div class="ss-home-groups">${HOME_GROUPS.map(([heading,style,items])=>`
+        <section class="ss-home-group ss-home-${style}" aria-label="${esc(heading)}">
+          <h2 class="ss-group-heading"><span>${esc(heading)}</span></h2>
+          <div class="ss-grid ss-home-grid">${items.map(([id,detail])=>`
+            <button type="button" class="ss-btn ss-home-tile" data-nav="${esc(id)}">
+              <span class="ss-tile-name">${esc(MODULES.find(([key])=>key===id)[1])}</span>
+              <span class="ss-tile-detail">${esc(detail)}</span>
+            </button>`).join("")}</div>
+        </section>`).join("")}</div>${this.displayMarkup()}`;
     } else if(this.activeModule==="personal_sound_mixer")body.innerHTML=this.mixerMarkup();
     else if(this.activeModule==="personalized_sleep_library")body.innerHTML=this.personalizedMarkup();
     else{
       const collections=this.activeModule==="sleep_and_soundscapes"?`<label>Collection <select class="ss-select" id="ss-collection">${option("","All collections",!this.collection)}${(this.registry.manifest.collections||[]).map(c=>option(c.collection_id,c.name||c.collection_id,c.collection_id===this.collection)).join("")}</select></label>`:"";
       body.innerHTML=collections+(this.activeModule==="ocean_and_night_sky"?this.displayMarkup():"")+(this.selection?this.selectedMarkup():"")+this.listMarkup(this.records());
+    }
+    if(this.activeModule!=="sleep_suite_library"){
+      const intro=document.createElement("div");
+      intro.className="ss-module-intro";
+      const ornament=document.createElement("img");ornament.src=RIBBON;ornament.alt="";
+      const description=document.createElement("p");description.textContent=DESCRIPTIONS[this.activeModule]||"Sleep Suite";
+      intro.append(ornament,description);body.prepend(intro);
     }
     this.renderArtwork();
     this.bind(body);

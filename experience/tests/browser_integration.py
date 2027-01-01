@@ -12,6 +12,7 @@ assert urlsplit(url).hostname in {"127.0.0.1","localhost"}, "Only isolated local
 screens=Path(os.environ.get("SLEEP_SUITE_TEST_SCREENSHOTS","sleep-suite-screenshots"))
 screens.mkdir(parents=True,exist_ok=True)
 lotus=os.environ.get("SLEEP_SUITE_TEST_LOTUS")
+artwork_dir=os.environ.get("SLEEP_SUITE_TEST_ARTWORK_DIR")
 expected=[(390,844),(709,1266),(768,1024),(1366,768),(1920,1080)]
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE"),args=["--no-sandbox"])
@@ -22,6 +23,13 @@ with sync_playwright() as p:
         if lotus:
             page.route("https://media.aneiraapp.com/Site-template/DC0392C1-3500-4B55-B3AD-1305590230C0.png",
                        lambda r:r.fulfill(status=200,content_type="image/png",body=Path(lotus).read_bytes()))
+        if artwork_dir:
+            def approved_art(name):
+                def handle(r):
+                    r.fulfill(status=200,content_type="image/png",body=(Path(artwork_dir)/(name+".png")).read_bytes())
+                return handle
+            for name in ("E1F96821-5425-4CBC-8A02-5E30FD1C1F32","D7499DBD-E69A-4070-B741-574FC915B30F"):
+                page.route("https://media.aneiraapp.com/Site-template/"+name+".png",approved_art(name))
         page.add_init_script("""window.__audioCreated=0;window.__contextsCreated=0;
         const A=window.Audio;window.Audio=function(...args){window.__audioCreated++;return new A(...args)};
         const C=window.AudioContext;if(C)window.AudioContext=new Proxy(C,{construct(t,args){window.__contextsCreated++;return Reflect.construct(t,args)}});
@@ -40,14 +48,30 @@ with sync_playwright() as p:
         assert data["scroll"]==[width,height] and all(abs(x)<1 for x in data["outerCenter"]),data
         assert data["internalOverflow"] or abs(data["insideCenter"])<5,data
         assert data["artworkFit"]=="contain" and data["background"]=="none",data
+        assert not data["internalOverflow"],data
+        for el in page.locator("[data-nav]").all():
+            box=el.bounding_box(); assert box and box["x"]>=0 and box["y"]>=0 and box["x"]+box["width"]<=width+.5 and box["y"]+box["height"]<=height+.5,box
+        page.locator(".ss-plaque-art").evaluate("(el)=>el.decode()")
         page.screenshot(path=str(screens/f"sleep-suite-{width}x{height}.png"))
         print(f"{width}x{height}: centered, idle, zero autoplay/overflow: {json.dumps(data)}")
+        if width==390:
+            page.evaluate("""()=>{document.documentElement.style.setProperty("--ss-safe-top","47px");document.documentElement.style.setProperty("--ss-safe-bottom","34px")}""")
+            safe=page.evaluate("""()=>{const b=document.querySelector(".ss-scroll-chamber"),r=b.getBoundingClientRect(),h=document.querySelector(".ss-header").getBoundingClientRect(),f=document.querySelector(".ss-footer").getBoundingClientRect();return {client:b.clientHeight,scroll:b.scrollHeight,headerTop:h.top,footerBottom:f.bottom,tiles:[...document.querySelectorAll("[data-nav]")].map(e=>{const v=e.getBoundingClientRect();return [v.top,v.bottom]})}}""")
+            assert safe["headerTop"]>=47 and safe["footerBottom"]<=810 and safe["scroll"]==safe["client"],safe
+            assert all(47<=a<=b<=810 for a,b in safe["tiles"]),safe
+            page.screenshot(path=str(screens/"sleep-suite-safe-area-390x844.png"))
+            page.evaluate("""()=>{document.documentElement.style.removeProperty("--ss-safe-top");document.documentElement.style.removeProperty("--ss-safe-bottom")}""")
+            print("Simulated 47px top/34px bottom safe areas: all home controls visible.")
+
         page.locator('[data-nav="sleep_and_soundscapes"]').click()
+        if width==390: page.screenshot(path=str(screens/"sleep-suite-soundscapes-390x844.png"))
         sc=page.locator(".ss-scroll-chamber").evaluate("(e)=>{e.scrollTop=e.scrollHeight;return [e.scrollTop,e.clientHeight,e.scrollHeight]}")
         assert sc[0]>0 and sc[2]>sc[1],sc
         page.locator("#ss-home-btn").click()
         page.locator('[data-nav="story_time_sleep_stories"]').click()
-        page.locator('[data-content="STORY-01"]').click();page.locator("#ss-play").click()
+        page.locator('[data-content="STORY-01"]').click()
+        if width==390: page.screenshot(path=str(screens/"sleep-suite-story-390x844.png"))
+        page.locator("#ss-play").click()
         page.wait_for_function("window.__ANEIRA_SLEEP_SUITE__.playback.state==='asset_unavailable'")
         assert page.evaluate("window.__audioCreated===0 && window.__contextsCreated===0")
         page.locator("#ss-home-btn").click()
@@ -59,7 +83,9 @@ with sync_playwright() as p:
                 ("guided_sleep_hypnosis","GUIDED-05"),("sleep_affirmations","AFF-01"),
                 ("ocean_and_night_sky","ONS-01"),("reset_3am","RESET3AM-01")):
                 page.locator(f'[data-nav="{module}"]').click()
-                page.locator(f'[data-content="{slot}"]').click();page.locator("#ss-play").click()
+                page.locator(f'[data-content="{slot}"]').click()
+                page.screenshot(path=str(screens/f"sleep-suite-{module}-390x844.png"))
+                page.locator("#ss-play").click()
                 page.wait_for_function("window.__ANEIRA_SLEEP_SUITE__.playback.state==='asset_unavailable'")
                 page.locator("#ss-home-btn").click()
             for theme in ("royal-onyx","royal-amethyst","botanical-reserve","imperial-emerald","royal-jade","sanctuary-sage","malachite","hot-baby-pink"):
@@ -77,6 +103,7 @@ with sync_playwright() as p:
                 page.reload();page.wait_for_function("window.__ANEIRA_SLEEP_SUITE__?.initialized")
                 assert page.locator("#ss-stage").get_attribute("data-display-mode")==mode
             page.locator('[data-nav="personal_sound_mixer"]').click()
+            page.screenshot(path=str(screens/"sleep-suite-mixer-390x844.png"))
             before=page.evaluate("window.__ANEIRA_SLEEP_SUITE__.mixer.channels[1].revision")
             page.locator('[data-ch-vol="0"]').fill("0.85")
             page.locator('[data-ch-mute="0"]').check()

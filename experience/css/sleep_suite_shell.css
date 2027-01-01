@@ -98,3 +98,107 @@ html, body {
   .ss-home-grid {grid-template-columns:repeat(auto-fill,minmax(200px,1fr));}
   .ss-home-grid .ss-btn {min-height:76px;}
 }
+
+/* Sleep Suite's own nighttime sanctuary composition. Native UI, existing
+   ANEIRA ornamental assets and approved theme materials; never quilted. */
+.ss-stage {
+  background: radial-gradient(ellipse at 50% 24%, var(--theme-surface) 0%,var(--theme-deep) 55%,var(--ss-bg) 100%);
+}
+.ss-shell {
+  background: radial-gradient(ellipse at center 18%, var(--theme-surface) 0%,var(--theme-deep) 48%,var(--ss-bg) 100%);
+  border: 0; padding: clamp(8px,1.35vw,14px);
+  gap: clamp(5px,.8vh,9px);
+}
+.ss-header {
+  position: relative; min-height: 50px; padding: 5px 8px;
+  border: 3px solid transparent; border-radius: 999px;
+  background: var(--luxury-dark) padding-box,var(--luxury-rim) border-box;
+  box-shadow: var(--luxury-dark-shadow);
+  gap:4px;
+}
+.ss-header .ss-btn {
+  min-height: 38px; padding: 5px 9px; font-size:clamp(.75rem,2.3vw,.9rem);
+  border-radius:999px; flex-shrink:0;
+}
+.ss-header h1 {font-size:clamp(.91rem,2.8vw,1.25rem);line-height:1.1; margin:0; min-width:0;}
+.ss-footer {
+  border: 0; border-top: 1px solid var(--ss-border);
+  padding:5px 6px; min-height:26px; justify-content:center; text-align:center;
+}
+.ss-footer .ss-muted {font-size:.75rem;}
+.ss-scroll-chamber {padding: 4px 5px; scrollbar-width:thin; scrollbar-color:var(--ss-accent) transparent;}
+.ss-scroll-chamber:has(.ss-home-grid) {justify-content:safe center; gap:clamp(3px,.5vh,7px);}
+.ss-library-title {margin:0;position:relative; gap:0;}
+.ss-library-title .ss-emblem {width:clamp(84px,26vw,160px); height:auto; margin-bottom:-12px; position:relative;z-index:1;}
+.ss-title-plaque {position:relative; width:min(100%,530px); aspect-ratio:3/1; display:grid;place-items:center;}
+.ss-plaque-art {width:100%;height:100%;object-fit:contain;position:absolute;inset:0;}
+.ss-plaque-copy {position:relative; width:78%; color:var(--luxury-ink); text-align:center; padding-top:1px;}
+.ss-library-title .ss-plaque-copy h2 {font-family:var(--font-body);font-weight:600;font-size:clamp(1.5rem,5.4vw,2.45rem);line-height:1.04;margin:0;}
+.ss-plaque-copy p {font-size:clamp(.66rem,2.6vw,1.04rem);font-weight:500;margin:3px 0 0;line-height:1.2;}
+.ss-home-groups {display:grid; gap:clamp(4px,.65vh,9px); width:100%;}
+.ss-home-group {min-width:0;display:grid;gap:4px;}
+.ss-group-heading {font-size:clamp(.68rem,2.1vw,.94rem);letter-spacing:.085em;font-weight:600; text-transform:uppercase;margin:0;text-align:center;color:var(--ss-fg);display:flex;align-items:center;gap:8px;}
+.ss-group-heading::before,.ss-group-heading::after {content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--ss-accent));}
+.ss-group-heading::after {transform:scaleX(-1);}
+.ss-home-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,.8vw,12px);}
+.ss-home-grid .ss-home-tile {
+  display:flex; flex-direction:column; align-items:center;justify-content:center;gap:4px;
+  padding: 7px 6px; border:3px solid transparent; border-radius:18px;
+  min-height:clamp(64px,calc((100dvh - var(--ss-safe-top) - var(--ss-safe-bottom)) * .0815),103px); line-height:1.12; text-align:center;
+  box-shadow:var(--luxury-dark-shadow),0 2px 7px rgb(0 0 0/.35);
+}
+.ss-tile-name {font-family:var(--font-body);font-weight:600;font-size:clamp(.87rem,2.9vw,1.26rem);display:block;text-wrap:balance;max-width:100%;}
+.ss-tile-detail {font-size:clamp(.65rem,1.88vw,.87rem);font-weight:500;line-height:1.15;display:block;color:var(--ss-muted);text-wrap:balance;}
+.ss-home-feature .ss-home-tile,.ss-home-personal .ss-home-tile {
+  background:var(--luxury-ivory) padding-box,var(--luxury-rim) border-box;
+  color:var(--luxury-ink);box-shadow:var(--luxury-shadow),0 2px 7px rgb(0 0 0/.35);
+  border-radius:22px;
+}
+.ss-home-feature .ss-tile-detail,.ss-home-personal .ss-tile-detail {color:var(--theme-muted-on-light);}
+.ss-home-feature .ss-home-tile {min-height:clamp(72px,calc((100dvh - var(--ss-safe-top) - var(--ss-safe-bottom)) * .095),118px);}
+.ss-home-guided .ss-home-tile {border-radius:13px;}
+.ss-home-night .ss-home-tile {
+  border-radius:999px;
+  background:radial-gradient(ellipse at 50% 5%,var(--theme-highlight),var(--theme-label-bed) 58%,var(--theme-deep)) padding-box,var(--luxury-rim) border-box;
+}
+.ss-home-grid .ss-home-tile:focus-visible,.ss-home-grid .ss-home-tile:hover {border-color:var(--ss-accent);}
+.ss-display-controls {margin-top:4px;gap:3px; flex-wrap:nowrap;}
+.ss-display-controls .ss-btn {min-height:35px;padding:4px 6px;border-radius:999px;font-size:clamp(.62rem,1.9vw,.9rem);}
+.ss-module-intro {display:flex;flex-direction:column;align-items:center;gap:3px;margin:4px 0 9px;}
+.ss-module-intro img {display:block;width:clamp(92px,32%,195px);height:auto;object-fit:contain;}
+.ss-module-intro p {margin:0;font-weight:500;font-size:clamp(.85rem,3vw,1.1rem);text-align:center;color:var(--ss-fg);}
+.ss-card {
+  border:3px solid transparent; border-radius:18px; color:var(--luxury-ink);
+  background:var(--luxury-ivory) padding-box,var(--luxury-rim) border-box; box-shadow:var(--luxury-shadow);
+  gap:8px; padding:clamp(11px,2.7vw,20px);
+}
+.ss-card strong {font-size:clamp(1rem,3vw,1.25rem);font-weight:600;overflow-wrap:anywhere;}
+.ss-card .ss-muted {color:var(--theme-muted-on-light);}
+.ss-card .ss-btn {border-radius:999px; min-height:42px;}
+.ss-card.ss-selected {
+  color:var(--ss-fg);
+  background:var(--luxury-dark) padding-box,var(--luxury-rim) border-box;
+  box-shadow:var(--luxury-dark-shadow);
+}
+.ss-card.ss-selected h2 {font-size:clamp(1.1rem,3.5vw,1.6rem);font-weight:600;}
+.ss-card label {font-weight:500;}
+.ss-input,.ss-select {border:1px solid var(--ss-border);border-radius:10px;}
+.ss-stage[data-display-mode="oled"],.ss-stage[data-display-mode="oled"] .ss-shell {background:#000;}
+@media (max-height:760px) and (max-width:708px) {
+  .ss-library-title .ss-emblem {width:74px;margin-bottom:-10px;}
+  .ss-title-plaque {width:min(88%,320px);}
+  .ss-home-grid .ss-home-tile {min-height:58px;padding:6px 5px;}
+}
+@media (min-width:709px) and (max-width:767px) {
+  .ss-library-title .ss-emblem {width:150px;margin-bottom:-20px;}
+  .ss-home-grid .ss-home-tile {min-height:clamp(84px,8.2dvh,112px);}
+  .ss-home-feature .ss-home-tile {min-height:clamp(95px,9.6dvh,130px);}
+  .ss-home-groups {gap:9px;}
+}
+@media (min-width:1366px) {
+  .ss-home-groups {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;}
+  .ss-home-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .ss-title-plaque {width:380px;}
+  .ss-library-title .ss-emblem {width:86px;}
+  .ss-home-grid .ss-home-tile {min-height:62px;}
+}
