@@ -1,33 +1,88 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Achievement Center — ANEIRA</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/design-system.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ANEIRA — Achievement Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" />
+  <link rel="stylesheet" href="/static/css/achievement_center.css" />
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/">ANEIRA</a>
-  <nav class="primary-nav" aria-label="Site navigation">
-    <a href="/">Home</a>
-    <a href="/partners/hub">Affiliate &amp; EAP Partners</a>
-    <a href="/store">Store</a>
-    <a href="/view-tool-demos">Tool Demos</a>
-    <a href="/member-sign-in">Member Sign In</a>
+  <div class="ac-viewport">
+    <div class="ac-frame">
+      <div class="ac-frame-inner">
+        <!-- Top 10%: Compact branding and Home navigation -->
+        <header class="ac-band-top">
+          <h1 class="ac-brand">ANEIRA</h1>
+          <a class="ac-nav-link" href="/daily-routines">Daily Check-Off</a>
+        </header>
 
-    <a href="/all-tools">Tools</a>
-    <a href="/organizations">Resources</a>
-    <a href="/my-account">My Account</a>
-  </nav>
-</header>
-<main class="content-section">
-  <div class="section-heading"><h1>Achievement Center</h1><p>A place for your goals and achievements.</p></div>
-  <section class="dark-section"><h2>Achievement Center</h2><p>Goal tracking and saved achievements are not connected yet.</p><p><a href="/all-tools">Return to All Tools</a> · <a href="/member-home">Member Home</a> · <a href="/">Home</a></p></section>
-</main>
-<footer class="site-footer"><a href="/">Home</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms of Service</a><a href="/contact">Contact</a></footer>
+        <div class="ac-chamber">
+        <!-- Next 12%: Title & unobtrusive progress -->
+        <div class="ac-band-title">
+          <h2 class="ac-main-title">Achievement Center</h2>
+          <p class="ac-progress-label" id="ac-progress-label">Guided Strategy Engine</p>
+        </div>
+
+        <!-- Central 51%: Dynamic content inside static frame -->
+        <main class="ac-band-center" id="ac-center">
+          <!-- View 1: Entry Selection (only when saved goals or unfinished drafts exist) -->
+          <section id="view-entry" class="hidden">
+            <h3 class="ac-section-heading">Your Saved Goals &amp; Drafts</h3>
+            <div id="entry-drafts-list"></div>
+            <div id="entry-goals-list"></div>
+          </section>
+
+          <!-- View 2: Guided Intake (direct entry when no goals exist) -->
+          <section id="view-intake" class="hidden">
+            <p class="ac-question-text" id="intake-question">What would you like to achieve?</p>
+            <div class="ac-input-rim">
+              <textarea id="intake-answer" class="ac-textarea" placeholder="Write your answer in ordinary language..."></textarea>
+            </div>
+            <div id="intake-error" class="ac-error hidden"></div>
+          </section>
+
+          <!-- View 3: Processing -->
+          <section id="view-processing" class="hidden">
+            <p class="ac-question-text">Executing Intelligence Pipeline...</p>
+            <p>Analyzing intake, running quantitative calculations, validating dependency graphs, and preparing your personalized Goal Overview.</p>
+          </section>
+
+          <!-- View 4: Continuous 14-Section Goal Overview & Collaborative Approval -->
+          <section id="view-overview" class="hidden"></section>
+
+          <!-- View 5: Living 8-Section Approved Goal Workspace -->
+          <section id="view-workspace" class="hidden"></section>
+        </main>
+
+        <!-- Next 17%: Primary Navigation Controls -->
+        <div class="ac-band-controls" id="ac-controls">
+          <div class="ac-btn-row" id="intake-controls">
+            <div class="ac-btn-rim"><button class="ac-btn-secondary" id="btn-back" type="button">Back</button></div>
+            <div class="ac-btn-rim"><button class="ac-btn-primary" id="btn-continue" type="button">Continue</button></div>
+          </div>
+          <div class="ac-btn-row hidden" id="intake-extra-controls">
+            <button class="ac-chip-btn" id="btn-skip" type="button">Skip / Not Applicable</button>
+            <button class="ac-chip-btn" id="btn-dictate" type="button">Dictate</button>
+          </div>
+          <div class="ac-btn-row hidden" id="entry-controls">
+            <div class="ac-btn-rim"><button class="ac-btn-primary" id="btn-new-goal" type="button">Create New Goal</button></div>
+          </div>
+          <div class="ac-btn-row hidden" id="overview-controls">
+            <div class="ac-btn-rim"><button class="ac-btn-primary" id="btn-approve-strategy" type="button">Approve My Strategy</button></div>
+          </div>
+        </div>
+
+        </div>
+        <!-- Final 10%: Quiet state footer -->
+        <footer class="ac-band-footer">
+          <span id="ac-save-state">Ready</span>
+          <span id="ac-version-label">ANEIRA</span>
+        </footer>
+      </div>
+    </div>
+  </div>
+  <script src="/static/js/achievement_center.js"></script>
 </body>
 </html>

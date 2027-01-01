@@ -94,6 +94,23 @@ def design_system_script():
 
 app.add_api_route("/assets/css/master-luxury.css", lambda: FileResponse(ROOT / "assets" / "css" / "master-luxury.css", media_type="text/css"), methods=["GET"], include_in_schema=False, name="master_luxury_stylesheet")
 app.add_api_route("/assets/js/master-theme.js", lambda: FileResponse(ROOT / "assets" / "js" / "master-theme.js", media_type="text/javascript"), methods=["GET"], include_in_schema=False, name="master_theme_script")
+
+@app.get("/static/css/achievement_center.css", include_in_schema=False)
+def achievement_center_stylesheet():
+    return FileResponse(ROOT / "frontend" / "static" / "css" / "achievement_center.css", media_type="text/css")
+
+@app.get("/static/js/achievement_center.js", include_in_schema=False)
+def achievement_center_script():
+    return FileResponse(ROOT / "frontend" / "static" / "js" / "achievement_center.js", media_type="application/javascript")
+
+@app.get("/static/css/daily_checkoff.css", include_in_schema=False)
+def daily_checkoff_stylesheet():
+    return FileResponse(ROOT / "frontend" / "static" / "css" / "daily_checkoff.css", media_type="text/css")
+
+@app.get("/static/js/daily_checkoff.js", include_in_schema=False)
+def daily_checkoff_script():
+    return FileResponse(ROOT / "frontend" / "static" / "js" / "daily_checkoff.js", media_type="application/javascript")
+
 async def _form_values(request: Request):
     content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if content_type == "application/json":

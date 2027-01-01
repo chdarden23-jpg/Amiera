@@ -1,33 +1,87 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Daily Check-Off — ANEIRA</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/design-system.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ANEIRA — Daily Check-Off</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&family=EB+Garamond:ital,wght@0,400;0,700;1,700&display=swap" />
+  <link rel="stylesheet" href="/static/css/daily_checkoff.css" />
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/">ANEIRA</a>
-  <nav class="primary-nav" aria-label="Site navigation">
-    <a href="/">Home</a>
-    <a href="/partners/hub">Affiliate &amp; EAP Partners</a>
-    <a href="/store">Store</a>
-    <a href="/view-tool-demos">Tool Demos</a>
-    <a href="/member-sign-in">Member Sign In</a>
+  <div class="dc-wrap">
+    <!-- 1. Compact ANEIRA branding and Home navigation -->
+    <header class="dc-header">
+      <h1 class="dc-brand">ANEIRA</h1>
+      <a class="dc-nav-link" href="/achievement-center">Achievement Center</a>
+    </header>
 
-    <a href="/all-tools">Tools</a>
-    <a href="/organizations">Resources</a>
-    <a href="/my-account">My Account</a>
-  </nav>
-</header>
-<main class="content-section">
-  <div class="section-heading"><h1>Daily Check-Off</h1><p>Make space to notice your daily progress.</p></div>
-  <section class="dark-section"><h2>Daily Check-Off</h2><p>Daily check-off and saved progress are not connected yet.</p><p><a href="/all-tools">Return to All Tools</a> · <a href="/member-home">Member Home</a> · <a href="/">Home</a></p></section>
-</main>
-<footer class="site-footer"><a href="/">Home</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms of Service</a><a href="/contact">Contact</a></footer>
+    <main class="dc-content">
+      <!-- 2. Daily Routines / Daily Check-Off heading -->
+      <h2 class="dc-title">Daily Routines / Daily Check-Off</h2>
+
+      <!-- 3. Live date strip and calendar selection -->
+      <div class="dc-date-strip" id="dc-date-strip"></div>
+      <div class="dc-date-controls">
+        <input type="date" id="dc-date-picker" class="dc-date-picker" />
+        <button class="dc-btn-secondary" id="dc-today-btn" type="button" >Today</button>
+      </div>
+
+      <!-- 4. Today's Progress indicator -->
+      <div id="dc-progress-heading"><strong>Today's Progress:</strong> 0 / 0 (0%)</div>
+      <div class="dc-progress-bar-outer"><div class="dc-progress-bar-inner" id="dc-progress-fill"></div></div>
+
+      <!-- 5. My Routines and Routine Templates controls -->
+      <div class="dc-btn-row">
+        <button class="dc-btn-primary" id="dc-new-routine-btn" type="button">My Routines (+ New)</button>
+        <button class="dc-btn-secondary" id="dc-templates-btn" type="button">Routine Templates</button>
+      </div>
+
+      <!-- 6. Recurring routine groups -->
+      <h3 class="dc-section-heading">Recurring Routines</h3>
+      <div id="dc-routines-list"></div>
+
+      <!-- 7. Dated Goal Actions section -->
+      <h3 class="dc-section-heading">Dated Goal Actions</h3>
+      <div id="dc-dated-actions-list"></div>
+
+      <!-- 8. Upcoming Milestones -->
+      <h3 class="dc-section-heading">Upcoming Milestones</h3>
+      <div id="dc-milestones-list"></div>
+
+      <!-- 9. Completion History -->
+      <h3 class="dc-section-heading">Completion History</h3>
+      <div id="dc-history-list"></div>
+    </main>
+  </div>
+
+  <!-- Create Routine Dialog -->
+  <dialog id="dc-routine-dialog" class="dc-dialog">
+    <h3 style="margin-top:0;">Create / Edit Routine</h3>
+    <label for="rt-name">Routine Name</label>
+    <input id="rt-name" type="text" placeholder="e.g., Morning Focus" />
+    <label for="rt-rule">Recurrence Rule</label>
+    <select id="rt-rule">
+      <option value="DAILY">Daily</option>
+      <option value="WEEKDAYS">Weekdays (Mon–Fri)</option>
+      <option value="WEEKENDS">Weekends</option>
+      <option value="MON,WED,FRI">Mon, Wed, Fri</option>
+      <option value="MON,THU">Mon, Thu</option>
+    </select>
+    <label for="rt-steps">Steps (one per line)</label>
+    <textarea id="rt-steps" rows="4" placeholder="Review priorities&#10;Complete first action"></textarea>
+    <div class="dc-btn-row">
+      <button class="dc-btn-secondary" id="rt-cancel-btn" type="button">Cancel</button>
+      <button class="dc-btn-primary" id="rt-save-btn" type="button">Save Routine</button>
+    </div>
+  </dialog>
+
+  <dialog id="dc-template-dialog" class="dc-dialog">
+    <h3 style="margin-top:0;">Routine Templates</h3>
+    <p>Import contract ready for ANEIRA's 20 approved optional routine presets. No replacement presets have been fabricated.</p>
+    <button class="dc-btn-primary" id="tpl-close-btn" type="button">Close</button>
+  </dialog>
+
+  <script src="/static/js/daily_checkoff.js"></script>
 </body>
 </html>
