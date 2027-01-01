@@ -1,37 +1,33 @@
 <!doctype html>
-<html lang="en" data-aneira-master="artwork">
+<html lang="en" data-aneira-master="artwork" data-aneira-luxury="page">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
   <title>All Tools — ANEIRA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/design-system.css?v=20261231e">
-  <style>
-    .member-header, .tools-layout { width: min(100% - 1rem, 60rem); margin-inline: auto; }
-    .member-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: calc(.75rem + env(safe-area-inset-top, 0px)) .5rem; }
-    .member-header a { color: var(--color-ink); text-decoration: none; }
-    .member-header .brand { font-size: clamp(.95rem, 3.5vw, 1.5rem); letter-spacing: .04em; white-space: nowrap; }
-    .member-header nav { font-size: clamp(.8rem, 2.5vw, 1rem); }
-    .tools-layout { padding-block: .5rem 1rem; text-align: center; }
-    .tools-layout section { margin-bottom: .5rem; }
-    .tools-layout .tool-banner { display: grid; place-items: center; width: min(100%, 32rem); min-height: clamp(3.5rem, 12vw, 6rem); padding: 1rem 18%; margin: 0 auto .25rem; font-size: clamp(.75rem, 2.4vw, 1.2rem); background: var(--aneira-r2-lotus-banner) center / 100% 100% no-repeat; }
-    .tools-layout .card-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .25rem; }
-    .tools-layout .content-card { display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: clamp(1rem, 3vw, 2rem) 13%; border: 0; border-radius: 0; background: var(--aneira-r2-content-card) center / 100% 100% no-repeat; box-shadow: none; transform: none; }
-    .tools-layout .content-card h3 { font-size: clamp(.75rem,2.1vw,1.2rem); margin: 0 0 .25rem; }
-    .tools-layout .content-card p { font-size: clamp(.68rem,1.6vw,.95rem); line-height: 1.25; }
-    .tools-layout .achievement-card { grid-column: span 2; grid-row: span 2; padding: 12% 13%; }
-    .achievement-card p + p { margin-top: .35rem; }
-  </style>
+  
+  <script src="/assets/js/master-theme.js?v=20270101b"></script>
+  <link rel="stylesheet" href="/assets/css/master-luxury.css?v=20270101b">
 </head>
 <body>
-<header class="member-header">
-  <a class="brand" href="/member-home">ANEIRA™</a>
-  <nav aria-label="Account navigation"><a href="/my-account">My Account</a></nav>
+<div class="master-shell">
+  <div class="master-frame" aria-hidden="true">
+    <svg class="frame-rail frame-left" viewBox="0 320 154 384" preserveAspectRatio="none" focusable="false"><image href="https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png" width="1536" height="1024"/></svg>
+    <svg class="frame-rail frame-right" viewBox="1382 320 154 384" preserveAspectRatio="none" focusable="false"><image href="https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png" width="1536" height="1024"/></svg>
+    <svg class="frame-cap frame-top" viewBox="0 0 1536 320" focusable="false"><image href="https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png" width="1536" height="1024"/></svg>
+    <svg class="frame-cap frame-bottom" viewBox="0 704 1536 320" focusable="false"><image href="https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png" width="1536" height="1024"/></svg>
+  </div>
+<header class="member-header master-header">
+  <a class="brand" href="/member-home">ANEIRA<sup>™</sup></a>
+  <img class="master-header-lotus" src="https://media.aneiraapp.com/Site-template/DC0392C1-3500-4B55-B3AD-1305590230C0.png" alt="" width="1774" height="887">
+  <nav aria-label="Account navigation" class="master-account-nav"><a href="/my-account">My Account</a></nav>
 </header>
-<main class="content-section tools-layout" aria-label="All Tools">
-  <section>
+<main class="content-section tools-layout master-content" aria-label="All Tools">
+  <section class="tools-section">
     <h2 class="tool-banner">RUMINATION HUB</h2>
     <div class="card-grid">
       <a class="content-card" href="/rumination-hub"><h3>Cognitive Shuffle</h3><p>Interrupts repetitive thought loops with strategic audio-visual redirection.</p></a>
@@ -39,7 +35,7 @@
       <a class="content-card" href="/rumination-hub"><h3>Hypnosis Reset</h3><p>Immersive hypnosis to quiet mental noise, reset thought patterns and restore focus.</p></a>
     </div>
   </section>
-  <section>
+  <section class="tools-section">
     <h2 class="tool-banner">SESSIONS HUB</h2>
     <div class="card-grid">
       <a class="content-card" href="/sessions"><h3>Freestyle Journal</h3><p>A two-way, interactive conversation for real-time exploration, processing and deeper clarity.</p></a>
@@ -47,7 +43,7 @@
       <a class="content-card" href="/sessions"><h3>Gratitude Journal</h3><p>Prompted gratitude journaling to shift focus, build a positive mindset and track what you're thankful for.</p></a>
     </div>
   </section>
-  <section>
+  <section class="tools-section">
     <h2 class="tool-banner">ACHIEVEMENT CENTER</h2>
     <div class="card-grid">
       <a class="content-card achievement-card" href="/achievement-center"><h3>Achievement Center</h3>
@@ -61,7 +57,7 @@
       <a class="content-card" href="/routines"><h3>Manage Routines</h3><p>Create, customize and manage your daily routines and habits.</p></a>
     </div>
   </section>
-  <section>
+  <section class="tools-section">
     <h2 class="tool-banner">CLARITY &amp; WELL-BEING TOOLS</h2>
     <div class="card-grid">
       <a class="content-card" href="/breathing-bubble"><h3>Breathing Bubble</h3><p>Guided breathing exercises with customizable pace, duration and calming audio.</p></a>
@@ -73,5 +69,6 @@
     </div>
   </section>
 </main>
+</div>
 </body>
 </html>
