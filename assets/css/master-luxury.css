@@ -2,6 +2,150 @@
    Component surfaces, architecture and sizing originate in the verified
    Member Home design (PR #109/#110). No change to design-system.css.
    Only pages explicitly opting in via data-aneira-luxury load this file. */
+/* Customer color identity tokens. Royal Onyx is the unselected/default state.
+   All supplied colors are literal owner-approved anchors; the private
+   label-bed token is derived from the approved deep and primary values
+   (Pink: deep base blended with supplied dark body text for legibility).
+   Gold/ivory geometry, materials, and component dimensions stay invariant. */
+:root[data-aneira-luxury],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="royal-onyx"] {
+  --theme-deep: #050505;
+  --theme-surface: #171717;
+  --theme-highlight: #323232;
+  --theme-quilt-tint: #080808;
+  --theme-quilt-brightness: .21;
+  --theme-range-track: #181818;
+  --theme-label-bed: #080808;
+  --theme-primary-text: #f9e5ba;
+  --theme-muted-text: #fff1d2;
+  --theme-brand-text: #f5daa0;
+  --theme-heading-text: #f5d797;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+  --theme-dark-render: linear-gradient(125deg, transparent 0 22%, rgb(255 255 255 / 11%) 22.5%, transparent 28% 67%, rgb(255 255 255 / 6%) 67.5%, transparent 73%) padding-box,
+    linear-gradient(180deg, #323232 0%, #171717 18%, #080808 39%, #050505 72%, #161616 90%, #292929 100%);
+}
+:root[data-aneira-luxury][data-aneira-customer-theme="royal-amethyst"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="royal-amethyst"] {
+  --theme-deep: #16071A;
+  --theme-surface: #2D1133;
+  --theme-highlight: #4A1F55;
+  --theme-quilt-tint: #120616;
+  --theme-quilt-brightness: .16;
+  --theme-label-bed: #200C25;
+  --theme-label-shadow: #16071A;
+  --theme-primary-text: #F7F1E8;
+  --theme-muted-text: #D5C5DA;
+  --theme-brand-text: #F7F1E8;
+  --theme-heading-text: #F7F1E8;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+:root[data-aneira-luxury][data-aneira-customer-theme="botanical-reserve"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="botanical-reserve"] {
+  --theme-deep: #081812;
+  --theme-surface: #102D23;
+  --theme-highlight: #1E4A3A;
+  --theme-quilt-tint: #06130E;
+  --theme-quilt-brightness: .18;
+  --theme-label-bed: #0C211A;
+  --theme-label-shadow: #081812;
+  --theme-primary-text: #F5F2EA;
+  --theme-muted-text: #BFD1C9;
+  --theme-brand-text: #F5F2EA;
+  --theme-heading-text: #F5F2EA;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+:root[data-aneira-luxury][data-aneira-customer-theme="imperial-emerald"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="imperial-emerald"] {
+  --theme-deep: #03291E;
+  --theme-surface: #07563C;
+  --theme-highlight: #168B62;
+  --theme-quilt-tint: #021E16;
+  --theme-quilt-brightness: .18;
+  --theme-label-bed: #053D2C;
+  --theme-label-shadow: #03291E;
+  --theme-primary-text: #F7F1E8;
+  --theme-muted-text: #C9E4D8;
+  --theme-brand-text: #F7F1E8;
+  --theme-heading-text: #F7F1E8;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+:root[data-aneira-luxury][data-aneira-customer-theme="royal-jade"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="royal-jade"] {
+  --theme-deep: #103D34;
+  --theme-surface: #226653;
+  --theme-highlight: #559C83;
+  --theme-quilt-tint: #0A3027;
+  --theme-quilt-brightness: .23;
+  --theme-label-bed: #184F42;
+  --theme-label-shadow: #103D34;
+  --theme-primary-text: #F7F1E8;
+  --theme-muted-text: #D4E5DA;
+  --theme-brand-text: #F7F1E8;
+  --theme-heading-text: #F7F1E8;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+:root[data-aneira-luxury][data-aneira-customer-theme="sanctuary-sage"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="sanctuary-sage"] {
+  --theme-deep: #344E40;
+  --theme-surface: #668775;
+  --theme-highlight: #A3BFA9;
+  --theme-quilt-tint: #263D31;
+  --theme-quilt-brightness: .32;
+  --theme-label-bed: #415C4D;
+  --theme-label-shadow: #344E40;
+  --theme-primary-text: #FFFFFF;
+  --theme-muted-text: #E5EFE7;
+  --theme-brand-text: #FFFFFF;
+  --theme-heading-text: #FFFFFF;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+:root[data-aneira-luxury][data-aneira-customer-theme="malachite"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="malachite"] {
+  --theme-deep: #032B29;
+  --theme-surface: #075B50;
+  --theme-highlight: #16998A;
+  --theme-quilt-tint: #021F1E;
+  --theme-quilt-brightness: .19;
+  --theme-label-bed: #05413B;
+  --theme-label-shadow: #032B29;
+  --theme-primary-text: #F7F1E8;
+  --theme-muted-text: #C8E8E0;
+  --theme-brand-text: #F7F1E8;
+  --theme-heading-text: #F7F1E8;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+:root[data-aneira-luxury][data-aneira-customer-theme="hot-baby-pink"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="hot-baby-pink"] {
+  --theme-deep: #E04A88;
+  --theme-surface: #FF6FA8;
+  --theme-highlight: #FF9EC5;
+  --theme-quilt-tint: #D93E7E;
+  --theme-quilt-brightness: .58;
+  --theme-label-bed: #A03461;
+  --theme-label-shadow: #932F59;
+  --theme-primary-text: #FFFFFF;
+  --theme-muted-text: #FFE3EE;
+  --theme-brand-text: #FFFFFF;
+  --theme-heading-text: #FFFFFF;
+  --theme-body-text: #2A0A18;
+  --theme-muted-on-light: #5E1D39;
+}
+:root[data-aneira-luxury][data-aneira-customer-theme]:not([data-aneira-customer-theme="royal-onyx"]),
+:root[data-aneira-luxury] .master-theme-swatch:not([data-theme-swatch="royal-onyx"]) {
+  /* Narrow lifted and primary edge highlights keep small labels off the
+     bright sheen. The continuous label bed has an 8% glass reflection. */
+  --theme-range-track: linear-gradient(180deg, var(--theme-surface), var(--theme-label-bed));
+  --theme-dark-render:
+    linear-gradient(125deg, transparent 0 22%, rgb(255 255 255 / 8%) 22.5%, transparent 28% 67%, rgb(255 255 255 / 4%) 67.5%, transparent 73%) padding-box,
+    linear-gradient(180deg, var(--theme-highlight) 0px, var(--theme-surface) 1.5px, var(--theme-deep) 3px, var(--theme-label-bed) 5px, var(--theme-label-bed) 14%, var(--theme-label-shadow) 55%, var(--theme-label-bed) 86%, var(--theme-label-bed) calc(100% - 5px), var(--theme-deep) calc(100% - 3px), var(--theme-surface) calc(100% - 1.5px), var(--theme-highlight) 100%);
+}
 :root[data-aneira-luxury] {
   --luxury-quilt: url("https://media.aneiraapp.com/Site-template/9C73F244-536A-4B99-AEB1-88D880302978.png");
   --luxury-frame: url("https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png");
@@ -15,17 +159,17 @@
      replacement artwork: both visible layers use the identical R2 image. */
   --luxury-quilt-gold-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201536%201024%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22dot%22%3E%3Cstop%20offset%3D%22.68%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%2284%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22492%22%20cy%3D%2284%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22806%22%20cy%3D%2284%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221118%22%20cy%3D%2284%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221430%22%20cy%3D%2284%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%22242%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22328%22%20cy%3D%22242%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22648%22%20cy%3D%22242%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22962%22%20cy%3D%22242%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221274%22%20cy%3D%22242%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%22400%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22488%22%20cy%3D%22400%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22804%22%20cy%3D%22400%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221120%22%20cy%3D%22400%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221430%22%20cy%3D%22400%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%224%22%20cy%3D%22558%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22328%22%20cy%3D%22558%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22648%22%20cy%3D%22558%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22966%22%20cy%3D%22558%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221278%22%20cy%3D%22558%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%22716%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22488%22%20cy%3D%22716%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22806%22%20cy%3D%22716%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221122%22%20cy%3D%22716%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221436%22%20cy%3D%22716%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%22874%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22328%22%20cy%3D%22874%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22648%22%20cy%3D%22874%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22966%22%20cy%3D%22874%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221278%22%20cy%3D%22874%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%221028%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22488%22%20cy%3D%221028%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%22806%22%20cy%3D%221028%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221122%22%20cy%3D%221028%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3Ccircle%20cx%3D%221436%22%20cy%3D%221028%22%20r%3D%2225%22%20fill%3D%22url(%23dot)%22%2F%3E%3C%2Fsvg%3E");
   --luxury-rim: linear-gradient(180deg, #fff5cd 0%, #e7b65f 17%, #8e5d21 36%, #fff0b0 48%, #b57b31 65%, #f8d994 88%, #87521b 100%);
-  --luxury-dark:
-    linear-gradient(125deg, transparent 0 22%, rgb(255 255 255 / 11%) 22.5%, transparent 28% 67%, rgb(255 255 255 / 6%) 67.5%, transparent 73%) padding-box,
-    linear-gradient(180deg, #323232 0%, #171717 18%, #080808 39%, #050505 72%, #161616 90%, #292929 100%);
+  --theme-gold-primary: #C5A059;
+  --theme-gold-highlight: #DFBA6D;
+  --luxury-dark: var(--theme-dark-render);
   --luxury-ivory: linear-gradient(150deg, #fff5df 0%, #f8e6c9 46%, #efd0a0 100%);
   --luxury-gold: linear-gradient(180deg, #fff3d1 0%, #edc779 24%, #c59749 57%, #f8dd9e 100%);
   --luxury-ivory-flat: #fff6e7;
   --luxury-ink: #171717;
-  --luxury-light: #f9e5ba;
+  --luxury-light: var(--theme-primary-text);
   --luxury-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 231 167 / 36%), 0 3px 6px rgb(0 0 0 / 28%);
   --luxury-dark-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 255 255 / 17%), inset 0 -4px 9px rgb(0 0 0 / 47%), 0 3px 6px rgb(0 0 0 / 40%);
-  background: #080808;
+  background: var(--theme-quilt-tint);
 }
 :root[data-aneira-luxury="page"] {
   --color-obsidian: #080808;
@@ -38,7 +182,7 @@
 }
 :root[data-aneira-luxury] body {
   margin: 0; min-height: 100vh; min-height: 100dvh; min-height: 100svh;
-  display: flex; flex-direction: column; background: #080808;
+  display: flex; flex-direction: column; background: var(--theme-quilt-tint);
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
@@ -49,6 +193,15 @@
 }
 :root[data-aneira-luxury] body::before {
   filter: saturate(0) brightness(.21) contrast(1.08);
+}
+/* Colorize only the darkened satin luminance layer. The untouched gold-tuft
+   overlay is still composited above it with its existing precise mask. */
+:root[data-aneira-luxury][data-aneira-customer-theme]:not([data-aneira-customer-theme="royal-onyx"]) body {
+  isolation: isolate;
+}
+:root[data-aneira-luxury][data-aneira-customer-theme]:not([data-aneira-customer-theme="royal-onyx"]) body::before {
+  filter: saturate(0) brightness(var(--theme-quilt-brightness)) contrast(1.08);
+  mix-blend-mode: luminosity;
 }
 /* Avoid exposing an unfiltered full ivory layer on a browser without masks. */
 :root[data-aneira-luxury] body::after { content: none; }
@@ -72,6 +225,10 @@
   --member-pill-dark: var(--luxury-dark);
   --member-dark-shadow: var(--luxury-dark-shadow);
 }
+:root[data-aneira-luxury="home"] .member-header .brand,
+:root[data-aneira-luxury="home"] .member-header nav a { color: var(--theme-brand-text); }
+:root[data-aneira-luxury="home"] .member-layout :is(.member-primary,.member-check-off,.member-all) { color: var(--theme-primary-text); }
+:root[data-aneira-luxury="home"] .member-chamber .member-label { color: var(--theme-heading-text); }
 /* Frame: exact R2 source, same proportion-preserving caps and straight rails
    as Member Home. The shell expands with tall content instead of clipping. */
 :root[data-aneira-luxury="page"] .master-shell {
@@ -119,7 +276,7 @@
   box-shadow: var(--luxury-dark-shadow);
 }
 :root[data-aneira-luxury="page"] .master-header > .brand {
-  grid-column: 1; grid-row: 1; color: #f5daa0;
+  grid-column: 1; grid-row: 1; color: var(--theme-brand-text);
   font-size: clamp(1.02rem, calc(var(--shell-width) * .051), 2.65rem);
   letter-spacing: .01em; white-space: nowrap; line-height: 1.1; text-decoration: none;
 }
@@ -134,7 +291,7 @@
   grid-column: 3; grid-row: 1; display: flex; justify-content: flex-end; text-align: right; min-width: 0;
 }
 :root[data-aneira-luxury="page"] .master-header .master-account-nav a {
-  color: #f5daa0; font-size: clamp(.72rem, calc(var(--shell-width) * .03), 1.56rem);
+  color: var(--theme-brand-text); font-size: clamp(.72rem, calc(var(--shell-width) * .03), 1.56rem);
   text-decoration: none; white-space: nowrap; line-height: 1.2;
 }
 :root[data-aneira-luxury="page"] .master-header .master-nav {
@@ -177,7 +334,7 @@
   color: var(--luxury-light); margin-block: .2rem; 
 }
 :root[data-aneira-luxury="page"] .master-content .section-heading :is(p,.eyebrow) {
-  color: #fff1d2; font-size: clamp(.84rem, 2.6vw, 1rem);
+  color: var(--theme-muted-text); font-size: clamp(.84rem, 2.6vw, 1rem);
 }
 :root[data-aneira-luxury="page"] .master-content .section-heading p { margin-bottom: 0; }
 :root[data-aneira-luxury="page"] .master-content :is(.dark-section,.master-chamber,.card-grid,.tools-section) {
@@ -188,7 +345,7 @@
 }
 :root[data-aneira-luxury="page"] .master-content :is(.dark-section,.master-chamber) { padding: clamp(.85rem, calc(var(--shell-width) * .031), 1.6rem); }
 :root[data-aneira-luxury="page"] .master-content :is(.dark-section,.master-chamber) > :is(h1,h2,h3) {
-  color: #f5d797; text-align: center; margin-block: .25rem .7rem;
+  color: var(--theme-heading-text); text-align: center; margin-block: .25rem .7rem;
 }
 :root[data-aneira-luxury="page"] .master-content :is(.dark-section,.master-chamber) > :is(p,ul,ol) {
   color: var(--luxury-ink);
@@ -237,7 +394,7 @@
 :root[data-aneira-luxury="page"] .master-content .tools-section { display: grid; gap: .55rem; }
 :root[data-aneira-luxury="page"] .master-content .tools-section .tool-banner {
   box-shadow: none; border: 0; background: none; padding: .3rem .45rem;
-  color: #f5d797; min-height: 0;
+  color: var(--theme-heading-text); min-height: 0;
 }
 :root[data-aneira-luxury="page"] .master-content .tools-section .card-grid {
   background: none; border: 0; padding: 0; box-shadow: none;
@@ -255,7 +412,7 @@
   background: var(--luxury-ivory) padding-box, var(--luxury-rim) border-box;
   color: var(--luxury-ink); box-shadow: var(--luxury-shadow);
 }
-:root[data-aneira-luxury="page"] :is(.button--primary, button.art-banner, .art-pill[aria-pressed="true"]) {
+:root[data-aneira-luxury="page"] :is(.button--primary, button.art-banner, .art-pill[aria-pressed="true"], .button[aria-pressed="true"], .button.is-selected) {
   background: var(--luxury-dark) padding-box, var(--luxury-rim) border-box;
   color: var(--luxury-light); box-shadow: var(--luxury-dark-shadow);
 }
@@ -276,7 +433,7 @@
 :root[data-aneira-luxury="page"] .segmented-tabs :is([aria-selected="true"],.is-selected) {
   background: var(--luxury-dark); color: var(--luxury-light);
 }
-:root[data-aneira-luxury="page"] :focus-visible { outline: 2px solid #caa35e; outline-offset: 2px; }
+:root[data-aneira-luxury="page"] :focus-visible { outline: 2px solid var(--theme-gold-primary); outline-offset: 2px; }
 
 /* Calm flat warm-ivory fields and reading surfaces; retain native controls,
    identifiers, names, validations, and actions. */
@@ -318,10 +475,10 @@
 :root[data-aneira-luxury="page"] .check-layout .metric { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem; }
 :root[data-aneira-luxury="page"] .check-layout input[type="range"] { display: block; width: 100%; margin: .45rem 0; }
 :root[data-aneira-luxury="page"] .check-layout input[type="range"]::-webkit-slider-runnable-track {
-  background: #181818; border: 1px solid #b89558; height: .55rem; border-radius: 999px;
+  background: var(--theme-range-track); border: 1px solid #b89558; height: .55rem; border-radius: 999px;
 }
 :root[data-aneira-luxury="page"] .check-layout input[type="range"]::-moz-range-track {
-  background: #181818; border: 1px solid #b89558; height: .55rem; border-radius: 999px;
+  background: var(--theme-range-track); border: 1px solid #b89558; height: .55rem; border-radius: 999px;
 }
 :root[data-aneira-luxury="page"] .check-dialog {
   width: min(calc(100% - 1.25rem), 34rem); max-width: calc(100% - 1.25rem);
@@ -346,7 +503,7 @@
   box-shadow: var(--luxury-dark-shadow); color: var(--luxury-light);
 }
 :root[data-aneira-luxury="page"] #mirror-dialog h2 {
-  background: none; border: 0; box-shadow: none; color: #f5d797; margin: .3rem 0;
+  background: none; border: 0; box-shadow: none; color: var(--theme-heading-text); margin: .3rem 0;
 }
 :root[data-aneira-luxury="page"] #mirror-dialog .response {
   min-height: 6rem; padding: 1rem; margin: .5rem 0 .8rem; border: 1px solid #b89558; border-radius: .75rem;
@@ -379,3 +536,56 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-aneira-luxury="page"] .master-content a.content-card { transition: none; }
 }
+
+/* Additional eligible inherited dark control surfaces. Ivory input/reading
+   bodies and gold selection indicators remain protected. These rules do
+   not target any standalone page, whether or not it uses the legacy key. */
+:root[data-aneira-luxury="page"] :is(.app .masthead,.overlay .sheet .action:not(.secondary),.app .tab.active) {
+  background: var(--luxury-dark) padding-box, var(--luxury-rim) border-box;
+  color: var(--theme-primary-text);
+}
+:root[data-aneira-luxury="page"] .overlay .sheet { background: var(--luxury-ivory-flat); color: var(--luxury-ink); }
+:root[data-aneira-luxury="page"] .master-content :is(.dark-section,.master-chamber) .eyebrow {
+  color: var(--theme-muted-text);
+}
+:root[data-aneira-luxury="page"] .master-content :is(.dark-section,.master-chamber) > .eyebrow {
+  color: var(--luxury-ink);
+}
+:root[data-aneira-luxury="page"] select option:checked {
+  background: var(--theme-label-bed); color: var(--theme-primary-text);
+}
+
+/* Settings / My Account only. This is the sole theme selection control. */
+:root[data-aneira-luxury] .master-theme-picker {
+  border: 0; margin: 0; padding: 0; min-width: 0; color: var(--theme-primary-text);
+}
+:root[data-aneira-luxury] .master-theme-picker legend {
+  font-weight: 600; margin: 0 auto .75rem; color: var(--theme-primary-text);
+}
+:root[data-aneira-luxury] .master-theme-options {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem;
+}
+:root[data-aneira-luxury] .master-theme-option {
+  display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center;
+  gap: .4rem; min-width: 0; padding: .55rem; border: 2px solid transparent;
+  border-radius: .85rem;
+  background: var(--luxury-ivory) padding-box, var(--luxury-rim) border-box;
+  box-shadow: var(--luxury-shadow); color: var(--luxury-ink); cursor: pointer;
+}
+:root[data-aneira-luxury] .master-theme-option > input {
+  grid-column: 1; grid-row: 1; accent-color: var(--theme-gold-primary); margin: 0;
+}
+:root[data-aneira-luxury] .master-theme-swatch {
+  grid-column: 2; grid-row: 1; display: block; min-width: 0; height: 2.65rem;
+  border: 2px solid transparent; border-radius: .65rem;
+  background: var(--theme-dark-render) padding-box, var(--luxury-rim) border-box;
+  box-shadow: var(--luxury-dark-shadow);
+}
+:root[data-aneira-luxury] .master-theme-name {
+  grid-column: 1 / -1; text-align: center; font-size: clamp(.76rem,2.5vw,1rem);
+  color: var(--luxury-ink); line-height: 1.25; font-weight: 600; overflow-wrap: break-word;
+}
+:root[data-aneira-luxury] .master-theme-option:has(input:checked) {
+  outline: 2px solid var(--theme-gold-highlight); outline-offset: 1px;
+}
+:root[data-aneira-luxury] #master-theme-status { margin: .85rem 0 0; text-align: center; }
