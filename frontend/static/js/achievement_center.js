@@ -1,336 +1,247 @@
 (() => {
-  const headers = () => ({
-    "Content-Type": "application/json",
-  });
-  const esc = (val) => String(val ?? "").replace(/[&<>"']/g, (ch) => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
-  ));
-
-  const state = {
-    draftId: null,
-    goalId: null,
-    proposalId: null,
-    qaHistory: [],
-    currentQuestion: null,
-    readyToGenerate: false,
-    editIndex: null,
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const state = {draftId:null, goalId:null, proposalId:null, qaHistory:[], currentQuestion:null,
+    readyToGenerate:false, editIndex:null, busy:false, retry:null, generationKey:null, overview:null};
+  const el = (tag, value, cls) => {
+    const node = document.createElement(tag);
+    if (value !== undefined && value !== null) node.textContent = String(value);
+    if (cls) node.className = cls;
+    return node;
   };
-
-  const $ = (id) => document.getElementById(id);
-
-  function showView(viewId) {
-    ["view-entry", "view-intake", "view-processing", "view-overview", "view-workspace"].forEach((id) => {
-      $(id).classList.toggle("hidden", id !== viewId);
-    });
-    $("intake-controls").classList.toggle("hidden", viewId !== "view-intake");
-    $("intake-extra-controls").classList.toggle("hidden", viewId !== "view-intake");
-    $("entry-controls").classList.toggle("hidden", viewId !== "view-entry");
-    $("overview-controls").classList.toggle("hidden", viewId !== "view-overview");
-  }
-
-  async function api(url, opts = {}) {
-    const res = await fetch(url, { ...opts, credentials: "same-origin", headers: { ...headers(), ...(opts.headers || {}) } });
+  const br = () => el("br");
+  const append = (parent, ...children) => { parent.append(...children); return parent; };
+  const p = value => el("p", value);
+  const heading = value => el("h3", value, "ac-section-heading");
+  const card = (...children) => append(el("div", null, "ac-list-item"), ...children);
+  const title = value => el("strong", value, "ac-card-title");
+  const group = (...children) => append(el("div", null, "ac-chip-actions"), ...children);
+  const list = items => append(el("ul"), ...items.map(x => el("li", x)));
+  const chip = (name, fn) => { const b=el("button",name,"ac-chip-btn");b.type="button";b.onclick=()=>run(fn);return b; };
+  const link = (name, url) => {const a=el("a",name,"ac-chip-btn");a.href=url;return a;};
+  const accordion = (name, open, ...body) => {const d=el("details",null,"ac-accordion");d.open=open;return append(d,el("summary",name),...body);};
+  const base = "/api/achievement";
+  const draftPath = () => base + "/drafts/" + encodeURIComponent(state.draftId);
+  const goalPath = () => base + "/goals/" + encodeURIComponent(state.goalId);
+  function csrf() { return document.cookie.split(";").map(x=>x.trim()).find(x=>x.startsWith("aneira_csrf="))?.split("=")[1] || ""; }
+  async function api(url, opts={}) {
+    const res=await fetch(url,{...opts,credentials:"same-origin",headers:{"Content-Type":"application/json","X-ANEIRA-CSRF":csrf(),...(opts.headers||{})}});
     if (!res.ok) {
-      const txt = await res.text();
-      throw new Error(txt || `Request failed (${res.status})`);
+      let detail; try {detail=(await res.json()).detail;} catch {}
+      const message=res.status===401?"Please sign back in to continue.":res.status===403?"Membership access or session verification is unavailable.":
+        typeof detail==="string"?detail: detail?.message || "Request failed ("+res.status+").";
+      throw new Error(message);
     }
     return res.json();
   }
-
-  async function boot() {
-    try {
-      const entry = await api("/api/achievement/entry-state");
-      if (!entry.has_saved_goals && !entry.has_unfinished_drafts) {
-        await startNewDraft();
-        return;
-      }
-      renderEntry(entry);
-    } catch (e) {
-      $("ac-save-state").textContent = "Connection error — retry";
-    }
+  const post=(url,data)=>api(url,{method:"POST",body:JSON.stringify(data)});
+  function showView(view) {
+    for (const id of ["view-entry","view-intake","view-processing","view-overview","view-workspace"]) $(id).classList.toggle("hidden",id!==view);
+    for (const [id,expected] of [["intake-controls","view-intake"],["intake-extra-controls","view-intake"],
+      ["entry-controls","view-entry"],["overview-controls","view-overview"],["workspace-controls","view-workspace"]]) $(id).classList.toggle("hidden",view!==expected);
+    $("ac-center").scrollTop=0;
   }
-
+  function error(message, retry) {
+    state.retry=retry; $("ac-retry").classList.toggle("hidden",!retry);
+    $("ac-error-message").textContent=message;
+    $("ac-error-panel").classList.remove("hidden");
+    $("ac-save-state").textContent="Connection or request interrupted";
+    $("ac-center").scrollTop=0;
+  }
+  function clearError() { $("ac-error-panel").classList.add("hidden");state.retry=null; }
+  function setBusy(busy) {
+    state.busy=busy;
+    document.querySelectorAll(".ac-viewport button").forEach(b=>{ if (!b.closest("dialog")) b.disabled=busy; });
+  }
+  async function run(fn) {
+    if(state.busy) return;
+    clearError(); setBusy(true);
+    try {await fn();} catch(e) {error(e.message || "Request failed. Please retry.",fn);}
+    finally {setBusy(false);}
+  }
+  $("ac-retry").onclick=()=>{const retry=state.retry;if(retry)run(retry);};
+  async function boot(auto=true) {
+    const entry=await api(base+"/entry-state");
+    if(auto&&!entry.has_saved_goals&&!entry.has_unfinished_drafts) return startNewDraft();
+    renderEntry(entry);
+  }
   function renderEntry(entry) {
-    showView("view-entry");
-    $("ac-progress-label").textContent = "Saved Goals & Drafts";
-    const dList = $("entry-drafts-list");
-    dList.innerHTML = "";
-    entry.drafts.forEach((d) => {
-      const div = document.createElement("div");
-      div.className = "ac-list-item";
-      div.innerHTML = `<strong>Unfinished Draft</strong> (${d.current_step_index} answers) <button class="ac-chip-btn" type="button">Resume Draft</button>`;
-      div.querySelector("button").onclick = () => resumeDraft(d.id);
-      dList.appendChild(div);
-    });
-
-    const gList = $("entry-goals-list");
-    gList.innerHTML = "";
-    entry.goals.forEach((g) => {
-      const div = document.createElement("div");
-      div.className = "ac-list-item";
-      div.innerHTML = `<strong>${esc(g.title)}</strong> (${esc(g.status)})<br/><button class="ac-chip-btn" type="button">Open Workspace</button>`;
-      div.querySelector("button").onclick = () => openWorkspace(g.id);
-      gList.appendChild(div);
-    });
+    showView("view-entry"); $("ac-progress-label").textContent="Saved Goals & Drafts"; $("ac-save-state").textContent="Saved";
+    $("entry-drafts-list").replaceChildren(...entry.drafts.map(d=>card(title("Unfinished Draft"),
+      p(d.current_step_index+" answers"),chip("Resume Draft",()=>resumeDraft(d.id)))));
+    $("entry-goals-list").replaceChildren(...entry.goals.map(g=>card(title(g.title),p(g.status),chip("Open Workspace",()=>openWorkspace(g.id)))));
+    if (!entry.goals.length&&!entry.drafts.length) $("entry-goals-list").append(p("No saved goals yet."));
   }
-
   async function startNewDraft() {
-    const data = await api("/api/achievement/drafts", {
-      method: "POST",
-      body: JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York" }),
-    });
-    state.draftId = data.draft_id;
-    state.qaHistory = [];
-    state.editIndex = null;
-    applyQuestion(data.next_question);
-    showView("view-intake");
+    const data=await post(base+"/drafts",{timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/New_York"});
+    state.draftId=data.draft_id;state.qaHistory=[];state.editIndex=null;state.generationKey=null;
+    applyQuestion(data.next_question);showView("view-intake");
   }
-
-  async function resumeDraft(draftId) {
-    const data = await api(`/api/achievement/drafts/${draftId}`);
-    state.draftId = data.draft_id;
-    state.qaHistory = data.qa_history || [];
-    state.editIndex = null;
-    applyQuestion(data.next_question);
-    showView("view-intake");
+  async function resumeDraft(id) {
+    const data=await api(base+"/drafts/"+encodeURIComponent(id));
+    state.draftId=data.draft_id;state.qaHistory=data.qa_history||[];state.editIndex=null;state.generationKey=null;
+    applyQuestion(data.next_question);showView("view-intake");
   }
-
   function applyQuestion(q) {
-    state.currentQuestion = q;
-    state.readyToGenerate = !!q.ready_to_generate;
-    if (q.ready_to_generate) {
-      $("intake-question").textContent = "All essential intake context is saved. Ready to generate your strategy.";
-      $("intake-answer").value = "";
-      $("intake-answer").placeholder = "Optionally add any final note before generating...";
-      $("btn-continue").textContent = "Generate My Strategy";
-      $("ac-progress-label").textContent = `${state.qaHistory.length} answers saved — Ready`;
-    } else {
-      $("intake-question").textContent = q.question_text;
-      $("intake-answer").value = "";
-      $("btn-continue").textContent = "Continue";
-      $("ac-progress-label").textContent = `Question ${state.qaHistory.length + 1}`;
-      $("btn-skip").classList.toggle("hidden", !!q.is_required);
-    }
-    $("ac-save-state").textContent = "Draft saved";
+    if(!q) throw new Error("The next question is unavailable. Resume the draft and retry.");
+    state.currentQuestion=q;state.readyToGenerate=!!q.ready_to_generate;
+    $("intake-answer").value="";
+    $("intake-answer").placeholder=state.readyToGenerate?"Optionally add a final note before generating…":"Write your answer in ordinary language…";
+    $("intake-question").textContent=state.readyToGenerate?"All essential intake context is saved. Ready to generate your strategy.":q.question_text;
+    $("btn-continue").textContent=state.readyToGenerate?"Generate My Strategy":"Continue";
+    $("btn-skip").classList.toggle("hidden",state.readyToGenerate||!!q.is_required);
+    $("ac-progress-label").textContent=state.readyToGenerate?state.qaHistory.length+" answers saved — Ready":"Question "+(state.qaHistory.length+1);
+    $("ac-save-state").textContent="Draft saved";
   }
-
-  $("btn-continue").onclick = async () => {
-    $("intake-error").classList.add("hidden");
-    if (state.readyToGenerate && state.editIndex === null) {
-      await generateStrategy();
-      return;
-    }
-    const answer = $("intake-answer").value.trim();
-    const targetQ = state.editIndex !== null ? state.qaHistory[state.editIndex] : state.currentQuestion;
-    if (!answer && targetQ.is_required) {
-      $("intake-error").textContent = "Please provide an answer before continuing.";
-      $("intake-error").classList.remove("hidden");
-      return;
-    }
+  async function answer(skipped=false) {
+    const q=state.editIndex!==null?state.qaHistory[state.editIndex]:state.currentQuestion;
+    if(!q) throw new Error("No active question. Resume your draft.");
+    const value=$("intake-answer").value;
+    if(!skipped&&!value.trim()&&(q.is_required||q.category_key==="outcome")) throw new Error("Please answer this question before continuing.");
+    const d=await post(draftPath()+"/answer",{category_key:q.category_key,question_text:q.question_text,answer_text:skipped?"":value,skipped,
+      sequence_num:state.editIndex!==null?q.sequence_num:undefined});
+    state.qaHistory=d.qa_history;state.editIndex=null;applyQuestion(d.next_question);state.generationKey=null;
+  }
+  $("btn-continue").onclick=()=>run(async()=>{
+    if(state.readyToGenerate&&state.editIndex===null) {
+      if($("intake-answer").value.trim()) {
+        const d=await post(draftPath()+"/answer",{category_key:"final_note",question_text:"Final note",answer_text:$("intake-answer").value,skipped:false});
+        state.qaHistory=d.qa_history;applyQuestion(d.next_question);
+      }
+      if(state.readyToGenerate) await generateStrategy();
+    } else await answer();
+  });
+  $("btn-skip").onclick=()=>run(()=>answer(true));
+  $("btn-back").onclick=()=>{
+    if(state.busy||!state.qaHistory.length)return;
+    const idx=state.editIndex===null?state.qaHistory.length-1:Math.max(0,state.editIndex-1);
+    state.editIndex=idx;const prev=state.qaHistory[idx];
+    $("intake-question").textContent=prev.question_text;$("intake-answer").value=prev.answer_text||"";
+    $("btn-continue").textContent="Save Edit & Continue";$("btn-skip").classList.add("hidden");
+    $("ac-progress-label").textContent="Editing Question "+(idx+1);
+  };
+  $("btn-dictate").onclick=()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){error("Voice dictation is not supported in this browser.",null);return;}
     try {
-      const data = await api(`/api/achievement/drafts/${state.draftId}/answer`, {
-        method: "POST",
-        body: JSON.stringify({
-          category_key: targetQ.category_key,
-          question_text: targetQ.question_text,
-          answer_text: answer,
-          skipped: false,
-          sequence_num: state.editIndex !== null ? targetQ.sequence_num : undefined,
-        }),
-      });
-      state.qaHistory = data.qa_history;
-      state.editIndex = null;
-      applyQuestion(data.next_question);
-    } catch (e) {
-      $("intake-error").textContent = "Save failed. Your text is preserved — retry.";
-      $("intake-error").classList.remove("hidden");
-    }
+      const rec=new SR();rec.lang="en-US";
+      rec.onresult=e=>{const t=e.results[0][0].transcript;$("intake-answer").value+=($("intake-answer").value?" ":"")+t;};
+      rec.onerror=()=>error("Voice dictation unavailable. You can still type your answer.",null);rec.start();
+    } catch {error("Voice dictation unavailable. You can still type your answer.",null);}
   };
-
-  $("btn-skip").onclick = async () => {
-    if (!state.currentQuestion || state.currentQuestion.is_required) return;
-    const data = await api(`/api/achievement/drafts/${state.draftId}/answer`, {
-      method: "POST",
-      body: JSON.stringify({
-        category_key: state.currentQuestion.category_key,
-        question_text: state.currentQuestion.question_text,
-        answer_text: "",
-        skipped: true,
-      }),
-    });
-    state.qaHistory = data.qa_history;
-    applyQuestion(data.next_question);
-  };
-
-  $("btn-back").onclick = () => {
-    if (state.qaHistory.length === 0) return;
-    const idx = state.editIndex === null ? state.qaHistory.length - 1 : Math.max(0, state.editIndex - 1);
-    state.editIndex = idx;
-    const prev = state.qaHistory[idx];
-    $("intake-question").textContent = prev.question_text;
-    $("intake-answer").value = prev.answer_text || "";
-    $("btn-continue").textContent = "Save Edit & Continue";
-    $("ac-progress-label").textContent = `Editing Question ${idx + 1}`;
-  };
-
-  $("btn-dictate").onclick = () => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      $("intake-error").textContent = "Voice dictation is not supported in this browser.";
-      $("intake-error").classList.remove("hidden");
-      return;
-    }
-    const rec = new SR();
-    rec.lang = "en-US";
-    rec.onresult = (e) => {
-      const text = e.results[0][0].transcript;
-      $("intake-answer").value += ($("intake-answer").value ? " " : "") + text;
-    };
-    rec.start();
-  };
-
-  $("btn-new-goal").onclick = () => startNewDraft();
-
+  $("btn-new-goal").onclick=()=>run(startNewDraft);
+  $("btn-new-from-workspace").onclick=()=>run(startNewDraft);
+  $("btn-goals").onclick=()=>run(()=>boot(false));
+  $("btn-overview-back").onclick=()=>run(()=>boot(false));
   async function generateStrategy() {
-    showView("view-processing");
-    $("ac-save-state").textContent = "Generating...";
+    state.generationKey ||= crypto.randomUUID();
+    showView("view-processing");$("ac-save-state").textContent="Generating…";
     try {
-      const res = await api(`/api/achievement/drafts/${state.draftId}/generate`, {
-        method: "POST",
-        body: JSON.stringify({}),
-      });
-      state.goalId = res.goal_id;
-      state.proposalId = res.proposal_id;
-      renderOverview(res.payload, res.review);
-    } catch (e) {
-      showView("view-intake");
-      $("intake-error").textContent = "Generation failed — draft preserved. Click Generate My Strategy to retry.";
-      $("intake-error").classList.remove("hidden");
+      const res=await post(draftPath()+"/generate",{idempotency_key:state.generationKey});
+      state.goalId=res.goal_id;state.proposalId=res.proposal_id;renderOverview(res.payload,res.review);
+    } catch(e) {showView("view-intake");throw e;}
+  }
+
+  function dialog(name, fields, submit, submitLabel="Save") {
+    const d=$("ac-form-dialog"), f=$("ac-dialog-form"), target=$("ac-dialog-fields");
+    $("ac-dialog-title").textContent=name; $("ac-dialog-submit").textContent=submitLabel;
+    $("ac-dialog-error").classList.add("hidden");
+    target.replaceChildren();
+    for(const field of fields) {
+      const input=el(field.type==="textarea"?"textarea":"input",null,"ac-field");
+      if(field.type!=="textarea")input.type=field.type||"text";
+      input.id="ac-dialog-"+field.key;input.name=field.key;input.required=!!field.required;
+      if(field.type==="number")input.step="any";
+      if(field.value!==undefined&&field.value!==null) input.value=field.value;
+      const label=el("label",field.label);label.htmlFor=input.id;target.append(label,input);
     }
+    f.onsubmit=async event=>{
+      event.preventDefault();
+      if(state.busy)return;
+      const values=Object.fromEntries(new FormData(f));
+      setBusy(true);$("ac-dialog-submit").disabled=true;$("ac-dialog-error").classList.add("hidden");
+      try {await submit(values);d.close();} catch(e){$("ac-dialog-error").textContent=e.message;$("ac-dialog-error").classList.remove("hidden");}
+      finally {setBusy(false);$("ac-dialog-submit").disabled=false;}
+    };
+    $("ac-dialog-cancel").onclick=()=>{if(!state.busy)d.close();};
+    if(!d.open)d.showModal();
   }
-
-  function renderOverview(p, review) {
-    showView("view-overview");
-    $("ac-progress-label").textContent = "Collaborative Strategy Review";
-    const el = $("view-overview");
-    const qaHtml = (p.intake_record || []).map((q) => `<div><strong>Q${esc(q.sequence_num)}:</strong> ${esc(q.question_text)}<br/><em>${esc(q.answer_text || "[Skipped]")}</em></div>`).join("<br/>");
-    const msHtml = (p.milestones || []).map((m) => `<div class="ac-list-item"><strong>${esc(m.title)}</strong> ${m.due_date ? `(Due ${esc(m.due_date)})` : ""}<br/>Criteria: ${esc(m.completion_criteria)}</div>`).join("");
-    const actHtml = (p.actions || []).map((a) => `<li>${esc(a.title)} ${a.scheduled_date ? `[${esc(a.scheduled_date)}]` : "[Unscheduled]"}</li>`).join("");
-    const rtHtml = (p.routines || []).map((r) => `<div class="ac-list-item"><strong>${esc(r.name)}</strong> (${esc(r.recurrence_rule)})<ul>${(r.steps || []).map((s) => `<li>${esc(s.title)}</li>`).join("")}</ul></div>`).join("");
-
-    el.innerHTML = `
-      <h3 class="ac-section-heading">1. Goal Title &amp; Exact Objective</h3>
-      <p><strong>${esc(p.goal_title)}</strong><br/>${esc(p.exact_objective)}</p>
-      <h3 class="ac-section-heading">2. Original Intake Record</h3>
-      ${qaHtml}
-      <h3 class="ac-section-heading">3. Starting Position &amp; Completed Work</h3>
-      <p>Start: ${esc(p.starting_position)}<br/>Completed: ${esc(p.completed_work)}</p>
-      <h3 class="ac-section-heading">4. Success Criteria &amp; Target Date</h3>
-      <p>${esc(p.success_criteria)}<br/>Target: ${esc(p.target_date || "Not yet dated")}</p>
-      <h3 class="ac-section-heading">5. Recommended Strategy &amp; Rationale</h3>
-      <p>${esc(p.recommended_strategy)}<br/><em>${esc(p.rationale)}</em></p>
-      <h3 class="ac-section-heading">6. Ordered Milestones</h3>${msHtml}
-      <h3 class="ac-section-heading">7. Concrete Actions</h3><ul>${actHtml}</ul>
-      <h3 class="ac-section-heading">8. Supporting Recurring Routines</h3>${rtHtml}
-      <h3 class="ac-section-heading">9. Resources &amp; Genuine Requirements</h3><p>${esc(p.resources_and_requirements)}</p>
-      <h3 class="ac-section-heading">10. Obstacles &amp; Contingencies</h3>
-      ${(p.obstacles_and_contingencies || []).map((o) => `<p><strong>${esc(o.obstacle)}:</strong> ${esc(o.contingency)}</p>`).join("")}
-      <h3 class="ac-section-heading">11. Measurements</h3>
-      ${(p.measurements || []).map((m) => `<p>${esc(m.metric_name)} — Baseline: ${esc(m.baseline_value ?? "Unknown")} | Target: ${esc(m.target_value ?? "TBD")}</p>`).join("")}
-      <h3 class="ac-section-heading">12. Proposed Execution Calendar</h3>
-      <p>${(p.proposed_calendar || []).length} dated items ready upon approval (none added yet).</p>
-      <h3 class="ac-section-heading">13. Research &amp; Saved Sources</h3>
-      <p>${(p.research_references || []).length} saved research record(s).</p>
-      <h3 class="ac-section-heading">14. Collaborative Review (${review.passed ? "Validated" : "Needs Review"})</h3>
-      <div class="ac-chip-actions">
-        <button class="ac-chip-btn" onclick="window._acRevise('add_milestone')">Add More Milestones</button>
-        <button class="ac-chip-btn" onclick="window._acRevise('break_down')">Break My Steps Down Further</button>
-        <button class="ac-chip-btn" onclick="window._acRevise('adjust_timeline')">Adjust My Timeline</button>
-        <button class="ac-chip-btn" onclick="window._acRevise('explore_strategy')">Explore Another Strategy</button>
-        <button class="ac-chip-btn" onclick="window._acRevise('curate_routines')">Curate or Modify Supporting Routines</button>
-        <button class="ac-chip-btn" onclick="window._acResearch()">Research Something for Me</button>
-        <a class="ac-chip-btn" href="/daily-routines">Review Daily Check-Off</a>
-      </div>
-    `;
+  function revise(action, label) {
+    dialog(label,[{key:"notes",label:"What would you like to change?",type:"textarea",required:true}],async v=>{
+      const res=await post(goalPath()+"/proposals/"+encodeURIComponent(state.proposalId)+"/revise",{revision_action:action,notes:v.notes});
+      state.proposalId=res.proposal_id;renderOverview(res.payload,res.review);
+    },"Revise Strategy");
   }
-
-  window._acRevise = async (action) => {
-    const notes = prompt(`Enter details for "${action.replace("_", " ")}":`) || "";
-    const res = await api(`/api/achievement/goals/${state.goalId}/proposals/${state.proposalId}/revise`, {
-      method: "POST",
-      body: JSON.stringify({ revision_action: action, notes }),
-    });
-    state.proposalId = res.proposal_id;
-    renderOverview(res.payload, res.review);
-  };
-
-  window._acResearch = async () => {
-    const q = prompt("What should ANEIRA research for this goal?") || "";
-    if (!q.trim()) return;
-    await api(`/api/achievement/goals/${state.goalId}/research`, {
-      method: "POST",
-      body: JSON.stringify({ query_text: q }),
-    });
-    alert("Research saved to this goal.");
-  };
-
-  $("btn-approve-strategy").onclick = async () => {
-    await api(`/api/achievement/goals/${state.goalId}/approve`, {
-      method: "POST",
-      body: JSON.stringify({ proposal_id: state.proposalId }),
-    });
-    await openWorkspace(state.goalId);
-  };
-
-  async function openWorkspace(goalId) {
-    state.goalId = goalId;
-    const w = await api(`/api/achievement/goals/${goalId}`);
-    showView("view-workspace");
-    $("ac-progress-label").textContent = "Living Goal Workspace";
-    const el = $("view-workspace");
-    el.innerHTML = `
-      <details class="ac-accordion" open><summary>1. Goal and Current Strategy</summary>
-        <p><strong>${esc(w.goal.title)}</strong><br/>${esc(w.goal.objective_text)}<br/>Target: ${esc(w.goal.target_date || "Unscheduled")}</p>
-      </details>
-      <details class="ac-accordion" open><summary>2. Progress and Next Action</summary>
-        <p>Milestones: ${esc(w.progress.milestones_completed)}/${esc(w.progress.milestones_total)} | Actions: ${esc(w.progress.actions_completed)}/${esc(w.progress.actions_total)} (${esc(w.progress.task_completion_pct)}%)<br/>Routine completions: ${esc(w.progress.routine_step_completions)}</p>
-      </details>
-      <details class="ac-accordion"><summary>3. Milestones and Dated Actions</summary>
-        ${w.milestones.map((m) => `<div class="ac-list-item"><strong>${esc(m.title)}</strong> (${esc(m.due_date || "Unscheduled")}) — ${esc(m.status)}</div>`).join("")}
-      </details>
-      <details class="ac-accordion"><summary>4. Supporting Routines</summary>
-        ${w.routines.map((r) => `<div class="ac-list-item"><strong>${esc(r.name)}</strong> (${esc(r.recurrence_rule)})</div>`).join("")}
-      </details>
-      <details class="ac-accordion"><summary>5. Research &amp; Documents</summary>
-        <div class="ac-chip-actions">
-          <a class="ac-chip-btn" href="/api/achievement/goals/${encodeURIComponent(goalId)}/exports/complete_overview">Download Overview PDF</a>
-          <a class="ac-chip-btn" href="/api/achievement/goals/${encodeURIComponent(goalId)}/exports/intake_qa">Download Intake PDF</a>
-          <a class="ac-chip-btn" href="/api/achievement/goals/${encodeURIComponent(goalId)}/exports/research_report">Download Research PDF</a>
-        </div>
-      </details>
-      <details class="ac-accordion"><summary>6. Notes and Updates</summary>
-        ${w.notes.map((n) => `<p>${esc(n.content)}</p>`).join("") || "<p>No notes yet.</p>"}
-      </details>
-      <details class="ac-accordion"><summary>7. Review and Adjust Strategy</summary>
-        <p>Plan versions saved: ${w.versions.length}</p>
-      </details>
-      <details class="ac-accordion"><summary>8. Goal Management</summary>
-        <div class="ac-chip-actions">
-          <button class="ac-chip-btn" onclick="window._acStatus('paused')">Pause</button>
-          <button class="ac-chip-btn" onclick="window._acStatus('completed')">Mark Complete</button>
-          <button class="ac-chip-btn" onclick="window._acStatus('archived')">Archive</button>
-        </div>
-      </details>
-    `;
+  function research(fromReview=false) {
+    dialog("Research Something for Me",[{key:"query_text",label:"Research question",type:"textarea",required:true}],async v=>{
+      const res=await post(goalPath()+"/research",v);
+      if(fromReview) {
+        state.overview.p.research_references=[...(state.overview.p.research_references||[]),res];
+        renderOverview(state.overview.p,state.overview.review);
+      } else await openWorkspace(state.goalId);
+    },"Research");
   }
-
-  window._acStatus = async (status) => {
-    await api(`/api/achievement/goals/${state.goalId}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({ status }),
-    });
-    openWorkspace(state.goalId);
-  };
-
-  boot();
+  const revisionChips=()=>group(...[["add_milestone","Add More Milestones"],["break_down","Break My Steps Down Further"],
+    ["adjust_timeline","Adjust My Timeline"],["explore_strategy","Explore Another Strategy"],["curate_routines","Curate or Modify Supporting Routines"]]
+      .map(([a,b])=>chip(b,()=>revise(a,b))));
+  function researchCards(records) {
+    if(!records?.length)return [p("No saved research yet.")];
+    return records.map(r=>card(title(r.query_text),p(r.synthesis),p(r.implications||""),p(r.limitations||""),...(r.is_fixture?[p("Test fixture — not live web research.")]:[]),
+      ...(r.sources||[]).filter(s=>{try{return new URL(s.url).protocol==="https:";}catch{return false;}}).map(s=>{
+        const a=link(s.title||"View source",s.url);a.target="_blank";a.rel="noopener noreferrer";return a;
+      })));
+  }
+  function renderOverview(plan, review) {
+    state.overview={p:plan,review};showView("view-overview");$("ac-progress-label").textContent="Collaborative Strategy Review";$("ac-save-state").textContent="Proposal saved";
+    const v=$("view-overview");v.replaceChildren(
+      heading("1. Goal Title & Exact Objective"),card(title(plan.goal_title),p(plan.exact_objective)),
+      heading("2. Original Intake Record"),...((plan.intake_record||[]).map(q=>card(title("Q"+q.sequence_num+": "+q.question_text),p(q.answer_text||"[Skipped]")))),
+      heading("3. Starting Position & Completed Work"),card(p("Start: "+plan.starting_position),p("Completed: "+plan.completed_work)),
+      heading("4. Success Criteria & Target Date"),card(p(plan.success_criteria),p("Target: "+(plan.target_date||"Not yet dated"))),
+      heading("5. Recommended Strategy & Rationale"),card(p(plan.recommended_strategy),p(plan.rationale)),
+      heading("6. Ordered Milestones"),...(plan.milestones||[]).map(m=>card(title(m.title),p(m.due_date?"Due "+m.due_date:"Unscheduled"),p("Criteria: "+m.completion_criteria))),
+      heading("7. Concrete Actions"),...(plan.actions||[]).map(a=>card(title(a.title),p(a.deliverable),p(a.scheduled_date||"Unscheduled"))),
+      heading("8. Supporting Recurring Routines"),...(plan.routines||[]).map(r=>card(title(r.name),p(r.recurrence_rule),list((r.steps||[]).map(s=>s.title)))),
+      heading("9. Resources & Genuine Requirements"),card(p(plan.resources_and_requirements)),
+      heading("10. Obstacles & Contingencies"),...(plan.obstacles_and_contingencies||[]).map(o=>card(title(o.obstacle),p(o.contingency))),
+      heading("11. Measurements"),...(plan.measurements||[]).map(m=>card(title(m.metric_name),p("Baseline: "+(m.baseline_value??"Unknown")+" | Target: "+(m.target_value??"TBD")+" "+(m.unit||"")))),
+      heading("12. Proposed Execution Calendar"),...(plan.proposed_calendar||[]).map(e=>card(title(e.title),p(e.date))),
+      heading("13. Research & Saved Sources"),...researchCards(plan.research_references),
+      heading("14. Collaborative Review ("+(review.passed?"Validated":"Needs Review")+")"),revisionChips(),chip("Research Something for Me",()=>research(true)));
+  }
+  $("btn-approve-strategy").onclick=()=>run(async()=>{
+    await post(goalPath()+"/approve",{proposal_id:state.proposalId});await openWorkspace(state.goalId);
+  });
+  function completion(item,type) {
+    const label=el("label",null,"ac-check");
+    const check=el("input");check.type="checkbox";check.checked=item.completed??item.status==="completed";
+    check.onchange=()=>{const intended=check.checked;run(async()=>{try{await post(goalPath()+"/complete",{item_type:type,item_id:item.id,completed:intended});await openWorkspace(state.goalId);}
+      catch(e){check.checked=!intended;throw e;}});};
+    return append(label,check,el("span",item.title));
+  }
+  function statusChange(status) {return async()=>{await api(goalPath()+"/status",{method:"PATCH",body:JSON.stringify({status})});await openWorkspace(state.goalId);};}
+  function note() {dialog("Goal Notes",[{key:"content",label:"Note or update",type:"textarea",required:true}],async v=>{await post(goalPath()+"/notes",v);await openWorkspace(state.goalId);});}
+  function milestone() {dialog("Add Milestone",[{key:"title",label:"Milestone title",required:true},{key:"description",label:"Description",type:"textarea"},{key:"due_date",label:"Due date",type:"date"},{key:"completion_criteria",label:"Completion criteria",type:"textarea",required:true}],async v=>{v.due_date ||= null;await post(goalPath()+"/milestones",v);await openWorkspace(state.goalId);});}
+  function measurement() {dialog("Record Measurement",[{key:"metric_name",label:"Metric",required:true},{key:"baseline_value",label:"Baseline",type:"number"},{key:"current_value",label:"Current value",type:"number"},{key:"target_value",label:"Target",type:"number"},{key:"unit",label:"Unit"},{key:"observation_method",label:"Observation method",type:"textarea"}],async v=>{for(const k of ["baseline_value","current_value","target_value"])v[k]=v[k]===""?null:Number(v[k]);await post(goalPath()+"/measurements",v);await openWorkspace(state.goalId);});}
+  async function openWorkspace(id) {
+    const w=await api(base+"/goals/"+encodeURIComponent(id));state.goalId=id;
+    if(w.current_proposal?.status==="proposed") {state.proposalId=w.current_proposal.proposal_id;renderOverview(w.current_proposal.payload,w.current_proposal.review);return;}
+    state.proposalId=w.current_proposal?.proposal_id||null;
+    showView("view-workspace");$("ac-progress-label").textContent="Living Goal Workspace";$("ac-save-state").textContent="Saved";
+    const progress=el("progress",null,"ac-progress");progress.max=100;progress.value=w.progress.task_completion_pct;
+    const done=new Set(w.actions.filter(a=>a.status==="completed").map(a=>a.id));
+    const next=w.actions.find(a=>a.status!=="completed"&&(a.dependency_ids||[]).every(id=>done.has(id)));
+    const active=w.versions[0]?.snapshot;
+    $("view-workspace").replaceChildren(
+      accordion("1. Goal and Current Strategy",true,card(title(w.goal.title),p(w.goal.objective_text),p("Target: "+(w.goal.target_date||"Unscheduled")),p(active?.recommended_strategy||""),p(w.goal.success_criteria||""))),
+      accordion("2. Progress and Next Action",true,card(p("Milestones: "+w.progress.milestones_completed+"/"+w.progress.milestones_total+" | Actions: "+w.progress.actions_completed+"/"+w.progress.actions_total),progress,p(w.progress.task_completion_pct+"% action completion"),p("Routine completions: "+w.progress.routine_step_completions),p(next?"Next action: "+next.title:"No pending dated action.")),...w.measurements.filter((m,i,all)=>all.findIndex(x=>x.metric_name===m.metric_name)===i).map(m=>card(title(m.metric_name),p("Baseline: "+(m.baseline_value??"Unknown")+" · Current: "+(m.current_value??"Unknown")+" · Target: "+(m.target_value??"Unknown")+" "+m.unit))),chip("Record Measurement",measurement)),
+      accordion("3. Milestones and Dated Actions",false,...w.milestones.map(m=>card(completion(m,"milestone"),p(m.due_date||"Unscheduled"),p(m.completion_criteria))),...w.actions.map(a=>card(completion(a,"dated_action"),p(a.scheduled_date||"Unscheduled"),p(a.deliverable))),chip("Add Milestone",milestone)),
+      accordion("4. Supporting Routines",false,...w.routines.map(r=>card(title(r.name),p(r.recurrence_rule),...r.steps.map(s=>completion(s,"routine_step"))))),
+      accordion("5. Research & Documents",false,...researchCards(w.research),chip("Research Something for Me",()=>research(false)),group(...[["complete_overview","Overview PDF"],["intake_qa","Intake PDF"],["approved_strategy","Approved Strategy PDF"],["research_report","Research PDF"],["milestone_detail","Milestone Detail PDF"]].map(([a,b])=>link(b,goalPath()+"/exports/"+a)))),
+      accordion("6. Notes and Updates",false,...w.notes.map(n=>card(p(n.content))),chip("Add Goal Note",note)),
+      accordion("7. Review and Adjust Strategy",false,p("Plan versions saved: "+w.versions.length),...w.revisions.map(r=>card(p(r.summary))),...(state.proposalId?[revisionChips()]:[])),
+      accordion("8. Goal Management",false,p("Current status: "+w.goal.status),group(chip("Resume Active Goal",statusChange("active")),chip("Pause",statusChange("paused")),chip("Mark Complete",statusChange("completed")),chip("Archive",statusChange("archived"))))
+    );
+  }
+  run(boot);
 })();

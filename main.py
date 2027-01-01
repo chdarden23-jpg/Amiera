@@ -24,6 +24,9 @@ from database import (
 from grief_routes import router as grief_router
 from daily_checkin_routes import router as daily_checkin_router
 from daily_checkin_schema import initialize_daily_checkin_schema
+from achievement_center.routes import router as achievement_center_router
+from achievement_center.integration import initialize_achievement_center
+from sqlalchemy.exc import SQLAlchemyError
 import logging
 
 log = logging.getLogger(__name__)
@@ -34,6 +37,7 @@ async def lifespan(app: FastAPI):
     app.state.database_pool = await open_pool()
     app.state.database_ready = False
     app.state.daily_checkin_ready = False
+    app.state.achievement_center_engine = None
     if app.state.database_pool is not None:
         try:
             await initialize_database(app.state.database_pool)
@@ -46,9 +50,15 @@ async def lifespan(app: FastAPI):
                 app.state.daily_checkin_ready = True
             except (Error, PoolClosed, PoolTimeout, RuntimeError, ValueError):
                 log.error("Daily Check-In schema is unavailable.")
+            try:
+                app.state.achievement_center_engine = await initialize_achievement_center(app.state.database_pool)
+            except (SQLAlchemyError, Error, PoolClosed, PoolTimeout, RuntimeError, ValueError):
+                log.error("Achievement Center schema is unavailable.")
     try:
         yield
     finally:
+        if app.state.achievement_center_engine is not None:
+            await app.state.achievement_center_engine.dispose()
         if app.state.database_pool is not None:
             await app.state.database_pool.close()
 
@@ -56,6 +66,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="ANEIRA", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.include_router(grief_router)
 app.include_router(daily_checkin_router)
+app.include_router(achievement_center_router)
 ROOT = Path(__file__).parent
 ROUTES = json.loads((ROOT / "routes.json").read_text())
 
@@ -76,7 +87,7 @@ async def canonical_public_domain(request: Request, call_next):
 @app.middleware("http")
 async def private_grief_cache_control(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith("/api/grief/"):
+    if request.url.path.startswith(("/api/grief/", "/api/achievement/")):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -190,7 +201,7 @@ def page_handler(spec, has_id=False):
         }
         if spec["file"] not in design_exceptions | {"pages/achievement-center.html", "pages/daily-check-off.html"}:
             html = html.replace('<html lang="en">', '<html lang="en" data-aneira-master="artwork">', 1)
-        if spec["file"] not in design_exceptions:
+        if spec["file"] not in design_exceptions | {"pages/achievement-center.html"}:
             html = html.replace("</body>", '<script defer src="/assets/js/design-system.js"></script>\n</body>', 1)
         response = HTMLResponse(html, headers={"Cache-Control": "no-store", "X-ANEIRA-Access": spec["access"]})
         if spec["file"] in ("pages/member-sign-in.html", "pages/become-a-member.html", "pages/grief-hub.html"):

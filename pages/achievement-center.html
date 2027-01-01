@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme-lock="achievement-center">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -15,7 +15,7 @@
         <!-- Top 10%: Compact branding and Home navigation -->
         <header class="ac-band-top">
           <h1 class="ac-brand">ANEIRA</h1>
-          <a class="ac-nav-link" href="/daily-routines">Daily Check-Off</a>
+          <a class="ac-nav-link" href="/member-home">Member Home</a>
         </header>
 
         <div class="ac-chamber">
@@ -27,6 +27,9 @@
 
         <!-- Central 51%: Dynamic content inside static frame -->
         <main class="ac-band-center" id="ac-center">
+          <div id="ac-error-panel" class="ac-list-item hidden" role="alert">
+            <p id="ac-error-message"></p><button type="button" id="ac-retry" class="ac-chip-btn">Retry</button>
+          </div>
           <!-- View 1: Entry Selection (only when saved goals or unfinished drafts exist) -->
           <section id="view-entry" class="hidden">
             <h3 class="ac-section-heading">Your Saved Goals &amp; Drafts</h3>
@@ -54,11 +57,19 @@
 
           <!-- View 5: Living 8-Section Approved Goal Workspace -->
           <section id="view-workspace" class="hidden"></section>
+          <dialog id="ac-form-dialog" class="ac-dialog">
+            <form id="ac-dialog-form">
+              <h3 id="ac-dialog-title" class="ac-section-heading"></h3>
+              <div id="ac-dialog-fields"></div>
+              <p id="ac-dialog-error" class="ac-error hidden" role="alert"></p>
+              <div class="ac-btn-row"><button type="button" id="ac-dialog-cancel" class="ac-chip-btn">Cancel</button><button type="submit" class="ac-chip-btn" id="ac-dialog-submit">Save</button></div>
+            </form>
+          </dialog>
         </main>
 
         <!-- Next 17%: Primary Navigation Controls -->
         <div class="ac-band-controls" id="ac-controls">
-          <div class="ac-btn-row" id="intake-controls">
+          <div class="ac-btn-row hidden" id="intake-controls">
             <div class="ac-btn-rim"><button class="ac-btn-secondary" id="btn-back" type="button">Back</button></div>
             <div class="ac-btn-rim"><button class="ac-btn-primary" id="btn-continue" type="button">Continue</button></div>
           </div>
@@ -69,7 +80,9 @@
           <div class="ac-btn-row hidden" id="entry-controls">
             <div class="ac-btn-rim"><button class="ac-btn-primary" id="btn-new-goal" type="button">Create New Goal</button></div>
           </div>
+          <div class="ac-btn-row hidden" id="workspace-controls"><button class="ac-chip-btn" id="btn-goals" type="button">Saved Goals</button><button class="ac-chip-btn" id="btn-new-from-workspace" type="button">Create New Goal</button></div>
           <div class="ac-btn-row hidden" id="overview-controls">
+            <button class="ac-chip-btn" type="button" id="btn-overview-back">Saved Goals</button>
             <div class="ac-btn-rim"><button class="ac-btn-primary" id="btn-approve-strategy" type="button">Approve My Strategy</button></div>
           </div>
         </div>

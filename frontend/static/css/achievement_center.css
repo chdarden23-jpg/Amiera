@@ -1,4 +1,4 @@
-:root {
+:root[data-theme-lock="achievement-center"] {
   /* Spec-backed material & finish tokens (scoped to Achievement Center) */
   --finish-metal: linear-gradient(155deg,#68401D 0%,#B68A48 9%,#FFF4D2 19%,#D8B16A 33%,#91612E 46%,#FFE6B0 58%,#B68A48 72%,#FFF4D2 87%,#91612E 100%);
   --gold-action: linear-gradient(160deg,#FFF4D2 0%,#FFE6B0 25%,#D8B16A 55%,#B68A48 76%,#EEC5A0 100%);
@@ -68,7 +68,7 @@ body {
   overflow-x: clip;
   overflow-y: hidden;
   padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-  background: var(--silk-art) center top / cover scroll, var(--wine-exterior);
+  background: url("https://media.aneiraapp.com/Site-template/9C73F244-536A-4B99-AEB1-88D880302978.png") center / clamp(260px, 52vw, 520px) auto repeat, var(--wine-exterior);
 }
 
 .ac-frame {
@@ -104,7 +104,9 @@ body {
   gap: 10px;
   padding: 6px 8px 10px;
   color: var(--ac-gold-hi);
-  background: transparent;
+  background: var(--wine) padding-box, var(--finish-metal) border-box;
+  border: 2px solid transparent; border-radius: 22px;
+  box-shadow: var(--button-shadow); margin-bottom: 8px;
 }
 .ac-brand {
   font-size: clamp(22px, 3.6vw, 34px);
@@ -166,7 +168,7 @@ body {
 .ac-progress-label {
   margin: 6px 0 0;
   font-style: italic;
-  font-weight: 600;
+  font-weight: 500;
   font-size: clamp(13px, 1.8vw, 16px);
 }
 
@@ -273,7 +275,10 @@ body {
   flex-wrap: wrap;
   gap: 8px;
   color: var(--ac-gold-hi);
-  padding: 6px 10px 2px;
+  padding: 6px 10px;
+  margin-top: 6px; border: 2px solid transparent; border-radius: 14px;
+  background: var(--wine) padding-box, var(--finish-metal) border-box;
+  box-shadow: var(--button-shadow);
   font-size: 13px;
   line-height: 1.2;
 }
@@ -379,3 +384,28 @@ body {
   .ac-input-rim { min-height: 72px; }
   .ac-textarea { min-height: 68px; padding: 10px 12px; }
 }
+
+/* Only Achievement Center components; existing archive finish tokens are authoritative. */
+.ac-dialog { width: min(calc(100vw - 28px), 580px); max-height: 86dvh; overflow: auto; padding: 16px; color: var(--ac-body);
+  font-family: var(--ac-font-body); border: 4px solid transparent; border-radius: 24px;
+  background: var(--paper) padding-box, var(--finish-metal) border-box; box-shadow: var(--frame-shadow); }
+.ac-dialog::backdrop { background: #2A040DBB; }
+.ac-dialog label { display: block; font-weight: 500; margin: 8px 0 3px; }
+.ac-dialog .ac-field { width: 100%; min-height: 44px; border: 2px solid transparent; border-radius: 12px;
+  padding: 10px; color: var(--ac-body); font: 500 16px/1.4 var(--ac-font-body);
+  background: var(--paper) padding-box, var(--finish-metal) border-box; box-shadow: var(--finish-paper-shadow); }
+.ac-dialog textarea.ac-field { min-height: 100px; resize: vertical; }
+.ac-chip-btn:hover, .ac-btn-secondary:hover { background: var(--gold-action) padding-box, var(--finish-metal) border-box; }
+.ac-chip-btn[aria-pressed="true"] { color: var(--ac-btn-text); background: var(--wine) padding-box, var(--finish-metal) border-box; box-shadow: var(--button-shadow); }
+.ac-chip-btn:disabled, .ac-btn-primary:disabled, .ac-btn-secondary:disabled { opacity: .65; cursor: wait; }
+.ac-progress { display: block; width: 100%; height: 13px; appearance: none; -webkit-appearance: none; border: 2px solid var(--ac-gold-base); border-radius: 10px; background: var(--wine); overflow:hidden; box-shadow: var(--finish-dark-shadow); }
+.ac-card-title { font-weight: 600; line-height: 1.25; }
+.ac-list-item p { margin: 5px 0; }
+.ac-list-item button { max-width: 100%; }
+.ac-check { display:flex; align-items:center; gap:8px; min-height:44px; font-weight:500; }
+.ac-check input { width:19px; height:19px; accent-color: var(--ac-deep-surface); flex:none; }
+#ac-error-panel { flex: 0 0 auto; }
+
+.ac-progress::-webkit-progress-bar { background: var(--wine); border-radius: 10px; }
+.ac-progress::-webkit-progress-value { background: var(--finish-metal); border-radius: 8px; box-shadow: inset 0 1px 1px #FFF4D2; }
+.ac-progress::-moz-progress-bar { background: var(--finish-metal); border-radius: 8px; }
