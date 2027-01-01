@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#171316">
+  <meta name="theme-color" content="#080808">
   <title>Member Home — ANEIRA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,10 +11,18 @@
   <link rel="stylesheet" href="/assets/css/design-system.css?v=20261231e">
   <style>
     html,
-    :root[data-aneira-master="artwork"] body { background: #171316; }
+    :root[data-aneira-master="artwork"] body { background: #080808; }
     :root[data-aneira-master="artwork"] body {
       padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
         env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+    /* The supplied quilt remains ivory inside the frame; only the viewport
+       outside the frame uses its neutral, darkened onyx treatment. */
+    :root[data-aneira-master="artwork"] body::before {
+      content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: url("https://media.aneiraapp.com/Site-template/9C73F244-536A-4B99-AEB1-88D880302978.png")
+        center top / clamp(18rem, 40vw, 32rem) auto repeat;
+      filter: grayscale(1) brightness(.19) contrast(1.13);
     }
     .member-shell {
       --shell-width: min(calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 52rem);
@@ -22,12 +30,15 @@
       --frame-cap: calc(var(--shell-width) * .208333);
       --frame-inset: calc(var(--shell-width) * .085);
       --member-pill-rim: linear-gradient(180deg, #fff5cd 0%, #e7b65f 17%, #8e5d21 36%, #fff0b0 48%, #b57b31 65%, #f8d994 88%, #87521b 100%);
-      --member-pill-dark: linear-gradient(180deg, #37291c 0%, #17110d 25%, #090706 70%, #21170d 100%);
+      --member-pill-dark:
+        linear-gradient(130deg, transparent 0 27%, rgb(255 255 255 / 8%) 27.5%, transparent 30.5% 69%, rgb(255 255 255 / 5%) 69.5%, transparent 72%) padding-box,
+        linear-gradient(180deg, #2c2c2c 0%, #161616 24%, #080808 65%, #111111 100%);
       --member-pill-ivory: linear-gradient(150deg, #fff5df 0%, #f8e6c9 46%, #efd0a0 100%);
       --member-pill-gold: linear-gradient(180deg, #fff3d1 0%, #edc779 24%, #c59749 57%, #f8dd9e 100%);
       --member-pill-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 231 167 / 36%), 0 3px 6px rgb(50 28 9 / 36%);
+      --member-dark-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 255 255 / 15%), inset 0 -4px 9px rgb(0 0 0 / 40%), 0 3px 6px rgb(0 0 0 / 40%);
       --member-reference-gap: clamp(.5rem, calc(var(--shell-width) * .021), 1.15rem);
-      position: relative;
+      position: relative; z-index: 1;
       display: flex;
       flex-direction: column;
       width: min(100%, 52rem);
@@ -63,7 +74,7 @@
       padding: clamp(.3rem, calc(var(--shell-width) * .012), .7rem) 5%;
       border: 3px solid transparent; border-radius: 999px;
       background: var(--member-pill-dark) padding-box, var(--member-pill-rim) border-box;
-      box-shadow: var(--member-pill-shadow);
+      box-shadow: var(--member-dark-shadow);
     }
     .member-header .brand {
       color: #f5daa0; font-size: clamp(1.02rem, calc(var(--shell-width) * .051), 2.65rem);
@@ -98,6 +109,7 @@
     }
     .member-primary, .member-check-off, .member-all, .member-chamber {
       background: var(--member-pill-dark) padding-box, var(--member-pill-rim) border-box;
+      box-shadow: var(--member-dark-shadow);
     }
     .member-layout .member-primary, .member-layout .member-check-off, .member-layout .member-all {
       color: #f9e5ba;
@@ -121,6 +133,35 @@
       font-size: clamp(.8rem, calc(var(--shell-width) * .04), 2.08rem);
     }
     .check-in-row .member-action > span { min-width: 0; overflow-wrap: break-word; }
+    .check-in-row .member-streak {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: clamp(.18rem, calc(var(--shell-width) * .008), .45rem);
+      padding-inline: 3.5%;
+      background: url("https://media.aneiraapp.com/Site-template/9C73F244-536A-4B99-AEB1-88D880302978.png")
+        center / clamp(2.75rem, calc(var(--shell-width) * .13), 5.5rem) auto repeat padding-box,
+        var(--member-pill-rim) border-box;
+    }
+    .member-streak .streak-badge {
+      position: relative; display: grid; place-items: center; isolation: isolate;
+      width: clamp(1.65rem, calc(var(--shell-width) * .072), 3.75rem);
+      aspect-ratio: 1; border: 1.5px solid transparent; border-radius: 29%;
+      background: var(--member-pill-dark) padding-box, var(--member-pill-rim) border-box;
+      box-shadow: inset 0 0 0 1px #ffefbc, 0 1px 3px rgb(0 0 0 / 30%);
+    }
+    .streak-badge .streak-lotus {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: contain; pointer-events: none;
+    }
+    #day-streak {
+      position: relative; z-index: 1; color: #fffdf5;
+      font-size: clamp(.6875rem, calc(var(--shell-width) * .029), 1.5rem);
+      font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1;
+      text-align: center; white-space: nowrap;
+      -webkit-text-stroke: .3px #080808;
+      text-shadow: 0 1px 2px #080808, 0 -1px 1px #080808, 1px 0 1px #080808, -1px 0 1px #080808;
+    }
+    .streak-badge:has(#day-streak:not(:empty)) .streak-lotus { opacity: .78; }
+    .member-streak .streak-caption { color: #171717; text-shadow: 0 1px 1px #fff7e6; }
     .member-affirmation {
       display: grid; grid-template-rows: auto auto minmax(2em, 1fr);
       align-content: stretch; align-items: start; justify-items: center; min-width: 0;
@@ -234,7 +275,7 @@
   <main class="content-section member-layout">
     <section class="check-in-row">
       <a class="member-action member-primary" href="/daily-check-in"><span>Daily Check-In</span><svg class="member-chevron" viewBox="0 0 12 20" fill="none" aria-hidden="true" focusable="false"><path d="M2 2L10 10L2 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <div class="member-action member-secondary"><span><output id="day-streak" aria-live="polite"></output> Day Streak</span><svg class="member-chevron" viewBox="0 0 12 20" fill="none" aria-hidden="true" focusable="false"><path d="M2 2L10 10L2 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="member-action member-secondary member-streak"><span class="streak-badge"><img class="streak-lotus" src="https://media.aneiraapp.com/Site-template/DC0392C1-3500-4B55-B3AD-1305590230C0.png" alt="" width="1774" height="887"><output id="day-streak" aria-live="polite"></output></span><span class="streak-caption">Day Streak</span><svg class="member-chevron" viewBox="0 0 12 20" fill="none" aria-hidden="true" focusable="false"><path d="M2 2L10 10L2 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </section>
     <section class="member-affirmation">
       <h2>TODAY’S AFFIRMATION</h2>
