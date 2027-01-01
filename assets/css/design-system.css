@@ -49,10 +49,24 @@ body {
   line-height: 1.55;
 }
 
+/* Center short pages while allowing tall pages to grow and scroll from the top. */
+:root body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: 100svh;
+}
+
 body > main:not(.content-section):not(.app) {
   width: min(100% - 2rem, 76rem);
-  margin: 0 auto;
+  margin-inline: auto;
   padding: clamp(2rem, 5vw, 4rem) 0;
+}
+
+body > :is(main, [role="main"], .app, :has(main, [role="main"])) {
+  flex: none;
+  margin-block: auto;
 }
 
 body > main:not(.content-section):not(.app) > h1,
@@ -472,19 +486,6 @@ aneira-card { display: contents; }
   --aneira-r2-lotus-banner: url("https://media.aneiraapp.com/Site-template/524D57D8-90E1-4865-9F60-8927EFEF0F17.png");
   --aneira-r2-ornate-frame: url("https://media.aneiraapp.com/Site-template/E1F96821-5425-4CBC-8A02-5E30FD1C1F32.png");
 }
-/* Center short opt-in master pages without constraining scrolling on tall pages. */
-:root[data-aneira-master="artwork"] body:has(> main:not(.app)) {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
-  min-height: 100svh;
-}
-:root[data-aneira-master="artwork"] body > main:not(.app) {
-  flex: none;
-  margin-block: auto;
-}
-
 :root[data-aneira-master="artwork"] body { background-image: var(--aneira-r2-quilted-ivory); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: scroll; }
 :root[data-aneira-master="artwork"] .brand::before { background-image: var(--aneira-r2-lotus-emblem); width:2em;height:1.5em; }
 :root[data-aneira-master="artwork"] .content-card p { color:#302016; }
