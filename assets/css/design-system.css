@@ -49,10 +49,24 @@ body {
   line-height: 1.55;
 }
 
+/* Center short pages while allowing tall pages to grow and scroll from the top. */
+:root body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: 100svh;
+}
+
 body > main:not(.content-section):not(.app) {
   width: min(100% - 2rem, 76rem);
-  margin: 0 auto;
+  margin-inline: auto;
   padding: clamp(2rem, 5vw, 4rem) 0;
+}
+
+body > :is(main, [role="main"], .app, :has(main, [role="main"])) {
+  flex: none;
+  margin-block: auto;
 }
 
 body > main:not(.content-section):not(.app) > h1,
