@@ -92,6 +92,8 @@ def quilted_ivory_texture():
 def design_system_script():
     return FileResponse(ROOT / "assets" / "js" / "design-system.js", media_type="text/javascript")
 
+app.add_api_route("/assets/css/master-luxury.css", lambda: FileResponse(ROOT / "assets" / "css" / "master-luxury.css", media_type="text/css"), methods=["GET"], include_in_schema=False, name="master_luxury_stylesheet")
+app.add_api_route("/assets/js/master-theme.js", lambda: FileResponse(ROOT / "assets" / "js" / "master-theme.js", media_type="text/javascript"), methods=["GET"], include_in_schema=False, name="master_theme_script")
 async def _form_values(request: Request):
     content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if content_type == "application/json":
