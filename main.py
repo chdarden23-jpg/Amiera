@@ -24,6 +24,8 @@ from database import (
 from grief_routes import router as grief_router
 from daily_checkin_routes import router as daily_checkin_router
 from rumination_routes import router as rumination_router
+from sleep_suite_routes import router as sleep_suite_router
+from sleep_suite_store import initialize_sleep_suite_schema
 from daily_checkin_schema import initialize_daily_checkin_schema
 from achievement_center.routes import router as achievement_center_router
 from achievement_center.integration import initialize_achievement_center
@@ -38,6 +40,7 @@ async def lifespan(app: FastAPI):
     app.state.database_pool = await open_pool()
     app.state.database_ready = False
     app.state.daily_checkin_ready = False
+    app.state.sleep_suite_ready = False
     app.state.achievement_center_engine = None
     if app.state.database_pool is not None:
         try:
@@ -51,6 +54,11 @@ async def lifespan(app: FastAPI):
                 app.state.daily_checkin_ready = True
             except (Error, PoolClosed, PoolTimeout, RuntimeError, ValueError):
                 log.error("Daily Check-In schema is unavailable.")
+            try:
+                await initialize_sleep_suite_schema(app.state.database_pool)
+                app.state.sleep_suite_ready = True
+            except (Error, PoolClosed, PoolTimeout, RuntimeError, ValueError):
+                log.error("Sleep Suite schema is unavailable.")
             try:
                 app.state.achievement_center_engine = await initialize_achievement_center(app.state.database_pool)
             except (SQLAlchemyError, Error, PoolClosed, PoolTimeout, RuntimeError, ValueError):
@@ -68,6 +76,7 @@ app = FastAPI(title="ANEIRA", docs_url=None, redoc_url=None, openapi_url=None, l
 app.include_router(grief_router)
 app.include_router(daily_checkin_router)
 app.include_router(rumination_router)
+app.include_router(sleep_suite_router)
 app.include_router(achievement_center_router)
 ROOT = Path(__file__).parent
 ROUTES = json.loads((ROOT / "routes.json").read_text())
@@ -89,7 +98,7 @@ async def canonical_public_domain(request: Request, call_next):
 @app.middleware("http")
 async def private_grief_cache_control(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith(("/api/grief/", "/api/achievement/")):
+    if request.url.path.startswith(("/api/grief/", "/api/achievement/", "/api/sleep-suite/")):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -239,7 +248,7 @@ def page_handler(spec, has_id=False):
                     if not entitlement["active"]:
                         return HTMLResponse("Membership access is unavailable.", status_code=403, headers={"Cache-Control": "no-store"})
                     if spec["file"] in {"pages/rumination-hub.html", "rumination_hub/emotion.html",
-                                        "rumination_hub/hypnosis.html", "rumination_hub/shuffle.html"} and not request.cookies.get("aneira_csrf"):
+                                        "rumination_hub/hypnosis.html", "rumination_hub/shuffle.html", "pages/sleep-soundscapes.html"} and not request.cookies.get("aneira_csrf"):
                         _csrf_cookie(response, request, csrf_token())
             except HTTPException as error:
                 return HTMLResponse(error.detail, status_code=error.status_code, headers={"Cache-Control": "no-store"})

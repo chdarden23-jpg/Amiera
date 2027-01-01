@@ -1,0 +1,100 @@
+/* ANEIRA Sleep Suite — Structural Presentation Infrastructure
+ * - Master mobile standard: 709 x 1266 px
+ * - Responsive targets: 390x844, 709x1266, 768x1024, 1366x768, 1920x1080
+ * - Single-screen architecture: outer viewport locked; scrolling ONLY inside .ss-scroll-chamber
+ * - Artwork connection slots use object-fit: contain (zero stretching/cropping/distortion)
+ * - No final visual theme invented: bind --ss-* tokens to ANEIRA's 8-theme CSS system.
+ */
+:root {
+  --aneira-font-body: var(--font-body);
+  --ss-master-w: 709px; --ss-master-h: 1266px;
+  --ss-bg: var(--theme-deep, #050505);
+  --ss-fg: var(--theme-primary-text, #f9e5ba);
+  --ss-muted: var(--theme-muted-text, #fff1d2);
+  --ss-border: var(--theme-gold-primary, #C5A059);
+  --ss-panel: var(--theme-surface, #171717);
+  --ss-accent: var(--theme-gold-highlight, #DFBA6D);
+  --ss-safe-top: env(safe-area-inset-top, 0px);
+  --ss-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ss-safe-left: env(safe-area-inset-left, 0px);
+  --ss-safe-right: env(safe-area-inset-right, 0px);
+  --ss-overlay-color: transparent;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+  background: var(--ss-bg); color: var(--ss-fg);
+  font-family: var(--font-body, "Playfair Display", Georgia, serif);
+  -webkit-text-size-adjust: 100%;
+}
+.ss-stage {
+  position: relative; width: 100%; height: 100dvh;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  padding: var(--ss-safe-top) var(--ss-safe-right) var(--ss-safe-bottom) var(--ss-safe-left);
+}
+.ss-shell {
+  position: relative; width: 100%; height: 100%;
+  max-width: var(--ss-master-w); max-height: var(--ss-master-h);
+  display: grid; grid-template-rows: auto minmax(0,1fr) auto; overflow: hidden;
+  border: 1px solid var(--ss-border); background: var(--ss-bg);
+}
+.ss-stage[data-display-mode="dim"] { --ss-overlay-color: rgba(0, 0, 0, 0.45); }
+.ss-stage[data-display-mode="ember"] { --ss-overlay-color: rgba(82, 18, 6, 0.42); }
+.ss-stage[data-display-mode="amber"] { --ss-overlay-color: rgba(110, 58, 0, 0.36); }
+.ss-stage[data-display-mode="oled"] { background: #000000; }
+.ss-stage[data-display-mode="oled"] .ss-shell { background: #000000; border-color: rgba(255,255,255,0.06); }
+.ss-display-overlay {
+  position: fixed; inset: 0; pointer-events: none;
+  background: var(--ss-overlay-color); z-index: 90; transition: background 240ms ease;
+}
+.ss-header, .ss-footer {
+  padding: 12px 16px; border-bottom: 1px solid var(--ss-border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-shrink: 0; z-index: 2;
+}
+.ss-footer { border-bottom: none; border-top: 1px solid var(--ss-border); }
+.ss-scroll-chamber {
+  position: relative; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; padding: 16px; min-height: 0; z-index: 2;
+}
+.ss-artwork-stack { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ss-artwork-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+.ss-artwork-slot-empty { border: 1px dashed var(--ss-border); padding: 12px; text-align: center; color: var(--ss-muted); font-size: 0.85rem; }
+.ss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ss-card { background: var(--luxury-dark) padding-box, var(--luxury-rim) border-box; border: 2px solid transparent; box-shadow: var(--luxury-dark-shadow); padding: 12px; border-radius: 10px; display: flex; flex-direction: column; gap: 6px; }
+.ss-btn { background: var(--luxury-dark) padding-box, var(--luxury-rim) border-box; color: var(--ss-fg); border: 2px solid transparent; box-shadow: var(--luxury-dark-shadow); padding: 8px 12px; border-radius: 8px; cursor: pointer; font: 500 .95rem var(--font-body); min-height:44px; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+.ss-btn[aria-pressed="true"] { border-color: var(--ss-accent); }
+.ss-input, .ss-select { background: transparent; color: var(--ss-fg); border: 1px solid var(--ss-border); padding: 8px; border-radius: 4px; width: 100%; }
+.ss-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ss-muted { color: var(--ss-muted); font-size: 0.82rem; }
+@media (max-width: 708px) { .ss-shell { max-width: 100%; max-height: 100%; border: none; } }
+@media (min-width: 768px) { .ss-shell { max-width: min(768px, 100%); max-height: min(1024px, 100dvh); } }
+@media (min-width: 1366px) { .ss-shell { max-width: min(1180px, 100%); max-height: min(768px, 100dvh); } .ss-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+@media (min-width: 1920px) { .ss-shell { max-width: min(1440px, 100%); max-height: min(1020px, 100dvh); } }
+
+/* Only the Sleep Suite component layout; existing theme materials, no quilt. */
+.ss-header h1 { margin:0; font-size:clamp(1rem,3vw,1.4rem); text-align:center; font-weight:600; }
+.ss-library-title { text-align:center; display:flex; flex-direction:column; align-items:center; }
+.ss-library-title h2 {font-weight:600; margin:.2rem 0 .8rem;}
+.ss-emblem { object-fit:contain; width:min(36%,180px); height:auto; display:block; }
+.ss-home-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.ss-home-grid .ss-btn {min-height:clamp(54px,10dvh,100px); text-align:center;}
+.ss-display-controls {justify-content:center; margin-top:12px;}
+.ss-scroll-chamber:has(.ss-home-grid) {display:flex; flex-direction:column; justify-content:safe center;}
+.ss-card {margin-bottom:8px; min-width:0; overflow-wrap:anywhere;}
+.ss-card p,.ss-card h2 {margin:0;}
+.ss-card label, .ss-scroll-chamber>label {display:block;}
+.ss-input,.ss-select {color:var(--luxury-ink);background:var(--luxury-ivory-flat);font:500 1rem var(--font-body);}
+.ss-btn[aria-pressed="true"] {background:var(--luxury-gold) padding-box,var(--luxury-rim) border-box;color:var(--luxury-ink);}
+.ss-btn:focus-visible, input:focus-visible,select:focus-visible,textarea:focus-visible {outline:2px solid var(--ss-accent);outline-offset:2px;}
+.ss-btn:hover {border-color:var(--ss-accent);}
+.ss-selected {position:sticky;top:0;z-index:3;}
+.ss-artwork-layer {object-fit:contain;}
+@media (min-width: 709px) and (max-width: 767px) {
+  .ss-home-grid .ss-btn { min-height: clamp(90px, 10dvh, 130px); font-size:1.1rem; }
+  .ss-emblem {width:min(38%,220px);}
+}
+@media (min-width:1366px) {
+  .ss-home-grid {grid-template-columns:repeat(auto-fill,minmax(200px,1fr));}
+  .ss-home-grid .ss-btn {min-height:76px;}
+}

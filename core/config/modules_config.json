@@ -1,0 +1,72 @@
+{
+  "default_entry_module": "sleep_suite_library",
+  "autoplay_on_entry": false,
+  "modules": [
+    {
+      "module_id": "sleep_suite_library",
+      "enabled": true,
+      "independent": true,
+      "display_order": 1
+    },
+    {
+      "module_id": "story_time_sleep_stories",
+      "enabled": true,
+      "independent": true,
+      "display_order": 2
+    },
+    {
+      "module_id": "sleep_talk_down",
+      "enabled": true,
+      "independent": true,
+      "display_order": 3
+    },
+    {
+      "module_id": "guided_sleep_meditation",
+      "enabled": true,
+      "independent": true,
+      "display_order": 4
+    },
+    {
+      "module_id": "guided_sleep_hypnosis",
+      "enabled": true,
+      "independent": true,
+      "display_order": 5
+    },
+    {
+      "module_id": "sleep_affirmations",
+      "enabled": true,
+      "independent": true,
+      "display_order": 6
+    },
+    {
+      "module_id": "sleep_and_soundscapes",
+      "enabled": true,
+      "independent": true,
+      "display_order": 7
+    },
+    {
+      "module_id": "ocean_and_night_sky",
+      "enabled": true,
+      "independent": true,
+      "display_order": 8
+    },
+    {
+      "module_id": "reset_3am",
+      "enabled": true,
+      "independent": true,
+      "display_order": 9
+    },
+    {
+      "module_id": "personal_sound_mixer",
+      "enabled": true,
+      "independent": true,
+      "display_order": 10
+    },
+    {
+      "module_id": "personalized_sleep_library",
+      "enabled": true,
+      "independent": true,
+      "display_order": 11
+    }
+  ]
+}

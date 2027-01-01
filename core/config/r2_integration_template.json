@@ -1,0 +1,8 @@
+{
+  "allowed_r2_hosts": [
+    "media.aneiraapp.com"
+  ],
+  "public_base_url": "https://media.aneiraapp.com",
+  "credentials_included": false,
+  "note": "Populate allowed_r2_hosts with Chrissie's approved Cloudflare R2 custom domain(s). Missing URLs are intentional owner connection slots and not engineering defects."
+}

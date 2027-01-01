@@ -1,0 +1,42 @@
+{
+  "single_screen_architecture": true,
+  "internal_scroll_selector": ".ss-scroll-chamber",
+  "artwork_fit_mode": "contain",
+  "viewports": [
+    {
+      "id": "mobile",
+      "label": "Mobile",
+      "width": 390,
+      "height": 844,
+      "is_master": false
+    },
+    {
+      "id": "master_mobile",
+      "label": "Master Mobile (ANEIRA Standard)",
+      "width": 709,
+      "height": 1266,
+      "is_master": true
+    },
+    {
+      "id": "tablet",
+      "label": "Tablet",
+      "width": 768,
+      "height": 1024,
+      "is_master": false
+    },
+    {
+      "id": "laptop",
+      "label": "Laptop",
+      "width": 1366,
+      "height": 768,
+      "is_master": false
+    },
+    {
+      "id": "desktop",
+      "label": "Desktop",
+      "width": 1920,
+      "height": 1080,
+      "is_master": false
+    }
+  ]
+}

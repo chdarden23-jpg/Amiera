@@ -1,0 +1,173 @@
+/* Read-only token subset of assets/css/master-luxury.css; no global layout or quilt rules. */
+
+/* ANEIRA — scoped, owner-approved master luxury theme.
+   Component surfaces, architecture and sizing originate in the verified
+   Member Home design (PR #109/#110). No change to design-system.css.
+   Only pages explicitly opting in via data-aneira-luxury load this file. */
+/* Customer color identity tokens. Royal Onyx is the unselected/default state.
+   All supplied colors are literal owner-approved anchors; the private
+   label-bed token is derived from the approved deep and primary values
+   (Pink: deep base blended with supplied dark body text for legibility).
+   Gold/ivory geometry, materials, and component dimensions stay invariant. */
+:root[data-aneira-luxury],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="royal-onyx"] {
+--theme-deep: #050505;
+  --theme-surface: #171717;
+  --theme-highlight: #323232;
+  --theme-quilt-tint: #080808;
+  --theme-quilt-brightness: .21;
+  --theme-range-track: #181818;
+  --theme-label-bed: #080808;
+  --theme-primary-text: #f9e5ba;
+  --theme-muted-text: #fff1d2;
+  --theme-brand-text: #f5daa0;
+  --theme-heading-text: #f5d797;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+  --theme-dark-render: linear-gradient(125deg, transparent 0 22%, rgb(255 255 255 / 11%) 22.5%, transparent 28% 67%, rgb(255 255 255 / 6%) 67.5%, transparent 73%) padding-box,
+    linear-gradient(180deg, #323232 0%, #171717 18%, #080808 39%, #050505 72%, #161616 90%, #292929 100%);
+}
+
+:root[data-aneira-luxury][data-aneira-customer-theme="royal-amethyst"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="royal-amethyst"] {
+--theme-deep: #16071A;
+  --theme-surface: #2D1133;
+  --theme-highlight: #4A1F55;
+  --theme-quilt-tint: #120616;
+  --theme-quilt-brightness: .16;
+  --theme-label-bed: #200C25;
+  --theme-label-shadow: #16071A;
+  --theme-primary-text: #F7F1E8;
+  --theme-muted-text: #D5C5DA;
+  --theme-brand-text: #F7F1E8;
+  --theme-heading-text: #F7F1E8;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+
+:root[data-aneira-luxury][data-aneira-customer-theme="botanical-reserve"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="botanical-reserve"] {
+--theme-deep: #081812;
+  --theme-surface: #102D23;
+  --theme-highlight: #1E4A3A;
+  --theme-quilt-tint: #06130E;
+  --theme-quilt-brightness: .18;
+  --theme-label-bed: #0C211A;
+  --theme-label-shadow: #081812;
+  --theme-primary-text: #F5F2EA;
+  --theme-muted-text: #BFD1C9;
+  --theme-brand-text: #F5F2EA;
+  --theme-heading-text: #F5F2EA;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+
+:root[data-aneira-luxury][data-aneira-customer-theme="imperial-emerald"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="imperial-emerald"] {
+--theme-deep: #03291E;
+  --theme-surface: #07563C;
+  --theme-highlight: #168B62;
+  --theme-quilt-tint: #021E16;
+  --theme-quilt-brightness: .18;
+  --theme-label-bed: #053D2C;
+  --theme-label-shadow: #03291E;
+  --theme-primary-text: #F7F1E8;
+  --theme-muted-text: #C9E4D8;
+  --theme-brand-text: #F7F1E8;
+  --theme-heading-text: #F7F1E8;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+
+:root[data-aneira-luxury][data-aneira-customer-theme="royal-jade"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="royal-jade"] {
+--theme-deep: #103D34;
+  --theme-surface: #226653;
+  --theme-highlight: #559C83;
+  --theme-quilt-tint: #0A3027;
+  --theme-quilt-brightness: .23;
+  --theme-label-bed: #184F42;
+  --theme-label-shadow: #103D34;
+  --theme-primary-text: #F7F1E8;
+  --theme-muted-text: #D4E5DA;
+  --theme-brand-text: #F7F1E8;
+  --theme-heading-text: #F7F1E8;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+
+:root[data-aneira-luxury][data-aneira-customer-theme="sanctuary-sage"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="sanctuary-sage"] {
+--theme-deep: #344E40;
+  --theme-surface: #668775;
+  --theme-highlight: #A3BFA9;
+  --theme-quilt-tint: #263D31;
+  --theme-quilt-brightness: .32;
+  --theme-label-bed: #415C4D;
+  --theme-label-shadow: #344E40;
+  --theme-primary-text: #FFFFFF;
+  --theme-muted-text: #E5EFE7;
+  --theme-brand-text: #FFFFFF;
+  --theme-heading-text: #FFFFFF;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+
+:root[data-aneira-luxury][data-aneira-customer-theme="malachite"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="malachite"] {
+--theme-deep: #032B29;
+  --theme-surface: #075B50;
+  --theme-highlight: #16998A;
+  --theme-quilt-tint: #021F1E;
+  --theme-quilt-brightness: .19;
+  --theme-label-bed: #05413B;
+  --theme-label-shadow: #032B29;
+  --theme-primary-text: #F7F1E8;
+  --theme-muted-text: #C8E8E0;
+  --theme-brand-text: #F7F1E8;
+  --theme-heading-text: #F7F1E8;
+  --theme-body-text: #171717;
+  --theme-muted-on-light: #424242;
+}
+
+:root[data-aneira-luxury][data-aneira-customer-theme="hot-baby-pink"],
+:root[data-aneira-luxury] .master-theme-swatch[data-theme-swatch="hot-baby-pink"] {
+--theme-deep: #E04A88;
+  --theme-surface: #FF6FA8;
+  --theme-highlight: #FF9EC5;
+  --theme-quilt-tint: #D93E7E;
+  --theme-quilt-brightness: .58;
+  --theme-label-bed: #A03461;
+  --theme-label-shadow: #932F59;
+  --theme-primary-text: #FFFFFF;
+  --theme-muted-text: #FFE3EE;
+  --theme-brand-text: #FFFFFF;
+  --theme-heading-text: #FFFFFF;
+  --theme-body-text: #2A0A18;
+  --theme-muted-on-light: #5E1D39;
+}
+
+:root[data-aneira-luxury][data-aneira-customer-theme]:not([data-aneira-customer-theme="royal-onyx"]),
+:root[data-aneira-luxury] .master-theme-swatch:not([data-theme-swatch="royal-onyx"]) {
+/* Narrow lifted and primary edge highlights keep small labels off the
+     bright sheen. The continuous label bed has an 8% glass reflection. */
+  --theme-range-track: linear-gradient(180deg, var(--theme-surface), var(--theme-label-bed));
+  --theme-dark-render:
+    linear-gradient(125deg, transparent 0 22%, rgb(255 255 255 / 8%) 22.5%, transparent 28% 67%, rgb(255 255 255 / 4%) 67.5%, transparent 73%) padding-box,
+    linear-gradient(180deg, var(--theme-highlight) 0px, var(--theme-surface) 1.5px, var(--theme-deep) 3px, var(--theme-label-bed) 5px, var(--theme-label-bed) 14%, var(--theme-label-shadow) 55%, var(--theme-label-bed) 86%, var(--theme-label-bed) calc(100% - 5px), var(--theme-deep) calc(100% - 3px), var(--theme-surface) calc(100% - 1.5px), var(--theme-highlight) 100%);
+}
+
+:root[data-aneira-luxury] {
+  --luxury-rim: linear-gradient(180deg, #fff5cd 0%, #e7b65f 17%, #8e5d21 36%, #fff0b0 48%, #b57b31 65%, #f8d994 88%, #87521b 100%);
+  --theme-gold-primary: #C5A059;
+  --theme-gold-highlight: #DFBA6D;
+  --luxury-dark: var(--theme-dark-render);
+  --luxury-ivory: linear-gradient(150deg, #fff5df 0%, #f8e6c9 46%, #efd0a0 100%);
+  --luxury-gold: linear-gradient(180deg, #fff3d1 0%, #edc779 24%, #c59749 57%, #f8dd9e 100%);
+  --luxury-ivory-flat: #fff6e7;
+  --luxury-ink: #171717;
+  --luxury-light: var(--theme-primary-text);
+  --luxury-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 231 167 / 36%), 0 3px 6px rgb(0 0 0 / 28%);
+  --luxury-dark-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 255 255 / 17%), inset 0 -4px 9px rgb(0 0 0 / 47%), 0 3px 6px rgb(0 0 0 / 40%);
+  --font-body: "Playfair Display", Georgia, serif;
+}

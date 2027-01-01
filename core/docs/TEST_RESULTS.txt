@@ -1,0 +1,27 @@
+
+test_11_modules_and_no_autoplay (test_sleep_suite_core.TestGovernanceAndCapacity) ... ok
+test_default_registry_exact_capacity (test_sleep_suite_core.TestGovernanceAndCapacity) ... ok
+test_fixtures_explicitly_labeled (test_sleep_suite_core.TestGovernanceAndCapacity) ... ok
+test_free_text_no_censorship (test_sleep_suite_core.TestGovernanceAndCapacity) ... ok
+test_guided_session_canonical_names (test_sleep_suite_core.TestGovernanceAndCapacity) ... ok
+test_url_validation_and_allowlist (test_sleep_suite_core.TestGovernanceAndCapacity) ... ok
+test_viewport_standards (test_sleep_suite_core.TestGovernanceAndCapacity) ... ok
+test_zero_fabricated_names_and_urls (test_sleep_suite_core.TestGovernanceAndCapacity) ... ok
+test_channel_independence (test_sleep_suite_core.TestPersonalSoundMixer) ... ok
+test_save_rename_update_restore_mix (test_sleep_suite_core.TestPersonalSoundMixer) ... ok
+test_search_filter_favorites_and_json_roundtrip (test_sleep_suite_core.TestPersonalizedLibraryAndPersistence) ... ok
+test_continuous_all_night_never_expires (test_sleep_suite_core.TestPlaybackAndTimer) ... ok
+test_entry_opens_library_idle_and_no_autoplay (test_sleep_suite_core.TestPlaybackAndTimer) ... ok
+test_fade_curves_bounds (test_sleep_suite_core.TestPlaybackAndTimer) ... ok
+test_fixture_rejected_without_flag (test_sleep_suite_core.TestPlaybackAndTimer) ... ok
+test_interruption_recovery_and_backgrounding (test_sleep_suite_core.TestPlaybackAndTimer) ... ok
+test_missing_asset_handling (test_sleep_suite_core.TestPlaybackAndTimer) ... ok
+test_nine_timer_slots_unconfigured_by_default (test_sleep_suite_core.TestPlaybackAndTimer) ... ok
+test_play_pause_resume_restart_seek_and_remembered_position (test_sleep_suite_core.TestPlaybackAndTimer) ... ok
+test_timer_accuracy_and_progressive_fade (test_sleep_suite_core.TestPlaybackAndTimer) ... ok
+test_add_update_reorganize_remove (test_sleep_suite_core.TestRegistryExtensibility) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.028s
+
+OK

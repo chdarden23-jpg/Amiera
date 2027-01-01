@@ -1,0 +1,72 @@
+{
+  "status": "UNRESOLVED_PENDING_REPO_RECONCILIATION",
+  "note": "Do NOT invent the original nine timer values. Populate duration_seconds (int > 0) and label from the existing ANEIRA repository.",
+  "continuous_all_night_supported": true,
+  "default_fade_out_seconds": 30,
+  "default_fade_curve": "equal_power",
+  "slots": [
+    {
+      "slot_id": "TIMER-01",
+      "display_order": 1,
+      "duration_seconds": null,
+      "label": null,
+      "enabled": true
+    },
+    {
+      "slot_id": "TIMER-02",
+      "display_order": 2,
+      "duration_seconds": null,
+      "label": null,
+      "enabled": true
+    },
+    {
+      "slot_id": "TIMER-03",
+      "display_order": 3,
+      "duration_seconds": null,
+      "label": null,
+      "enabled": true
+    },
+    {
+      "slot_id": "TIMER-04",
+      "display_order": 4,
+      "duration_seconds": null,
+      "label": null,
+      "enabled": true
+    },
+    {
+      "slot_id": "TIMER-05",
+      "display_order": 5,
+      "duration_seconds": null,
+      "label": null,
+      "enabled": true
+    },
+    {
+      "slot_id": "TIMER-06",
+      "display_order": 6,
+      "duration_seconds": null,
+      "label": null,
+      "enabled": true
+    },
+    {
+      "slot_id": "TIMER-07",
+      "display_order": 7,
+      "duration_seconds": null,
+      "label": null,
+      "enabled": true
+    },
+    {
+      "slot_id": "TIMER-08",
+      "display_order": 8,
+      "duration_seconds": null,
+      "label": null,
+      "enabled": true
+    },
+    {
+      "slot_id": "TIMER-09",
+      "display_order": 9,
+      "duration_seconds": null,
+      "label": null,
+      "enabled": true
+    }
+  ]
+}
