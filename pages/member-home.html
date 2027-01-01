@@ -94,12 +94,13 @@
     }
     .shortcut > a:first-child {
       display: grid; place-items: center; min-width: 0; min-height: 4.8em;
-      font-size: clamp(.45rem, 2.25vw, 1rem); line-height: 1.18;
-      overflow-wrap: anywhere;
+      font-size: clamp(.6875rem, 2.8vw, 1rem); line-height: 1.18;
+      overflow-wrap: break-word;
     }
     .shortcut .member-action {
       min-height: 2rem; padding: .35rem 8%;
-      font-size: clamp(.54rem, 2.3vw, .94rem);
+      font-size: clamp(.6875rem, 2.8vw, .94rem);
+      overflow-wrap: break-word;
     }
     .member-layout a:focus-visible, .member-header a:focus-visible {
       outline: 2px solid var(--color-gold-dark); outline-offset: 2px;
