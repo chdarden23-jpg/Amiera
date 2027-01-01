@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-aneira-master="artwork">
+<html lang="en" data-aneira-master="artwork" data-aneira-luxury="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,27 +16,15 @@
       padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
         env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     }
-    /* The supplied quilt remains ivory inside the frame; only the viewport
-       outside the frame uses its neutral, darkened onyx treatment. */
-    :root[data-aneira-master="artwork"] body::before {
-      content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background: url("https://media.aneiraapp.com/Site-template/9C73F244-536A-4B99-AEB1-88D880302978.png")
-        center top / clamp(18rem, 40vw, 32rem) auto repeat;
-      filter: grayscale(1) brightness(.19) contrast(1.13);
-    }
     .member-shell {
       --shell-width: min(calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 52rem);
       --frame-side: calc(var(--shell-width) * .1);
       --frame-cap: calc(var(--shell-width) * .208333);
       --frame-inset: calc(var(--shell-width) * .085);
       --member-pill-rim: linear-gradient(180deg, #fff5cd 0%, #e7b65f 17%, #8e5d21 36%, #fff0b0 48%, #b57b31 65%, #f8d994 88%, #87521b 100%);
-      --member-pill-dark:
-        linear-gradient(130deg, transparent 0 27%, rgb(255 255 255 / 8%) 27.5%, transparent 30.5% 69%, rgb(255 255 255 / 5%) 69.5%, transparent 72%) padding-box,
-        linear-gradient(180deg, #2c2c2c 0%, #161616 24%, #080808 65%, #111111 100%);
       --member-pill-ivory: linear-gradient(150deg, #fff5df 0%, #f8e6c9 46%, #efd0a0 100%);
       --member-pill-gold: linear-gradient(180deg, #fff3d1 0%, #edc779 24%, #c59749 57%, #f8dd9e 100%);
       --member-pill-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 231 167 / 36%), 0 3px 6px rgb(50 28 9 / 36%);
-      --member-dark-shadow: inset 0 0 0 1px #ffebae, inset 0 0 0 2px #a36b2d, inset 0 2px 5px rgb(255 255 255 / 15%), inset 0 -4px 9px rgb(0 0 0 / 40%), 0 3px 6px rgb(0 0 0 / 40%);
       --member-reference-gap: clamp(.5rem, calc(var(--shell-width) * .021), 1.15rem);
       position: relative; z-index: 1;
       display: flex;
@@ -258,6 +246,7 @@
       outline: 2px solid var(--color-gold-dark); outline-offset: 2px;
     }
   </style>
+  <link rel="stylesheet" href="/assets/css/master-luxury.css?v=20270101a">
 </head>
 <body>
 <div class="member-shell">

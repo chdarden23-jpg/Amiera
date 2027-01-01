@@ -1,55 +1,33 @@
 <!doctype html>
-<html lang="en" data-aneira-master="artwork">
+<html lang="en" data-aneira-master="artwork" data-aneira-luxury="page">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
   <title>Daily Check-In — ANEIRA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/design-system.css?v=20261231e">
-  <style>
-    body { min-height: 100dvh; }
-    .check-header, .check-layout { width: min(100% - 1rem, 60rem); margin-inline: auto; }
-    .check-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding-block:calc(.75rem + env(safe-area-inset-top, 0px)) .5rem; }
-    .check-header nav { display:flex; flex-wrap:wrap; gap:.65rem; font-size:clamp(.75rem,2.4vw,1rem); }
-    .check-header a, .check-layout a, dialog a { color:var(--color-ink); text-decoration:none; }
-    .check-layout, #check-form { display:grid; gap:.5rem; text-align:center; }
-    .check-layout { padding-block:.5rem 1rem; }
-    .check-layout h1, .check-layout h2, dialog h2 { margin:0; font-weight:600; }
-    .check-layout h2, dialog h2 { font-size:clamp(.9rem,3.2vw,1.3rem); }
-    .check-layout p { margin:.25rem 0; }
-    .pair, .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }
-    .focus-choices { grid-template-columns:repeat(4,minmax(0,1fr)); }
-    .art-pill, .art-banner { display:grid; place-items:center; min-width:0; min-height:2.75rem; padding:.65rem 12%; border:0; background:var(--aneira-r2-short-frame) center / 100% 100% no-repeat; color:var(--color-ink); font:600 clamp(.72rem,2.5vw,1rem) var(--font-body); overflow-wrap:anywhere; cursor:pointer; text-align:center; }
-    .art-banner { background-image:var(--aneira-r2-lotus-banner); min-height:4rem; padding:1rem 18%; }
-    h1.art-banner { font-size:clamp(1.15rem,4vw,1.8rem); }
-    .art-pill[aria-pressed=true] { outline:2px solid var(--color-gold-dark); outline-offset:-3px; text-decoration:underline; }
-    .check-card { min-width:0; padding:clamp(1.2rem,4vw,2.5rem) 10%; background:var(--aneira-r2-content-card) center / 100% 100% no-repeat; }
-    .check-card label { display:block; text-align:left; margin-top:.4rem; font-size:clamp(.75rem,2.5vw,1rem); }
-    .metric { display:flex; justify-content:space-between; gap:.2rem; flex-wrap:wrap; }
-    .check-card input[type=range] { display:block; margin:0; }
-    .check-card input[type=range]::-webkit-slider-thumb { box-shadow:none; }
-    .check-card input[type=range]::-moz-range-thumb { box-shadow:none; }
-    .check-card input[type=range]::-webkit-slider-runnable-track { background:var(--aneira-r2-progress) center / 100% 100% no-repeat; }
-    .check-card input[type=range]::-moz-range-track { background:var(--aneira-r2-progress) center / 100% 100% no-repeat; }
-    dialog { width:min(94%,34rem); max-height:85dvh; overflow:auto; border:0; padding:2rem 8%; background:var(--aneira-r2-content-card) center / 100% 100% no-repeat; color:var(--color-ink); text-align:center; }
-    dialog::backdrop { background:rgb(0 0 0 / 45%); }
-    dialog .choices { margin-block:.75rem; }
-    dialog .art-pill { margin-block:.25rem; }
-    #mirror-dialog { background-image:var(--aneira-r2-ornate-frame); padding:3rem 10%; }
-    .response { min-height:5rem; margin:.5rem 0; white-space:pre-wrap; overflow-wrap:anywhere; }
-    .mirror-lotus { height:3rem; background:var(--aneira-r2-lotus-emblem) center / contain no-repeat; }
-    :focus-visible { outline:2px solid var(--color-gold-dark); outline-offset:2px; }
-  </style>
+  
+  <link rel="stylesheet" href="/assets/css/master-luxury.css?v=20270101a">
 </head>
 <body>
-<header class="check-header">
-  <a class="brand" href="/member-home">ANEIRA™</a>
-  <nav aria-label="Account navigation"><a href="/member-home">Home</a><a href="/all-tools">All Tools</a><a href="/my-account">My Account</a></nav>
+<div class="master-shell">
+  <div class="master-frame" aria-hidden="true">
+    <svg class="frame-rail frame-left" viewBox="0 320 154 384" preserveAspectRatio="none" focusable="false"><image href="https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png" width="1536" height="1024"/></svg>
+    <svg class="frame-rail frame-right" viewBox="1382 320 154 384" preserveAspectRatio="none" focusable="false"><image href="https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png" width="1536" height="1024"/></svg>
+    <svg class="frame-cap frame-top" viewBox="0 0 1536 320" focusable="false"><image href="https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png" width="1536" height="1024"/></svg>
+    <svg class="frame-cap frame-bottom" viewBox="0 704 1536 320" focusable="false"><image href="https://media.aneiraapp.com/Site-template/31D4E3A2-3374-442B-A622-C1F6EDDC07C5.png" width="1536" height="1024"/></svg>
+  </div>
+<header class="check-header master-header">
+  <a class="brand" href="/member-home">ANEIRA<sup>™</sup></a>
+  <img class="master-header-lotus" src="https://media.aneiraapp.com/Site-template/DC0392C1-3500-4B55-B3AD-1305590230C0.png" alt="" width="1774" height="887">
+  <nav class="master-account-nav" aria-label="My Account navigation"><a href="/my-account">My Account</a></nav>
+  <nav aria-label="Account navigation" class="master-nav"><a href="/member-home">Home</a><a href="/all-tools">All Tools</a></nav>
 </header>
-<main class="check-layout">
-  <h1 class="art-banner">Daily Check-In</h1>
+<main class="check-layout master-content">
+  <h1 class="art-banner master-heading">Daily Check-In</h1>
   <div class="pair">
     <div class="art-pill">Check-In Streak: <output id="check-in-streak" aria-live="polite"></output></div>
     <a class="art-pill" href="/patterns-tracking">View My Patterns</a>
@@ -82,17 +60,18 @@
     <button class="art-banner" type="submit">Complete Check-In</button>
   </form>
 </main>
-<dialog id="more-feelings" aria-labelledby="feelings-title">
+</div>
+<dialog id="more-feelings" aria-labelledby="feelings-title" class="check-dialog">
   <h2 id="feelings-title">More Feelings</h2>
   <div class="choices" id="extra-feelings"></div>
   <button class="art-pill" type="button" data-close>Done</button>
 </dialog>
-<dialog id="more-focus" aria-labelledby="focus-title">
+<dialog id="more-focus" aria-labelledby="focus-title" class="check-dialog">
   <h2 id="focus-title">More Options</h2>
   <div class="choices" id="extra-focus"></div>
   <button class="art-pill" type="button" data-close>Done</button>
 </dialog>
-<dialog id="mirror-dialog" aria-labelledby="mirror-title">
+<dialog id="mirror-dialog" aria-labelledby="mirror-title" class="check-dialog">
   <h2 id="mirror-title" class="art-banner">Daily Mirror</h2>
   <div class="response" id="daily-mirror" aria-live="polite"></div>
   <h2 class="art-banner">Daily Affirmation</h2>
