@@ -23,6 +23,11 @@
       --frame-side: calc(var(--shell-width) * .1);
       --frame-cap: calc(var(--shell-width) * .208333);
       --frame-inset: calc(var(--shell-width) * .085);
+      --member-pill-rim: linear-gradient(180deg, #fff2c9 0%, #e9c77f 20%, #97672b 49%, #f3d396 76%, #8b5f2d 100%);
+      --member-pill-dark: linear-gradient(180deg, #4d3826 0%, #251a14 30%, #140e0c 66%, #38261a 100%);
+      --member-pill-ivory: linear-gradient(180deg, #fff9ec 0%, #f4e3c6 46%, #e4c695 78%, #ffefd6 100%);
+      --member-pill-gold: linear-gradient(180deg, #fff0c4 0%, #edce88 23%, #d1a156 48%, #b58034 60%, #f7dfaa 100%);
+      --member-pill-shadow: inset 0 1px 2px rgb(255 255 255 / 74%), inset 0 -2px 3px rgb(92 57 22 / 28%), 0 2px 4px rgb(49 30 15 / 24%);
       position: relative;
       display: flex;
       flex-direction: column;
@@ -56,10 +61,11 @@
       display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center; gap: .25rem;
       width: calc(100% - .6rem); align-self: center;
-      min-height: clamp(2.8rem, 10vw, 4.7rem);
-      padding: clamp(.45rem, 1.3vw, .85rem) clamp(.45rem, 2vw, 1rem);
-      border-radius: 999px;
-      border: 2px solid var(--color-gold);
+      min-height: clamp(3.05rem, 12vw, 5rem);
+      padding: clamp(.35rem, 1.1vw, .75rem) clamp(.45rem, 2vw, 1rem);
+      border: 2px solid transparent; border-radius: 999px;
+      background: var(--member-pill-dark) padding-box, var(--member-pill-rim) border-box;
+      box-shadow: var(--member-pill-shadow);
     }
     .member-header .brand {
       color: var(--color-gold-light); font-size: clamp(.78rem, 3vw, 1.5rem);
@@ -67,8 +73,9 @@
     }
     .member-header .brand::before { display: none; }
     .member-emblem {
-      width: clamp(2.8rem, 15vw, 6rem); aspect-ratio: 2;
-      background: var(--aneira-r2-lotus-emblem) center / contain no-repeat;
+      display: block; width: clamp(3.35rem, 20vw, 7rem);
+      max-width: 100%; height: auto; aspect-ratio: 1774 / 887; object-fit: contain;
+      justify-self: center; align-self: center;
     }
     .member-header nav { display: flex; justify-content: flex-end; min-width: 0; text-align: right; }
     .member-header nav a {
@@ -84,7 +91,17 @@
     .member-layout h2 { margin: 0; font-size: clamp(.84rem, 3vw, 1.25rem); line-height: 1.25; }
     .check-in-row, .shortcut-grid { display: grid; align-items: stretch; min-width: 0; }
     .check-in-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.3rem, 1vw, .65rem); }
-    .shortcut-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1px, .25vw, .5rem); }
+    /* One unwrapped card row. The longer tool names get a little more room on
+       narrow phones; the grid scrolls only if its readable minima cannot fit. */
+    .shortcut-grid {
+      grid-template-columns: minmax(3.75rem, 1fr) minmax(5.3rem, 1.2fr)
+        minmax(4.2rem, 1.04fr) minmax(3.95rem, 1fr);
+      gap: clamp(1px, .25vw, .5rem);
+      overflow-x: auto;
+    }
+    @media (min-width: 640px) {
+      .shortcut-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
     .member-action {
       display: grid; place-items: center; min-width: 0; min-height: clamp(2.85rem, 11vw, 4.7rem);
       padding: .6rem 13%;
@@ -92,20 +109,40 @@
       line-height: 1.2; overflow-wrap: break-word;
     }
     .check-in-row .member-action {
-      aspect-ratio: 3 / 2; min-height: 5.5rem;
-      padding: 16% 12% 14%;
-      background: var(--aneira-r2-content-card) center / 100% 100% no-repeat;
+      min-height: clamp(2.85rem, 10vw, 3.8rem);
+      padding: .55rem .5rem;
+      border: 2px solid transparent; border-radius: 999px;
+      box-shadow: var(--member-pill-shadow);
     }
+    .check-in-row .member-primary {
+      background: var(--member-pill-dark) padding-box, var(--member-pill-rim) border-box;
+      color: #fff3d7;
+    }
+    .check-in-row .member-secondary {
+      background: var(--member-pill-ivory) padding-box, var(--member-pill-rim) border-box;
+      color: var(--color-obsidian);
+    }
+    .check-in-row .member-action > span { min-width: 0; max-width: 100%; }
     .member-affirmation {
-      display: grid; align-content: center; justify-items: center; min-width: 0;
-      min-height: clamp(7rem, 27vw, 13rem); padding: clamp(1.3rem, 5vw, 2.6rem) 18%;
+      display: grid; grid-template-rows: auto minmax(2.1em, 1fr);
+      align-content: stretch; align-items: start; justify-items: center; min-width: 0;
+      min-height: clamp(7rem, 27vw, 13rem);
+      padding: clamp(1.4rem, 5.7vw, 2.7rem) 18% clamp(1.25rem, 5vw, 2.5rem);
       background: var(--aneira-r2-ornate-frame) center / 100% 100% no-repeat;
     }
-    .member-affirmation h2 { overflow-wrap: break-word; max-width: 100%; }
-    #daily-affirmation { margin: 0; min-width: 0; width: 100%; overflow-wrap: break-word; }
-    #daily-affirmation:not(:empty) { margin-block-start: .4rem; }
+    .member-affirmation h2 { overflow-wrap: break-word; max-width: 100%; text-align: center; }
+    #daily-affirmation {
+      margin: .35rem 0 0; min-width: 0; min-height: 2.1em; width: 100%;
+      align-self: center; text-align: center; overflow-wrap: break-word;
+    }
     .member-section { display: grid; gap: clamp(.35rem, 1.6vw, .85rem); min-width: 0; }
-    .member-section h2 { color: var(--color-ink); }
+    .member-section .member-label {
+      display: grid; place-items: center; justify-self: center; min-width: 0;
+      width: min(76%, 18rem); min-height: 2.1rem; padding: .25rem .8rem;
+      border: 2px solid transparent; border-radius: 999px;
+      background: var(--member-pill-dark) padding-box, var(--member-pill-rim) border-box;
+      box-shadow: var(--member-pill-shadow); color: #fff3d7;
+    }
     .member-wide {
       width: min(100%, 32rem); justify-self: center; align-self: center;
       min-height: clamp(3.25rem, 12vw, 6.5rem); padding: .8rem 18%;
@@ -121,15 +158,21 @@
       display: flex; align-items: center; justify-content: center;
       min-width: 0; width: 100%; min-height: 4.8em;
       font-size: clamp(.6875rem, 2.8vw, 1rem); line-height: 1.18;
-      overflow-wrap: break-word;
+      overflow-wrap: normal; word-break: normal; hyphens: none;
     }
-    .shortcut-label { display: block; width: 100%; min-width: 0; max-width: 100%; overflow-wrap: break-word; }
+    .shortcut-label {
+      display: block; width: 100%; min-width: 0; max-width: 100%;
+      white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none;
+    }
+    .shortcut-label .tool-word { white-space: nowrap; }
     .shortcut .member-action {
       width: 100%; min-height: 2rem; padding: .35rem .15rem;
-      background: var(--color-gold); color: var(--color-obsidian);
-      border: 1px solid var(--color-gold-dark); border-radius: 999px;
+      background: var(--member-pill-gold) padding-box, var(--member-pill-rim) border-box;
+      color: var(--color-obsidian);
+      border: 2px solid transparent; border-radius: 999px;
+      box-shadow: var(--member-pill-shadow);
       font-size: clamp(.6875rem, 2.8vw, .94rem);
-      overflow-wrap: break-word;
+      overflow-wrap: normal; white-space: nowrap;
     }
     .member-layout a:focus-visible, .member-header a:focus-visible {
       outline: 2px solid var(--color-gold-dark); outline-offset: 2px;
@@ -146,27 +189,27 @@
   </div>
   <header class="site-header member-header">
     <a class="brand" href="/member-home">ANEIRA™</a>
-    <span class="member-emblem" aria-hidden="true"></span>
+    <img class="member-emblem" src="https://media.aneiraapp.com/Site-template/DC0392C1-3500-4B55-B3AD-1305590230C0.png" alt="" width="1774" height="887">
     <nav aria-label="Account navigation"><a href="/my-account">My Account</a></nav>
   </header>
   <main class="content-section member-layout">
     <section class="check-in-row">
-      <a class="member-action" href="/daily-check-in">Daily Check-In</a>
-      <div class="member-action"><span><output id="day-streak" aria-live="polite"></output> Day Streak</span></div>
+      <a class="member-action member-primary" href="/daily-check-in">Daily Check-In</a>
+      <div class="member-action member-secondary"><span><output id="day-streak" aria-live="polite"></output> Day Streak</span></div>
     </section>
     <section class="member-affirmation">
       <h2>TODAY'S AFFIRMATION</h2>
       <p id="daily-affirmation" aria-live="polite"></p>
     </section>
     <section class="member-section">
-      <h2>DAILY TOOLS</h2>
+      <h2 class="member-label">DAILY TOOLS</h2>
       <a class="member-action member-wide" href="/daily-check-off">Daily Check-Off</a>
     </section>
     <section class="member-section">
-      <h2>MY TOOLS</h2>
+      <h2 class="member-label">MY TOOLS</h2>
       <div class="shortcut-grid">
         <article class="shortcut"><a href="/sessions"><span class="shortcut-label">Freestyle Journal</span></a><a class="member-action" href="/all-tools?slot=1" aria-label="Change Freestyle Journal">Change</a></article>
-        <article class="shortcut"><a href="/sleep-soundscapes"><span class="shortcut-label">Sleep &amp; Sound<wbr>scapes</span></a><a class="member-action" href="/all-tools?slot=2" aria-label="Change Sleep &amp; Soundscapes">Change</a></article>
+        <article class="shortcut"><a href="/sleep-soundscapes"><span class="shortcut-label">Sleep &amp; <span class="tool-word">Soundscapes</span></span></a><a class="member-action" href="/all-tools?slot=2" aria-label="Change Sleep &amp; Soundscapes">Change</a></article>
         <article class="shortcut"><a href="/sessions"><span class="shortcut-label">Guided Journaling</span></a><a class="member-action" href="/all-tools?slot=3" aria-label="Change Guided Journaling">Change</a></article>
         <article class="shortcut"><a href="/breathing-bubble"><span class="shortcut-label">Breathing</span></a><a class="member-action" href="/all-tools?slot=4" aria-label="Change Breathing">Change</a></article>
       </div>
