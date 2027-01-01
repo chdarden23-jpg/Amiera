@@ -79,6 +79,31 @@
     "access": "member",
     "parent": "/all-tools"
   },
+  "/rumination-hub/": {
+    "file": "pages/rumination-hub.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/rumination-hub/index.html": {
+    "file": "pages/rumination-hub.html",
+    "access": "member",
+    "parent": "/all-tools"
+  },
+  "/rumination-hub/emotion.html": {
+    "file": "rumination_hub/emotion.html",
+    "access": "member",
+    "parent": "/rumination-hub"
+  },
+  "/rumination-hub/hypnosis.html": {
+    "file": "rumination_hub/hypnosis.html",
+    "access": "member",
+    "parent": "/rumination-hub"
+  },
+  "/rumination-hub/shuffle.html": {
+    "file": "rumination_hub/shuffle.html",
+    "access": "member",
+    "parent": "/rumination-hub"
+  },
   "/sessions": {
     "file": "pages/sessions.html",
     "access": "member",

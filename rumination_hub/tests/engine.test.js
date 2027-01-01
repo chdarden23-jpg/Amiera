@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {Engine,words,fmt} from '../engine.js';
+test('all durations, pause, resume, completion',()=>{for(const d of [90,120,180]){let t=0;let e=new Engine(()=>t);e.duration=d;e.play();t=6000;e.tick();e.pause();t=16000;e.tick();assert.equal(e.elapsed,6000);e.play();t=10000+d*1000;e.tick();assert.equal(e.state,'complete');assert.equal(e.elapsed,d*1000);e.reset();assert.equal(e.elapsed,0)}});
+test('shuffle bag category and no immediate repeat',()=>{let e=new Engine();let seen=new Set(),last='';for(let i=0;i<words.length*4;i++){let w=e.choose();assert.ok(words.includes(w));assert.notEqual(w,last);last=w;if(i<words.length)seen.add(w)}assert.equal(seen.size,words.length)});
+test('skip and formatting',()=>{let e=new Engine(()=>0);e.play();let w=e.word;e.skip();assert.notEqual(w,e.word);assert.equal(fmt(84),'01:24')});
